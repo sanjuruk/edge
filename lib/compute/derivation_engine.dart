@@ -2529,11 +2529,15 @@ extension RecoveryStateWire on RecoveryState {
 /// to come, so it confirms the wake exactly as the edge would have. It only
 /// confirms: settling (and so the readiness pin) still waits on
 /// [overnightSettled], unchanged.
+///
+/// [wakeSeen] is the user having opened the app after this wake
+/// ([appOpenConfirmsWake]). Like an empty drain it only confirms the wake.
 RecoveryState? recoveryStateOf({
   required int? wakeSec,
   required int dataEdgeSec,
   int? nowSec,
   int? drainedEmptyAtSec,
+  bool wakeSeen = false,
 }) {
   if (overnightSettled(
       sleepOffsetSec: wakeSec, dataEdgeSec: dataEdgeSec, nowSec: nowSec)) {
@@ -2543,10 +2547,35 @@ RecoveryState? recoveryStateOf({
   final confirmEdge = drainedEmptyAtSec != null && drainedEmptyAtSec > dataEdgeSec
       ? drainedEmptyAtSec
       : dataEdgeSec;
-  return confirmEdge >= wakeSec + kWakeConfirmMarginSec
+  return wakeSeen || confirmEdge >= wakeSec + kWakeConfirmMarginSec
       ? RecoveryState.provisional
       : RecoveryState.nightInProgress;
 }
+
+/// How far a row's data edge may sit before the app was opened and still count
+/// as caught up. Opening the app syncs, so the edge passes this right after.
+const int kAppOpenEdgeGapSec = 5 * 60;
+
+/// Whether having the app on screen from [openedSec] to [seenSec] shows that
+/// the user woke from this night, so the 30 min wait is not needed:
+///   * they were still in the app at or after the detected wake;
+///   * they opened it after falling asleep (a phone left on the app overnight
+///     says nothing);
+///   * the row holds the band's data up to the open. A half-finished sync
+///     closes the window at its newest record, hours short of the real wake;
+///   * it is a plausible main night ([pinnableNight]), so a look at the phone
+///     at 2 am scores nothing.
+bool appOpenConfirmsWake({
+  required int wakeSec,
+  required int onsetSec,
+  required int dataEdgeSec,
+  required int openedSec,
+  required int seenSec,
+}) =>
+    seenSec >= wakeSec &&
+    openedSec > onsetSec &&
+    dataEdgeSec >= openedSec - kAppOpenEdgeGapSec &&
+    pinnableNight(wakeSec: wakeSec, onsetSec: onsetSec);
 
 /// Whether a night is a plausible MAIN night to freeze (see [kMinPinWakeHour]).
 bool pinnableNight({required int wakeSec, int? onsetSec}) {
