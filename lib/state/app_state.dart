@@ -3922,6 +3922,33 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// The night already saved for the wake day that ending the pending one at
+  /// [now] would throw away: one that does not overlap it, so not the same
+  /// sleep. A day holds one night. Null when nothing would be lost.
+  Future<({int onsetSec, int wakeSec})?> nightLostToSleepLive(
+      DateTime now) async {
+    final start = sleepLiveStart;
+    if (start == null) return null;
+    final r = LiveSleepPolicy.resolve(start, now.millisecondsSinceEpoch ~/ 1000);
+    if (r.verdict != LiveSleepVerdict.ok) return null;
+    // The user's own times first: they may not have been derived yet.
+    final own = await LocalDb.getSleepOverride(r.dayId);
+    final night = own != null && own['source'] != 'rejected'
+        ? (own['onset_ts'], own['offset_ts'])
+        : await repo
+            ?.getDaySleep(r.dayId)
+            .then((n) => (n['onset_ts'], n['wake_ts']));
+    if (night case (final num on, final num off)
+        when (off <= r.onsetSec || on >= r.wakeSec) &&
+            // Today without a row of its own reads as the newest day's.
+            dayLabelOf(DateTime.fromMillisecondsSinceEpoch(
+                    off.round() * 1000)) ==
+                r.dayId) {
+      return (onsetSec: on.round(), wakeSec: off.round());
+    }
+    return null;
+  }
+
   /// "I'm awake". Writes the existing manual override on the wake day, with no
   /// substrate required (the band usually hasn't synced yet), and clears the
   /// pending start only once the row is stored, and only if it is still the

@@ -8862,10 +8862,6 @@
   "@sleepDetailTemp": {
     "description": "Short label for skin temperature in the scrub readout card."
   },
-  "sleepDetailTempRelative": "อุณหภูมิ (สัมพัทธ์)",
-  "@sleepDetailTempRelative": {
-    "description": "Short label for the scrub readout card's skin-temperature value, which is a relative sensor deviation from that day's median, not degrees. Keep the 'relative' meaning."
-  },
   "sleepDetailNotMeasuredCap": "ยังไม่ได้วัด",
   "@sleepDetailNotMeasuredCap": {
     "description": "Capitalized, standalone label shown in place of a stage pill when the instant was not recorded."
@@ -18119,6 +18115,10 @@
   "sleepDetailCorrectionNotSaved": "การแก้ไขอาจไม่ได้ถูกบันทึก ตรวจสอบคืนนี้แล้วลองอีกครั้ง",
   "sleepDetailNotSleepNoUndo": "ยกเลิกไม่ได้ เพราะช่วงเย็นก่อนคืนนี้ไม่อยู่ในโทรศัพท์แล้ว",
   "sleepLiveTooLong": "นานกว่าหนึ่งคืน โปรดระบุเวลาที่คุณอยู่บนเตียงจริงๆ",
+  "sleepLiveReplaceTitle": "แทนที่คืนที่บันทึกไว้?",
+  "sleepLiveReplaceBody": "วันนี้มีเวลา {savedFrom} ถึง {savedTo} บันทึกไว้แล้ว การทำเช่นนี้จะแทนที่ด้วย {from} ถึง {to}",
+  "sleepLiveReplaceYes": "แทนที่",
+  "sleepLiveReplaceNo": "เก็บคืนที่บันทึกไว้",
   "sleepLiveEndFailed": "บันทึกคืนนี้ไม่สำเร็จ ลองอีกครั้ง",
   "wellnessCouldNotSave": "บันทึกไม่ได้ ลองอีกครั้ง",
   "guideCouldNotStart": "เริ่มคู่มือไม่ได้ ปิดหน้าจอนี้แล้วลองอีกครั้ง",

@@ -9325,10 +9325,6 @@
   "@sleepDetailTemp": {
     "description": "Short label for skin temperature in the scrub readout card."
   },
-  "sleepDetailTempRelative": "Temp (rel.)",
-  "@sleepDetailTempRelative": {
-    "description": "Short label for the scrub readout card's skin-temperature value, which is a relative sensor deviation from that day's median, not degrees. Keep the 'relative' meaning."
-  },
   "sleepDetailNotMeasuredCap": "Not measured",
   "@sleepDetailNotMeasuredCap": {
     "description": "Capitalized, standalone label shown in place of a stage pill when the instant was not recorded."
@@ -20140,6 +20136,14 @@
   "@sleepDetailNotSleepNoUndo": {"description": "Confirm sheet body before marking the oldest kept night as not sleep."},
   "sleepLiveTooLong": "That was longer than a night. Set the times you were actually in bed.",
   "@sleepLiveTooLong": {"description": "Note under the live sleep buttons when the tracked stretch is too long to save as-is"},
+  "sleepLiveReplaceTitle": "Replace the saved night?",
+  "@sleepLiveReplaceTitle": {"description": "Asked when the wake button would overwrite a different night already saved for the same day."},
+  "sleepLiveReplaceBody": "{savedFrom} to {savedTo} is already saved for this day. This would replace it with {from} to {to}.",
+  "@sleepLiveReplaceBody": {"description": "All four are clock times: the saved night, then the new one.", "placeholders": {"savedFrom": {"type": "String"}, "savedTo": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
+  "sleepLiveReplaceYes": "Replace",
+  "@sleepLiveReplaceYes": {"description": "Button: overwrite the saved night."},
+  "sleepLiveReplaceNo": "Keep the saved night",
+  "@sleepLiveReplaceNo": {"description": "Button: change nothing."},
   "sleepLiveEndFailed": "Couldn’t save this night. Try again.",
   "@sleepLiveEndFailed": {"description": "Note shown when saving the night after tapping I'm awake fails"},
   "wellnessCouldNotSave": "Could not save. Try again.",
