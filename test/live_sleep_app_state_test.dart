@@ -9,7 +9,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:openstrap_edge/compute/derivation_engine.dart' show kAlgoVersion;
 import 'package:openstrap_edge/data/day_label.dart';
 import 'package:openstrap_edge/data/db.dart';
-import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/state/live_sleep_policy.dart';
 import 'package:openstrap_edge/state/prefs.dart';
@@ -169,46 +168,4 @@ void main() {
             .having((e) => e.eveningPruned, 'eveningPruned', true)));
     expect(await LocalDb.sleepOverrideDays(), isEmpty);
   });
-
-  test('a wake that would replace a different saved night names that night',
-      () async {
-    final app = AppState.forTesting();
-    addTearDown(app.dispose);
-    await app.setSleepOverride('2026-12-05', bed, wake, requireSubstrate: false);
-    await app.startSleepLive(DateTime(2026, 12, 5, 10, 51));
-    expect(await app.nightLostToSleepLive(DateTime(2026, 12, 5, 11, 5)), (
-      onsetSec: bed.millisecondsSinceEpoch ~/ 1000,
-      wakeSec: wake.millisecondsSinceEpoch ~/ 1000,
-    ));
-    // under 10 minutes writes nothing, so nothing is lost
-    expect(await app.nightLostToSleepLive(DateTime(2026, 12, 5, 10, 55)),
-        isNull);
-  });
-
-  test('the same night, a detected one, and another day\'s night', () async {
-    int s(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
-    final app = AppState.forTesting();
-    addTearDown(app.dispose);
-    await app.startSleepLive(bed);
-    app.repo = _NightRepo(s(bed) + 1200, s(wake) - 600);
-    expect(await app.nightLostToSleepLive(wake), isNull,
-        reason: 'overlapping: the taps correct this night');
-
-    app.cancelSleepLive();
-    await app.startSleepLive(DateTime(2026, 12, 5, 21));
-    expect(await app.nightLostToSleepLive(DateTime(2026, 12, 5, 21, 30)),
-        isNotNull,
-        reason: 'the detected night of the 5th would go');
-    // Today with no row yet reads as the newest day's night.
-    expect(await app.nightLostToSleepLive(DateTime(2026, 12, 6, 6)), isNull);
-  });
-}
-
-class _NightRepo extends LocalRepository {
-  _NightRepo(this.onset, this.wake);
-  final int onset, wake;
-
-  @override
-  Future<Map<String, dynamic>> getDaySleep(String date) async =>
-      {'has_sleep': true, 'onset_ts': onset, 'wake_ts': wake};
 }

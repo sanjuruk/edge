@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
-import '../../state/clock_format.dart';
 import '../../state/live_sleep_policy.dart';
 import '../ui2.dart';
 
@@ -48,28 +47,7 @@ class _SleepLiveTapState extends State<SleepLiveTap> {
     setState(() => (_busy = true, _note = null));
     String? note;
     try {
-      final now = DateTime.now();
-      final start = app.sleepLiveStart;
-      final lost = await app.nightLostToSleepLive(now);
-      if (lost != null && start != null) {
-        if (!mounted) return;
-        String clock(int sec) =>
-            formatClockOf(DateTime.fromMillisecondsSinceEpoch(sec * 1000));
-        final (a, b) = (clock(lost.onsetSec), clock(lost.wakeSec));
-        final (from, to) = (clock(start), formatClockOf(now));
-        final ok = await confirmRemove(
-          context,
-          title: l?.sleepLiveReplaceTitle ?? 'Replace the saved night?',
-          body: l?.sleepLiveReplaceBody(a, b, from, to) ??
-              '$a to $b is already saved for this day. '
-                  'This would replace it with $from to $to.',
-          remove: l?.sleepLiveReplaceYes ?? 'Replace',
-          keep: l?.sleepLiveReplaceNo ?? 'Keep the saved night',
-        );
-        // Kept: the start stays pending, for Cancel or a later wake.
-        if (!ok) return;
-      }
-      final r = await app.endSleepLive(now);
+      final r = await app.endSleepLive();
       if (r == null) return;
       switch (r.verdict) {
         case LiveSleepVerdict.ok:
