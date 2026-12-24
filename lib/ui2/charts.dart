@@ -905,12 +905,26 @@ class Hypnogram extends CustomPainter implements GuidePlot {
     SleepStage.deep: C.blue,
   };
 
+  /// [pigment] for the light theme, where light and deep sleep start from
+  /// colours that are still blue once they are dark enough for a white card.
+  static const _lightPigment = <SleepStage, Color>{
+    SleepStage.awake: C.orange,
+    SleepStage.rem: C.teal,
+    SleepStage.light: C.skyDeep,
+    SleepStage.deep: C.indigo,
+  };
+  static Map<SleepStage, Color> pigmentOf(P p) =>
+      p.dark ? pigment : _lightPigment;
+
   /// Contrast each lane is drawn at against the worst surface it can sit on,
   /// lightest lane first. Ordered so the ramp runs light to dark in BOTH
   /// themes: awake is the palest mark and deep the darkest. On a light card
   /// darker means more contrast; on a dark card it means less, so the targets
-  /// flip. The lowest target is still the 4.5:1 floor every mark clears.
-  static const _lightTheme = [4.6, 6.2, 8.2, 11.0];
+  /// flip. The light theme starts at the 3:1 floor for graphics
+  /// ([P.markFloor]): four steps up from 4.5 ended at 11:1, where every hue is
+  /// near-black. So a lane colour is a mark, not text: a word in it goes
+  /// through [P.on].
+  static const _lightTheme = [3.05, 3.7, 4.5, 5.7];
   static const _darkTheme = [11.0, 8.2, 6.2, 4.6];
 
   /// The lane colours as drawn. Each keeps its hue and is pushed lighter or
@@ -919,7 +933,7 @@ class Hypnogram extends CustomPainter implements GuidePlot {
   static final _colsCache = <bool, Map<SleepStage, Color>>{};
   static Map<SleepStage, Color> cols(P p) => _colsCache[p.dark] ??= Map.unmodifiable({
         for (final s in SleepStage.values)
-          s: _shade(p, pigment[s]!,
+          s: _shade(p, pigmentOf(p)[s]!,
               (p.dark ? _darkTheme : _lightTheme)[s.index]),
       });
 
@@ -932,11 +946,12 @@ class Hypnogram extends CustomPainter implements GuidePlot {
       .map((b) => P.contrast(c, b))
       .reduce(min);
 
-  /// [hue] moved toward the page ink, or back toward the surface, until it
+  /// [hue] moved toward white or black, or back toward the surface, until it
   /// measures [target] against the worst surface. Bisection, like the solver
   /// in theme.dart; the result always clears [target].
   static Color _shade(P p, Color hue, double target) {
-    final toward = p.dark ? C.white : C.n900;
+    // Black, not the navy ink: navy greys a hue out, black only deepens it.
+    final toward = p.dark ? C.white : C.black;
     if (_worst(p, hue) >= target) {
       // Already past the step: walk back toward the surface, keeping the
       // last colour that still clears it.

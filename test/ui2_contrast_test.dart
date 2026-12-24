@@ -115,9 +115,10 @@ void main() {
   //
   // The sweep above covers `p.on` and `p.fill`, which is every label and every
   // button — and none of the marks. A chart line's colour IS its information,
-  // so it needs the floor as much as text does, and the two palettes the
-  // painters own were spending raw pigment: `C.sky` measured 1.67:1 on a white
-  // card, which made the Light lane — most of a night — very nearly invisible.
+  // so it needs a floor too, and the two palettes the painters own were
+  // spending raw pigment: `C.sky` measured 1.67:1 on a white card, which made
+  // the Light lane — most of a night — very nearly invisible. The sleep lanes
+  // are held to WCAG 1.4.11's 3:1 for graphics; their names are text, at 4.5.
   group('a mark is measured like a label', () {
     themes.forEach((name, p) {
       final marks = <String, Color>{
@@ -126,15 +127,41 @@ void main() {
           'zone ${i + 1}': ZoneRows.cols(p)[i],
       };
       marks.forEach((what, ink) {
+        final floor = what.startsWith('hypnogram') ? P.markFloor : _aa;
         test('$name · $what against the card it is drawn on', () {
           for (final s in {'bg': p.bg, 'card': p.card, 'card2': p.card2}.entries) {
             final r = P.contrast(ink, s.value);
-            expect(r, greaterThanOrEqualTo(_aa),
+            expect(r, greaterThanOrEqualTo(floor),
                 reason: '$what measures ${r.toStringAsFixed(2)}:1 on ${s.key} '
                     'in the $name theme.');
           }
         });
       });
+    });
+
+    themes.forEach((name, p) {
+      test('$name · a lane name and a ring arc clear their floors', () {
+        for (final s in [p.bg, p.card, p.card2]) {
+          for (final lane in Hypnogram.cols(p).values) {
+            expect(P.contrast(p.on(lane), s), greaterThanOrEqualTo(_aa));
+          }
+          for (final a in C.all) {
+            expect(P.contrast(p.mark(a), s), greaterThanOrEqualTo(P.markFloor));
+          }
+        }
+      });
+    });
+
+    test('light and deep sleep stay blue on a light card', () {
+      // Darkened to 8:1 and 11:1 toward navy ink, light sleep came out slate
+      // (#2E4C65) and deep near-black. Contrast alone cannot catch that.
+      final ink = Hypnogram.cols(const P(false));
+      for (final s in [SleepStage.light, SleepStage.deep]) {
+        final hsv = HSVColor.fromColor(ink[s]!);
+        expect(hsv.hue, inInclusiveRange(200, 250), reason: s.name);
+        expect(hsv.saturation, greaterThan(.55), reason: s.name);
+        expect(hsv.value, greaterThan(.7), reason: s.name);
+      }
     });
 
     test('the swatch in the key is the mark on the chart', () {
