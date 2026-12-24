@@ -8862,10 +8862,6 @@
   "@sleepDetailTemp": {
     "description": "Short label for skin temperature in the scrub readout card."
   },
-  "sleepDetailTempRelative": "อุณหภูมิ (สัมพัทธ์)",
-  "@sleepDetailTempRelative": {
-    "description": "Short label for the scrub readout card's skin-temperature value, which is a relative sensor deviation from that day's median, not degrees. Keep the 'relative' meaning."
-  },
   "sleepDetailNotMeasuredCap": "ยังไม่ได้วัด",
   "@sleepDetailNotMeasuredCap": {
     "description": "Capitalized, standalone label shown in place of a stage pill when the instant was not recorded."

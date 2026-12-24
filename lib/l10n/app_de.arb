@@ -1929,7 +1929,6 @@
   "sleepDetailHrv": "HRV",
   "sleepDetailBreathing": "Atmung",
   "sleepDetailTemp": "Temp.",
-  "sleepDetailTempRelative": "Temp. (rel.)",
   "sleepDetailNotMeasuredCap": "Nicht gemessen",
   "sleepDetailNoSignalAtMoment": "Zu diesem Zeitpunkt liegen keine Sensordaten vor.",
   "sleepDetailStageAwake": "Wach",

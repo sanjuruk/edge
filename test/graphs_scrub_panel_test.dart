@@ -473,6 +473,10 @@ void main() {
                   'resp': [
                     {'t': onset + 14400, 'v': 17.5}
                   ],
+                  'skin_temp': [
+                    {'t': onset, 'v': 237.8},
+                    {'t': wake, 'v': 237.8}
+                  ],
                 }
               : {},
         );
@@ -541,11 +545,26 @@ void main() {
       });
     }
 
+    testWidgets('the times sit under the bars, not under the stage names',
+        (t) async {
+      await pump(t);
+      final bars = t.getRect(plot('Hypnogram'));
+      final frame =
+          find.ancestor(of: plot('Hypnogram'), matching: find.byType(ChartFrame));
+      Rect time(String s) =>
+          t.getRect(find.descendant(of: frame, matching: find.text(s)));
+      expect(time('23:00').left, moreOrLessEquals(bars.left));
+      expect(time('03:00').center.dx, moreOrLessEquals(bars.center.dx));
+      expect(time('07:00').right, moreOrLessEquals(bars.right));
+    });
+
     testWidgets('SELECTED shows the stage and EVERY signal at that instant, '
         'and a dash where one was not recorded', (t) async {
       await pump(t);
       final panels = find.byKey(_panelKey);
       expect(panels, findsNWidgets(2), reason: 'no panels under the charts');
+      expect(find.textContaining('237'), findsNothing,
+          reason: 'a raw sensor delta is a line, never a figure');
       // 01:00: deep sleep; heart rate and HRV were both recorded here.
       await scrub(t, 'Hypnogram', .25);
       for (var i = 0; i < 2; i++) {

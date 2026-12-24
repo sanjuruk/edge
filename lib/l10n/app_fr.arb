@@ -1862,7 +1862,6 @@
   "sleepDetailHrv": "VFC",
   "sleepDetailBreathing": "Respiration",
   "sleepDetailTemp": "Temp.",
-  "sleepDetailTempRelative": "Temp. (rel.)",
   "sleepDetailNotMeasuredCap": "Non mesuré",
   "sleepDetailNoSignalAtMoment": "Aucun signal enregistré à cet instant.",
   "sleepDetailStageAwake": "Éveil",
