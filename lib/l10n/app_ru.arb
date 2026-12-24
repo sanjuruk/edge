@@ -10187,6 +10187,7 @@
   "sleepLiveTooLong": "Это дольше, чем одна ночь. Укажите, когда вы на самом деле лежали в постели.",
   "sleepLiveReplaceTitle": "Заменить сохранённую ночь?",
   "sleepLiveReplaceBody": "За этот день уже сохранено время с {savedFrom} до {savedTo}. Оно будет заменено на {from} – {to}.",
+  "@sleepLiveReplaceBody": {"placeholders": {"savedFrom": {"type": "String"}, "savedTo": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
   "sleepLiveReplaceYes": "Заменить",
   "sleepLiveReplaceNo": "Оставить сохранённую ночь",
   "sleepLiveEndFailed": "Не удалось сохранить эту ночь. Попробуйте ещё раз.",
