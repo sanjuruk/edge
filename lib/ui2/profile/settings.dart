@@ -1340,7 +1340,7 @@ class MoreSettingsView extends StatelessWidget {
                       sub: l?.settingsVitalsOnlyRowSub ??
                           'Only shows vitals and hides scores. Scores '
                               'are still calculated and saved',
-                      value: vitalsOnly ? on : off,
+                      toggle: vitalsOnly,
                       chevron: false,
                       onTap: onToggleVitalsOnly),
                   SetRow(LucideIcons.clock, C.teal,
