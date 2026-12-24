@@ -48,16 +48,18 @@ class C {
   static const pink = Color(0xFFEC4899);
   static const indigo = Color(0xFF6366F1);
 
-  /// Two light blues the ramps need and nothing else does: the light-sleep
-  /// lane sits between REM and deep, and zone 1 sits below `blue`. They live
-  /// here rather than inside the painters because a palette that is partly in
-  /// theme.dart and partly in charts.dart is two palettes.
+  /// Two light blues: [blueSoft] is zone 1, below `blue`, and [sky] marks
+  /// watched time and body weight. They live here rather than inside the
+  /// painters because a palette that is partly in theme.dart and partly in
+  /// charts.dart is two palettes.
   static const sky = Color(0xFF7DD3FC);
   static const blueSoft = Color(0xFF93C5FD);
 
-  /// The light-sleep lane in the LIGHT theme. [sky] is too pale to darken: by
-  /// the time it shows up on white it has turned to slate.
-  static const skyDeep = Color(0xFF1E88E5);
+  /// The four sleep stages, one set for both themes. See `Hypnogram.cols`.
+  static const sleepAwake = Color(0xFFE96B15);
+  static const sleepRem = Color(0xFF109284);
+  static const sleepLight = Color(0xFF1A77C8);
+  static const sleepDeep = Color(0xFF5659D1);
 
   /// The route ramp, and only the route ramp.
   ///
@@ -126,7 +128,8 @@ class C {
   /// adding it here means it ships unverified.
   static const all = <Color>[
     green, greenD, blue, purple, orange, red, teal, yellow, pink, indigo,
-    sky, blueSoft, skyDeep,
+    sky, blueSoft,
+    sleepAwake, sleepRem, sleepLight, sleepDeep,
     domHome, domSleep, domHealth, domFood, domMove, domMind,
   ];
 }
@@ -180,13 +183,12 @@ class P {
     return _solve(flat, toward, Color.alphaBlend(wash(accent), card2), dark);
   }
 
-  /// [accent] as a MARK: a ring arc, never text. In the light theme it is held
-  /// to WCAG 1.4.11's 3:1 for graphics, not text's 4.5:1, and darkened toward
-  /// black rather than the navy ink, so it stays vivid on white. The dark
-  /// theme's [on] is already the bright colour, so it is used as is.
-  Color mark(Color accent) => dark
-      ? on(accent)
-      : _solve(accent, C.black, card2, dark, floor: markFloor);
+  /// [accent] as a MARK: a ring arc, never text. One colour for both themes,
+  /// held to WCAG 1.4.11's 3:1 for graphics rather than text's 4.5:1. Solved on
+  /// the light surface, where it is hard; what comes out clears the dark card.
+  /// Darkened toward black, not the navy ink, which greys a hue out.
+  Color mark(Color accent) =>
+      _solve(accent, C.black, C.n100, false, floor: markFloor);
 
   /// [accent] rendered as a FILLED surface under [inkOnFill], darkened until
   /// white text on it clears [_aa]. Buttons, chips, CTA badges.

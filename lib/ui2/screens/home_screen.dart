@@ -1912,7 +1912,7 @@ List<RingArc>? _stageArcs(_RingState r, P p) {
   if (arcs == null || arcs.every((a) => a.kind == SleepArcKind.solid)) {
     return null;
   }
-  final cols = Hypnogram.cols(p);
+  const cols = Hypnogram.cols;
   return [
     for (final a in arcs)
       RingArc(
@@ -1953,19 +1953,18 @@ class _Dial extends StatelessWidget {
         painter: r.z != null
             ? BaselineGauge(r.z!,
                 twoSided: r.twoSided,
-                // The sleep ring's own shading, at its main (Light) arc's
-                // lightness, so the three rings read as one set.
+                // Marks, like the score rings and the sleep ring's arcs.
                 // A reading still settling is drawn grey, as the provisional
                 // sleep ring's arcs are.
                 good: r.provisional
                     ? p.ink3
-                    : Hypnogram.shadeAs(p, C.green, SleepStage.light),
+                    : p.mark(C.green),
                 mid: r.provisional
                     ? p.ink3
-                    : Hypnogram.shadeAs(p, C.orange, SleepStage.light),
+                    : p.mark(C.orange),
                 bad: r.provisional
                     ? p.ink3
-                    : Hypnogram.shadeAs(p, C.red, SleepStage.light),
+                    : p.mark(C.red),
                 dot: p.card,
                 stroke: stroke,
                 range: r.range,

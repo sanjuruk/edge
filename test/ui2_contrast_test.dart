@@ -122,14 +122,19 @@ void main() {
   group('a mark is measured like a label', () {
     themes.forEach((name, p) {
       final marks = <String, Color>{
-        for (final e in Hypnogram.cols(p).entries) 'hypnogram ${e.key.name}': e.value,
+        for (final e in Hypnogram.cols.entries) 'hypnogram ${e.key.name}': e.value,
         for (var i = 0; i < ZoneRows.cols(p).length; i++)
           'zone ${i + 1}': ZoneRows.cols(p)[i],
       };
       marks.forEach((what, ink) {
-        final floor = what.startsWith('hypnogram') ? P.markFloor : _aa;
+        // One lane set serves both themes, so it is held to the surfaces the
+        // charts and rings are drawn on: the page and the card, not `card2`.
+        final lane = what.startsWith('hypnogram');
+        final floor = lane ? P.markFloor : _aa;
         test('$name · $what against the card it is drawn on', () {
-          for (final s in {'bg': p.bg, 'card': p.card, 'card2': p.card2}.entries) {
+          for (final s in {
+            'bg': p.bg, 'card': p.card, if (!lane) 'card2': p.card2,
+          }.entries) {
             final r = P.contrast(ink, s.value);
             expect(r, greaterThanOrEqualTo(floor),
                 reason: '$what measures ${r.toStringAsFixed(2)}:1 on ${s.key} '
@@ -142,22 +147,30 @@ void main() {
     themes.forEach((name, p) {
       test('$name · a lane name and a ring arc clear their floors', () {
         for (final s in [p.bg, p.card, p.card2]) {
-          for (final lane in Hypnogram.cols(p).values) {
+          for (final lane in Hypnogram.cols.values) {
             expect(P.contrast(p.on(lane), s), greaterThanOrEqualTo(_aa));
           }
-          for (final a in C.all) {
-            expect(P.contrast(p.mark(a), s), greaterThanOrEqualTo(P.markFloor));
+        }
+        for (final a in C.all) {
+          for (final s in [p.bg, p.card]) {
+            expect(P.contrast(p.mark(a), s), greaterThanOrEqualTo(P.markFloor),
+                reason: '$a');
           }
         }
       });
     });
 
-    test('light and deep sleep stay blue on a light card', () {
-      // Darkened to 8:1 and 11:1 toward navy ink, light sleep came out slate
-      // (#2E4C65) and deep near-black. Contrast alone cannot catch that.
-      final ink = Hypnogram.cols(const P(false));
+    test('a ring arc is the same colour in both themes', () {
+      for (final a in C.all) {
+        expect(const P(true).mark(a), const P(false).mark(a));
+      }
+    });
+
+    test('light and deep sleep are vivid blues, not slate or near-black', () {
+      // The light theme once drew them at #2E4C65 and #1B3564, which passed
+      // every contrast check here. Contrast alone cannot catch that.
       for (final s in [SleepStage.light, SleepStage.deep]) {
-        final hsv = HSVColor.fromColor(ink[s]!);
+        final hsv = HSVColor.fromColor(Hypnogram.cols[s]!);
         expect(hsv.hue, inInclusiveRange(200, 250), reason: s.name);
         expect(hsv.saturation, greaterThan(.55), reason: s.name);
         expect(hsv.value, greaterThan(.7), reason: s.name);
@@ -167,29 +180,19 @@ void main() {
     test('the swatch in the key is the mark on the chart', () {
       // The legend is the only way to read a multi-colour chart, so a legend
       // solved differently from the plot is a key to a different picture.
-      for (final p in themes.values) {
-        expect([for (final (_, c) in Hypnogram.legend(p)) c],
-            [for (final s in SleepStage.values) Hypnogram.cols(p)[s]]);
-      }
+      expect([for (final (_, c) in Hypnogram.legend()) c],
+          [for (final s in SleepStage.values) Hypnogram.cols[s]]);
     });
 
-    test('the sleep lanes run light to dark in both themes', () {
+    test('the sleep lanes run light to dark', () {
       // Awake palest, deep darkest, by luminance, so the order reads without
       // hue — and each step is far enough from the next to tell apart.
-      for (final p in themes.values) {
-        final ink = Hypnogram.cols(p);
-        final lum = [
-          for (final s in SleepStage.values) ink[s]!.computeLuminance(),
-        ];
-        for (var i = 1; i < lum.length; i++) {
-          expect(lum[i], lessThan(lum[i - 1]),
-              reason: '${SleepStage.values[i].name} must be darker than '
-                  '${SleepStage.values[i - 1].name} (dark: ${p.dark})');
-          expect(
-              P.contrast(ink[SleepStage.values[i]]!,
-                  ink[SleepStage.values[i - 1]]!),
-              greaterThan(1.2));
-        }
+      final ink = [for (final s in SleepStage.values) Hypnogram.cols[s]!];
+      for (var i = 1; i < ink.length; i++) {
+        final name = SleepStage.values[i].name;
+        expect(ink[i].computeLuminance(), lessThan(ink[i - 1].computeLuminance()),
+            reason: name);
+        expect(P.contrast(ink[i], ink[i - 1]), greaterThan(1.2), reason: name);
       }
     });
   });

@@ -624,10 +624,9 @@ void main() {
 
   group('legends are derived from the palette, never retyped', () {
     test('every sleep stage has a key', () {
-      const p = P(false);
-      expect(Hypnogram.legend(p).map((e) => e.$2),
-          SleepStage.values.map((s) => Hypnogram.cols(p)[s]));
-      expect(Hypnogram.legend(p).map((e) => e.$1),
+      expect(Hypnogram.legend().map((e) => e.$2),
+          SleepStage.values.map((s) => Hypnogram.cols[s]));
+      expect(Hypnogram.legend().map((e) => e.$1),
           ['Awake', 'REM', 'Light', 'Deep']);
     });
 
@@ -747,7 +746,7 @@ void main() {
       await tester.pumpWidget(_host(ChartFrame(
         title: 'Last night',
         unit: 'stages',
-        legend: Hypnogram.legend(const P(false)),
+        legend: Hypnogram.legend(),
         child: CustomPaint(
             painter: Hypnogram(const [SleepStage.deep], const P(false))),
       )));
@@ -844,7 +843,7 @@ void main() {
             unit: 'ms',
             yAxis: AxisSpec(min: 0, max: 480, format: axisHm),
             xLabels: const ['22:30', '02:00', '05:30', '07:10'],
-            legend: Hypnogram.legend(P(b == Brightness.dark)),
+            legend: Hypnogram.legend(),
             footnote: 'Relative to your own 14-night baseline.',
             child: CustomPaint(painter: LineChart(const [40.0, 90.0], C.teal)),
           ),

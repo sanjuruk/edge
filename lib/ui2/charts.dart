@@ -885,7 +885,7 @@ extension SleepStageX on SleepStage {
 /// painter has no opinion about what a night looks like.
 class Hypnogram extends CustomPainter implements GuidePlot {
   @override
-  Color get guideLineColor => cols(p)[SleepStage.light]!;
+  Color get guideLineColor => cols[SleepStage.light]!;
   final List<SleepStage> stages;
   final double t;
 
@@ -898,93 +898,25 @@ class Hypnogram extends CustomPainter implements GuidePlot {
 
   Hypnogram(this.stages, this.p, {this.t = 1});
 
-  static const pigment = <SleepStage, Color>{
-    SleepStage.awake: C.orange,
-    SleepStage.rem: C.teal,
-    SleepStage.light: C.sky,
-    SleepStage.deep: C.blue,
+  /// The lane colours, the same in both themes so a stage keeps its identity
+  /// when the phone switches. Fixed values, because the window is narrow: each
+  /// clears 3:1 ([P.markFloor]) on the page and the card of BOTH themes, and
+  /// they still run palest to darkest, awake to deep, in even steps, so the
+  /// order reads without hue. `ui2_contrast_test` holds all of that.
+  ///
+  /// These are marks, not text: a word in a lane's colour goes through [P.on].
+  static const cols = <SleepStage, Color>{
+    SleepStage.awake: C.sleepAwake,
+    SleepStage.rem: C.sleepRem,
+    SleepStage.light: C.sleepLight,
+    SleepStage.deep: C.sleepDeep,
   };
-
-  /// [pigment] for the light theme, where light and deep sleep start from
-  /// colours that are still blue once they are dark enough for a white card.
-  static const _lightPigment = <SleepStage, Color>{
-    SleepStage.awake: C.orange,
-    SleepStage.rem: C.teal,
-    SleepStage.light: C.skyDeep,
-    SleepStage.deep: C.indigo,
-  };
-  static Map<SleepStage, Color> pigmentOf(P p) =>
-      p.dark ? pigment : _lightPigment;
-
-  /// Contrast each lane is drawn at against the worst surface it can sit on,
-  /// lightest lane first. Ordered so the ramp runs light to dark in BOTH
-  /// themes: awake is the palest mark and deep the darkest. On a light card
-  /// darker means more contrast; on a dark card it means less, so the targets
-  /// flip. The light theme starts at the 3:1 floor for graphics
-  /// ([P.markFloor]): four steps up from 4.5 ended at 11:1, where every hue is
-  /// near-black. So a lane colour is a mark, not text: a word in it goes
-  /// through [P.on].
-  static const _lightTheme = [3.05, 3.7, 4.5, 5.7];
-  static const _darkTheme = [11.0, 8.2, 6.2, 4.6];
-
-  /// The lane colours as drawn. Each keeps its hue and is pushed lighter or
-  /// darker until it hits its step on the ramp, so the four lanes differ by
-  /// lightness as well as hue and by lane position on top of that.
-  static final _colsCache = <bool, Map<SleepStage, Color>>{};
-  static Map<SleepStage, Color> cols(P p) => _colsCache[p.dark] ??= Map.unmodifiable({
-        for (final s in SleepStage.values)
-          s: _shade(p, pigmentOf(p)[s]!,
-              (p.dark ? _darkTheme : _lightTheme)[s.index]),
-      });
-
-  /// Any [hue] shaded to [lane]'s step on the ramp, so another ring drawn
-  /// beside the sleep ring (the no-scores gauges) sits at the same lightness.
-  static Color shadeAs(P p, Color hue, SleepStage lane) =>
-      _shade(p, hue, (p.dark ? _darkTheme : _lightTheme)[lane.index]);
-
-  static double _worst(P p, Color c) => [p.bg, p.card, p.card2]
-      .map((b) => P.contrast(c, b))
-      .reduce(min);
-
-  /// [hue] moved toward white or black, or back toward the surface, until it
-  /// measures [target] against the worst surface. Bisection, like the solver
-  /// in theme.dart; the result always clears [target].
-  static Color _shade(P p, Color hue, double target) {
-    // Black, not the navy ink: navy greys a hue out, black only deepens it.
-    final toward = p.dark ? C.white : C.black;
-    if (_worst(p, hue) >= target) {
-      // Already past the step: walk back toward the surface, keeping the
-      // last colour that still clears it.
-      var lo = 0.0, hi = 1.0;
-      for (var i = 0; i < 24; i++) {
-        final mid = (lo + hi) / 2;
-        if (_worst(p, Color.lerp(hue, p.card2, mid)!) >= target) {
-          lo = mid;
-        } else {
-          hi = mid;
-        }
-      }
-      return Color.lerp(hue, p.card2, lo)!;
-    }
-    var lo = 0.0, hi = 1.0;
-    for (var i = 0; i < 24; i++) {
-      final mid = (lo + hi) / 2;
-      if (_worst(p, Color.lerp(hue, toward, mid)!) >= target) {
-        hi = mid;
-      } else {
-        lo = mid;
-      }
-    }
-    return Color.lerp(hue, toward, hi)!;
-  }
 
   /// Hand straight to `ChartFrame.legend`. Derived from [cols] rather than
   /// retyped, so a lane can never be recoloured without its key following, and
   /// the swatch is the mark's real colour rather than the pigment behind it.
-  static List<(String, Color)> legend(P p, [AppLocalizations? l]) {
-    final ink = cols(p);
-    return [for (final s in SleepStage.values) (s.label(l), ink[s]!)];
-  }
+  static List<(String, Color)> legend([AppLocalizations? l]) =>
+      [for (final s in SleepStage.values) (s.label(l), cols[s]!)];
 
   /// One column per drawable slot, with a STATED precedence: awake wins.
   ///
@@ -1025,7 +957,7 @@ class Hypnogram extends CustomPainter implements GuidePlot {
     final v = columns(stages, (s.width / 2).floor());
     final lane = s.height / 4, w = s.width / v.length;
     final n = (v.length * t.clamp(0, 1)).round().clamp(1, v.length);
-    final ink = cols(p);
+    const ink = cols;
 
     // Drawn as RUNS, not columns. One rect per column left a 0.8 pt gap between
     // every pair of neighbours, so a solid two-hour stretch of light sleep came

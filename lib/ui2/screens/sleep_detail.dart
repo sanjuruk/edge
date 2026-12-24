@@ -2080,7 +2080,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final t = scrubbed ? _scrubT! : t1;
 
     final (known, stage) = SleepData.stageAt(n, t);
-    final pigment = stage == null ? null : Hypnogram.pigmentOf(p)[stage];
+    final pigment = stage == null ? null : Hypnogram.cols[stage];
     final stageInk = pigment == null ? null : p.on(pigment);
     String sentence(String s) =>
         s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
@@ -2139,7 +2139,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       List<SleepStage?> stages, Map<String, dynamic> n, double lane, Map<SleepStage, String> totals,
   ) {
     final l = AppLocalizations.of(c);
-    final ink = Hypnogram.cols(p);
+    const ink = Hypnogram.cols;
     final scaler = MediaQuery.textScalerOf(c);
     final dir = Directionality.of(c);
     final nameStyle = F.over.copyWith(fontWeight: FontWeight.w600);
@@ -2183,9 +2183,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     style: coloured
-                        // Text: a light-theme lane only clears 3:1.
-                        ? nameStyle.copyWith(
-                            color: p.dark ? ink[s] : p.on(ink[s]!))
+                        // Text: a lane's own colour only clears 3:1.
+                        ? nameStyle.copyWith(color: p.on(ink[s]!))
                         : F.over.copyWith(color: p.ink2),
                   ),
                 ),
@@ -2324,7 +2323,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final r = device || n['sleep_source'] == 'vendor_staged' ? null : _ranges(n);
     // The same figures, and the same colours, as the lanes on the chart.
     final totals = _stageTotals(n, device: device);
-    final ink = Hypnogram.cols(P.of(c));
+    const ink = Hypnogram.cols;
     final rows = <(String, String, Color)>[
       for (final s in const [
         SleepStage.deep,
