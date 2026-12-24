@@ -1379,7 +1379,7 @@ class MoreSettingsView extends StatelessWidget {
                           'Street map under your route during a run, walk or '
                               'ride. Asks CARTO for the tiles around your '
                               'position. Off, the route draws on its own',
-                      value: liveMap ? on : off,
+                      toggle: liveMap,
                       chevron: false,
                       onTap: onToggleLiveMap),
                   SetRow(LucideIcons.sunMoon, C.indigo,
@@ -1399,7 +1399,7 @@ class MoreSettingsView extends StatelessWidget {
                       sub: l?.settingsAutoPauseRowSub ??
                           'Pauses a GPS run, walk or ride when you stop and '
                               'resumes once you are moving fast enough again',
-                      value: autoPause ? on : off,
+                      toggle: autoPause,
                       chevron: false,
                       onTap: onToggleAutoPause),
                 ]),
