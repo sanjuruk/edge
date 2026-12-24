@@ -898,13 +898,22 @@ class Hypnogram extends CustomPainter implements GuidePlot {
 
   Hypnogram(this.stages, this.p, {this.t = 1});
 
+  /// The hue a stage's NAME is written in, through [P.on]. Text cannot use
+  /// [cols]: too pale to read on white, and muddy once darkened.
+  static const pigment = <SleepStage, Color>{
+    SleepStage.awake: C.orange,
+    SleepStage.rem: C.teal,
+    SleepStage.light: C.sky,
+    SleepStage.deep: C.blue,
+  };
+
   /// The lane colours, the same in both themes so a stage keeps its identity
-  /// when the phone switches. Fixed values, because the window is narrow: each
-  /// clears 3:1 ([P.markFloor]) on the page and the card of BOTH themes, and
-  /// they still run palest to darkest, awake to deep, in even steps, so the
-  /// order reads without hue. `ui2_contrast_test` holds all of that.
+  /// when the phone switches. They run palest to darkest, awake to deep, so
+  /// the order reads without hue.
   ///
-  /// These are marks, not text: a word in a lane's colour goes through [P.on].
+  /// Chosen on the dark card, where each clears 4.5:1. On a white one only deep
+  /// clears 3:1 and awake is 1.4:1: a deliberate exception, made because the
+  /// chart names every lane and prints its total beside it.
   static const cols = <SleepStage, Color>{
     SleepStage.awake: C.sleepAwake,
     SleepStage.rem: C.sleepRem,

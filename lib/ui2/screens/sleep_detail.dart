@@ -2080,7 +2080,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final t = scrubbed ? _scrubT! : t1;
 
     final (known, stage) = SleepData.stageAt(n, t);
-    final pigment = stage == null ? null : Hypnogram.cols[stage];
+    final pigment = stage == null ? null : Hypnogram.pigment[stage];
     final stageInk = pigment == null ? null : p.on(pigment);
     String sentence(String s) =>
         s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
@@ -2183,8 +2183,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     style: coloured
-                        // Text: a lane's own colour only clears 3:1.
-                        ? nameStyle.copyWith(color: p.on(ink[s]!))
+                        ? nameStyle.copyWith(
+                            color: p.dark
+                                ? ink[s]
+                                : p.on(Hypnogram.pigment[s]!))
                         : F.over.copyWith(color: p.ink2),
                   ),
                 ),

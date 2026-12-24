@@ -48,18 +48,18 @@ class C {
   static const pink = Color(0xFFEC4899);
   static const indigo = Color(0xFF6366F1);
 
-  /// Two light blues: [blueSoft] is zone 1, below `blue`, and [sky] marks
-  /// watched time and body weight. They live here rather than inside the
-  /// painters because a palette that is partly in theme.dart and partly in
-  /// charts.dart is two palettes.
+  /// Two light blues the ramps need and nothing else does: the light-sleep
+  /// lane sits between REM and deep, and zone 1 sits below `blue`. They live
+  /// here rather than inside the painters because a palette that is partly in
+  /// theme.dart and partly in charts.dart is two palettes.
   static const sky = Color(0xFF7DD3FC);
   static const blueSoft = Color(0xFF93C5FD);
 
   /// The four sleep stages, one set for both themes. See `Hypnogram.cols`.
-  static const sleepAwake = Color(0xFFE96B15);
-  static const sleepRem = Color(0xFF109284);
-  static const sleepLight = Color(0xFF1A77C8);
-  static const sleepDeep = Color(0xFF5659D1);
+  static const sleepAwake = Color(0xFFFDD3B5);
+  static const sleepRem = Color(0xFF62CFC3);
+  static const sleepLight = Color(0xFF68AED0);
+  static const sleepDeep = Color(0xFF498BF7);
 
   /// The route ramp, and only the route ramp.
   ///
@@ -112,7 +112,6 @@ class C {
   static const n50 = Color(0xFFF8FAFC);
 
   static const white = Color(0xFFFFFFFF);
-  static const black = Color(0xFF000000);
 
   /// Each domain owns an accent — the mental map is colour-coded, and the map
   /// is the point. Today, Sleep, Activity and Health are the four tabs; food
@@ -183,16 +182,15 @@ class P {
     return _solve(flat, toward, Color.alphaBlend(wash(accent), card2), dark);
   }
 
-  /// [accent] as a MARK: a ring arc, never text. One colour for both themes,
-  /// held to WCAG 1.4.11's 3:1 for graphics rather than text's 4.5:1. Solved on
-  /// the light surface, where it is hard; what comes out clears the dark card.
-  /// Darkened toward black, not the navy ink, which greys a hue out.
-  Color mark(Color accent) =>
-      _solve(accent, C.black, C.n100, false, floor: markFloor);
+  /// [accent] as a MARK: a ring arc, never text. Both themes draw the dark
+  /// theme's colour, so a ring keeps its identity when the theme switches.
+  /// That is a deliberate exception to the floor: on a white card most of
+  /// these are under 3:1, so the number under a ring has to carry the reading.
+  Color mark(Color accent) => const P(true).on(accent);
 
   /// [accent] rendered as a FILLED surface under [inkOnFill], darkened until
   /// white text on it clears [_aa]. Buttons, chips, CTA badges.
-  Color fill(Color accent) => _solve(accent, C.black, C.white, false);
+  Color fill(Color accent) => _solve(accent, const Color(0xFF000000), C.white, false);
 
   /// A tinted wash of [accent] — the InsightCard / Pill / active-tab
   /// background. Never carries text of its own colour; pair it with [on].
@@ -224,30 +222,26 @@ class P {
   }
 
   // ── the solver ──────────────────────────────────────────────────────────
-  // WCAG 2.1 AA for body text. A caption that is "technically an indicator" is
-  // how the 2.20:1 tokens got shipped, so anything with letters in it is held
-  // to this one. Only shapes (ring arcs, sleep lanes) may use [markFloor].
+  // WCAG 2.1 AA for body text. Non-text UI is allowed 3:1, but a caption that
+  // is "technically an indicator" is how the 2.20:1 tokens got shipped, so
+  // there is one floor here and it is the strict one.
   static const _aa = 4.5;
-
-  /// WCAG 2.1 SC 1.4.11, graphical objects.
-  static const markFloor = 3.0;
 
   static final _cache = <int, Color>{};
 
   /// Binary-search the lerp from [c] toward [toward] for the first colour that
-  /// clears [floor] against [against]. 24 steps is well past 8-bit resolution.
-  static Color _solve(Color c, Color toward, Color against, bool dark,
-      {double floor = _aa}) {
+  /// clears [_aa] against [against]. 24 steps is well past 8-bit resolution.
+  static Color _solve(Color c, Color toward, Color against, bool dark) {
     final key = Object.hash(c.toARGB32(), toward.toARGB32(),
-        against.toARGB32(), dark, floor);
+        against.toARGB32(), dark);
     final hit = _cache[key];
     if (hit != null) return hit;
     var out = c;
-    if (contrast(c, against) < floor) {
+    if (contrast(c, against) < _aa) {
       var lo = 0.0, hi = 1.0;
       for (var i = 0; i < 24; i++) {
         final mid = (lo + hi) / 2;
-        if (contrast(Color.lerp(c, toward, mid)!, against) >= floor) {
+        if (contrast(Color.lerp(c, toward, mid)!, against) >= _aa) {
           hi = mid;
         } else {
           lo = mid;
