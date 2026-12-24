@@ -37,6 +37,7 @@ import '../compute/derivation_engine.dart'
         runCancellableIsolate,
         kOvernightGiveUpSec,
         kPinWakeToleranceSec,
+        appOpenConfirmsWake,
         pinnableNight,
         overnightSettled,
         recoveryStateOf,
@@ -638,6 +639,56 @@ class LocalDb {
   static Future<void> setForeground(bool foreground) {
     _foreground = foreground;
     return foreground ? Future<void>.value() : _retireReader();
+  }
+
+  static int? _appOpenedSec;
+  static int? _appLeftSec;
+  static int? _awakeUntilSec;
+
+  /// The app came on screen, or left it. Only a real `resumed` may report
+  /// true: iOS also starts the app in the background, with no one looking.
+  // ponytail: in memory only. A process killed after the user leaves goes back
+  // to the 30 min rule until the next open; persist it if widgets need more.
+  static void setAppOpen(bool open, {DateTime? now}) {
+    final at = (now ?? DateTime.now()).millisecondsSinceEpoch ~/ 1000;
+    if (!open) {
+      if (_appOpenedSec != null) _appLeftSec ??= at;
+    } else if (_appOpenedSec == null || _appLeftSec != null) {
+      _appOpenedSec = at;
+      _appLeftSec = null;
+    }
+  }
+
+  @visibleForTesting
+  static void debugResetAppOpen() =>
+      _appOpenedSec = _appLeftSec = _awakeUntilSec = null;
+
+  /// Whether the user has been in the app since this wake
+  /// ([appOpenConfirmsWake]). Once shown it holds for that wake, so leaving
+  /// the app, or opening it again before the band syncs, does not take the
+  /// number away. Sleeping on moves the wake later and ends it.
+  static bool _wakeSeen({
+    required int? wakeSec,
+    required int? onsetSec,
+    required int dataEdgeSec,
+    required int nowSec,
+  }) {
+    final opened = _appOpenedSec;
+    if (wakeSec == null || onsetSec == null || opened == null) return false;
+    final seen = _appLeftSec ?? nowSec;
+    if (appOpenConfirmsWake(
+      wakeSec: wakeSec,
+      onsetSec: onsetSec,
+      dataEdgeSec: dataEdgeSec,
+      openedSec: opened,
+      seenSec: seen,
+    )) {
+      _awakeUntilSec = seen;
+    }
+    final until = _awakeUntilSec;
+    return until != null &&
+        wakeSec <= until &&
+        pinnableNight(wakeSec: wakeSec, onsetSec: onsetSec);
   }
 
   static Future<void> _retireReader({bool drainAll = true}) {
@@ -15852,6 +15903,7 @@ class LocalDb {
       final windowVal = windowMap is Map ? windowMap['value'] : null;
       final offsetMs = windowVal is Map ? windowVal['offset_ms'] : null;
       final wakeSec = offsetMs is num ? offsetMs ~/ 1000 : null;
+      final onsetMs = windowVal is Map ? windowVal['onset_ms'] : null;
       // A night is judged on the edge its row was derived against
       // (`data_edge_sec`), so wake and edge share one substrate: a later band
       // sync must not settle a row still holding the partial night, and an
@@ -15868,6 +15920,12 @@ class LocalDb {
           // that this row was not derived on leaves the band's edge past it.
           drainedEmptyAtSec:
               bandEdgeSec > edgeSec ? null : await drainedEmptyAtFor(edgeSec),
+          wakeSeen: _wakeSeen(
+            wakeSec: wakeSec,
+            onsetSec: onsetMs is num ? onsetMs ~/ 1000 : null,
+            dataEdgeSec: edgeSec,
+            nowSec: nowSec,
+          ),
         )?.wire;
       }
       final flags = decoded['flags'];
