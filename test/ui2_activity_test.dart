@@ -18,7 +18,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:openstrap_edge/ui2/profile/profile.dart' show SetRow;
+import 'package:openstrap_edge/ui2/profile/profile.dart'
+    show OnOffSwitch, SetRow;
 import 'package:openstrap_edge/ui2/profile/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
@@ -2631,25 +2632,33 @@ void main() {
         expect(local.map(unrollDateline(local)).toList(), local);
       });
 
-      testWidgets('settings Live map row shows the state and fires the toggle',
+      testWidgets('settings Live map and Auto-pause show a switch and fire it',
           (t) async {
-        t.view.physicalSize = const Size(390 * 3, 2400 * 3);
+        t.view.physicalSize = const Size(390 * 3, 3000 * 3);
         t.view.devicePixelRatio = 3;
         addTearDown(t.view.reset);
-        var taps = 0;
-        Widget row(bool on) => MaterialApp(
+        final taps = <String>[];
+        Widget rows({bool map = false, bool pause = false}) => MaterialApp(
             home: MoreSettingsView(
-                version: '1', liveMap: on, onToggleLiveMap: () => taps++));
-        await t.pumpWidget(row(false));
-        expect(
-            t.widget<SetRow>(find.widgetWithText(SetRow, 'Live map')).value,
-            'Off');
+                version: '1',
+                liveMap: map,
+                autoPause: pause,
+                onToggleLiveMap: () => taps.add('map'),
+                onToggleAutoPause: () => taps.add('pause')));
+        bool switchOn(String title) => t
+            .widget<OnOffSwitch>(find.descendant(
+                of: find.widgetWithText(SetRow, title),
+                matching: find.byType(OnOffSwitch)))
+            .on;
+        await t.pumpWidget(rows(map: true));
+        expect(switchOn('Live map'), isTrue);
+        expect(switchOn('Auto-pause'), isFalse);
         await t.tap(find.text('Live map'));
-        expect(taps, 1);
-        await t.pumpWidget(row(true));
-        expect(
-            t.widget<SetRow>(find.widgetWithText(SetRow, 'Live map')).value,
-            'On');
+        await t.tap(find.text('Auto-pause'));
+        expect(taps, ['map', 'pause']);
+        await t.pumpWidget(rows(pause: true));
+        expect(switchOn('Live map'), isFalse);
+        expect(switchOn('Auto-pause'), isTrue);
       });
 
       testWidgets('the map takes two-finger gestures only, so a swipe scrolls',

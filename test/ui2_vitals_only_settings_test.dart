@@ -1,12 +1,12 @@
 // The Vitals only setting: off is the four tabs, on is one screen of vitals.
-// Off by default, saved across launches, and an On/Off row in Settings › App
-// between Appearance and Time format that toggles on tap.
+// Off by default, saved across launches, and a switch row in Settings ›
+// App between Appearance and Time format that toggles on tap.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/state/vitals_only.dart';
-import 'package:openstrap_edge/ui2/profile/profile.dart' show SetRow;
+import 'package:openstrap_edge/ui2/profile/profile.dart' show OnOffSwitch, SetRow;
 import 'package:openstrap_edge/ui2/profile/settings.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,23 +60,25 @@ void main() {
     expect(appearance < row && row < time, isTrue);
   });
 
-  // The value sits on the same row as the title, so find it within the row.
-  Finder valueOf(String v) => find.descendant(
+  Finder inRow(Finder f) => find.descendant(
       of: find.ancestor(
           of: find.text('Vitals only'), matching: find.byType(SetRow)),
-      matching: find.text(v));
+      matching: f);
+  bool switchOn(WidgetTester t) =>
+      t.widget<OnOffSwitch>(inRow(find.byType(OnOffSwitch))).on;
 
-  testWidgets('shows Off or On with its sub-line, and a tap toggles',
-      (t) async {
+  testWidgets('shows a switch, not Off or On, and a tap toggles', (t) async {
     var tapped = false;
     await _pump(t, onTap: () => tapped = true);
-    expect(valueOf('Off'), findsOneWidget);
+    expect(switchOn(t), isFalse);
+    expect(inRow(find.text('Off')), findsNothing);
     expect(find.text('Only shows vitals and hides scores. Scores are '
         'still calculated and saved'), findsOneWidget);
     await t.tap(find.text('Vitals only'));
     expect(tapped, isTrue);
 
     await _pump(t, vitalsOnly: true);
-    expect(valueOf('On'), findsOneWidget);
+    expect(switchOn(t), isTrue);
+    expect(inRow(find.text('On')), findsNothing);
   });
 }
