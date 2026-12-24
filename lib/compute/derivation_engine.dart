@@ -2079,7 +2079,15 @@ import 'vendor_sleep.dart';
 // minutes, not the smoothed series. Staged sleep (light/deep/rem seconds) on
 // stored nights can move; protocol's changes (advertising name fallback, opcode
 // 45 in dangerousCmds) touch no stored number. Stored day output only.
-const int kAlgoVersion = 153;
+// 153 → 154: the walking energy term (v77) gets a cadence it can use. It prices a
+// minute from 100 steps/min up, but the phone's steps were banked per hour, so
+// an hour needed about 6,000 of them, and the strap's on-chip counter never
+// reached it: 6,000 steps in two walks read 0 active kcal. The phone now banks
+// an hour with a walk in five-minute windows, and on a day the strap's counter
+// supplies the steps its own per-minute ticks are the cadence. `calories`,
+// `calories_total` move on days with walks under the HR gate; steps do not
+// change source. The TDEE block names the term's input `measured_step_cadence`.
+const int kAlgoVersion = 154;
 
 /// First algo version whose gen4 skin temp comes from u16@72. Older gen4 (or
 /// unstamped) days hold u16@68 counts and stay out of baselines and records.
@@ -7516,7 +7524,7 @@ class DerivationEngine {
     // the pipeline's early-read mirror below and the second-half
     // `applyDayActivity`. One read, one span list, or the two figures drift.
     final liveSteps = await LocalDb.resolvedStepsForDay(day.date);
-    final stepSpans = [
+    var stepSpans = [
       for (final s in liveSteps.spans) [s.startTs, s.endTs, s.steps],
     ];
     // Step-counter calibration profile, keyed by (family, wearing). Wearing
@@ -7538,6 +7546,8 @@ class DerivationEngine {
         ? null
         : await LocalDb.stepCalibrationProfile(
             daySub.deviceFamily!, counterWearing);
+    stepSpans = counterCadenceSpans(daySub, liveSteps.total, counterProfile) ??
+        stepSpans;
     // PE-1: an admitted wearable's own RMSSD readings over the night the
     // prepare step chose (null for every other family and every band day).
     final deviceRmssd = await deviceNightRmssd(
@@ -10470,7 +10480,7 @@ class DerivationEngine {
         'inputs_used': [
           'hr_1hz',
           'profile',
-          if (walking > 0) 'live_coverage_pedometer',
+          if (walking > 0) 'measured_step_cadence',
           if (sessionCredit > 0) 'saved_session_calories',
         ],
         'note': 'total daily energy: Mifflin BMR floor over the covered day + '
@@ -10837,6 +10847,42 @@ class DerivationEngine {
           placed = upTo;
           return {'start_ts': s.startTs, 'end_ts': s.endTs, 'steps': n};
         }(),
+    ];
+  }
+
+  /// The strap's on-chip counter as one `[startSec, endSec, steps]` span per
+  /// minute, for the walking energy term, on a day its count is the day's step
+  /// answer (the same whole-day rule as [_writeSteps]: it counted more than the
+  /// windowed sources' [liveStepsReal]). Null on any other day, so the caller
+  /// keeps the windowed spans and no walk is priced from both.
+  @visibleForTesting
+  static List<List<int>>? counterCadenceSpans(
+    Substrate daySub,
+    int liveStepsReal,
+    StepCalibrationProfile? profile,
+  ) {
+    final modulus =
+        ana.calibrationFor(_stepCounterModulus, daySub.deviceFamily);
+    final total =
+        hardwareStepsFromCounter(daySub, cumulativeCounterModulus: modulus);
+    if (total == null ||
+        applyStepCalibration(total, profile) <= liveStepsReal) {
+      return null;
+    }
+    final minutes = [
+      for (var m = daySub.tsSec.first ~/ 60; m <= daySub.tsSec.last ~/ 60; m++)
+        (m * 60, (m + 1) * 60),
+    ];
+    final ticks = counterTicksPerWindow(daySub, minutes,
+        cumulativeCounterModulus: modulus)!;
+    return [
+      for (var i = 0; i < minutes.length; i++)
+        if ((ticks[i] ?? 0) > 0)
+          [
+            minutes[i].$1,
+            minutes[i].$2,
+            applyStepCalibration(ticks[i]!, profile),
+          ],
     ];
   }
 
