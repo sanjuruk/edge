@@ -2,7 +2,7 @@
  "day_result": [
   {
    "day_id": "2026-07-13",
-   "algo_version": 153,
+   "algo_version": 154,
    "payload_json": {
     "date": "2026-07-13",
     "day_confidence": 0.6,
@@ -4045,7 +4045,7 @@
      "min": 45,
      "avg": 68
     },
-    "calories": 360.0,
+    "calories": 693.0,
     "absent_notes": {
      "strain": "need_baseline:have=0,need=3"
     },
@@ -23311,7 +23311,7 @@
      "stress": 72.31807947699996,
      "stress_si": 159.4387755102041,
      "spo2": null,
-     "calories": 359.8518200286807,
+     "calories": 692.8583825286807,
      "sleeping_hr_nadir": 47.0,
      "sleeping_hr_nadir_ts": 1783880389.0,
      "waking_hr": 73.60755598517802,
@@ -23335,7 +23335,7 @@
      "active_min": 90.0,
      "quiet_hrr": 0.1542306754450134,
      "trimp_net": null,
-     "calories_total": 1707.6018200286808,
+     "calories_total": 2040.6083825286807,
      "steps": 18240.0,
      "dyn_p90": 0.016945539023250016,
      "nap_min": 0.0,
@@ -23343,16 +23343,17 @@
     },
     "sleep_source": "auto",
     "calories_total": {
-     "value": 1708,
-     "active": 360,
+     "value": 2041,
+     "active": 693,
      "basal": 1348,
      "confidence": 0.5,
      "tier": "ESTIMATE",
      "inputs_used": [
       "hr_1hz",
-      "profile"
+      "profile",
+      "measured_step_cadence"
      ],
-     "note": "total daily energy: Mifflin BMR floor over the covered day + active Keytel surplus over the wake span (HR-flex)"
+     "note": "total daily energy: Mifflin BMR floor over the covered day + active Keytel surplus over the wake span (HR-flex) + measured-cadence walking term (CADENCE-Adults, 333 kcal)"
     },
     "activity": {
      "value": 90,
@@ -26142,11 +26143,11 @@
    "readiness": 72.97413162187452,
    "skipped": 0,
    "partial": 0,
-   "payload_sha256": "714d57a97b68d8506a7ccf1e3bcc6eab727d9b3a775bf7ec86506f69be2bc27f"
+   "payload_sha256": "6087ce1973b3f4d585dce231b19271977cba9f0ae6e6d01f65c1acd74c37ff03"
   },
   {
    "day_id": "2026-07-14",
-   "algo_version": 153,
+   "algo_version": 154,
    "payload_json": {
     "date": "2026-07-14",
     "day_confidence": 0.6,
@@ -30189,7 +30190,7 @@
      "min": 45,
      "avg": 67
     },
-    "calories": 360.0,
+    "calories": 675.0,
     "absent_notes": {
      "strain": "need_baseline:have=1,need=3"
     },
@@ -49307,7 +49308,7 @@
      "stress": 72.31807947699996,
      "stress_si": 159.4387755102041,
      "spo2": null,
-     "calories": 359.8518200286807,
+     "calories": 675.0755700286809,
      "sleeping_hr_nadir": 47.0,
      "sleeping_hr_nadir_ts": 1783966789.0,
      "waking_hr": 73.89752703749873,
@@ -49331,7 +49332,7 @@
      "active_min": 240.0,
      "quiet_hrr": 0.152401853206535,
      "trimp_net": null,
-     "calories_total": 1707.6018200286808,
+     "calories_total": 2022.8255700286809,
      "steps": 17640.0,
      "dyn_p90": 0.6766952190329969,
      "nap_min": 45.0,
@@ -49340,16 +49341,17 @@
     },
     "sleep_source": "auto",
     "calories_total": {
-     "value": 1708,
-     "active": 360,
+     "value": 2023,
+     "active": 675,
      "basal": 1348,
      "confidence": 0.5,
      "tier": "ESTIMATE",
      "inputs_used": [
       "hr_1hz",
-      "profile"
+      "profile",
+      "measured_step_cadence"
      ],
-     "note": "total daily energy: Mifflin BMR floor over the covered day + active Keytel surplus over the wake span (HR-flex)"
+     "note": "total daily energy: Mifflin BMR floor over the covered day + active Keytel surplus over the wake span (HR-flex) + measured-cadence walking term (CADENCE-Adults, 315 kcal)"
     },
     "activity": {
      "value": 240,
@@ -51956,11 +51958,11 @@
    "readiness": 72.97413162187452,
    "skipped": 0,
    "partial": 0,
-   "payload_sha256": "e587d472445699f6ae07003ff224f742340bc196d5bbf96d16f8dbbf352dc247"
+   "payload_sha256": "dc75d7219138cb4c90e36583cf8a4bbc720ba319d52276178a2d81f5dd798c4d"
   },
   {
    "day_id": "2026-07-15",
-   "algo_version": 153,
+   "algo_version": 154,
    "payload_json": {
     "date": "2026-07-15",
     "day_confidence": 0.6,
@@ -56003,7 +56005,7 @@
      "min": 46,
      "avg": 69
     },
-    "calories": 360.0,
+    "calories": 675.0,
     "absent_notes": {
      "strain": "need_baseline:have=2,need=3"
     },
@@ -73705,7 +73707,7 @@
      "stress": 72.31807947699996,
      "stress_si": 159.4387755102041,
      "spo2": null,
-     "calories": 359.8518200286807,
+     "calories": 675.0755700286809,
      "sleeping_hr_nadir": 47.0,
      "sleeping_hr_nadir_ts": 1784053189.0,
      "waking_hr": 75.30632403863677,
@@ -73729,24 +73731,25 @@
      "active_min": 40.0,
      "quiet_hrr": 0.16034063260340634,
      "trimp_net": null,
-     "calories_total": 1595.2893200286808,
+     "calories_total": 1910.5130700286809,
      "steps": 17640.0,
-     "dyn_p90": 0.016617360477042792,
+     "dyn_p90": 0.0166173604770428,
      "nap_min": 0.0,
      "hrr_bpm": 16.0
     },
     "sleep_source": "auto",
     "calories_total": {
-     "value": 1595,
-     "active": 360,
+     "value": 1911,
+     "active": 675,
      "basal": 1235,
      "confidence": 0.5,
      "tier": "ESTIMATE",
      "inputs_used": [
       "hr_1hz",
-      "profile"
+      "profile",
+      "measured_step_cadence"
      ],
-     "note": "total daily energy: Mifflin BMR floor over the covered day + active Keytel surplus over the wake span (HR-flex)"
+     "note": "total daily energy: Mifflin BMR floor over the covered day + active Keytel surplus over the wake span (HR-flex) + measured-cadence walking term (CADENCE-Adults, 315 kcal)"
     },
     "activity": {
      "value": 40,
@@ -76360,7 +76363,7 @@
    "readiness": 61.812062156869864,
    "skipped": 0,
    "partial": 0,
-   "payload_sha256": "77fe7859092e5749b2a0e1c69eadc3a745a1f6862bbf264232716a6f1eea9c02"
+   "payload_sha256": "0fb05d58ca676dddefbf970240e7ac9a89a31e4cb0f7a5e62466ba74267bc8a3"
   }
  ],
  "metric_series": [
@@ -76382,12 +76385,12 @@
   {
    "date": "2026-07-13",
    "key": "calories",
-   "value": 359.8518200286807
+   "value": 692.8583825286807
   },
   {
    "date": "2026-07-13",
    "key": "calories_total",
-   "value": 1707.6018200286808
+   "value": 2040.6083825286807
   },
   {
    "date": "2026-07-13",
@@ -76592,12 +76595,12 @@
   {
    "date": "2026-07-14",
    "key": "calories",
-   "value": 359.8518200286807
+   "value": 675.0755700286809
   },
   {
    "date": "2026-07-14",
    "key": "calories_total",
-   "value": 1707.6018200286808
+   "value": 2022.8255700286809
   },
   {
    "date": "2026-07-14",
@@ -76802,12 +76805,12 @@
   {
    "date": "2026-07-15",
    "key": "calories",
-   "value": 359.8518200286807
+   "value": 675.0755700286809
   },
   {
    "date": "2026-07-15",
    "key": "calories_total",
-   "value": 1595.2893200286808
+   "value": 1910.5130700286809
   },
   {
    "date": "2026-07-15",
@@ -76822,7 +76825,7 @@
   {
    "date": "2026-07-15",
    "key": "dyn_p90",
-   "value": 0.016617360477042792
+   "value": 0.0166173604770428
   },
   {
    "date": "2026-07-15",
@@ -76998,7 +77001,7 @@
  "metric_series_version": [
   {
    "date": "2026-07-13",
-   "algo_version": 153,
+   "algo_version": 154,
    "source": "band",
    "device_family": "gen5",
    "coverage_devices": "",
@@ -77006,7 +77009,7 @@
   },
   {
    "date": "2026-07-14",
-   "algo_version": 153,
+   "algo_version": 154,
    "source": "band",
    "device_family": "gen5",
    "coverage_devices": "",
@@ -77014,7 +77017,7 @@
   },
   {
    "date": "2026-07-15",
-   "algo_version": 153,
+   "algo_version": 154,
    "source": "band",
    "device_family": "gen5",
    "coverage_devices": "",
@@ -77024,7 +77027,7 @@
  "wake_day_features": [
   {
    "day_id": "2026-07-13",
-   "algo_version": 153,
+   "algo_version": 154,
    "payload_json": {
     "day_id": "2026-07-13",
     "active_min": 90,
@@ -77036,11 +77039,11 @@
     "absent_notes": {
      "strain": "need_baseline:have=0,need=3"
     },
-    "calories": 359.8518200286807,
+    "calories": 692.8583825286807,
     "steps": 18240.0,
-    "calories_total": 1707.6018200286808,
+    "calories_total": 2040.6083825286807,
     "calories_basal": 1347.75,
-    "calories_walking": 0.0,
+    "calories_walking": 333.00656250000003,
     "wear_min": 1440.0,
     "activity": {
      "value": 90,
@@ -78228,11 +78231,11 @@
      "coverage_pct": 100
     }
    },
-   "payload_sha256": "58cc241389aeebd883457d847fac6417d623418803e419ca15eb5683e5976c1c"
+   "payload_sha256": "ff4e87227be9b1adc354a7cdc18771cfda661c71901b5dcefe533391d185410d"
   },
   {
    "day_id": "2026-07-14",
-   "algo_version": 153,
+   "algo_version": 154,
    "payload_json": {
     "day_id": "2026-07-14",
     "active_min": 240,
@@ -78244,11 +78247,11 @@
     "absent_notes": {
      "strain": "need_baseline:have=1,need=3"
     },
-    "calories": 359.8518200286807,
+    "calories": 675.0755700286809,
     "steps": 17640.0,
-    "calories_total": 1707.6018200286808,
+    "calories_total": 2022.8255700286809,
     "calories_basal": 1347.75,
-    "calories_walking": 0.0,
+    "calories_walking": 315.2237500000001,
     "wear_min": 1440.0,
     "activity": {
      "value": 240,
@@ -79436,11 +79439,11 @@
      "coverage_pct": 100
     }
    },
-   "payload_sha256": "0ce1bf107d7cdaf92cfd712b5f378c61e6da40b6e995ee050d62ec332c30180f"
+   "payload_sha256": "54e774873e1540b5e402749903533cf11f867302cc2a8b645e5e32f039786315"
   },
   {
    "day_id": "2026-07-15",
-   "algo_version": 153,
+   "algo_version": 154,
    "payload_json": {
     "day_id": "2026-07-15",
     "active_min": 40,
@@ -79452,11 +79455,11 @@
     "absent_notes": {
      "strain": "need_baseline:have=2,need=3"
     },
-    "calories": 359.8518200286807,
+    "calories": 675.0755700286809,
     "steps": 17640.0,
-    "calories_total": 1595.2893200286808,
+    "calories_total": 1910.5130700286809,
     "calories_basal": 1235.4375,
-    "calories_walking": 0.0,
+    "calories_walking": 315.2237500000001,
     "wear_min": 1320.0,
     "activity": {
      "value": 40,
@@ -80548,7 +80551,7 @@
      "coverage_pct": 100
     }
    },
-   "payload_sha256": "f7fc8c4483d6065982497e458b130c9fc4e962d841e11bc465d760921e6a3dae"
+   "payload_sha256": "beb82f8d2fc00de4ca78f418d971e670566303d4c0c5c2ea485241778cb48713"
   }
  ],
  "activity_suggestions": [

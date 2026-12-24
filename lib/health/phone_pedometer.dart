@@ -245,7 +245,8 @@ class PhonePedometer {
     }
   }
 
-  /// Read [day]'s steps in hourly buckets and replace that day's phone rows.
+  /// Read [day]'s steps in hourly buckets (five-minute ones in an hour with a
+  /// walk in it, see [_splitHour]) and replace that day's phone rows.
   ///
   /// Hourly rather than one daily total so the derivation keeps a usable notion
   /// of WHEN the steps happened, and so a partially-elapsed today still banks
@@ -366,6 +367,14 @@ class PhonePedometer {
         // the band's own gait-density guess. Dropping it here (as before)
         // left the ladder with nothing to compete against a WHOOP 4's
         // passive-wear arm motion — issue #366's whole-day-plus-phone total.
+        final spans = n < kWalkSplitMinSteps
+            ? null
+            : await _splitHour(from, capped, n);
+        if (spans != null) {
+          windows.addAll(spans);
+          total += spans.fold(0, (a, w) => a + w.steps);
+          continue;
+        }
         windows.add((
           startTs: from.millisecondsSinceEpoch ~/ 1000,
           endTs: capped.millisecondsSinceEpoch ~/ 1000,
@@ -431,13 +440,53 @@ class PhonePedometer {
     }
   }
 
+  /// An hour under this many steps is banked whole. Walking energy needs 100
+  /// steps/min (`Calories.metFromCadenceSpm`), so no [kStepSplit] stretch of a
+  /// smaller hour can reach it and finer reads would change nothing.
+  static const int kWalkSplitMinSteps = 500;
+
+  /// Android's native store counts in five-minute bins, so finer reads there
+  /// would only prorate a bin. iOS gets the same grain.
+  static const Duration kStepSplit = Duration(minutes: 5);
+
+  /// The hour's [total] steps in [kStepSplit] windows, so a walk keeps its
+  /// cadence instead of being averaged over the whole hour. Null when any part
+  /// could not be read: the hour itself was, so the caller banks it whole.
+  ///
+  /// The last window takes what the others leave, which keeps the hour's total
+  /// and saves a read. Stretches with no steps are not banked: a zero row vetoes
+  /// wrist steps, and that rule was set for an hour of stillness, not five
+  /// minutes of it.
+  Future<List<({int startTs, int endTs, int steps})>?> _splitHour(
+      DateTime from, DateTime to, int total) async {
+    final out = <({int startTs, int endTs, int steps})>[];
+    var left = total;
+    for (var a = from; a.isBefore(to);) {
+      final b = a.add(kStepSplit);
+      final last = !b.isBefore(to);
+      final n = last ? left : await _readSteps(a, b);
+      if (n == null || n == intervalNotCovered) return null;
+      if (n > 0) {
+        out.add((
+          startTs: a.millisecondsSinceEpoch ~/ 1000,
+          endTs: (last ? to : b).millisecondsSinceEpoch ~/ 1000,
+          steps: n,
+        ));
+      }
+      left = n > left ? 0 : left - n;
+      a = b;
+    }
+    return out;
+  }
+
   /// Days pulled on a routine (launch / post-export) sync.
   ///
   /// One platform round trip PER HOUR PER DAY, so the window is the whole cost:
   /// the original 7-day default was up to 168 sequential platform calls, fired
   /// on every launch and again after every health export. Only today can still
   /// change, and yesterday only if the app did not run then, so two days covers
-  /// the routine case at ~48 calls.
+  /// the routine case at ~48 calls, plus 11 per hour walked in
+  /// ([kWalkSplitMinSteps]).
   static const int routineSyncDays = 2;
 
   /// Days pulled on an EXPLICIT sync (the user enabling the toggle, or a manual
