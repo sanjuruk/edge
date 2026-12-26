@@ -130,6 +130,12 @@ class Prefs {
   static int get logDayRollover =>
       Prefs.getInt(logDayRolloverMin, 0).clamp(0, logDayRolloverMax);
 
+  /// Highest activity-streak tier whose unlock sheet has been shown: -1 none,
+  /// 0..4 a tier index. Absent means the feature has never run on this install,
+  /// which `maybeShowStreakUnlock` seeds silently from history so nobody gets a
+  /// celebration for a streak they already had.
+  static const String streakTierShown = 'streak.tier_shown';
+
   /// "Log clear naps automatically" (#625). Absent = off. Holds WHEN it was
   /// turned on, in epoch seconds, so only naps that end after that are logged
   /// without asking: switching it on never rewrites days already past.
@@ -211,6 +217,11 @@ class Prefs {
   /// measured vitals in their place (see `VitalsOnlyMode`). Absent = off, so
   /// nobody's app changes shape without asking.
   static const String vitalsOnly = 'ui.vitals_only';
+
+  /// The person's own note for the AI coach (AI settings): context and how
+  /// they want answers, sent in the chat's system prompt. Absent or empty =
+  /// no note section. Capped by `kCoachNotesMaxChars` in coach_prompt.dart.
+  static const String coachNotes = 'coach_notes';
 
   /// Last-known WHOOP Heart Rate Broadcast (0x180D) toggle state, scoped per strap.
   static String hrBroadcastFor(String deviceId) =>
