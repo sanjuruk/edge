@@ -425,7 +425,7 @@ Five rules:
    change is provenance, not something that happened to the user. Multi-day
    charts (metric detail) use `xMarks`.
 4. **More than one colour means a `legend`.** Use the painters' own, never
-   retyped: `Hypnogram.legend(l)`, `IntervalLadder.legend` (instance).
+   retyped: `Hypnogram.legend(p, l)`, `IntervalLadder.legend` (instance).
    The swatch is the mark's *solved* colour, so the key and the plot can never
    disagree. Zones need no legend: `ZoneRows` names every row.
 

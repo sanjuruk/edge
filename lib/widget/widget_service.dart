@@ -9,7 +9,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show Locale;
+import 'package:flutter/widgets.dart' show Color, Locale;
 
 import '../data/day_label.dart' show calendarDaysBetween, todayLabel;
 import '../l10n/app_localizations.dart';
@@ -23,6 +23,7 @@ import '../ui2/baseline_gauge.dart' show baselineNights, usualZ;
 import '../ui2/charts.dart' show Hypnogram, SleepStage;
 import '../ui2/screens/home_screen.dart' show readinessBand, sleepStagesOf;
 import '../ui2/sleep_ring_model.dart';
+import '../ui2/theme.dart' show P;
 import '../ui2/trend.dart' show Side, UsualRange, kUsualMinDays, usualWord;
 
 class WidgetService {
@@ -947,14 +948,15 @@ class WidgetService {
   }
 
   /// [m]'s arcs as `lightARGB,darkARGB,fraction` triples joined by `;`, in
-  /// drawing order. The colours are `Hypnogram.cols`, sent from here so the
-  /// widget never re-derives a stage colour. They are the same in both themes;
-  /// the pair stays because it is what the native widgets parse. A ring with no
+  /// drawing order. The colours are `Hypnogram.cols` for each theme, solved
+  /// here once so the widget never re-derives a stage colour. A ring with no
   /// stage split is one solid arc in the light-sleep shade's place: '' here,
   /// and the widget draws its plain sleep arc.
   static String _sleepArcs(SleepRingModel m) {
     if (m.arcs.every((a) => a.kind == SleepArcKind.solid)) return '';
-    String argb(SleepStage s) => Hypnogram.cols[s]!.toARGB32().toString();
+    final light = Hypnogram.cols(const P(false)),
+        dark = Hypnogram.cols(const P(true));
+    String argb(Color c) => c.toARGB32().toString();
     return [
       for (final a in m.arcs)
         if (a.kind != SleepArcKind.solid)
@@ -965,7 +967,7 @@ class WidgetService {
               SleepArcKind.light => SleepStage.light,
               _ => SleepStage.awake,
             };
-            return '${argb(s)},${argb(s)},'
+            return '${argb(light[s]!)},${argb(dark[s]!)},'
                 '${a.fraction.toStringAsFixed(4)}';
           }(),
     ].join(';');

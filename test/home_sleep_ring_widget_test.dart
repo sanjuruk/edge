@@ -202,7 +202,7 @@ void main() {
       final painter = _sleepPainter(t);
       expect(painter, isA<StageRing>());
       final ring = painter as StageRing;
-      const cols = Hypnogram.cols;
+      final cols = Hypnogram.cols(_p(t));
       expect([for (final a in ring.arcs) a.color], [
         cols[SleepStage.deep],
         cols[SleepStage.rem],

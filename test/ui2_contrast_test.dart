@@ -117,14 +117,18 @@ void main() {
   //
   // The sweep above covers `p.on` and `p.fill`, which is every label and every
   // button — and none of the marks. A chart line's colour IS its information,
-  // so it needs the floor as much as text does. The one exception is the sleep
-  // lanes and score rings in the LIGHT theme: they keep the dark theme's
-  // colours on purpose, and a printed name and number carry the reading.
+  // so it needs the floor as much as text does, and the two palettes the
+  // painters own were spending raw pigment: `C.sky` measured 1.67:1 on a white
+  // card, which made the Light lane — most of a night — very nearly invisible.
+  //
+  // One exception (#1436): in the LIGHT theme the sleep lanes and score rings
+  // keep the dark theme's colours, and a printed name and number carry the
+  // reading.
   group('a mark is measured like a label', () {
     themes.forEach((name, p) {
       final marks = <String, Color>{
         if (p.dark)
-          for (final e in Hypnogram.cols.entries) 'hypnogram ${e.key.name}': e.value,
+          for (final e in Hypnogram.cols(p).entries) 'hypnogram ${e.key.name}': e.value,
         for (var i = 0; i < ZoneRows.cols(p).length; i++)
           'zone ${i + 1}': ZoneRows.cols(p)[i],
         'ring target tick': RingTarget.of(p, 0).tick,
@@ -151,11 +155,20 @@ void main() {
         expect(P.contrast(g.zone, p.track), greaterThanOrEqualTo(3.0));
         // On the arc the tick is set in a band of the card, so the band or the
         // tick itself has to stand out from the arc. In the light theme it is
-        // the tick: the arc is the dark theme's pale purple, 2.8:1 on the card.
+        // the tick: the band is 2.8:1 there.
         final arc = p.mark(C.purple);
         expect(
             max(P.contrast(p.card, arc), P.contrast(g.tick, arc)),
             greaterThanOrEqualTo(3.0));
+      }
+    });
+
+    test('both themes draw the dark theme\'s ring and lane colours', () {
+      const light = P(false), dark = P(true);
+      expect(Hypnogram.cols(light), Hypnogram.cols(dark));
+      for (final a in C.all) {
+        expect(light.mark(a), dark.on(a));
+        expect(dark.mark(a), dark.on(a));
       }
     });
 
@@ -168,29 +181,32 @@ void main() {
       }
     });
 
-    test('a ring arc is the dark theme colour in both themes', () {
-      for (final a in C.all) {
-        expect(const P(false).mark(a), const P(true).on(a));
-        expect(const P(true).mark(a), const P(true).on(a));
-      }
-    });
-
     test('the swatch in the key is the mark on the chart', () {
       // The legend is the only way to read a multi-colour chart, so a legend
       // solved differently from the plot is a key to a different picture.
-      expect([for (final (_, c) in Hypnogram.legend()) c],
-          [for (final s in SleepStage.values) Hypnogram.cols[s]]);
+      for (final p in themes.values) {
+        expect([for (final (_, c) in Hypnogram.legend(p)) c],
+            [for (final s in SleepStage.values) Hypnogram.cols(p)[s]]);
+      }
     });
 
-    test('the sleep lanes run light to dark', () {
+    test('the sleep lanes run light to dark in both themes', () {
       // Awake palest, deep darkest, by luminance, so the order reads without
       // hue — and each step is far enough from the next to tell apart.
-      final ink = [for (final s in SleepStage.values) Hypnogram.cols[s]!];
-      for (var i = 1; i < ink.length; i++) {
-        final name = SleepStage.values[i].name;
-        expect(ink[i].computeLuminance(), lessThan(ink[i - 1].computeLuminance()),
-            reason: name);
-        expect(P.contrast(ink[i], ink[i - 1]), greaterThan(1.2), reason: name);
+      for (final p in themes.values) {
+        final ink = Hypnogram.cols(p);
+        final lum = [
+          for (final s in SleepStage.values) ink[s]!.computeLuminance(),
+        ];
+        for (var i = 1; i < lum.length; i++) {
+          expect(lum[i], lessThan(lum[i - 1]),
+              reason: '${SleepStage.values[i].name} must be darker than '
+                  '${SleepStage.values[i - 1].name} (dark: ${p.dark})');
+          expect(
+              P.contrast(ink[SleepStage.values[i]]!,
+                  ink[SleepStage.values[i - 1]]!),
+              greaterThan(1.2));
+        }
       }
     });
   });

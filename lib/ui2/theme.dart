@@ -55,12 +55,6 @@ class C {
   static const sky = Color(0xFF7DD3FC);
   static const blueSoft = Color(0xFF93C5FD);
 
-  /// The four sleep stages, one set for both themes. See `Hypnogram.cols`.
-  static const sleepAwake = Color(0xFFFDD3B5);
-  static const sleepRem = Color(0xFF62CFC3);
-  static const sleepLight = Color(0xFF68AED0);
-  static const sleepDeep = Color(0xFF498BF7);
-
   /// The route ramp, and only the route ramp.
   ///
   /// Brighter and more saturated than the UI accents on purpose: this is the
@@ -128,7 +122,6 @@ class C {
   static const all = <Color>[
     green, greenD, blue, purple, orange, red, teal, yellow, pink, indigo,
     sky, blueSoft,
-    sleepAwake, sleepRem, sleepLight, sleepDeep,
     domHome, domSleep, domHealth, domFood, domMove, domMind,
   ];
 }
@@ -182,10 +175,9 @@ class P {
     return _solve(flat, toward, Color.alphaBlend(wash(accent), card2), dark);
   }
 
-  /// [accent] as a MARK: a ring arc, never text. Both themes draw the dark
-  /// theme's colour, so a ring keeps its identity when the theme switches.
-  /// That is a deliberate exception to the floor: on a white card most of
-  /// these are under 3:1, so the number under a ring has to carry the reading.
+  /// [accent] as a ring arc, never text: the dark theme's colour in both
+  /// themes. On a white card it can fall below 3:1, so the number under the
+  /// ring carries the reading.
   Color mark(Color accent) => const P(true).on(accent);
 
   /// [accent] rendered as a FILLED surface under [inkOnFill], darkened until

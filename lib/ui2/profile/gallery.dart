@@ -602,7 +602,7 @@ Map<String, Widget> _chartCases() {
           unit: 'sleep stages',
           height: 96,
           xLabels: const ['23:10', '03:00', '06:40'],
-          legend: Hypnogram.legend(),
+          legend: Hypnogram.legend(p),
           footnote: 'Deep sleep is inferred from heart-rate flatness.',
           child: CustomPaint(size: Size.infinite, painter: Hypnogram(_night, p)),
         ),
@@ -1002,7 +1002,7 @@ Map<String, Widget> extraCases() => {
             unit: 'sleep stages',
             height: 96,
             xLabels: const ['23:10', '03:00', '06:40'],
-            legend: Hypnogram.legend(),
+            legend: Hypnogram.legend(p),
             child: Scrubber(
               value: .42,
               onChanged: (_) {},
@@ -1112,10 +1112,10 @@ Map<String, Widget> extraCases() => {
                 size: Size.infinite,
                 painter: StageRing(
                     [
-                      RingArc(Hypnogram.cols[SleepStage.deep]!, .15),
-                      RingArc(Hypnogram.cols[SleepStage.rem]!, .2),
-                      RingArc(Hypnogram.cols[SleepStage.light]!, .7),
-                      RingArc(Hypnogram.cols[SleepStage.awake]!, .08),
+                      RingArc(Hypnogram.cols(p)[SleepStage.deep]!, .15),
+                      RingArc(Hypnogram.cols(p)[SleepStage.rem]!, .2),
+                      RingArc(Hypnogram.cols(p)[SleepStage.light]!, .7),
+                      RingArc(Hypnogram.cols(p)[SleepStage.awake]!, .08),
                     ],
                     p.track,
                     background: p.card)),

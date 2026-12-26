@@ -2065,7 +2065,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       List<SleepStage?> stages, Map<String, dynamic> n, double lane, Map<SleepStage, String> totals,
   ) {
     final l = AppLocalizations.of(c);
-    const ink = Hypnogram.cols;
+    final ink = Hypnogram.cols(p);
     final scaler = MediaQuery.textScalerOf(c);
     final dir = Directionality.of(c);
     final nameStyle = F.over.copyWith(fontWeight: FontWeight.w600);
@@ -2251,7 +2251,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final r = device || n['sleep_source'] == 'vendor_staged' ? null : _ranges(n);
     // The same figures, and the same colours, as the lanes on the chart.
     final totals = _stageTotals(n, device: device);
-    const ink = Hypnogram.cols;
+    final ink = Hypnogram.cols(P.of(c));
     final rows = <(String, String, Color)>[
       for (final s in const [
         SleepStage.deep,

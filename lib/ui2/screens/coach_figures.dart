@@ -365,7 +365,7 @@ class CoachFigure extends StatelessWidget {
       CustomPaint(size: Size.infinite, painter: Hypnogram(grid, p)),
       height: 130,
       xLabels: [hhmm(t0), hhmm(t1)],
-      legend: Hypnogram.legend(AppLocalizations.of(c)),
+      legend: Hypnogram.legend(p, AppLocalizations.of(c)),
     );
   }
 
