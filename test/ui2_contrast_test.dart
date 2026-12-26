@@ -13,6 +13,8 @@
 // Modelled on test/zone_contrast_test.dart, which does the same job for the
 // live-session HR ramp.
 
+import 'dart:math' show max;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/ui2/charts.dart';
@@ -125,6 +127,8 @@ void main() {
           for (final e in Hypnogram.cols.entries) 'hypnogram ${e.key.name}': e.value,
         for (var i = 0; i < ZoneRows.cols(p).length; i++)
           'zone ${i + 1}': ZoneRows.cols(p)[i],
+        'ring target tick': RingTarget.of(p, 0).tick,
+        'ring target zone': RingTarget.of(p, 0).zone,
       };
       marks.forEach((what, ink) {
         test('$name · $what against the card it is drawn on', () {
@@ -136,6 +140,23 @@ void main() {
           }
         });
       });
+    });
+
+    test('a ring target reads on the ring it is drawn on', () {
+      // The tick and the zone sit on the track, not on the card, and the
+      // tick also crosses the strain arc. Non-text marks, WCAG 1.4.11: 3:1.
+      for (final p in themes.values) {
+        final g = RingTarget.of(p, 0);
+        expect(P.contrast(g.tick, p.track), greaterThanOrEqualTo(3.0));
+        expect(P.contrast(g.zone, p.track), greaterThanOrEqualTo(3.0));
+        // On the arc the tick is set in a band of the card, so the band or the
+        // tick itself has to stand out from the arc. In the light theme it is
+        // the tick: the arc is the dark theme's pale purple, 2.8:1 on the card.
+        final arc = p.mark(C.purple);
+        expect(
+            max(P.contrast(p.card, arc), P.contrast(g.tick, arc)),
+            greaterThanOrEqualTo(3.0));
+      }
     });
 
     test('light · a lane name is readable even though its lane is pale', () {

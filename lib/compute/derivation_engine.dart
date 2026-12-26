@@ -91,6 +91,7 @@ import 'night_checkpoint.dart';
 import 'substrate_retention.dart';
 import 'substrate_union.dart';
 import 'derive_prepare.dart';
+import 'hr_dip_baseline.dart';
 import 'onehz_pipeline.dart';
 import 'step_cadence.dart';
 import 'profile.dart';
@@ -2032,7 +2033,8 @@ import 'vendor_sleep.dart';
 // compared against @72. The ambient check now measures @72 against ambient.
 // gen4's 40-count settle band was measured on @68, so there is no settled
 // fraction or settled mean for @72 until one is measured: the nightly mean is
-// the raw one and readiness's temperature driver is refused for gen4.
+// the raw one and readiness's temperature driver is refused for gen4. (Since
+// the analytics pin carries #123, `gen4_u16_72` has its own band: see 154.)
 // 146 → 147: three sleep fixes and one analytics pin. Analytics moves to
 // e3836c2 (main, with the vo2max figures, #124-#126): the personal profile can no longer pull the arousal gate below
 // tonight's own (a night with hr well above the usual for a few hours on a still
@@ -2079,7 +2081,48 @@ import 'vendor_sleep.dart';
 // minutes, not the smoothed series. Staged sleep (light/deep/rem seconds) on
 // stored nights can move; protocol's changes (advertising name fallback, opcode
 // 45 in dangerousCmds) touch no stored number. Stored day output only.
-const int kAlgoVersion = 153;
+// 153 → 154: a workout's submax VO2max is no longer limited to one km that
+// lasts 300 s. A run faster than 5:00/km throughout is rated on the fewest
+// consecutive steady full kms that reach 300 s (`selectSteadyBout`,
+// gps/route_math.dart), so such sessions gain a `vo2max_estimate` and the
+// standing VO2max built from them can move. Sessions with a km of 300 s keep
+// the estimate they had, except that a longest km without HR now falls back
+// to the next qualifying km instead of giving none. The route is now clipped
+// to the session's exact current window (the route screen keeps a 5 s pad),
+// so a shortened workout no longer rates kms outside it. No day metric
+// changes.
+// 154 → 155: the WHOOP 4.0's own sleep flag (v24 inner[80] bits 4-5, the same
+// 2-bit code as gen5) is now stored in `band_sleep_state` on every gen4 decode
+// path (live drain, raw replay, raw-hex substrate), so the band-state
+// end-of-night trim (analytics band_offset.dart) runs on gen4 nights as it
+// already did on gen5. Gen4 sleep end, TST and the stages after the trimmed
+// lie-in can move on nights decoded after this build; nights stored before it
+// have no flag and do not move. gen5 output unchanged.
+// 155 → 156: edge#1382. A day with no night of its own (no sleep, or one under
+// 3 h) now runs workout detection against the resting HR its strain already
+// uses, the typed value or the median of the prior nights, instead of skipping
+// it. `workout_suggestions` on such a day goes from null to the detected
+// bouts; a day with its own night, and a day with no resting HR from anywhere,
+// are unchanged. The freeze fixtures' days all have a night, so only their
+// stamps move.
+// 156 → 157: the cross-day readiness breakdown's temperature row follows the
+// readiness composite's own decision instead of the device family. The
+// analytics pin has carried #123 since 148, so gen4 nights (handed over as
+// `gen4_u16_72`) get a settled fraction and readiness has used the driver on
+// settled nights, while the breakdown hid it for every gen4 night; and gen5 has
+// no settle band, so readiness has never used its temperature, while the
+// breakdown showed it. The engine now stores, per cross-day record,
+// `skin_temp_in_readiness`: true only when the composite produced a score and
+// listed `temp` in `inputs_used`. The breakdown shows the row only then.
+// Readiness itself does not move; the breakdown payload can (gen4 settled
+// nights gain the row; gen5 nights, unsettled or short nights and short
+// baselines lose it).
+// 157 → 158: the overnight HR dip compares sleep HR with the waking day BEFORE
+// the sleep (previous wake to this onset), not the day that follows it, and
+// leaves out saved workouts and moving minutes. `hr_dip` / `dip_pct` move and
+// are fixed from the moment the night is scored; with no HR from the day before
+// (first day of wear, pruned raw) the dip is absent. Nothing else moves.
+const int kAlgoVersion = 158;
 
 /// First algo version whose gen4 skin temp comes from u16@72. Older gen4 (or
 /// unstamped) days hold u16@68 counts and stay out of baselines and records.
@@ -4158,6 +4201,7 @@ class DerivationEngine {
     bool heavy = false,
     bool force = false,
     Set<String> editedDays = const {},
+    void Function(int total)? onDaysPlanned,
     void Function(String day, int index, int total)? onDayDone,
     void Function(int failedDays, String? error)? onOutcome,
   }) async {
@@ -4487,6 +4531,10 @@ class DerivationEngine {
         onDayDone?.call(dayId, completed, orderedDays.length);
       }
 
+      // How many days this pass will compute, before the first one finishes
+      // ([onDayDone] only counts days that are done, so on a one-day pass a
+      // listener would otherwise learn the total at the very end).
+      onDaysPlanned?.call(orderedDays.length);
       await _runDayPool(orderedDays, processDay);
       // BEFORE the prune below: a day still owed a strain score is re-scored
       // while its raw exists (and the prune holds it if this fails).
@@ -4987,7 +5035,21 @@ class DerivationEngine {
       dayEndSec: dayEnd,
       sleepOffsetSec: candidate.present ? candidate.sleepOffsetSec : 0,
     );
+    var dipHr = const <int>[];
+    if (candidate.present) {
+      final window = await _dipWindow(
+          dayStart: dayStart, onsetSec: candidate.sleepOnsetSec);
+      final before = wearable != null
+          ? await wearableSubstrate(wearable, window.$1, window.$2 - 1)
+          : await _loadSubstrateRange(window.$1, window.$2 - 1,
+              dayId: dayId,
+              stats: stats,
+              ownership: (await _resolveOwnership(window.$1, window.$2)).$1,
+              load: 'dip');
+      dipHr = dipBaselineHr(before, window, await _workoutSpans(window));
+    }
     final prepared = candidate.toPreparedDay(
+      dipBaselineHr: dipHr,
       useHmmStages: useHmmStages,
       daySub: daySub,
       napSub: napSub,
@@ -7382,6 +7444,29 @@ class DerivationEngine {
     }
   }
 
+  /// The HR dip's baseline window: the previous morning's stored wake to
+  /// this sleep's onset.
+  Future<(int, int)> _dipWindow(
+      {required int dayStart, required int onsetSec}) async {
+    final previousDay =
+        localDateLabel(dayStart - 43200); // noon of the day before
+    final span =
+        storedWindowSpan(await LocalDb.sleepWindowJsonFor(previousDay));
+    return dipBaselineWindow(
+      previousWakeSec: span?.endSec,
+      dayStartSec: dayStart,
+      onsetSec: onsetSec,
+    );
+  }
+
+  Future<List<(int, int)>> _workoutSpans((int, int) window) async => [
+        // A day of slack: a session is found by its start.
+        for (final r in await LocalDb.sessionsInRange(
+            window.$1 - 86400, window.$2))
+          if (r['start_ts'] is num && r['end_ts'] is num)
+            ((r['start_ts'] as num).toInt(), (r['end_ts'] as num).toInt()),
+      ];
+
   // ── derive one day ──────────────────────────────────────────────────────────
 
   /// False when the day did not complete: a kept existing row, or a second
@@ -7421,6 +7506,12 @@ class DerivationEngine {
         : (win.offsetMs != null
               ? (win.offsetMs! / 1000).round() + 1
               : ((sleepSub.lastTs ?? -1) + 1));
+    var dipHr = const <int>[];
+    if (win != null) {
+      final window = await _dipWindow(
+          dayStart: _localDayLabelToSec(day.date), onsetSec: onsetSec);
+      dipHr = dipBaselineHr(sub, window, await _workoutSpans(window));
+    }
     final nextWin = next?.sleep.window;
     final tonight = tonightSleep(
       nextWin?.onsetMs == null || nextWin?.offsetMs == null
@@ -7447,6 +7538,7 @@ class DerivationEngine {
         daySub: daySub,
         napSub: napSub,
         sleepSub: sleepSub,
+        dipBaselineHr: dipHr,
         tonightSleepOnsetSec: tonight?.startSec ?? 0,
         tonightSleepOffsetSec: tonight?.endSec ?? 0,
       ),
@@ -7580,6 +7672,7 @@ class DerivationEngine {
       sleepOnsetSec: day.sleepOnsetSec,
       sleepOffsetSec: day.sleepOffsetSec,
       tonightSleepOnsetSec: day.tonightSleepOnsetSec,
+      dipBaselineHr: day.dipBaselineHr,
       profile: profile.toMap(),
       dayConfidence: day.confidence,
       dayFlags: day.flags,
@@ -9552,6 +9645,18 @@ class DerivationEngine {
           continue;
         }
         final notice = notices[i];
+        // The corroborated notice already names the night's raised resting
+        // heart rate, so a one-signal medical notice for the same night (a
+        // pass that read an older rollup) must not follow it. Take that slot
+        // BEFORE presenting, not after: a concurrent one-signal emit claims
+        // it atomically too, so whichever claims first wins and nothing slips
+        // in between this present and the record. Given back if this notice
+        // did not present (quiet hours, permission), so a later pass can tell.
+        // Already taken (the one-signal notice came first) is the escalation
+        // case: the corroborated notice still claims its own key below.
+        final medicalSlot = '${notice.date}:exception:medical';
+        final heldMedical = notice.corroborated &&
+            await const FiredKeyStore().claim(medicalSlot);
         final fired = await NotificationCenter.instance.emit(
           NotificationEvent(
             dedupeKey: notice.dedupeKey,
@@ -9565,6 +9670,9 @@ class DerivationEngine {
           // A headless pass has no foreground scene to ask from.
           allowPermissionPrompt: !background,
         );
+        if (heldMedical && !fired) {
+          await const FiredKeyStore().release(medicalSlot);
+        }
         if (notice.medical && fired) {
           await const FiredKeyStore().recordFired('${notice.date}:exception');
         }
@@ -9683,6 +9791,16 @@ class DerivationEngine {
     final series = asMap(payload['series']);
     final oldGen4Temp = isLegacyGen4Temp(
         row['algo_version'] as num?, payload['device_family']);
+    // Whether the readiness composite used the temperature driver tonight: it
+    // lists `temp` in `inputs_used` only when the driver passed every gate
+    // (settled fraction, baseline, dispersion). An ABSENT composite (value '—')
+    // can still list its inputs, but produced no score, so that is false. Null
+    // when no composite block was stored.
+    final rc = asMap(asMap(payload['clinical'])?['readiness_composite']);
+    final rcInputs = rc?['inputs_used'];
+    final bool? tempInReadiness = rc == null || rcInputs is! List
+        ? null
+        : asMap(rc['value']) != null && rcInputs.contains('temp');
 
     final onsetMs = (winVal?['onset_ms'] as num?)?.toDouble();
     final offsetMs = (winVal?['offset_ms'] as num?)?.toDouble();
@@ -9714,6 +9832,9 @@ class DerivationEngine {
       'skin_temp_z': oldGen4Temp ? null : sc('skin_temp_z'),
       'skin_temp_adc': oldGen4Temp ? null : sc('skin_temp_adc'),
       'skin_temp_family': payload['device_family'] as String?,
+      // The readiness breakdown shows its temperature row only when this is
+      // true, so it never lists a driver the headline refused.
+      'skin_temp_in_readiness': tempInReadiness,
       // Only the refusal is written: an eligible night reads as before.
       if (!skinTempIllnessEligible(
           payload['device_family'] as String?, sc('skin_temp_ambient_r')))
@@ -12791,7 +12912,15 @@ class DerivationEngine {
     final wc = _computeWorkouts(
       s: daySub,
       maxHr: inp.maxHrUsed,
-      rhrScalar: inp.rhr,
+      // Same resting HR, same order as the day's strain (`applyDayActivity`):
+      // the night's own, else the typed value, else the median of the user's
+      // prior nights. Detection used to take the night's own only, so a day
+      // whose night was under 3 h (`kRhrMinSleepSec`) suggested nothing until
+      // a later sleep was booked to it, days after the workout (edge#1382).
+      // With none of the three it still abstains.
+      rhrScalar: inp.rhr ??
+          inp.profile.restingHrManual?.toDouble() ??
+          inp.rhrFallback,
       saved: inp.savedSessions,
       date: inp.date,
       dayEndSec: inp.dayEndSec,
@@ -12923,8 +13052,9 @@ class DerivationEngine {
       final rhr = rhrScalar?.round();
       // Auto-detection needs a real resting-HR baseline. Without one the detector
       // can't compute a trustworthy %HRR floor and ordinary daytime HR reads as a
-      // workout. If we don't have a nightly RHR for this day yet, skip detection
-      // entirely (HRR for already-saved sessions below still runs).
+      // workout. With no resting HR for this day (see the caller for which ones
+      // count), skip detection entirely (HRR for already-saved sessions below
+      // still runs).
       final bouts = rhr == null
           ? const <ana.DetectedWorkout>[]
           : (ana.autoDetectWorkouts(
@@ -13499,9 +13629,8 @@ class _DayBlocksInput {
   /// back to daytime HR for the resting-HR card and is not a TRIMP reference.
   final double? rhr;
 
-  /// Prior nights' median resting HR, for strain and energy on a day with no
-  /// night of its own ([rhrFallbackFromHistory]). Never used for workout
-  /// detection, which keeps needing a real night.
+  /// Prior nights' median resting HR, for strain, energy and workout detection
+  /// on a day with no night of its own ([rhrFallbackFromHistory]).
   final double? rhrFallback;
 
   /// Prior nights' resting HR, so strain is scored against the same slow

@@ -53,7 +53,7 @@ import '../grammar.dart';
 import '../paint_activity.dart';
 import '../profile/profile.dart';
 import '../screens/home_screen.dart' show unitsOf;
-import '../screens/log_workout.dart' show bumpInsights;
+import '../screens/log_workout.dart' show appOf, bumpInsights;
 import '../theme.dart';
 import 'catalogue.dart';
 import 'conditions.dart';
@@ -65,6 +65,7 @@ import 'picker.dart';
 // not a layering mistake.
 import 'poster.dart' show PosterStatRow, posterStatIcon, splitStatUnit;
 import 'share.dart';
+import 'strength_progress.dart' show ExerciseProgressScreen;
 import 'tiles.dart' show workoutMapOn;
 
 /// The defining visual object of an activity. Everything else supports it.
@@ -307,6 +308,22 @@ String strengthLoadRangeText(BuildContext c, UnitsController? u) => uiText(
 
 /// Imperial loads show and step on half-pound increments.
 double roundLbHalf(double lb) => (lb * 2).roundToDouble() / 2;
+
+/// A set's load with its unit. Null [u] (a golden) is metric.
+String loadText(BuildContext c, double v, UnitsController? u) {
+  if (u == null) {
+    return v == v.roundToDouble()
+        ? '${v.round()} ${uiText(c, 'kg')}'
+        : '${v.toStringAsFixed(1)} ${uiText(c, 'kg')}';
+  }
+  if (!u.isImperial) return '${u.weightField(v)} ${uiText(c, u.weightUnit)}';
+  // Same half-pound steps the logger and the live list use.
+  final lb = roundLbHalf(u.weightValue(v));
+  final n = lb == lb.roundToDouble()
+      ? '${lb.round()}'
+      : lb.toStringAsFixed(1);
+  return '$n ${uiText(c, u.weightUnit)}';
+}
 
 /// One stepper press on a load in kg, clamped to the cap. Imperial steps in
 /// whole display-unit increments (re-derived from the stored kg each time), so
@@ -713,6 +730,10 @@ class ActivityResult {
   /// gated on it, because there is nowhere to put an answer without one.
   final String? sessionId;
 
+  /// The app kept no session: the stop dropped it as under a minute with
+  /// nothing typed (#1360). The live screen shows a notice, not a summary.
+  final bool dropped;
+
   /// TS-09 — session RPE, 1–10. A SELF-REPORT and labelled as one wherever it
   /// is shown. Null means UNRATED, which is not a 0 and not a 7: the
   /// set-level picker's default of 7 is the garbage-data mechanism this field
@@ -740,8 +761,8 @@ class ActivityResult {
   /// that ended into another one), never a zero drop.
   final int? hrr60;
 
-  /// Submax VO2max estimate (ml/kg/min) — backfilled from ONE completed km
-  /// route split (real pace + real HR held together for the bout, extrapolated
+  /// Submax VO2max estimate (ml/kg/min) — backfilled from one completed km
+  /// route split, or a few consecutive steady ones (real pace + real HR held together for the bout, extrapolated
   /// via %HRR — see `sessions.vo2max_estimate`). Not the old age/RHR-ratio
   /// number: null on almost every session, including every indoor one, and
   /// that absence is the honest answer, not a gap to fill with a guess.
@@ -833,6 +854,7 @@ class ActivityResult {
     required this.duration,
     this.private = false,
     this.sessionId,
+    this.dropped = false,
     this.rpe,
     this.loadKg,
     this.bodyKg,
@@ -874,6 +896,7 @@ class ActivityResult {
   /// can never silently drop the sets or the score the user typed.
   ActivityResult copyWith({
     String? sessionId,
+    bool? dropped,
     double? rpe,
     double? loadKg,
     double? bodyKg,
@@ -905,6 +928,7 @@ class ActivityResult {
         duration: duration,
         private: private,
         sessionId: sessionId ?? this.sessionId,
+        dropped: dropped ?? this.dropped,
         rpe: rpe ?? this.rpe,
         loadKg: loadKg ?? this.loadKg,
         bodyKg: bodyKg ?? this.bodyKg,
@@ -1183,7 +1207,7 @@ List<(String, String)> sessionStats(ActivityResult r, UnitsController? u) {
   // rather than the label because 'HR recovery 24 bpm' is not a claim anybody
   // can check — recovery over WHAT is the whole measurement.
   add('HR recovery', r.hrr60 == null ? null : '${r.hrr60} bpm in 60 s');
-  // ESTIMATE from one completed km split of THIS session's own route + HR —
+  // ESTIMATE from completed km splits of THIS session's own route + HR —
   // absent on almost every session (indoor, no GPS, no full km) by design.
   // Not for a session that carries weight: the estimate reads the pace as
   // unloaded. Decided here from the current type and weight, so a detail read
@@ -1349,6 +1373,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     super.didUpdateWidget(old);
     if (!identical(old.result, widget.result)) {
       _rated = null;
+      _stored = null;
       _rpeDismissed = false;
       _routeByEffort = false;
     }
@@ -1875,19 +1900,39 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     }
   }
 
+  /// What a retry stored, when the sets after it did not land. The next retry
+  /// writes only the sets: a second [ActivitySummary.onRetrySave] would store
+  /// the session twice.
+  ActivityResult? _stored;
+
   Future<void> _retrySave() async {
     if (_saving) return;
+    final app = appOf(context);
+    // The failed attempt's own notice may still be up.
+    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
     setState(() => _saving = true);
     var ok = false;
     try {
-      final saved = await widget.onRetrySave!();
+      final saved = _stored ??= await widget.onRetrySave!();
+      // The retry can land as a drop: too short, so nothing is stored. Say
+      // so, as Finish does, rather than show a summary of nothing.
+      if (saved.dropped) {
+        if (!mounted) return;
+        final l = AppLocalizations.of(context);
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(l?.activityLiveTooShortToSave ?? 'Too short to save'),
+          ),
+        );
+        Navigator.of(context).popUntil((r) => r.isFirst);
+        return;
+      }
       if (saved.sessionId != null) {
-        try {
-          await LocalDb.replaceStrengthSets(
-            saved.sessionId!,
-            strengthSetsToRows(r.strength.sets),
-          );
-        } catch (_) {}
+        await LocalDb.replaceStrengthSets(
+          saved.sessionId!,
+          strengthSetsToRows(r.strength.sets),
+        );
+        app?.insightsRevision.value++;
       }
       if (mounted) {
         setState(() {
@@ -2941,21 +2986,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
 
   /// [v] is always in kg (storage unit); [_u] converts + rounds for display
   /// the same way its edit-field does.
-  String _kg(BuildContext c, double v) {
-    final u = _u;
-    if (u == null) {
-      return v == v.roundToDouble()
-          ? '${v.round()} ${uiText(c, 'kg')}'
-          : '${v.toStringAsFixed(1)} ${uiText(c, 'kg')}';
-    }
-    if (!u.isImperial) return '${u.weightField(v)} ${uiText(c, u.weightUnit)}';
-    // Same half-pound steps the logger and the live list use.
-    final lb = roundLbHalf(u.weightValue(v));
-    final n = lb == lb.roundToDouble()
-        ? '${lb.round()}'
-        : lb.toStringAsFixed(1);
-    return '$n ${uiText(c, u.weightUnit)}';
-  }
+  String _kg(BuildContext c, double v) => loadText(c, v, _u);
 
   // ─────────────────── SPLITS ───────────────────
   // "Splits" is whatever this archetype breaks into: kilometres for a run,
@@ -3156,6 +3187,9 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                   ],
                 ]),
               ),
+              action: l?.strengthProgressAction ?? 'Progress',
+              onAction: () => Navigator.of(c).push(MaterialPageRoute<void>(
+                  builder: (_) => ExerciseProgressScreen(key))),
             ),
           ],
         ];
@@ -3238,6 +3272,8 @@ class _ActivitySummaryState extends State<ActivitySummary> {
 
   Future<void> _editSet(LoggedSet s, int n,
       [String? exerciseKey, int? setIndexInExercise]) async {
+    // A retry is writing the sets as they were; an edit now would not be in it.
+    if (_saving) return;
     final res = await showEditSetDialog(
       context,
       set: s,
@@ -3275,12 +3311,16 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     setState(() => _rated = r.copyWith(strength: StrengthLog(updated)));
 
     final sid = r.sessionId;
+    // Taken before the write: leaving this screen meanwhile must not lose the
+    // signal that tells the others to read the sets again.
+    final app = appOf(context);
     if (sid != null) {
       try {
         await LocalDb.replaceStrengthSets(
           sid,
           strengthSetsToRows(updated),
         );
+        app?.insightsRevision.value++;
       } catch (_) {
         if (mounted) {
           final l = AppLocalizations.of(context);
@@ -3297,6 +3337,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                       sid,
                       strengthSetsToRows(r.strength.sets),
                     );
+                    app?.insightsRevision.value++;
                   } catch (_) {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
