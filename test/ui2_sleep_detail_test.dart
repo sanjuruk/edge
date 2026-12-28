@@ -16,6 +16,7 @@ import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/screens/sleep_load.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 import 'package:openstrap_edge/state/prefs.dart';
+import 'package:openstrap_edge/state/vitals_only.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _onset = DateTime(2026, 5, 19, 23, 7).millisecondsSinceEpoch ~/ 1000;
@@ -546,6 +547,17 @@ void main() {
     expect(find.textContaining('22m down'), findsOneWidget);
   });
 
+  // Without a target or a band's alarm the card would be an empty box.
+  testWidgets('vitals only without a band has no Tonight card', (t) async {
+    VitalsOnlyMode.instance.set(true);
+    addTearDown(() => VitalsOnlyMode.instance.set(false));
+    await _pump(t, planned(todayLabel()));
+    expect(find.text('Tonight'), findsNothing);
+    VitalsOnlyMode.instance.set(false);
+    await t.pumpAndSettle();
+    expect(find.text('Tonight'), findsOneWidget);
+  });
+
   // Need, debt and bedtime are today's rollup whichever night is selected.
   testWidgets('a past night carries no plan for tonight', (t) async {
     await _pump(t, planned('2026-05-20'));
@@ -740,8 +752,8 @@ void main() {
   });
 
   group('correctedSleepWindow', () {
-    test('an overlong live tap does not push the wake a day late', () {
-      // bed tap Dec 1 23:00, wake tap Dec 2 21:00; user picks 23:00 and 07:00
+    test('an overlong window does not push the wake a day late', () {
+      // window Dec 1 23:00 to Dec 2 21:00; user picks 23:00 and 07:00
       final (on, off) = correctedSleepWindow(
         DateTime(2026, 12, 1, 23, 0),
         DateTime(2026, 12, 2, 21, 0),

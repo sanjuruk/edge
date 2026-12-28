@@ -76,10 +76,10 @@ void main() {
     for (final s in [
       'Food', 'Water, 250 ml', 'Journal and mood', 'Medication', 'Habits', //
       'Past workout', 'Workout', 'Breathe', 'Focus timer', 'Stopwatch',
-      'Going to bed',
     ]) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
+    expect(find.text('Going to bed'), findsNothing);
     await t.tap(find.text('Breathe'));
     await t.pumpAndSettle();
     expect(find.byType(LogSheet), findsNothing);
