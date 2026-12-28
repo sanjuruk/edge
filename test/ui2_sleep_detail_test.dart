@@ -710,8 +710,8 @@ void main() {
   });
 
   group('correctedSleepWindow', () {
-    test('an overlong live tap does not push the wake a day late', () {
-      // bed tap Dec 1 23:00, wake tap Dec 2 21:00; user picks 23:00 and 07:00
+    test('an overlong window does not push the wake a day late', () {
+      // window Dec 1 23:00 to Dec 2 21:00; user picks 23:00 and 07:00
       final (on, off) = correctedSleepWindow(
         DateTime(2026, 12, 1, 23, 0),
         DateTime(2026, 12, 2, 21, 0),

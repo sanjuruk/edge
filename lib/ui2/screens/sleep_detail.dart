@@ -43,7 +43,6 @@ import 'investigate.dart';
 import 'metric_detail.dart';
 import 'naps.dart';
 import 'rough_night.dart';
-import 'sleep_live_tap.dart';
 
 /// Nights of history before a personal normal is claimed at all. Below this the
 /// quartiles of three or four nights are noise wearing a band's clothing.
@@ -102,7 +101,7 @@ int _otherSleepMin(Object? periods) {
   final newOnset = nearest(onset, bed);
   // The picked wake is the first occurrence of `up` after the onset (the
   // measured instant when the clock is untouched and still follows it), never
-  // the occurrence nearest the old wake: after an overlong live tap that put
+  // the occurrence nearest the old wake: on an overlong window that put
   // the wake a day late and stored a 32 h window.
   var newWake = wake;
   if (!(wake.hour == up.hour &&
@@ -825,7 +824,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       final rejected =
           (d.night['sleep_source'] as String?) == 'rejected' && rejectedDay != null;
       return _frame(c, title, [
-        if (d.isLatestNight) _values(_liveTap()),
         const SizedBox(height: S.x2),
         // A day CAN be in `availableDays` and still hold no night — the band
         // was worn through the day and off overnight. Stepping onto one of
@@ -933,7 +931,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     // would rather than printing the raw yyyy-MM-dd key.
     return _frame(c, title,
         sub: d.days.length < 2 ? dayNavLabel(_day ?? d.day, l).toUpperCase() : '', [
-        if (d.isLatestNight) _values(_liveTap()),
 
       // ── 1 · THE ANSWER ──
       _answer(c, p, d, n),
@@ -1361,9 +1358,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   ///
   /// True when the window was stored. It is written without requiring
   /// recordings by default: the night may not have synced yet.
-  Future<bool> _editWindow(String day, int t0, int t1,
-      {bool requireSubstrate = false, bool moveFromDay = true,
-  }) async {
+  Future<bool> _editWindow(String day, int t0, int t1) async {
     final onset = DateTime.fromMillisecondsSinceEpoch(t0 * 1000);
     final wake = DateTime.fromMillisecondsSinceEpoch(t1 * 1000);
     final l = AppLocalizations.of(context);
@@ -1394,44 +1389,15 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       () async {
         final app = context.read<AppState>();
         await app.setSleepOverride(key, newOnset, newWake,
-            requireSubstrate: requireSubstrate,
+            requireSubstrate: false,
         );
-        // Not for a live tap: its day never held a row, and may hold another night's.
-        if (key != day && moveFromDay) await app.clearSleepOverride(day);
+        if (key != day) await app.clearSleepOverride(day);
         return null;
       },
       applied: (n) =>
           n['sleep_source'] == 'manual' &&
           near(n['onset_ts'], newOnset) &&
           near(n['wake_ts'], newWake),
-    );
-  }
-
-  Widget _liveTap() {
-    // A fixture without the app state (golden, widget test) has no store to
-    // write the tap to.
-    try {
-      context.read<AppState>();
-    } catch (_) {
-      return const SizedBox.shrink();
-    }
-    return SleepLiveTap(
-      onSaved: () => _model.refresh(LoadCause.background),
-      onTooLong: (r) async {
-        // Probably a start that was never closed: let the user fix the
-        // times.
-        // The start is kept when nothing was saved (picker dismissed, write
-        // refused), so the bedtime isn't lost with the failed save.
-        final app = context.read<AppState>();
-        final start = app.sleepLiveStart;
-        final saved = await _editWindow(r.dayId, r.onsetSec, r.wakeSec,
-            requireSubstrate: false, moveFromDay: false,
-        );
-        // A bedtime tapped while the edit saved is a new one: keep it.
-        if (saved && mounted && app.sleepLiveStart == start) {
-          app.cancelSleepLive();
-        }
-      },
     );
   }
 
