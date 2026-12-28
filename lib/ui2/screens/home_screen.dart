@@ -1271,7 +1271,10 @@ class RingTrio extends StatelessWidget {
         ),
       // No-scores mode shows no score's "why", and no recovery update.
       for (final k in pressingRings(info, noScores: noScores))
-        if (!noScores || k == HomeRingKind.sleep)
+        // The headline already gives a low recovery its word, over the ring
+        // with its number: a panel would say both again.
+        if ((!noScores || k == HomeRingKind.sleep) &&
+            !(k == HomeRingKind.recovery && said != null))
           _HomeWhyPanel(
               kind: k, data: info, noScores: noScores, onTap: _open(c, k)),
       if (!noScores)
@@ -4168,11 +4171,11 @@ class _HomeScreenState extends State<HomeScreen>
       () => StatusCard.forMetric(l?.homeNoEnergyEstimate ?? 'No energy estimate',
         activity.calories,
       ),
+      // Held while the day is read: the row is three across from the start.
+      waiting: pending || d.pendingRings.contains(HomeRingKind.strain),
     );
     // The activity streak: today only, and only once any workout exists.
     final streak = _streak;
-      // Held while the day is read: the row is three across from the start.
-      waiting: pending || d.pendingRings.contains(HomeRingKind.strain),
     if (isToday && streak != null && streak.hasAnySession) {
       cards.add(StreakHomeCard(streak, onTap: () => openStreak(c, streak)));
     }

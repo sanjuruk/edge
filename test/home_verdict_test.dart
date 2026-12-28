@@ -46,6 +46,17 @@ void main() {
     expect(t.getTopLeft(word).dy, lessThan(t.getTopLeft(find.text('72')).dy));
   });
 
+  testWidgets('a low recovery is not repeated under its headline', (t) async {
+    const row = ValueKey('home-why:recovery');
+    await _show(t, _d(score: 12), greeting: 'Good morning');
+    expect(word, findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.byKey(row), findsNothing);
+    // With no headline the row is what says it.
+    await _show(t, _d(score: 12));
+    expect(find.byKey(row), findsOneWidget);
+  });
+
   testWidgets('a past day keeps the word under its ring', (t) async {
     await _show(t, _d());
     expect(word, findsNothing);
