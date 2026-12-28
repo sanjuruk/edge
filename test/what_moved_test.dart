@@ -52,6 +52,44 @@ void main() {
     expect(find.textContaining('Resting heart rate'), findsNothing);
   });
 
+  testWidgets('a moved vital draws its own last two weeks, gaps kept',
+      (t) async {
+    final asked = <String>[];
+    final now = DateTime.now();
+    int noon(int ago) =>
+        DateTime(now.year, now.month, now.day - ago, 12).millisecondsSinceEpoch ~/
+        1000;
+    Future<void> show(List<int> daysAgo) => t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Scaffold(
+            body: WhatMovedCard(overnightAgainstUsual(_d(hrv: 68)),
+                key: ValueKey(daysAgo.length), history: (k) async {
+              asked.add(k);
+              return [for (final a in daysAgo) (t: noon(a), v: 60.0 + a)];
+            }),
+          ),
+        ));
+    LineChart? line() => t
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((w) => w.painter)
+        .whereType<LineChart>()
+        .firstOrNull;
+
+    await show([0, 1, 4, 30]);
+    await t.pump();
+    expect(asked, ['hrv'], reason: 'only the vital that moved is read');
+    expect(line()!.d, hasLength(14));
+    expect(line()!.d.last, 60);
+    expect(line()!.d[11], isNull, reason: 'a day with no reading is a gap');
+    // The band behind it is the range the words quote.
+    expect(t.widget<BandLayer>(find.byType(BandLayer)).band.lo,
+        closeTo(58 - 1.253 * 5, 1e-9));
+
+    await show([0, 1]);
+    await t.pump();
+    expect(line(), isNull, reason: 'two days are not a trend');
+  });
+
   testWidgets('no usual range, no card', (t) async {
     await _show(t, const HomeData(rhr: Metric(value: 60)));
     expect(find.byType(Surface), findsNothing);

@@ -3819,8 +3819,12 @@ class _HomeScreenState extends State<HomeScreen>
         if (vitals.isNotEmpty) ...[
           Slow(
             section: HomeSection.core,
-            child: WhatMovedCard(vitals, onOpen: (k) => go(
-                c, isToday ? MetricDetail(k) : metricDayScreen(k, _day!))),
+            child: WhatMovedCard(vitals,
+                asOf: isToday || _day == null ? null : DateTime.tryParse(_day!),
+                history: (k) async => pointsOf(
+                    await c.read<AppState>().repo?.getChart(k)),
+                onOpen: (k) => go(c,
+                    isToday ? MetricDetail(k) : metricDayScreen(k, _day!))),
           ),
           const SizedBox(height: S.x3),
         ],
