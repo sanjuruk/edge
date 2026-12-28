@@ -69,6 +69,11 @@ class ReadinessData {
   /// and "takes about two weeks of nights" is the wrong reason to give then.
   final Map<String, dynamic>? insightsStale;
 
+  /// Whether any of the last [readinessCompositeMinBaseline] nights was
+  /// measured. Read only while [series] is empty: an unscored history is then
+  /// a baseline still filling, not a band left off.
+  final bool measuredLately;
+
   bool get provisional => head['recovery_state'] == 'provisional';
 
   /// The past day this was read for, or null for today. Set only by
@@ -86,7 +91,17 @@ class ReadinessData {
     this.anchor,
     this.absentDiag,
     this.insightsStale,
+    this.measuredLately = false,
   });
+
+  /// Off resting heart rate, the input any worn night yields. [series] scored
+  /// anywhere means the empty-history card is not drawn, so nothing is read.
+  static Future<bool> _measuredLately(
+      LocalRepository repo, List<double?> series) async {
+    if (series.any((v) => v != null)) return false;
+    final rhr = pointsOf(await repo.getChart('resting_hr'));
+    return denseDays(rhr, readinessCompositeMinBaseline).any((v) => v != null);
+  }
 
   /// A past day, as Home's day switcher shows it: the stored score for
   /// [date] and that day's own absence diagnostic. No breakdown — the
@@ -98,10 +113,12 @@ class ReadinessData {
     final chart = await repo.getChart('recovery');
     final readiness = metricOf(overview['readiness']);
     final anchor = DateTime.now();
+    final series = denseDays(pointsOf(chart), 90);
     return ReadinessData(
       day: date,
       readiness: readiness,
-      series: denseDays(pointsOf(chart), 90),
+      series: series,
+      measuredLately: await _measuredLately(repo, series),
       anchor: anchor,
       absentDiag: readiness.value != null
           ? null
@@ -126,6 +143,7 @@ class ReadinessData {
         : overnightMetric(
             today, daily is Map ? daily['readiness'] : null);
 
+    final series = denseDays(pointsOf(chart), 90);
     return ReadinessData(
       head: head,
       readiness: readiness,
@@ -143,7 +161,8 @@ class ReadinessData {
       inputsUsed: (v['inputs_used'] as num?)?.toInt() ?? 0,
       insightsStale: staleReasonOf(cd),
       heldOverNight: heldOverNightOf(today),
-      series: denseDays(pointsOf(chart), 90),
+      series: series,
+      measuredLately: await _measuredLately(repo, series),
       anchor: DateTime.now(),
       // Only read when there is nothing to explain away — a scored day has no
       // diag in its bundle anyway, and this is one more day_result decode.
@@ -251,7 +270,7 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
         return [
         if (v == null) ...[
           // No `why:`. The pipeline records why readiness abstained on every
-          // day it does, and the "What was missing" section directly below
+          // day it does, and the per-input section directly below
           // shows the same record in more detail. `why:` below reuses the
           // EXACT SAME computed reason as that section (readinessInputShortfallNote
           // off d.absentDiag) rather than a second, independently-guessed one
@@ -297,15 +316,12 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                                   '${prettyDay(d.heldOverNight, l)}.')) ??
                   const SizedBox.shrink(),
               if (d.absentDiag != null)
-                Section(
-                    l?.readinessDetailWhatWasMissing ?? 'What was missing',
-                    _absence(
-                      c,
-                      p,
-                      d.absentDiag!,
-                      fallbackReason:
-                          bannerShowsDiag ? null : diagReason,
-                    )),
+                _absence(
+                  c,
+                  p,
+                  d.absentDiag!,
+                  fallbackReason: bannerShowsDiag ? null : diagReason,
+                ),
             ]);
           }),
         ] else
@@ -406,7 +422,12 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
               ? StatusCard(
                   l?.readinessDetailNoHistoryTitle ?? 'No recovery history',
                   l?.readinessDetailNoHistoryBody ?? '0 days scored.',
-                  fix: l?.readinessDetailWearOvernight ?? 'Wear your device overnight',
+                  // Not said to someone who did wear it: their nights are
+                  // counted above, and there is nothing to do but wait.
+                  fix: d.measuredLately
+                      ? ''
+                      : l?.readinessDetailWearOvernight ??
+                          'Wear your device overnight',
                   icon: LucideIcons.chartLine,
                 )
               : Surface(child: _history(c, d)),
@@ -563,6 +584,13 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
   /// The pipeline's own absence diagnostic, one row per input: did last night
   /// produce this input, and how many of your own nights are behind it
   /// against the floor every input needs ([readinessCompositeMinBaseline]).
+  ///
+  /// The heading follows the rows. "What was missing" is only true when an
+  /// input was not measured; with all of them measured the wait is for more
+  /// nights, and with enough nights too (an `unstable_baseline:` withhold)
+  /// there is nothing to list. A count that met its floor is not printed:
+  /// "30 of 14 nights" answers nothing.
+  ///
   /// The genuine "why" sentence lives ONLY in the banner above this section
   /// now (built from the same [readinessInputShortfallNote] off the same
   /// [diag]) — this used to repeat a second copy of it here, which read as
@@ -580,19 +608,59 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     String? fallbackReason,
   }) {
     final l = AppLocalizations.of(c);
-    final rows = <(String, String)>[];
-    for (final k in const ['hrv', 'rhr', 'resp', 'temp']) {
-      final e = diag[k];
-      if (e is! Map) continue;
-      final n = (e['baseline_n'] as num?)?.toInt() ?? 0;
-      rows.add((
-        driverLabel(k, l),
-        '${e['value'] == true ? (l?.readinessDetailMeasured ?? 'Measured') : (l?.readinessDetailNotMeasured ?? 'Not measured')} · '
-            '${l?.readinessDetailNightsOfTarget(n, readinessCompositeMinBaseline) ?? '$n of $readinessCompositeMinBaseline nights'}',
-      ));
-    }
+    final inputs = [
+      for (final k in const ['hrv', 'rhr', 'resp', 'temp'])
+        if (diag[k] case final Map e)
+          (
+            label: driverLabel(k, l),
+            measured: e['value'] == true,
+            nights: (e['baseline_n'] as num?)?.toInt() ?? 0,
+          ),
+    ];
+    bool short(int n) => n < readinessCompositeMinBaseline;
+    final missing = inputs.any((e) => !e.measured);
+    final rows = [
+      if (missing || inputs.any((e) => short(e.nights)))
+        for (final e in inputs)
+          (
+            e.label,
+            [
+              if (missing || !short(e.nights))
+                e.measured
+                    ? (l?.readinessDetailMeasured ?? 'Measured')
+                    : (l?.readinessDetailNotMeasured ?? 'Not measured'),
+              if (short(e.nights))
+                l?.readinessDetailNightsOfTarget(
+                        e.nights, readinessCompositeMinBaseline) ??
+                    '${e.nights} of $readinessCompositeMinBaseline nights',
+            ].join(' · '),
+          ),
+    ];
 
-    if (rows.isEmpty) return const SizedBox.shrink();
+    final reason = fallbackReason == null
+        ? null
+        : Text(
+            presentationText(l, fallbackReason),
+            style: F.cap.copyWith(color: p.ink3, height: 1.5),
+          );
+    if (rows.isEmpty) {
+      return reason == null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(top: S.x3),
+              child: Align(
+                  alignment: AlignmentDirectional.centerStart, child: reason),
+            );
+    }
+    return Section(
+      missing
+          ? (l?.readinessDetailWhatWasMissing ?? 'What was missing')
+          : (l?.homeCalibrating ?? 'Learning your usual'),
+      _inputRows(p, rows, reason),
+    );
+  }
+
+  Widget _inputRows(P p, List<(String, String)> rows, Widget? reason) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -621,12 +689,9 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
           ],
           ),
         ),
-        if (fallbackReason != null) ...[
+        if (reason != null) ...[
           const SizedBox(height: S.x3),
-          Text(
-            presentationText(l, fallbackReason),
-            style: F.cap.copyWith(color: p.ink3, height: 1.5),
-          ),
+          reason,
         ],
       ],
     );
