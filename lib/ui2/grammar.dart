@@ -2533,6 +2533,62 @@ void sayImplausible(BuildContext c, List<String> fields) {
   );
 }
 
+/// The small ⓘ that keeps an explanation one tap away instead of on the page.
+/// [body] opens in a sheet.
+class InfoButton extends StatelessWidget {
+  final String title, body;
+  const InfoButton(this.title, this.body, {super.key});
+
+  @override
+  Widget build(BuildContext c) => Pressable(
+        semanticLabel:
+            AppLocalizations.of(c)?.infoAbout(title) ?? 'About: $title',
+        onTap: () => showInfo(c, title: title, body: body),
+        child: Icon(LucideIcons.info, size: 17, color: P.of(c).ink3),
+      );
+}
+
+/// An explanation in a sheet. True only when [action] was pressed, so a caller
+/// can require the text to be seen before something turns on.
+Future<bool> showInfo(
+  BuildContext c, {
+  required String title,
+  required String body,
+  String? action,
+}) async {
+  final ok = await showModalBottomSheet<bool>(
+    context: c,
+    isScrollControlled: true,
+    sheetAnimationStyle: sheetMotion(c),
+    backgroundColor: P.of(c).card,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
+    ),
+    builder: (s) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(S.x5),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: F.head.copyWith(color: P.of(s).ink)),
+            const SizedBox(height: S.x2),
+            Text(body,
+                style: F.body.copyWith(color: P.of(s).ink2, height: 1.5)),
+            const SizedBox(height: S.x5),
+            BigButton(
+              action ?? AppLocalizations.of(s)?.coachChatgptGotIt ?? 'Got it',
+              soft: action == null,
+              onTap: () => Navigator.of(s).pop(action != null),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  return ok ?? false;
+}
+
 /// The one destructive confirm. Names what goes and what stays, and there is
 /// no undo behind any caller of it.
 ///
@@ -2846,6 +2902,51 @@ class ScreenTitle extends StatelessWidget {
           ?trailing,
         ],
       ),
+    );
+  }
+}
+
+/// The top of every tab: its name on the left, the coach and the profile on
+/// the right. One widget, so the buttons keep one place when the tab changes;
+/// the list under it must add no top padding of its own.
+///
+/// [status] is one quiet line under the name. Its height is the same whatever
+/// it says, so news about the band never moves the page.
+class TabHeader extends StatelessWidget {
+  final String title;
+  final Widget actions;
+  final Widget? status;
+  const TabHeader(this.title, {super.key, required this.actions, this.status});
+
+  @override
+  Widget build(BuildContext c) {
+    final name = Semantics(
+      header: true,
+      child: Text(title,
+          maxLines: bigText(c) ? null : 1,
+          style: F.t1.copyWith(color: P.of(c).ink)),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(S.x1, S.x3, 0, S.x3),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // Large text gives the name a line of its own. The buttons stay on top.
+        if (bigText(c)) ...[
+          Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+          const SizedBox(height: S.x2),
+          name,
+        ] else
+          Row(children: [
+            Expanded(
+              child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: name),
+            ),
+            const SizedBox(width: S.x3),
+            actions,
+          ]),
+        ?status,
+      ]),
     );
   }
 }

@@ -1,5 +1,6 @@
 import '../../integrations/doctor_report.dart';
 import '../../integrations/report_style.dart' show reportClock;
+import '../../state/prefs.dart';
 import '../../state/clock_format.dart' show use24HourClock;
 import '../profile/devices.dart' show bandLabelFor;
 import '../../sync/reset_gate.dart';
@@ -55,6 +56,7 @@ import 'investigate.dart';
 import 'journal_compose.dart';
 import 'metric_detail.dart';
 import 'wellness_screen.dart';
+import 'what_moved.dart';
 import 'what_changed.dart';
 
 /// A read this screen can live without. The wear block and the nap block are
@@ -114,6 +116,10 @@ class HealthData {
   /// mL/kg/min; null until enough recent runs carry a VO2max estimate.
   final double? vo2max;
 
+  /// The overnight vitals' usual ranges, from the same night as the rows. Null
+  /// when they cannot be read: the screen then makes no comparison.
+  final Map<String, dynamic>? baselines;
+
   const HealthData({
     this.today = const {},
     this.insights = const {},
@@ -127,6 +133,7 @@ class HealthData {
     this.napDay = '',
     this.findings = const [],
     this.vo2max,
+    this.baselines,
   });
 
   /// The stored points for [key].
@@ -237,6 +244,8 @@ class HealthData {
     final napDay = days.isEmpty ? todayLabel() : days.first;
     final naps = await _soft(() => repo.getDayNaps(napDay));
 
+    final heart = await _soft(() => repo.getDayHeart(nightDay));
+
     final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     // A failed read leaves the row out; the rest of the screen is unaffected.
     var sessions = const <Map<String, dynamic>>[];
@@ -264,6 +273,7 @@ class HealthData {
       findings:
           findingsHistory(cd, readiness: ready, irregularDays: irregular),
       vo2max: vo2max,
+      baselines: (heart['baselines'] as Map?)?.cast<String, dynamic>(),
     );
   }
 }
@@ -714,8 +724,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     return ListenableBuilder(
         listenable: VitalsOnlyMode.instance,
         builder: (c, _) => ListView(padding: pad, children: [
-      ScreenTitle(l?.healthTitle ?? 'Health',
-          trailing: const ProfileAvatar(accent: C.domHealth)),
+      TabHeader(l?.healthTitle ?? 'Health',
+          actions: const ProfileAvatar(accent: C.domHealth)),
       SubTabs(_tabsOf(l), _tab, _select, color: C.blue),
       const SizedBox(height: S.x5),
       switch (_tab) {
@@ -893,17 +903,42 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         SetRow(LucideIcons.clock, C.domMove, l?.stopwatchTitle ?? 'Stopwatch',
             sub: l?.stopwatchSub ?? 'Time laps, planks and rests',
             onTap: () => go(c, const StopwatchScreen())),
-        SetRow(LucideIcons.eye, C.orange,
-            l?.wellnessStayAwakeTitle ?? 'Stay awake',
+        _stayAwake(c, on),
+      ]),
+    ];
+  }
+
+  /// One short line on the row, the whole explanation behind ⓘ, and the whole
+  /// explanation again, unasked, the first time it is turned on: this is the
+  /// tool someone could trust at the wheel.
+  Widget _stayAwake(BuildContext c, bool on) {
+    final l = AppLocalizations.of(c);
+    final title = l?.wellnessStayAwakeTitle ?? 'Stay awake';
+    final about = l?.wellnessStayAwakeMeta ??
+        'Buzzes the band if your heart rate stays at least 8 bpm below your level from the first 10 minutes of readings for 90 seconds, and close to your resting rate when that is known. Heart rate only: it cannot tell if you are actually sleepy. Do not rely on it while driving. Start it while you are awake.';
+    return Row(children: [
+      Expanded(
+        child: SetRow(LucideIcons.eye, C.orange, title,
             sub: on
                 ? (l?.wellnessStayAwakeOnMeta ??
                     'On. Learning your awake level for 10 minutes, then the band buzzes if your heart rate stays 8 bpm or more below it for 90 seconds.')
-                : (l?.wellnessStayAwakeMeta ??
-                    'Buzzes the band if your heart rate stays at least 8 bpm below your level from the first 10 minutes of readings for 90 seconds, and close to your resting rate when that is known. Heart rate only: it cannot tell if you are actually sleepy. Do not rely on it while driving. Start it while you are awake.'),
-            toggle: on,
-            onTap: () => c.read<AppState>().setStayAwake(!on)),
-      ]),
-    ];
+                : (l?.healthStayAwakeShort ??
+                    'Buzzes if your heart rate drops. Not for driving.'),
+            toggle: on, onTap: () async {
+          final app = c.read<AppState>();
+          if (!on && !Prefs.getBool(Prefs.stayAwakeExplained, false)) {
+            final ok = await showInfo(c,
+                title: title,
+                body: about,
+                action: l?.healthTurnOn ?? 'Turn on');
+            if (!ok) return;
+            Prefs.setBool(Prefs.stayAwakeExplained, true);
+          }
+          app.setStayAwake(!on);
+        }),
+      ),
+      InfoButton(title, about),
+    ]);
   }
 
   Widget _overview(BuildContext c, HealthData d, VitalsData? v) {
@@ -1153,6 +1188,11 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             style: F.cap.copyWith(color: p.ink3)),
         const SizedBox(height: S.x2),
       ],
+      UsualSummary(
+        vitalsAgainstUsual(l,
+            baselines: d.baselines, rhr: rhr, hrv: hrvMetric, resp: respMetric),
+        night: night == null ? null : prettyDay(night, l),
+      ),
       _rowList(p, [...rows, ...dayRows]),
       for (final g in gaps) ...[const SizedBox(height: S.x3), g],
       // Only while the weather integration is on.

@@ -234,4 +234,7 @@ class Prefs {
   /// on a fresh install (so a brand-new user is never shown a changelog) and
   /// before this shipped. Advanced on every launch so the sheet is one-time.
   static const String whatsNewSeenVersion = 'ui.whats_new_seen_version';
+
+  /// The user has read what "Stay awake" cannot do and turned it on.
+  static const String stayAwakeExplained = 'ui.stay_awake_explained';
 }

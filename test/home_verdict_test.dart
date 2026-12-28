@@ -1,0 +1,68 @@
+// The rings card opens with the recovery verdict, and only when there is a
+// settled score behind it.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:openstrap_edge/models/metric.dart';
+import 'package:openstrap_edge/ui2/screens/screens.dart';
+import 'package:openstrap_edge/ui2/ui2.dart';
+
+HomeData _d({num? score = 72, String? state, Set<HomeRingKind> failed = const {}}) =>
+    HomeData(
+      readiness: Metric(value: score),
+      sleepMin: const Metric(value: 439),
+      recoveryState: state,
+      failedRings: failed,
+    );
+
+Future<void> _show(WidgetTester t, HomeData d, {String? greeting, double scale = 1}) =>
+    t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: Scaffold(
+          body: SingleChildScrollView(
+            child: SizedBox(width: 358, child: RingTrio(d: d, greeting: greeting)),
+          ),
+        ),
+      ),
+    ));
+
+void main() {
+  final word = find.byKey(const ValueKey('home-verdict'));
+
+  test('no settled score, no verdict', () {
+    expect(RingTrio.verdict(_d(), null), 'Good to go');
+    expect(RingTrio.verdict(_d(score: null), null), isNull);
+    expect(RingTrio.verdict(_d(state: 'provisional'), null), isNull);
+    expect(RingTrio.verdict(_d(state: 'night_in_progress'), null), isNull);
+    expect(RingTrio.verdict(_d(failed: {HomeRingKind.recovery}), null), isNull);
+  });
+
+  testWidgets('the verdict leads and is said once', (t) async {
+    await _show(t, _d(), greeting: 'Good morning');
+    expect(word, findsOneWidget);
+    expect(find.text('Good to go'), findsOneWidget);
+    expect(find.text('of 100'), findsOneWidget);
+    expect(t.getTopLeft(word).dy, lessThan(t.getTopLeft(find.text('72')).dy));
+  });
+
+  testWidgets('a past day keeps the word under its ring', (t) async {
+    await _show(t, _d());
+    expect(word, findsNothing);
+    expect(find.text('Good to go'), findsOneWidget);
+  });
+
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('the longest duration stays inside its ring at $scale', (t) async {
+      await _show(
+          t, HomeData(sleepMin: const Metric(value: 659), readiness: const Metric(value: 100)),
+          greeting: 'Good morning', scale: scale);
+      expect(t.takeException(), isNull);
+      final text = t.getRect(find.text('10h 59m'));
+      final ring = t.getRect(find
+          .ancestor(of: find.text('10h 59m'), matching: find.byType(CustomPaint))
+          .first);
+      expect(text.width, lessThanOrEqualTo(ring.width * .75));
+    });
+  }
+}

@@ -186,11 +186,11 @@ void main() {
       // No confidence published => the WIDEST interval, which is the honest
       // default: we do not know how well we saw the night, so we say least.
       // deep 80m, half-width 0.75x = 60m.
-      // Twice: the Stages row and the header of the Deep comparison below
-      // it. Both had to move — one card showing a range while another still
+      // Twice: the stage list under the chart and the header of the Deep
+      // comparison below it. Both had to move — one card showing a range while another still
       // showed a count is the contradiction this item exists to remove. Range
       // totals are too wide to sit beside the lanes on a 390pt phone without
-      // starving the plot, so the hypnogram leaves them to the table.
+      // starving the plot, so the hypnogram leaves them to that list.
       expect(_rangeText('20m–2h 20m'), findsNWidgets(2));
       // And the share column is gone with the count it was computed from.
       for (final share in const ['52%', '17%', '19%', '13%']) {
@@ -208,12 +208,35 @@ void main() {
       };
       await _pump(t,
           SleepData(day: '2026-05-20', night: n, tstHistory: _flat(20, 420)));
-      // Three times: the Deep lane, the Stages row and the Deep comparison,
-      // all the count.
-      expect(find.text('1h 20m'), findsNWidgets(3));
-      // Beside the Light lane and in the Stages row.
-      expect(find.text('4h 10m'), findsNWidgets(2));
+      // Twice: the Deep lane and the Deep comparison, both the count.
+      expect(find.text('1h 20m'), findsNWidgets(2));
+      // Beside the Light lane, and nowhere else: the figures are not repeated
+      // in a second list when they fit on the chart.
+      expect(find.text('4h 10m'), findsOneWidget);
+      expect(find.byType(InfoButton), findsNothing);
+    });
+
+    testWidgets('stage figures without a stage track are still shown',
+        (t) async {
+      final n = {...staged()}
+        ..remove('hypnogram')
+        ..remove('stages');
+      await _pump(t,
+          SleepData(day: '2026-05-20', night: n, tstHistory: _flat(20, 420)));
+      expect(find.text('No hypnogram for this night'), findsOneWidget);
+      expect(_rangeText('20m–2h 20m'), findsWidgets);
+    });
+
+    testWidgets('what the ranges mean is one tap away, not on the page',
+        (t) async {
+      await _pump(t,
+          SleepData(day: '2026-05-20', night: staged(), tstHistory: _flat(20, 420)));
       expect(find.textContaining('Each stage is a range'), findsNothing);
+      await t.ensureVisible(find.byType(InfoButton));
+      await t.pumpAndSettle();
+      await t.tap(find.byType(InfoButton));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Each stage is a range'), findsOneWidget);
     });
 
     testWidgets('a better-seen night gets a narrower range', (t) async {
@@ -507,6 +530,13 @@ void main() {
     await _pump(t, SleepData(day: '2026-05-20', night: _night()));
     expect(find.text('2026-05-20'), findsNothing);
     expect(find.text(prettyDay('2026-05-20').toUpperCase()), findsOneWidget);
+  });
+
+  // Whatever the hour: in the evening Tonight moves up, never over the night.
+  testWidgets('nothing sits above the main sleep card', (t) async {
+    await _pump(t, planned(todayLabel()));
+    expect(t.getTopLeft(find.text('Total sleep')).dy,
+        lessThan(t.getTopLeft(find.text('Turn in by')).dy));
   });
 
   testWidgets('tonight is one takeaway, not six numbers', (t) async {

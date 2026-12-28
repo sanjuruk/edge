@@ -135,6 +135,54 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('Stay awake says what it cannot do before it first turns on',
+      (t) async {
+    final app = await _pump(t, const HealthScreen(data: HealthData()));
+    final row = find.text('Stay awake');
+    expect(find.textContaining('Not for driving'), findsOneWidget);
+    expect(find.textContaining('Do not rely on it while driving'), findsNothing);
+
+    await t.ensureVisible(row);
+    await t.tap(row);
+    await t.pumpAndSettle();
+    expect(find.textContaining('Do not rely on it while driving'),
+        findsOneWidget);
+    expect(app.stayAwakeOn, isFalse, reason: 'reading is not agreeing');
+
+    // Dismissed without the button: still off, and it explains again.
+    await t.tapAt(const Offset(10, 10));
+    await t.pumpAndSettle();
+    expect(app.stayAwakeOn, isFalse);
+    await t.tap(row);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Turn on'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(app.stayAwakeOn, isTrue);
+
+    // Off and on again: the explanation was seen, the switch is a switch.
+    await t.tap(row);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(app.stayAwakeOn, isFalse);
+    await t.tap(row);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Turn on'), findsNothing);
+    expect(app.stayAwakeOn, isTrue);
+    app.setStayAwake(false);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Activity: start, then training load, then steps and food',
+      (t) async {
+    await _pump(t, const WorkoutScreen());
+    double y(String s) => t.getTopLeft(find.text(s).first).dy;
+    expect(y('Start a session'), lessThan(y('Training load')));
+    expect(y('Training load'), lessThan(y('Steps and food')));
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('the sheet lays out at every text size', (t) async {
     for (final s in [1.0, 1.3, 2.0, 3.1]) {
       await _pump(t, _door, scale: s);

@@ -343,10 +343,6 @@
   "@alarmInThePast": {
     "description": "Which-day label: in the past."
   },
-  "alarmGlanceInThePast": "ปลุกไปแล้วหรือพลาดการปลุก",
-  "@alarmGlanceInThePast": {
-    "description": "Short form of alarmInThePast for the Home 'At a glance' alarm tile, which is half the screen wide."
-  },
   "alarmLaterToday": "ภายในวันนี้",
   "@alarmLaterToday": {
     "description": "Which-day label: later today."
@@ -4606,10 +4602,6 @@
   "coachTryAgainFix": "ลองอีกครั้ง",
   "@coachTryAgainFix": {
     "description": "Coach screen: retry button when the saved API key could not be read"
-  },
-  "coachTryAsking": "ลองถาม",
-  "@coachTryAsking": {
-    "description": "Coach screen: section header above the list of example starter prompts"
   },
   "coachUntitledChat": "แชตไม่มีชื่อ",
   "@coachUntitledChat": {
@@ -18565,11 +18557,11 @@
   "@askCoachSleepDay": {"placeholders": {"day": {"type": "String"}}},
   "askCoachStrainDay": "ความหนักของฉันเมื่อ {day} เป็นอย่างไรเมื่อเทียบกับปกติ",
   "@askCoachStrainDay": {"placeholders": {"day": {"type": "String"}}},
-  "askCoachRecovery": "ทำไมการฟื้นตัวของฉันเป็น {score}",
-  "askCoachNoRecovery": "ทำไมการฟื้นตัวของฉันไม่มีคะแนน",
-  "askCoachRecoveryDay": "ทำไมการฟื้นตัวของฉันเมื่อ {day} เป็น {score}",
+  "askCoachRecovery": "ทำไม Recovery ของฉันเป็น {score}",
+  "askCoachNoRecovery": "ทำไม Recovery ของฉันไม่มีคะแนน",
+  "askCoachRecoveryDay": "ทำไม Recovery ของฉันเมื่อ {day} เป็น {score}",
   "@askCoachRecoveryDay": {"placeholders": {"score": {"type": "int"}, "day": {"type": "String"}}},
-  "askCoachNoRecoveryDay": "ทำไมการฟื้นตัวของฉันเมื่อ {day} ไม่มีคะแนน",
+  "askCoachNoRecoveryDay": "ทำไม Recovery ของฉันเมื่อ {day} ไม่มีคะแนน",
   "@askCoachNoRecoveryDay": {"placeholders": {"day": {"type": "String"}}},
   "askCoachStrain": "วันนี้ฉันควรทำเพิ่มอีกเท่าไร",
   "askCoachWorkout": "การออกกำลังกายของฉัน ({activity}, {date}) เทียบกับสองสามครั้งล่าสุดเป็นอย่างไร",
@@ -18578,5 +18570,17 @@
   "healthTools": "เครื่องมือ",
   "healthCompare": "เปรียบเทียบ",
   "healthLogsAndNumbers": "บันทึกของคุณและตัวเลขของคุณ",
-  "healthWhatChangedSub": "วันใดก็ได้เทียบกับปกติของคุณ"
+  "healthWhatChangedSub": "วันใดก็ได้เทียบกับปกติของคุณ",
+  "homeRecoveryOf100": "จาก 100",
+  "homeWhatMoved": "สิ่งที่เปลี่ยนไป",
+  "homeNothingMoved": "ค่าช่วงกลางคืนอยู่ในช่วงปกติของคุณ",
+  "homeAskAbove": "{metric} สูงกว่าปกติของฉัน: เพราะอะไร?",
+  "homeAskBelow": "{metric} ต่ำกว่าปกติของฉัน: เพราะอะไร?",
+  "coachOpening": "คุณอยากรู้อะไร?",
+  "infoAbout": "ข้อมูล: {title}",
+  "healthWithinUsual": "{n} จาก {total} ค่าอยู่ในช่วงปกติของคุณ",
+  "healthStayAwakeShort": "สั่นเมื่ออัตราการเต้นของหัวใจลดลง ห้ามใช้ขณะขับรถ",
+  "healthTurnOn": "เปิดใช้",
+  "dayStrainHistory": "ประวัติ Strain",
+  "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ"
 }

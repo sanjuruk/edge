@@ -2208,11 +2208,15 @@ class DayNav extends StatelessWidget {
   final List<String> days;
   final ValueChanged<String> onDay;
 
+  /// Name today by its date, under a header that already says "Today".
+  final bool dated;
+
   const DayNav({
     super.key,
     required this.day,
     required this.days,
     required this.onDay,
+    this.dated = false,
   });
 
   @override
@@ -2224,6 +2228,8 @@ class DayNav extends StatelessWidget {
     // days is newest first: the OLDER day is further down the list.
     final older = i < 0 ? days.first : (i + 1 < days.length ? days[i + 1] : null);
     final newer = i > 0 ? days[i - 1] : null;
+    final label = dayNavLabel(day, l);
+    final shown = dated ? prettyDay(day ?? todayLabel(), l) : label;
 
     Widget arrow(IconData icon, String label, String? to) => Opacity(
           opacity: to == null ? .35 : 1,
@@ -2246,10 +2252,10 @@ class DayNav extends StatelessWidget {
               if (picked != null && picked != day) onDay(picked);
             },
               semanticLabel:
-                  l?.metricDetailChooseDayShowing(dayNavLabel(day, l)) ??
-                  'Choose a day. Showing ${dayNavLabel(day, l)}',
+                  l?.metricDetailChooseDayShowing(label) ??
+                  'Choose a day. Showing $label',
               child: Text(
-                dayNavLabel(day, l),
+                shown,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -2266,11 +2272,12 @@ class DayNav extends StatelessWidget {
 /// [DayNav] and the gap under it, spread into a `detailScaffold` body — or
 /// nothing at all when there is only one day to look at.
 List<Widget> dayNavRow(
-        String? day, List<String> days, ValueChanged<String> onDay) =>
+        String? day, List<String> days, ValueChanged<String> onDay,
+        {bool dated = false}) =>
     days.length < 2
         ? const []
         : [
-            DayNav(day: day, days: days, onDay: onDay),
+            DayNav(day: day, days: days, onDay: onDay, dated: dated),
             const SizedBox(height: S.x3),
           ];
 

@@ -350,17 +350,6 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
             ]),
           ),
 
-        AskCoachRow(d.day != null
-            ? v == null
-                ? (l?.askCoachNoRecoveryDay(displayDay(d.day, l)) ??
-                    'Why was my recovery not scored on ${displayDay(d.day, l)}?')
-                : (l?.askCoachRecoveryDay(v.round(), displayDay(d.day, l)) ??
-                    'Why was my recovery ${v.round()} on ${displayDay(d.day, l)}?')
-            : v == null
-                ? (l?.askCoachNoRecovery ?? 'Why is my recovery not scored?')
-                : (l?.askCoachRecovery(v.round()) ??
-                    'Why is my recovery ${v.round()}?')),
-
         if (d.breakdown.isNotEmpty) ...[
           Section(l?.readinessDetailWhatWentIntoIt ?? 'What went into it',
               _breakdown(c, p, d)),
@@ -424,7 +413,18 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                 )
               : Surface(child: _history(c, d)),
         ),
-        const SizedBox(height: S.x5),
+        const SizedBox(height: S.x2),
+        AskCoachRow(d.day != null
+            ? v == null
+                ? (l?.askCoachNoRecoveryDay(displayDay(d.day, l)) ??
+                    'Why was my recovery not scored on ${displayDay(d.day, l)}?')
+                : (l?.askCoachRecoveryDay(v.round(), displayDay(d.day, l)) ??
+                    'Why was my recovery ${v.round()} on ${displayDay(d.day, l)}?')
+            : v == null
+                ? (l?.askCoachNoRecovery ?? 'Why is my recovery not scored?')
+                : (l?.askCoachRecovery(v.round()) ??
+                    'Why is my recovery ${v.round()}?')),
+        const SizedBox(height: S.x3),
         // A past day opened from Home has to carry its day into Nerd stats;
         // without it Investigate falls back to the newest derived day and its
         // inputs stop matching the score above. d.day is null for today.

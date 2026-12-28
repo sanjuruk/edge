@@ -201,7 +201,7 @@ void main() {
       // The coach is in the header, back at the top of Home.
       t.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
       await settleLiveGuide(t);
-      expect(_press('Set up the coach'), findsOneWidget);
+      expect(_press('Set up the coach'), findsWidgets);
       await _dispose(t, app);
       config.dispose();
     }, () => fake.client);
@@ -244,7 +244,7 @@ void main() {
       expect(find.text('test-coach'), findsOneWidget);
       app.navigator.pop();
       await settleLiveGuide(t);
-      await t.tap(_press('Ask the coach'));
+      await t.tap(_press('Ask the coach').first);
       await settleLiveGuide(t);
       expect(find.byType(CoachScreen), findsOneWidget);
       expect(find.textContaining('Ask about anything the app measures'), findsOneWidget);
@@ -263,7 +263,7 @@ void main() {
       expect(jsonDecode(post.body)['model'], 'test-coach');
       app.navigator.pop();
       await settleLiveGuide(t);
-      await t.tap(_press('Ask the coach'));
+      await t.tap(_press('Ask the coach').first);
       await settleLiveGuide(t);
       await settleLiveGuide(t, frames: 30);
       expect(
@@ -331,8 +331,8 @@ void main() {
         coachConfig: config,
       );
       await Prefs.reload();
-      await _reveal(t, _press('Set up the coach'));
-      await t.tap(_press('Set up the coach'));
+      await _reveal(t, _press('Set up the coach').first);
+      await t.tap(_press('Set up the coach').first);
       await settleLiveGuide(t);
       await _setup(t, config);
       expect(find.byType(HomeScreen), findsOneWidget);

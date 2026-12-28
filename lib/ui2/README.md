@@ -282,6 +282,8 @@ seven is kept. No other metric, card or screen gets a streak.
 ```dart
 SubTabs(List<String> items, int index, ValueChanged<int> onTap,
         {Color color = C.green})
+TabHeader(String title, {required Widget actions, Widget? status})   // every tab; the list under it has no top padding
+InfoButton(String title, String body)   // ⓘ: a method or caveat one tap away; showInfo(action:) when it must be read first
 ScreenTitle(String title, {Widget? trailing})
 Pill(String text, Color color, {IconData? icon})
 BigButton(String label, {IconData? icon, Color color = C.green,

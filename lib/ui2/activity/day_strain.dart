@@ -30,7 +30,7 @@ import '../../models/metric.dart' show whyFromNote;
 import '../screens/coach.dart' show AskCoachRow;
 import '../screens/detail_load.dart';
 import '../screens/home_screen.dart' show asOfText;
-import '../screens/metric_detail.dart' show dayNavRow, detailScaffold;
+import '../screens/metric_detail.dart' show MetricDetail, dayNavRow, detailLinkRow, detailScaffold;
 import '../ui2.dart';
 import 'catalogue.dart' show zonesWhy;
 import 'zones.dart' show ZonesDetail;
@@ -301,8 +301,18 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
         else
           detailBody(c, (d) => [
             ..._trace(p, l, d),
-            _askCoach(l, d),
             ..._zones(p, l, d),
+            const SizedBox(height: S.x3),
+            // Every other score page shows its history. This one is about one
+            // day, so the history is a door.
+            detailLinkRow(
+                c,
+                LucideIcons.chartColumn,
+                l?.dayStrainHistory ?? 'Strain history',
+                l?.dayStrainHistorySub ?? 'Your days against your usual',
+                () => Navigator.of(c).push(MaterialPageRoute<void>(
+                    builder: (_) => const MetricDetail('strain')))),
+            _askCoach(l, d),
             Section(l?.dayStrainInputsSection ?? 'What this is made of',
                 _inputs(p, l, d)),
           ]),
