@@ -3847,8 +3847,6 @@
   },
   "wellnessSeeWhatLastNightCost": "Посмотреть влияние прошлой ночи",
   "wellnessWhatChargedAndDrained": "Что помогло восстановиться и что мешало",
-  "wellnessNoDriversTitle": "Разбор восстановления пока недоступен",
-  "wellnessNoDriversBody": "Нужно достаточно ночей, чтобы определить ваш обычный уровень.",
   "wellnessSleepNeedTonight": "Потребность во сне на эту ночь",
   "wellnessNoSleepNeedTitle": "Потребность во сне ещё не определена",
   "wellnessNoSleepNeedBody": "В записях нет объяснения, почему отсутствует потребность на эту ночь.",
@@ -4429,7 +4427,6 @@
   "sleepDetailLowest": "МИНИМУМ",
   "sleepDetailBreathingCaps": "ДЫХАНИЕ",
   "sleepDetailSkinTemp": "Температура кожи",
-  "sleepDetailSleepNeedNotEstablished": "Потребность во сне не определена",
   "sleepDetailYourNeedIs": "Ваша потребность — {need}",
   "@sleepDetailYourNeedIs": {
     "placeholders": {
@@ -7871,7 +7868,6 @@
   "settingsGroupData": "Данные",
   "settingsGroupAdvanced": "Дополнительно",
   "settingsCycleTrackingRowSubHealth": "Добавляет цикл в раздел «Здоровье». Если выключить, раздел скроется, а всё записанное сохранится",
-  "sleepTabPlanTitle": "Ваш план сна",
   "sleepTabMoreTitle": "Будильник и биологические часы",
   "healthWellbeingTitle": "Настроение, привычки и лекарства",
   "healthWellbeingMindSub": "Дыхание, настроение и дневник",

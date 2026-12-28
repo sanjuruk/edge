@@ -8004,14 +8004,6 @@
   "@wellnessWhatChargedAndDrained": {
     "description": "Section title for readiness drivers"
   },
-  "wellnessNoDriversTitle": "ยังไม่มีรายละเอียด Recovery",
-  "@wellnessNoDriversTitle": {
-    "description": "Status card title when no readiness drivers are available yet"
-  },
-  "wellnessNoDriversBody": "ต้องมีจำนวนคืนเพียงพอเพื่อเรียนรู้ค่าปกติของคุณ",
-  "@wellnessNoDriversBody": {
-    "description": "Status card body explaining readiness drivers need more nights of data"
-  },
   "wellnessSleepNeedTonight": "ความต้องการนอนคืนนี้",
   "@wellnessSleepNeedTonight": {
     "description": "Section title for tonight's sleep need"
@@ -9054,10 +9046,6 @@
   "sleepDetailSkinTemp": "อุณหภูมิผิว",
   "@sleepDetailSkinTemp": {
     "description": "Chart lane legend label for skin temperature."
-  },
-  "sleepDetailSleepNeedNotEstablished": "ยังระบุความต้องการนอนไม่ได้",
-  "@sleepDetailSleepNeedNotEstablished": {
-    "description": "Status card title when sleep need has not yet been established."
   },
   "sleepDetailYourNeedIs": "คุณต้องการนอน {need}",
   "@sleepDetailYourNeedIs": {
@@ -15698,10 +15686,6 @@
   "settingsCycleTrackingRowSubHealth": "เพิ่มรอบเดือนในสุขภาพ เมื่อปิดจะซ่อนและเก็บข้อมูลที่บันทึกไว้",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
-  },
-  "sleepTabPlanTitle": "แผนการนอนของคุณ",
-  "@sleepTabPlanTitle": {
-    "description": "Sleep tab section: sleep need, debt and target bedtime."
   },
   "sleepTabMoreTitle": "นาฬิกาปลุกและนาฬิกาชีวภาพ",
   "@sleepTabMoreTitle": {

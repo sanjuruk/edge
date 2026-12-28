@@ -897,6 +897,8 @@ void main() {
     expect(find.text('No night to show'), findsOneWidget);
     final b = find.widgetWithText(TextButton, 'I was asleep');
     expect(b, findsOneWidget);
+    // One absence, said once.
+    expect(find.text('Tonight'), findsNothing);
     expect(t.getSize(b).height, greaterThanOrEqualTo(44));
     await t.tap(b);
     await t.pumpAndSettle();

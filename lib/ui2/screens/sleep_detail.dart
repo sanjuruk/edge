@@ -831,8 +831,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       final rejected =
           (d.night['sleep_source'] as String?) == 'rejected' && rejectedDay != null;
       return _frame(c, title, [
-        if (d.isLatestNight) _tonight(c, p, history),
-        const SizedBox(height: S.x4),
         // A day CAN be in `availableDays` and still hold no night — the band
         // was worn through the day and off overnight. Stepping onto one of
         // those says so and leaves the stepper above it, so it is a day you
@@ -929,6 +927,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           const SizedBox(height: S.x2),
           GuideBox(child: naps),
         ],
+        if (d.isLatestNight) _tonight(c, p, history),
       ]);
     }
 
@@ -2835,7 +2834,9 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final alarm = alarmArmOfContext(c);
     final paired = alarm != null && c.select<AppState, bool>((a) => a.isPaired);
     final target = VitalsOnlyMode.instance.on ||
-            (d == null && Shown.failed(c, SleepSection.history))
+            (d == null && Shown.failed(c, SleepSection.history)) ||
+            // Neither figure: "Sleep need tonight" below says why, once.
+            (d != null && d.need.isEmpty && d.bedtime.isEmpty)
         ? null
         : Slow(
             section: SleepSection.history,
@@ -2871,28 +2872,20 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       padding: const EdgeInsets.only(bottom: S.x4),
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: need == null && bed == null
-              ? [
-                  Text(
-                      whyFromNote(d.need.note) ??
-                          l?.sleepDetailSleepNeedNotEstablished ??
-                          'Sleep need not established',
-                      style: F.body.copyWith(color: p.ink2)),
-                ]
-              : [
-                  Text(
-                      bed != null
-                          ? (l?.sleepTurnInBy ?? 'Turn in by')
-                          : (l?.homeNeed ?? 'Need'),
-                      style: F.cap.copyWith(color: p.ink3)),
-                  Text(bed != null ? clock(bed) : hm(need),
-                      style: F.n34.copyWith(color: p.ink)),
-                  if (reason.isNotEmpty) ...[
-                    const SizedBox(height: S.x2),
-                    Text('$reason.',
-                        style: F.body.copyWith(color: p.ink2, height: 1.5)),
-                  ],
-                ]),
+          children: [
+            Text(
+                bed != null
+                    ? (l?.sleepTurnInBy ?? 'Turn in by')
+                    : (l?.homeNeed ?? 'Need'),
+                style: F.cap.copyWith(color: p.ink3)),
+            Text(bed != null ? clock(bed) : hm(need),
+                style: F.n34.copyWith(color: p.ink)),
+            if (reason.isNotEmpty) ...[
+              const SizedBox(height: S.x2),
+              Text('$reason.',
+                  style: F.body.copyWith(color: p.ink2, height: 1.5)),
+            ],
+          ]),
     );
   }
 }

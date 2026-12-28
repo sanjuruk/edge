@@ -46,7 +46,6 @@ import 'home_screen.dart'
     show
         envValue,
         hm,
-        metricOf,
         staleInsightsCard,
         staleReasonOf,
         syncOf,
@@ -442,25 +441,18 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // No-scores mode: the drivers are the recovery score's breakdown, and
-        // the need is a target. Neither shows.
-        if (!VitalsOnlyMode.instance.on)
+        // the need is a target. Neither shows. With no breakdown yet there is
+        // no section: the Recovery page says what it is waiting for.
+        if (!VitalsOnlyMode.instance.on &&
+            (data.drivers.isNotEmpty || stale != null))
         Section(
           l?.wellnessWhatChargedAndDrained ?? 'What charged and drained you',
           // Two words and a full stop, before: "hrv", "rhr". No reading, no
           // usual, no direction, no size, and no way to tell a move that
           // mattered from one inside the noise — all of which were already
           // being written on every derive and read by nothing.
-          data.drivers.isEmpty && stale != null
+          data.drivers.isEmpty
               ? driverAbsenceCard(c, stale: stale, onSync: syncOf(c))
-              : data.drivers.isEmpty
-              ? StatusCard(
-                  l?.wellnessNoDriversTitle ?? 'No recovery breakdown yet',
-                  whyFromNote(metricOf(data.stress['readiness']).note) ??
-                      (l?.wellnessNoDriversBody ??
-                          'Needs enough nights to know what normal looks like '
-                              'for you.'),
-                  icon: LucideIcons.sparkles,
-                )
               : DriverBreakdown(data.drivers),
         ),
         if (!VitalsOnlyMode.instance.on)

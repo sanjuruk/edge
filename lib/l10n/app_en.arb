@@ -8459,14 +8459,6 @@
   "@wellnessWhatChargedAndDrained": {
     "description": "Section title for readiness drivers"
   },
-  "wellnessNoDriversTitle": "No recovery breakdown yet",
-  "@wellnessNoDriversTitle": {
-    "description": "Status card title when no readiness drivers are available yet"
-  },
-  "wellnessNoDriversBody": "Needs enough nights to know what normal looks like for you.",
-  "@wellnessNoDriversBody": {
-    "description": "Status card body explaining readiness drivers need more nights of data"
-  },
   "wellnessSleepNeedTonight": "Sleep need tonight",
   "@wellnessSleepNeedTonight": {
     "description": "Section title for tonight's sleep need"
@@ -9633,10 +9625,6 @@
   "sleepDetailSkinTemp": "Skin temp",
   "@sleepDetailSkinTemp": {
     "description": "Chart lane legend label for skin temperature."
-  },
-  "sleepDetailSleepNeedNotEstablished": "Sleep need not established",
-  "@sleepDetailSleepNeedNotEstablished": {
-    "description": "Status card title when sleep need has not yet been established."
   },
   "sleepDetailYourNeedIs": "Your need is {need}",
   "@sleepDetailYourNeedIs": {
@@ -16511,10 +16499,6 @@
   "settingsCycleTrackingRowSubHealth": "Adds Cycle to Health. Off hides it and keeps everything already logged",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
-  },
-  "sleepTabPlanTitle": "Your sleep plan",
-  "@sleepTabPlanTitle": {
-    "description": "Sleep tab section: sleep need, debt and target bedtime."
   },
   "sleepTabMoreTitle": "Alarm and body clock",
   "@sleepTabMoreTitle": {
