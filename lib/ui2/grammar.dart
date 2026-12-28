@@ -916,6 +916,19 @@ class Section extends StatelessWidget {
 }
 
 // ══════════════════ A · SIGNAL ══════════════════
+/// Three [SignalCard]s sharing one line: the icon stands above the number and
+/// the name sits under it, so a third of a phone holds all three.
+class SignalScope extends InheritedWidget {
+  final bool compact;
+  const SignalScope({super.key, required this.compact, required super.child});
+
+  static bool compactOf(BuildContext c) =>
+      c.dependOnInheritedWidgetOfExactType<SignalScope>()?.compact ?? false;
+
+  @override
+  bool updateShouldNotify(SignalScope old) => old.compact != compact;
+}
+
 /// One number. Glanceable. Lives in grids.
 class SignalCard extends StatelessWidget {
   final IconData icon;
@@ -960,7 +973,15 @@ class SignalCard extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final waiting = section == null ? pending : Shown.waiting(c, section!);
+    final compact = SignalScope.compactOf(c);
+    final name = Text(
+      label,
+      style: F.cap.copyWith(color: p.ink2),
+      maxLines: compact ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+    );
     return Surface(
+      pad: EdgeInsets.all(compact ? S.x3 : S.x4),
       onTap: waiting ? null : onTap,
       semanticLabel: waiting ? label : '$label, $value ${uiText(c, unit)}'.trim(),
       child: Column(
@@ -970,14 +991,7 @@ class SignalCard extends StatelessWidget {
             children: [
               Icon(icon, size: 16, color: p.on(color)),
               const SizedBox(width: S.x2),
-              Expanded(
-                child: Text(
-                  label,
-                  style: F.cap.copyWith(color: p.ink2),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              Expanded(child: compact ? const SizedBox(height: S.x5) : name),
               if (trailing != null) Slow(section: section, pending: pending,
                   refreshing: refreshing,
                   query: query,
@@ -986,31 +1000,33 @@ class SignalCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: S.x3),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Slow(section: section, pending: pending,
-                    refreshing: refreshing,
-                    query: query,
-                    child: Figure(
+          // The unit shrinks with its number: in some languages it is the
+          // longer of the two.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Slow(section: section, pending: pending,
+                  refreshing: refreshing,
+                  query: query,
+                  child: Figure(
                     value,
                     style: F.n24.copyWith(color: muted ? p.ink3 : p.ink),
                     maxLines: 1,
                   ),
-                  ),
                 ),
-              ),
-              if (unit.isNotEmpty) ...[
-                const SizedBox(width: S.x1),
-                Text(uiText(c, unit), style: F.cap.copyWith(color: p.ink3)),
+                if (unit.isNotEmpty) ...[
+                  const SizedBox(width: S.x1),
+                  Text(uiText(c, unit), style: F.cap.copyWith(color: p.ink3)),
+                ],
               ],
-            ],
+            ),
           ),
+          if (compact) ...[const SizedBox(height: S.x1), name],
           if (sub.isNotEmpty) ...[
             const SizedBox(height: S.x1),
             Slow(section: section, pending: pending,

@@ -4223,8 +4223,33 @@ class _HomeScreenState extends State<HomeScreen>
         );
       }
     }
-    return Column(children: [
-      for (var i = 0; i < cards.length; i += 2) ...[
+    return LayoutBuilder(builder: (c, box) {
+      // Three numbers share one line: in twos, the last sat alone at full
+      // width and read as the important one.
+      final three = cards.length == 3 &&
+          cards.every((w) => w is SignalCard) &&
+          !bigText(c) &&
+          box.maxWidth >= S.x16 * 5;
+      return Column(children: [
+      if (three)
+        SignalScope(
+          compact: true,
+          child: Table(
+            columnWidths: const {
+              1: FixedColumnWidth(S.x2),
+              3: FixedColumnWidth(S.x2),
+            },
+            defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
+            children: [
+              TableRow(children: [
+                cards[0], const SizedBox.shrink(),
+                cards[1], const SizedBox.shrink(),
+                cards[2],
+              ]),
+            ],
+          ),
+        )
+      else for (var i = 0; i < cards.length; i += 2) ...[
         if (i > 0) const SizedBox(height: S.x3),
         if (i + 1 >= cards.length)
           cards[i]
@@ -4263,6 +4288,7 @@ class _HomeScreenState extends State<HomeScreen>
         ],
       ],
     );
+    });
   }
 
 
