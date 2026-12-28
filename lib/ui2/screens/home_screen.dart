@@ -490,12 +490,16 @@ Widget? batteryLine(BuildContext c) {
 /// The status line as Home renders it, so the loading / failed / bare paths
 /// show it too. It answers "how far are we?", and the moment that question is
 /// loudest is the one where there is no day to show.
+///
+/// [updating] adds that a derive is running, for a day whose scores already
+/// show: the numbers may move, and that needs a word, not a card.
 Widget syncedThroughLine(BuildContext c, String? todayId,
-    [AppLocalizations? l,
+    [AppLocalizations? l, bool updating = false,
 ]) {
+  final label = syncedThroughLabel(
+      lastDataAtOf(c), todayId, l, bandRecordTimeUnknownOf(c));
   return Text(
-    syncedThroughLabel(
-        lastDataAtOf(c), todayId, l, bandRecordTimeUnknownOf(c)),
+    updating ? '$label · ${l?.loadingUpdating ?? 'Updating'}' : label,
     style: F.cap.copyWith(color: P.of(c).ink3),
   );
 }
@@ -3232,7 +3236,13 @@ class _HomeScreenState extends State<HomeScreen>
   /// gets the same connecting/syncing feedback as every other one. Returns
   /// null when none of the three phases apply, so the caller falls through
   /// to its own "nothing yet" copy.
-  Widget? _phaseStatusCard(BuildContext c, AppLocalizations? l) {
+  ///
+  /// [nightShown]: last night's scores are already on screen. Every stored
+  /// batch queues a derive, so without this the analyzing card came back all
+  /// day, announcing scores that sat right under it and pushing them down.
+  /// The synced-through line says "Updating" instead.
+  Widget? _phaseStatusCard(BuildContext c, AppLocalizations? l,
+      {bool nightShown = false}) {
     final syncing = syncingNowOf(c);
     final deriving = derivingOf(c);
     // The tap latch is otherwise cleared only by its 20s grace timer — if
@@ -3259,7 +3269,7 @@ class _HomeScreenState extends State<HomeScreen>
             downloadProgressOf(c), todayLabel(widget.now), l),
       );
     }
-    if (deriving) {
+    if (deriving && !nightShown) {
       Widget card(({int done, int total})? days) => StatusCard(
             l?.homeAnalyzingTitle ?? 'Crunching last night\'s numbers',
             VitalsOnlyMode.instance.on
@@ -3446,6 +3456,11 @@ class _HomeScreenState extends State<HomeScreen>
     // today and reads as a stale instruction on a day already in the past.
     final isToday = _day == null || _day == todayLabel();
 
+    // Last night is on screen, or settled with nothing to show (a night the
+    // band was not worn).
+    final nightShown =
+        !mask && (d.sleepMin.value != null || d.recoveryState == 'final');
+
     // Until recovery can score for the first time: what arrives when.
     // Also while the readiness note still counts nights: missed nights push
     // the first score past the day-15 the count alone would show.
@@ -3505,6 +3520,7 @@ class _HomeScreenState extends State<HomeScreen>
               // Builders: only these two lines follow sync batches and
               // battery ticks, not the whole Home build.
               Builder(builder: (c) => syncedThroughLine(c, _day ?? (mask ? todayLabel(widget.now) : d.dayId), l,
+                          !bare && isToday && nightShown && derivingOf(c),
                         ),
                       ),
               // Its own line, not squeezed into the sync line's row: at
@@ -3541,7 +3557,8 @@ class _HomeScreenState extends State<HomeScreen>
       // only on a bare day, so yesterday's rings sat on screen during a sync
       // with nothing but a grey "Synced through" line to say anything moved.
       if (!bare && isToday)
-        if (_phaseStatusCard(c, l) case final phase?) ...[
+        if (_phaseStatusCard(c, l, nightShown: nightShown)
+            case final phase?) ...[
           phase,
           const SizedBox(height: S.x3),
         ],
