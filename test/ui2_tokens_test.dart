@@ -208,6 +208,10 @@ const _notComponents = {
   'CompareDays',
   // shell and routing
   'AppShell', 'Domain', 'GalleryScreen',
+  // The streak screen: a pushed page around StreakSheetBody, which the
+  // gallery holds (streak_gallery_screens.dart); pumped by
+  // test/ui2/streak_screen_test.dart.
+  'StreakScreen',
   // WHOOP MG ECG routes: the Heart Screener entry reads the database and
   // pushes; the capture screen owns a live BLE reading (a gallery case would
   // start one); the detail screen reads and deletes a reading and routes to
@@ -216,8 +220,19 @@ const _notComponents = {
   // phase by phase.
   'EcgEntryCard', 'EcgHomeScreen', 'EcgCaptureScreen', 'EcgDetailScreen',
   'EcgWristSheet',
+  // Cuff blood pressure: the Health-overview door and its screen read the
+  // imported readings from the database (a gallery case would need one).
+  // `CuffReadingRow` is the pure row and is in the gallery;
+  // blood_pressure_ui_test.dart pumps both with a fake loader.
+  'CuffBpEntryCard', 'BloodPressureScreen',
+  // Strength progress: two screens that read the database; their body is the
+  // gallery's 'exercise_progress', and strength_progress_test.dart pumps both.
+  'StrengthProgressScreen', 'ExerciseProgressScreen',
   // Focus timer: a screen wired to AppState's timer and the band, reached from Wellness.
   'FocusTimerScreen',
+  // Quit tracker: a screen that reads the database, reached from Wellness.
+  // quit_tracker_screen_test.dart pumps it.
+  'QuitTracker',
   // stopwatch screen: a full screen, pumped by test/stopwatch_format_test.dart
   'StopwatchScreen',
   // Trends custom chart: a full screen that reads the database; its math is
@@ -229,9 +244,13 @@ const _notComponents = {
   // onboarding routes
   'BootSplash', 'WelcomeScreen', 'WelcomeView', 'PairingScreen', 'PairingView',
   'ProfileSetupScreen', 'ProfileSetupView',
-  // Connected apps: a settings screen that signs in to and reads each service.
+  // Connections: a settings screen that signs in to and reads each service.
   'ConnectedApps',
-  // The summary's heat and altitude line: it reads the stored route and, with
+  // The Health card reads the weather switch, and the screen behind it reads
+  // stored nights and asks the network. air_nights_test.dart pumps both with a
+  // fake fetch.
+  'AirNightsEntryCard', 'AirNightsScreen',
+  // The summary's heat, altitude and air line: it reads the stored route and, with
   // the weather integration on, asks the network. conditions_test.dart pumps
   // it against a fake repository.
   'ConditionsNote',
