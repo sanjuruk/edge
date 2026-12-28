@@ -268,6 +268,16 @@ String? whyFromNote(String? note, {String unit = 'nights'}) {
         'this number has to be calibrated per strap, so it is withheld rather '
         'than guessed.';
   }
+  // Readiness with no input to score (analytics readinessComposite). The note
+  // is prose, but written for developers, so it gets a sentence here. With
+  // " Refused: …" after it the night DID have readings, each refused because
+  // its baseline was too flat to compare against: "no readings" would be
+  // false there, so that form gives no reason.
+  if (s.startsWith('no readiness inputs present')) {
+    return s.contains(' Refused: ')
+        ? null
+        : 'No overnight readings.';
+  }
   // The pipeline's own "we could not attribute this" marker. It exists so an
   // absence never has to borrow a plausible reason, so it renders as no reason.
   if (s == 'unknown_cause') return null;

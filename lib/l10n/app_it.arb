@@ -3529,7 +3529,7 @@
   "presentationColmiRing": "Anello Colmi",
   "presentationNoSleepWasScoredForThisDayRestingHR": "nessun sonno è stato calcolato per questo giorno: la FC a riposo viene misurata solo su una finestra di sonno, mai nelle ore di veglia.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Indice di stress di Baevsky → 0–100; tensione autonomica a riposo (PRV).",
-  "presentationNoReadinessInputsPresentNeverImputed": "nessun dato di recupero presente: «—» (mai imputato).",
+  "presentationNoReadinessInputsPresentNeverImputed": "Nessuna lettura notturna.",
   "presentationMETValueYourWeightRefinedByHeartRateOr": "Valore MET × il tuo peso, affinato dalla frequenza cardiaca, oppure solo la frequenza cardiaca per un'attività senza MET.",
   "presentationMood": "Umore",
   "presentationSleepQuality": "Qualità del sonno",
