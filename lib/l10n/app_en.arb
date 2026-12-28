@@ -4771,7 +4771,7 @@
   "@coachInputHint": {
     "description": "Coach screen: placeholder text in the empty chat input field"
   },
-  "coachIntroBody": "Ask about anything the app measures, and it can log food, water, workouts, doses and how you felt — always asking first.",
+  "coachIntroBody": "Ask about your numbers, or log something. It asks before it saves.",
   "@coachIntroBody": {
     "description": "Coach screen: intro paragraph shown in the empty-chat welcome card"
   },

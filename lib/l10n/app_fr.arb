@@ -946,7 +946,7 @@
   "coachEndpointUnreachable": "Impossible de joindre ce point de terminaison : {error}",
   "coachErrorTitle": "Ça n'est pas passé",
   "coachInputHint": "Posez une question sur votre santé…",
-  "coachIntroBody": "Posez une question sur tout ce que l'app mesure, et il peut enregistrer repas, eau, entraînements, doses et votre ressenti — en demandant toujours d'abord.",
+  "coachIntroBody": "Posez une question sur vos données ou notez quelque chose. Rien n’est enregistré sans votre accord.",
   "coachKeychainRefused": "Le trousseau a refusé la clé : {error}",
   "coachKeyStillSavedBody": "Elle n'a pas pu être lue dans le trousseau cette fois, ce qui arrive quand l'app se réveille alors que le téléphone est verrouillé.",
   "coachKeyStillSavedTitle": "Votre clé est toujours enregistrée",

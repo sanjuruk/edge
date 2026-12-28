@@ -4439,7 +4439,7 @@
   "@coachInputHint": {
     "description": "Coach screen: placeholder text in the empty chat input field"
   },
-  "coachIntroBody": "ถามเกี่ยวกับสิ่งที่แอปวัดได้ และให้ช่วยบันทึกอาหาร น้ำ การออกกำลังกาย ยาที่ใช้ และความรู้สึก โดยจะถามก่อนเสมอ",
+  "coachIntroBody": "ถามเกี่ยวกับข้อมูลของคุณ หรือบันทึกบางอย่าง ระบบจะถามก่อนบันทึกเสมอ",
   "@coachIntroBody": {
     "description": "Coach screen: intro paragraph shown in the empty-chat welcome card"
   },

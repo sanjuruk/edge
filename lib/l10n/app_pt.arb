@@ -948,7 +948,7 @@
   "coachEndpointUnreachable": "Não foi possível acessar esse endpoint: {error}",
   "coachErrorTitle": "Não deu certo",
   "coachInputHint": "Pergunte sobre a sua saúde…",
-  "coachIntroBody": "Pergunte sobre qualquer coisa que o app mede, e ele pode registrar comida, água, treinos, doses e como você se sentiu, sempre perguntando antes.",
+  "coachIntroBody": "Pergunte sobre os seus dados ou registre algo. Ele sempre pergunta antes de salvar.",
   "coachKeychainRefused": "O chaveiro recusou a chave: {error}",
   "coachKeyStillSavedBody": "Não foi possível lê-la do chaveiro desta vez, o que acontece quando o app é acionado com o celular bloqueado.",
   "coachKeyStillSavedTitle": "Sua chave continua salva",

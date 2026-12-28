@@ -4171,6 +4171,8 @@ class _HomeScreenState extends State<HomeScreen>
     );
     // The activity streak: today only, and only once any workout exists.
     final streak = _streak;
+      // Held while the day is read: the row is three across from the start.
+      waiting: pending || d.pendingRings.contains(HomeRingKind.strain),
     if (isToday && streak != null && streak.hasAnySession) {
       cards.add(StreakHomeCard(streak, onTap: () => openStreak(c, streak)));
     }

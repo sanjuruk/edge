@@ -946,7 +946,7 @@
   "coachEndpointUnreachable": "无法连接到该端点：{error}",
   "coachErrorTitle": "操作未能完成",
   "coachInputHint": "问问关于你健康状况的问题…",
-  "coachIntroBody": "可以询问应用测量的任何内容，它还能记录饮食、饮水、锻炼、剂量和你的感受——但总会先征求你的同意。",
+  "coachIntroBody": "询问你的数据，或记录内容。保存前总会先征求你的同意。",
   "coachKeychainRefused": "钥匙串拒绝了该密钥：{error}",
   "coachKeyStillSavedBody": "这次未能从钥匙串中读取，通常发生在手机锁屏时应用被唤醒的情况下。",
   "coachKeyStillSavedTitle": "你的密钥仍已保存",

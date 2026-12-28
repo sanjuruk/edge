@@ -985,7 +985,7 @@
   "coachEndpointUnreachable": "Impossibile raggiungere l'endpoint: {error}",
   "coachErrorTitle": "Non è andato a buon fine",
   "coachInputHint": "Chiedi qualcosa sulla tua salute…",
-  "coachIntroBody": "Chiedi qualsiasi cosa misurata dall'app; può anche registrare cibo, acqua, allenamenti, dosi e come ti sei sentito, chiedendo sempre prima.",
+  "coachIntroBody": "Chiedi dei tuoi dati o registra qualcosa. Chiede sempre prima di salvare.",
   "coachKeychainRefused": "Il portachiavi ha rifiutato la chiave: {error}",
   "coachKeyStillSavedBody": "Questa volta non è stato possibile leggerla dal portachiavi, cosa che succede quando l'app viene riattivata con il telefono bloccato.",
   "coachKeyStillSavedTitle": "La tua chiave è ancora salvata",

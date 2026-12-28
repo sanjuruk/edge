@@ -948,7 +948,7 @@
   "coachEndpointUnreachable": "No se pudo contactar con ese endpoint: {error}",
   "coachErrorTitle": "Eso no se pudo completar",
   "coachInputHint": "Pregunta sobre tu salud…",
-  "coachIntroBody": "Pregunta sobre cualquier cosa que mida la app, y puede registrar comida, agua, entrenamientos, dosis y cómo te sentiste — siempre preguntando antes.",
+  "coachIntroBody": "Pregunta por tus datos o registra algo. Siempre pregunta antes de guardar.",
   "coachKeychainRefused": "El llavero rechazó la clave: {error}",
   "coachKeyStillSavedBody": "No se pudo leer del llavero esta vez, algo que ocurre cuando la app se despierta con el teléfono bloqueado.",
   "coachKeyStillSavedTitle": "Tu clave sigue guardada",
