@@ -4379,7 +4379,6 @@
       }
     }
   },
-  "sleepDetailBarExplain": "Полоса охватывает среднюю половину ваших ночей.",
   "sleepDetailLessThanAny": "{noun}: {value} — меньше, чем в любой из последних {count} ночей; минимум был {lowest}.",
   "@sleepDetailLessThanAny": {
     "placeholders": {
@@ -4426,7 +4425,6 @@
       }
     }
   },
-  "sleepDetailNothingStoodOut": "Отклонений не обнаружено.",
   "sleepDetailSleepingHr": "ПУЛЬС ВО СНЕ",
   "sleepDetailLowest": "МИНИМУМ",
   "sleepDetailBreathingCaps": "ДЫХАНИЕ",
@@ -10855,5 +10853,27 @@
   "healthStayAwakeShort": "Вибрирует, если пульс падает. Не для вождения.",
   "healthTurnOn": "Включить",
   "dayStrainHistory": "История нагрузки",
-  "dayStrainHistorySub": "Ваши дни в сравнении с обычными"
+  "dayStrainHistorySub": "Ваши дни в сравнении с обычными",
+  "sleepDetailVerdictUsual": "{verdict} · обычно {lo}–{hi}",
+  "@sleepDetailVerdictUsual": {
+    "placeholders": {
+      "verdict": {
+        "type": "String"
+      },
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailBarExplainNights": "Полоса охватывает среднюю половину по {n} ночам.",
+  "@sleepDetailBarExplainNights": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

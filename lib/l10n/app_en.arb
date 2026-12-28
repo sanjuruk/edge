@@ -9557,10 +9557,6 @@
       }
     }
   },
-  "sleepDetailBarExplain": "The bar is the middle half of your own nights.",
-  "@sleepDetailBarExplain": {
-    "description": "Footnote explaining that the comparison bar is the user's own middle-50% range."
-  },
   "sleepDetailLessThanAny": "{noun} {value} — less than any of your last {count} nights, the lowest of which was {lowest}.",
   "@sleepDetailLessThanAny": {
     "description": "Insight card body: a measure was the lowest across the recent-night history.",
@@ -9621,10 +9617,6 @@
         "type": "String"
       }
     }
-  },
-  "sleepDetailNothingStoodOut": "Nothing stood out.",
-  "@sleepDetailNothingStoodOut": {
-    "description": "Reassurance line shown when nothing unusual was found in the night."
   },
   "sleepDetailSleepingHr": "SLEEPING HR",
   "@sleepDetailSleepingHr": {
@@ -21351,5 +21343,29 @@
   "dayStrainHistorySub": "Your days against your usual",
   "@dayStrainHistorySub": {
     "description": "Sub line of the strain history row."
+  },
+  "sleepDetailVerdictUsual": "{verdict} · usual {lo}–{hi}",
+  "@sleepDetailVerdictUsual": {
+    "description": "Under a sleep comparison: the verdict and the usual range, without the number of nights",
+    "placeholders": {
+      "verdict": {
+        "type": "String"
+      },
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailBarExplainNights": "The bar is the middle half of your last {n} nights.",
+  "@sleepDetailBarExplainNights": {
+    "description": "Under the sleep comparisons: what the coloured bar is, and over how many nights (always 7 or more)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

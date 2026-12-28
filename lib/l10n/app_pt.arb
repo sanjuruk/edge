@@ -1915,7 +1915,6 @@
   "sleepDetailLaterThanUsual": "mais tarde que o habitual",
   "sleepDetailNotEnoughNightsTitle": "Noites insuficientes para comparar",
   "sleepDetailNightsSoFar": "{have} de {min} noites até agora",
-  "sleepDetailBarExplain": "A barra é a metade central das suas próprias noites.",
   "sleepDetailLessThanAny": "{noun} {value}, menos que qualquer uma das suas últimas {count} noites, das quais a menor foi {lowest}.",
   "sleepDetailMoreThanAny": "{noun} {value}, mais que qualquer uma das suas últimas {count} noites, das quais a maior foi {highest}.",
   "sleepDetailYouSlept": "Você dormiu",
@@ -1923,7 +1922,6 @@
   "sleepDetailLongestNightLately": "Sua noite mais longa nos últimos tempos",
   "sleepDetailSleepingHrHighTitle": "A frequência cardíaca durante o sono ficou alta",
   "sleepDetailSleepingHrHighBody": "{bpm} bpm acima do seu habitual. Comum depois de álcool, de uma refeição tarde, de um treino pesado ou no começo de uma infecção. Uma medição, não um diagnóstico.",
-  "sleepDetailNothingStoodOut": "Nada se destacou.",
   "sleepDetailSleepingHr": "FC DURANTE O SONO",
   "sleepDetailLowest": "MAIS BAIXA",
   "sleepDetailBreathingCaps": "RESPIRAÇÃO",
@@ -4915,5 +4913,7 @@
   "healthStayAwakeShort": "Vibra se sua frequência cardíaca cair. Não use para dirigir.",
   "healthTurnOn": "Ativar",
   "dayStrainHistory": "Histórico de esforço",
-  "dayStrainHistorySub": "Seus dias em relação ao habitual"
+  "dayStrainHistorySub": "Seus dias em relação ao habitual",
+  "sleepDetailVerdictUsual": "{verdict} · habitual {lo} a {hi}",
+  "sleepDetailBarExplainNights": "A barra é a metade central das suas últimas {n} noites."
 }

@@ -1974,7 +1974,6 @@
   "sleepDetailLaterThanUsual": "später als üblich",
   "sleepDetailNotEnoughNightsTitle": "Nicht genug Nächte für einen Vergleich",
   "sleepDetailNightsSoFar": "{have} von {min} Nächten bisher",
-  "sleepDetailBarExplain": "Der Balken zeigt die mittlere Hälfte deiner Nächte.",
   "sleepDetailLessThanAny": "{noun} {value} – weniger als in jeder deiner letzten {count} Nächte; der niedrigste Wert war {lowest}.",
   "sleepDetailMoreThanAny": "{noun} {value} – mehr als in jeder deiner letzten {count} Nächte; der höchste Wert war {highest}.",
   "sleepDetailYouSlept": "Du hast geschlafen",
@@ -1982,7 +1981,6 @@
   "sleepDetailLongestNightLately": "Deine längste Nacht seit Langem",
   "sleepDetailSleepingHrHighTitle": "Erhöhte Herzfrequenz im Schlaf",
   "sleepDetailSleepingHrHighBody": "{bpm} bpm über deinem üblichen Wert. Mögliche Einflüsse sind Alkohol, eine späte Mahlzeit, intensives Training oder eine beginnende Infektion. Das ist ein Messwert, keine Diagnose.",
-  "sleepDetailNothingStoodOut": "Nichts Auffälliges.",
   "sleepDetailSleepingHr": "PULS IM SCHLAF",
   "sleepDetailLowest": "NIEDRIGSTE",
   "sleepDetailBreathingCaps": "ATMUNG",
@@ -4929,5 +4927,7 @@
   "healthStayAwakeShort": "Vibriert, wenn dein Puls sinkt. Nicht zum Fahren.",
   "healthTurnOn": "Einschalten",
   "dayStrainHistory": "Strain-Verlauf",
-  "dayStrainHistorySub": "Deine Tage im Vergleich zu sonst"
+  "dayStrainHistorySub": "Deine Tage im Vergleich zu sonst",
+  "sleepDetailVerdictUsual": "{verdict} · üblich {lo}–{hi}",
+  "sleepDetailBarExplainNights": "Der Balken zeigt die mittlere Hälfte deiner letzten {n} Nächte."
 }

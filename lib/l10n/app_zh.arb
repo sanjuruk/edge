@@ -1903,7 +1903,6 @@
   "sleepDetailLaterThanUsual": "比平时晚",
   "sleepDetailNotEnoughNightsTitle": "夜晚数据不足，无法比较",
   "sleepDetailNightsSoFar": "目前已有 {have}/{min} 晚数据",
-  "sleepDetailBarExplain": "此条形表示你自己夜晚数据的中间一半范围。",
   "sleepDetailLessThanAny": "{noun}{value}——低于你最近 {count} 晚中的任何一晚，其中最低的一晚是 {lowest}。",
   "sleepDetailMoreThanAny": "{noun}{value}——高于你最近 {count} 晚中的任何一晚，其中最高的一晚是 {highest}。",
   "sleepDetailYouSlept": "你睡了",
@@ -1911,7 +1910,6 @@
   "sleepDetailLongestNightLately": "你近期最长的一夜",
   "sleepDetailSleepingHrHighTitle": "睡眠心率偏高",
   "sleepDetailSleepingHrHighBody": "比你自己的基线高 {bpm} 次/分钟。这在饮酒后、晚餐较晚、高强度训练后或感染初期较为常见——这是一项测量结果，而非诊断。",
-  "sleepDetailNothingStoodOut": "没有异常情况。",
   "sleepDetailSleepingHr": "睡眠心率",
   "sleepDetailLowest": "最低值",
   "sleepDetailBreathingCaps": "呼吸",
@@ -4929,5 +4927,7 @@
   "healthStayAwakeShort": "心率下降时震动。不适用于驾驶。",
   "healthTurnOn": "开启",
   "dayStrainHistory": "应力历史",
-  "dayStrainHistorySub": "每天与你的平常水平对比"
+  "dayStrainHistorySub": "每天与你的平常水平对比",
+  "sleepDetailVerdictUsual": "{verdict}·平时范围为 {lo}–{hi}",
+  "sleepDetailBarExplainNights": "此条形表示你最近 {n} 晚数据的中间一半范围。"
 }

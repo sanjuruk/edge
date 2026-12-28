@@ -8978,10 +8978,6 @@
       }
     }
   },
-  "sleepDetailBarExplain": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของคืนก่อน ๆ ของคุณ",
-  "@sleepDetailBarExplain": {
-    "description": "Footnote explaining that the comparison bar is the user's own middle-50% range."
-  },
   "sleepDetailLessThanAny": "{noun} {value} — น้อยกว่าทุกคืนใน {count} คืนล่าสุด ซึ่งต่ำสุดคือ {lowest}",
   "@sleepDetailLessThanAny": {
     "description": "Insight card body: a measure was the lowest across the recent-night history.",
@@ -9042,10 +9038,6 @@
         "type": "String"
       }
     }
-  },
-  "sleepDetailNothingStoodOut": "ไม่พบสิ่งที่โดดเด่น",
-  "@sleepDetailNothingStoodOut": {
-    "description": "Reassurance line shown when nothing unusual was found in the night."
   },
   "sleepDetailSleepingHr": "HR ขณะนอน",
   "@sleepDetailSleepingHr": {
@@ -18578,5 +18570,7 @@
   "healthStayAwakeShort": "สั่นเมื่ออัตราการเต้นของหัวใจลดลง ห้ามใช้ขณะขับรถ",
   "healthTurnOn": "เปิดใช้",
   "dayStrainHistory": "ประวัติ Strain",
-  "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ"
+  "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ",
+  "sleepDetailVerdictUsual": "{verdict} · ปกติ {lo}–{hi}",
+  "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ"
 }

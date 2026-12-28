@@ -77,10 +77,10 @@ void main() {
       }
     }
     ids.sort();
-    expect(ids.toSet(), hasLength(2223));
+    expect(ids.toSet(), hasLength(2217));
     expect(
       _digest(ids.join('\n')),
-      '2d3e36090fff8d6bcec74fab258bd226b056a0d757d2819f6ca9039002fe55b7',
+      '5030d86ad8f3ac72bda00761d7a5c39858be64d3d38280e335e984e60296b925',
     );
 
     final path = Platform.environment['SIGNED_LANE_INVENTORY'];

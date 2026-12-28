@@ -816,7 +816,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         _answer(c, p, const SleepData(), const {}),
         const SizedBox(height: S.x3),
         _night(c, p, const SleepData(), const {}),
-        ..._napsButton(c, l, _day ?? _model.dates.day),
+        if (_napsLink(c, l, _day ?? _model.dates.day) case final naps?) ...[
+          const SizedBox(height: S.x2),
+          GuideBox(child: naps),
+        ],
       ]);
     }
 
@@ -929,7 +932,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         // A day with no main-sleep window can still have naps — worn all
         // day, off overnight, or a rejected night — so this door to the naps
         // screen does not live inside the window card.
-        ..._napsButton(c, l, d.day),
+        if (_napsLink(c, l, d.day) case final naps?) ...[
+          const SizedBox(height: S.x2),
+          GuideBox(child: naps),
+        ],
       ]);
     }
 
@@ -938,6 +944,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         d.isLatestNight && (isEvening(DateTime.now()) || _inBed(c));
     final unusual = _unusual(c, p, history ?? d, n);
     final usual = history == null ? null : _versusUsual(c, p, history, n);
+    final naps = _napsLink(c, l, d.day);
+    final window = _windowCard(c, p, d, n, naps);
 
     // The stepper names the night, so the nav bar does not say it twice. With
     // one night on disk there is no stepper, and then the subtitle is the only
@@ -985,8 +993,12 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         _night(c, p, d, n),
 
       // ── 2b · WHOSE WINDOW IS THIS ──
-      ...?_windowCard(c, p, d, n)?.map(_values),
-      ..._napsButton(c, l, d.day),
+      ...?(window?.map(_values)),
+      if (window == null && naps != null) ...[
+        const SizedBox(height: S.x2),
+        GuideBox(child: Align(
+            alignment: AlignmentDirectional.centerStart, child: naps)),
+      ],
 
       // ── TONIGHT ──
       // Tonight's need, debt and bedtime come from today's cross-day rollup
@@ -1167,11 +1179,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   /// The door to the naps screen, for [day] — not inside `_windowCard`, so it
   /// still renders on a day with no scored main-sleep window (worn all day,
   /// off overnight, or a night the user rejected outright).
-  List<Widget> _napsButton(BuildContext c, AppLocalizations? l, String? day) {
-    if (day == null) return const [];
-    return [
-      const SizedBox(height: S.x2),
-      GuideBox(child: TextButton(
+  Widget? _napsLink(BuildContext c, AppLocalizations? l, String? day) =>
+      day == null ? null : TextButton(
         onPressed:
             _saving || Shown.waiting(c, SleepSection.night) ? null : () => go(c, NapsScreen(day: day)),
         child: PendingReview(ActivityKind.nap, (c, n) => Wrap(
@@ -1187,13 +1196,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             ],
           ],
         )),
-      ),
-      ),
-    ];
-  }
+      );
 
   List<Widget>? _windowCard(
-      BuildContext c, P p, SleepData d, Map<String, dynamic> n,
+      BuildContext c, P p, SleepData d, Map<String, dynamic> n, Widget? naps,
   ) {
     final l = AppLocalizations.of(c);
     final day = d.day;
@@ -1262,11 +1268,12 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           ],
           // No buttons when uncorrectable; the note says why: pruned
           // recordings, or (imported, never worn) nothing to re-analyse.
-          if (!_model.correctable && !_model.loading)
+          if (!_model.correctable && !_model.loading) ...[
             _model.recordingsPruned
                 ? _uncorrectableNote(c, l)
-                : _noRecordingsNote(c, l)
-          else
+                : _noRecordingsNote(c, l),
+            ?naps,
+          ] else
           ExcludeSemantics(
             excluding: !_model.correctable,
             child: Wrap(spacing: S.x2, children: [
@@ -1311,6 +1318,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
                     },
               child: Text(l?.sleepDetailNotSleep ?? 'Not sleep'),
             ),
+            ?naps,
             ]),
           ),
           if (_model.correctable && !_model.wholeNightKept) _eveningPrunedNote(c, l),
@@ -2345,10 +2353,17 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   ) {
     final l = AppLocalizations.of(c);
     final rows = <Widget>[];
+    final have = [
+      d.tstHistory.length,
+      d.deepHistory.length,
+      d.effHistory.length,
+      d.onsetHistory.length,
+    ].reduce(math.max);
 
     final tst = (n['duration_min'] as num?)?.toDouble();
     if (tst != null) {
       rows.add(_Compare(
+        counted: have,
         // No-scores mode measures the night against your usual, not a need.
         label: VitalsOnlyMode.instance.on
             ? (l?.sleepDetailAskUsualDuration ??
@@ -2378,6 +2393,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       // The device's own count: no estimator interval to blur it by.
       final deep = (n['deep_min'] as num).toDouble();
       rows.add(_Compare(
+        counted: have,
           label: l?.sleepDetailAskDeep ?? 'Did you get your usual deep sleep?',
         value: hm(deep),
         tonight: deep,
@@ -2392,6 +2408,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     } else if (deepRange != null) {
       final deep = deepRange.pointSec / 60;
       rows.add(_Compare(
+        counted: have,
         label: l?.sleepDetailAskDeep ?? 'Did you get your usual deep sleep?',
         value: _rangeText(deepRange),
         tonight: deep,
@@ -2409,6 +2426,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final eff = (n['efficiency'] as num?)?.toDouble();
     if (eff != null) {
       rows.add(_Compare(
+        counted: have,
         label: l?.sleepDetailAskSleptThrough ??
             'Did you sleep through your time in bed?',
         value: _pct(eff * 100),
@@ -2432,6 +2450,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     if (onset != null && d.onsetHistory.isNotEmpty) {
       final rel = [for (final o in d.onsetHistory) _relMinutes(o, onset)];
       rows.add(_Compare(
+        counted: have,
         label: l?.sleepDetailAskOnTime ??
             'Did you fall asleep at your usual time?',
         value: clockOfTs(onset),
@@ -2445,13 +2464,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       ),
       );
     }
-
-    final have = [
-      d.tstHistory.length,
-      d.deepHistory.length,
-      d.effHistory.length,
-      d.onsetHistory.length,
-    ].reduce(math.max);
 
     // Title and the COUNT, no prose. The sentence about population averages
     // was slop; "3 of 7 nights so far" is the one thing on this card a user can
@@ -2479,8 +2491,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       ),
       const SizedBox(height: S.x2),
       Text(
-          l?.sleepDetailBarExplain ??
-              'The bar is the middle half of your own nights.',
+          l?.sleepDetailBarExplainNights(have) ??
+              'The bar is the middle half of your last $have nights.',
           style: F.over.copyWith(color: p.ink3, height: 1.5),
         ),
     ],
@@ -2597,28 +2609,9 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     }
 
     if (items.isEmpty) {
-      // Only claim "nothing unusual" once there is enough history to have
-      // looked. Before that the section is absent rather than reassuring from
-      // no evidence — and the section above has already said why.
-      if (d.tstHistory.length < _recordNights ||
-          !Shown.has(c, SleepSection.observation) ||
-          Shown.failed(c, SleepSection.observation)) {
-        return null;
-      }
-      return Surface(
-        color: p.card2,
-        elevation: 0,
-        child: Row(children: [
-          Icon(LucideIcons.check, size: 16, color: p.on(C.green)),
-          const SizedBox(width: S.x3),
-          Expanded(
-            child: Text(l?.sleepDetailNothingStoodOut ?? 'Nothing stood out.',
-                style: F.cap.copyWith(color: p.ink2, height: 1.5),
-              ),
-          ),
-        ],
-        ),
-      );
+      // Nothing to say, so no section: a heading and a card for "nothing"
+      // is a line to read that asks for nothing.
+      return null;
     }
 
     return Column(children: [
@@ -2972,6 +2965,10 @@ class _Compare extends StatelessWidget {
   /// minutes → a clock time). [dfmt] renders the SIZE of a difference on it.
   final String Function(double) fmt, dfmt;
 
+  /// The nights the line under the card already names; a row over a different
+  /// number of nights says its own.
+  final int counted;
+
   const _Compare({
     required this.label,
     required this.value,
@@ -2983,6 +2980,7 @@ class _Compare extends StatelessWidget {
     required this.high,
     required this.fmt,
     required this.dfmt,
+    required this.counted,
   });
 
   @override
@@ -3049,13 +3047,16 @@ class _Compare extends StatelessWidget {
         ),
       const SizedBox(height: S.x2),
       Figure(
-          l?.sleepDetailVerdictSummary(
-                  verdict, fmt(band.lo), fmt(band.hi), band.n,
-                ) ??
-              '$verdict · usual ${fmt(band.lo)}–${fmt(band.hi)} over ${band.n} '
-                  'nights',
-          style: F.over.copyWith(color: p.ink3, height: 1.5),
-        ),
+        band.n == counted
+            ? l?.sleepDetailVerdictUsual(
+                    verdict, fmt(band.lo), fmt(band.hi)) ??
+                '$verdict · usual ${fmt(band.lo)}–${fmt(band.hi)}'
+            : l?.sleepDetailVerdictSummary(
+                    verdict, fmt(band.lo), fmt(band.hi), band.n) ??
+                '$verdict · usual ${fmt(band.lo)}–${fmt(band.hi)} over '
+                    '${band.n} nights',
+        style: F.over.copyWith(color: p.ink3, height: 1.5),
+      ),
     ],
     );
   }

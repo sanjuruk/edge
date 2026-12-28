@@ -145,7 +145,6 @@ void main() {
     // Detection against the user's own baseline is never a diagnosis, and the
     // card has to say so on the card.
     expect(find.textContaining('not a diagnosis'), findsOneWidget);
-    expect(find.textContaining('Nothing stood out'), findsNothing);
   });
 
   testWidgets('a tie with the record is not an extreme', (t) async {
@@ -163,7 +162,7 @@ void main() {
       ),
     );
     expect(find.text('Least deep sleep lately'), findsNothing);
-    expect(find.textContaining('Nothing stood out'), findsOneWidget);
+    expect(find.textContaining('Unusual'), findsNothing);
   });
 
   // ── SLP-13: stage minutes are intervals, and the width is this night's ──
@@ -271,7 +270,7 @@ void main() {
     });
   });
 
-  testWidgets('an ordinary night says so rather than manufacturing a finding',
+  testWidgets('an ordinary night has no section about what was unusual',
       (t) async {
     await _pump(
       t,
@@ -283,7 +282,7 @@ void main() {
         effHistory: _flat(20, 91),
       ),
     );
-    expect(find.textContaining('Nothing stood out'), findsOneWidget);
+    expect(find.textContaining('Unusual'), findsNothing);
   });
 
   testWidgets('with no history the screen compares nothing and claims nothing',

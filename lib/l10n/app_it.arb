@@ -1953,7 +1953,6 @@
   "sleepDetailLaterThanUsual": "più tardi del solito",
   "sleepDetailNotEnoughNightsTitle": "Non ci sono abbastanza notti per un confronto",
   "sleepDetailNightsSoFar": "{have} di {min} notti finora",
-  "sleepDetailBarExplain": "La barra è la metà centrale delle tue notti.",
   "sleepDetailLessThanAny": "{noun} {value}: meno di tutte le tue ultime {count} notti, la più breve delle quali è stata di {lowest}.",
   "sleepDetailMoreThanAny": "{noun} {value}: più di tutte le tue ultime {count} notti, la più lunga delle quali è stata di {highest}.",
   "sleepDetailYouSlept": "Hai dormito",
@@ -1961,7 +1960,6 @@
   "sleepDetailLongestNightLately": "La tua notte più lunga di recente",
   "sleepDetailSleepingHrHighTitle": "La frequenza cardiaca nel sonno era alta",
   "sleepDetailSleepingHrHighBody": "{bpm} bpm sopra il tuo solito. Comune dopo alcol, un pasto tardivo, una sessione intensa o l'inizio di un'infezione. Una misurazione, non una diagnosi.",
-  "sleepDetailNothingStoodOut": "Non è emerso nulla.",
   "sleepDetailSleepingHr": "FC NEL SONNO",
   "sleepDetailLowest": "MINIMA",
   "sleepDetailBreathingCaps": "RESPIRO",
@@ -4931,5 +4929,7 @@
   "healthStayAwakeShort": "Vibra se la frequenza cardiaca cala. Non per la guida.",
   "healthTurnOn": "Attiva",
   "dayStrainHistory": "Cronologia dello sforzo",
-  "dayStrainHistorySub": "I tuoi giorni rispetto al solito"
+  "dayStrainHistorySub": "I tuoi giorni rispetto al solito",
+  "sleepDetailVerdictUsual": "{verdict} · di solito {lo}–{hi}",
+  "sleepDetailBarExplainNights": "La barra è la metà centrale delle tue ultime {n} notti."
 }

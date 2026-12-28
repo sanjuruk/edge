@@ -1903,7 +1903,6 @@
   "sleepDetailLaterThanUsual": "सामान्य से देर से",
   "sleepDetailNotEnoughNightsTitle": "तुलना के लिए पर्याप्त रातें नहीं",
   "sleepDetailNightsSoFar": "अब तक {min} में से {have} रातें",
-  "sleepDetailBarExplain": "यह पट्टी आपकी अपनी रातों के बीच के आधे हिस्से को दर्शाती है।",
   "sleepDetailLessThanAny": "{noun} {value} — आपकी पिछली {count} रातों में से किसी से भी कम, जिनमें सबसे कम {lowest} था।",
   "sleepDetailMoreThanAny": "{noun} {value} — आपकी पिछली {count} रातों में से किसी से भी ज़्यादा, जिनमें सबसे ज़्यादा {highest} था।",
   "sleepDetailYouSlept": "आप सोए",
@@ -1911,7 +1910,6 @@
   "sleepDetailLongestNightLately": "हाल में आपकी सबसे लंबी रात",
   "sleepDetailSleepingHrHighTitle": "सोते समय हृदय गति अधिक रही",
   "sleepDetailSleepingHrHighBody": "आपके अपने बेसलाइन से {bpm} bpm ज़्यादा। यह शराब पीने, देर से खाना खाने, कठिन सत्र या शुरू हो रहे संक्रमण के बाद आम है — यह एक मापन है, निदान नहीं।",
-  "sleepDetailNothingStoodOut": "कुछ भी असामान्य नहीं दिखा।",
   "sleepDetailSleepingHr": "नींद में हृदय गति",
   "sleepDetailLowest": "सबसे कम",
   "sleepDetailBreathingCaps": "श्वसन",
@@ -4929,5 +4927,7 @@
   "healthStayAwakeShort": "हृदय गति गिरने पर कंपन करता है। गाड़ी चलाने के लिए नहीं।",
   "healthTurnOn": "चालू करें",
   "dayStrainHistory": "स्ट्रेन इतिहास",
-  "dayStrainHistorySub": "आपके दिन, आपके सामान्य की तुलना में"
+  "dayStrainHistorySub": "आपके दिन, आपके सामान्य की तुलना में",
+  "sleepDetailVerdictUsual": "{verdict} · सामान्य सीमा {lo}–{hi}",
+  "sleepDetailBarExplainNights": "यह पट्टी आपकी पिछली {n} रातों के बीच के आधे हिस्से को दर्शाती है।"
 }
