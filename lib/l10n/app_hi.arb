@@ -2077,7 +2077,6 @@
   "dayStrainNoTraceTitle": "इस दिन के लिए कोई स्ट्रेन ट्रेस नहीं है",
   "dayStrainNoMinuteTraceTitle": "इस दिन के लिए मिनट-दर-मिनट ट्रेस नहीं है",
   "dayStrainNoReasonBody": "कोई रिकॉर्ड यह नहीं बताता कि इस दिन स्ट्रेन क्यों नहीं बना।",
-  "dayStrainScoredNoTraceBody": "दिन का स्ट्रेन {strain} है। जिन जागने के मिनटों से यह बना था, वे इस दिन के लिए संग्रहीत नहीं हैं।",
   "dayStrainWearBandFix": "पूरे दिन अपना डिवाइस पहनें",
   "dayStrainChartTitle": "दिन भर का स्ट्रेन",
   "dayStrainChartFootnote": "यह संचयी है, इसलिए यह केवल बढ़ती है — जो हिस्से खड़ी ढलान जैसे हैं वहीं मेहनत हुई थी। {drawn} दर्ज किए गए जागने के मिनटों से बनाई गई।",

@@ -2154,7 +2154,6 @@
   "dayStrainNoTraceTitle": "Kein Strain-Verlauf für diesen Tag",
   "dayStrainNoMinuteTraceTitle": "Kein minütlicher Verlauf für diesen Tag",
   "dayStrainNoReasonBody": "Aus den gespeicherten Daten geht nicht hervor, warum es für diesen Tag keinen Strain gibt.",
-  "dayStrainScoredNoTraceBody": "Der Tages-Strain beträgt {strain}. Die Wachminuten, aus denen er berechnet wurde, sind für diesen Tag nicht gespeichert.",
   "dayStrainWearBandFix": "Trag dein Gerät den ganzen Tag",
   "dayStrainChartTitle": "STRAIN IM TAGESVERLAUF",
   "dayStrainChartFootnote": "Belastung oberhalb deines üblichen Tempos im Wachzustand. Der Wert kann später wieder sinken, wenn du dich diesem Tempo wieder annäherst. Berechnet aus {drawn} aufgezeichneten Wachminuten.",

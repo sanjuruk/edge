@@ -2091,7 +2091,6 @@
   "dayStrainNoTraceTitle": "Sin registro de esfuerzo para este día",
   "dayStrainNoMinuteTraceTitle": "Sin registro minuto a minuto para este día",
   "dayStrainNoReasonBody": "No hay ningún registro que explique por qué este día no generó esfuerzo.",
-  "dayStrainScoredNoTraceBody": "El esfuerzo diario es {strain}. Los minutos despierto con los que se calculó no están guardados para este día.",
   "dayStrainWearBandFix": "Usa tu dispositivo durante todo el día",
   "dayStrainChartTitle": "Esfuerzo a lo largo del día",
   "dayStrainChartFootnote": "Esfuerzo por encima de tu ritmo habitual en vigilia. Puede bajar más tarde si vuelves a acercarte a ese ritmo. Calculado a partir de {drawn} minutos de vigilia registrados.",

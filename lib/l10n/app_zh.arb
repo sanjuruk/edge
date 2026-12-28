@@ -2077,7 +2077,6 @@
   "dayStrainNoTraceTitle": "这一天没有应力曲线记录",
   "dayStrainNoMinuteTraceTitle": "这一天没有逐分钟记录",
   "dayStrainNoReasonBody": "没有任何记录说明这一天为何没有产生应力。",
-  "dayStrainScoredNoTraceBody": "当日应力为 {strain}。用于计算该数值的清醒分钟数据未针对这一天保存。",
   "dayStrainWearBandFix": "全天佩戴设备",
   "dayStrainChartTitle": "全天应力变化",
   "dayStrainChartFootnote": "高于你平常清醒节奏的发力。如果你之后放慢回到平常节奏，数值可能会回落。基于记录到的 {drawn} 个清醒分钟计算。",

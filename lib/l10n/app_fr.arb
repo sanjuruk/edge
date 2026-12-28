@@ -2077,7 +2077,6 @@
   "dayStrainNoTraceTitle": "Aucune courbe d’effort pour ce jour",
   "dayStrainNoMinuteTraceTitle": "Aucune courbe minute par minute pour ce jour",
   "dayStrainNoReasonBody": "Aucune donnée n’explique pourquoi ce jour n’a produit aucun effort.",
-  "dayStrainScoredNoTraceBody": "L’effort du jour est {strain}. Les minutes d’éveil à partir desquelles il a été calculé ne sont pas conservées pour ce jour.",
   "dayStrainWearBandFix": "Portez votre appareil toute la journée",
   "dayStrainChartTitle": "EFFORT AU FIL DE LA JOURNÉE",
   "dayStrainChartFootnote": "Effort au-dessus de votre rythme d’éveil habituel. Il peut redescendre si vous revenez vers ce rythme. Calculé à partir de {drawn} minutes d’éveil enregistrées.",

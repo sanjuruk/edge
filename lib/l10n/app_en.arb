@@ -10508,15 +10508,6 @@
   "@dayStrainNoReasonBody": {
     "description": "Fallback body text when no strain trace exists and no reason was given by the backend"
   },
-  "dayStrainScoredNoTraceBody": "The day strain is {strain}. The waking minutes it was built from are not stored for this day.",
-  "@dayStrainScoredNoTraceBody": {
-    "description": "Body text when a day has a strain score but no per-minute curve stored",
-    "placeholders": {
-      "strain": {
-        "type": "String"
-      }
-    }
-  },
   "dayStrainWearBandFix": "Wear your device through the day",
   "@dayStrainWearBandFix": {
     "description": "Suggested fix action on the no-strain-trace card, shown when the band never saw the day"

@@ -4852,14 +4852,6 @@
   "dayStrainNoTraceTitle": "Нет графика нагрузки за этот день",
   "dayStrainNoMinuteTraceTitle": "Нет поминутного графика за этот день",
   "dayStrainNoReasonBody": "В записях нет объяснения, почему за этот день не получена нагрузка.",
-  "dayStrainScoredNoTraceBody": "Нагрузка за день — {strain}. Минуты бодрствования, по которым она рассчитана, за этот день не сохранены.",
-  "@dayStrainScoredNoTraceBody": {
-    "placeholders": {
-      "strain": {
-        "type": "String"
-      }
-    }
-  },
   "dayStrainWearBandFix": "Носите устройство в течение дня",
   "dayStrainChartTitle": "Нагрузка в течение дня",
   "dayStrainChartFootnote": "Усилие выше вашего обычного темпа бодрствования. Позже может снизиться, если вы вернётесь к этому темпу. По {drawn} записанным минутам бодрствования.",

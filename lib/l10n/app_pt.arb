@@ -2091,7 +2091,6 @@
   "dayStrainNoTraceTitle": "Sem curva de esforço para este dia",
   "dayStrainNoMinuteTraceTitle": "Sem curva minuto a minuto para este dia",
   "dayStrainNoReasonBody": "Nada registrado explica por que este dia não gerou esforço.",
-  "dayStrainScoredNoTraceBody": "O esforço do dia é {strain}. Os minutos acordados usados para calculá-lo não estão guardados para este dia.",
   "dayStrainWearBandFix": "Use seu dispositivo ao longo do dia",
   "dayStrainChartTitle": "Esforço ao longo do dia",
   "dayStrainChartFootnote": "Esforço acima do seu ritmo habitual acordado. Pode diminuir depois se você voltar a esse ritmo. A partir de {drawn} minutos acordados registrados.",

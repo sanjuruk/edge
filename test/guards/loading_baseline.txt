@@ -28,8 +28,9 @@ legacy lib/ui2/skeleton/async_section.dart AsyncSection.build PendingContent c5a
 legacy lib/ui2/skeleton/shown.dart Figure.build AcceptedText 864175957b6a
 legacy lib/ui2/skeleton/shown.dart Slow.build PendingContent 7b9129acb2c7
 legacy lib/ui2/skeleton/shown.dart Slow.build PendingContent 9656d982ff5b
+unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._score Figure 760ac0e6fbd6
 unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace ChartFrame 6d0b28d66e7a
-unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace InlineMetrics 8f267b3a45ce
+unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace InlineMetrics 195d5eff233b
 unkeyed lib/ui2/activity/live.dart LiveMeasured.build ChartFrame ab41d8cf02cc
 unkeyed lib/ui2/activity/strength_progress.dart _chart ChartFrame 220fec4fee38
 unkeyed lib/ui2/activity/summary.dart _ActivitySummaryState._definingObject ChartFrame 1cc7bfec9662

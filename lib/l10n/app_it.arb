@@ -2126,7 +2126,6 @@
   "dayStrainNoTraceTitle": "Nessuna traccia dello sforzo per questo giorno",
   "dayStrainNoMinuteTraceTitle": "Nessuna traccia minuto per minuto per questo giorno",
   "dayStrainNoReasonBody": "Nessun dato registrato spiega perché questo giorno non ha prodotto sforzo.",
-  "dayStrainScoredNoTraceBody": "Lo sforzo del giorno è {strain}. I minuti di veglia da cui è stato calcolato non sono salvati per questo giorno.",
   "dayStrainWearBandFix": "Indossa il dispositivo durante il giorno",
   "dayStrainChartTitle": "Sforzo nel corso della giornata",
   "dayStrainChartFootnote": "Sforzo sopra il tuo ritmo abituale da sveglio. Può calare più tardi se rallenti tornando verso quel ritmo. Da {drawn} minuti di veglia registrati.",
