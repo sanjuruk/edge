@@ -161,7 +161,7 @@ void main() {
     ) async {
       await _pump(t, _day(9.2));
       final strain = _rings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       final zone = strain.arcs(_p(t).ink3).toList();
       expect(zone, hasLength(1), reason: 'one zone, in muted ink');
       final args = zone.single.positionalArguments;
@@ -170,7 +170,7 @@ void main() {
       expect((args[4] as Paint).style, PaintingStyle.stroke);
       expect(
         (args[4] as Paint).strokeWidth,
-        lessThan(7),
+        lessThan(8),
         reason: 'a thin line along the track, not a second arc',
       );
     });
@@ -178,7 +178,7 @@ void main() {
     testWidgets('dark theme: the same marks, in the dark inks', (t) async {
       await _pump(t, _day(9.2), theme: Brightness.dark);
       final strain = _rings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       expect(strain.arcs(_p(t).ink3), hasLength(1));
     });
 
@@ -187,7 +187,7 @@ void main() {
     ) async {
       await _pump(t, _day(11.4));
       final strain = _rings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       final zone = strain.arcs(_p(t).ink3).single.positionalArguments;
       final start = zone[1] as double, sweep = zone[2] as double;
       expect(
@@ -203,7 +203,7 @@ void main() {
     ) async {
       await _pump(t, _day(15.3));
       final strain = _rings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       expect(strain.arcs(_p(t).ink3), isEmpty);
     });
 
@@ -213,7 +213,7 @@ void main() {
       await _pump(t, _day(null));
       expect(find.text('No strain'), findsOneWidget);
       final strain = _rings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       final zone = strain.arcs(_p(t).ink3).single.positionalArguments;
       expect(zone[1] as double, closeTo(_angle(10 / 21), 1e-9));
       expect(zone[2] as double, closeTo(2 * pi * 4 / 21, 1e-9));
@@ -227,7 +227,7 @@ void main() {
       expect(
         strain
             .arcs(_p(t).ink3)
-            .where((a) => (a.positionalArguments[4] as Paint).strokeWidth < 7),
+            .where((a) => (a.positionalArguments[4] as Paint).strokeWidth < 8),
         isEmpty,
       );
     });
@@ -235,7 +235,7 @@ void main() {
     testWidgets('a target with no range: the tick alone', (t) async {
       await _pump(t, _day(9.2, target: const {'value': 12.0}));
       final strain = _rings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       expect(strain.named(#drawArc), isEmpty);
     });
 
@@ -295,7 +295,7 @@ void main() {
       ]) {
         await _pump(t, _day(9.2, target: target));
         final strain = _rings(t)[1];
-        _expectTick(t, strain, 12 / 21, stroke: 7);
+        _expectTick(t, strain, 12 / 21, stroke: 8);
         expect(strain.named(#drawArc), isEmpty, reason: '$target');
       }
     });
@@ -306,13 +306,13 @@ void main() {
         _day(9.2, target: const {'value': 25.0, 'low': 20.0, 'high': 30.0}),
       );
       final strain = _rings(t)[1];
-      _expectTick(t, strain, 1, stroke: 7);
+      _expectTick(t, strain, 1, stroke: 8);
       final zone = strain.arcs(_p(t).ink3).single.positionalArguments;
       // The arc's round start cap reaches half a stroke back past 12 o'clock.
-      final r = strain.size.shortestSide / 2 - 7 / 2;
+      final r = strain.size.shortestSide / 2 - 8 / 2;
       final end = (zone[1] as double) + (zone[2] as double);
-      expect(end, lessThan(_angle(1) - 7 / 2 / r));
-      expect(end, greaterThan(_angle(1) - 7 / r));
+      expect(end, lessThan(_angle(1) - 8 / 2 / r));
+      expect(end, greaterThan(_angle(1) - 8 / r));
     });
 
     testWidgets('past 21 with no arc: the zone runs to the end of the lap', (
