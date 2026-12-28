@@ -98,7 +98,6 @@ import 'log_sheet.dart' show logRow;
 import 'metric_detail.dart';
 import 'readiness_detail.dart';
 import 'sleep_detail.dart';
-import 'sleep_live_tap.dart' show SleepLiveTap;
 import 'coach.dart' show AskBar;
 import 'what_moved.dart';
 
@@ -4297,17 +4296,10 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
 
-  /// In bed, and what the user can log or start. Today only: both are about
-  /// now.
+  /// What the user can log or start. Today only: it is about now.
   List<Widget> _logging(BuildContext c) {
     if (repoOf(c) == null) return const [];
     return [
-      SleepLiveTap(
-        onlyInBed: true,
-        onSaved: reload,
-        // The two time pickers live on the night itself.
-        onTooLong: (r) => go(c, SleepDetail(fixWindow: r)),
-      ),
       logRow(c),
       const SizedBox(height: S.x3),
     ];

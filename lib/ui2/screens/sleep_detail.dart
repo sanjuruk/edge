@@ -48,8 +48,6 @@ import 'investigate.dart';
 import 'metric_detail.dart';
 import 'naps.dart';
 import 'rough_night.dart';
-import '../../state/live_sleep_policy.dart' show LiveSleepResult;
-import 'sleep_live_tap.dart';
 
 /// Nights of history before a personal normal is claimed at all. Below this the
 /// quartiles of three or four nights are noise wearing a band's clothing.
@@ -108,7 +106,7 @@ int _otherSleepMin(Object? periods) {
   final newOnset = nearest(onset, bed);
   // The picked wake is the first occurrence of `up` after the onset (the
   // measured instant when the clock is untouched and still follows it), never
-  // the occurrence nearest the old wake: after an overlong live tap that put
+  // the occurrence nearest the old wake: on an overlong window that put
   // the wake a day late and stored a 32 h window.
   var newWake = wake;
   if (!(wake.hour == up.hour &&
@@ -587,11 +585,7 @@ class SleepDetail extends StatefulWidget {
       this.embedded = false,
       this.footer = const [],
       this.todayFooter = const [],
-      this.fixWindow,
   });
-
-  /// An in-bed stretch too long to save as it is: the pickers open on it.
-  final LiveSleepResult? fixWindow;
 
   @override
   State<SleepDetail> createState() => _SleepDetailState();
@@ -738,7 +732,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _model.refresh(LoadCause.initial);
-        if (widget.fixWindow case final r?) _fixLive(r);
       });
     }
   }
@@ -940,8 +933,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     }
 
     final n = d.night;
-    final tonightFirst =
-        d.isLatestNight && (isEvening(DateTime.now()) || _inBed(c));
+    final tonightFirst = d.isLatestNight && isEvening(DateTime.now());
     final unusual = _unusual(c, p, history ?? d, n);
     final usual = history == null ? null : _versusUsual(c, p, history, n);
     final naps = _napsLink(c, l, d.day);
@@ -957,8 +949,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       // Nothing sits above it.
       _answer(c, p, d, n),
 
-      // In the evening, and while in bed, tonight comes before last night's
-      // detail.
+      // In the evening, tonight comes before last night's detail.
       if (tonightFirst) _tonight(c, p, history),
 
       // ── 2 · THE NIGHT ITSELF ──
@@ -1389,9 +1380,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   ///
   /// True when the window was stored. It is written without requiring
   /// recordings by default: the night may not have synced yet.
-  Future<bool> _editWindow(String day, int t0, int t1,
-      {bool requireSubstrate = false, bool moveFromDay = true,
-  }) async {
+  Future<bool> _editWindow(String day, int t0, int t1) async {
     final onset = DateTime.fromMillisecondsSinceEpoch(t0 * 1000);
     final wake = DateTime.fromMillisecondsSinceEpoch(t1 * 1000);
     final l = AppLocalizations.of(context);
@@ -1422,10 +1411,9 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       () async {
         final app = context.read<AppState>();
         await app.setSleepOverride(key, newOnset, newWake,
-            requireSubstrate: requireSubstrate,
+            requireSubstrate: false,
         );
-        // Not for a live tap: its day never held a row, and may hold another night's.
-        if (key != day && moveFromDay) await app.clearSleepOverride(day);
+        if (key != day) await app.clearSleepOverride(day);
         return null;
       },
       applied: (n) =>
@@ -1433,34 +1421,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           near(n['onset_ts'], newOnset) &&
           near(n['wake_ts'], newWake),
     );
-  }
-
-  bool _inBed(BuildContext c) {
-    try {
-      return c.select<AppState, bool>((a) => a.sleepLiveStart != null);
-    } catch (_) {
-      return false; // a fixture without the app state
-    }
-  }
-
-  Widget _liveTap(Widget? idle) => SleepLiveTap(
-        idle: idle,
-        onSaved: () => _model.refresh(LoadCause.background),
-        onTooLong: _fixLive,
-      );
-
-  /// Probably a start that was never closed: let the user fix the times. The
-  /// start is kept when nothing was saved (picker dismissed, write refused),
-  /// so the bedtime isn't lost with the failed save.
-  Future<void> _fixLive(LiveSleepResult r) async {
-    final app = context.read<AppState>();
-    final start = app.sleepLiveStart;
-    final saved = await _editWindow(r.dayId, r.onsetSec, r.wakeSec,
-        requireSubstrate: false, moveFromDay: false);
-    // A bedtime tapped while the edit saved is a new one: keep it.
-    if (saved && mounted && app.sleepLiveStart == start) {
-      app.cancelSleepLive();
-    }
   }
 
   /// "I was asleep" on a night with no window: the edit pickers, seeded with
@@ -2867,9 +2827,9 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
 
   // ── TONIGHT ───────────────────────────────────────────────────────────────
 
-  /// What to do before the next night: the target bedtime, the alarm and the
-  /// "Going to bed" tap. Vitals only has no need or target to show, so there
-  /// it is the alarm and the tap.
+  /// What to do before the next night: the target bedtime and the alarm.
+  /// Vitals only has no need or target to show, so there it is the alarm, and
+  /// nothing without a band.
   Widget _tonight(BuildContext c, P p, SleepData? d) {
     final l = AppLocalizations.of(c);
     final alarm = alarmArmOfContext(c);
@@ -2881,16 +2841,15 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             section: SleepSection.history,
             child: d == null ? const Text('—') : _target(c, p, d),
           );
+    if (target == null && !paired) return const SizedBox.shrink();
     return Section(
       l?.sleepDetailTonightSection ?? 'Tonight',
       Surface(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // No app state (golden, widget test): no store to write a tap to.
-          if (alarm == null) ?target else Fast(child: _liveTap(target)),
+          ?target,
           // The alarm buzzes the band; without one it has nothing to arm.
           if (paired) ...[
-            const SizedBox(height: S.x3),
-            Divider(color: p.line, height: 1),
+            if (target != null) Divider(color: p.line, height: 1),
             Fast(child: alarmDoor(c, alarm.$1, alarm.$2, inCard: true)),
           ],
         ]),
@@ -3136,3 +3095,6 @@ class _Strip extends StatelessWidget {
     );
   }
 }
+
+/// When tonight matters more than last night: the Sleep tab leads with it.
+bool isEvening(DateTime now) => now.hour >= 19 || now.hour < 4;

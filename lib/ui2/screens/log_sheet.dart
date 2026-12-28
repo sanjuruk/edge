@@ -16,7 +16,7 @@ import '../ui2.dart';
 import 'calm_breathing.dart';
 import 'detected_activities.dart' show PendingReview, reviewText;
 import 'focus_timer.dart';
-import 'home_screen.dart' show clockOfTs, go;
+import 'home_screen.dart' show go;
 import 'journal_compose.dart';
 import 'log_food.dart';
 import 'log_workout.dart';
@@ -91,27 +91,11 @@ class LogSheet extends StatelessWidget {
     }
   }
 
-  Future<void> _bed(AppLocalizations? l) async {
-    final app = home.read<AppState>();
-    final ok = await app.startSleepLive();
-    final at = clockOfTs(app.sleepLiveStart);
-    _toast(ok
-        ? (l?.sleepLiveSince(at) ?? 'In bed since $at')
-        : (l?.sleepLiveStartFailed ?? 'Couldn’t save your bedtime. Try again.'));
-  }
-
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final ml = kJournalFieldsByKey['water_ml']!.step.round();
-    // In bed already: Home shows the card with "I'm awake" right behind this.
-    bool inBed;
-    try {
-      inBed = c.select<AppState, bool>((a) => a.sleepLiveStart != null);
-    } catch (_) {
-      inBed = false;
-    }
     void open(Widget w) => go(home, w);
     return SafeArea(
       top: false,
@@ -156,9 +140,6 @@ class LogSheet extends StatelessWidget {
               _Tile(LucideIcons.clock, C.domMove,
                   l?.stopwatchTitle ?? 'Stopwatch',
                   () => open(const StopwatchScreen())),
-              if (!inBed)
-                _Tile(LucideIcons.bedDouble, C.domSleep,
-                    l?.sleepLiveStart ?? 'Going to bed', () => _bed(l)),
             ]),
           ),
         ]),
