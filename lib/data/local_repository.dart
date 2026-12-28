@@ -46,6 +46,22 @@ class RepositoryException implements Exception {
 bool rmssdFromSessionEstimator(Object? sessionEnvelope) =>
     sessionEnvelope is Map && sessionEnvelope['value'] is num;
 
+/// Why a night's sleep-session HRV was left blank, when the reason is one the
+/// wearer can act on. `'noisy_beats'` is the jitter gate: analytics refused
+/// the night because its beat-to-beat differences looked like measurement
+/// noise rather than breathing (note prefix `rmssd_refused:`), which on an
+/// optical band mostly comes down to how the band sits. Null when a value was
+/// published, when there is no envelope, and for every other refusal (no
+/// beats in the window, a beat-time fault): those are not the wearer's to fix
+/// and this does not try to explain them.
+String? hrvRefusalReason(Object? sessionEnvelope) {
+  if (sessionEnvelope is! Map || sessionEnvelope['value'] is num) return null;
+  final note = sessionEnvelope['note'];
+  return note is String && note.startsWith('rmssd_refused:')
+      ? 'noisy_beats'
+      : null;
+}
+
 /// The local data contract for every insights screen + the AI Coach.
 /// Return types mirror the cloud ApiClient exactly (defensive Map/List blobs).
 abstract class LocalRepository {
@@ -61,6 +77,7 @@ abstract class LocalRepository {
       throw UnimplementedError('pendingActivities');
   Future<void> confirmActivity(ActivitySuggestion suggestion, {
     int? startTs, int? endTs, String? workoutType,
+    List<ActivitySuggestion> mergeWith = const [],
   }) => throw UnimplementedError('confirmActivity');
   Future<void> discardActivity(ActivitySuggestion suggestion) =>
       throw UnimplementedError('discardActivity');
@@ -101,6 +118,13 @@ abstract class LocalRepository {
     int? to,
     bool includeDetected = true,
   }) => throw UnimplementedError('re-layer: getSessions');
+
+  /// When each finished workout started (epoch seconds) and how long it ran, for
+  /// the activity streak: band and manual sessions plus workouts another app
+  /// recorded. Two narrow columns on purpose, because the streak walks the
+  /// whole history.
+  Future<List<({int startTs, int? minutes})>> workoutStartsForStreak() =>
+      throw UnimplementedError('re-layer: workoutStartsForStreak');
 
   /// Cross-day analytics rollup (illness/anomaly/load/SRI/jetlag/chronotype/
   /// sleep-debt/percentile/glass-box/BRV) — the seam the cross-day screens and

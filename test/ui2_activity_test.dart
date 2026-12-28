@@ -269,14 +269,19 @@ void main() {
 
     test('the offline strength catalogue keeps old keys and wger provenance',
         () {
-      expect(coreExerciseCount, 19);
+      expect(coreExerciseCount, 20);
+      expect(calisthenicsExerciseCount, 40);
       expect(wgerExerciseCount, wgerWeightliftingSelection.length);
       expect(
           {for (final e in exerciseLibrary.where((e) => e.fromWger))
             e.sourceId: e.label},
           wgerWeightliftingSelection,
           reason: 'only explicitly reviewed lifting additions may ship');
-      expect(exerciseLibrary, hasLength(coreExerciseCount + wgerExerciseCount));
+      expect(
+          exerciseLibrary,
+          hasLength(coreExerciseCount +
+              calisthenicsExerciseCount +
+              wgerExerciseCount));
       expect(exerciseLibrary.map((e) => e.key).toSet(),
           hasLength(exerciseLibrary.length),
           reason: 'a duplicate key would merge two exercises in history');
@@ -315,7 +320,8 @@ void main() {
 
     test('the core lifts are named and searchable in the shipped languages',
         () {
-      for (final e in exerciseLibrary.take(coreExerciseCount)) {
+      for (final e in exerciseLibrary
+          .take(coreExerciseCount + calisthenicsExerciseCount)) {
         for (final code in ['de', 'es', 'fr', 'it', 'pt']) {
           expect(e.localizedLabels[code], isNotEmpty,
               reason: '${e.key} has no $code name');
@@ -335,6 +341,58 @@ void main() {
       expect(searchFold('Elevação Pélvica'), 'elevacao pelvica');
       // The same accents typed as separate combining marks.
       expect(searchFold('Eleva\u0063\u0327a\u0303o'), 'elevacao');
+    });
+
+    test('calisthenics lifts are bodyweight, searchable and off the short list',
+        () {
+      final calisthenics = exerciseLibrary
+          .skip(coreExerciseCount)
+          .take(calisthenicsExerciseCount)
+          .toList();
+      expect(
+          calisthenics.map((e) => e.key),
+          containsAll([
+            'handstand_push_up',
+            'pike_push_up',
+            'chin_up',
+            'muscle_up',
+            'inverted_row',
+            'pistol_squat',
+            'toes_to_bar',
+            'lunge',
+            'glute_bridge',
+            'calf_raise',
+            'sit_up',
+            'superman',
+          ]));
+      for (final e in calisthenics) {
+        expect(e.bodyweight, isTrue,
+            reason: '${e.key} starts at bodyweight, not the last kilos');
+        expect(e.fromWger, isFalse);
+        expect(e.labelFor('ru'), matches(RegExp('[А-Яа-яЁё]')),
+            reason: '${e.key} has no Russian name');
+      }
+      final shortList = exerciseLibrary.take(coreExerciseCount);
+      expect(shortList, contains(exerciseByKey('dip')),
+          reason: 'dips are an everyday lift, next to push-ups and pull-ups');
+      expect(shortList, isNot(contains(exerciseByKey('muscle_up'))),
+          reason: 'the short list stays the everyday lifts');
+
+      final dip = exerciseByKey('dip')!;
+      expect(dip.bodyweight, isTrue);
+      expect(dip.matches('dips', 'en'), isTrue);
+      expect(dip.labelFor('it'), 'Dip alle parallele');
+      expect(exerciseByKey('handstand_push_up')!.matches('HSPU', 'en'), isTrue);
+      expect(exerciseByKey('muscle_up')!.step, exerciseByKey('pull_up')!.step,
+          reason: 'muscle-ups are loaded with a belt like pull-ups');
+      expect(
+          exerciseByKey('inverted_row')!.matches('australian', 'en'), isTrue);
+      expect(exerciseByKey('chin_up')!.labelFor('ru'),
+          'Подтягивания обратным хватом');
+      expect(
+          exerciseByKey('pistol_squat')!.matches('one-leg squat', 'en'), isTrue);
+      expect(exerciseByKey('push_up')!.matches('dips', 'en'), isFalse,
+          reason: 'aliases must not pull other lifts into a dips search');
     });
 
     test('the lifting catalogue excludes other workouts and mobility drills', () {
@@ -1967,6 +2025,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(BigButton, 'Choose exercise'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Abs'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Abs'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'raise');
@@ -2151,6 +2211,64 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Finish session'));
       await tester.pumpAndSettle();
       expect(handed!.strength.sets.first.rpe, isNull);
+    });
+
+    // B7: the app keeps no session under a minute with nothing typed in it.
+    // The finish says so instead of drawing a summary of a deleted row.
+    Future<void> finishShort(
+      WidgetTester tester, {
+      String? storedId,
+      bool dropped = false,
+    }) async {
+      tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _frame(
+          Scaffold(
+            body: Builder(
+              builder: (c) => TextButton(
+                onPressed: () => Navigator.of(c).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => liveFor(
+                      activityByName('volleyball')!,
+                      host: ActivityHost(
+                        onFinish: (d) async =>
+                            d.copyWith(sessionId: storedId, dropped: dropped),
+                      ),
+                    ),
+                  ),
+                ),
+                child: const Text('Start'),
+              ),
+            ),
+          ),
+          Brightness.light,
+          1.0,
+        ),
+      );
+      await tester.tap(find.text('Start'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Finish session'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a short session the app did not keep gets a notice, not a '
+        'summary', (tester) async {
+      await finishShort(tester, dropped: true);
+      expect(find.text('Too short to save'), findsOneWidget);
+      expect(find.byType(ActivitySummary), findsNothing);
+      expect(find.text('Start'), findsOneWidget, reason: 'back where it began');
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a short session the app kept still gets its summary', (
+      tester,
+    ) async {
+      await finishShort(tester, storedId: 'kept');
+      expect(find.text('Too short to save'), findsNothing);
+      expect(find.byType(ActivitySummary), findsOneWidget);
     });
 
     testWidgets(
@@ -3111,50 +3229,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('retry save synchronizes edited strength sets',
+    testWidgets('a retry that lands as a drop says too short, not a summary',
         (tester) async {
-      tester.view.physicalSize = const Size(390 * 3, 2400 * 3);
+      tester.view.physicalSize = const Size(390 * 3, 2200 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
 
-      final initialSets = [
-        LoggedSet('bench_press', 8, loadKg: 50.0, at: DateTime.now()),
-      ];
-      final draft = _result(Arch.strength).copyWith(
-        strength: StrengthLog(initialSets),
-      );
-
-      ActivityResult? savedResult;
+      var attempts = 0;
+      final r = _result(Arch.route);
       await tester.pumpWidget(_frame(
-          ActivitySummary(draft, weightKg: 75.0, onRetrySave: () async {
-            savedResult = draft.copyWith(sessionId: 'sess-saved-1');
-            return savedResult!;
+          ActivitySummary(r, weightKg: 72.4, onRetrySave: () async {
+            attempts++;
+            if (attempts == 1) throw StateError('disk');
+            return r.copyWith(dropped: true);
           }),
           Brightness.light,
           1.0));
       await tester.pumpAndSettle();
-
       expect(find.text('This session is not saved yet'), findsOneWidget);
-
-      await tester.tap(find.text('Splits'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('50 kg × 8'));
-      await tester.pumpAndSettle();
-
-      final textFields = find.byType(TextField);
-      await tester.enterText(textFields.first, '55');
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Overview'));
-      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
+      expect(find.text('This session is not saved yet'), findsOneWidget,
+          reason: 'the first retry threw');
 
-      expect(find.text('This session is not saved yet'), findsNothing);
-      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      // The notice, not a summary of a session that is not stored. (The test
+      // frame has no route under the summary, so the pop has nowhere to go.)
+      expect(find.text('Too short to save'), findsOneWidget);
     });
 
     testWidgets('the picker lists every activity and searches by name',

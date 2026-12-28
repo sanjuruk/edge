@@ -1,6 +1,6 @@
 # Privacy Policy — Edge / OpenStrap
 
-_Last updated: December 7, 2026_
+_Last updated: December 26, 2026_
 
 Edge ("the App") is an independent, open-source project. It is not affiliated
 with, sponsored by, or endorsed by WHOOP, Inc.
@@ -88,8 +88,19 @@ App. It runs when the App starts and when you bring it back to the foreground.
 
 You can turn it off in Settings › Privacy › "Check for updates", and then the
 App makes no network request of its own accord at all, apart from the live
-workout map below if you leave it on. This check is on by default
+workout map below if you leave it on and the exercise figures if you log
+strength sets or open the component gallery. This check is on by default
 because a sideloaded app has no store to tell you a security fix exists.
+
+**Exercise figures**
+When you log strength sets, the App downloads the 3D figure of those exercises
+from exercises.openstrap.org, our file host on Cloudflare, and deletes the
+figure of an exercise you have not logged for 30 days. The request names the
+file, so it shows which exercise and which of the two bodies (male or female)
+is asked for. It carries no account, no identifier, and none of your sets,
+weights or dates. Like any network request it discloses your IP address.
+Opening the component gallery also downloads its three sample figures, even if
+you never logged a set. They stay while the App is running.
 
 **Barcode lookup for food logging**
 The food log can read a barcode with the camera and fill in the nutrition
@@ -142,15 +153,19 @@ downloaded until you ask.
   still opens offline.
 
 **Weather and air (optional)**
-If you turn on "Weather and air" in Profile › Connected apps, the AI Coach can
+If you turn on "Weather and air" in Profile › Connections, the AI Coach can
 look up the weather, air quality and pollen around your days, to check whether
-something outside might explain a rough night or a low HRV.
+something outside might explain a rough night or a low HRV. The App also uses it
+for a line on outdoor workout summaries, and for a screen in Health that
+compares your nights after bad-air days with your nights after clean ones.
 
 - **Off by default**, and it needs location permission.
-- **Only two things start a lookup.** The AI Coach, during a conversation you
-  are having with it, deciding it needs the weather; and opening the summary of
-  an outdoor workout that has a route and is less than 92 days old, which adds a
-  line when it was hot or high. There is no background lookup and no schedule.
+- **Only three things start a lookup.** The AI Coach, during a conversation you
+  are having with it, deciding it needs the weather; opening the summary of an
+  outdoor workout that has a route and is less than 92 days old, which adds a
+  line when it was hot or high or the air was poor; and opening "Air and your
+  nights" in Health, which asks for the air quality of the last 92 days. There
+  is no background lookup and no schedule.
 - **What is sent is a rounded location.** The App takes one coarse location
   reading on your phone, rounds it to one decimal place (about 11 km) and sends
   only that and a number of past days to Open-Meteo (open-meteo.com), a free
@@ -158,9 +173,11 @@ something outside might explain a rough night or a low HRV.
   or your device goes with it. Like any network request it discloses your IP
   address to them. For the workout line it is the route's start point, rounded
   the same way, and how many days ago the workout was. The route itself, the
-  heart rate and everything else stay on the phone.
-- **The answer goes to your AI Coach provider.** The daily weather figures are
-  handed to the coach, so they reach the AI provider you configured, like any
+  heart rate and everything else stay on the phone. "Air and your nights" sends
+  the rounded location and the number of days, and compares the answer with your
+  nights on the phone.
+- **The coach's answer goes to your AI Coach provider.** The daily weather
+  figures are handed to the coach, so they reach the AI provider you configured, like any
   other coach reply. Your coordinates are not included.
 - **For the coach, they stay in that conversation.** The figures become part of
   the chat, so they are saved with it on your phone and sent to your AI Coach
@@ -168,6 +185,8 @@ something outside might explain a rough night or a low HRV.
   else said in it.
 - **The workout line stays on the summary.** It is not given to the coach and
   not saved: opening that summary again looks it up again.
+- **"Air and your nights" stays on its screen.** It is not given to the coach
+  and not saved: opening it again looks it up again.
 
 Turn it off in the same place and the App makes no weather request at all.
 Weather data by Open-Meteo.com (CC BY 4.0).
@@ -181,9 +200,9 @@ so to be specific about it:
   is read while a run, ride or walk is actively recording, and it stops the
   moment you finish. The one other read is the weather lookup described under
   "Weather and air" above: off by default, one coarse reading, only while you
-  are using the AI Coach. The heat line on a workout summary reads no new
-  location, it uses the start point already saved in that workout's route. The
-  App never reads your location in the background at any other time.
+  are using the AI Coach or when you open "Air and your nights". The heat and
+  air line on a workout summary reads no new location, it uses the start point
+  already saved in that workout's route. The App never reads your location in the background at any other time.
 - **We never ask for "always" access.** The App requests *while-in-use*
   location only. Recording does continue while your screen is locked or you
   switch apps — otherwise a workout would stop being recorded the moment you
@@ -240,7 +259,10 @@ configure:
   which case the same data goes to OpenAI under your ChatGPT account and your
   ChatGPT data controls, including model-training settings, may apply to it.
   Check them in ChatGPT settings. The sign-in tokens are kept in the device
-  keychain/keystore and sent only to OpenAI.
+  keychain/keystore and sent only to OpenAI. If you choose the Messages
+  (Anthropic) API, the same coach requests, and the model list when you tap
+  List models, go to the Messages endpoint at the address you entered, with
+  your key sent to that address only.
 - **Health app integration** — if you enable it, the App can write derived
   daily metrics to Apple Health or Google Health Connect, which are controlled
   by your device's own OS-level health app, not by us. The App can also *read*
@@ -260,7 +282,7 @@ configure:
   intervals.icu account, after an analysis, about once an hour at most while the App stays open
   (closing and reopening it can send sooner). A figure a
   day doesn't have is left out. This runs on its own once you are signed in;
-  "Stop sending automatically" in Profile › Connected apps turns it off, and
+  "Stop sending automatically" in Profile › Connections turns it off, and
   signing out removes the credential from the device. A single workout is sent
   only when you tap upload on it, as a TCX file with its times, heart rate and,
   if it has one, its route. The credential is kept in the device
@@ -304,10 +326,14 @@ You can also disable AI Coach or Health app integration at any time in Settings
 if you'd previously turned them on.
 
 **Getting your data out, and deleting it**
-Settings › Your data exports everything the App holds: your derived days,
-workouts, sleep, journal, lab results, meals, medication, habits, breathing
-sessions and logged sets as spreadsheets, and the complete database as a single
-file. The same screen can take a scheduled local copy, and restore one.
+Settings › Your data exports everything the App holds: the complete database
+(your data and settings) as a single file, optionally locked with a passphrase;
+your derived days, workouts, sleep, journal, lab results, meals, medication,
+habits, breathing sessions and logged sets as spreadsheets, for all dates or a
+range you choose; or your settings alone. Settings never include passwords, AI
+keys or band pairing keys. On Android you choose where the file is saved; it is
+written there by the system's own file picker. OpenStrap does not upload it; the storage you pick controls where it lives and whether it syncs. The same
+screen can take a scheduled local copy, and restore one.
 
 Settings › "Reset all data" deletes everything on the device: every table in
 the database, every preference, any AI key you stored, the home-screen widget's
