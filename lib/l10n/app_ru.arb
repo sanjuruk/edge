@@ -7097,7 +7097,7 @@
   "presentationColmiRing": "Кольцо Colmi",
   "presentationNoSleepWasScoredForThisDayRestingHR": "За этот день сон не рассчитан: пульс в покое измеряется только во время сна, а не в часы бодрствования.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Индекс стресса Баевского → 0–100; напряжение вегетативной нервной системы в покое (PRV).",
-  "presentationNoReadinessInputsPresentNeverImputed": "Нет входных данных для расчёта восстановления — «—» (значения не подставляются искусственно).",
+  "presentationNoReadinessInputsPresentNeverImputed": "Ночных измерений нет.",
   "presentationMETValueYourWeightRefinedByHeartRateOr": "MET × ваш вес, с уточнением по пульсу; для занятий без значения MET — только по пульсу.",
   "presentationMood": "Настроение",
   "presentationSleepQuality": "Качество сна",

@@ -3244,7 +3244,7 @@
   "presentationColmiRing": "Colmi-Ring",
   "presentationNoSleepWasScoredForThisDayRestingHR": "für diesen Tag wurde kein Schlaf bewertet – der Ruhepuls wird nur über ein Schlaffenster gemessen, nie über die Wachzeit.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Baevsky-Stressindex → 0–100; vegetative Anspannung in Ruhe (PRV).",
-  "presentationNoReadinessInputsPresentNeverImputed": "keine Erholungswerte vorhanden – „—“ (nie geschätzt).",
+  "presentationNoReadinessInputsPresentNeverImputed": "Keine Messwerte über Nacht.",
   "presentationMETValueYourWeightRefinedByHeartRateOr": "MET-Wert × dein Gewicht, verfeinert durch die Herzfrequenz – oder nur die Herzfrequenz bei Aktivitäten ohne MET-Wert.",
   "presentationMood": "Stimmung",
   "presentationSleepQuality": "Schlafqualität",
