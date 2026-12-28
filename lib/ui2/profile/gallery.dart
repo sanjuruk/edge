@@ -996,6 +996,11 @@ Map<String, Widget> extraCases() => {
               style: F.body.copyWith(color: P.of(c).on(C.green))),
         ),
       ),
+      'tab_header': TabHeader('Today',
+          actions: const ProfileAvatar(accent: C.domHome),
+          status: Builder(
+              builder: (c) => Text('Synced through 8:12',
+                  style: F.cap.copyWith(color: P.of(c).ink3)))),
       'screen_title': const ScreenTitle('Sleep and recovery',
           trailing: Pill('Estimated', C.yellow)),
       // Static on purpose: the gallery shows the control, and its position is

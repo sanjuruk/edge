@@ -21292,5 +21292,9 @@
   "healthLogsAndNumbers": "Your logs and your numbers",
   "@healthLogsAndNumbers": {"description": "Short label or question in the reorganised layout: Your logs and your numbers"},
   "healthWhatChangedSub": "Any day against your own usual",
-  "@healthWhatChangedSub": {"description": "Short label or question in the reorganised layout: Any day against your own usual"}
+  "@healthWhatChangedSub": {"description": "Short label or question in the reorganised layout: Any day against your own usual"},
+  "homeRecoveryOf100": "of 100",
+  "@homeRecoveryOf100": {
+    "description": "Under the recovery ring: the scale the score is on, beside \"of 21\" for strain."
+  }
 }

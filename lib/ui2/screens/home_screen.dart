@@ -500,6 +500,60 @@ Widget syncedThroughLine(BuildContext c, String? todayId,
   );
 }
 
+/// The one line under the tab's name: how far the band's data reaches and its
+/// battery, or what the app is doing right now. Always one line, so a sync
+/// starting or ending never moves the rings under a finger.
+class _HeaderStatus extends StatelessWidget {
+  /// The day on screen, for [syncedThroughLabel].
+  final String? day;
+  final ({String text, ValueListenable<({int done, int total})?>? days})?
+      Function(BuildContext)? phase;
+  const _HeaderStatus(this.day, {this.phase});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final running = phase?.call(c);
+    final style = F.cap.copyWith(color: p.ink3);
+    if (running == null) {
+      final battery = batteryLine(c);
+      return Row(children: [
+        Flexible(child: syncedThroughLine(c, day, l)),
+        if (battery != null) ...[const SizedBox(width: S.x3), battery],
+      ]);
+    }
+    Widget line(String text) => Text(text,
+        maxLines: bigText(c) ? null : 1,
+        overflow: bigText(c) ? null : TextOverflow.ellipsis,
+        style: style);
+    return Row(children: [
+      SizedBox.square(
+        dimension: 12,
+        child: CircularProgressIndicator(strokeWidth: 2, color: p.ink3),
+      ),
+      const SizedBox(width: S.x2),
+      Flexible(
+        // Said when the phase changes; the count is not, or a long pass would
+        // talk over everything.
+        child: Semantics(
+          liveRegion: true,
+          label: running.text.split(' · ').first,
+          excludeSemantics: true,
+          child: running.days == null
+              ? line(running.text)
+              : ValueListenableBuilder(
+                  valueListenable: running.days!,
+                  builder: (_, v, _) => line(v == null || v.total <= 1
+                      ? running.text
+                      : '${running.text} · ${v.done}/${v.total}'),
+                ),
+        ),
+      ),
+    ]);
+  }
+}
+
 bool derivingOf(BuildContext c) {
   try {
     return c.select<AppState, bool>((a) => a.deriving || a.derivePending);
@@ -1114,8 +1168,28 @@ class RingTrio extends StatelessWidget {
   /// place of the Recovery and Strain scores. Sleep stays.
   final bool noScores;
 
+  /// The hello line, on today only. With it the card opens with the verdict;
+  /// "Rest today" about a day already over would be an instruction, so a past
+  /// day passes null and the word stays under its ring.
+  final String? greeting;
+
   const RingTrio(
-      {super.key, required this.d, this.onOpen, this.noScores = false});
+      {super.key,
+      required this.d,
+      this.onOpen,
+      this.noScores = false,
+      this.greeting,
+  });
+
+  /// The recovery verdict, or null while there is no settled score to give one
+  /// for.
+  static String? verdict(HomeData d, AppLocalizations? l) =>
+      d.readiness.value == null ||
+              d.recoveryState == 'night_in_progress' ||
+              d.recoveryState == 'provisional' ||
+              d.failedRings.contains(HomeRingKind.recovery)
+          ? null
+          : readinessBand(d.readiness.value, l).label;
 
   static List<HomeRingKind> _kinds(bool noScores) => noScores
       ? const [HomeRingKind.restingHr, HomeRingKind.hrv, HomeRingKind.sleep]
@@ -1141,7 +1215,18 @@ class RingTrio extends StatelessWidget {
           value: '?', why: l?.wellnessLoadFailedTitle ?? 'This could not be read',
       );
     }
-    final rings = [for (final k in _kinds(noScores)) ring(k)];
+    final waiting = Shown.waiting(c, HomeRingKind.recovery);
+    final said = greeting == null || noScores || waiting
+        ? null
+        : verdict(Shown.data<HomeData>(c, HomeRingKind.recovery) ?? d, l);
+    final rings = [
+      for (final k in _kinds(noScores))
+        // The word is the headline, so its place under the ring says the scale.
+        if (k == HomeRingKind.recovery && said != null)
+          ring(k).withSub(l?.homeRecoveryOf100 ?? 'of 100')
+        else
+          ring(k),
+    ];
     String? day(HomeRingKind k) => (Shown.data<HomeData>(c, k) ?? d).dayId;
     final info = d;
     final gaps = [for (final k in _kinds(noScores)) _ringOf(k, info, l, noScores: noScores)]
@@ -1210,6 +1295,13 @@ class RingTrio extends StatelessWidget {
     return Surface(
       elevation: 2,
       child: Column(children: [
+        if (greeting case final hello?) ...[
+          _Hello(hello,
+              verdict: said,
+              // Held at its loaded height while the score is read.
+              waiting: waiting && !noScores),
+          const SizedBox(height: S.x4),
+        ],
         // Rows replace columns by locale, text scale and width only, never by
         // the day's data: an empty card and a loaded one are the same layout.
         if (bigText(c))
@@ -1226,7 +1318,7 @@ class RingTrio extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (var i = 0; i < rings.length; i++) ...[
-                if (i > 0) const SizedBox(width: S.x3),
+                if (i > 0) const SizedBox(width: S.x2),
                 Expanded(
                     child: _RingColumn(rings[i],
                         day: day(rings[i].kind),
@@ -1246,6 +1338,37 @@ class RingTrio extends StatelessWidget {
     return Shown.waiting(c, k) ||
             d.failedRings.contains(k) || f == null
         ? null : () => f(k);
+  }
+}
+
+/// The top of the rings card: the hello, and under it the one thing the night
+/// says about today. With no settled recovery the hello stands alone.
+class _Hello extends StatelessWidget {
+  final String hello;
+  final String? verdict;
+  final bool waiting;
+  const _Hello(this.hello, {this.verdict, this.waiting = false});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final word = verdict ?? (waiting ? '' : null);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(hello,
+            style: word == null
+                ? F.t2.copyWith(color: p.ink)
+                : F.cap.copyWith(color: p.ink3)),
+        if (word != null)
+          Slow(
+            section: HomeRingKind.recovery,
+            child: Text(word,
+                key: const ValueKey('home-verdict'),
+                style: F.t1.copyWith(color: p.ink)),
+          ),
+      ]),
+    );
   }
 }
 
@@ -1722,6 +1845,12 @@ class _RingState {
   /// reading, so it is not one.
   bool get measured => why == null && !calibrating;
 
+  /// The value is a figure, so it is drawn inside the ring. Words are not.
+  bool get numeral => measured || reading;
+
+  _RingState withSub(String sub) => _RingState(kind, label, icon, color,
+      value: value, sub: sub, frac: frac, why: why, provisional: provisional);
+
   Color arc(P p) => calibrating || provisional ? p.ink3 : p.mark(color);
   Color ink(P p) => measured && !provisional ? p.on(color) : p.ink3;
 
@@ -2173,9 +2302,57 @@ class _DialState extends State<_Dial> {
   }
 }
 
-/// The default: three across, the number under the ring rather than inside it.
-/// Inside is where a duration overflows its own circle at the first
-/// accessibility step, and nothing about "7h 45m" gets shorter.
+/// What sits in the middle of a dial: the figure, or the ring's glyph when
+/// there is only a word to show (that goes underneath, where it can wrap).
+/// The figure shrinks to the circle rather than crossing the arc.
+class _DialCentre extends StatelessWidget {
+  final _RingState r;
+  const _DialCentre(this.r);
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final waiting = Shown.waiting(c, r.kind);
+    final glyph = !r.numeral && !waiting;
+    final text =
+        waiting ? '00' : presentationText(AppLocalizations.of(c), r.value);
+    return LayoutBuilder(builder: (c, box) {
+      // Scaled as type, not with a FittedBox: the loading mask paints on its
+      // own layer, which does not carry a FittedBox's transform.
+      final media = MediaQuery.of(c);
+      final tp = TextPainter(
+        text: TextSpan(text: text, style: F.n24),
+        textDirection: Directionality.of(c),
+        textScaler: media.textScaler,
+        maxLines: 1,
+      )..layout();
+      final room = box.maxWidth * .72;
+      final fit = tp.width > room ? room / tp.width : 1.0;
+      tp.dispose();
+      return MediaQuery(
+        data: media.copyWith(
+            textScaler: TextScaler.linear(media.textScaler.scale(1) * fit)),
+        // The glyph is not a reading, so it stays outside the loading
+        // boundary; the boundary stays mounted, so a ring that recovers keeps
+        // its clock.
+        child: Stack(alignment: Alignment.center, children: [
+          Slow(
+            section: r.kind,
+            child: glyph
+                ? const SizedBox.shrink()
+                : Figure(text,
+                    maxLines: 1,
+                    style: F.n24
+                        .copyWith(color: r.provisional ? p.ink3 : p.ink)),
+          ),
+          if (glyph) Icon(r.icon, size: 20, color: r.ink(p)),
+        ]),
+      );
+    });
+  }
+}
+
+/// The default: three across, the number inside its ring.
 class _RingColumn extends StatelessWidget {
   final _RingState r;
   final String? day;
@@ -2188,22 +2365,22 @@ class _RingColumn extends StatelessWidget {
         semanticLabel: Shown.waiting(c, r.kind) ? r.label : r.spoken,
         child: Column(children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 96),
+            constraints: const BoxConstraints(maxWidth: 108),
             child: AspectRatio(
               aspectRatio: 1,
               child: Stack(alignment: Alignment.center, children: [
                 Positioned.fill(child: Slow(section: r.kind,
                   memoryId: 'home-ring-${r.kind.name}', child: _Dial(Shown.waiting(c, r.kind)
                     ? _ringOf(r.kind, const HomeData(), AppLocalizations.of(c)) : r,
-                    key: ValueKey(r.kind), stroke: 7, day: day,
+                    key: ValueKey(r.kind), stroke: 8, day: day,
                     waiting: Shown.waiting(c, r.kind)),
                 )),
-                Icon(r.icon, size: 20, color: r.ink(P.of(c))),
+                _DialCentre(r),
               ]),
             ),
           ),
           const SizedBox(height: S.x3),
-          _RingText(r, align: TextAlign.center),
+          _RingText(r, align: TextAlign.center, inside: true),
         ],
     ),
       );
@@ -2308,7 +2485,10 @@ class _CaptionSpec {
 class _RingText extends StatelessWidget {
   final _RingState r;
   final TextAlign align;
-  const _RingText(this.r, {required this.align});
+
+  /// The dial already carries the figure ([_DialCentre]).
+  final bool inside;
+  const _RingText(this.r, {required this.align, this.inside = false});
 
   @override
   Widget build(BuildContext c) {
@@ -2324,6 +2504,7 @@ class _RingText extends StatelessWidget {
         const SizedBox(height: S.x1),
         // Absent reads as words, never as a dash and never as a zero, so it
         // takes the sentence weight rather than the numeral one.
+        if (!inside || !(r.numeral || Shown.waiting(c, r.kind)))
         Figure(
           presentationText(AppLocalizations.of(c), r.value),
           style: r.measured || r.reading
@@ -3287,6 +3468,34 @@ class _HomeScreenState extends State<HomeScreen>
     return null;
   }
 
+  /// The running phase in a few words for the header, or null when nothing is
+  /// running. The same phases, in the same order, as [_phaseStatusCard].
+  ({String text, ValueListenable<({int done, int total})?>? days})? _phaseLine(
+      BuildContext c) {
+    final l = AppLocalizations.of(c);
+    if (syncingNowOf(c)) {
+      final got = downloadProgressOf(c)?.fraction;
+      final text = l?.homeSyncingTitle ?? 'Syncing with your band';
+      return (
+        text: got == null ? text : '$text · ${(got * 100).round()}%',
+        days: null,
+      );
+    }
+    if (derivingOf(c)) {
+      return (
+        text: l?.homeAnalyzingTitle ?? 'Crunching last night\'s numbers',
+        days: deriveDayProgressOf(c),
+      );
+    }
+    if (_syncTapped) {
+      return (
+        text: l?.homeConnectingTitle ?? 'Connecting to your band',
+        days: null,
+      );
+    }
+    return null;
+  }
+
   Widget _bareStatusCard(BuildContext c, HomeData d, AppLocalizations? l,
       {required bool pastDay,
   }) {
@@ -3322,24 +3531,13 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   /// Morning / afternoon / evening / night. One split at 18:00 greeted 00:30
-  /// and 15:40 alike with "Good morning" beside a sun.
-  ({String word, IconData icon, Color color}) _greeting(int h, AppLocalizations? l,
-  ) {
-    if (h < 5) {
-      return (word: l?.homeGreetingStillUp ?? 'Still up', icon: LucideIcons.moon, color: C.indigo,
-      );
-    }
-    if (h < 12) {
-      return (word: l?.homeGreetingMorning ?? 'Good morning', icon: LucideIcons.sun, color: C.yellow,
-      );
-    }
-    if (h < 18) {
-      return (word: l?.homeGreetingAfternoon ?? 'Good afternoon', icon: LucideIcons.sun, color: C.orange,
-      );
-    }
-    return (word: l?.homeGreetingEvening ?? 'Good evening', icon: LucideIcons.moon, color: C.indigo,
-    );
-  }
+  /// and 15:40 alike with "Good morning".
+  String _greeting(int h, AppLocalizations? l) => switch (h) {
+        < 5 => l?.homeGreetingStillUp ?? 'Still up',
+        < 12 => l?.homeGreetingMorning ?? 'Good morning',
+        < 18 => l?.homeGreetingAfternoon ?? 'Good afternoon',
+        _ => l?.homeGreetingEvening ?? 'Good evening',
+      };
 
   @override
   Widget build(BuildContext c) => ShownScope(source: _model, builder: _build);
@@ -3353,26 +3551,19 @@ class _HomeScreenState extends State<HomeScreen>
     final errorShape = HomeData(failedRings: HomeRingKind.values.toSet());
     final d = widget.data ?? Shown.data<HomeData>(c, HomeSection.core) ??
         (failed ? errorShape : _model.loading ? const HomeData() : null);
-    final g = _greeting(widget.hour ?? DateTime.now().hour, l);
 
     if (d == null) {
       return _refreshable(ListView(padding: pad, children: [
-        const SizedBox(height: S.x8),
-        // No day on screen ⇒ no `todayId`, so this renders the dated form.
-        // Shown here TOO: a first run, a failed read and a sync in flight are
-        // exactly when "how far are we?" is worth answering, and the header
-        // this line normally sits under does not exist on this path.
-        Align(alignment: Alignment.centerLeft, child: syncedThroughLine(c, null, l),
-            ),
-        // The battery reading lives on AppState.device, independent of
-        // HomeData — a load failure or first run must not hide it too.
-        if (batteryLine(c) case final battery?) ...[
-          const SizedBox(height: 2),
-          Align(alignment: Alignment.centerLeft, child: battery),
-        ],
-        const SizedBox(height: S.x3),
+        // The header is there on a first run, a failed read and a sync in
+        // flight too: that is when "how far are we?" is worth answering.
+        TabHeader(
+            _day == null || _day == todayLabel()
+                ? l?.tabToday ?? 'Today'
+                : prettyDay(_day, l),
+            actions: const ProfileAvatar(accent: C.domHome),
+            status: const _HeaderStatus(null)),
         // Stepping to a neighbouring day keeps the stepper on screen.
-        ...dayNavRow(_day, _days, _goDay),
+        ...dayNavRow(_day, _days, _goDay, dated: true),
         const _RecoveryStallCard(),
         if (_day == null || _day == todayLabel()) ..._logging(c),
         const TelemetryNotice(),
@@ -3456,6 +3647,11 @@ class _HomeScreenState extends State<HomeScreen>
         (_days.length <= readinessCompositeMinBaseline ||
             recoveryNightsLeft != null);
 
+    final word = _greeting(widget.hour ?? DateTime.now().hour, l);
+    final hello = !isToday
+        ? null
+        : d.name == null || d.name!.isEmpty ? word : '$word, ${d.name}';
+
     final stale = staleInsightsCard(d.insightsStale, _syncOf(c), l);
     // Above the greeting, not below it: if the app had to rebuild the database
     // to start, that outranks anything else this screen has to say today.
@@ -3475,67 +3671,20 @@ class _HomeScreenState extends State<HomeScreen>
       // exactly the morning you would most want to be told.
       if (_bodyWatch(c, d, todayLabel(widget.now)) case final watch?)
         Slow(section: HomeSection.core, child: Column(children: watch)),
-      // ── greeting ──
-      Padding(
-        padding: const EdgeInsets.only(top: S.x3, bottom: S.x5),
-        child: _headerRow(c,
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(
-                  child: Text(
-                    d.name == null || d.name!.isEmpty
-                        ? g.word
-                        : '${g.word}, ${d.name}',
-                    style: F.t2.copyWith(color: p.ink),
-                  ),
-                ),
-                const SizedBox(width: S.x2),
-                Icon(g.icon, size: 17, color: p.on(g.color)),
-              ],
-                      ),
-              const SizedBox(height: 2),
-              Text(prettyDay(_day ?? (mask ? todayLabel(widget.now) : d.dayId), l,
-                        ), style: F.cap.copyWith(color: p.ink3),
-                      ),
-              // How far the band's data reaches, always — the question "am I
-              // looking at today, or at last night?" used to be answerable
-              // only by opening Profile > Devices.
-              // Builders: only these two lines follow sync batches and
-              // battery ticks, not the whole Home build.
-              Builder(builder: (c) => syncedThroughLine(c, _day ?? (mask ? todayLabel(widget.now) : d.dayId), l,
-                        ),
-                      ),
-              // Its own line, not squeezed into the sync line's row: at
-              // accessibility text sizes that row has no slack left, and
-              // `Expanded` would only shrink the sync text into extra wrapped
-              // lines to make room rather than ever actually overflow.
-              Builder(builder: (c) {
-                final battery = batteryLine(c);
-                return battery == null
-                    ? const SizedBox.shrink()
-                    : Padding(
-                        padding: const EdgeInsets.only(top: 2), child: battery,
-                                );
-              },
-                      ),
-            ],
-                  ),
-          ),
+      TabHeader(
+        isToday ? l?.tabToday ?? 'Today' : prettyDay(_day, l),
+        actions: const ProfileAvatar(accent: C.domHome),
+        // A bare day has the full card for the running phase.
+        status: _HeaderStatus(
+            _day ?? (mask ? todayLabel(widget.now) : d.dayId),
+            phase: isToday && !bare ? _phaseLine : null),
       ),
 
       if (bare) ...[
         const _RecoveryStallCard(),
       ],
-      ...dayNavRow(_day ?? (mask ? todayLabel() : d.dayId), _days, _goDay),
+      ...dayNavRow(_day ?? (mask ? todayLabel() : d.dayId), _days, _goDay, dated: true),
       _readActions(c),
-      // A sync or a derive in flight on an ordinary morning. It used to show
-      // only on a bare day, so yesterday's rings sat on screen during a sync
-      // with nothing but a grey "Synced through" line to say anything moved.
-      if (!bare && isToday)
-        if (_phaseStatusCard(c, l) case final phase?) ...[
-          phase,
-          const SizedBox(height: S.x3),
-        ],
       // The active wearable's day, cell by cell. Nothing on a WHOOP-only
       // install, nor when the screen is handed its data.
       // The kept shape stands in only beneath a placeholder: drawn unmasked,
@@ -3587,6 +3736,7 @@ class _HomeScreenState extends State<HomeScreen>
           RingTrio(
             key: const ValueKey('home-rings'),
             d: d,
+            greeting: hello,
             noScores: VitalsOnlyMode.instance.on,
             onOpen: (k) => go(
                 c,
@@ -4106,23 +4256,6 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-
-  /// The greeting beside the header buttons, or under them at large text,
-  /// where side by side it broke a name over four lines.
-  Widget _headerRow(BuildContext c, Widget greeting) {
-    const actions = ProfileAvatar(accent: C.domHome);
-    return bigText(c)
-        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Align(alignment: AlignmentDirectional.centerEnd, child: actions),
-            const SizedBox(height: S.x2),
-            greeting,
-          ])
-        : Row(children: [
-            Expanded(child: greeting),
-            const SizedBox(width: S.x3),
-            actions,
-          ]);
-  }
 
   /// In bed, and what the user can log or start. Today only: both are about
   /// now.

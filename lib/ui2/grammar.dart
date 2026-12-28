@@ -2850,6 +2850,51 @@ class ScreenTitle extends StatelessWidget {
   }
 }
 
+/// The top of every tab: its name on the left, the coach and the profile on
+/// the right. One widget, so the buttons keep one place when the tab changes;
+/// the list under it must add no top padding of its own.
+///
+/// [status] is one quiet line under the name. Its height is the same whatever
+/// it says, so news about the band never moves the page.
+class TabHeader extends StatelessWidget {
+  final String title;
+  final Widget actions;
+  final Widget? status;
+  const TabHeader(this.title, {super.key, required this.actions, this.status});
+
+  @override
+  Widget build(BuildContext c) {
+    final name = Semantics(
+      header: true,
+      child: Text(title,
+          maxLines: bigText(c) ? null : 1,
+          style: F.t1.copyWith(color: P.of(c).ink)),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(S.x1, S.x3, 0, S.x3),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // Large text gives the name a line of its own. The buttons stay on top.
+        if (bigText(c)) ...[
+          Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+          const SizedBox(height: S.x2),
+          name,
+        ] else
+          Row(children: [
+            Expanded(
+              child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: name),
+            ),
+            const SizedBox(width: S.x3),
+            actions,
+          ]),
+        ?status,
+      ]),
+    );
+  }
+}
+
 /// Something waits for an answer behind this control. The words are on the
 /// control itself; this is only the mark.
 class ReviewDot extends StatelessWidget {
