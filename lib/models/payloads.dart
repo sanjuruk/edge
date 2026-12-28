@@ -602,7 +602,8 @@ class ChartSeries {
 ///
 /// `recovery_state`:
 ///   * `final` — today's night is complete; `recovery` is the number.
-///   * `provisional` — wake detected, the band is still draining past it;
+///   * `provisional` — wake confirmed (by the band, or by the user opening the
+///     app after it), the band is still draining past it;
 ///     `recovery` is today's own number, shown greyed ("Finishing up").
 ///   * `night_in_progress` — no confirmed wake yet; no number at all.
 ///   * `none` — no night of today's has reached the app.

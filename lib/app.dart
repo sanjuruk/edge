@@ -84,6 +84,10 @@ class _OpenStrapAppState extends State<OpenStrapApp> with WidgetsBindingObserver
     settingsRestoredSignal.addListener(_onSettingsRestored);
     unawaited(LocalDb.setForeground(
         screenReadsForeground(WidgetsBinding.instance.lifecycleState)));
+    // Not the null state: that one can be an iOS background launch.
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      LocalDb.setAppOpen(true);
+    }
     // Hand the BYOK provider config to AppState (briefing generation + the
     // key-aware AI notification schedule live there).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -157,6 +161,7 @@ class _OpenStrapAppState extends State<OpenStrapApp> with WidgetsBindingObserver
     if (state == AppLifecycleState.resumed) {
       AppLock.instance.onResume();
       unawaited(LocalDb.setForeground(true));
+      LocalDb.setAppOpen(true);
       armNights();
       app.resumeDerivationRetention();
       // The user may have flipped our notification switch either way in OS
@@ -209,6 +214,7 @@ class _OpenStrapAppState extends State<OpenStrapApp> with WidgetsBindingObserver
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       unawaited(LocalDb.setForeground(false));
+      LocalDb.setAppOpen(false);
       AppLock.instance.onBackground();
       if (state == AppLifecycleState.paused) {
         // Backgrounded: hand the band to the iOS restore path so it can wake-and-drain
