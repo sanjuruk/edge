@@ -4330,7 +4330,6 @@
   "sleepDetailHrv": "ВСР",
   "sleepDetailBreathing": "Дыхание",
   "sleepDetailTemp": "Температура",
-  "sleepDetailTempRelative": "Темп. (отн.)",
   "sleepDetailNotMeasuredCap": "Не измерено",
   "sleepDetailNoSignalAtMoment": "В этот момент сигнал не записан.",
   "sleepDetailStageAwake": "Бодрствование",

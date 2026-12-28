@@ -517,49 +517,6 @@ String? sleepDayAfterOverride(
 ) =>
     current == edited ? sleepStepperDay(edited, latestDay) : current;
 
-/// The scrub card's skin-temperature reading. The timeline value is the
-/// sensor's raw count minus the day's median, already rounded to one decimal:
-/// there is no °C behind it. Printed bare as "-12.40" beside "52 bpm" it read
-/// as a twelve-degree drop, so it carries an explicit sign and no padding
-/// past the precision it actually has, with the display locale's decimal mark
-/// like the readings beside it.
-@visibleForTesting
-String sleepScrubTempDelta(num v) {
-  final s = displayFixed(v.abs(), 1);
-  if ((v.abs() * 10).round() == 0) return '±$s';
-  return v < 0 ? '−$s' : '+$s';
-}
-
-/// Seconds either side of the scrubbed instant that the skin-temperature cell
-/// medians over. The same tolerance the single-sample lookup uses, so a point
-/// that showed a value still does — only steadier.
-const int kSleepScrubTempWindowSec = 900;
-
-/// The scrub card's skin-temperature value, smoothed. A single scrubbed sample
-/// of the raw ADC deviation is noisy and jumps between neighbouring instants,
-/// which reads as an alarming °C swing it is not (#1172). Return the MEDIAN of
-/// the samples within [window] of [t] — a steadier, still-honest deviation of
-/// real samples, no imputation. Null when none are in range (so a gap still
-/// reads as a dash); a lone sample returns itself, so nothing that showed
-/// before now vanishes.
-@visibleForTesting
-num? sleepScrubTempSmoothed(Object? timeline, int t,
-    {int window = kSleepScrubTempWindowSec}) {
-  if (timeline is! List) return null;
-  final vals = <num>[];
-  for (final e in timeline) {
-    if (e is Map && e['t'] is num && e['v'] is num) {
-      if (((e['t'] as num).round() - t).abs() <= window) {
-        vals.add(e['v'] as num);
-      }
-    }
-  }
-  if (vals.isEmpty) return null;
-  vals.sort();
-  final n = vals.length;
-  return n.isOdd ? vals[n ~/ 2] : (vals[n ~/ 2 - 1] + vals[n ~/ 2]) / 2;
-}
-
 class SleepDetail extends StatefulWidget {
   final SleepData? data;
 
@@ -1651,25 +1608,34 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     );
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ChartFrame(
-          section: SleepSection.night,
-          title: l?.sleepDetailThroughTheNight ?? 'Through the night',
-          unit: l?.sleepDetailUnitStage ?? 'stage',
-          height: lane * 4,
-          xLabels: [
-            clockOfTs(t0),
-            if (t0 != null && t1 != null && t1 > t0)
-              clockOfTs(t0 + (t1 - t0) ~/ 2),
-            clockOfTs(t1),
-          ],
-          child: _labelledHypnogram(c, p, d, stages, n, lane, totals),
-        ),
+        LayoutBuilder(builder: (c, box) {
+          final (nameW, totW) =
+              _hypnogramColumns(c, box.maxWidth, stages, totals);
+          return ChartFrame(
+            section: SleepSection.night,
+            title: l?.sleepDetailThroughTheNight ?? 'Through the night',
+            unit: l?.sleepDetailUnitStage ?? 'stage',
+            height: lane * 4,
+            // Under the bars only, not under the names and totals beside them.
+            xInsets: EdgeInsets.only(
+                left: nameW + S.x2, right: totW == null ? 0 : totW + S.x2),
+            xLabels: [
+              clockOfTs(t0),
+              // No room for a third time beside the names in large text.
+              if (t0 != null && t1 != null && t1 > t0 && !bigText(c))
+                clockOfTs(t0 + (t1 - t0) ~/ 2),
+              clockOfTs(t1),
+            ],
+            child: _labelledHypnogram(
+                c, p, d, stages, n, lane, totals, nameW, totW),
+          );
+        }),
         _values(_scrubPanel(c, p, d, n)),
         // The stage figures sit beside their lanes. Where they do not fit
         // there (large text, a narrow phone), they are listed here instead.
         // A device's own card below lists its minutes itself.
         if (device == null) LayoutBuilder(
-          builder: (c, box) => _laneTotals(c, stages, totals, box.maxWidth).fits
+          builder: (c, box) => _hypnogramColumns(c, box.maxWidth, stages, totals).$2 != null
               ? const SizedBox.shrink()
               : _stages(c, p, totals),
         ),
@@ -1972,16 +1938,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         ChartPanelCell(l?.sleepDetailBreathing ?? 'Breathing',
             color: p.on(C.teal), value: reading('resp', 1, 'br/min'),
         ),
-      if (recorded('skin_temp'))
-        ChartPanelCell(l?.sleepDetailTempRelative ?? 'Temp (rel.)',
-            color: p.on(C.orange),
-            // Smoothed over a window rather than the single scrubbed sample:
-            // the bare per-point deviation is noisy and read as a °C swing.
-            value: switch (sleepScrubTempSmoothed(d.timeline['skin_temp'], t)) {
-              final v? => sleepScrubTempDelta(v),
-              _ => null,
-            },
-        ),
     ];
   }
 
@@ -2005,10 +1961,9 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   /// The stage comes from the night's timestamped boundaries ([n], so a
   /// device's own staging reads its own night); each signal is its nearest
   /// reading within 15 minutes or a dash — never a neighbour further away.
-  /// Skin temperature is the exception: it shows the median of the samples in
-  /// that 15-minute window, not the single nearest, because the bare per-point
-  /// ADC deviation is noisy enough to read as a °C swing (see
-  /// [sleepScrubTempSmoothed]).
+  /// Skin temperature has a lane in the chart but no cell here: it is the raw
+  /// sensor count minus the day so far's median, so the number has no unit and
+  /// moves as the day grows.
   Widget _scrubPanel(BuildContext c, P p, SleepData d, Map<String, dynamic> n) {
     final l = AppLocalizations.of(c);
     final t0 = (n['onset_ts'] as num?)?.toInt();
@@ -2075,16 +2030,11 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   static const _nameShare = .3, _minPlotShare = .55;
 
   Widget _labelledHypnogram(BuildContext c, P p, SleepData d,
-      List<SleepStage?> stages, Map<String, dynamic> n, double lane, Map<SleepStage, String> totals,
+      List<SleepStage?> stages, Map<String, dynamic> n, double lane,
+      Map<SleepStage, String> totals, double nameW, double? totW,
   ) {
     final l = AppLocalizations.of(c);
     final ink = Hypnogram.cols(p);
-    final nameStyle = F.over.copyWith(fontWeight: FontWeight.w600);
-
-    // A lane the night never used, and has no figure for, stays unnamed: a
-    // band that folds REM into light should not print REM at all.
-    bool named(SleepStage s) => totals[s] != null || stages.contains(s);
-    String name(SleepStage s) => named(s) ? s.label(l) : '';
 
     Widget column(String Function(SleepStage) text, double width,
             {bool right = false, bool coloured = false,
@@ -2105,7 +2055,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     style: coloured
-                        ? nameStyle.copyWith(
+                        ? _laneNameStyle.copyWith(
                             color: p.dark
                                 ? ink[s]
                                 : p.on(Hypnogram.pigment[s]!))
@@ -2117,67 +2067,69 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       ),
         );
 
-    return LayoutBuilder(builder: (c, box) {
-      final (:nameW, :totW, fits: withTotals) =
-          _laneTotals(c, stages, totals, box.maxWidth);
-      return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // Spoken by the totals column, or by the scrubber's own readout.
-        ExcludeSemantics(child: column(name, nameW, coloured: true)),
+    return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Spoken by the totals column, or by the scrubber's own readout.
+      ExcludeSemantics(
+          child: column((s) => _laneName(l, s, stages, totals), nameW,
+              coloured: true)),
+      const SizedBox(width: S.x2),
+      Expanded(child: _hypnogram(c, p, d, stages, n, lane * 4)),
+      if (totW != null) ...[
         const SizedBox(width: S.x2),
-        Expanded(child: _hypnogram(c, p, d, stages, n, lane * 4)),
-        if (withTotals) ...[
-          const SizedBox(width: S.x2),
-          Semantics(
-            label: [
-              for (final s in SleepStage.values)
-                if (totals[s] case final t?) '${s.label(l)} $t',
-            ].join(', '),
-            child: ExcludeSemantics(
-                child: column((s) => totals[s] ?? '', totW, right: true),
-                ),
-          ),
-        ],
+        Semantics(
+          label: [
+            for (final s in SleepStage.values)
+              if (totals[s] case final t?) '${s.label(l)} $t',
+          ].join(', '),
+          child: ExcludeSemantics(
+              child: column((s) => totals[s] ?? '', totW, right: true),
+              ),
+        ),
       ],
-        );
-    },
-    );
+    ],
+      );
   }
 
-  /// The widths of the lane names and figures in a chart [w] wide, and whether
-  /// the figures fit beside their lanes. One rule, read by the chart and by the
-  /// list that stands in when they do not.
-  ({double nameW, double totW, bool fits}) _laneTotals(BuildContext c,
-      List<SleepStage?> stages, Map<SleepStage, String> totals, double w) {
+  static final _laneNameStyle = F.over.copyWith(fontWeight: FontWeight.w600);
+
+  /// A lane the night never used, and has no figure for, stays unnamed: a
+  /// band that folds REM into light should not print REM at all.
+  static String _laneName(AppLocalizations? l, SleepStage s,
+          List<SleepStage?> stages, Map<SleepStage, String> totals) =>
+      totals[s] != null || stages.contains(s) ? s.label(l) : '';
+
+  /// The widths beside the bars in a chart [w] wide: the stage names, and the
+  /// totals or null where they do not fit.
+  static (double, double?) _hypnogramColumns(BuildContext c, double w,
+      List<SleepStage?> stages, Map<SleepStage, String> totals) {
     final l = AppLocalizations.of(c);
+    final scaler = MediaQuery.textScalerOf(c);
+    final dir = Directionality.of(c);
     double widest(Iterable<String> ts, TextStyle st) {
-      var out = 0.0;
+      var w = 0.0;
       for (final t in ts) {
         final tp = TextPainter(
-          text: TextSpan(text: t, style: st),
-          textScaler: MediaQuery.textScalerOf(c),
-          textDirection: Directionality.of(c),
-          maxLines: 1,
-        )..layout();
-        out = math.max(out, tp.width);
+            text: TextSpan(text: t, style: st),
+            textScaler: scaler,
+            textDirection: dir,
+            maxLines: 1,
+        )
+          ..layout();
+        w = math.max(w, tp.width);
         tp.dispose();
       }
-      return out.ceilToDouble();
+      return w.ceilToDouble();
     }
 
     final nameW = math.min(
-        widest([
-          for (final s in SleepStage.values)
-            if (totals[s] != null || stages.contains(s)) s.label(l),
-        ], F.over.copyWith(fontWeight: FontWeight.w600)),
+        widest([for (final s in SleepStage.values) _laneName(l, s, stages, totals)],
+            _laneNameStyle),
         w * _nameShare);
     final totW = widest(totals.values, F.over);
-    return (
-      nameW: nameW,
-      totW: totW,
-      fits: totals.isNotEmpty &&
-          !bigText(c) &&
-          w - nameW - totW - 2 * S.x2 >= w * _minPlotShare,
-    );
+    final fits = !bigText(c) &&
+        totals.isNotEmpty &&
+        w - nameW - totW - 2 * S.x2 >= w * _minPlotShare;
+    return (nameW, fits ? totW : null);
   }
 
   /// What each stage came to, as the stage list prints it: a device's own
