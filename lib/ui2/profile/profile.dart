@@ -25,10 +25,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../state/locale_controller.dart';
+import '../screens/detail_load.dart';
 import '../skeleton/guide_plot.dart' show GuideDecoration;
 import '../ui2.dart';
 import '../guides/help_entry.dart' show helpScreenFor;
 import '../screens/home_screen.dart' show deviceBatteryOf;
+import 'connected_apps.dart';
 import 'devices.dart';
 import 'settings.dart';
 
@@ -49,6 +51,9 @@ class SetRow extends StatelessWidget {
   /// Replaces the value and chevron (e.g. a [Switch]).
   final Widget? trailing;
 
+  /// Only the value waits for this section. The label and tap stay available.
+  final Object? valueSection;
+
   /// An in-place on/off switch in the trailing slot. When set, the row shows
   /// the switch instead of an "On"/"Off" value and a chevron — a setting you
   /// flip, not a door you open. [onTap] flips it. Ignored when [trailing] is
@@ -68,6 +73,7 @@ class SetRow extends StatelessWidget {
       this.chevron = true,
       this.external = false,
       this.trailing,
+      this.valueSection,
       this.toggle,
       this.onTap})
       : glyph = null;
@@ -82,12 +88,19 @@ class SetRow extends StatelessWidget {
       this.onTap})
       : icon = null,
         trailing = null,
+        valueSection = null,
         toggle = null;
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final accent = danger ? C.red : color;
+    final large = bigText(c);
+    final style = F.cap.copyWith(
+        color: p.ink3, fontWeight: large ? FontWeight.w600 : null);
+    final rendered = valueSection == null
+        ? Text(value, style: style)
+        : Slow(section: valueSection, child: Figure(value, style: style));
     final label = sub.isEmpty ? title : '$title. $sub';
     return Pressable(
       onTap: onTap,
@@ -113,10 +126,7 @@ class SetRow extends StatelessWidget {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title,
                   style: F.body.copyWith(color: danger ? p.on(C.red) : p.ink)),
-              if (value.isNotEmpty && toggle == null && bigText(c))
-                Text(value,
-                    style: F.cap.copyWith(
-                        color: p.ink3, fontWeight: FontWeight.w600)),
+              if (value.isNotEmpty && toggle == null && large) rendered,
               if (sub.isNotEmpty)
                 Text(sub, style: F.over.copyWith(color: p.ink3)),
             ]),
@@ -141,9 +151,9 @@ class SetRow extends StatelessWidget {
           if (trailing == null &&
               toggle == null &&
               value.isNotEmpty &&
-              !bigText(c)) ...[
+              !large) ...[
             const SizedBox(width: S.x2),
-            Text(value, style: F.cap.copyWith(color: p.ink3)),
+            rendered,
           ],
           if (trailing == null && toggle == null && chevron && !danger) ...[
             const SizedBox(width: S.x2),
@@ -1012,12 +1022,24 @@ class ProfileHome extends StatefulWidget {
 }
 
 class _ProfileHomeState extends State<ProfileHome> {
-  /// Re-read after every screen this one pushes. It used to be a single
-  /// `late final` Future, so pairing a band from My sources (which auto-pops
-  /// straight back here) left the row reading "0 sources", and an import or a
-  /// reset left Storage on the old size until the screen was left and
-  /// re-entered.
-  late Future<ProfileStats> _stats = _load();
+  final _storage = DetailLoad<int?>('profile-storage');
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final about = About.undated(_storage.key, [Localizations.localeOf(context)]);
+    final current = _storage.section(_storage.key);
+    if (current?.about != about) {
+      _load(about, current == null ? LoadCause.initial : LoadCause.dependencies);
+    }
+  }
+
+  @override
+  void dispose() {
+    _storage.dispose();
+    super.dispose();
+  }
+
   String _version = '';
   final _unlock = DevUnlock();
 
@@ -1045,42 +1067,34 @@ class _ProfileHomeState extends State<ProfileHome> {
     } catch (_) {/* no version, no row */}
   }
 
-  Future<ProfileStats> _load() async {
+  void _load(About about, LoadCause cause) {
     final app = context.read<AppState>();
-    final repo = app.repo;
-    final sources = liveSources(app).length;
-    if (repo == null) {
-      return ProfileStats(
-          name: app.user?['name'] as String?, sources: sources);
-    }
-    final bytes = await app.dataFileBytes();
-    return ProfileStats(
-      name: app.user?['name'] as String?,
-      sources: sources,
-      storageBytes: bytes,
-    );
+    _storage.refresh(about, cause,
+        () async => app.repo == null ? null : await app.dataFileBytes(),
+        (_) => about);
   }
 
   Future<void> _open(BuildContext c, Widget w) async {
     await goto(c, w);
-    // A block body, not `=>`: the arrow form returns the assigned Future, which
-    // setState asserts against (debug builds throw and skip the rebuild).
-    if (!mounted) return;
-    setState(() {
-      _stats = _load();
-    });
+    // Import and reset can change the file while this route is covered.
+    if (mounted) _load(_storage.section(_storage.key)!.about, LoadCause.lifecycle);
   }
 
   @override
-  Widget build(BuildContext c) => FutureBuilder<ProfileStats>(
-        future: _stats,
-        builder: (c, snap) => ProfileHomeView(
-          stats: snap.data,
+  Widget build(BuildContext c) => ShownScope(
+        source: _storage,
+        builder: (c) => ProfileHomeView(
+          stats: ProfileStats(
+            sources: liveSources(c.read<AppState>()).length,
+            storageBytes: Shown.failed(c, _storage.key)
+                ? null : Shown.data<int>(c, _storage.key),
+          ),
           version: _version,
           hasBand: c.select<AppState, bool>((a) => a.isPaired),
           onDevices: () => _open(c, const MyDevices()),
           onSection: (sec) => _open(c, MoreSettings(section: sec)),
           onEdit: () => _open(c, const EditProfile()),
+          onConnections: () => _open(c, const ConnectedApps()),
           onVersionTap: () => _tapVersion(c),
           onHelp: () => _open(c, helpScreenFor(c)),
         ),
@@ -1097,7 +1111,7 @@ class ProfileHomeView extends StatelessWidget {
   /// A band is paired. Without one, Device settings holds only Android's
   /// background-sync rows, so on iOS the row is not drawn at all.
   final bool hasBand;
-  final VoidCallback? onDevices, onEdit, onHelp, onVersionTap;
+  final VoidCallback? onDevices, onEdit, onConnections, onHelp, onVersionTap;
   final ValueChanged<SettingsSection>? onSection;
 
   const ProfileHomeView(
@@ -1108,6 +1122,7 @@ class ProfileHomeView extends StatelessWidget {
       this.onDevices,
       this.onSection,
       this.onEdit,
+      this.onConnections,
       this.onHelp,
       this.onVersionTap,
       });
@@ -1154,7 +1169,7 @@ class ProfileHomeView extends StatelessWidget {
                       onTap: onEdit),
                 ]),
                 // One page each; the old single Settings page, split. Language
-                // and Connected apps live in App settings now.
+                // lives in App settings; Connections is a page of its own.
                 settingsGroup(c, l?.profileSettingsRow ?? 'Settings', [
                   // Always shown: Heart rate alert (any HR sensor) lives in
                   // this section even without a paired band.
@@ -1174,12 +1189,24 @@ class ProfileHomeView extends StatelessWidget {
                       sub: l?.profileSettingsAppSub ??
                           'Language, notifications, units, appearance',
                       onTap: () => onSection?.call(SettingsSection.app)),
+                  SetRow(LucideIcons.plug, C.purple,
+                      l?.profileConnectedApps ?? 'Connections',
+                      sub: l?.profileConnectedAppsSub ??
+                          'AI coach, health apps, intervals.icu, weather, '
+                              'calendar, Hue',
+                      onTap: onConnections),
+                  SetRow(LucideIcons.chartLine, C.teal,
+                      settingsSectionTitle(c, SettingsSection.analytics),
+                      sub: l?.profileSettingsAnalyticsSub ??
+                          'Sleep staging, steps, re-analysing',
+                      onTap: () => onSection?.call(SettingsSection.analytics)),
                   SetRow(LucideIcons.database, C.green,
                       settingsSectionTitle(c, SettingsSection.data),
                       sub: l?.profileSettingsDataSub ??
-                          'Export, backup, import, health apps, steps',
+                          'Export, backup, import',
+                      valueSection: 'profile-storage',
                       value: s?.storageBytes == null
-                          ? ''
+                          ? (Shown.has(c, 'profile-storage') ? '' : Figure.absent)
                           : formatBytes(s!.storageBytes!),
                       onTap: () => onSection?.call(SettingsSection.data)),
                   SetRow(LucideIcons.shield, C.orange,
