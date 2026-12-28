@@ -1341,7 +1341,6 @@
   "healthRowStress": "तनाव",
   "healthRowRespRate": "श्वसन दर",
   "healthSubOvernight": "रात भर",
-  "healthSubRmssdAsleep": "RMSSD, नींद में",
   "healthSubLastNight": "पिछली रात",
   "healthSubAsleep": "नींद में",
   "healthNoMetric": "कोई {name} नहीं",

@@ -862,6 +862,10 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     return [
       const SizedBox(height: S.x5),
       settingsGroup(c, l?.healthYourDay ?? 'Your day', [
+        SetRow(LucideIcons.calendarDays, C.blue,
+            l?.whatChangedTitle ?? 'What changed',
+            sub: l?.healthWhatChangedSub ?? 'Any day against your own usual',
+            onTap: () => go(c, const WhatChangedScreen())),
         SetRow(LucideIcons.notebookPen, C.domMind,
             l?.logJournalMood ?? 'Journal and mood',
             onTap: () => go(c, const JournalCompose())),
@@ -1009,7 +1013,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
 
     final hrvMetric = d.hrv;
     row(hrvMetric, LucideIcons.activity, C.green, l?.healthRowHrv ?? 'HRV',
-        ofNight(l?.healthSubRmssdAsleep ?? 'HRV, asleep'),
+        ofNight(l?.healthSubAsleep ?? 'Asleep'),
         hrvMetric.value == null ? '' : '${hrvMetric.value!.round()}', 'ms',
         d.spark('hrv', 24), 'hrv',
         rising: Rising.good,
@@ -1076,7 +1080,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         ofNight((stressBlock is Map && stressBlock['level'] is String
                 ? stressLevelLabel(l, stressBlock['level'] as String)
                 : null) ??
-            (l?.healthRowStress ?? 'Stress')),
+            (l?.healthSubOvernight ?? 'Overnight')),
         stressScore == null ? '' : '${stressScore.round()}',
         // 0–100, and the scale has to be on the row. Wellness has always shown
         // it for the same number.
@@ -1223,14 +1227,6 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
               findings.isEmpty ? null : () => go(c, FindingsLog(findings)),
         ),
       ],
-
-      const SizedBox(height: S.x3),
-      detailLinkRow(
-          c,
-          LucideIcons.calendarDays,
-          l?.whatChangedTitle ?? 'What changed',
-          l?.healthWhatChangedSub ?? 'Any day against your own usual',
-          () => go(c, const WhatChangedScreen())),
 
       // THERE IS NO "BODY COMPOSITION" SECTION, AND THE NEXT PERSON SHOULD NOT
       // BUILD ONE. It used to print the onboarding weight scalar, and the ask

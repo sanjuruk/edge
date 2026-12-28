@@ -6808,10 +6808,6 @@
   "@healthSubOvernight": {
     "description": "Overview row sub-label: overnight reading"
   },
-  "healthSubRmssdAsleep": "HRV, asleep",
-  "@healthSubRmssdAsleep": {
-    "description": "Overview HRV row sub-label"
-  },
   "healthSubLastNight": "Last night",
   "@healthSubLastNight": {
     "description": "Sub-label / chart axis label meaning last night"

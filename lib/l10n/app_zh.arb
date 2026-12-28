@@ -1341,7 +1341,6 @@
   "healthRowStress": "压力",
   "healthRowRespRate": "呼吸频率",
   "healthSubOvernight": "整夜",
-  "healthSubRmssdAsleep": "RMSSD，睡眠中",
   "healthSubLastNight": "昨晚",
   "healthSubAsleep": "睡眠中",
   "healthNoMetric": "无{name}",

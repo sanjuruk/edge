@@ -1392,7 +1392,6 @@
   "healthRowStress": "Stress",
   "healthRowRespRate": "Atemfrequenz",
   "healthSubOvernight": "Über Nacht",
-  "healthSubRmssdAsleep": "RMSSD, im Schlaf",
   "healthSubLastNight": "Letzte Nacht",
   "healthSubAsleep": "Im Schlaf",
   "healthNoMetric": "Kein Wert: {name}",

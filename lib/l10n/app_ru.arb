@@ -3024,7 +3024,6 @@
   "healthRowStress": "Стресс",
   "healthRowRespRate": "Частота дыхания",
   "healthSubOvernight": "Ночью",
-  "healthSubRmssdAsleep": "ВСР во сне",
   "healthSubLastNight": "Прошлая ночь",
   "healthSubAsleep": "Сон",
   "healthNoMetric": "Нет данных: {name}",

@@ -1380,7 +1380,6 @@
   "healthRowStress": "Stress",
   "healthRowRespRate": "Frequenza respiratoria",
   "healthSubOvernight": "Durante la notte",
-  "healthSubRmssdAsleep": "HRV, nel sonno",
   "healthSubLastNight": "Notte scorsa",
   "healthSubAsleep": "Nel sonno",
   "healthNoMetric": "Nessun dato: {name}",

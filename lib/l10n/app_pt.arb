@@ -1343,7 +1343,6 @@
   "healthRowStress": "Estresse",
   "healthRowRespRate": "Frequência respiratória",
   "healthSubOvernight": "Durante a noite",
-  "healthSubRmssdAsleep": "VFC, dormindo",
   "healthSubLastNight": "Noite passada",
   "healthSubAsleep": "Dormindo",
   "healthNoMetric": "Sem {name}",
