@@ -4243,19 +4243,18 @@ class _HomeScreenState extends State<HomeScreen>
       if (three)
         SignalScope(
           compact: true,
-          child: Table(
-            columnWidths: const {
-              1: FixedColumnWidth(S.x2),
-              3: FixedColumnWidth(S.x2),
-            },
-            defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-            children: [
-              TableRow(children: [
-                cards[0], const SizedBox.shrink(),
-                cards[1], const SizedBox.shrink(),
-                cards[2],
-              ]),
-            ],
+          // Not a Table: it fixes each card's height once laid out, and does
+          // not measure again when a figure arrives and its card grows.
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, w) in cards.indexed) ...[
+                  if (i > 0) const SizedBox(width: S.x2),
+                  Expanded(child: w),
+                ],
+              ],
+            ),
           ),
         )
       else for (var i = 0; i < cards.length; i += 2) ...[
@@ -4514,10 +4513,20 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _row(BuildContext c, P p, IconData i, Color col, String title, String kind,
           String meta, bool done, VoidCallback onTap,
   ) {
-    final big = bigText(c);
     final metaStyle = F.cap.copyWith(
         color: done ? p.on(C.green) : p.ink3,
         fontWeight: done ? FontWeight.w600 : FontWeight.w400);
+    final tp = TextPainter(
+      text: TextSpan(text: meta, style: metaStyle),
+      textScaler: MediaQuery.textScalerOf(c),
+      textDirection: Directionality.of(c),
+      maxLines: 1,
+    )..layout();
+    final metaW = tp.width;
+    tp.dispose();
+    return LayoutBuilder(builder: (c, box) {
+    // Its own line at large text, and wherever it would squeeze the title.
+    final below = bigText(c) || metaW > box.maxWidth * .4;
     return Pressable(
         onTap: onTap,
         semanticLabel: '$kind. $title. $meta',
@@ -4539,12 +4548,11 @@ class _HomeScreenState extends State<HomeScreen>
                   Text(kind, style: F.over.copyWith(color: p.ink3)),
                   const SizedBox(height: 2),
                   Text(title, style: F.body.copyWith(color: p.ink)),
-                  // At large text it has a line of its own.
-                  if (big) Text(meta, style: metaStyle),
+                  if (below) Text(meta, style: metaStyle),
                 ],
           ),
           ),
-          if (!big) ...[
+          if (!below) ...[
             const SizedBox(width: S.x2),
             Text(meta, textAlign: TextAlign.right, style: metaStyle),
           ],
@@ -4553,6 +4561,7 @@ class _HomeScreenState extends State<HomeScreen>
         ],
     ),
       ));
+    });
   }
 }
 

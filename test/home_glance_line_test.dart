@@ -52,9 +52,11 @@ Future<List<double>> _tops(WidgetTester t, String lang,
 void main() {
   testWidgets('one line in every language', (t) async {
     for (final l in AppLocalizations.supportedLocales) {
-      final tops = await _tops(t, l.languageCode);
-      expect(tops, hasLength(3));
-      expect(tops.toSet(), hasLength(1), reason: l.languageCode);
+      for (final scale in [1.0, 1.3]) {
+        final tops = await _tops(t, l.languageCode, scale: scale);
+        expect(tops, hasLength(3));
+        expect(tops.toSet(), hasLength(1), reason: '${l.languageCode} x$scale');
+      }
     }
   });
 

@@ -1002,7 +1002,14 @@ class SignalCard extends StatelessWidget {
           const SizedBox(height: S.x3),
           // The unit shrinks with its number: in some languages it is the
           // longer of the two.
-          FittedBox(
+          // Side by side the line keeps its height, so the names below stay
+          // level however far one number shrank.
+          SizedBox(
+            height: compact
+                ? MediaQuery.textScalerOf(c).scale(F.n24.fontSize!) *
+                    F.n24.height!
+                : null,
+            child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
             child: Row(
@@ -1025,7 +1032,7 @@ class SignalCard extends StatelessWidget {
                 ],
               ],
             ),
-          ),
+          )),
           if (compact) ...[const SizedBox(height: S.x1), name],
           if (sub.isNotEmpty) ...[
             const SizedBox(height: S.x1),

@@ -836,9 +836,8 @@ class _CoachScreenState extends State<CoachScreen> {
           const SizedBox(height: S.x2),
           Text(
             l?.coachIntroBody ??
-                'Ask about anything the app measures, and it can log food, '
-                    'water, workouts, doses and how you felt — always asking '
-                    'first.',
+                'Ask about your numbers, or log something. '
+                    'It asks before it saves.',
             style: F.body.copyWith(color: p.ink2),
           ),
           const SizedBox(height: S.x5),
