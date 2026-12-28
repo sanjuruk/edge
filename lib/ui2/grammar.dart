@@ -2533,6 +2533,62 @@ void sayImplausible(BuildContext c, List<String> fields) {
   );
 }
 
+/// The small ⓘ that keeps an explanation one tap away instead of on the page.
+/// [body] opens in a sheet.
+class InfoButton extends StatelessWidget {
+  final String title, body;
+  const InfoButton(this.title, this.body, {super.key});
+
+  @override
+  Widget build(BuildContext c) => Pressable(
+        semanticLabel:
+            AppLocalizations.of(c)?.infoAbout(title) ?? 'About: $title',
+        onTap: () => showInfo(c, title: title, body: body),
+        child: Icon(LucideIcons.info, size: 17, color: P.of(c).ink3),
+      );
+}
+
+/// An explanation in a sheet. True only when [action] was pressed, so a caller
+/// can require the text to be seen before something turns on.
+Future<bool> showInfo(
+  BuildContext c, {
+  required String title,
+  required String body,
+  String? action,
+}) async {
+  final ok = await showModalBottomSheet<bool>(
+    context: c,
+    isScrollControlled: true,
+    sheetAnimationStyle: sheetMotion(c),
+    backgroundColor: P.of(c).card,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
+    ),
+    builder: (s) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(S.x5),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: F.head.copyWith(color: P.of(s).ink)),
+            const SizedBox(height: S.x2),
+            Text(body,
+                style: F.body.copyWith(color: P.of(s).ink2, height: 1.5)),
+            const SizedBox(height: S.x5),
+            BigButton(
+              action ?? AppLocalizations.of(s)?.coachChatgptGotIt ?? 'Got it',
+              soft: action == null,
+              onTap: () => Navigator.of(s).pop(action != null),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  return ok ?? false;
+}
+
 /// The one destructive confirm. Names what goes and what stays, and there is
 /// no undo behind any caller of it.
 ///

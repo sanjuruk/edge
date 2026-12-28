@@ -36,7 +36,6 @@ import '../../state/app_state.dart';
 import '../../state/clock_format.dart' show formatClock, use24HourClock;
 import '../screens/home_screen.dart' show go, weekdayShortName;
 import '../screens/metric_detail.dart' show detailLinkRow;
-import '../skeleton/shown.dart' show Fast;
 import '../ui2.dart';
 import 'profile.dart' show OnOffSwitch, SetRow;
 

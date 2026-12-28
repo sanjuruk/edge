@@ -343,10 +343,6 @@
   "@alarmInThePast": {
     "description": "Which-day label: in the past."
   },
-  "alarmGlanceInThePast": "ปลุกไปแล้วหรือพลาดการปลุก",
-  "@alarmGlanceInThePast": {
-    "description": "Short form of alarmInThePast for the Home 'At a glance' alarm tile, which is half the screen wide."
-  },
   "alarmLaterToday": "ภายในวันนี้",
   "@alarmLaterToday": {
     "description": "Which-day label: later today."
@@ -4606,10 +4602,6 @@
   "coachTryAgainFix": "ลองอีกครั้ง",
   "@coachTryAgainFix": {
     "description": "Coach screen: retry button when the saved API key could not be read"
-  },
-  "coachTryAsking": "ลองถาม",
-  "@coachTryAsking": {
-    "description": "Coach screen: section header above the list of example starter prompts"
   },
   "coachUntitledChat": "แชตไม่มีชื่อ",
   "@coachUntitledChat": {
@@ -18584,5 +18576,11 @@
   "homeNothingMoved": "ค่าช่วงกลางคืนอยู่ในช่วงปกติของคุณ",
   "homeAskAbove": "{metric} สูงกว่าปกติของฉัน: เพราะอะไร?",
   "homeAskBelow": "{metric} ต่ำกว่าปกติของฉัน: เพราะอะไร?",
-  "coachOpening": "คุณอยากรู้อะไร?"
+  "coachOpening": "คุณอยากรู้อะไร?",
+  "infoAbout": "ข้อมูล: {title}",
+  "healthWithinUsual": "{n} จาก {total} ค่าอยู่ในช่วงปกติของคุณ",
+  "healthStayAwakeShort": "สั่นเมื่ออัตราการเต้นของหัวใจลดลง ห้ามใช้ขณะขับรถ",
+  "healthTurnOn": "เปิดใช้",
+  "dayStrainHistory": "ประวัติ Strain",
+  "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ"
 }

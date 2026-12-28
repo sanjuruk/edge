@@ -170,7 +170,7 @@ void main() { setUpAll(() async { sqfliteFfiInit(); databaseFactory = databaseFa
       // why: a second guide, another tab, a pushed route that is not a detail screen.
       final app = await pumpLiveGuideApp(t); await _startFromHelp(t, app, 'start-workout'); final l = _l(t);
       expect(find.byType(WorkoutScreen), findsOneWidget); expect(_step(app), 0); expect(_caption(t), _plain(l.guideStartStep1(l.tabActivity, l.workoutStartSessionLabel)));
-      // The StartCard is edge to edge; growing its outline must not draw offscreen.
+      // Growing the start card's outline must not draw offscreen.
       final outline = t.getRect(liveGuideFocus); expect(outline.left, greaterThanOrEqualTo(0));
       expect(outline.right, lessThanOrEqualTo(390)); expect(outline.top, greaterThanOrEqualTo(0));
       expect(outline.bottom, lessThanOrEqualTo(844)); await t.tap(_label(l.workoutStartSessionLabel)); await _reveal(t);

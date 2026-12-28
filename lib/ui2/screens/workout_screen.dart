@@ -185,7 +185,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final item in body)
-            if (item is StartCard) item else Padding(
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: S.x4),
               child: item,
             ),
@@ -208,13 +208,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           0 => _forYou(c, d),
           _ => _history(c, d),
         };
-        // THE LIST DROPS ITS SIDE PADDING and hands it to each child instead,
-        // so the hero card can be the one child that does not get it and runs
-        // edge to edge. Two earlier attempts had the CARD escape its parent —
-        // a negative margin (which Flutter asserts against) and an OverflowBox
-        // (which takes an unbounded height inside a scroll view and blanked
-        // this whole tab on device). Padding the siblings is ordinary layout
-        // and cannot do either.
         return ListView(
           padding: const EdgeInsets.only(bottom: S.x16),
           children: [
@@ -286,62 +279,29 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     final loc = AppLocalizations.of(c);
     return [
       StartCard(
-        label: loc?.workoutStartSessionLabel ?? 'START A SESSION',
+        label: loc?.workoutStartSessionLabel ?? 'Start a session',
         count: allActivities.length,
         noun: loc?.workoutActivitiesNoun ?? 'activities',
         asset: 'mascot_workout.png',
         accent: C.purple,
-        deep: C.indigo,
         onTap: () => _openPicker(c, d),
+        quick: [
+          for (final a
+              in forYouQuickActivities(FavoriteActivities.instance.activities))
+            WorkoutQuickTile(
+              a,
+              () => Navigator.of(c).push(MaterialPageRoute(
+                  builder: (_) => ActivitySetup(a,
+                      weightKg: d.weightKg, host: _host(d)))),
+            ),
+        ],
       ),
-      const SizedBox(height: S.x3),
-      Builder(builder: (_) {
-        final forYouTiles =
-            forYouQuickActivities(FavoriteActivities.instance.activities);
-        return Row(
-          children: [
-            for (var i = 0; i < forYouTiles.length; i++) ...[
-              if (i > 0) const SizedBox(width: S.x3),
-              Expanded(
-                child: WorkoutQuickTile(
-                  forYouTiles[i],
-                  () => Navigator.of(c).push(MaterialPageRoute(
-                      builder: (_) => ActivitySetup(forYouTiles[i],
-                          weightKg: d.weightKg, host: _host(d)))),
-                ),
-              ),
-            ],
-          ],
-        );
-      }),
       const SizedBox(height: S.x3),
       _logPastRow(c),
       if (_streak != null) ...[
         const SizedBox(height: S.x3),
         StreakTile(_streak!, onTap: () => openStreak(c, _streak!)),
       ],
-      // Steps and food, which used to be a Home tile and a tab of their own.
-      // Doors, not cards: the numbers live one tap down.
-      Section(
-        loc?.activityStepsFoodTitle ?? 'Steps and food',
-        Column(children: [
-          detailLinkRow(
-              c,
-              LucideIcons.footprints,
-              loc?.homeSteps ?? 'Steps',
-              loc?.activityStepsSub ?? 'Today and every day before it',
-              () => Navigator.of(c).push(MaterialPageRoute<void>(
-                  builder: (_) => const MetricDetail('steps')))),
-          const SizedBox(height: S.x3),
-          detailLinkRow(
-              c,
-              LucideIcons.utensils,
-              loc?.nutritionTitle ?? 'Nutrition',
-              loc?.activityNutritionSub ?? 'Log food and see today\'s protein',
-              () => Navigator.of(c).push(MaterialPageRoute<void>(
-                  builder: (_) => const NutritionScreen(page: true)))),
-        ]),
-      ),
       Section(
         loc?.workoutThisWeek ?? 'This week',
         Surface(
@@ -438,6 +398,28 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         action: loc?.workoutTodaysStrainAction ?? "Today's strain",
         onAction: () => Navigator.of(c)
             .push(MaterialPageRoute(builder: (_) => const DayStrainDetail())),
+      ),
+      // Steps and food, which used to be a Home tile and a tab of their own.
+      // Doors, not cards: the numbers live one tap down.
+      Section(
+        loc?.activityStepsFoodTitle ?? 'Steps and food',
+        Column(children: [
+          detailLinkRow(
+              c,
+              LucideIcons.footprints,
+              loc?.homeSteps ?? 'Steps',
+              loc?.activityStepsSub ?? 'Today and every day before it',
+              () => Navigator.of(c).push(MaterialPageRoute<void>(
+                  builder: (_) => const MetricDetail('steps')))),
+          const SizedBox(height: S.x3),
+          detailLinkRow(
+              c,
+              LucideIcons.utensils,
+              loc?.nutritionTitle ?? 'Nutrition',
+              loc?.activityNutritionSub ?? 'Log food and see today\'s protein',
+              () => Navigator.of(c).push(MaterialPageRoute<void>(
+                  builder: (_) => const NutritionScreen(page: true)))),
+        ]),
       ),
     ];
   }
@@ -1433,7 +1415,9 @@ class WorkoutQuickTile extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     return Surface(
-      pad: const EdgeInsets.symmetric(vertical: S.x4, horizontal: S.x2),
+      elevation: 0,
+      color: p.card2,
+      pad: const EdgeInsets.symmetric(vertical: S.x3, horizontal: S.x2),
       onTap: onTap,
       semanticLabel: a.displayName(c),
       child: Column(

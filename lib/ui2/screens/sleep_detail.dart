@@ -945,14 +945,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     // would rather than printing the raw yyyy-MM-dd key.
     return _frame(c, title,
         sub: d.days.length < 2 ? dayNavLabel(_day ?? d.day, l).toUpperCase() : '', [
-      // In the evening, and while in bed, tonight comes before last night.
-      if (tonightFirst) ...[
-        _tonight(c, p, history),
-        const SizedBox(height: S.x4),
-      ],
-
       // ── 1 · THE ANSWER ──
+      // Nothing sits above it.
       _answer(c, p, d, n),
+
+      // In the evening, and while in bed, tonight comes before last night's
+      // detail.
+      if (tonightFirst) _tonight(c, p, history),
 
       // ── 2 · THE NIGHT ITSELF ──
       const SizedBox(height: S.x3),
@@ -994,17 +993,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       // whichever night is selected, so on a past night they are not that
       // night's numbers.
       if (d.isLatestNight && !tonightFirst) _tonight(c, p, history),
-      _values(AskCoachRow(d.isLatestNight
-          ? (l?.askCoachSleep ?? 'How was last night against my usual?')
-          : (l?.askCoachSleepDay(displayDay(d.day, l)) ??
-              'How was my sleep on ${displayDay(d.day, l)} against my usual?'))),
 
-      // ── 3 · WHAT IT WAS MADE OF ──
-      Section(l?.sleepDetailStagesSection ?? 'Stages',
-          _stages(c, p, _deviceNight(d) ?? n, device: _deviceNight(d) != null),
-        ),
-
-      // ── 4 · AGAINST THE USER'S OWN NIGHTS ──
+      // ── 3 · AGAINST THE USER'S OWN NIGHTS ──
       if (history == null || usual != null)
         Section(l?.sleepDetailVersusUsualSection ?? 'Against your usual',
           Slow(section: SleepSection.history, memoryId: 'sleep-history',
@@ -1018,7 +1008,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           ),
         ),
 
-      // ── 5 · WHAT STOOD OUT ──
+      // ── 4 · WHAT STOOD OUT ──
       // Named after the night the nav bar is already showing. "Unusual last
       // night — Nothing stood out." is a present-tense all-clear, and it was
       // printed over a night that could be days old.
@@ -1032,7 +1022,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             _values(unusual),
           ),
 
-      // ── 6 · THE SIGNALS UNDERNEATH ──
+      // ── 5 · THE SIGNALS UNDERNEATH ──
         Section(l?.sleepDetailOvernightSection ?? 'Overnight signals',
           Slow(section: SleepSection.signals, memoryId: 'sleep-signals',
             label: l?.sleepDetailOvernightSection ?? 'Overnight signals',
@@ -1051,6 +1041,11 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         ),
 
       const SizedBox(height: S.x5),
+      _values(AskCoachRow(d.isLatestNight
+          ? (l?.askCoachSleep ?? 'How was last night against my usual?')
+          : (l?.askCoachSleepDay(displayDay(d.day, l)) ??
+              'How was my sleep on ${displayDay(d.day, l)} against my usual?'))),
+      const SizedBox(height: S.x3),
       // The night this screen is steered to, not the newest one. Dropping it
       // meant stepping back to Tuesday and then tapping Nerd stats landed
       // on last night — the same numbers every time, whichever day you
@@ -1214,11 +1209,14 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final locked = busy || _model.loading || !_model.correctable || _failed;
     return [
       const SizedBox(height: S.x3),
-      Surface(
+      // No card: a correction is an exception, so it is a caption and links
+      // under the chart it corrects.
+      GuideBox(card: true, child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: S.x1),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(mine ? LucideIcons.userCheck : LucideIcons.wandSparkles,
-                size: 16, color: p.ink3,
+                size: 14, color: p.ink3,
                 ),
             const SizedBox(width: S.x2),
             Expanded(
@@ -1232,7 +1230,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
                         ? (l?.sleepDetailStagedByRing ?? 'Staged by your device')
                         : (l?.sleepDetailWindowAuto ??
                             'This window was staged from the signals'),
-                style: F.body.copyWith(color: p.ink),
+                style: F.cap.copyWith(color: p.ink3),
               ),
             ),
           ],
@@ -1262,7 +1260,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
               style: F.cap.copyWith(color: p.ink3),
             ),
           ],
-          const SizedBox(height: S.x2),
           // No buttons when uncorrectable; the note says why: pruned
           // recordings, or (imported, never worn) nothing to re-analyse.
           if (!_model.correctable && !_model.loading)
@@ -1334,7 +1331,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           ],
         ],
         ),
-      ),
+      )),
     ];
   }
 
@@ -1659,14 +1656,23 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         ),
       );
     }
+    final totals = _stageTotals(device ?? n, device: device != null);
     if (stages.isEmpty) {
-      return _values(StatusCard(
+      final none = _values(StatusCard(
         l?.sleepDetailNoHypnogramTitle ?? 'No hypnogram for this night',
         l?.sleepDetailNoHypnogramBody ??
             'Staging needs movement and beat timing. One was missing.',
         icon: LucideIcons.chartNoAxesColumn,
-      ),
-      );
+      ));
+      // The night's stage figures can be stored without the minute-by-minute
+      // track, and they still get said.
+      return totals.isEmpty
+          ? none
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              none,
+              const SizedBox(height: S.x3),
+              Surface(child: _stages(c, p, totals)),
+            ]);
     }
     final t0 = (n['onset_ts'] as num?)?.round();
     final t1 = (n['wake_ts'] as num?)?.round();
@@ -1676,7 +1682,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final scaler = MediaQuery.textScalerOf(c);
     final lane = math.max(33.0, scaler.scale(F.over.fontSize!) * F.over.height! + 8,
     );
-    final totals = _stageTotals(device ?? n, device: device != null);
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ChartFrame(
@@ -1693,6 +1698,14 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           child: _labelledHypnogram(c, p, d, stages, n, lane, totals),
         ),
         _values(_scrubPanel(c, p, d, n)),
+        // The stage figures sit beside their lanes. Where they do not fit
+        // there (large text, a narrow phone), they are listed here instead.
+        // A device's own card below lists its minutes itself.
+        if (device == null) LayoutBuilder(
+          builder: (c, box) => _laneTotals(c, stages, totals, box.maxWidth).fits
+              ? const SizedBox.shrink()
+              : _stages(c, p, totals),
+        ),
         if (device != null) ..._deviceStaging(c, p, device),
         // Not our staging: say whose it is, wherever it is drawn.
         if (device == null && n['sleep_source'] == 'vendor_staged') ...[
@@ -1702,7 +1715,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             ),
         ],
         const SizedBox(height: S.x2),
-        _values(Figure(
+        Row(children: [
+          Expanded(child: _values(Figure(
           cycles > 0
               ? (mean == null
                   ? (l?.sleepDetailTapDragCycles(cycles) ??
@@ -1715,8 +1729,17 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
               : (l?.sleepDetailTapDragNone ??
                   'Tap or drag the chart for any moment of the night.'),
           style: F.over.copyWith(color: p.ink3, height: 1.5),
-        ),
-          ),
+        ))),
+          // Only our own staging is a range. A device counts its stages, and
+          // its card says which ones it cannot report.
+          if (device == null && _ranges(n) != null &&
+              n['sleep_source'] != 'vendor_staged' && totals.isNotEmpty)
+            InfoButton(
+              l?.sleepDetailStagesSection ?? 'Stages',
+              l?.sleepDetailStageRangeExplain ??
+                  'Each stage is a range, narrower the better we saw the night. Deep is the widest; awake is one figure. Nerd stats has exact counts.',
+            ),
+        ]),
         if (_shape(c, d) case final shape?) ...[
           const SizedBox(height: S.x2),
           _values(Figure(shape, style: F.over.copyWith(color: p.ink3, height: 1.5)),
@@ -2089,24 +2112,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   ) {
     final l = AppLocalizations.of(c);
     final ink = Hypnogram.cols(p);
-    final scaler = MediaQuery.textScalerOf(c);
-    final dir = Directionality.of(c);
     final nameStyle = F.over.copyWith(fontWeight: FontWeight.w600);
-    double widest(Iterable<String> ts, TextStyle st) {
-      var w = 0.0;
-      for (final t in ts) {
-        final tp = TextPainter(
-            text: TextSpan(text: t, style: st),
-            textScaler: scaler,
-            textDirection: dir,
-            maxLines: 1,
-        )
-          ..layout();
-        w = math.max(w, tp.width);
-        tp.dispose();
-      }
-      return w.ceilToDouble();
-    }
 
     // A lane the night never used, and has no figure for, stays unnamed: a
     // band that folds REM into light should not print REM at all.
@@ -2145,14 +2151,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         );
 
     return LayoutBuilder(builder: (c, box) {
-      final w = box.maxWidth;
-      final nameW = math.min(
-          widest(SleepStage.values.map(name), nameStyle), w * _nameShare,
-        );
-      final totW = widest(totals.values, F.over);
-      final withTotals = !bigText(c) &&
-          totals.isNotEmpty &&
-          w - nameW - totW - 2 * S.x2 >= w * _minPlotShare;
+      final (:nameW, :totW, fits: withTotals) =
+          _laneTotals(c, stages, totals, box.maxWidth);
       return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Spoken by the totals column, or by the scrubber's own readout.
         ExcludeSemantics(child: column(name, nameW, coloured: true)),
@@ -2176,7 +2176,44 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     );
   }
 
-  /// What each stage came to, as the Stages table prints it: a device's own
+  /// The widths of the lane names and figures in a chart [w] wide, and whether
+  /// the figures fit beside their lanes. One rule, read by the chart and by the
+  /// list that stands in when they do not.
+  ({double nameW, double totW, bool fits}) _laneTotals(BuildContext c,
+      List<SleepStage?> stages, Map<SleepStage, String> totals, double w) {
+    final l = AppLocalizations.of(c);
+    double widest(Iterable<String> ts, TextStyle st) {
+      var out = 0.0;
+      for (final t in ts) {
+        final tp = TextPainter(
+          text: TextSpan(text: t, style: st),
+          textScaler: MediaQuery.textScalerOf(c),
+          textDirection: Directionality.of(c),
+          maxLines: 1,
+        )..layout();
+        out = math.max(out, tp.width);
+        tp.dispose();
+      }
+      return out.ceilToDouble();
+    }
+
+    final nameW = math.min(
+        widest([
+          for (final s in SleepStage.values)
+            if (totals[s] != null || stages.contains(s)) s.label(l),
+        ], F.over.copyWith(fontWeight: FontWeight.w600)),
+        w * _nameShare);
+    final totW = widest(totals.values, F.over);
+    return (
+      nameW: nameW,
+      totW: totW,
+      fits: totals.isNotEmpty &&
+          !bigText(c) &&
+          w - nameW - totW - 2 * S.x2 >= w * _minPlotShare,
+    );
+  }
+
+  /// What each stage came to, as the stage list prints it: a device's own
   /// minutes, a device-staged night's exact minutes, or our estimator's range.
   /// Awake is always one figure. A stage with nothing to say is left out.
   Map<SleepStage, String> _stageTotals(Map<String, dynamic> n,
@@ -2253,73 +2290,42 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     );
   }
 
-  /// SLP-13 — the stage block, as ranges.
-  ///
-  /// The share column is GONE and that is the point. A percentage is computed
-  /// from the exact minute count, so printing "19%" beside "45m–1h 15m" would
-  /// have restored, on the same row, the precision the range exists to retire.
-  /// Nothing is lost that the range does not carry better.
-  ///
-  /// Awake keeps a single figure. It is not one of the three the overlay splits
-  /// — asleep-versus-awake is a different decision with a different weakness,
-  /// already stated where the awakening count is, and `stageIntervals` publishes
-  /// no interval for it. Inventing one here would be exactly the fabricated
-  /// precision this item removes.
-  Widget _stages(BuildContext c, P p, Map<String, dynamic> n,
-      {bool device = false,
-  }) {
+  /// SLP-13 — the stage figures as a list, for when the chart has no room for
+  /// them beside the lanes. Ranges, and no share column: a percentage is
+  /// computed from the exact minute count, so it would restore the precision
+  /// the range exists to retire. Awake keeps a single figure, because
+  /// `stageIntervals` publishes no interval for it.
+  Widget _stages(
+      BuildContext c, P p, Map<SleepStage, String> totals) {
     final l = AppLocalizations.of(c);
-    // A device-staged night: the device counted its stages, so its own
-    // minutes, not our estimator's ranges.
-    final r = device || n['sleep_source'] == 'vendor_staged' ? null : _ranges(n);
-    // The same figures, and the same colours, as the lanes on the chart.
-    final totals = _stageTotals(n, device: device);
-    final ink = Hypnogram.cols(P.of(c));
-    final rows = <(String, String, Color)>[
-      for (final s in const [
-        SleepStage.deep,
-        SleepStage.rem,
-        SleepStage.light,
-        SleepStage.awake,
-      ])
-        if (totals[s] case final v?) (s.label(l), v, ink[s]!),
-    ];
-    if (rows.isEmpty) {
-      return _values(StatusCard(
-        l?.sleepDetailNoStageSplitTitle ?? 'No stage split for this night',
-        l?.sleepDetailNoStageSplitBody ??
-            'No beat timing across the whole window.',
-        icon: LucideIcons.chartNoAxesColumn,
-      ),
+    if (totals.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: S.x3),
+        child: _values(StatusCard(
+          l?.sleepDetailNoStageSplitTitle ?? 'No stage split for this night',
+          l?.sleepDetailNoStageSplitBody ??
+              'No beat timing across the whole window.',
+          icon: LucideIcons.chartNoAxesColumn,
+        )),
       );
     }
-    return Column(children: [
-      Surface(
-        pad: const EdgeInsets.symmetric(horizontal: S.x4),
-        child: Column(children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) Divider(color: p.line, height: 1),
+    // The same figures, and the same colours, as the lanes on the chart.
+    final ink = Hypnogram.cols(p);
+    return Padding(
+      padding: const EdgeInsets.only(top: S.x3),
+      child: Column(children: [
+        for (final s in const [
+          SleepStage.deep,
+          SleepStage.rem,
+          SleepStage.light,
+          SleepStage.awake,
+        ])
+          if (totals[s] case final v?)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: S.x3),
-              child: _stageRow(c, p, rows[i]),
+              padding: const EdgeInsets.symmetric(vertical: S.x2),
+              child: _stageRow(c, p, (s.label(l), v, ink[s]!)),
             ),
-          ],
-        ],
-          ),
-      ),
-      if (r != null) ...[
-        const SizedBox(height: S.x2),
-        // The range IS the reading, and the copy says so straight. A wrist
-        // infers stages from beat timing and movement; it does not count them.
-        // The width is this night's own — better coverage, narrower range —
-        // rather than one published figure applied to every night.
-        Text(
-            l?.sleepDetailStageRangeExplain ??
-                'Each stage is a range, narrower the better we saw the night. Deep is the widest; awake is one figure. Nerd stats has exact counts.',
-            style: F.over.copyWith(color: p.ink3, height: 1.5),
-          ),
-      ],
-    ],
+      ]),
     );
   }
 
@@ -2361,7 +2367,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     }
 
     // SLP-13 — the deep row keeps its band but stops asserting a difference off
-    // a figure the Stages card has just published as a range. `blur` is this
+    // a figure the chart has just published as a range. `blur` is this
     // night's own half-width in minutes: the verdict only fires when the WHOLE
     // interval sits outside the band, and it drops the magnitude, because the
     // size of a gap between one fuzzy number and a band of fuzzy numbers is the

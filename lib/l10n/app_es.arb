@@ -107,7 +107,6 @@
   "alarmCancelled": "Alarma cancelada",
   "alarmSentToBand": "Alarma enviada a la banda",
   "alarmInThePast": "En el pasado: ya sonó o se pasó",
-  "alarmGlanceInThePast": "Ya sonó o se pasó",
   "alarmLaterToday": "Más tarde hoy",
   "alarmTomorrow": "Mañana",
   "alarmInDays": "En {days} días",
@@ -985,7 +984,6 @@
   "coachStarterRecovery": "¿Cómo de recuperado estoy hoy, y por qué?",
   "coachStarterSleep": "¿Cómo ha sido mi sueño esta semana?",
   "coachTryAgainFix": "Intentar de nuevo",
-  "coachTryAsking": "Prueba a preguntar",
   "coachUntitledChat": "Chat sin título",
   "coachWhereModelRuns": "Dónde se ejecuta el modelo",
   "coachYourDataYourModel": "TUS DATOS, TU MODELO",
@@ -1949,7 +1947,7 @@
   "workoutTabActivities": "Actividades",
   "workoutTabHistory": "Historial",
   "workoutScreenTitle": "Entrenamiento",
-  "workoutStartSessionLabel": "EMPEZAR UNA SESIÓN",
+  "workoutStartSessionLabel": "Empezar una sesión",
   "workoutActivitiesNoun": "actividades",
   "workoutThisWeek": "Esta semana",
   "workoutTrainingLoad": "Carga de entrenamiento",
@@ -4926,5 +4924,11 @@
   "homeNothingMoved": "Constantes nocturnas en tu rango habitual",
   "homeAskAbove": "{metric} por encima de lo habitual: ¿por qué?",
   "homeAskBelow": "{metric} por debajo de lo habitual: ¿por qué?",
-  "coachOpening": "¿Qué quieres saber?"
+  "coachOpening": "¿Qué quieres saber?",
+  "infoAbout": "Información: {title}",
+  "healthWithinUsual": "{n} de {total} constantes en tu rango habitual",
+  "healthStayAwakeShort": "Vibra si baja tu frecuencia cardíaca. No para conducir.",
+  "healthTurnOn": "Activar",
+  "dayStrainHistory": "Historial de esfuerzo",
+  "dayStrainHistorySub": "Tus días frente a lo habitual"
 }

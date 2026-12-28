@@ -465,10 +465,6 @@
   "@alarmInThePast": {
     "description": "Which-day label: in the past."
   },
-  "alarmGlanceInThePast": "Fired or missed",
-  "@alarmGlanceInThePast": {
-    "description": "Short form of alarmInThePast for the Home 'At a glance' alarm tile, which is half the screen wide."
-  },
   "alarmLaterToday": "Later today",
   "@alarmLaterToday": {
     "description": "Which-day label: later today."
@@ -4938,10 +4934,6 @@
   "coachTryAgainFix": "Try again",
   "@coachTryAgainFix": {
     "description": "Coach screen: retry button when the saved API key could not be read"
-  },
-  "coachTryAsking": "Try asking",
-  "@coachTryAsking": {
-    "description": "Coach screen: section header above the list of example starter prompts"
   },
   "coachUntitledChat": "Untitled chat",
   "@coachUntitledChat": {
@@ -9766,7 +9758,7 @@
   "@workoutScreenTitle": {
     "description": "Workout screen title"
   },
-  "workoutStartSessionLabel": "START A SESSION",
+  "workoutStartSessionLabel": "Start a session",
   "@workoutStartSessionLabel": {
     "description": "Hero start card label on For You tab"
   },
@@ -21326,5 +21318,42 @@
   "coachOpening": "What do you want to know?",
   "@coachOpening": {
     "description": "Heading of an empty coach conversation, above questions to tap."
+  },
+  "infoAbout": "About: {title}",
+  "@infoAbout": {
+    "description": "Spoken label of an info button. title is what it explains.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "healthWithinUsual": "{n} of {total} vitals within your usual",
+  "@healthWithinUsual": {
+    "description": "Health, first line: how many overnight vitals sit in the usual range.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthStayAwakeShort": "Buzzes if your heart rate drops. Not for driving.",
+  "@healthStayAwakeShort": {
+    "description": "Short line under the Stay awake switch. The driving warning must stay."
+  },
+  "healthTurnOn": "Turn on",
+  "@healthTurnOn": {
+    "description": "Button that turns a tool on after its explanation."
+  },
+  "dayStrainHistory": "Strain history",
+  "@dayStrainHistory": {
+    "description": "Row that opens the strain history chart."
+  },
+  "dayStrainHistorySub": "Your days against your usual",
+  "@dayStrainHistorySub": {
+    "description": "Sub line of the strain history row."
   }
 }

@@ -11,13 +11,13 @@ import 'support/live_guide_harness.dart';
 import 'support/loading_tabs_repo.dart';
 
 class _BusyApp extends LoadingTabsApp {
-  bool busy = false;
+  bool _syncing = false;
   @override
   bool get isPaired => true;
   @override
-  bool get syncingNow => busy;
+  bool get syncingNow => _syncing;
   void set(bool v) {
-    busy = v;
+    _syncing = v;
     notifyListeners();
   }
 }

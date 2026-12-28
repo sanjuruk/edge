@@ -110,7 +110,6 @@
   "alarmCancelled": "Wecker gelöscht",
   "alarmSentToBand": "Wecker ans Band gesendet",
   "alarmInThePast": "Dieser Zeitpunkt liegt in der Vergangenheit – der Wecker hat bereits geklingelt oder wurde verpasst",
-  "alarmGlanceInThePast": "Geklingelt oder verpasst",
   "alarmLaterToday": "Später heute",
   "alarmTomorrow": "Morgen",
   "alarmInDays": "In {days} Tagen",
@@ -1024,7 +1023,6 @@
   "coachStarterRecovery": "Wie erholt bin ich heute, und warum?",
   "coachStarterSleep": "Wie war mein Schlaf diese Woche?",
   "coachTryAgainFix": "Erneut versuchen",
-  "coachTryAsking": "Frag zum Beispiel",
   "coachUntitledChat": "Chat ohne Titel",
   "coachWhereModelRuns": "Wo das Modell läuft",
   "coachYourDataYourModel": "DEINE DATEN, DEIN MODELL",
@@ -2008,7 +2006,7 @@
   "workoutTabActivities": "Aktivitäten",
   "workoutTabHistory": "Verlauf",
   "workoutScreenTitle": "Training",
-  "workoutStartSessionLabel": "TRAINING STARTEN",
+  "workoutStartSessionLabel": "Training starten",
   "workoutActivitiesNoun": "Aktivitäten",
   "workoutThisWeek": "Diese Woche",
   "workoutTrainingLoad": "Trainingsbelastung",
@@ -4926,5 +4924,11 @@
   "homeNothingMoved": "Nachtwerte in deinem üblichen Bereich",
   "homeAskAbove": "{metric} höher als sonst: warum?",
   "homeAskBelow": "{metric} niedriger als sonst: warum?",
-  "coachOpening": "Was möchtest du wissen?"
+  "coachOpening": "Was möchtest du wissen?",
+  "infoAbout": "Info: {title}",
+  "healthWithinUsual": "{n} von {total} Werten im üblichen Bereich",
+  "healthStayAwakeShort": "Vibriert, wenn dein Puls sinkt. Nicht zum Fahren.",
+  "healthTurnOn": "Einschalten",
+  "dayStrainHistory": "Strain-Verlauf",
+  "dayStrainHistorySub": "Deine Tage im Vergleich zu sonst"
 }

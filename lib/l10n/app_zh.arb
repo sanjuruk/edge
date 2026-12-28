@@ -107,7 +107,6 @@
   "alarmCancelled": "闹钟已取消",
   "alarmSentToBand": "闹钟已发送到腕带",
   "alarmInThePast": "已过去——已响铃或已错过",
-  "alarmGlanceInThePast": "已响铃或已错过",
   "alarmLaterToday": "今天晚些时候",
   "alarmTomorrow": "明天",
   "alarmInDays": "{days} 天后",
@@ -983,7 +982,6 @@
   "coachStarterRecovery": "我今天的恢复情况如何，为什么？",
   "coachStarterSleep": "我这周的睡眠怎么样？",
   "coachTryAgainFix": "重试",
-  "coachTryAsking": "试着问问",
   "coachUntitledChat": "未命名对话",
   "coachWhereModelRuns": "模型运行位置",
   "coachYourDataYourModel": "你的数据，你的模型",
@@ -4926,5 +4924,11 @@
   "homeNothingMoved": "夜间体征处于你的平常范围",
   "homeAskAbove": "{metric}高于我的平常水平：为什么？",
   "homeAskBelow": "{metric}低于我的平常水平：为什么？",
-  "coachOpening": "你想了解什么？"
+  "coachOpening": "你想了解什么？",
+  "infoAbout": "说明：{title}",
+  "healthWithinUsual": "{total}项体征中有{n}项处于平常范围",
+  "healthStayAwakeShort": "心率下降时震动。不适用于驾驶。",
+  "healthTurnOn": "开启",
+  "dayStrainHistory": "应力历史",
+  "dayStrainHistorySub": "每天与你的平常水平对比"
 }

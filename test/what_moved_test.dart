@@ -56,4 +56,24 @@ void main() {
     await _show(t, const HomeData(rhr: Metric(value: 60)));
     expect(find.byType(Surface), findsNothing);
   });
+
+  Future<void> summary(WidgetTester t, HomeData d) => t.pumpWidget(MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(body: UsualSummary(overnightAgainstUsual(d))),
+      ));
+
+  testWidgets('Health counts the vitals in range and names the rest',
+      (t) async {
+    await summary(t, _d(hrv: 40));
+    expect(find.text('1 of 2 vitals within your usual'), findsOneWidget);
+    expect(find.text('HRV: Below usual'), findsOneWidget);
+    await summary(t, _d());
+    expect(find.text('2 of 2 vitals within your usual'), findsOneWidget);
+    expect(find.textContaining('usual'), findsOneWidget);
+  });
+
+  testWidgets('Health says nothing without enough nights', (t) async {
+    await summary(t, _d(nights: 13));
+    expect(find.byType(Text), findsNothing);
+  });
 }

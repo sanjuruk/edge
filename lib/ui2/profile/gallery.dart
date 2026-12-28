@@ -51,7 +51,6 @@ import '../../state/app_state.dart' show AppState;
 import '../../models/activity_suggestion.dart';
 import '../screens/detected_activities.dart';
 import '../screens/log_sheet.dart' show LogSheet;
-import '../screens/coach.dart' show AskBar, AskChip;
 import '../screens/what_moved.dart';
 import '../guides/help_entry.dart';
 import '../pairing/pair_help.dart';
@@ -1018,6 +1017,21 @@ Map<String, Widget> extraCases() => {
       ]),
       'ask_bar': const AskBar(['How has my sleep been this week?']),
       'ask_chip': AskChip('How has my sleep been this week?', onTap: () {}),
+      'info_button': const InfoButton(
+          'Stages', 'Each stage is a range, narrower the better we saw it.'),
+      'usual_summary': const UsualSummary([
+        (
+          key: 'hrv',
+          icon: LucideIcons.activity,
+          color: C.green,
+          label: 'HRV',
+          value: '40',
+          unit: 'ms',
+          side: Side.below,
+          lo: '52',
+          hi: '64',
+        ),
+      ]),
       'tab_header': TabHeader('Today',
           actions: const ProfileAvatar(accent: C.domHome),
           status: Builder(

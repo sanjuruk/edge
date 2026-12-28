@@ -2137,7 +2137,6 @@
   "coachStarterRecovery": "Как я восстановился сегодня и почему?",
   "coachStarterSleep": "Как я спал на этой неделе?",
   "coachTryAgainFix": "Повторить",
-  "coachTryAsking": "Примеры вопросов",
   "coachUntitledChat": "Чат без названия",
   "coachWhereModelRuns": "Где работает модель",
   "coachYourDataYourModel": "ВАШИ ДАННЫЕ, ВАША МОДЕЛЬ",
@@ -4501,7 +4500,7 @@
   "workoutTabActivities": "Активности",
   "workoutTabHistory": "История",
   "workoutScreenTitle": "Тренировка",
-  "workoutStartSessionLabel": "НАЧАТЬ ТРЕНИРОВКУ",
+  "workoutStartSessionLabel": "Начать тренировку",
   "workoutActivitiesNoun": "активности",
   "workoutThisWeek": "Эта неделя",
   "workoutTrainingLoad": "Тренировочная нагрузка",
@@ -7231,7 +7230,6 @@
   "activityZonesNameThreshold": "Пороговая нагрузка",
   "activityZonesNameMaxEffort": "Максимальная нагрузка",
   "actionUpdateApp": "Обновить приложение",
-  "alarmGlanceInThePast": "Сработал или пропущен",
   "devicesBatteryPack": "Батарейный блок",
   "devicesBatteryUnderAnHourLeft": "меньше часа",
   "devicesBatteryHoursLeft": "осталось около {hours} ч",
@@ -10820,6 +10818,43 @@
   "homeWhatMoved": "Что изменилось",
   "homeNothingMoved": "Ночные показатели в вашем обычном диапазоне",
   "homeAskAbove": "{metric} выше обычного: почему?",
+  "@homeAskAbove": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
   "homeAskBelow": "{metric} ниже обычного: почему?",
-  "coachOpening": "Что вы хотите узнать?"
+  "@homeAskBelow": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "coachOpening": "Что вы хотите узнать?",
+  "infoAbout": "Справка: {title}",
+  "@infoAbout": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "healthWithinUsual": "{n} из {total} показателей в обычном диапазоне",
+  "@healthWithinUsual": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "healthStayAwakeShort": "Вибрирует, если пульс падает. Не для вождения.",
+  "healthTurnOn": "Включить",
+  "dayStrainHistory": "История нагрузки",
+  "dayStrainHistorySub": "Ваши дни в сравнении с обычными"
 }

@@ -26,12 +26,28 @@ typedef Moved = ({
 /// Every range is the pipeline's own (the day bundle's `baselines` block), so
 /// this never disagrees with Health or the rings. A vital still settling is
 /// left out: "above your usual" about a number that can move is not news.
-List<Moved> overnightAgainstUsual(HomeData d, [AppLocalizations? l]) {
+List<Moved> overnightAgainstUsual(HomeData d, [AppLocalizations? l]) =>
+    vitalsAgainstUsual(
+      l,
+      baselines: d.baselines,
+      rhr: d.rhrProvisional ? Metric.empty : d.rhr,
+      hrv: d.hrvProvisional ? Metric.empty : d.hrv,
+      resp: d.respProvisional ? Metric.empty : d.resp,
+    );
+
+/// The same comparison from the readings themselves, for Health.
+List<Moved> vitalsAgainstUsual(
+  AppLocalizations? l, {
+  required Map<String, dynamic>? baselines,
+  required Metric rhr,
+  required Metric hrv,
+  required Metric resp,
+}) {
   Moved? of(String key, String block, IconData icon, Color color, String label,
-      Metric m, String unit, int decimals, bool provisional) {
+      Metric m, String unit, int decimals) {
     final v = m.value;
-    final range = UsualRange.fromBaseline(d.baselines?[block]);
-    if (v == null || range == null || provisional) return null;
+    final range = UsualRange.fromBaseline(baselines?[block]);
+    if (v == null || range == null) return null;
     String text(double n) => displayFixed(n, decimals);
     return (
       key: key,
@@ -48,13 +64,11 @@ List<Moved> overnightAgainstUsual(HomeData d, [AppLocalizations? l]) {
 
   return [
     ?of('resting_hr', 'resting_hr', LucideIcons.heart, C.red,
-        l?.homeDriverRhr ?? 'Resting heart rate', d.rhr, 'bpm', 0,
-        d.rhrProvisional),
+        l?.homeDriverRhr ?? 'Resting heart rate', rhr, 'bpm', 0),
     ?of('hrv', 'hrv', LucideIcons.activity, C.green, l?.homeDriverHrv ?? 'HRV',
-        d.hrv, 'ms', 0, d.hrvProvisional),
+        hrv, 'ms', 0),
     ?of('resp_rate', 'resp', LucideIcons.wind, C.teal,
-        l?.homeDriverResp ?? 'Breathing rate', d.resp, 'br/min', 1,
-        d.respProvisional),
+        l?.homeDriverResp ?? 'Breathing rate', resp, 'br/min', 1),
   ];
 }
 
@@ -100,6 +114,45 @@ class WhatMovedCard extends StatelessWidget {
               sub: '${usualWord(l, m.side)} · '
                   '${usualRangeText(l, m.lo, m.hi, '')}',
               onTap: onOpen == null ? null : () => onOpen!(m.key)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Health's opening line: how many of last night's vitals sit in the user's own
+/// range, and which ones do not. Nothing when no vital has a range yet.
+class UsualSummary extends StatelessWidget {
+  final List<Moved> vitals;
+
+  /// The night the readings are from, when it is not last night.
+  final String? night;
+  const UsualSummary(this.vitals, {super.key, this.night});
+
+  @override
+  Widget build(BuildContext c) {
+    if (vitals.isEmpty) return const SizedBox.shrink();
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final out = [
+      for (final m in vitals)
+        if (m.side != Side.inside) m,
+    ];
+    final n = vitals.length - out.length;
+    final sub = [
+      ?night,
+      for (final m in out) '${m.label}: ${usualWord(l, m.side)}',
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(S.x1, 0, S.x1, S.x3),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+            l?.healthWithinUsual(n, vitals.length) ??
+                '$n of ${vitals.length} vitals within your usual',
+            style: F.head.copyWith(color: p.ink)),
+        if (sub.isNotEmpty) ...[
+          const SizedBox(height: S.x1),
+          Text(sub, style: F.cap.copyWith(color: p.ink3)),
         ],
       ]),
     );
