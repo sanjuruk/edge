@@ -15498,7 +15498,7 @@
   "presentationColmiRing": "Colmi ring",
   "presentationNoSleepWasScoredForThisDayRestingHR": "no sleep was scored for this day — resting HR is only ever measured over a sleep window, never over waking hours.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Baevsky Stress Index → 0–100; resting autonomic tension (PRV).",
-  "presentationNoReadinessInputsPresentNeverImputed": "no readiness inputs present — \"—\" (never imputed).",
+  "presentationNoReadinessInputsPresentNeverImputed": "No overnight readings.",
   "presentationMETValueYourWeightRefinedByHeartRateOr": "MET value × your weight, refined by heart rate — or heart rate alone, for an activity that carries no MET.",
   "presentationMood": "Mood",
   "presentationSleepQuality": "Sleep quality",

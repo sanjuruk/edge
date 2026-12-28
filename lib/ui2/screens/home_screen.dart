@@ -3648,7 +3648,12 @@ class _HomeScreenState extends State<HomeScreen>
                             )
                 : null;
             return StatusCard(
-              l?.homeReadinessNotScoredTitle ?? 'Recovery is not scored today',
+              // A past day the switcher stepped onto is not "today".
+              isToday
+                  ? (l?.homeReadinessNotScoredTitle ??
+                      'Recovery is not scored today')
+                  : (l?.readinessDetailNotScoredTitle ??
+                      'Recovery is not scored'),
               need != null
                   ? (l?.homeReadinessNeedBody(need) ??
                       '$need to know what normal looks like for you.')
