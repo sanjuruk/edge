@@ -52,7 +52,7 @@ import '../activity/summary.dart';
 import '../activity/zones.dart' show ZonesDetail;
 import 'slot_scrub.dart';
 import '../charts.dart';
-import '../profile/profile.dart' show ProfileAvatar, SetRow;
+import '../profile/profile.dart' show ProfileAvatar, SetRow, goto, settingsGroup;
 import '../grammar.dart';
 import '../guides/help_entry.dart';
 import '../revision.dart';
@@ -401,26 +401,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
       ),
       // Steps and food, which used to be a Home tile and a tab of their own.
       // Doors, not cards: the numbers live one tap down.
-      Section(
-        loc?.activityStepsFoodTitle ?? 'Steps and food',
-        Column(children: [
-          detailLinkRow(
-              c,
-              LucideIcons.footprints,
-              loc?.homeSteps ?? 'Steps',
-              loc?.activityStepsSub ?? 'Today and every day before it',
-              () => Navigator.of(c).push(MaterialPageRoute<void>(
-                  builder: (_) => const MetricDetail('steps')))),
-          const SizedBox(height: S.x3),
-          detailLinkRow(
-              c,
-              LucideIcons.utensils,
-              loc?.nutritionTitle ?? 'Nutrition',
-              loc?.activityNutritionSub ?? 'Log food and see today\'s protein',
-              () => Navigator.of(c).push(MaterialPageRoute<void>(
-                  builder: (_) => const NutritionScreen(page: true)))),
-        ]),
-      ),
+      settingsGroup(c, loc?.activityStepsFoodTitle ?? 'Steps and food', [
+        SetRow(LucideIcons.footprints, C.green, loc?.homeSteps ?? 'Steps',
+            sub: loc?.activityStepsSub ?? 'Today and every day before it',
+            onTap: () => goto(c, const MetricDetail('steps'))),
+        SetRow(LucideIcons.utensils, C.orange,
+            loc?.nutritionTitle ?? 'Nutrition',
+            sub: loc?.activityNutritionSub ??
+                'Log food and see today\'s protein',
+            onTap: () => goto(c, const NutritionScreen(page: true))),
+      ]),
     ];
   }
 
@@ -751,14 +741,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                         _weekdayLetter(
                             c, DateTime(end.year, end.month, end.day - i)),
                     ],
-                    footnote: (loc?.workoutDailyLoadFootnoteIntro ??
-                            'Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. ') +
-                        (days == 7
-                            ? (loc?.workoutDailyLoadAllDays ??
-                                'Last seven days.')
-                            : (loc?.workoutDailyLoadPartialDays(days) ??
-                                '$days of the last '
-                                    'seven days produced a figure.')),
                     series: d.trimp7,
                     child: scrub(CustomPaint(
                       size: Size.infinite,
@@ -771,7 +753,24 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                           t: animate(c, 1)),
                     )),
                   ),
-                  const SizedBox(height: S.x3),
+                  Row(children: [
+                    Expanded(
+                      child: Text(
+                          days == 7
+                              ? (loc?.workoutDailyLoadAllDays ??
+                                  'Last seven days.')
+                              : (loc?.workoutDailyLoadPartialDays(days) ??
+                                  '$days of the last '
+                                      'seven days produced a figure.'),
+                          style: F.cap.copyWith(color: p.ink3)),
+                    ),
+                    InfoButton(
+                        title,
+                        (loc?.workoutDailyLoadFootnoteIntro ??
+                                'Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. ')
+                            .trim()),
+                  ]),
+                  const SizedBox(height: S.x2),
                   panel,
                 ],
               ),
