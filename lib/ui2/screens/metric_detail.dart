@@ -27,6 +27,7 @@ import '../../state/app_state.dart';
 import '../ui2.dart';
 import 'advanced.dart';
 import 'day_steps.dart';
+import 'detail_load.dart';
 import 'home_screen.dart';
 import 'investigate.dart';
 import 'journal_compose.dart' show OsTextField;
@@ -535,6 +536,14 @@ class MetricData {
   /// usual range the chart draws, the same band the recovery breakdown draws.
   final Map<String, dynamic>? baselines;
 
+  /// Why the newest night has no HRV, when it is a reason the wearer can act
+  /// on (see [hrvRefusalReason]), and that night's day label. Both null on
+  /// every other metric and on every night that published or was refused for
+  /// a reason this screen does not explain. Without it a refused night reads
+  /// as "not yet", which promises a number that is never coming.
+  final String? hrvRefusal;
+  final String? hrvRefusalDay;
+
   const MetricData({
     this.series = const [],
     this.wear = const [],
@@ -548,6 +557,8 @@ class MetricData {
     this.sources = const [],
     this.viewingDeviceId,
     this.baselines,
+    this.hrvRefusal,
+    this.hrvRefusalDay,
   });
 
   static Future<MetricData> load(
@@ -586,11 +597,18 @@ class MetricData {
       ];
     }
     Map<String, dynamic>? baselines;
+    String? hrvRefusal, hrvRefusalDay;
     if (kBaselineKeyOf.containsKey(key)) {
       // An unreadable bundle is no band, never a guessed one.
       try {
-        final b = (await repo.getDayHeart(todayLabel()))['baselines'];
+        final heart = await repo.getDayHeart(todayLabel());
+        final b = heart['baselines'];
         if (b is Map) baselines = b.cast<String, dynamic>();
+        final hrv = heart['hrv'];
+        if (key == 'hrv' && hrv is Map && hrv['refusal'] is String) {
+          hrvRefusal = hrv['refusal'] as String;
+          hrvRefusalDay = heart['served_day'] as String?;
+        }
       } catch (_) {}
     }
     final coverage = _coverageOf(chart['coverage_devices']);
@@ -611,6 +629,8 @@ class MetricData {
       sources: _deviceOptions(candidates, coverage),
       // viewingDeviceId stays null: see the field's doc.
       baselines: baselines,
+      hrvRefusal: hrvRefusal,
+      hrvRefusalDay: hrvRefusalDay,
     );
   }
 }
@@ -730,7 +750,25 @@ class MetricDetail extends StatefulWidget {
   State<MetricDetail> createState() => _MetricDetailState();
 }
 
-class _MetricDetailState extends State<MetricDetail> {
+typedef _MetricReading = ({
+  MetricData data,
+  Map<InputSignal, String?> winners,
+});
+
+class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
+  _MetricDetailState() : super('metric_detail');
+
+  @override
+  _MetricReading? get handed =>
+      widget.data == null ? null : (data: widget.data!, winners: const {});
+
+  @override
+  String get initialDay => todayLabel();
+
+  // The device and range select slices of one read, entirely in memory.
+  @override
+  List<Object> get filters => [widget.metricKey];
+
   // Today is its own window, not the left edge of the 7-day one. Asking "what
   // is it right now" and "what has it been lately" are different questions,
   // and a range list that starts at 7 days made the first one unanswerable.
@@ -759,20 +797,6 @@ class _MetricDetailState extends State<MetricDetail> {
   /// nothing between visits — a default is where a screen starts, not a
   /// preference.
   int _range = 0;
-  MetricData? _d;
-  bool _loading = true;
-
-  /// The last read threw. A failed read is NOT "nothing recorded": rendering it
-  /// as the ordinary empty state told someone with data on disk to wear the
-  /// band, and offered no way back. It also outranks any series still in `_d`:
-  /// a refresh that failed must not pass the older numbers off as current.
-  bool _failed = false;
-
-  /// Which read is newest. A step-goal save and the failure card's retry can
-  /// both start one while another is in flight; without this the OLDER request
-  /// can finish last and install its own `_d`/`_failed` over the newer answer.
-  int _loadGen = 0;
-
   /// The slot the user has put a finger on, as an index into the DENSE window.
   /// Null until they touch the chart. A window change clears it: slot 12 of a
   /// 30-day window is not slot 12 of a year.
@@ -797,7 +821,7 @@ class _MetricDetailState extends State<MetricDetail> {
   /// continuous heart rate, the caption named the strap and said it was
   /// feeding readiness, and the Prefer button vanished for the band because
   /// it "already won" a signal it won one of four times.
-  Map<InputSignal, String?> _winners = const {};
+  Map<InputSignal, String?> get _winners => model.last?.winners ?? const {};
 
   /// The device winning all of them, or null when they disagree.
   String? get _preferredId => unanimousWinner(_winners);
@@ -857,15 +881,27 @@ class _MetricDetailState extends State<MetricDetail> {
   @override
   void initState() {
     super.initState();
-    if (widget.data != null) {
-      _d = widget.data;
-      _loading = false;
-      return;
+    _updateLiveView();
+  }
+
+  @override
+  void didUpdateWidget(MetricDetail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.metricKey != widget.metricKey) {
+      _range = 0;
+      _pick = null;
+      _device = null;
     }
-    if (widget.metricKey == 'resting_hr') {
-      _liveHrOwner = context.read<AppState>()..retainLiveHrView();
+    _updateLiveView();
+  }
+
+  void _updateLiveView() {
+    if (widget.data == null && widget.metricKey == 'resting_hr') {
+      _liveHrOwner ??= context.read<AppState>()..retainLiveHrView();
+    } else {
+      _liveHrOwner?.releaseLiveHrView();
+      _liveHrOwner = null;
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
   @override
@@ -874,79 +910,44 @@ class _MetricDetailState extends State<MetricDetail> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    // FIRST LINE, because the line under it reads `context` unconditionally.
-    // Both callers can land after disposal: the post-frame callback fires
-    // whether or not the element survived the frame, and `_prefer` awaits a
-    // modal sheet the user can dismiss by leaving the screen. Guarded here and
-    // not at each call site — one guard where every caller already routes.
-    if (!mounted) return;
-    final gen = ++_loadGen;
-    final repo = repoOf(context);
-    if (repo == null) {
-      if (mounted && gen == _loadGen) setState(() => _loading = false);
-      return;
+  @override
+  Future<_MetricReading> read(LocalRepository repo) async {
+    final spec = specOf(widget.metricKey);
+    final app = context.read<AppState>();
+    final candidates = signalCandidates(context, app, requires: spec.requires);
+    final d = await MetricData.load(repo, widget.metricKey, candidates: candidates);
+    var winners = const <InputSignal, String?>{};
+    if (mounted && d.sources.length >= 2 && spec.requires.isNotEmpty) {
+      final sources = liveSources(app);
+      final stored = await LocalDb.signalPriorities();
+      winners = await signalWinners(
+        sources,
+        requires: spec.requires,
+        stored: stored,
+        fallback: d.sources.firstWhereOrNull((o) => o.selectable)?.deviceId,
+      );
     }
-    try {
-      final spec = specOf(widget.metricKey);
-      // Registry-only, no query — cheap regardless of device count. The
-      // protected single-device case is guarded downstream, not here:
-      // `candidates.length < 2` (below) drops this to `const []` before
-      // anything renders, since a lone candidate is never a choice.
-      final candidates = mounted
-          ? signalCandidates(context, context.read<AppState>(),
-              requires: spec.requires)
-          : const <DeviceOption>[];
-      final d = await MetricData.load(repo, widget.metricKey,
-          candidates: candidates);
-      // A newer load owns the screen now; this answer is history.
-      if (!mounted || gen != _loadGen) return;
-      var winners = const <InputSignal, String?>{};
-      if (d.sources.length >= 2 && spec.requires.isNotEmpty && mounted) {
-        // Read before the query, so the `mounted` in the condition above is
-        // the last word on `context` — nothing awaits between them.
-        final sources = liveSources(context.read<AppState>());
-        // One query for every signal, not one per signal — `_prefer` writes
-        // all of `spec.requires`, so this reads all of them back.
-        final stored = await LocalDb.signalPriorities();
-        final resolved = await signalWinners(
-          sources,
-          requires: spec.requires,
-          stored: stored,
-          fallback: d.sources.firstWhereOrNull((o) => o.selectable)?.deviceId,
-        );
-        // `signalWinners` now awaits its own DB queries, a second gap after
-        // the one above — nothing reads `context` past this point, but the
-        // guard is unconditional for every await here, not just the ones
-        // that happen to touch it.
-        if (!mounted || gen != _loadGen) return;
-        winners = resolved;
-      }
-      if (mounted && gen == _loadGen) {
-        setState(() => (_d = d, _winners = winners, _loading = false,
-            _failed = false));
-      }
-    } catch (_) {
-      if (mounted && gen == _loadGen) {
-        setState(() => (_loading = false, _failed = true));
-      }
-    }
+    return (data: d, winners: winners);
   }
 
+  Future<void> _load() => load(LoadCause.background);
+
+  // Today's slot holds a placeholder, so the window chips, the chart card and
+  // the range card mount. The window count is the last value's, never a
+  // reading.
   @override
-  Widget build(BuildContext c) {
+  _MetricReading shape(_MetricReading? last) => (
+    data: MetricData(
+      series: [(t: DateTime.now().millisecondsSinceEpoch ~/ 1000, v: 0)],
+      daysAvailable: last?.data.daysAvailable ?? 0,
+    ),
+    winners: const {},
+  );
+
+  @override
+  Widget detail(BuildContext c, _MetricReading? value) {
     final l = AppLocalizations.of(c);
     final spec = specOf(widget.metricKey);
-    final d = _d ?? const MetricData();
-
-    final all = d.series;
-    final win = _windows[_range.clamp(0, _offered(d) - 1)];
-    // Dense: one slot per calendar day in the window, `null` where no day
-    // derived. The painter breaks the line at a null rather than joining over
-    // it, and the axis labels can be dated because the slots ARE the dates.
-    final series = denseDays(all, win);
-    final vals = [for (final v in series) ?v];
-
     return detailScaffold(c, uiText(context, spec.title), [
       // Resting heart rate is the NIGHT's number; this is what the chest is
       // doing this second. Two different quantities, so the live one gets its
@@ -970,7 +971,7 @@ class _MetricDetailState extends State<MetricDetail> {
         ),
         const SizedBox(height: S.x5),
         investigateRow(c, () => go(c, Investigate(widget.metricKey))),
-      ] else if (_failed) ...[
+      ] else if (Shown.failed(c, model.key)) ...[
         // Outranks a cached series on purpose: those numbers are from the last
         // read that WORKED, and a failed refresh must not present them as the
         // current answer. The only way forward is the retry.
@@ -982,19 +983,42 @@ class _MetricDetailState extends State<MetricDetail> {
                   'read that went wrong, not missing data.',
           fix: l?.homeTryAgain ?? 'Try again',
           icon: LucideIcons.databaseZap,
-          onFix: () {
-            setState(() => (_loading = true, _failed = false));
-            _load();
-          },
+          onFix: () => load(LoadCause.retry),
         ),
-      ] else if (vals.isEmpty) ...[
-        if (!_loading) ...[
-          _ranges(c, d, spec.color),
+      ] else ...[
+        // The range tabs stand outside the pending region: a retry or a locale
+        // refresh masks the region, and the tabs would be disabled with it.
+        // They use the last accepted read's history until the new one lands.
+        if (model.last case final last?) ...[
+          _ranges(c, last.data, spec.color),
           const SizedBox(height: S.x5),
         ],
-        if (_loading)
-          const Center(child: CircularProgressIndicator())
-        else
+        detailBody(c, (r) {
+        final d = r.data;
+        final all = d.series;
+        final win = _windows[_range.clamp(0, _offered(d) - 1)];
+        // Dense: one slot per calendar day in the window, `null` where no day
+        // derived. The painter breaks the line at a null rather than joining
+        // over it, and the axis labels can be dated because the slots ARE the
+        // dates.
+        final series = denseDays(all, win);
+        final vals = [for (final v in series) ?v];
+        // Last night WAS measured and refused. "Not produced a value yet"
+        // promises a number that is not coming; say why it is blank instead.
+        final refusedToday = win == 1 &&
+            d.hrvRefusal == 'noisy_beats' &&
+            d.hrvRefusalDay == todayLabel();
+        return [
+        if (vals.isEmpty && refusedToday) ...[
+          StatusCard(
+            l?.metricDetailHrvRefusedTitle ?? 'No HRV for last night',
+            // Words, not the card's `fix`: that is drawn as a link, and there is
+            // nothing to open.
+            '${l?.metricDetailHrvRefusedBody ?? "Your band's beat readings were too uneven to tell your breathing apart from measurement noise, so we left it blank rather than guess."} '
+            '${l?.metricDetailHrvRefusedFix ?? "Wearing the band a little snugger, or a finger's width higher up your arm, usually helps."}',
+            icon: spec.icon,
+          ),
+        ] else if (vals.isEmpty) ...[
           StatusCard(
             win == 1
                 ? (l?.metricDetailNothingRecordedToday ??
@@ -1032,23 +1056,17 @@ class _MetricDetailState extends State<MetricDetail> {
                 : '',
             icon: spec.icon,
           ),
-        // The goal is editable even before today has a steps value — the
-        // gate below matches the measured branch's. `steps: null` keeps the
-        // ring an empty track rather than fabricating a 0% reading. Gated on
-        // `!_loading` too: before the real profile loads, `d` is the
-        // placeholder `MetricData()` and `d.stepGoal` is just the fallback
-        // default, not this user's goal — showing the editor pre-filled with
-        // that would risk saving it over their real one.
-        if (!_loading && widget.metricKey == 'steps' && win == 1) ...[
+        if (win > 1) ..._refusedLatest(P.of(c), l, d),
+        // An absent count can still have a saved goal. An unread profile
+        // cannot: never offer the editor with a made-up default.
+        if (widget.metricKey == 'steps' && win == 1) ...[
           const SizedBox(height: S.x5),
           _StepGoalGauge(
               steps: null, goal: d.stepGoal, color: spec.color, onSaved: _load),
         ],
         const SizedBox(height: S.x5),
-        if (!_failed) investigateRow(c, () => go(c, Investigate(widget.metricKey))),
+        investigateRow(c, () => go(c, Investigate(widget.metricKey))),
       ] else ...[
-        _ranges(c, d, spec.color),
-        const SizedBox(height: S.x5),
         _hero(c, spec, all, series, vals, win, d.wear, d.algoBreaks, d),
         // Today's count against the goal set on this screen's own edit
         // affordance — a trend average has no goal to be measured against, so
@@ -1111,6 +1129,9 @@ class _MetricDetailState extends State<MetricDetail> {
           const SizedBox(height: S.x3),
         ],
         investigateRow(c, () => go(c, Investigate(widget.metricKey))),
+      ],
+      ];
+      }),
       ],
     ]);
   }
@@ -1208,8 +1229,18 @@ class _MetricDetailState extends State<MetricDetail> {
   String _preferLabel(AppLocalizations? l, DeviceOption o) =>
       l?.metricDetailPreferX(o.label) ?? 'Prefer ${o.label}';
 
+  /// Prefer acts on a completed read: while a re-read runs, the reading on
+  /// screen may not be the one a write would be checked against. The button
+  /// and the action share this test.
+  SectionValue<_MetricReading>? get _preferable =>
+      switch (model.section(model.key)) {
+        final SectionValue<_MetricReading> v => v,
+        _ => null,
+      };
+
   Future<void> _prefer(DeviceOption o) async {
-    if (_d == null || !mounted) return;
+    final current = _preferable;
+    if (!mounted || current == null) return;
     final spec = specOf(widget.metricKey);
     // PER SIGNAL, never per metric. "Priority for readiness" has no meaning —
     // readiness has four inputs (final-plan §4.5). A per-metric control is
@@ -1266,10 +1297,32 @@ class _MetricDetailState extends State<MetricDetail> {
     // whole set agrees — the loop above returned early if any write did not
     // land.
     if (mounted) {
-      setState(() =>
-          _winners = {for (final sig in spec.requires) sig: o.deviceId});
+      if (identical(model.section(model.key), current)) {
+        model.accept(current.about, LoadCause.filter, (
+          data: current.data.data,
+          winners: {for (final sig in spec.requires) sig: o.deviceId},
+        ));
+      } else {
+        await _load();
+      }
     }
   }
+
+  /// The newest night was measured and refused, so the newest reading shown is
+  /// older than it looks. Says why, with the one thing the wearer can do.
+  List<Widget> _refusedLatest(P p, AppLocalizations? l, MetricData d) => [
+        if (d.hrvRefusal == 'noisy_beats') ...[
+          const SizedBox(height: S.x2),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '${l?.metricDetailHrvRefusedLatest ?? "No HRV for your latest night: your band's beat readings were too uneven to measure it."} '
+              '${l?.metricDetailHrvRefusedFix ?? "Wearing the band a little snugger, or a finger's width higher up your arm, usually helps."}',
+              style: F.cap.copyWith(color: p.ink3),
+            ),
+          ),
+        ],
+      ];
 
   Widget _hero(BuildContext c, MetricSpec spec, List<ChartPoint> all,
       List<double?> series, List<double> vals, int win,
@@ -1301,7 +1354,8 @@ class _MetricDetailState extends State<MetricDetail> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(_fmt(spec, mean),
+                  child: Figure(_fmt(spec, mean),
+                      key: ValueKey((_range, _device)),
                       style: F.n48.copyWith(color: p.ink)),
                 ),
               ),
@@ -1345,6 +1399,7 @@ class _MetricDetailState extends State<MetricDetail> {
                 style: F.cap.copyWith(color: p.ink3)),
           ),
         ],
+        if (win > 1) ..._refusedLatest(p, l, d),
         if (band != null) ...[
           const SizedBox(height: S.x2),
           Align(
@@ -1385,7 +1440,7 @@ class _MetricDetailState extends State<MetricDetail> {
             // button that teaches the control does nothing.
             if (_preferCandidate(d) case final o?)
               Pressable(
-                onTap: () => _prefer(o),
+                onTap: _preferable == null ? null : () => _prefer(o),
                 semanticLabel: _preferLabel(l, o),
                 child: Text(
                   _preferLabel(l, o),
