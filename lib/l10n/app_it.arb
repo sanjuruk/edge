@@ -4923,5 +4923,10 @@
   "healthCompare": "Confronta",
   "healthLogsAndNumbers": "Le tue note e i tuoi numeri",
   "healthWhatChangedSub": "Qualsiasi giorno rispetto al tuo solito",
-  "homeRecoveryOf100": "su 100"
+  "homeRecoveryOf100": "su 100",
+  "homeWhatMoved": "Cosa è cambiato",
+  "homeNothingMoved": "Parametri notturni nel tuo intervallo abituale",
+  "homeAskAbove": "{metric} sopra il mio solito: perché?",
+  "homeAskBelow": "{metric} sotto il mio solito: perché?",
+  "coachOpening": "Cosa vuoi sapere?"
 }

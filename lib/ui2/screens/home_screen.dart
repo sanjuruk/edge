@@ -83,7 +83,7 @@ import '../../sync/sync_progress.dart';
 import '../../theme/theme_switcher.dart' show themedRoute;
 import '../activity/day_strain.dart' show DayStrainDetail;
 import '../profile/alarm.dart'
-    show AlarmArmState, alarmArmOf, alarmDoor, alarmGlanceCard;
+    show AlarmArmState, alarmArmOf, alarmDoor;
 import '../profile/devices.dart' show RePair, formatDayTime;
 import '../profile/profile.dart';
 import '../profile/wearable_numbers.dart'
@@ -99,6 +99,8 @@ import 'metric_detail.dart';
 import 'readiness_detail.dart';
 import 'sleep_detail.dart';
 import 'sleep_live_tap.dart' show SleepLiveTap;
+import 'coach.dart' show AskBar;
+import 'what_moved.dart';
 
 // ═══════════════════ shared plumbing ═══════════════════
 
@@ -3647,18 +3649,29 @@ class _HomeScreenState extends State<HomeScreen>
         (_days.length <= readinessCompositeMinBaseline ||
             recoveryNightsLeft != null);
 
+    final vitals = mask || VitalsOnlyMode.instance.on
+        ? const <Moved>[]
+        : overnightAgainstUsual(d, l);
     final word = _greeting(widget.hour ?? DateTime.now().hour, l);
     final hello = !isToday
         ? null
         : d.name == null || d.name!.isEmpty ? word : '$word, ${d.name}';
 
     final stale = staleInsightsCard(d.insightsStale, _syncOf(c), l);
-    // Above the greeting, not below it: if the app had to rebuild the database
+    // Right under the header: if the app had to rebuild the database
     // to start, that outranks anything else this screen has to say today.
     final rebuilt = dbRebuiltCard(dbRebuildOf(c), l);
 
     return _refreshable(ListView(padding: pad, children: [
-      if (rebuilt != null) ...[const SizedBox(height: S.x3), rebuilt],
+      TabHeader(
+        isToday ? l?.tabToday ?? 'Today' : prettyDay(_day, l),
+        actions: const ProfileAvatar(accent: C.domHome),
+        // A bare day has the full card for the running phase.
+        status: _HeaderStatus(
+            _day ?? (mask ? todayLabel(widget.now) : d.dayId),
+            phase: isToday && !bare ? _phaseLine : null),
+      ),
+      if (rebuilt != null) ...[rebuilt, const SizedBox(height: S.x3)],
 
       // ── the one observation Home is allowed to make ──
       //
@@ -3671,14 +3684,6 @@ class _HomeScreenState extends State<HomeScreen>
       // exactly the morning you would most want to be told.
       if (_bodyWatch(c, d, todayLabel(widget.now)) case final watch?)
         Slow(section: HomeSection.core, child: Column(children: watch)),
-      TabHeader(
-        isToday ? l?.tabToday ?? 'Today' : prettyDay(_day, l),
-        actions: const ProfileAvatar(accent: C.domHome),
-        // A bare day has the full card for the running phase.
-        status: _HeaderStatus(
-            _day ?? (mask ? todayLabel(widget.now) : d.dayId),
-            phase: isToday && !bare ? _phaseLine : null),
-      ),
 
       if (bare) ...[
         const _RecoveryStallCard(),
@@ -3809,6 +3814,23 @@ class _HomeScreenState extends State<HomeScreen>
               ),
 
         const SizedBox(height: S.x3),
+        // Vitals only draws these same vitals, against the same ranges, as
+        // its rings.
+        if (vitals.isNotEmpty) ...[
+          Slow(
+            section: HomeSection.core,
+            child: WhatMovedCard(vitals, onOpen: (k) => go(
+                c, isToday ? MetricDetail(k) : metricDayScreen(k, _day!))),
+          ),
+          const SizedBox(height: S.x3),
+        ],
+        if (isToday) ...[
+          Slow(
+            section: HomeSection.core,
+            child: AskBar(_questions(d, vitals, l)),
+          ),
+          const SizedBox(height: S.x3),
+        ],
       ],
       if (!bare) ...[
         const _RecoveryStallCard(),
@@ -3825,7 +3847,11 @@ class _HomeScreenState extends State<HomeScreen>
         // sleep are real from night one, so they lead and the "what arrives
         // when" card follows them.
         Section(l?.homeAtAGlance ?? 'At a glance',
-            _glance(c, d, isToday: isToday, pending: mask),
+            _glance(c, d,
+                isToday: isToday,
+                pending: mask,
+                rhrMoved: vitals.any(
+                    (m) => m.key == 'resting_hr' && m.side != Side.inside)),
             key: const ValueKey('home-glance'),
             ),
         if (firstWeeks) ...[
@@ -3853,33 +3879,18 @@ class _HomeScreenState extends State<HomeScreen>
                   }),
                 ),
                 key: const ValueKey('home-plan'),
-              )
-        // The briefing has no score in it (it is written without them in
-        // Vitals only), so its door stays when the plan goes.
-        else if (isToday) ...[
-          const SizedBox(height: S.x5),
-          Slow(section: HomeSection.core, child: _briefingDoor(c, d)),
-        ],
+              ),
 
-        // ── the way into the whole day ──
+        // ── the ways on from here ──
         //
-        // A DOOR, NOT A CARD, and that is what keeps it on the right side of
-        // the law at the top of this file. It shows no number, previews no
-        // shape and makes no observation — it names a place and goes there.
-        // Home decides; the day view is where you go to look, and until this
-        // row existed the only ways in were two screens deep.
+        // DOORS, NOT CARDS, and that is what keeps them on the right side of
+        // the law at the top of this file: they name a place and go there.
         const SizedBox(height: S.x5),
-        detailLinkRow(c, LucideIcons.chartGantt,
-            l?.homeBreakdownTitle ?? 'Breakdown of your day',
-            l?.homeBreakdownSubtitle ?? 'Hour by hour',
-            () => go(c, DayTimelineScreen(day: _day)),
-            ),
+        _doors(c, d, isToday: isToday),
       ],
 
-
       // ── the next alarm: a door, same as the one above ──
-      // Only on a bare day: otherwise it is a tile in "At a glance", and the
-      // same alarm twice on one screen is one too many.
+      // Only on a bare day: otherwise it leads the group of doors above.
       if (isToday && bare)
         if (alarmArmOfContext(c) case final (DateTime?, AlarmArmState) a) ...[
           const SizedBox(height: S.x3),
@@ -4003,6 +4014,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _glance(BuildContext c, HomeData d, {required bool isToday, bool pending = false,
+      bool rhrMoved = false,
   }) {
     final l = AppLocalizations.of(c);
     // Each ring's tiles draw from that ring's own section.
@@ -4040,7 +4052,8 @@ class _HomeScreenState extends State<HomeScreen>
     // Sleep is a RING now, duration and all — the card here was the same
     // number twice on one screen, and the ring is the one that says what the
     // duration was measured against.
-    if (!noScores) {
+    // Nor when "What moved" just above already carries it.
+    if (!noScores && !rhrMoved) {
       add(
         resting.rhr,
         () => SignalCard(LucideIcons.heart, C.red, l?.homeHeartRate ?? 'Heart rate',
@@ -4206,14 +4219,6 @@ class _HomeScreenState extends State<HomeScreen>
         );
       }
     }
-    // The next alarm is not a reading of the day, so only today carries it —
-    // "Tomorrow 07:30" under a day already over would be about a different day.
-    if (isToday) {
-      if (alarmArmOfContext(c) case final (DateTime?, AlarmArmState) a) {
-        cards.add(alarmGlanceCard(c, a.$1, a.$2));
-      }
-    }
-
     return Column(children: [
       for (var i = 0; i < cards.length; i += 2) ...[
         if (i > 0) const SizedBox(height: S.x3),
@@ -4369,12 +4374,56 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           );
 
-    return Column(children: [
-      planBody,
-      const SizedBox(height: S.x3),
-      _briefingDoor(c, d),
-    ],
+    return planBody;
+  }
+
+  /// The next alarm, the briefing and the whole day, in one group. The first
+  /// two are about today, so a past day has only the last.
+  Widget _doors(BuildContext c, HomeData d, {required bool isToday}) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final alarm = isToday ? alarmArmOfContext(c) : null;
+    final rows = <Widget>[
+      if (alarm case final (DateTime?, AlarmArmState) a)
+        Fast(child: alarmDoor(c, a.$1, a.$2, inCard: true)),
+      if (isToday)
+        Slow(section: HomeSection.core, child: _briefingDoor(c, d)),
+      SetRow(LucideIcons.chartGantt, C.domHome,
+          l?.homeBreakdownTitle ?? 'Breakdown of your day',
+          sub: l?.homeBreakdownSubtitle ?? 'Hour by hour',
+          onTap: () => go(c, DayTimelineScreen(day: _day))),
+    ];
+    return Surface(
+      pad: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x1),
+      child: Column(children: [
+        for (final (i, row) in rows.indexed) ...[
+          if (i > 0) Divider(color: p.line, height: 1),
+          row,
+        ],
+      ]),
     );
+  }
+
+  /// Up to two things worth asking, from what this screen already shows. No
+  /// question names a number the screen does not.
+  List<String> _questions(HomeData d, List<Moved> vitals, AppLocalizations? l) {
+    final verdict = RingTrio.verdict(d, l);
+    final moved =
+        vitals.where((m) => m.side != Side.inside).firstOrNull;
+    return [
+      if (moved != null)
+        moved.side == Side.above
+            ? l?.homeAskAbove(moved.label) ??
+                '${moved.label} above my usual: why?'
+            : l?.homeAskBelow(moved.label) ??
+                '${moved.label} below my usual: why?',
+      if (verdict != null && !VitalsOnlyMode.instance.on)
+        l?.coachStarterRecovery ?? 'How recovered am I today, and why?',
+      if (VitalsOnlyMode.instance.on)
+        l?.coachStarterVitals ??
+            'How do my resting HR and HRV compare with my usual?',
+      l?.coachStarterSleep ?? 'How has my sleep been this week?',
+    ].take(2).toList();
   }
 
   /// The only quick way into [AiBriefingScreen] used to be the notification
@@ -4404,14 +4453,14 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _briefingDoor(BuildContext c, HomeData d) {
     final l = AppLocalizations.of(c);
     final cached = _resolveBriefingNow(d).briefing;
-    return detailLinkRow(
-      c,
-      LucideIcons.sparkles,
+    return SetRow(
+      LucideIcons.sunrise,
+      C.orange,
       l?.homeBriefingTitle ?? 'Briefing',
-      cached?.oneLiner == 'Nothing stood out tonight.'
+      sub: cached?.oneLiner == 'Nothing stood out tonight.'
           ? uiText(c, cached!.oneLiner)
           : cached?.oneLiner ?? (l?.homeBriefingSubtitleEmpty ?? 'Tap to write today\'s summary'),
-      () async {
+      onTap: () async {
         // Resolved fresh at tap time via _resolveBriefingNow, not read from
         // the value above — see that method's doc for why.
         //

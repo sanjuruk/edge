@@ -4921,5 +4921,10 @@
   "healthCompare": "तुलना करें",
   "healthLogsAndNumbers": "आपकी एंट्री और आपके आँकड़े",
   "healthWhatChangedSub": "कोई भी दिन, आपके सामान्य के मुकाबले",
-  "homeRecoveryOf100": "100 में से"
+  "homeRecoveryOf100": "100 में से",
+  "homeWhatMoved": "क्या बदला",
+  "homeNothingMoved": "रात के माप आपकी सामान्य सीमा में हैं",
+  "homeAskAbove": "{metric} मेरे सामान्य से ऊपर: क्यों?",
+  "homeAskBelow": "{metric} मेरे सामान्य से नीचे: क्यों?",
+  "coachOpening": "आप क्या जानना चाहते हैं?"
 }

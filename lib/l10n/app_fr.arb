@@ -4921,5 +4921,10 @@
   "healthCompare": "Comparer",
   "healthLogsAndNumbers": "Tes notes et tes chiffres",
   "healthWhatChangedSub": "N’importe quel jour face à ton habitude",
-  "homeRecoveryOf100": "sur 100"
+  "homeRecoveryOf100": "sur 100",
+  "homeWhatMoved": "Ce qui a bougé",
+  "homeNothingMoved": "Mesures de la nuit dans ta plage habituelle",
+  "homeAskAbove": "{metric} au-dessus de mon habitude : pourquoi ?",
+  "homeAskBelow": "{metric} en dessous de mon habitude : pourquoi ?",
+  "coachOpening": "Que veux-tu savoir ?"
 }

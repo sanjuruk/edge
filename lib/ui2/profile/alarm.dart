@@ -101,32 +101,6 @@ Widget alarmDoor(BuildContext c, DateTime? at, AlarmArmState state,
           : detailLinkRow(c, LucideIcons.alarmClock, title, sub, open);
     });
 
-/// The same facts as [alarmDoor], as an "At a glance" tile: the armed time
-/// (or "Not set") and, under it, which day and what we know about it. The
-/// icon takes the state's colour, so an unconfirmed alarm is not drawn in the
-/// same calm tone as a confirmed one.
-Widget alarmGlanceCard(BuildContext c, DateTime? at, AlarmArmState state,
-        {DateTime? now}) =>
-    _AlarmTick.wrap(at, now, (n) {
-      final l = AppLocalizations.of(c);
-      // Read from app state, not a screen's load model: never slow.
-      return Fast(child: SignalCard(
-        LucideIcons.alarmClock,
-        AlarmScreenView._stateColor(state),
-        l?.alarmNavTitle ?? 'Alarm',
-        at == null
-            ? (l?.alarmStateNotSet ?? 'Not set')
-            : AlarmScreenView._hhmm(at),
-        sub: at == null
-            ? (l?.alarmSetAnAlarm ?? 'Set an alarm')
-            : at.isAfter(n)
-                ? '${AlarmScreenView._whichDay(c, at, n)} · '
-                    '${AlarmScreenView._localizedStateLabel(c, state)}'
-                : (l?.alarmGlanceInThePast ?? 'Fired or missed'),
-        onTap: () => go(c, const AlarmScreen()),
-      ));
-    });
-
 /// Rebuilds [build] at the two moments its text goes stale on its own: when
 /// the armed alarm passes (upcoming → fired or missed) and at local midnight
 /// (Tomorrow → Later today). Home rebuilds only on new data or a changed

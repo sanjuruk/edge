@@ -10816,5 +10816,10 @@
   "healthCompare": "Сравнение",
   "healthLogsAndNumbers": "Ваши записи и ваши цифры",
   "healthWhatChangedSub": "Любой день по сравнению с вашим обычным",
-  "homeRecoveryOf100": "из 100"
+  "homeRecoveryOf100": "из 100",
+  "homeWhatMoved": "Что изменилось",
+  "homeNothingMoved": "Ночные показатели в вашем обычном диапазоне",
+  "homeAskAbove": "{metric} выше обычного: почему?",
+  "homeAskBelow": "{metric} ниже обычного: почему?",
+  "coachOpening": "Что вы хотите узнать?"
 }

@@ -124,6 +124,73 @@ class CoachButton extends StatelessWidget {
   }
 }
 
+/// Today's way into the coach: a field-shaped door, and under it questions
+/// built from what the screen shows. A tap on a question sends it; nothing is
+/// sent without one. With no model set up there is only the door to set one.
+class AskBar extends StatelessWidget {
+  final List<String> questions;
+  const AskBar(this.questions, {super.key});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final ready = coachReady(c);
+    final ink = p.on(kCoachAccent);
+    final hint = ready
+        ? l?.coachInputHint ?? 'Ask about your health…'
+        : l?.homeCoachSetUpChip ?? 'Set up the coach';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Pressable(
+        onTap: () => openCoach(c),
+        semanticLabel: ready ? l?.homeAskCoach ?? 'Ask the coach' : hint,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: R.rXl,
+            border: Border.all(color: p.line),
+          ),
+          child: Row(children: [
+            Icon(LucideIcons.sparkles, size: 18, color: ink),
+            const SizedBox(width: S.x3),
+            Expanded(
+                child: Text(hint, style: F.body.copyWith(color: p.ink2))),
+          ]),
+        ),
+      ),
+      if (ready)
+        for (final q in questions)
+          Padding(
+            padding: const EdgeInsets.only(top: S.x2),
+            child: AskChip(q, onTap: () => openCoach(c, ask: q)),
+          ),
+    ]);
+  }
+}
+
+/// One question to ask the coach, as a button that sends it.
+class AskChip extends StatelessWidget {
+  final String question;
+  final VoidCallback? onTap;
+  const AskChip(this.question, {super.key, this.onTap});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
+        decoration:
+            BoxDecoration(color: p.wash(kCoachAccent), borderRadius: R.rXl),
+        child: Text(question, style: F.cap.copyWith(color: p.ink)),
+      ),
+    );
+  }
+}
+
 /// A question about the screen it sits on, sent to the coach on tap.
 class AskCoachRow extends StatelessWidget {
   final String question;
@@ -760,58 +827,29 @@ class _CoachScreenState extends State<CoachScreen> {
       return ListView(
         padding: pad,
         children: [
-          const SizedBox(height: S.x2),
-          Surface(
-            color: p.wash(kCoachAccent),
-            elevation: 0,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l?.coachIntroBody ??
-                      'Ask about anything the app measures, and it can log food, '
-                          'water, workouts, doses and how you felt — always asking '
-                          'first.',
-                  style: F.body.copyWith(color: p.ink, height: 1.45),
-                ),
-              ],
-            ),
+          const SizedBox(height: S.x6),
+          Semantics(
+            header: true,
+            child: Text(l?.coachOpening ?? 'What do you want to know?',
+                style: F.t1.copyWith(color: p.ink)),
           ),
-          Section(
-            l?.coachTryAsking ?? 'Try asking',
-            Surface(
-              pad: const EdgeInsets.symmetric(vertical: S.x1),
-              child: Column(
-                children: [
-                  for (final s in _starters(c))
-                    Pressable(
-                      onTap: () => _send(s),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: S.x4,
-                          vertical: S.x3,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                s,
-                                style: F.body.copyWith(color: p.ink2),
-                              ),
-                            ),
-                            Icon(
-                              LucideIcons.chevronRight,
-                              size: 16,
-                              color: p.ink3,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
+          const SizedBox(height: S.x2),
+          Text(
+            l?.coachIntroBody ??
+                'Ask about anything the app measures, and it can log food, '
+                    'water, workouts, doses and how you felt — always asking '
+                    'first.',
+            style: F.body.copyWith(color: p.ink2),
+          ),
+          const SizedBox(height: S.x5),
+          for (final s in _starters(c))
+            Padding(
+              padding: const EdgeInsets.only(bottom: S.x2),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AskChip(s, onTap: () => _send(s)),
               ),
             ),
-          ),
         ],
       );
     }

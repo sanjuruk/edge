@@ -21296,5 +21296,35 @@
   "homeRecoveryOf100": "of 100",
   "@homeRecoveryOf100": {
     "description": "Under the recovery ring: the scale the score is on, beside \"of 21\" for strain."
+  },
+  "homeWhatMoved": "What moved",
+  "@homeWhatMoved": {
+    "description": "Title of the Home card listing overnight vitals outside the usual range."
+  },
+  "homeNothingMoved": "Overnight vitals in your usual range",
+  "@homeNothingMoved": {
+    "description": "Home, one line: every overnight vital with a usual range is inside it."
+  },
+  "homeAskAbove": "{metric} above my usual: why?",
+  "@homeAskAbove": {
+    "description": "A question the user can tap to send to the coach. metric is a vital, e.g. Resting heart rate.",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAskBelow": "{metric} below my usual: why?",
+  "@homeAskBelow": {
+    "description": "A question the user can tap to send to the coach. metric is a vital, e.g. HRV.",
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "coachOpening": "What do you want to know?",
+  "@coachOpening": {
+    "description": "Heading of an empty coach conversation, above questions to tap."
   }
 }

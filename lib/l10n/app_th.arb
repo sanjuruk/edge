@@ -18579,5 +18579,10 @@
   "healthCompare": "เปรียบเทียบ",
   "healthLogsAndNumbers": "บันทึกของคุณและตัวเลขของคุณ",
   "healthWhatChangedSub": "วันใดก็ได้เทียบกับปกติของคุณ",
-  "homeRecoveryOf100": "จาก 100"
+  "homeRecoveryOf100": "จาก 100",
+  "homeWhatMoved": "สิ่งที่เปลี่ยนไป",
+  "homeNothingMoved": "ค่าช่วงกลางคืนอยู่ในช่วงปกติของคุณ",
+  "homeAskAbove": "{metric} สูงกว่าปกติของฉัน: เพราะอะไร?",
+  "homeAskBelow": "{metric} ต่ำกว่าปกติของฉัน: เพราะอะไร?",
+  "coachOpening": "คุณอยากรู้อะไร?"
 }

@@ -4921,5 +4921,10 @@
   "healthCompare": "比较",
   "healthLogsAndNumbers": "你的记录和你的数据",
   "healthWhatChangedSub": "任意一天与你平时对比",
-  "homeRecoveryOf100": "满分 100"
+  "homeRecoveryOf100": "满分 100",
+  "homeWhatMoved": "有哪些变化",
+  "homeNothingMoved": "夜间体征处于你的平常范围",
+  "homeAskAbove": "{metric}高于我的平常水平：为什么？",
+  "homeAskBelow": "{metric}低于我的平常水平：为什么？",
+  "coachOpening": "你想了解什么？"
 }

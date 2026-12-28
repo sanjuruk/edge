@@ -4907,5 +4907,10 @@
   "healthCompare": "Comparar",
   "healthLogsAndNumbers": "Seus registros e seus números",
   "healthWhatChangedSub": "Qualquer dia em relação ao seu normal",
-  "homeRecoveryOf100": "de 100"
+  "homeRecoveryOf100": "de 100",
+  "homeWhatMoved": "O que mudou",
+  "homeNothingMoved": "Sinais noturnos na sua faixa habitual",
+  "homeAskAbove": "{metric} acima do meu habitual: por quê?",
+  "homeAskBelow": "{metric} abaixo do meu habitual: por quê?",
+  "coachOpening": "O que você quer saber?"
 }
