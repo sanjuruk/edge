@@ -9809,7 +9809,7 @@
       }
     }
   },
-  "guideCoachListModels": "Нажмите **{listModels}**, чтобы получить доступные модели. Если появится ошибка, проверьте адрес или ключ выше, а для ChatGPT — вход в аккаунт.",
+  "guideCoachListModels": "Нажмите **{listModels}**. При ошибке проверьте ключ, адрес или вход.",
   "@guideCoachListModels": {
     "description": "AI coach guide step. {listModels} is the button that lists models.",
     "placeholders": {

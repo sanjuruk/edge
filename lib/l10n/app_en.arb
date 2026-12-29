@@ -19595,7 +19595,7 @@
       }
     }
   },
-  "guideCoachListModels": "Tap **{listModels}** to fetch the models you can use. If an error shows, check the address or key above, or with ChatGPT, your sign-in.",
+  "guideCoachListModels": "Tap **{listModels}**. If it fails, check your key, address or sign-in.",
   "@guideCoachListModels": {
     "description": "AI coach guide step. {listModels} is the button that lists models.",
     "placeholders": {

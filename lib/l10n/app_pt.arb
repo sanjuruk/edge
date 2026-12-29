@@ -4304,7 +4304,7 @@
   "guideCoachPasteKey": "Toque em **{apiKey}** e cole a chave que você criou no site do seu provedor. As chaves costumam começar com \"sk-\".",
   "guideCoachOpenRouter": "Toque em **{signIn}** e entre no OpenRouter no navegador que abrir. Se você já tem uma chave do OpenRouter, cole-a em **{apiKey}**.",
   "guideCoachChatgpt": "Leia os termos da OpenAI e toque em **{agree}**, depois entre no ChatGPT pelo navegador. Se a janela de termos não aparecer, toque primeiro em **{continueButton}**. Você volta para cá depois de entrar.",
-  "guideCoachListModels": "Toque em **{listModels}** para buscar os modelos que você pode usar. Se aparecer um erro, confira o endereço ou a chave acima, ou, com o ChatGPT, o seu login.",
+  "guideCoachListModels": "Toque em **{listModels}**. Se falhar, confira a chave, o endereço ou o login.",
   "guideCoachPickModel": "Toque no modelo que você quer na lista abaixo de **{model}**. Você também pode digitar o nome exato no campo; um modelo no seu computador já precisa estar instalado lá.",
   "guideCoachSave": "Toque em **{save}**. O treinador agora usa este modelo.",
   "guideCoachAltBody": "Enquanto o treinador não estiver configurado, **{chip}** em **{today}** abre a mesma tela.",

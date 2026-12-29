@@ -4302,7 +4302,7 @@
   "guideCoachPasteKey": "Touchez **{apiKey}** et collez la clé créée sur le site de votre fournisseur. Les clés commencent souvent par « sk- ».",
   "guideCoachOpenRouter": "Touchez **{signIn}** et connectez-vous à OpenRouter dans le navigateur qui s'ouvre. Si vous avez déjà une clé OpenRouter, collez-la plutôt dans **{apiKey}**.",
   "guideCoachChatgpt": "Lisez les conditions d'OpenAI, touchez **{agree}**, puis connectez-vous à ChatGPT dans le navigateur. Si la feuille des conditions n'apparaît pas, touchez d'abord **{continueButton}**. Vous revenez ici une fois connecté.",
-  "guideCoachListModels": "Touchez **{listModels}** pour récupérer les modèles disponibles. Si une erreur s'affiche, vérifiez l'adresse ou la clé plus haut ou, avec ChatGPT, votre connexion.",
+  "guideCoachListModels": "Touchez **{listModels}**. En cas d'erreur, vérifiez la clé, l'adresse ou la connexion.",
   "guideCoachPickModel": "Touchez le modèle voulu dans la liste sous **{model}**. Vous pouvez aussi saisir son nom exact dans le champ ; un modèle sur votre ordinateur doit déjà y être installé.",
   "guideCoachSave": "Touchez **{save}**. Le coach utilise désormais ce modèle.",
   "guideCoachAltBody": "Tant que le coach n’est pas configuré, **{chip}** sur **{today}** ouvre le même écran.",

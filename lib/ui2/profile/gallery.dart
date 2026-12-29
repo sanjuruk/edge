@@ -1023,6 +1023,9 @@ Map<String, Widget> extraCases() => {
           UsualMark(68, UsualRange(52, 64), rising: Rising.good)),
       'plan_row': const PlanRow(
           LucideIcons.footprints, C.green, 'Steps to go', '3,158'),
+      'disclosure': const Disclosure('What moved your Recovery', [
+        Text('HRV is above your usual.'),
+      ]),
       'row_group': const RowGroup([
         MetricRow('Steps', '6,842'),
         MetricRow('Active energy', '486', unit: 'kcal'),

@@ -484,7 +484,7 @@ void main() {
         // Start of the bar is faint (a one-lap ring, nothing under it).
         final one = await raster(Ring(1.0, green, const Color(0x00000000),
             stroke: w, background: magenta));
-        expect(at(one, .02, r0)[0], greaterThan(95));
+        expect(at(one, .06, r0)[0], greaterThan(95));
       });
     });
 
