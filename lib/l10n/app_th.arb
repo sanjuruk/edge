@@ -17808,7 +17808,7 @@
   },
   "focusTimerTitle": "ตัวจับเวลาโฟกัส",
   "focusTimerDone": "หมดเวลาแล้ว",
-  "focusTimerMeta": "ส่งการแจ้งเตือนเมื่อหมดเวลาโดยประมาณ Android อาจเลื่อนการแจ้งเตือนเมื่อเปิดโหมดประหยัดแบตเตอรี่ สายรัดจะสั่นเฉพาะเมื่อแอปยังทำงานอยู่และสายรัดเชื่อมต่ออยู่",
+  "focusTimerMeta": "ส่งการแจ้งเตือนเมื่อหมดเวลาโดยประมาณ สายรัดจะสั่นเฉพาะเมื่อแอปยังทำงานอยู่และสายรัดเชื่อมต่ออยู่",
   "focusTimerStart": "เริ่ม",
   "focusTimerStop": "หยุด",
   "focusTimerDismiss": "เสร็จสิ้น",
@@ -18367,6 +18367,15 @@
     "description": "One line under the verdict on Today when no reading explains it. {sleep} is a duration such as 7h 19m.",
     "placeholders": {
       "sleep": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmInTime": "ในอีก {time}",
+  "@alarmInTime": {
+    "description": "Time left until the alarm, after the day: Tomorrow · in 8h 35m",
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }

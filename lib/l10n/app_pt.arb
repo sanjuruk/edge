@@ -4553,7 +4553,7 @@
   "welcomeCorruptTablesPlain": "Parte deste backup está danificada e não pôde ser lida ({tables}).",
   "focusTimerTitle": "Temporizador de foco",
   "focusTimerDone": "O tempo acabou.",
-  "focusTimerMeta": "Envia uma notificação perto da hora final; o Android pode atrasá-la na economia de bateria. A pulseira só vibra enquanto o app ainda estiver em execução e a pulseira estiver conectada.",
+  "focusTimerMeta": "Envia uma notificação perto da hora final. A pulseira só vibra enquanto o app ainda estiver em execução e a pulseira estiver conectada.",
   "focusTimerStart": "Iniciar",
   "focusTimerStop": "Parar",
   "focusTimerDismiss": "Pronto",
@@ -4924,5 +4924,6 @@
   "settingsGroupReminders": "Lembretes",
   "settingsGroupDetected": "Detectado para você",
   "homeStrainOf21Target": "de 21, meta {aim}",
-  "homeWhySleptOnly": "Após {sleep} de sono."
+  "homeWhySleptOnly": "Após {sleep} de sono.",
+  "alarmInTime": "em {time}"
 }

@@ -10100,7 +10100,7 @@
   },
   "focusTimerTitle": "Таймер фокуса",
   "focusTimerDone": "Время вышло.",
-  "focusTimerMeta": "Около времени окончания придёт уведомление; в режиме экономии заряда Android может задержать его. Браслет завибрирует, только если приложение ещё работает и браслет подключён.",
+  "focusTimerMeta": "Около времени окончания придёт уведомление. Браслет завибрирует, только если приложение ещё работает и браслет подключён.",
   "focusTimerStart": "Старт",
   "focusTimerStop": "Стоп",
   "focusTimerDismiss": "Готово",
@@ -10982,6 +10982,14 @@
   "@homeWhySleptOnly": {
     "placeholders": {
       "sleep": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmInTime": "через {time}",
+  "@alarmInTime": {
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }
