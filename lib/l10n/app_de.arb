@@ -1684,7 +1684,7 @@
   "homeNoRestingHrWhy": "Der Ruhepuls wird im Schlaf gemessen, und es wurde kein Schlaf aufgezeichnet.",
   "homeSteps": "Schritte",
   "homeStepsNone": "Keine",
-  "homeStepsNotRecorded": "NICHT ERFASST",
+  "homeStepsNotRecorded": "Nicht erfasst",
   "homeStepsPercentGoal": "{pct} % des Ziels",
   "homeActiveEnergy": "Aktive Energie",
   "homeCaloriesEstimated": "Geschätzt",

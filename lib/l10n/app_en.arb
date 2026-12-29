@@ -8007,7 +8007,7 @@
   "@homeStepsNone": {
     "description": "Steps card value when no step count was recorded at all."
   },
-  "homeStepsNotRecorded": "NOT RECORDED",
+  "homeStepsNotRecorded": "Not recorded",
   "@homeStepsNotRecorded": {
     "description": "Steps card subtitle when nothing counted steps at all."
   },
