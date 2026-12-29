@@ -1446,8 +1446,6 @@
   "healthDeepDivesTitle": "Detailanalysen",
   "healthHeartRateVariability": "Herzfrequenzvariabilität",
   "healthTimeFrequencyNonLinear": "Zeit, Frequenz und nichtlinear",
-  "healthRmssdOfLastNights": "RMSSD, {have} der letzten {days} Nächte",
-  "healthNightsAgo": "vor {n} Nächten",
   "healthOneNightNotTrend": "Eine Nacht ist noch kein Trend",
   "healthMeasuresWithHistory": "Werte mit gespeichertem Verlauf auf diesem Gerät",
   "healthEachOneOpens": "Jeder Eintrag zeigt das Diagramm, deinen eigenen Bereich und wie der Wert berechnet wird.",

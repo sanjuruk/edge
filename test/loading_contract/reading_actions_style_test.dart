@@ -50,11 +50,13 @@ void main() {
     expect(home, isNot(sleep));
   });
 
-  testWidgets('the pill is centred in its 48 dp slot', (t) async {
+  testWidgets('the pill has 48 dp and a gap below it', (t) async {
     await pumpActions(t, accent: C.domHome);
     final slot = t.getRect(find.byType(ReadingActions));
-    expect(slot.height, 48);
+    expect(slot.height, 48 + S.x3);
     final pill = t.getRect(find.byType(TextButton));
+    expect(pill.height, 48);
+    expect(slot.bottom - pill.bottom, S.x3);
     expect(pill.center.dx, moreOrLessEquals(slot.center.dx, epsilon: 0.5));
     expect(pill.width, lessThan(slot.width / 2));
   });
@@ -69,7 +71,7 @@ void main() {
 
     await pumpActions(t, accent: C.domHome, showBack: true);
     await t.pumpAndSettle();
-    expect(t.getRect(find.byType(ReadingActions)).height, 48);
+    expect(t.getRect(find.byType(ReadingActions)).height, 48 + S.x3);
 
     await pumpActions(t, accent: C.domHome, showBack: false);
     await t.pumpAndSettle();
@@ -77,7 +79,7 @@ void main() {
 
     await pumpActions(t, accent: C.domHome, showBack: false, failed: true);
     await t.pumpAndSettle();
-    expect(t.getRect(find.byType(ReadingActions)).height, 48);
+    expect(t.getRect(find.byType(ReadingActions)).height, 48 + S.x3);
   });
 
   // why: CodeRabbit on #1212/#1213: vertical padding inside the fixed 48 dp
