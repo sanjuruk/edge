@@ -443,21 +443,24 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
         // No-scores mode: the drivers are the recovery score's breakdown, and
         // the need is a target. Neither shows. With no breakdown yet there is
         // no section: the Recovery page says what it is waiting for.
+        // Both are the working behind a number already shown, so they open on
+        // tap. A need that is missing says why in the open.
         if (!VitalsOnlyMode.instance.on &&
             (data.drivers.isNotEmpty || stale != null))
-        Section(
+        Disclosure(
           l?.wellnessWhatChargedAndDrained ?? 'What moved your Recovery',
           // Two words and a full stop, before: "hrv", "rhr". No reading, no
           // usual, no direction, no size, and no way to tell a move that
           // mattered from one inside the noise — all of which were already
           // being written on every derive and read by nothing.
-          data.drivers.isEmpty
+          [data.drivers.isEmpty
               ? driverAbsenceCard(c, stale: stale, onSync: syncOf(c))
-              : DriverBreakdown(data.drivers),
+              : DriverBreakdown(data.drivers)],
         ),
         if (!VitalsOnlyMode.instance.on)
-        Section(
+        _needSection(
           l?.wellnessSleepNeedTonight ?? 'Sleep need tonight',
+          needSec != null,
           needSec == null && stale != null
               ? staleInsightsCard(stale, syncOf(c), l)!
               : needSec == null
@@ -513,6 +516,9 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
       ],
     );
   }
+
+  Widget _needSection(String title, bool known, Widget child) =>
+      known ? Disclosure(title, [child]) : Section(title, child);
 
   // ── HABITS ───────────────────────────────────────────────────────────────
 
