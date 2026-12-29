@@ -77,6 +77,10 @@ class AppShell extends StatefulWidget {
   /// a guide, whose dimming and highlight the system's bar cannot take part in.
   final bool glass;
 
+  /// The coach's round button beside the tabs, given the tab on screen. It
+  /// opens a page over the shell and is not a tab. Null for none.
+  final ({String label, void Function(ShellDomain from) onTap})? ask;
+
   const AppShell({
     super.key,
     required this.builder,
@@ -86,6 +90,7 @@ class AppShell extends StatefulWidget {
     this.selection,
     this.waiting = const {},
     this.glass = false,
+    this.ask,
   });
 
   @override
@@ -212,6 +217,16 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
+    final ask = switch (widget.ask) {
+      null => null,
+      final a => (
+          label: a.label,
+          onTap: () {
+            tick();
+            a.onTap(_current);
+          }
+        ),
+    };
     return PopScope<Object?>(
       canPop: _history.isEmpty,
       onPopInvokedWithResult: (didPop, _) {
@@ -272,10 +287,14 @@ class _AppShellState extends State<AppShell> {
               ],
               selected: _current.index,
               onTap: (i) => _tap(ShellDomain.values[i]),
+              ask: ask,
             )
           else
             _TabBar(
-                current: _current, onTap: _tap, waiting: widget.waiting),
+                current: _current,
+                onTap: _tap,
+                waiting: widget.waiting,
+                ask: ask),
         ]),
       )),
     );
@@ -287,9 +306,13 @@ class _TabBar extends StatelessWidget {
   final ValueChanged<ShellDomain> onTap;
 
   final Map<ShellDomain, String> waiting;
+  final ShellAsk? ask;
 
   const _TabBar(
-      {required this.current, required this.onTap, required this.waiting});
+      {required this.current,
+      required this.onTap,
+      required this.waiting,
+      this.ask});
 
   @override
   Widget build(BuildContext c) {
@@ -312,6 +335,25 @@ class _TabBar extends StatelessWidget {
                     on: d == current,
                     waiting: waiting[d],
                     onTap: () => onTap(d),
+                  ),
+                ),
+              if (ask case final ask?)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                      start: S.x1, end: S.x4),
+                  child: Center(
+                    child: Pressable(
+                      onTap: ask.onTap,
+                      semanticLabel: ask.label,
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                            color: p.card2, shape: BoxShape.circle),
+                        child: Icon(LucideIcons.sparkle,
+                            size: 22, color: p.on(C.purple)),
+                      ),
+                    ),
                   ),
                 ),
             ],

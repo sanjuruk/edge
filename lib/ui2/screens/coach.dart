@@ -37,6 +37,7 @@ import '../../coach/coach_config.dart';
 import '../../coach/coach_engine.dart';
 import '../../coach/coach_prompt.dart' show kCoachNotesMaxChars;
 import '../../state/prefs.dart';
+import '../../theme/theme_switcher.dart' show themedRoute;
 import '../../state/app_state.dart';
 import '../ui2.dart';
 import 'ai_briefing.dart';
@@ -83,41 +84,28 @@ bool coachReadyNow(BuildContext c) {
   }
 }
 
-/// Opens the coach, asking [ask] straight away when there is one. With no model
-/// behind it yet, the setup opens instead.
-void openCoach(BuildContext c, {String? ask}) => go(
-    c,
-    coachReadyNow(c)
-        ? CoachScreen(initialMessage: ask, startNewSession: ask != null)
-        : const CoachSetup());
-
-/// Today's way into the coach: a field-shaped door. With no model set up it is
-/// the door to set one.
-class AskBar extends StatelessWidget {
-  const AskBar({super.key});
-
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    final l = AppLocalizations.of(c);
-    final hint = coachReady(c)
-        ? l?.askAboutDay ?? 'Ask about your day'
-        : l?.homeCoachSetUpChip ?? 'Set up the coach';
-    return Pressable(
-      onTap: () => openCoach(c),
-      semanticLabel: hint,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 52),
-        padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
-        decoration: BoxDecoration(color: p.card, borderRadius: R.rPill),
-        child: Row(children: [
-          Icon(LucideIcons.sparkle, size: 18, color: p.on(kCoachAccent)),
-          const SizedBox(width: S.x3),
-          Expanded(child: Text(hint, style: F.body.copyWith(color: p.ink3))),
-        ]),
-      ),
-    );
+/// Opens the coach, asking [ask] straight away when there is one. [from] is the
+/// tab the Ask button was pressed on: the field is ready to type in, over
+/// questions that fit that tab.
+///
+/// With no model behind it yet the setup opens instead, and the coach after it
+/// once there is one.
+Future<void> openCoach(BuildContext c, {String? ask, ShellDomain? from}) async {
+  if (!coachReadyNow(c)) {
+    await Navigator.of(c).push<void>(
+        themedRoute((_) => const CoachSetup(), name: 'CoachSetup'));
+    if (!c.mounted || !coachReadyNow(c)) return;
   }
+  go(c,
+      CoachScreen(initialMessage: ask, startNewSession: ask != null, from: from));
+}
+
+/// What the Ask button is called: with no model yet, its tap opens the setup.
+String askLabel(BuildContext c) {
+  final l = AppLocalizations.of(c);
+  return coachReady(c)
+      ? l?.coachAskLabel ?? 'Ask the coach'
+      : l?.homeCoachSetUpChip ?? 'Set up the coach';
 }
 
 /// One question to ask the coach, as a button that sends it.
@@ -192,10 +180,14 @@ class CoachScreen extends StatefulWidget {
   final String? initialMessage;
   final bool startNewSession;
 
+  /// The tab the Ask button was pressed on, or null from anywhere else.
+  final ShellDomain? from;
+
   const CoachScreen({
     super.key,
     this.initialMessage,
     this.startNewSession = false,
+    this.from,
   });
 
   @override
@@ -208,7 +200,9 @@ class _CoachScreenState extends State<CoachScreen> {
   CoachEngine? get _engine => _restore.last;
   final List<CoachItem> _items = [];
   final _input = TextEditingController();
+  final _field = FocusNode();
   final _scroll = ScrollController();
+
   /// Nothing may be sent, opened or deleted: a reply is coming in, or the open
   /// chat is being swapped.
   bool _busy = false;
@@ -229,56 +223,63 @@ class _CoachScreenState extends State<CoachScreen> {
   /// Nothing is scored on this phone yet: a question about it has no answer.
   bool _noDays = false;
 
-  /// Questions to start from, the ones that read before the ones that write.
-  static (List<(IconData, Color, String)>, List<(IconData, Color, String)>)
-      _starters(BuildContext c) {
+  /// Three questions to start from, for the tab the coach was opened on: as
+  /// many as fit above the keyboard. Then the ones that write.
+  (List<(IconData, Color, String)>, List<(IconData, Color, String)>) _starters(
+      BuildContext c) {
     final l = AppLocalizations.of(c);
-    // Settings › Vitals only: the opener asks after the readings, not a score
-    // the model would then have to refuse.
-    final first = VitalsOnlyMode.instance.on
-        ? (
-            LucideIcons.heartPulse,
-            C.red,
-            l?.coachStarterVitals ??
-                'How do my resting HR and HRV compare with my usual?'
-          )
-        : (
-            LucideIcons.batteryCharging,
-            C.green,
-            l?.coachStarterRecovery ?? 'How recovered am I today, and why?'
-          );
+    final recovery = (
+      LucideIcons.batteryCharging,
+      C.green,
+      l?.coachStarterRecovery ?? 'How recovered am I today, and why?'
+    );
+    final vitals = (
+      LucideIcons.heartPulse,
+      C.red,
+      l?.coachStarterVitals ??
+          'How do my resting HR and HRV compare with my usual?'
+    );
     final sleep = (
       LucideIcons.moon,
       C.blue,
       l?.coachStarterSleep ?? 'How has my sleep been this week?'
     );
+    // Settings › Vitals only: nothing here asks after a score the model would
+    // then have to refuse.
+    final vitalsOnly = VitalsOnlyMode.instance.on;
     // Apple's on-device model answers from the last two weeks and cannot
     // chart or log, so it is offered only the questions it can answer.
-    if (c.watch<CoachConfig>().usesApple) return ([first, sleep], const []);
+    if (c.watch<CoachConfig>().usesApple) {
+      return ([vitalsOnly ? vitals : recovery, sleep], const []);
+    }
+    final chart = (
+      LucideIcons.chartLine,
+      C.teal,
+      l?.coachStarterHrvChart ?? 'Chart my HRV over the last month'
+    );
+    final train = (
+      LucideIcons.zap,
+      C.orange,
+      l?.coachStarterTrain ?? 'Should I train hard today?'
+    );
+    final trained = (
+      LucideIcons.dumbbell,
+      C.purple,
+      l?.coachStarterTraining ?? 'How was my training this week?'
+    );
+    final ate = (
+      LucideIcons.utensils,
+      C.orange,
+      l?.coachStarterAteYesterday ?? 'What did I eat yesterday?'
+    );
     return (
-      [
-        first,
-        (
-          LucideIcons.chartLine,
-          C.teal,
-          l?.coachStarterHrvChart ?? 'Chart my HRV over the last month'
-        ),
-        sleep,
-        // Whether to train is an answer about a score, so Vitals only asks
-        // after the food log instead.
-        if (VitalsOnlyMode.instance.on)
-          (
-            LucideIcons.utensils,
-            C.orange,
-            l?.coachStarterAteYesterday ?? 'What did I eat yesterday?'
-          )
-        else
-          (
-            LucideIcons.zap,
-            C.orange,
-            l?.coachStarterTrain ?? 'Should I train hard today?'
-          ),
-      ],
+      switch (widget.from) {
+        ShellDomain.activity when vitalsOnly => [trained, vitals, sleep],
+        ShellDomain.activity => [train, trained, recovery],
+        ShellDomain.health => [vitals, chart, sleep],
+        _ when vitalsOnly => [vitals, sleep, ate],
+        _ => [recovery, sleep, train],
+      },
       [
         (
           LucideIcons.droplet,
@@ -320,11 +321,6 @@ class _CoachScreenState extends State<CoachScreen> {
           return null;
         }
         if (widget.startNewSession) engine.newSession();
-        try {
-          _noDays = (await repo.availableDays()).isEmpty;
-        } catch (_) {
-          // Unknown is not empty: the questions stay.
-        }
         return engine;
       } catch (_) {
         engine.dispose();
@@ -336,10 +332,27 @@ class _CoachScreenState extends State<CoachScreen> {
     if (outcome is! RefreshLoaded || !mounted || engine == null) return;
     _items.addAll(engine.transcript);
     _scrollDown();
+    // Opened to ask, with nothing to read first: the keyboard is up.
+    if (widget.from != null && _items.isEmpty) _field.requestFocus();
+    unawaited(_readDays());
     final first = widget.initialMessage;
     if (first != null && first.trim().isNotEmpty && !_sentInitial) {
       _sentInitial = true;
       await _send(first);
+    }
+  }
+
+  /// Not waited for: right after a start the database can be busy for many
+  /// seconds, and asking does not need the answer.
+  Future<void> _readDays() async {
+    try {
+      final none = (await repoOf(context)!.availableDays()).isEmpty;
+      if (!mounted || !none) return;
+      setState(() => _noDays = true);
+      // The page now has something to read in place of the questions.
+      if (_items.isEmpty && _input.text.isEmpty) _field.unfocus();
+    } catch (_) {
+      // Unknown is not empty: the questions stay.
     }
   }
 
@@ -348,6 +361,7 @@ class _CoachScreenState extends State<CoachScreen> {
   @override
   void dispose() {
     _input.dispose();
+    _field.dispose();
     _scroll.dispose();
     // Not `_engine?.dispose()`: a `send` can still be in flight (a local
     // model's first response can take minutes), and closing the shared HTTP
@@ -481,6 +495,7 @@ class _CoachScreenState extends State<CoachScreen> {
       _bubbles.clear();
       _items.clear();
     });
+    if (!_noDays) _field.requestFocus();
   }
 
   // Opening or deleting a chat swaps the engine's open chat, so the composer
@@ -737,7 +752,9 @@ class _CoachScreenState extends State<CoachScreen> {
     final unanswered = !_busy &&
         (_items.last.kind == CoachItemKind.user ||
             _items.last.kind == CoachItemKind.error);
-    return ListView.builder(
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: _keepEnd,
+      child: ListView.builder(
       controller: _scroll,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(S.x4, S.x2, S.x4, S.x4),
@@ -763,7 +780,25 @@ class _CoachScreenState extends State<CoachScreen> {
               Semantics(container: true, child: _copyButton(p, l, item)),
             ]);
       },
-    );
+    ));
+  }
+
+  double _viewport = 0;
+
+  /// Keeps the end of the chat in sight when the keyboard comes up under it. A
+  /// chat scrolled back to an earlier answer stays there.
+  bool _keepEnd(ScrollMetricsNotification n) {
+    final m = n.metrics;
+    final lost = _viewport - m.viewportDimension;
+    _viewport = m.viewportDimension;
+    if (lost > 0 && m.extentAfter - lost < S.x6) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scroll.hasClients) {
+          _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        }
+      });
+    }
+    return false;
   }
 
   Widget _noData(AppLocalizations? l) => StatusCard(
@@ -910,6 +945,7 @@ class _CoachScreenState extends State<CoachScreen> {
                   // written; it sends once the answer is done.
                   child: TextField(
                     controller: _input,
+                    focusNode: _field,
                     minLines: 1,
                     maxLines: 4,
                     style: F.body.copyWith(color: p.ink),

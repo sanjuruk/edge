@@ -123,6 +123,9 @@ Future<void> _setup(WidgetTester t, CoachConfig config) async {
   expect(find.byType(CoachSetup), findsNothing);
 }
 
+bool _typing(WidgetTester t) =>
+    t.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus;
+
 Future<void> _send(WidgetTester t, String text) async {
   await t.enterText(find.byType(TextField), text);
   await t.pump(); // Send lights up with the first letter
@@ -195,10 +198,8 @@ void main() {
       expect(find.text('No model is set up'), findsOneWidget);
       app.navigator.pop();
       await settleLiveGuide(t);
-      // The coach is in the header, back at the top of Home.
-      t.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
-      await settleLiveGuide(t);
-      expect(_press('Set up the coach'), findsWidgets);
+      // The way in is beside the tabs, wherever the page is scrolled to.
+      expect(_press('Set up the coach').hitTestable(), findsOneWidget);
       await _dispose(t, app);
       config.dispose();
     }, () => fake.client);
@@ -241,9 +242,24 @@ void main() {
       expect(find.text('test-coach'), findsOneWidget);
       app.navigator.pop();
       await settleLiveGuide(t);
-      await t.tap(_press('Ask about your day').first);
-      await settleLiveGuide(t);
-      expect(find.byType(CoachScreen), findsOneWidget);
+      // why: each tab offers questions about what it shows, and the field is
+      // ready to type in without a second tap.
+      for (final (tab, question) in [
+        ('Activity', 'How was my training this week?'),
+        ('Health', 'Chart my HRV over the last month'),
+        ('Today', 'How recovered am I today, and why?'),
+      ]) {
+        await t.tap(find.text(tab).last);
+        await settleLiveGuide(t);
+        await t.tap(_press('Ask the coach'));
+        await settleLiveGuide(t);
+        expect(find.byType(CoachScreen), findsOneWidget);
+        expect(find.text(question), findsOneWidget);
+        expect(_typing(t), isTrue, reason: tab);
+        if (tab == 'Today') break;
+        app.navigator.pop();
+        await settleLiveGuide(t);
+      }
       expect(find.textContaining('Ask about your numbers'), findsOneWidget);
       await _send(t, 'Can you assess my recovery?');
       expect(find.text('Can you assess my recovery?'), findsOneWidget);
@@ -260,7 +276,7 @@ void main() {
       expect(jsonDecode(post.body)['model'], 'test-coach');
       app.navigator.pop();
       await settleLiveGuide(t);
-      await t.tap(_press('Ask about your day').first);
+      await t.tap(_press('Ask the coach'));
       await settleLiveGuide(t);
       await settleLiveGuide(t, frames: 30);
       expect(
@@ -268,6 +284,10 @@ void main() {
         findsOneWidget,
         reason: 'completed chat survives leaving and reopening',
       );
+      expect(_typing(t), isFalse, reason: 'an answer to read comes first');
+      await t.tap(_press('New chat'));
+      await settleLiveGuide(t);
+      expect(_typing(t), isTrue);
       await t.tap(_press('Chats'));
       await settleLiveGuide(t);
       await t.tap(find.text('Briefing, and what was sent'));
@@ -306,7 +326,7 @@ void main() {
           'I can explain the recorded data',
           findRichText: true,
         ),
-        findsNWidgets(2),
+        findsOneWidget,
       );
       app.navigator.pop();
       await settleLiveGuide(t);
@@ -328,10 +348,13 @@ void main() {
         coachConfig: config,
       );
       await Prefs.reload();
-      await _reveal(t, _press('Set up the coach').first);
-      await t.tap(_press('Set up the coach').first);
+      await t.tap(_press('Set up the coach'));
       await settleLiveGuide(t);
       await _setup(t, config);
+      // Set up from the Ask button, so the coach it was pressed for opens.
+      expect(find.byType(CoachScreen), findsOneWidget);
+      app.navigator.pop();
+      await settleLiveGuide(t);
       expect(find.byType(HomeScreen), findsOneWidget);
       await app.runner.start(r2Guide('heart-rate-zones'), band: null);
       await settleLiveGuide(t, frames: 18);

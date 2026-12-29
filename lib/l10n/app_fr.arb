@@ -4835,7 +4835,6 @@
   "planStrainUnder": "Effort à garder sous",
   "planBedBy": "Au lit avant",
   "planSleepNeed": "Besoin de sommeil",
-  "askAboutDay": "Une question sur votre journée ?",
   "activityStrainToGo": "Encore {left} pour atteindre l’objectif de {aim}",
   "activityStrainPast": "Objectif de {aim} atteint",
   "activitySessions": "Séances",
@@ -4891,5 +4890,7 @@
   "napsTooLittleRecorded": "Trop peu de données ce jour-là pour distinguer une sieste du repos.",
   "startFailedTitle": "OpenStrap n'a pas pu démarrer",
   "startFailedBody": "Vos données sont toujours sur cet appareil. Rien n'a été supprimé.",
-  "startFailedNoError": "Aucune erreur n'a été enregistrée."
+  "startFailedNoError": "Aucune erreur n'a été enregistrée.",
+  "coachStarterTraining": "Comment s’est passé mon entraînement cette semaine ?",
+  "askCoachMetric": "{metric} : où en suis-je par rapport à d’habitude ?"
 }

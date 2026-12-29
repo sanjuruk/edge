@@ -539,7 +539,7 @@ class CoachEngine {
 
   /// A chat older than this opens as a new one: a morning question is not a
   /// reply to last night's.
-  static const resumeWithin = Duration(hours: 6);
+  static const resumeWithin = Duration(minutes: 10);
 
   /// On open: resume the most recent session, or start fresh if none.
   ///

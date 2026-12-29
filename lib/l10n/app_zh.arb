@@ -4835,7 +4835,6 @@
   "planStrainUnder": "消耗保持低于",
   "planBedBy": "就寝时间",
   "planSleepNeed": "所需睡眠",
-  "askAboutDay": "问问你的这一天",
   "activityStrainToGo": "距离目标{aim}还差{left}",
   "activityStrainPast": "已达到目标{aim}",
   "activitySessions": "训练",
@@ -4891,5 +4890,7 @@
   "napsTooLittleRecorded": "当天记录的数据太少，无法区分小睡和休息。",
   "startFailedTitle": "OpenStrap 无法启动",
   "startFailedBody": "您的数据仍在本设备上，没有删除任何内容。",
-  "startFailedNoError": "未记录任何错误。"
+  "startFailedNoError": "未记录任何错误。",
+  "coachStarterTraining": "我这周的训练怎么样？",
+  "askCoachMetric": "{metric}：和我平时相比怎么样？"
 }

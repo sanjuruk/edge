@@ -106,7 +106,6 @@ import 'metric_detail.dart';
 import 'readiness_detail.dart';
 import 'sleep_detail.dart';
 import 'sleep_screen.dart';
-import 'coach.dart' show AskBar;
 
 // ═══════════════════ shared plumbing ═══════════════════
 
@@ -3885,13 +3884,6 @@ class _HomeScreenState extends State<HomeScreen>
                       isToday ? MetricDetail(k) : metricDayScreen(k, _day!))),
             ),
             key: const ValueKey('home-usual'),
-          ),
-          const SizedBox(height: S.x3),
-        ],
-        if (isToday) ...[
-          Slow(
-            section: HomeSection.core,
-            child: const AskBar(),
           ),
           const SizedBox(height: S.x3),
         ],
