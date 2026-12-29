@@ -749,7 +749,11 @@ class _CoachScreenState extends State<CoachScreen> {
         if (!ends) return bubble;
         return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [bubble, _copyButton(p, l, item)]);
+            children: [
+              // The answer is text of its own, not part of the Copy button.
+              Semantics(container: true, child: bubble),
+              Semantics(container: true, child: _copyButton(p, l, item)),
+            ]);
       },
     );
   }
@@ -884,26 +888,32 @@ class _CoachScreenState extends State<CoachScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: Semantics(
-                label: l?.coachAskLabel ?? 'Ask the coach',
-                textField: true,
-                // Open while an answer comes in, so the next question can be
-                // written; it sends once the answer is done.
-                child: TextField(
-                  controller: _input,
-                  minLines: 1,
-                  maxLines: 4,
-                  style: F.body.copyWith(color: p.ink),
-                  cursorColor: p.on(kCoachAccent),
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: _send,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: S.x3),
-                    border: InputBorder.none,
-                    hintText: l?.coachInputHint ?? 'Ask about your health…',
-                    hintStyle: F.body.copyWith(color: p.ink3),
+              child: MergeSemantics(
+                child: Semantics(
+                  label: l?.coachAskLabel ?? 'Ask the coach',
+                  // Open while an answer comes in, so the next question can be
+                  // written; it sends once the answer is done.
+                  child: TextField(
+                    controller: _input,
+                    minLines: 1,
+                    maxLines: 4,
+                    style: F.body.copyWith(color: p.ink),
+                    cursorColor: p.on(kCoachAccent),
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: _send,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: S.x3),
+                      border: InputBorder.none,
+                      // The label above names the field, with text in it too.
+                      hint: ExcludeSemantics(
+                        child: Text(l?.coachInputHint ?? 'Ask about your health…',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: F.body.copyWith(color: p.ink3)),
+                      ),
+                    ),
                   ),
                 ),
               ),

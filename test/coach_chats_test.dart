@@ -14,6 +14,7 @@ import 'package:openstrap_edge/coach/coach_config.dart';
 import 'package:openstrap_edge/coach/coach_engine.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
+import 'package:openstrap_edge/ui2/profile/profile.dart';
 import 'package:openstrap_edge/ui2/screens/coach_chats.dart';
 import 'package:openstrap_edge/ui2/screens/detail_load.dart';
 import 'package:openstrap_edge/ui2/skeleton/async_section.dart';
@@ -161,6 +162,43 @@ void main() {
       await t.enterText(find.byType(TextField), 'zzz');
       await t.pumpAndSettle();
       expect(find.text('No chat matches.'), findsOneWidget);
+    });
+
+    testWidgets('a screen reader says each thing once', (t) async {
+      final sem = t.ensureSemantics();
+      await pump(t, many());
+      final en = lookupAppLocalizations(const Locale('en'));
+      // One search field, named with text in it too.
+      expect(find.bySemanticsLabel(en.coachSearchChats), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'question');
+      await t.pump();
+      expect(find.bySemanticsLabel(en.coachSearchChats), findsOneWidget);
+
+      await t.pumpWidget(MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(
+          body: SetRow(LucideIcons.search, 'Title', sub: 'Line', onTap: () {}),
+        ),
+      ));
+      expect(t.getSemantics(find.byType(SetRow)).label, 'Title. Line');
+
+      await t.pumpWidget(MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(
+          body: PlanRow(LucideIcons.search, C.purple, 'Title', '12',
+              sub: 'Line', onTap: () {}),
+        ),
+      ));
+      expect(t.getSemantics(find.byType(PlanRow)).label, 'Title. 12. Line');
+
+      await t.pumpWidget(MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(
+          body: MetricRow('HRV', '64', unit: 'ms', onTap: () {}),
+        ),
+      ));
+      expect(t.getSemantics(find.byType(MetricRow)).label, 'HRV, 64 ms');
+      sem.dispose();
     });
 
     testWidgets('a short list has no search field', (t) async {

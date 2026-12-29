@@ -462,21 +462,26 @@ class _CoachChatsSheetState extends State<CoachChatsSheet> {
           Icon(LucideIcons.search, size: 17, color: p.ink3),
           const SizedBox(width: S.x2),
           Expanded(
-            child: Semantics(
-              label: l?.coachSearchChats ?? 'Search chats',
-              textField: true,
-              child: TextField(
-                controller: _query,
-                onChanged: (_) => setState(() {}),
-                style: F.body.copyWith(color: p.ink),
-                cursorColor: p.tint,
-                autocorrect: false,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: S.x3),
-                  hintText: l?.coachSearchChats ?? 'Search chats',
-                  hintStyle: F.body.copyWith(color: p.ink3),
+            child: MergeSemantics(
+              child: Semantics(
+                label: l?.coachSearchChats ?? 'Search chats',
+                child: TextField(
+                  controller: _query,
+                  onChanged: (_) => setState(() {}),
+                  style: F.body.copyWith(color: p.ink),
+                  cursorColor: p.tint,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: S.x3),
+                    hint: ExcludeSemantics(
+                      child: Text(l?.coachSearchChats ?? 'Search chats',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: F.body.copyWith(color: p.ink3)),
+                    ),
+                  ),
                 ),
               ),
             ),
