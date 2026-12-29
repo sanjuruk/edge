@@ -18352,5 +18352,23 @@
   "settingsGroupDetected": "ตรวจพบให้คุณ",
   "@settingsGroupDetected": {
     "description": "Group title on the Notifications page, over workouts and naps the app found by itself."
+  },
+  "homeStrainOf21Target": "จาก 21 เป้าหมาย {aim}",
+  "@homeStrainOf21Target": {
+    "description": "Spoken after the strain figure on Today's ring when the day has a target. aim is the target strain, one decimal.",
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWhySleptOnly": "หลังนอน {sleep}",
+  "@homeWhySleptOnly": {
+    "description": "One line under the verdict on Today when no reading explains it. {sleep} is a duration such as 7h 19m.",
+    "placeholders": {
+      "sleep": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -10,8 +10,11 @@ import 'package:openstrap_edge/ui2/ui2.dart';
 Map<String, dynamic> _block(num centre, num spread, [int n = 40]) =>
     {'baseline': centre, 'spread': spread, 'n_valid': n};
 
-HomeData _d({num rhr = 53, num hrv = 58, bool settling = false, int nights = 40}) =>
+HomeData _d({num rhr = 53, num hrv = 58, bool settling = false, int nights = 40,
+        num? recovery, num? slept}) =>
     HomeData(
+      readiness: Metric(value: recovery),
+      sleepMin: Metric(value: slept),
       rhr: Metric(value: rhr),
       hrv: Metric(value: hrv),
       rhrProvisional: settling,
@@ -110,6 +113,19 @@ void main() {
         AgainstUsualCard(overnightAgainstUsual(
             const HomeData(rhr: Metric(value: 60)))));
     expect(find.byType(Surface), findsNothing);
+  });
+
+  test('the reason under the verdict points the same way as the verdict', () {
+    List<String> why(num recovery, {num hrv = 55, num rhr = 53}) {
+      final d = _d(hrv: hrv, rhr: rhr, recovery: recovery, slept: 439);
+      return verdictReasons(null, d, overnightAgainstUsual(d, null));
+    }
+
+    // "Take it easy" is not because HRV is up.
+    expect(why(34, hrv: 68), ['After 7h 19m of sleep.']);
+    expect(why(34, hrv: 40).last, 'HRV is below your usual');
+    expect(why(80, hrv: 68).last, 'HRV is above your usual');
+    expect(why(80, hrv: 40), ['After 7h 19m of sleep.']);
   });
 
   testWidgets('Health names the vital outside its range', (t) async {

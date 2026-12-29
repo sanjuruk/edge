@@ -4938,5 +4938,7 @@
   "readinessDetailWeightsBody": "Ognuno è confrontato con il tuo storico. La loro somma non dà il punteggio.",
   "supplementNothingCountedSteps": "Niente ha contato i passi in questo giorno.",
   "settingsGroupReminders": "Promemoria",
-  "settingsGroupDetected": "Rilevati per te"
+  "settingsGroupDetected": "Rilevati per te",
+  "homeStrainOf21Target": "su 21, obiettivo {aim}",
+  "homeWhySleptOnly": "Dopo {sleep} di sonno."
 }

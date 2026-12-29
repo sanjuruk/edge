@@ -4936,5 +4936,7 @@
   "readinessDetailWeightsBody": "Jeder Wert wird mit deinem eigenen Verlauf verglichen. Zusammen ergeben sie nicht den Score.",
   "supplementNothingCountedSteps": "An diesem Tag hat nichts Schritte gezählt.",
   "settingsGroupReminders": "Erinnerungen",
-  "settingsGroupDetected": "Für dich erkannt"
+  "settingsGroupDetected": "Für dich erkannt",
+  "homeStrainOf21Target": "von 21, Ziel {aim}",
+  "homeWhySleptOnly": "Nach {sleep} Schlaf."
 }

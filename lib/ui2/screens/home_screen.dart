@@ -1593,6 +1593,27 @@ String _recoveryWhy(HomeData d, AppLocalizations? l) {
   return l?.homeWhyRecoveryPlain(v) ?? 'Recovery $v of 100';
 }
 
+/// The strain figure today's plan names: the ceiling on a day to rest, the aim
+/// on any other. Null without a plan.
+double? strainAim(HomeData d) {
+  final rest = RingTrio.verdict(d, null) != null &&
+      readinessBand(d.readiness.value).tier == 0;
+  final v = d.strainTarget?[rest ? 'high' : 'value'];
+  return v is num ? v.toDouble() : null;
+}
+
+/// The day's strain target as fractions of the 0–21 ring, or null when there
+/// is none to draw. The zone needs both of its ends.
+({double at, double? low, double? high})? _strainAim(HomeData d) {
+  final at = strainAim(d);
+  if (at == null || !at.isFinite) return null;
+  double? lap(Object? v) =>
+      v is num && v.isFinite ? (v / 21).clamp(0.0, 1.0) : null;
+  final low = lap(d.strainTarget?['low']), high = lap(d.strainTarget?['high']);
+  final zone = low != null && high != null && low < high;
+  return (at: lap(at)!, low: zone ? low : null, high: zone ? high : null);
+}
+
 String _strainWhy(HomeData d, AppLocalizations? l) {
   String n(num v) => v == v.round() ? '${v.round()}' : displayFixed(v, 1);
   final t = d.strainTarget;
@@ -1910,7 +1931,17 @@ class _RingState {
     this.twoSided = true,
     this.reading = false,
     this.range,
+    this.aim,
   });
+
+  /// The strain ring's target as fractions of the lap ([_strainAim]). Null for
+  /// every other ring, and on a day with no plan.
+  final ({double at, double? low, double? high})? aim;
+
+  RingTarget? target(P p) => switch (aim) {
+        final a? => RingTarget.of(p, a.at, low: a.low, high: a.high),
+        null => null,
+      };
 
   /// The usual range's limits as drawn on the gauge, e.g. ('51', '57').
   final (String, String)? range;
@@ -2012,12 +2043,20 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
       return v == null
           ? _gap(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, C.purple,
               d.strain, l?.homeRingNoStrain ?? 'No strain', l, unit: 'days',
+              // The plan row names the target before there is a reading.
+              aim: _strainAim(d),
             )
           : _RingState(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, C.purple,
-              value: displayFixed(v, 1), sub: l?.homeStrainOf21 ?? 'of 21',
+              value: displayFixed(v, 1), sub: switch (strainAim(d)) {
+                final aim? =>
+                  l?.homeStrainOf21Target(displayFixed(aim, 1)) ??
+                      'of 21, target ${displayFixed(aim, 1)}',
+                null => l?.homeStrainOf21 ?? 'of 21',
+              },
               scale: true,
               // Bounded 0-21 scale: out of range is bad data, not overflow.
               frac: (v / 21).clamp(0.0, 1.0),
+              aim: _strainAim(d),
               );
     case HomeRingKind.sleep:
       final label = l?.homeRingSleep ?? 'Sleep';
@@ -2206,6 +2245,7 @@ _RingState _gaugeRing(HomeRingKind k, String label, IconData icon, Color color,
 _RingState _gap(HomeRingKind k, String label, IconData icon, Color color,
     Metric m, String word, AppLocalizations? l,
     {String unit = 'nights', String fallbackWhy = '',
+    ({double at, double? low, double? high})? aim,
 }) {
   final counts = baselineCountsFromNote(m.note);
   if (counts != null) {
@@ -2231,6 +2271,8 @@ _RingState _gap(HomeRingKind k, String label, IconData icon, Color color,
           (fallbackWhy.isNotEmpty
               ? fallbackWhy
               : (l?.homeGapNoReason ?? 'No reason recorded.')),
+      // Not on the calibrating ring above: its dashes count days, not strain.
+      aim: aim,
   );
 }
 
@@ -2377,6 +2419,7 @@ class _DialState extends State<_Dial> {
                 stroke: stroke,
                 solid: r.measured,
                 background: p.card,
+                target: r.target(p),
                 ),
       );
   }

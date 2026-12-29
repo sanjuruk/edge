@@ -6,7 +6,7 @@ import '../../models/metric.dart';
 import '../../state/units_controller.dart';
 import '../ui2.dart';
 import 'health_screen.dart' show skinTempText;
-import 'home_screen.dart' show HomeData, hm;
+import 'home_screen.dart' show HomeData, hm, readinessBand;
 
 /// One overnight vital set against its stored usual range.
 typedef Vital = ({
@@ -139,14 +139,28 @@ String usualPhrase(AppLocalizations? l, Vital v) => v.mark.side == Side.above
 /// The line under Today's verdict, longest first: the reading that moved and
 /// the night it followed, then the reading alone. Empty when no vital has a
 /// usual range yet.
+///
+/// Only a reading that points the way the verdict does is given as its reason:
+/// "Take it easy" is not because HRV is up. With none, the night stands alone.
 List<String> verdictReasons(
     AppLocalizations? l, HomeData d, List<Vital> vitals) {
   if (vitals.isEmpty) return const [];
-  final moved = vitals.where((v) => v.mark.side != Side.inside).firstOrNull;
-  final line = moved == null
-      ? l?.usualAllYours ?? 'Your vitals are where they normally sit'
-      : usualPhrase(l, moved);
   final slept = d.sleepProvisional ? null : d.sleepMin.value;
+  final easy = readinessBand(d.readiness.value).tier < 2;
+  final out = vitals.where((v) => v.mark.side != Side.inside).toList();
+  final moved = out.where((v) => v.mark.good == !easy).firstOrNull ??
+      out.where((v) => v.mark.good == null).firstOrNull;
+  final line = moved != null
+      ? usualPhrase(l, moved)
+      : out.isEmpty && !easy
+          ? l?.usualAllYours ?? 'Your vitals are where they normally sit'
+          : null;
+  if (line == null) {
+    return [
+      if (slept != null)
+        l?.homeWhySleptOnly(hm(slept)) ?? 'After ${hm(slept)} of sleep.',
+    ];
+  }
   return [
     if (slept != null)
       l?.homeWhyAfterSleep(line, hm(slept)) ??

@@ -4936,5 +4936,7 @@
   "readinessDetailWeightsBody": "每一项都与你自己的历史比较，加起来并不等于分数。",
   "supplementNothingCountedSteps": "这一天没有设备计步。",
   "settingsGroupReminders": "提醒",
-  "settingsGroupDetected": "自动识别"
+  "settingsGroupDetected": "自动识别",
+  "homeStrainOf21Target": "满分 21，目标 {aim}",
+  "homeWhySleptOnly": "睡了 {sleep}。"
 }
