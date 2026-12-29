@@ -43,7 +43,7 @@ import 'skeleton/guide_plot.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/decimal_text.dart';
 import '../state/locale_controller.dart';
-import 'spiral_ring.dart';
+import 'ring_bar.dart';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' show PointMode;
@@ -697,13 +697,13 @@ class Ring extends CustomPainter implements GuideRing {
   /// calibrating" and "this is missing" into one look.
   final bool solid;
 
-  /// The surface the ring sits on: the 1.5 px separator between laps.
+  /// The surface the ring sits on: the border before a bar that is nearly full.
   final Color? background;
 
   /// The day's target, drawn on top of the arc. Null draws none.
   final RingTarget? target;
 
-  /// Light and a rim over the flat colours, as on the buttons.
+  /// The colour runs from a neighbouring hue to its own along the arc, over a sunken track.
   final bool glass;
 
   Ring(this.v, this.color, this.track,
@@ -717,7 +717,7 @@ class Ring extends CustomPainter implements GuideRing {
 
   @override
   void paint(Canvas cv, Size s) {
-    paintSpiral(cv, s, stroke: stroke, track: track, colors: [color],
+    paintRingBar(cv, s, stroke: stroke, track: track, colors: [color],
         fractions: [v], t: t, solid: solid, glass: glass,
         background: background);
     final g = target;
@@ -829,7 +829,7 @@ class RingArc {
   int get hashCode => Object.hash(color, fraction);
 }
 
-/// The sleep dial once a night is scored, with one shared spiral geometry.
+/// The sleep dial once a night is scored: [Ring]'s bar, split into stages.
 class StageRing extends CustomPainter implements GuideRing {
   @override
   Color get guideLineColor => arcs.isEmpty ? track : arcs.first.color;
@@ -848,7 +848,7 @@ class StageRing extends CustomPainter implements GuideRing {
 
   @override
   void paint(Canvas cv, Size s) {
-    paintSpiral(cv, s,
+    paintRingBar(cv, s,
         stroke: stroke,
         track: track,
         colors: arcs.map((a) => a.color).toList(),
@@ -915,17 +915,14 @@ class DashedRing extends CustomPainter implements GuideRing {
         -pi / 2 + gap * i,
         dashSweep,
         false,
-        paint..color = i < filled ? color : track,
+        paint
+          ..color = i >= filled
+              ? track
+              : glass
+                  ? ringShade(color, filled < 2 ? .5 : i / (filled - 1),
+                      depth: .5, run: false)
+                  : color,
       );
-      if (glass && i < filled) {
-        paintGlassArc(
-            cv,
-            (o) => Path()
-              ..addArc(Rect.fromCircle(center: c, radius: r + o),
-                  -pi / 2 + gap * i, dashSweep),
-            stroke: stroke,
-            ring: Rect.fromCircle(center: c, radius: r + stroke / 2));
-      }
     }
   }
 
@@ -954,39 +951,12 @@ class MacroRing extends CustomPainter implements GuideRing {
 
   @override
   void paint(Canvas cv, Size s) {
-    final c = Offset(s.width / 2, s.height / 2);
-    final r = min(s.width, s.height) / 2 - 4;
-    if (r <= 0) return;
-    cv.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..color = track,
-    );
-    Path line(double from, double by, double o) =>
-        Path()..addArc(Rect.fromCircle(center: c, radius: r + o), from, by);
-    if (glass) {
-      paintGlassTrack(cv, (o) => line(0, 2 * pi, o), stroke: 6, track: track);
-    }
-    final sweep = 2 * pi * v.clamp(0, 1);
-    if (sweep <= 0) return;
-    cv.drawArc(
-      Rect.fromCircle(center: c, radius: r),
-      -pi / 2,
-      sweep,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..strokeCap = StrokeCap.round
-        ..color = color,
-    );
-    if (glass) {
-      paintGlassArc(cv, (o) => line(-pi / 2, sweep, o),
-          stroke: 6, ring: Rect.fromCircle(center: c, radius: r + 3));
-    }
+    // One px inside the box, so the round ends are never cut.
+    cv.save();
+    cv.translate(1, 1);
+    paintRingBar(cv, Size(s.width - 2, s.height - 2), stroke: 6, track: track,
+        colors: [color], fractions: [v.clamp(0, 1)], t: 1, glass: glass);
+    cv.restore();
   }
 
   @override

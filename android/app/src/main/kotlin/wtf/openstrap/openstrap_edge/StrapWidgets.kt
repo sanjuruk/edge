@@ -9,9 +9,11 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.SweepGradient
 import android.graphics.Typeface
 import android.os.Build
 import android.util.SizeF
@@ -215,41 +217,66 @@ internal object StrapWidgets {
     }
 
     // ── ring renderer ────────────────────────────────────────────────────────
-    /** `paintGlassTrack` (lib/ui2/spiral_ring.dart): a rim on both edges of the
-     *  empty ring, so it reads as a shallow channel. */
-    private fun glassTrack(canvas: Canvas, rect: RectF, stroke: Float, track: Int) {
-        val dark = Color.luminance(track) < .2f
-        val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = stroke * .06f
-            color = if (dark) 0x24FFFFFF else 0x1A0F172A
-        }
-        val at = (stroke - rim.strokeWidth) / 2
-        for (o in floatArrayOf(at, -at)) canvas.drawOval(grown(rect, o), rim)
+    /** The hue a run starts at, in degrees: `_startHue` in ring_bar.dart. */
+    private fun startHue(h: Float): Float = when {
+        h < 12 || h >= 330 -> (h + 345) % 360
+        h < 70 -> h + 14
+        h < 160 -> maxOf(70f, h - 70)
+        h < 190 -> h - 28
+        h < 245 -> h - 18
+        else -> h + 24
     }
 
-    /** `paintGlassArc` (lib/ui2/spiral_ring.dart): a soft streak of light near
-     *  the outer edge, strongest at the top, and a shade along the inner one.
-     *  The arc's own colour stays as it is between the two. */
-    private fun glassArc(canvas: Canvas, rect: RectF, stroke: Float, start: Float, sweep: Float) {
-        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
+    /** `ringShade` (lib/ui2/ring_bar.dart): [color] at [x] of the way along
+     *  an arc. It starts at a neighbouring hue and ends deeper; with [run]
+     *  false only the shade moves. */
+    private fun ringShade(color: Int, x: Float, depth: Float, run: Boolean): Int {
+        val to = x.coerceIn(0f, 1f)
+        val at = (if (to < .6f) to / .6f - 1 else (to - .6f) / .4f) * depth
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        val (h, s, v) = hsv
+        if (at > 0) {
+            hsv[1] = (s * (1 + .25f * at)).coerceAtMost(1f)
+            hsv[2] = v * (1 - .16f * at)
+            return Color.HSVToColor(Color.alpha(color), hsv)
         }
-        fun light(top: Int, bottom: Int) = LinearGradient(0f, rect.top - stroke / 2, 0f,
-            rect.bottom + stroke / 2, top, bottom, Shader.TileMode.CLAMP)
-        pen.shader = light(0x0F000000, 0x29000000)
-        pen.strokeWidth = stroke * .16f
-        canvas.drawArc(grown(rect, stroke * -.36f), start, sweep, false, pen)
-        pen.shader = light(0x38FFFFFF, 0x14FFFFFF)
-        for (w in floatArrayOf(.42f, .26f, .12f)) {
-            pen.strokeWidth = stroke * w
-            canvas.drawArc(grown(rect, stroke * .2f), start, sweep, false, pen)
-        }
+        val turn = run && s >= .35f
+        val start = if (turn) {
+            Color.HSVToColor(floatArrayOf(startHue(h), maxOf(.45f, s * .8f), v + (1 - v) * .7f))
+        } else Color.WHITE
+        val part = if (turn) -at else -.25f * at
+        fun mix(a: Int, b: Int) = Math.round(a + (b - a) * part)
+        return Color.argb(Color.alpha(color), mix(Color.red(color), Color.red(start)),
+            mix(Color.green(color), Color.green(start)), mix(Color.blue(color), Color.blue(start)))
     }
 
-    private fun grown(r: RectF, by: Float) =
-        RectF(r.left - by, r.top - by, r.right + by, r.bottom + by)
+    /** A round-ended arc whose colour runs by [ringShade] along it. The ends
+     *  are discs of their own, so a full ring shows where it stops. */
+    private fun shadedArc(canvas: Canvas, rect: RectF, stroke: Float, start: Float,
+                          sweep: Float, color: Int, depth: Float,
+                          run: Boolean) {
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG)
+        val r = rect.width() / 2
+        fun end(x: Float) {
+            val a = Math.toRadians((start + sweep * x).toDouble())
+            pen.shader = null
+            pen.style = Paint.Style.FILL
+            pen.color = ringShade(color, x, depth, run)
+            canvas.drawCircle(rect.centerX() + (kotlin.math.cos(a) * r).toFloat(),
+                rect.centerY() + (kotlin.math.sin(a) * r).toFloat(), stroke / 2, pen)
+        }
+        end(0f)
+        pen.shader = SweepGradient(rect.centerX(), rect.centerY(),
+            IntArray(9) { ringShade(color, it / 8f, depth, run) },
+            FloatArray(9) { sweep / 360 * it / 8 }).apply {
+            setLocalMatrix(Matrix().apply { setRotate(start, rect.centerX(), rect.centerY()) })
+        }
+        pen.style = Paint.Style.STROKE
+        pen.strokeWidth = stroke
+        canvas.drawArc(rect, start, sweep, false, pen)
+        end(1f)
+    }
 
     /** Track circle + progress arc from 12 o'clock, round caps — the iOS Ring. */
     fun ringBitmap(
@@ -274,12 +301,10 @@ internal object StrapWidgets {
         val rect = RectF(inset, inset, px - inset, px - inset)
         paint.color = trackColor
         canvas.drawArc(rect, 0f, 360f, false, paint)
-        glassTrack(canvas, rect, stroke, trackColor)
-        val frac = t.coerceIn(0.0, 1.0)
+        val frac = t.coerceIn(0.0, 1.0).toFloat()
         if (frac > 0) {
-            paint.color = color
-            canvas.drawArc(rect, -90f, (360.0 * frac).toFloat(), false, paint)
-            glassArc(canvas, rect, stroke, -90f, (360.0 * frac).toFloat())
+            shadedArc(canvas, rect, stroke, -90f, 360 * frac, color,
+                (frac / .2f).coerceAtMost(1f), run = true)
         }
         return bmp
     }
@@ -434,11 +459,12 @@ internal object StrapWidgets {
         } + listOf(if (twoSided) Triple(-1.0, 1.0, pal.good) else Triple(-3.0, 1.0, pal.good))
         for ((from, to, color) in zones) {
             val a0 = gaugeAngle(from)
-            bar.color = color
+            // A gauge has no start or end: its colours deepen from top to bottom.
+            bar.shader = LinearGradient(0f, rect.top, 0f, rect.bottom,
+                ringShade(color, 0f, .5f, false), ringShade(color, 1f, .5f, false),
+                Shader.TileMode.CLAMP)
             canvas.drawArc(rect, a0.toFloat(), (gaugeAngle(to) - a0).toFloat(), false, bar)
         }
-        val g0 = gaugeAngle(-GAUGE_MAX_Z)
-        glassArc(canvas, rect, stroke, g0.toFloat(), (gaugeAngle(GAUGE_MAX_Z) - g0).toFloat())
         val a = Math.toRadians(gaugeAngle(z))
         val cx = px / 2f + (kotlin.math.cos(a) * r).toFloat()
         val cy = px / 2f + (kotlin.math.sin(a) * r).toFloat()
@@ -479,9 +505,9 @@ internal object StrapWidgets {
         val filled = Math.round(segments * t.coerceIn(0.0, 1.0)).toInt()
         val gap = 360f / segments
         for (i in 0 until segments) {
-            paint.color = if (i < filled) color else trackColor
+            paint.color = if (i >= filled) trackColor
+                else ringShade(color, if (filled < 2) .5f else i / (filled - 1f), .5f, false)
             canvas.drawArc(rect, -90f + gap * i, gap * 0.3f, false, paint)
-            if (i < filled) glassArc(canvas, rect, stroke, -90f + gap * i, gap * 0.3f)
         }
         return withIcon(context, bmp, iconRes, color)
     }
@@ -535,7 +561,6 @@ internal object StrapWidgets {
         }
         paint.color = trackColor
         canvas.drawArc(rect, 0f, 360f, false, paint)
-        glassTrack(canvas, rect, stroke, trackColor)
         // Where each stage starts and ends, clamped to one lap.
         val spans = mutableListOf<Triple<Int, Float, Float>>()
         var at = 0.0
@@ -546,11 +571,11 @@ internal object StrapWidgets {
             at = end
         }
         // Last stage first, so each earlier stage's end cap sits on top.
+        // Half the run of a one-colour ring: here the colour is the stage.
+        val depth = (if (spans.size == 1) 1f else .5f) * (at / .2).coerceAtMost(1.0).toFloat()
         for ((color, start, sweep) in spans.asReversed()) {
-            paint.color = color
-            canvas.drawArc(rect, -90f + start, sweep, false, paint)
+            shadedArc(canvas, rect, stroke, -90f + start, sweep, color, depth, spans.size == 1)
         }
-        if (at > 0) glassArc(canvas, rect, stroke, -90f, (at * 360).toFloat())
         return withIcon(context, bmp, iconRes, iconColor)
     }
 
