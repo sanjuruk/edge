@@ -1193,8 +1193,8 @@ class RingTrio extends StatelessWidget {
   final bool noScores;
 
   /// The hello line, on today only. With it the card opens with the verdict;
-  /// "Rest today" about a day already over would be an instruction, so a past
-  /// day passes null and the word stays under its ring.
+  /// a past day passes null and its word stays under its ring, except "Rest
+  /// today", which would be advice about a day already over.
   final String? greeting;
 
   /// The illness watch is on the page, so nothing here says all is normal.
@@ -1223,6 +1223,9 @@ class RingTrio extends StatelessWidget {
               d.failedRings.contains(HomeRingKind.recovery)
           ? null
           : readinessBand(d.readiness.value, l).label;
+
+  /// Whether the recovery word is "Rest today".
+  static bool restDay(HomeData d) => readinessBand(d.readiness.value).tier == 0;
 
   static List<HomeRingKind> _kinds(bool noScores) => noScores
       ? const [HomeRingKind.restingHr, HomeRingKind.hrv, HomeRingKind.sleep]
@@ -1257,6 +1260,13 @@ class RingTrio extends StatelessWidget {
         // The word is the headline, so its place under the ring says the scale.
         if (k == HomeRingKind.recovery && said != null)
           ring(k).withSub(l?.homeRecoveryOf100 ?? 'of 100')
+        // "Rest today" is advice, and a past day is over.
+        else if (k == HomeRingKind.recovery &&
+            greeting == null &&
+            !waiting &&
+            verdict(Shown.data<HomeData>(c, k) ?? d, l) != null &&
+            restDay(Shown.data<HomeData>(c, k) ?? d))
+          ring(k).withSub('')
         else
           ring(k),
     ];
@@ -3682,7 +3692,10 @@ class _HomeScreenState extends State<HomeScreen>
         title: l?.tabToday ?? 'Today',
         titleIsDay: true,
         day: _day ?? (mask ? todayLabel() : d.dayId),
-        days: _days,
+        // Today too before it has numbers, or a step back is a one-way trip.
+        days: _days.isEmpty || _days.contains(todayLabel(widget.now))
+            ? _days
+            : [todayLabel(widget.now), ..._days],
         onDay: _goDay,
         // A bare day has the full card for the running phase, under the rings.
         // How far the sync got is about now, not about a day gone by.

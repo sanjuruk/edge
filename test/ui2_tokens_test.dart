@@ -208,6 +208,8 @@ const _notComponents = {
   // Compare two days: a pushed screen that loads two stored days through the
   // repository, so a gallery case would need a database.
   'CompareDays',
+  // A dialog and its buttons, pumped by ui2_native_controls_test.dart.
+  'FormDialog', 'FormAction',
   // Listens for the phone's motion setting and draws nothing; pumped by
   // page_transition_test.dart.
   'ReducedMotionScope',

@@ -63,6 +63,12 @@ class _Repo extends LocalRepository {
       {'has_sleep': true, 'duration_min': 250};
 }
 
+/// Today has no stored day yet: just after midnight, or before the first sync.
+class _TodayNotStored extends _Repo {
+  @override
+  Future<List<String>> availableDays() async => [_yesterday];
+}
+
 Future<void> _settle(WidgetTester t, {int n = 40}) async {
   for (var i = 0; i < n; i++) {
     await t.pump(const Duration(milliseconds: 20));
@@ -138,6 +144,27 @@ void main() {
     await t.tap(find.bySemanticsLabel('Next day'));
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
+  });
+
+  testWidgets('the forward arrow returns to a today with nothing stored yet',
+      (t) async {
+    final app = AppState.forTesting();
+    addTearDown(app.dispose);
+    app.repo = _TodayNotStored();
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: ChangeNotifierProvider<AppState>.value(
+        value: app,
+        child: const Scaffold(body: HomeScreen(hour: 9)),
+      ),
+    ));
+    await _settle(t);
+    await t.tap(find.bySemanticsLabel('Previous day'));
+    await _settle(t);
+    expect(find.text('Back to today'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Next day'));
+    await _settle(t);
+    expect(find.text('Back to today'), findsNothing);
   });
 
   testWidgets('a past day is dated once, with no word of the sync', (t) async {

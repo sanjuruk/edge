@@ -175,8 +175,8 @@ List<String> verdictReasons(
   ];
 }
 
-/// Health's opening card: [usualHeadline] over the rows it sums up. Nothing
-/// when no vital has a range yet.
+/// Health's opening card: [usualHeadline] over the rows it sums up. Without a
+/// headline (no vital has a range yet) only [night] is left, if there is one.
 class UsualSummary extends StatelessWidget {
   final List<Vital> vitals;
 
@@ -190,11 +190,20 @@ class UsualSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    if (vitals.isEmpty) return const SizedBox.shrink();
     final p = P.of(c);
     final l = AppLocalizations.of(c);
-    final said = usualHeadline(l, vitals, watching: watching);
-    if (said == null) return const SizedBox.shrink();
+    final said = vitals.isEmpty
+        ? null
+        : usualHeadline(l, vitals, watching: watching);
+    if (said == null) {
+      // The rows below leave their night to this card, so it is still named.
+      return night == null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(bottom: S.x2),
+              child: Text(night!, style: F.cap.copyWith(color: p.ink3)),
+            );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: S.x3),
       child: Surface(

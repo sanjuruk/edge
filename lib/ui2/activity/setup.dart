@@ -710,6 +710,7 @@ class _ActivitySetupState extends State<ActivitySetup> {
           VoidCallback onTap, AppLocalizations? l) =>
       Semantics(
         toggled: on,
+        enabled: true,
         child: Pressable(
         onTap: onTap,
         child: Padding(

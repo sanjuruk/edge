@@ -43,6 +43,7 @@ import '../../state/warmup_watch.dart' show kWarmupNoteFold;
 import '../../state/units_controller.dart';
 import '../screens/home_screen.dart' show unitsOf;
 import '../charts.dart';
+import '../confirm.dart';
 import '../grammar.dart';
 import '../paint_activity.dart';
 import '../theme.dart';
@@ -2512,8 +2513,8 @@ class _LiveStrengthState extends State<LiveStrength> {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     String? errorText;
-    final picked = await showDialog<T>(
-      context: c,
+    return showForm<T>(c,
+      fields: [ctrl],
       builder: (dc) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           void submit() {
@@ -2525,8 +2526,7 @@ class _LiveStrengthState extends State<LiveStrength> {
             Navigator.of(dc).pop(r.value);
           }
 
-          return AlertDialog(
-            backgroundColor: p.card,
+          return FormDialog(
             title: Text(title, style: F.head.copyWith(color: p.ink)),
             content: TextField(
               controller: ctrl,
@@ -2554,14 +2554,14 @@ class _LiveStrengthState extends State<LiveStrength> {
               onSubmitted: (_) => submit(),
             ),
             actions: [
-              TextButton(
+              FormAction(
                 onPressed: () => Navigator.of(dc).pop(),
                 child: Text(
                   l?.actionCancel ?? 'Cancel',
                   style: F.body.copyWith(color: p.ink2),
                 ),
               ),
-              TextButton(
+              FormAction(
                 onPressed: submit,
                 child: Text(
                   l?.actionDone ?? 'Done',
@@ -2576,9 +2576,6 @@ class _LiveStrengthState extends State<LiveStrength> {
         },
       ),
     );
-    // Not disposed: the dialog's exit animation still builds the field after
-    // this returns, and a bare controller holds nothing once the field is gone.
-    return picked;
   }
 
   Future<void> _editWeight(BuildContext c, UnitsController? u) async {

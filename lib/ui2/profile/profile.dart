@@ -184,6 +184,8 @@ class OnOffSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext c) => Semantics(
         toggled: on,
+        // iOS reads a switch that does not say so as dimmed.
+        enabled: true,
         child: ExcludeSemantics(
           child: ExcludeFocus(
             child: IgnorePointer(

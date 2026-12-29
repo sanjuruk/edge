@@ -1,7 +1,9 @@
-// "Are you sure?" and "What time?", asked the way the phone asks them.
+// "Are you sure?", "What time?", "Which day?" and dialogs with fields, each
+// asked the way the phone asks them.
 
 import 'package:flutter/cupertino.dart'
     show
+        CupertinoAlertDialog,
         CupertinoDatePicker,
         CupertinoDatePickerMode,
         CupertinoDialogAction,
@@ -91,10 +93,85 @@ Future<TimeOfDay?> pickTime(
     return showTimePicker(
         context: c, initialTime: initialTime, helpText: helpText);
   }
+  var at = initialTime;
+  return _pickSheet(
+    c,
+    title: helpText,
+    value: () => at,
+    child: (s) => SizedBox(
+      height: 200,
+      child: CupertinoTheme(
+        data: CupertinoThemeData(
+          brightness: Theme.of(s).brightness,
+          textTheme: CupertinoTextThemeData(
+              dateTimePickerTextStyle: F.n24.copyWith(color: P.of(s).ink)),
+        ),
+        child: CupertinoDatePicker(
+          mode: CupertinoDatePickerMode.time,
+          use24hFormat: use24HourClock,
+          // A day without a clock change, so no time is skipped.
+          initialDateTime:
+              DateTime(2000, 1, 15, initialTime.hour, initialTime.minute),
+          onDateTimeChanged: (d) => at = TimeOfDay.fromDateTime(d),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Asks for a day: a month in a sheet on iPhone, Material's dialog on Android.
+/// Null when the person backs out. [theme] recolors either one.
+Future<DateTime?> pickDate(
+  BuildContext c, {
+  required DateTime initialDate,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  SelectableDayPredicate? selectableDayPredicate,
+  String? helpText,
+  ThemeData Function(ThemeData)? theme,
+}) {
+  Widget themed(BuildContext d, Widget child) => theme == null
+      ? child
+      : Theme(data: theme(Theme.of(d)), child: child);
+  if (!onApple(c)) {
+    return showDatePicker(
+      context: c,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      selectableDayPredicate: selectableDayPredicate,
+      helpText: helpText,
+      builder: (d, child) => themed(d, child!),
+    );
+  }
+  var at = DateUtils.dateOnly(initialDate);
+  return _pickSheet(
+    c,
+    title: helpText,
+    value: () => at,
+    child: (s) => themed(
+      s,
+      CalendarDatePicker(
+        initialDate: at,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        selectableDayPredicate: selectableDayPredicate,
+        onDateChanged: (d) => at = d,
+      ),
+    ),
+  );
+}
+
+/// Cancel, [title] and Done over a picker. Done gives back [value].
+Future<T?> _pickSheet<T>(
+  BuildContext c, {
+  String? title,
+  required T Function() value,
+  required Widget Function(BuildContext) child,
+}) {
   final p = P.of(c);
   final l = AppLocalizations.of(c);
-  var at = initialTime;
-  return showModalBottomSheet<TimeOfDay>(
+  return showModalBottomSheet<T>(
     context: c,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(c),
@@ -103,7 +180,7 @@ Future<TimeOfDay?> pickTime(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),
     builder: (s) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(S.x3),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
@@ -113,37 +190,143 @@ Future<TimeOfDay?> pickTime(
                   style: F.body.copyWith(color: p.ink2)),
             ),
             Expanded(
-              child: Text(helpText ?? '',
+              child: Text(title ?? '',
                   textAlign: TextAlign.center,
                   style: F.cap.copyWith(color: p.ink2)),
             ),
             TextButton(
-              onPressed: () => Navigator.of(s).pop(at),
+              onPressed: () => Navigator.of(s).pop(value()),
               child: Text(l?.actionDone ?? 'Done',
                   style: F.body
                       .copyWith(color: p.tint, fontWeight: FontWeight.w600)),
             ),
           ]),
-          SizedBox(
-            height: 200,
-            child: CupertinoTheme(
-              data: CupertinoThemeData(
-                brightness: Theme.of(s).brightness,
-                textTheme: CupertinoTextThemeData(
-                    dateTimePickerTextStyle: F.n24.copyWith(color: p.ink)),
-              ),
-              child: CupertinoDatePicker(
-                mode: CupertinoDatePickerMode.time,
-                use24hFormat: use24HourClock,
-                // A day without a clock change, so no time is skipped.
-                initialDateTime:
-                    DateTime(2000, 1, 15, initialTime.hour, initialTime.minute),
-                onDateTimeChanged: (d) => at = TimeOfDay.fromDateTime(d),
-              ),
-            ),
-          ),
+          child(s),
         ]),
       ),
     ),
   );
+}
+
+/// Opens a [FormDialog] the way the phone opens its own alerts.
+///
+/// Pass every controller the dialog's fields use as [fields]. The future ends
+/// on the tap, but the dialog still builds its fields while it fades out, so
+/// they are disposed here, once it is gone, and never by the caller.
+Future<T?> showForm<T>(
+  BuildContext c, {
+  required WidgetBuilder builder,
+  List<ChangeNotifier> fields = const [],
+  bool barrierDismissible = true,
+}) =>
+    showAdaptiveDialog<T>(
+      context: c,
+      barrierDismissible: barrierDismissible,
+      builder: (_) => _FormFields(fields, builder),
+    );
+
+/// Disposes [fields] when the dialog leaves the tree.
+class _FormFields extends StatefulWidget {
+  const _FormFields(this.fields, this.builder);
+  final List<ChangeNotifier> fields;
+  final WidgetBuilder builder;
+
+  @override
+  State<_FormFields> createState() => _FormFieldsState();
+}
+
+class _FormFieldsState extends State<_FormFields> {
+  @override
+  void dispose() {
+    for (final f in widget.fields) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext c) => widget.builder(c);
+}
+
+/// A dialog that holds fields: the phone's own alert around the same content.
+/// Its [actions] are [FormAction]s.
+class FormDialog extends StatelessWidget {
+  const FormDialog({
+    super.key,
+    this.title,
+    required this.content,
+    this.actions = const [],
+    this.scrollable = false,
+  });
+
+  final Widget? title;
+  final Widget content;
+  final List<Widget> actions;
+
+  /// Android only; an iPhone alert always scrolls.
+  final bool scrollable;
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    if (!onApple(c)) {
+      return AlertDialog(
+        backgroundColor: p.card,
+        scrollable: scrollable,
+        titleTextStyle: F.head.copyWith(color: p.ink),
+        title: title,
+        content: content,
+        actions: actions,
+      );
+    }
+    final t = Theme.of(c);
+    return CupertinoAlertDialog(
+      title: title == null
+          ? null
+          : DefaultTextStyle.merge(
+              style: F.head.copyWith(color: p.ink), child: title!),
+      // The fields are Material's and need one above them.
+      content: Theme(
+        data: t.copyWith(
+          inputDecorationTheme: t.inputDecorationTheme.copyWith(
+            isDense: true,
+            filled: true,
+            fillColor: p.ink.withValues(alpha: 0.07),
+            border: const OutlineInputBorder(
+                borderRadius: R.rSm, borderSide: BorderSide.none),
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: const EdgeInsets.only(top: S.x3),
+            child: DefaultTextStyle.merge(
+                style: F.body.copyWith(color: p.ink2), child: content),
+          ),
+        ),
+      ),
+      actions: actions,
+    );
+  }
+}
+
+/// A button of a [FormDialog].
+class FormAction extends StatelessWidget {
+  const FormAction({super.key, required this.onPressed, required this.child});
+
+  final VoidCallback? onPressed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext c) => onApple(c)
+      ? CupertinoDialogAction(
+          onPressed: onPressed,
+          textStyle: F.body.copyWith(color: P.of(c).tint),
+          child: child,
+        )
+      : TextButton(
+          style: TextButton.styleFrom(foregroundColor: P.of(c).tint),
+          onPressed: onPressed,
+          child: child,
+        );
 }

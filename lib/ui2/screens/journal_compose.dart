@@ -983,10 +983,9 @@ class _WeightRow extends StatelessWidget {
     final imperial = u?.isImperial ?? false;
     final ctrl = TextEditingController(text: u?.weightField(kg) ?? '');
     final l = AppLocalizations.of(c);
-    return showDialog<({double? value})>(
-      context: c,
-      builder: (dc) => AlertDialog(
-        backgroundColor: P.of(dc).card,
+    return showForm<({double? value})>(c,
+      fields: [ctrl],
+      builder: (dc) => FormDialog(
         title: Text(
           l?.journalComposeWeightToday ?? 'Weight today',
           style: F.head.copyWith(color: P.of(dc).ink),
@@ -1013,21 +1012,21 @@ class _WeightRow extends StatelessWidget {
         ),
         actions: [
           if (kg != null)
-            TextButton(
+            FormAction(
               onPressed: () => Navigator.of(dc).pop((value: null)),
               child: Text(
                 l?.journalComposeClear ?? 'Clear',
                 style: F.body.copyWith(color: P.of(dc).ink2),
               ),
             ),
-          TextButton(
+          FormAction(
             onPressed: () => Navigator.of(dc).pop(),
             child: Text(
               l?.actionCancel ?? 'Cancel',
               style: F.body.copyWith(color: P.of(dc).ink2),
             ),
           ),
-          TextButton(
+          FormAction(
             onPressed: () {
               // A typo is not a blank. Nothing is saved from an unreadable
               // field, and the form says which one rather than storing a hole.
@@ -1060,7 +1059,7 @@ class _WeightRow extends StatelessWidget {
           ),
         ],
       ),
-    ).whenComplete(ctrl.dispose);
+    );
   }
 }
 

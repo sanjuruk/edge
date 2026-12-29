@@ -208,8 +208,7 @@ const int kMinPassphraseChars = 8;
 /// hint field and NO recovery code: both would make it feel safer while being
 /// the thing that lets someone else open the file.
 Future<String?> askBackupPassphrase(BuildContext c, {bool creating = false}) =>
-    showDialog<String>(
-      context: c,
+    showForm<String>(c,
       builder: (_) => _PassphraseDialog(creating: creating),
     );
 
@@ -258,7 +257,7 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
   Widget build(BuildContext c) {
     final creating = widget.creating;
     final l = AppLocalizations.of(c);
-    return AlertDialog(
+    return FormDialog(
       scrollable: true,
       title: Text(creating
           ? (l?.welcomeChoosePassphrase ?? 'Choose a passphrase')
@@ -298,10 +297,10 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
         ],
       ]),
       actions: [
-        TextButton(
+        FormAction(
             onPressed: () => Navigator.of(c).pop(),
             child: Text(l?.actionCancel ?? 'Cancel')),
-        TextButton(
+        FormAction(
             onPressed: _submit,
             child: Text(creating
                 ? (l?.welcomeEncrypt ?? 'Encrypt')

@@ -1044,14 +1044,14 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     // the Trends tab one tap away correctly said "as of 4 days ago" about the
     // same numbers.
     final night = heldOverNightOf(d.today);
-    // Last night is what the page is about, so only another night is named.
-    final ofNight = night == null ? '' : prettyDay(night, l);
+    // Last night is what the page is about, so only another night is named,
+    // once: by the card above these rows ([UsualSummary]).
 
     final sleepMin = d.sleepMin;
 
     final hrvMetric = d.hrv;
     row(hrvMetric, LucideIcons.activity, C.green, l?.healthRowHrv ?? 'HRV',
-        ofNight,
+        '',
         hrvMetric.value == null ? '' : '${hrvMetric.value!.round()}', 'ms',
         'hrv',
         rising: Rising.good,
@@ -1064,7 +1064,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
 
     final rhr = d.daily('resting_hr');
     row(rhr, LucideIcons.heart, C.red, l?.healthRowRestingHr ?? 'Resting heart rate',
-        ofNight,
+        '',
         rhr.value == null ? '' : '${rhr.value!.round()}', 'bpm',
         'resting_hr',
         // Sleep duration and nocturnal RHR are gated separately, so "no night
@@ -1082,7 +1082,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
 
     final respMetric = d.resp;
     row(respMetric, LucideIcons.wind, C.teal, l?.healthRowRespRate ?? 'Respiratory rate',
-        ofNight,
+        '',
         respMetric.value == null ? '' : respMetric.value!.toStringAsFixed(1),
         'br/min',
         'resp_rate',
@@ -1109,7 +1109,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       LucideIcons.moon,
       C.blue,
       l?.healthRowSleep ?? 'Sleep',
-      ofNight,
+        '',
       hm(sleepMin.value),
       '',
       'sleep',
@@ -1135,7 +1135,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     }
     // Under the overnight rows: what the day itself has.
     final dayRows =
-        v == null ? const <Widget>[] : _dayRows(c, d, v, breathing: false);
+        v == null ? const <Widget>[] : _dayRows(c, d, v, breathing: false, named: night);
 
     final vitalsOnly = VitalsOnlyMode.instance.on;
     // Low readiness is a finding about a score: Vitals only leaves it out.
@@ -1153,7 +1153,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         LucideIcons.brain,
         C.purple,
         l?.healthRowStress ?? 'Stress',
-        ofNight,
+        '',
         stressScore == null ? '' : '${stressScore.round()}',
         // 0–100, and the scale has to be on the row. Wellness has always shown
         // it for the same number.
@@ -1384,19 +1384,27 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
 
   // ─────────────── VITALS ───────────────
   /// The rows one day carries itself. Today's list already has breathing from
-  /// the night, so it leaves that one out.
+  /// the night, so it leaves that one out. [named] is the night the card above
+  /// the list names already.
   List<Widget> _dayRows(BuildContext c, HealthData? d, VitalsData v,
-      {bool breathing = true}) {
+      {bool breathing = true, String? named}) {
     final l = AppLocalizations.of(c);
     // WHICH DAY this tab is showing. Every row here used to say "Today" for a
     // day the loader had fallen back to, which after a sync gap is days ago.
     final behind = _behind(v.day);
     final isToday = behind == null || behind <= 0;
-    final dayWord = isToday ? (l?.healthToday ?? 'Today') : prettyDay(v.day, l);
+    // The card above already names this day.
+    final said = named != null && named == v.day;
+    final dayWord = said
+        ? ''
+        : isToday
+            ? (l?.healthToday ?? 'Today')
+            : prettyDay(v.day, l);
     // Today's skin temperature comes off the latest OVERNIGHT bundle, so it
     // names its night when that is not today. A past day reads its own.
     final past = _vDay != null;
-    final tempNight = past ? null : heldOverNightOf(d?.today ?? const {});
+    final tempNight =
+        past || named != null ? null : heldOverNightOf(d?.today ?? const {});
     final rhr = past ? v.heart['resting_hr'] as num? : null;
     final asleep = past ? metricOf(v.sleep['duration_min']).value : null;
     Widget detail(String key) => past && v.day != null
@@ -1479,9 +1487,9 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
               coverage == null
                   ? dayWord
                   : (l?.healthCoverageOf(coverage.round(),
-                          isToday ? (l.healthTheDay) : dayWord) ??
+                          isToday || said ? (l.healthTheDay) : dayWord) ??
                       '${coverage.round()}% of '
-                          '${isToday ? 'the day' : dayWord}'),
+                          '${isToday || said ? 'the day' : dayWord}'),
               if (wearAsOf != null)
                 l?.healthWearNotUpdatedSince(wearAsOfText) ??
                     'not updated since $wearAsOfText',
@@ -2062,10 +2070,9 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
                     'That date is after today. Nothing was saved.')
                 : null;
 
-    final ok = await showDialog<bool>(
-      context: c,
+    final ok = await showForm<bool>(c,
       builder: (dc) => StatefulBuilder(
-        builder: (dc, setLocal) => AlertDialog(
+        builder: (dc, setLocal) => FormDialog(
           title: Text(loc?.healthAddAResult ?? 'Add a result'),
           content: SingleChildScrollView(
             child: Column(
@@ -2111,10 +2118,10 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             ]),
           ),
           actions: [
-            TextButton(
+            FormAction(
                 onPressed: () => Navigator.of(dc).pop(false),
                 child: Text(loc?.actionCancel ?? 'Cancel')),
-            TextButton(
+            FormAction(
                 onPressed: () {
                   final e = check();
                   if (e == null) {
