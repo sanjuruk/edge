@@ -83,55 +83,61 @@ double ringPull(double stroke, double radius) =>
 /// cap at the bar's start.
 ///
 /// Past 100% the whole reading is drawn to that same lap at its share, both ends
-/// pull back from 12 o'clock and a plus sits in the gap: the ring says that it
-/// goes beyond, and the number beside it says how far. As the bar fills in with
-/// [t], the gap opens from a closed ring.
+/// pull back from 12 o'clock and a plus in [ink] sits in the gap: the ring says
+/// that it goes beyond, and the number beside it says how far. [plus] (0 to 1)
+/// eases that look in from a closed ring.
 ///
 /// Just under 100% the tip's cap would touch the start and read as complete, so
 /// a border in the surface colour keeps them apart.
 ///
 /// With [glass] each fraction runs through its [ringShade]s and the track is
-/// sunk. [background] is the surface under the ring; a ring that names none
-/// takes the card of the theme its track belongs to.
+/// sunk. [background] is the surface under the ring; a ring that names none, or
+/// no [ink], takes the card and the ink of the theme its track belongs to. A null
+/// [track] draws the bar alone, over a ring that is already there, with neither
+/// the plus nor the border.
 void paintRingBar(Canvas canvas, Size size,
     {required double stroke,
-    required Color track,
+    required Color? track,
     required List<Color> colors,
     required List<double> fractions,
     required double t,
     bool solid = true,
     bool glass = false,
-    Color? background}) {
+    Color? background,
+    Color? ink,
+    double plus = 1}) {
   final center = Offset(size.width / 2, size.height / 2);
   final r0 = min(size.width, size.height) / 2 - stroke / 2;
   if (r0 <= 0) return;
   final half = stroke / 2;
-  canvas.drawCircle(
-      center,
-      r0,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..color = track);
-  if (glass) _paintTrackDepth(canvas, center, r0, stroke, track);
+  if (track != null) {
+    canvas.drawCircle(
+        center,
+        r0,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..color = track);
+    if (glass) _paintTrackDepth(canvas, center, r0, stroke, track);
+  }
 
   final progress = t.clamp(0.0, 1.0);
-  final whole = fractions.fold<double>(
-      0, (a, f) => a + (f.isFinite && f > 0 ? f : 0));
-  final total = whole * progress;
+  final lengths = [
+    for (final f in fractions) f.isFinite && f > 0 ? f * progress : 0.0,
+  ];
+  final total = lengths.fold<double>(0, (a, b) => a + b);
   if (!total.isFinite || total <= 0) return;
 
-  final over = total > kFullLap;
+  final over = track != null && total > kFullLap;
   // Stages that make up a whole night can add up to a hair under it.
   final short = total < 2 - kFullLap;
-  final plus = over ? (total - 1) / (whole - 1) : 0.0;
   final pull = over ? ringPull(stroke, r0) * plus : 0.0;
   final scale = (1 - 2 * pull) / max(1.0, total);
   final segs = <({Color color, double from, double to})>[];
   var at = pull;
-  for (final (i, f) in fractions.indexed) {
-    if (!f.isFinite || f <= 0) continue;
-    segs.add((color: colors[i], from: at, to: at += f * progress * scale));
+  for (final (i, length) in lengths.indexed) {
+    if (length <= 0) continue;
+    segs.add((color: colors[i], from: at, to: at += length * scale));
   }
   final start = segs.first.from, tip = segs.last.to;
 
@@ -236,6 +242,11 @@ void paintRingBar(Canvas canvas, Size size,
   }
 
   bar();
+  if (track == null) {
+    if (once) canvas.restore();
+    canvas.restore();
+    return;
+  }
   final theme = P((background ?? track).computeLuminance() < .5);
   // Less than a stroke and a half from the start, the two caps are half a stroke
   // apart or touching.
@@ -247,8 +258,9 @@ void paintRingBar(Canvas canvas, Size size,
   if (once) canvas.restore();
   canvas.restore();
 
-  if (over) {
+  if (over && plus > 0) {
     final arm = half * plus, c = pt(0);
+    final mark = ink ?? theme.ink;
     canvas.drawPath(
         Path()
           ..moveTo(c.dx - arm, c.dy)
@@ -259,6 +271,6 @@ void paintRingBar(Canvas canvas, Size size,
           ..style = PaintingStyle.stroke
           ..strokeWidth = max(1.2, .28 * stroke)
           ..strokeCap = StrokeCap.round
-          ..color = theme.ink.withValues(alpha: min(1.0, plus * 1.4)));
+          ..color = mark.withValues(alpha: mark.a * min(1.0, plus * 1.4)));
   }
 }

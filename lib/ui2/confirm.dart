@@ -50,6 +50,7 @@ Future<bool> askFirst(
   final noStyle = F.body.copyWith(color: p.ink2);
   final ok = await showAdaptiveDialog<bool>(
     context: c,
+    animationStyle: sheetMotion(c),
     barrierDismissible: true,
     builder: (d) {
       Widget action(String label, bool answer, TextStyle style) => apple
@@ -221,6 +222,7 @@ Future<T?> showForm<T>(
 }) =>
     showAdaptiveDialog<T>(
       context: c,
+      animationStyle: sheetMotion(c),
       barrierDismissible: barrierDismissible,
       builder: (_) => _FormFields(fields, builder),
     );

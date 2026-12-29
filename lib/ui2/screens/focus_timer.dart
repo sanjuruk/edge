@@ -129,6 +129,13 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
                   soft: true, onTap: t.stop),
               const SizedBox(height: S.x4),
             ],
+            if (Theme.of(c).platform == TargetPlatform.android) ...[
+              Text(
+                  l?.focusTimerAndroidDelay ??
+                      'Battery saving may delay the notification.',
+                  style: F.cap.copyWith(color: p.ink2)),
+              const SizedBox(height: S.x4),
+            ],
             Text(l?.focusTimerMinutesLabel ?? 'Minutes',
                 style: F.head.copyWith(color: p.ink)),
             const SizedBox(height: S.x3),
@@ -155,7 +162,8 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                    labelText: l?.focusTimerMinutesLabel ?? 'Minutes'),
+                    labelText: l?.focusTimerMinutesLabel ?? 'Minutes',
+                    helperText: '1–$_maxMinutes'),
               ),
             ],
             const SizedBox(height: S.x6),

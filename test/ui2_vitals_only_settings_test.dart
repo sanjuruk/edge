@@ -1,5 +1,5 @@
 // The Vitals only setting: off is the four tabs, on is one screen of vitals.
-// Off by default, saved across launches, and an On/Off row in Settings › App
+// Off by default, saved across launches, and a switch row in Settings › App
 // between Appearance and Time format that toggles on tap.
 
 import 'package:flutter/material.dart';

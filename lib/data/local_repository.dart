@@ -16,11 +16,12 @@ import '../models/activity_suggestion.dart';
 import '../compute/manual_session.dart' show SessionSpan;
 import '../gps/route_models.dart';
 import 'journal_fields.dart';
+import 'year_wrap_rows.dart';
 
 /// The single source of truth for "no step goal configured yet" (8k/day is
 /// the commonly-cited optimal benefit/cost ratio for step count). Both the
 /// data layer (local_repository_impl.dart's `getProfile()`/`_stepGoal()`,
-/// which is where `TodayData.stepGoal` actually gets its default BEFORE any
+/// which is where today's step goal actually gets its default BEFORE any
 /// UI-level fallback ever sees a null) and the UI (the steps detail screen's
 /// `_StepGoalGauge`, in ui2/screens/metric_detail.dart, seeded from this same
 /// constant) must agree — they used to independently default to two different values
@@ -125,6 +126,10 @@ abstract class LocalRepository {
   /// whole history.
   Future<List<({int startTs, int? minutes})>> workoutStartsForStreak() =>
       throw UnimplementedError('re-layer: workoutStartsForStreak');
+
+  /// What the year wrap adds up for [year].
+  Future<YearWrapRows> yearWrapRows(int year) =>
+      throw UnimplementedError('re-layer: yearWrapRows');
 
   /// Cross-day analytics rollup (illness/anomaly/load/SRI/jetlag/chronotype/
   /// sleep-debt/percentile/glass-box/BRV) — the seam the cross-day screens and

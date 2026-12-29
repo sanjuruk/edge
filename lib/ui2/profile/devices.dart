@@ -36,6 +36,8 @@
 // derives from it yet, because no one on this project has held one
 // (ASSUMPTIONS R6).
 
+import 'dart:async' show unawaited;
+
 import '../../l10n/display_text.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, visibleForTesting;
 import 'package:flutter/material.dart';
@@ -269,7 +271,7 @@ class DeviceFilter extends StatelessWidget {
       // unexplained empty chart and never an unexplained dead option.
       if (shown?.reason case final r?) ...[
         const SizedBox(height: S.x2),
-        Text('${shown!.label} · $r', style: F.over.copyWith(color: p.ink3)),
+        Text('${shown!.label} · ${uiText(c, r)}', style: F.over.copyWith(color: p.ink3)),
       ] else if (disabled.isNotEmpty) ...[
         const SizedBox(height: S.x2),
         Text(
@@ -279,7 +281,9 @@ class DeviceFilter extends StatelessWidget {
             // interpolation renders the literal text "null" beside the label.
             for (final o in options)
               if (!o.selectable)
-                o.reason == null ? o.label : '${o.label} · ${o.reason}',
+                o.reason == null
+                    ? o.label
+                    : '${o.label} · ${uiText(c, o.reason!)}',
             ].join('   '),
             style: F.over.copyWith(color: p.ink3),
           ),
@@ -355,7 +359,7 @@ class _SignalPriorityScreenState extends State<SignalPriorityScreen> {
               for (final id in stored) if (declaring.contains(id)) id,
               for (final id in declaring) if (!stored.contains(id)) id,
             ]
-          : declaring;
+          : unrankedOrder(declaring);
     }
     final userSet = await LocalDb.userSetSignals();
     return (signals: signals, labels: labels, order: order, userSet: userSet);
@@ -485,8 +489,14 @@ class _SignalPriorityScreenState extends State<SignalPriorityScreen> {
                           style: F.body.copyWith(color: p.ink)),
                       trailing: ReorderableDragStartListener(
                         index: i,
-                        child: Icon(LucideIcons.gripVertical,
-                            color: p.ink3),
+                        // The whole 48 dp box starts the drag, not just the glyph.
+                        child: ColoredBox(
+                          color: Colors.transparent,
+                          child: SizedBox.square(
+                            dimension: 48,
+                            child: Icon(LucideIcons.gripVertical, color: p.ink3),
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -713,6 +723,14 @@ List<String> declaringDeviceIds(List<HealthSource> sources, InputSignal sig) => 
           if (rankableSignals(s).contains(sig)) id,
     ];
 
+/// The order shown for a signal nobody has ranked: the primary band first,
+/// because the engine reads an empty `signal_priority` as the primary alone.
+List<String> unrankedOrder(List<String> declaring) => [
+      if (declaring.contains(LocalDb.kPrimaryDeviceId)) LocalDb.kPrimaryDeviceId,
+      for (final id in declaring)
+        if (id != LocalDb.kPrimaryDeviceId) id,
+    ];
+
 /// Who currently wins each of [requires] — `{signal: deviceId}`, in
 /// [requires]' own order, from the stored `signal_priority` orders in
 /// [stored] (`LocalDb.signalPriorities()`'s shape, keyed by `signal.name`).
@@ -775,7 +793,7 @@ Future<Map<InputSignal, String?>> signalWinners(
   final coverageBySig = Map.fromIterables(
     needsCoverage,
     await Future.wait([
-      for (final sig in needsCoverage) LocalDb.coverageIntervals(sig, fromSec, nowSec),
+      for (final sig in needsCoverage) LocalDb.coveringDeviceIds(sig, fromSec, nowSec),
     ]),
   );
 
@@ -792,7 +810,7 @@ Future<Map<InputSignal, String?>> signalWinners(
         ? const [LocalDb.kPrimaryDeviceId]
         : await flagOnOrPrimary([
             ...rawPriority,
-            ...{for (final iv in coverageBySig[sig] ?? const []) iv.deviceId}
+            ...(coverageBySig[sig] ?? const <String>{})
                 .difference(rawPriority.toSet())
                 .toList()
               ..sort(),
@@ -1005,8 +1023,7 @@ class HealthSource {
     return (
       label,
       l?.devicesCalibrationSub ??
-      'Metrics that depend on the sensor use this band’s own constants, so two '
-          'different bands can land on different tiers for the same physiology.'
+      'Some numbers are tuned to this band model and may differ on another.'
     );
   }
   // Null is the honest majority case, not an error: every row banked before
@@ -1017,9 +1034,7 @@ class HealthSource {
   return (
     l?.devicesCalibrationNotStated ?? 'Not stated yet',
     l?.devicesCalibrationNotStatedSub ??
-    'This band has not said which generation it is, and imported or older '
-        'days never will. Metrics that depend on the sensor abstain rather '
-        'than borrow another band’s numbers.'
+    'The band model isn’t known yet, so some numbers stay blank.'
   );
 }
 
@@ -1120,7 +1135,7 @@ HealthSource _primaryBandSource(AppState app) {
   return HealthSource(
     name: name ?? 'Your band',
     nameIsFallback: name == null,
-    kind: [?bandLabelFor(device?.generation), 'wrist optical'].join(' · '),
+    kind: bandLabelFor(device?.generation) ?? 'Wrist band',
     tier: SourceTier.wristOptical,
     icon: LucideIcons.watch,
     connected: connected,
@@ -1187,7 +1202,7 @@ List<HealthSource> liveSources(AppState app,
         HealthSource(
           name: 'This phone',
           nameIsFallback: true,
-          kind: 'Motion coprocessor',
+          kind: 'Step counter',
           tier: SourceTier.phone,
           icon: LucideIcons.smartphone,
           // NOT the toggle. On iOS `requestAuthorization` reports success even
@@ -1578,6 +1593,7 @@ Future<void> showRestartRequiredSheet(BuildContext c) async {
   final p = P.of(c);
   await showModalBottomSheet<void>(
     context: c,
+    sheetAnimationStyle: sheetMotion(c),
     backgroundColor: p.card,
     showDragHandle: true,
     builder: (sheet) => SafeArea(
@@ -1600,6 +1616,7 @@ Future<void> showReasonSheet(BuildContext c, String reason) async {
   final p = P.of(c);
   await showModalBottomSheet<void>(
     context: c,
+    sheetAnimationStyle: sheetMotion(c),
     backgroundColor: p.card,
     showDragHandle: true,
     builder: (sheet) => SafeArea(
@@ -2256,7 +2273,7 @@ class _DeviceDetailState extends State<DeviceDetail> {
       onWearing: family != 'gen5'
           ? null
           : () async {
-              final w = await _pickWearing(c);
+              final w = await _pickWearing(c, _wornOn ?? Wearing.wrist);
               if (w != null && mounted) {
                 setState(() {
                   _wornOn = w;
@@ -2293,9 +2310,9 @@ class _DeviceDetailState extends State<DeviceDetail> {
         'pebble' => () => _syncPebble(c),
         'polar_loop' => () => _syncPolarLoop(c),
         'colmi' => () => _syncColmiRing(c),
-        'helio_strap' => () => _syncSensor(c, HelioStrapLink.instance.sync),
+        'helio_strap' => () => _syncSensor(c, HelioStrapLink, HelioStrapLink.instance.sync),
         'thermometer' || 'miscale_bc' || 'miscale2' =>
-          () => _syncSensor(c, () async {
+          () => _syncSensor(c, s.family, () async {
                 // The row's own remote id: a bare sync() picks the active
                 // or first same-adapter row, which may be another scale.
                 final row = s.deviceId == null
@@ -2315,23 +2332,61 @@ class _DeviceDetailState extends State<DeviceDetail> {
   }
 }
 
+/// The devices a manual sync is running for: a link answers a second call with
+/// `false` at once, which would read as "could not reach it".
+final _manualSyncs = <Object?>{};
+
+/// What forgetting a sensor costs. A ring or Mi Band also loses the pairing
+/// key this app minted, and the device keeps it.
+String forgetSensorBody(AppLocalizations? l, String? adapterId) =>
+    adapterId == kOura.id || adapterId == kMiBand234.id
+        ? (l?.devicesForgetKeyedSensorBody ??
+            'Nothing more is collected from it until you pair it again. Its pairing key is deleted from this phone, so you may have to factory reset it first. Everything already saved on this phone stays.')
+        : (l?.devicesForgetAnySensorBody ??
+            'Nothing more is collected from it until you pair it again. Everything already saved on this phone stays.');
+
 /// One manual sync tap: "syncing" snackbar, await [sync], then "synced" or
 /// the [fail] sentence. [fail] runs AFTER the await so it can read post-sync
 /// link state, and [AppLocalizations] is captured before it, as the
-/// per-family handlers did.
+/// per-family handlers did. [target] is the link: a second tap on the same
+/// one is told to wait, another link's still runs.
 @visibleForTesting
 Future<void> syncWith(
   BuildContext c, {
   required String Function(AppLocalizations?) start,
   required Future<bool> Function() sync,
   required String Function(AppLocalizations?) fail,
+  Object? target,
 }) async {
   final l = AppLocalizations.of(c);
   final messenger = ScaffoldMessenger.maybeOf(c);
-  messenger?.showSnackBar(SnackBar(content: Text(start(l))));
-  final ok = await sync();
+  if (!_manualSyncs.add(target)) {
+    // Two devices can share a link, so this tap may be for one that is not
+    // syncing. The first run reports its own result.
+    messenger
+      ?..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+          content: Text(l?.devicesSyncBusy ??
+              'A sync is still running. Try again when it finishes.')));
+    return;
+  }
+  // Stays up for as long as the sync does; closed below on every exit, unless
+  // another screen has replaced it by then.
+  messenger
+    ?..clearSnackBars()
+    ..removeCurrentSnackBar();
+  var toast = messenger?.showSnackBar(
+      SnackBar(content: Text(start(l)), duration: Motion.syncToast));
+  final closed = toast?.closed;
+  if (closed != null) unawaited(closed.whenComplete(() => toast = null));
+  final bool ok;
+  try {
+    ok = await sync();
+  } finally {
+    _manualSyncs.remove(target);
+    toast?.close();
+  }
   if (!c.mounted) return;
-  messenger?.hideCurrentSnackBar();
   messenger?.showSnackBar(
       SnackBar(content: Text(ok ? (l?.devicesSynced ?? 'Synced.') : fail(l))));
 }
@@ -2358,6 +2413,7 @@ String _watchFail(AppLocalizations? l) =>
 Future<void> _syncRing(BuildContext c, String? family) => syncWith(
       c,
       start: _ringStart,
+      target: OuraLink,
       sync: () => OuraLink.instance.sync(),
       // OURA ONLY: the other ring families have no category seam. Oura's
       // `false` names its OWN category: a refused key is not an unreachable
@@ -2394,6 +2450,7 @@ Future<void> _syncRing(BuildContext c, String? family) => syncWith(
 /// banks whatever heart rate arrives during it.
 Future<void> _syncCorosWatch(BuildContext c) => syncWith(c,
     start: (_) => uiText(c, 'Syncing…'),
+    target: CorosLink,
     sync: () => CorosLink.instance.sync(),
     fail: _watchFail);
 
@@ -2402,11 +2459,13 @@ Future<void> _syncCorosWatch(BuildContext c) => syncWith(c,
 /// with the device-neutral string, never the ring's.
 Future<void> _syncGarminWatch(BuildContext c) => syncWith(c,
     start: (_) => uiText(c, 'Syncing…'),
+    target: GarminLink,
     sync: () => GarminLink.instance.sync(),
     fail: _watchFail);
 
 Future<void> _syncUltrahumanRing(BuildContext c) => syncWith(c,
     start: _ringStart,
+    target: UltrahumanLink,
     sync: () => UltrahumanLink.instance.sync(),
     fail: _ringFail);
 
@@ -2414,6 +2473,7 @@ Future<void> _syncUltrahumanRing(BuildContext c) => syncWith(c,
 /// "collected what the window allowed", not "drained everything".
 Future<void> _syncMiband(BuildContext c) => syncWith(c,
     start: _plainStart,
+    target: MiBand234Link,
     sync: () => MiBand234Link.instance.sync(),
     // A rejected key needs a re-pair, which no amount of moving closer fixes.
     fail: (l) => MiBand234Link.instance.lastSyncFailure ==
@@ -2426,6 +2486,7 @@ Future<void> _syncMiband(BuildContext c) => syncWith(c,
 /// One bounded window (see `pebble_link.dart`).
 Future<void> _syncPebble(BuildContext c) => syncWith(c,
     start: _plainStart,
+    target: PebbleLink,
     sync: () => PebbleLink.instance.sync(),
     fail: _watchFail);
 
@@ -2433,6 +2494,7 @@ Future<void> _syncPebble(BuildContext c) => syncWith(c,
 /// before it will track anything, so that case gets its own message.
 Future<void> _syncPolarLoop(BuildContext c) => syncWith(c,
     start: _plainStart,
+    target: PolarLoopLink,
     sync: () => PolarLoopLink.instance.sync(),
     fail: (l) => PolarLoopLink.instance.lastSyncNeedsProfile
         ? (l?.devicesPolarLoopNeedsProfile ??
@@ -2442,8 +2504,10 @@ Future<void> _syncPolarLoop(BuildContext c) => syncWith(c,
 
 /// Any other paired sensor family: [_syncRing]'s promise without the
 /// ring-specific wording, a thermometer is not a ring.
-Future<void> _syncSensor(BuildContext c, Future<bool> Function() sync) =>
+Future<void> _syncSensor(
+        BuildContext c, Object? target, Future<bool> Function() sync) =>
     syncWith(c,
+        target: target,
         start: (l) => l?.devicesSyncingTheSensor ?? 'Syncing the sensor…',
         sync: sync,
         fail: (l) =>
@@ -2453,7 +2517,10 @@ Future<void> _syncSensor(BuildContext c, Future<bool> Function() sync) =>
 
 /// Same as [_syncRing], for a paired Colmi ring.
 Future<void> _syncColmiRing(BuildContext c) => syncWith(c,
-    start: _ringStart, sync: () => ColmiLink.instance.sync(), fail: _ringFail);
+    start: _ringStart,
+    target: ColmiLink,
+    sync: () => ColmiLink.instance.sync(),
+    fail: _ringFail);
 
 /// Forget a paired sensor. Same promise as forgetting the band — the source
 /// goes, the measurements stay — and it is true for the same reason: every row
@@ -2467,8 +2534,7 @@ Future<void> _confirmForgetSensor(BuildContext c, HealthSource s) async {
   final ok = await askFirst(
     c,
     title: l?.devicesForgetSensor(s.displayName(c)) ?? 'Forget ${s.name}?',
-    body: withIosUninstallWarning(c, l?.devicesForgetSensorBody ??
-        'It stops being used in workouts and has to be paired again. Everything already saved on this phone stays.'),
+    body: withIosUninstallWarning(c, forgetSensorBody(l, s.family)),
     yes: l?.devicesForgetIt ?? 'Forget it',
     no: l?.devicesKeepItPaired ?? 'Keep it paired',
     destructive: true,
@@ -2741,8 +2807,9 @@ class DeviceDetailView extends StatelessWidget {
                   const SizedBox(height: S.x5),
                 ],
                 // A PAIRED SENSOR'S OWN CARD, not the band block below. It has
-                // no advertising name it owns, no battery this app reads and
-                // nothing to buzz — and it has the one thing a user needs
+                // no advertising name it owns and nothing to buzz, a battery
+                // row only when the device reported one (its `device` row
+                // holds it) — and it has the one thing a user needs
                 // before they trust the row at all: what is captured, and what
                 // is calculated from it. Today the answer to the second is
                 // "nothing unless its experimental flag is on" (R6), and that
@@ -2757,21 +2824,29 @@ class DeviceDetailView extends StatelessWidget {
                             l?.devicesSupport ?? 'Support',
                             value: l?.devicesExperimental ?? 'Experimental',
                             sub: l?.devicesSensorExperimentalSub ??
-                                'Decoded from the protocol, never checked '
-                                    'against the hardware — nobody here owns one.',
+                                'Not tested on a real device yet, so readings may be wrong.',
                             chevron: false),
                         Divider(color: p.line, height: 1),
                       ],
-                      // The every-day card above already describes wearables.
-                      if (slotDeviceOf(s)?.slot != DeviceSlot.everyDay) ...[
+                      // The every-day card above already describes wearables,
+                      // and a scale's switch says what its weight does.
+                      if (slotDeviceOf(s)?.slot != DeviceSlot.everyDay &&
+                          s.family != kMiScale2.id &&
+                          s.family != kMiScaleComposition.id) ...[
                         SetRow(LucideIcons.database,
                             l?.devicesWhatItDoes ?? 'What it does',
                             sub: s.tier == null
                                 ? (l?.devicesWhatItDoesStored ??
-                                    'Everything it sends is saved under its name. Scores from it are experimental and off until it’s been checked against the hardware.')
+                                    'Its readings are saved. Scores from it are experimental and off for now.')
                                 : (l?.devicesWhatItDoesBeats ??
                                     'Heartbeat timing is saved under its name, during workouts and a few minutes after. Scoring workouts from it is experimental and off for now.'),
                             chevron: false),
+                        Divider(color: p.line, height: 1),
+                      ],
+                      if (battery != null) ...[
+                        SetRow(LucideIcons.batteryMedium,
+                            l?.devicesBattery ?? 'Battery',
+                            value: '${battery.round()}%', chevron: false),
                         Divider(color: p.line, height: 1),
                       ],
                       if (sensorFirmwareReports case final reports?)
@@ -2816,18 +2891,16 @@ class DeviceDetailView extends StatelessWidget {
                         Divider(color: p.line, height: 1),
                         SetRow(LucideIcons.downloadCloud,
                             l?.devicesSyncNow ?? 'Sync now',
-                            // Only Oura genuinely fetches held history off a
-                            // cursor; every other `onSync` wired today is a
-                            // bounded listen window with no request and no
-                            // stored-history drain — see e.g.
-                            // `SessionLink.sync()`.
-                            // Claiming a "fetch" for those would be a promise
-                            // the connect does not keep.
-                            sub: s.family == 'oura'
-                                ? (l?.devicesSyncNowSub ??
-                                    'Fetch whatever it has been holding')
-                                : (l?.devicesSyncNowSubListen ??
-                                    'Listen for whatever it sends right now'),
+                            // Coros and the thermometer are a bounded listen
+                            // window with no stored-history request; claiming a
+                            // "fetch" for those would be a promise the connect
+                            // does not keep. Every other `onSync` reads what
+                            // the device stored.
+                            sub: s.family == 'coros' || s.family == 'thermometer'
+                                ? (l?.devicesSyncNowSubListen ??
+                                    'Listen for whatever it sends right now')
+                                : (l?.devicesSyncNowSub ??
+                                    'Fetch whatever it has been holding'),
                               onTap: onSync,
                             ),
                           ],
@@ -2957,9 +3030,7 @@ class DeviceDetailView extends StatelessWidget {
                             l?.devicesSupport ?? 'Support',
                             value: l?.devicesExperimental ?? 'Experimental',
                             sub: l?.devicesBandExperimentalSub ??
-                                'This band is decoded but nobody here has worn '
-                                    'one. Its numbers have not been checked against '
-                                    'the hardware, only against the protocol.',
+                                'Not tested on a real device yet, so readings may be wrong.',
                             chevron: false),
                       ],
                       if (onFind != null) ...[
@@ -3047,11 +3118,12 @@ String wornName(BuildContext c, int w) {
 }
 
 /// One tap saves; returns the saved code, or null if nothing was saved.
-Future<int?> _pickWearing(BuildContext c) async {
+Future<int?> _pickWearing(BuildContext c, int current) async {
   final p = P.of(c);
   final l = AppLocalizations.of(c);
   final chosen = await showModalBottomSheet<int>(
     context: c,
+    sheetAnimationStyle: sheetMotion(c),
     backgroundColor: p.card,
     showDragHandle: true,
     builder: (sheet) => SafeArea(
@@ -3083,10 +3155,17 @@ Future<int?> _pickWearing(BuildContext c) async {
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: S.x2),
-              child: Surface(
-                onTap: () => Navigator.of(sheet).pop(code),
-                child: SetRow(LucideIcons.personStanding, title,
-                    sub: sub, chevron: false),
+              child: Semantics(
+                selected: code == current,
+                child: Surface(
+                  onTap: () => Navigator.of(sheet).pop(code),
+                  child: SetRow(LucideIcons.personStanding, title,
+                      sub: sub,
+                      chevron: false,
+                      trailing: code == current
+                          ? Icon(LucideIcons.check, size: 18, color: p.tint)
+                          : null),
+                ),
               ),
             ),
         ])),

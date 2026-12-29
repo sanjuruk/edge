@@ -28,9 +28,12 @@ Color _at(Uint8List d, double lap, double radius, [int px = 200]) {
 }
 
 Ring _ring(double v,
-        {double t = 1, double stroke = 20, bool glass = false}) =>
+        {double t = 1,
+        double plus = 1,
+        double stroke = 20,
+        bool glass = false}) =>
     Ring(v, _green, _track,
-        stroke: stroke, t: t, solid: true, background: _card, glass: glass);
+        stroke: stroke, t: t, plus: plus, solid: true, background: _card, glass: glass);
 
 void main() {
   testWidgets('empty and invalid readings draw the track alone', (t) async {
@@ -113,12 +116,11 @@ void main() {
     await t.runAsync(() async {
       expect(await _raster(_ring(1.5, t: .5)), await _raster(_ring(.75)));
       expect(await _raster(_ring(1.5, t: 2)), await _raster(_ring(1.5)));
-      // Barely past: the gap has not opened yet.
-      final just = await _raster(_ring(2, t: .501));
+      // The gap opens in its own time, whatever the value is.
+      final just = await _raster(_ring(2, plus: 0));
       expect(_at(just, .02, 90), _green);
       expect(_at(just, .98, 90), _green);
-      // Halfway there it is open, but not as wide as at the end.
-      final half = await _raster(_ring(2, t: .75));
+      final half = await _raster(_ring(2, plus: .5));
       expect(_at(half, .045, 90), _green);
       expect(_at(await _raster(_ring(2)), .03, 90), _track);
     });
@@ -166,8 +168,40 @@ void main() {
       Ring(.5, _green, _track, solid: true),
       Ring(.5, _green, _track, stroke: 4),
       Ring(.5, _green, _track, background: _card),
+      Ring(.5, _green, _track, plus: .5),
+      Ring(.5, _green, _track, ink: _card),
     ]) {
       expect(r.shouldRepaint(base), isTrue);
     }
   });
+
+  test('a ring of stages repaints when its plus or ink changes', () {
+    const arcs = [RingArc(_blue, .3), RingArc(_green, .4)];
+    final base = StageRing(arcs, _track);
+    expect(StageRing(arcs, _track).shouldRepaint(base), isFalse);
+    expect(StageRing(arcs, _track, plus: .5).shouldRepaint(base), isTrue);
+    expect(StageRing(arcs, _track, ink: _card).shouldRepaint(base), isTrue);
+  });
+
+  test('a huge excess costs no more drawing than a small one', () {
+    int draws(double v) {
+      final canvas = _Draws();
+      _ring(v, stroke: 3).paint(canvas, const Size(20, 20));
+      return canvas.draws;
+    }
+
+    expect(draws(1.01), greaterThan(0));
+    for (final v in [1.5, 3.0, 10.0, 200.0]) {
+      expect(draws(v), draws(1.01), reason: '$v');
+    }
+  });
+}
+
+class _Draws implements Canvas {
+  var draws = 0;
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName.toString().contains('draw')) draws++;
+    return null;
+  }
 }

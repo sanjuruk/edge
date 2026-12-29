@@ -76,6 +76,7 @@ import '../onboarding/welcome.dart' show ImportFileResult, ImportOutcome, Import
 // Screens are deliberately not re-exported from the ui2 barrel (see the
 // barrel test), so their components are imported by path.
 import '../screens/screens.dart';
+import '../screens/detail_load.dart' show OwnLoading;
 import '../skeleton/async_section.dart';
 import '../skeleton/load_memory.dart';
 import '../skeleton/reading_actions.dart';
@@ -84,6 +85,9 @@ import '../ui2.dart';
 import 'devices.dart';
 import 'profile.dart';
 import 'wearable_numbers.dart';
+import '../../compute/athlete_type.dart' show AthleteType;
+import '../athlete/athlete_emblem.dart';
+import '../athlete/athlete_share.dart' show AthleteCard;
 import '../streak/streak_gallery_award.dart';
 import '../streak/streak_gallery_screens.dart';
 
@@ -187,7 +191,11 @@ class _GalleryReadings extends ChangeNotifier implements SectionSource {
       key == 'activities' ? _activities : null;
 }
 
+// Gallery buttons are shown live; a null onTap draws the disabled look.
+void _noop() {}
+
 /// Everything, in the order the gallery lists it.
+
 Map<String, Widget> galleryCases() => {...componentCases(), ...extraCases()};
 
 /// The components. Listed separately from [extraCases], the primitives and
@@ -198,6 +206,15 @@ Map<String, Widget> componentCases() => {
       // swept: they are the two components a regression would be noticed in
       // last and cost the most.
       'rings': const RingTrio(d: _ringsMeasured),
+      'ring_dial': const OwnLoading(
+        child: RingDial(
+          RingReading(color: C.green, frac: .82),
+          section: null,
+          placeholder: C.green,
+          stroke: 14,
+          size: 150,
+        ),
+      ),
       // The two states that decide whether the trio is honest, in one picture:
       // recovery still filling its baseline (progress, not a bad score), and a
       // real duration with no computed need to draw it against.
@@ -283,15 +300,18 @@ Map<String, Widget> componentCases() => {
         action: 'See the night',
       ),
       'action': const ActionCard('Charge the strap', '18% remaining',
-          'Remind me', LucideIcons.batteryLow, C.orange),
-      'reading_pending': const TickerMode(
-        enabled: false,
-        child: PendingContent(
-          pending: true,
-          child: RememberedLayout(
-            id: 'gallery.readings',
+          'Remind me', LucideIcons.batteryLow, C.orange, onTap: _noop),
+      'reading_pending': const LoadMotionRegion(
+        motion: LoadMotion.fade,
+        child: TickerMode(
+          enabled: false,
+          child: PendingContent(
             pending: true,
-            child: Text('Overnight respiratory rate'),
+            child: RememberedLayout(
+              id: 'gallery.readings',
+              pending: true,
+              child: Text('Overnight respiratory rate'),
+            ),
           ),
         ),
       ),
@@ -854,6 +874,18 @@ Map<String, Widget> extraCases() => {
       // StreakSheetBody (and StreakUnlockSheet, once it joins).
       ...awardGalleryCases(),
       ...streakScreensGalleryCases(),
+      // The athlete type emblem at its three drawn sizes, and its share card.
+      'athlete emblem': Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          for (final s in const [72.0, 40.0, 24.0])
+            AthleteEmblem(AthleteType.raider, size: s, turns: s == 72),
+        ],
+      ),
+      'athlete card, post': const AthleteCard(AthleteType.gladiator,
+          format: PosterFormat.post, core: C.orange),
+      'athlete card, story': const AthleteCard(AthleteType.adventurer,
+          format: PosterFormat.story, core: C.purple),
       // The edge treatment that tells a horizontal row it continues. Swept
       // rather than photographed because the state worth seeing is the one a
       // still cannot hold: it is ABSENT when the content fits, present when it
@@ -967,11 +999,17 @@ Map<String, Widget> extraCases() => {
           startTs: 1787157000, endTs: 1787160600, revision: 0,
           status: ActivityReviewStatus.pending, details: const {}),
         highlighted: true, onConfirm: () {}, onEdit: () {}, onDiscard: () {}),
+      'activity_proposal_second_sleep': ActivityProposalCard(
+        suggestion: ActivitySuggestion(id: 'second-sleep-fixture', kind: ActivityKind.nap,
+          startTs: 1787157000, endTs: 1787171400, revision: 0,
+          status: ActivityReviewStatus.pending, details: const {}),
+        onConfirm: () {}, onEdit: () {}, onDiscard: () {}),
       'activity_proposal_workout': ActivityProposalCard(
         suggestion: ActivitySuggestion(id: 'workout-fixture', kind: ActivityKind.workout,
           startTs: 1787157000, endTs: 1787164200, revision: 0,
           status: ActivityReviewStatus.pending, details: const {}),
-        onConfirm: () {}, onEdit: () {}, onDiscard: () {}),
+        sports: [for (final n in ['running', 'cycling', 'padel']) ?activityByName(n)],
+        onSport: (_) {}, onConfirm: () {}, onEdit: () {}, onDiscard: () {}),
       'activity_merge_link': MergeWorkoutsLink(gapMin: 20, onTap: () {}),
       'activity_merge_group': MergeGroupCard(workouts: [
         for (final (i, start) in [1787163000, 1787159400, 1787157000].indexed)
@@ -988,8 +1026,7 @@ Map<String, Widget> extraCases() => {
           sub: 'None detected · Sunday, 16 August'),
       'nap_unjudged': const StatusCard(
         'No nap reading for Sunday, 16 August',
-        'Naps come off the same 1 Hz recording the rest of the day does, and '
-            'this day does not have enough of it.',
+        'There is not enough band data on this day to look for naps.',
         icon: LucideIcons.sun,
       ),
       // A health watch in the log. Two accents across six detectors, not six:
@@ -1005,7 +1042,8 @@ Map<String, Widget> extraCases() => {
       // Both asks stacked, default (unloaded) Prefs state — the same state
       // an actual first run starts from, since an unset dismissed/last-shown
       // key reads as "eligible, never shown yet".
-      'community_nudge': const CommunityNudge(),
+      // IgnorePointer: dismissing writes the real nudge keys.
+      'community_nudge': const IgnorePointer(child: CommunityNudge()),
       // IgnorePointer: its buttons write real consent and the real dismissal key.
       'telemetry_notice': const IgnorePointer(child: TelemetryNotice(always: true)),
       'surface': Builder(
@@ -1446,7 +1484,7 @@ Map<String, Widget> extraCases() => {
             PosterStatRow(
                 icon: statIcon('Calories'),
                 label: 'Calories',
-                value: 'Not costed',
+                value: 'Not calculated',
                 accent: P.of(c).on(C.domMove)),
             Divider(color: P.of(c).line, height: S.x5),
             PosterStatRow(
@@ -1497,21 +1535,29 @@ Map<String, Widget> extraCases() => {
         ]),
       ),
 
-      // The rough-night card in all three states it can be in. Swept rather
+      // The rough-night card in every state it can be in. Swept rather
       // than photographed because what can break here is length: four moved
       // measurements, four knowns and fourteen tag chips is the longest this
       // card ever gets, and it is the 3.1x sweep that catches it.
       //
       // Not photographed for a second reason. A PNG of a card offering
       // "alcohol" is a file in the repo that a reviewer meets out of context,
-      // and the whole design of this card is that nobody meets that vocabulary
-      // without asking for it.
-      'rough_night_invite': const RoughNightCard(night: _roughFull),
+      // and nobody should meet that vocabulary without a night behind it.
+      //
+      // Inert: its buttons write the real journal and the real answers.
+      'rough_night_invite': _inert(const RoughNightCard(night: _roughFull)),
+      'rough_night_drink_ask':
+          _inert(const RoughNightCard(night: _roughDrinkAsk, ask: 'unset')),
+      'rough_night_drink_yes': _inert(const RoughNightCard(night: _roughDrank)),
       'rough_night_asking':
-          const RoughNightCard(night: _roughBare, ask: 'on'),
+          _inert(const RoughNightCard(night: _roughBare, ask: 'on')),
       'rough_night_declined':
-          const RoughNightCard(night: _roughTwoSign, ask: 'never'),
+          _inert(const RoughNightCard(night: _roughTwoSign, ask: 'never')),
     };
+
+/// Out of reach of a tap and of the keyboard, which IgnorePointer alone lets in.
+Widget _inert(Widget child) =>
+    IgnorePointer(child: ExcludeFocus(child: child));
 
 /// The longest realistic night: every sign fired and every knowable known.
 const _roughFull = RoughNight(
@@ -1545,6 +1591,35 @@ const _roughBare = RoughNight(
       'overnight',
   moved: ['your resting heart rate ran higher', 'your HRV ran lower'],
   knows: [],
+);
+
+/// The night that gets the drink question, and the same night after a yes.
+const _roughDrinkAsk = RoughNight(
+  day: '2026-08-15',
+  signs: 2,
+  descriptor: 'a rougher night than usual for you — your body worked harder '
+      'overnight',
+  moved: ['your resting heart rate ran higher', 'your HRV ran lower'],
+  knows: [],
+  drink: RoughNightDrink.ask,
+);
+const _roughDrank = RoughNight(
+  day: '2026-08-15',
+  signs: 3,
+  descriptor: 'a rougher night than usual for you — your body worked harder '
+      'overnight',
+  moved: [
+    'your resting heart rate ran higher',
+    'your HRV ran lower',
+    'your heart rate dropped less overnight than it usually does',
+  ],
+  knows: ['You trained until 10:15 PM, which often does this on its own.'],
+  shifts: [
+    (key: 'rhr', value: 61.2, usual: 54.1),
+    (key: 'rmssd', value: 38, usual: 62),
+    (key: 'dip_pct', value: 11, usual: 19),
+  ],
+  drink: RoughNightDrink.yes,
 );
 
 /// Two signs, one knowable. The card's floor — below two signs there is no

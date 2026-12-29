@@ -240,7 +240,8 @@ class _ActivityPickerState extends State<ActivityPicker> {
                         Text(heading, style: F.over.copyWith(color: p.ink3)),
                         const SizedBox(height: S.x3),
                         SizedBox(
-                          height: 104,
+                          // Two name lines, growing with the text size.
+                          height: 90 + MediaQuery.textScalerOf(c).scale(28),
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: row.length,
@@ -341,12 +342,8 @@ class _ActivityPickerState extends State<ActivityPicker> {
                   ],
                   if (_weightKg != null) ...[
                     const SizedBox(height: S.x5),
-                    StatusCard(
-                      l?.activityPickerCalorieEstimatesTitle ??
-                          'Calorie figures are estimates',
-                        uiText(c, kCalorieWhy),
-                        icon: LucideIcons.flame,
-                      ),
+                    Text(uiText(c, kCalorieWhy),
+                        style: F.cap.copyWith(color: p.ink3)),
                     ],
                   ],
                 ],

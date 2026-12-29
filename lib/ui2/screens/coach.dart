@@ -24,6 +24,7 @@ import '../../l10n/display_text.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import '../../coach/coach_actions.dart' show coachWorkoutType;
 import '../../coach/coach_apple.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -92,6 +93,7 @@ bool coachReadyNow(BuildContext c) {
 /// once there is one.
 Future<void> openCoach(BuildContext c, {String? ask, ShellDomain? from}) async {
   if (!coachReadyNow(c)) {
+    if (ask != null) return go(c, CoachSetup(ask: ask));
     await Navigator.of(c).push<void>(
         themedRoute((_) => const CoachSetup(), name: 'CoachSetup'));
     if (!c.mounted || !coachReadyNow(c)) return;
@@ -309,10 +311,24 @@ class _CoachScreenState extends State<CoachScreen> {
     final outcome = await _restore.refresh(about, cause, () async {
       if (repo == null) return null;
       unawaited(LocalDb.bumpUsageCounter('coach_open'));
+      final app = context.read<AppState>();
       final engine = CoachEngine(
         config: context.read<CoachConfig>(),
         api: repo,
         storageKey: storageKey,
+        startLiveWorkout: (type) {
+          final running = app.activeWorkout?.workoutId;
+          if (running != null) return (id: running, started: false);
+          app.startWorkout(type: coachWorkoutType(type));
+          return (id: app.activeWorkout!.workoutId!, started: true);
+        },
+        stopLiveWorkout: (id) async {
+          if (app.activeWorkout?.workoutId != id) return null;
+          await app.stopWorkout();
+          // No row: dropped as a mis-tap, or deleted while the stop ran.
+          final saved = await LocalDb.session(id) != null;
+          return {'workout_id': id, 'ended': true, if (!saved) 'saved': false};
+        },
       );
       try {
         _last = await engine.restore(within: CoachEngine.resumeWithin);
@@ -410,6 +426,8 @@ class _CoachScreenState extends State<CoachScreen> {
       );
     } catch (e) {
       if (mounted) {
+        // Send is the retry. Not after a confirmed write: it could log twice.
+        if (!wrote && _input.text.isEmpty) _input.text = t;
         setState(() {
           _items.add(
             CoachItem.error(coachFaultText(
@@ -432,7 +450,11 @@ class _CoachScreenState extends State<CoachScreen> {
       }
       // A confirmed write can change what the reminders should say — a dose
       // marked or added, a day rated — and they are armed ahead of time.
-      if (wrote) await app.refreshAiReminders();
+      // The screens under this one re-read too, or they keep the old day.
+      if (wrote) {
+        app.bumpInsights();
+        await app.refreshAiReminders();
+      }
       _scrollDown();
     }
   }
@@ -731,7 +753,7 @@ class _CoachScreenState extends State<CoachScreen> {
           StatusCard(
             l?.coachNotSetUpTitle ?? 'The coach is not set up',
             l?.coachNotSetUpBody ??
-                'Pick a model on your own computer, or any OpenAI-compatible provider with your own key. Nothing goes through OpenStrap either way.',
+                'Pick a model on your own computer, or any OpenAI-compatible provider with your own key.',
             fix: l?.coachChooseModelFix ?? 'Choose a model',
             icon: LucideIcons.sparkles,
             onFix: () => go(c, const CoachSetup()),
@@ -826,9 +848,12 @@ class _CoachScreenState extends State<CoachScreen> {
         ),
         const SizedBox(height: S.x2),
         Text(
-          l?.coachIntroBody ??
-              'Ask about your numbers, or log something. '
-                  'It asks before it saves.',
+          c.read<CoachConfig>().usesApple
+              ? l?.coachIntroBodyApple ??
+                  'Ask about your last two weeks. It can’t log or chart anything.'
+              : l?.coachIntroBody ??
+                  'Ask about your numbers, or log something. '
+                      'It asks before it saves.',
           style: F.body.copyWith(color: p.ink2),
         ),
         const SizedBox(height: S.x5),
@@ -1070,10 +1095,14 @@ class _Bubble extends StatelessWidget {
       case CoachItemKind.error:
         return Padding(
           padding: const EdgeInsets.only(bottom: S.x4),
-          child: StatusCard(
-            AppLocalizations.of(c)?.coachErrorTitle ?? 'That did not go through',
-            coachPresentationText(AppLocalizations.of(c), item.text ?? ''),
-            icon: LucideIcons.triangleAlert,
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            child: StatusCard(
+              AppLocalizations.of(c)?.coachErrorTitle ?? 'That did not go through',
+              coachPresentationText(AppLocalizations.of(c), item.text ?? ''),
+              icon: LucideIcons.triangleAlert,
+            ),
           ),
         );
     }
@@ -1135,7 +1164,10 @@ List<_Preset> _presets(BuildContext? c) {
 class CoachSetup extends StatefulWidget {
   static const providerDetailsDivider = ValueKey('coach-provider-details');
 
-  const CoachSetup({super.key});
+  const CoachSetup({super.key, this.ask});
+
+  /// The question that led here: asked once the setup is saved.
+  final String? ask;
 
   /// The fields Help's coach-setup guide points at (guide_coach_setup.dart).
   static const baseUrlKey = ValueKey('coach-setup-base-url');
@@ -1219,6 +1251,9 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
   /// from "no key ever existed", so the old, unreadable key survived the
   /// origin change and was later sent to the new endpoint.
   bool _pendingKeyDelete = false;
+
+  /// A save is running: the config can hold the new key beside the old URL.
+  bool _saving = false;
 
   @override
   void initState() {
@@ -1313,8 +1348,20 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
       // field, so a same-provider URL edit doesn't force retyping it.
       _models = const [];
       _pendingKeyDelete = true;
-      if (_key.text.isNotEmpty) _key.clear();
-      _msg = 'The API key was cleared because the endpoint changed.';
+      final cfg = context.read<CoachConfig>();
+      // A count or error from the old endpoint says nothing about this one.
+      _msg = null;
+      // Nothing to say when there was never a key.
+      if (_key.text.isNotEmpty || cfg.keyUnreadable) {
+        _key.clear();
+        _msg = 'The API key was cleared because the endpoint changed.';
+      }
+      // Back on the origin the stored key was saved for: undo the clearing.
+      if (!_saving && origin == coachEndpointOrigin(cfg.baseUrl)) {
+        _key.text = cfg.apiKey ?? '';
+        _pendingKeyDelete = false;
+        _msg = null;
+      }
     }
     if (mounted) setState(() {});
   }
@@ -1387,6 +1434,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final chosen = _model.isNotEmpty ? _model : _search.text.trim();
     final l = AppLocalizations.of(context);
     if (chosen.isEmpty) {
@@ -1407,9 +1455,10 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
       // The BYOK fields are left exactly as they were, for switching back.
       await cfg.save(useChatGpt: true, model: chosen);
       guide?.lastActionSucceeded();
-      if (mounted && nav.canPop()) nav.pop();
+      if (mounted) _leave(nav);
       return;
     }
+    _saving = true;
     try {
       await cfg.save(
         useChatGpt: false,
@@ -1429,10 +1478,31 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
             _msg = l?.coachKeychainRefused('$e') ?? 'The keychain refused the key: $e');
       }
       return;
+    } finally {
+      _saving = false;
     }
     _pendingKeyDelete = false;
+    // Saved, but a cloud endpoint without a key leaves the coach off: say so
+    // here instead of closing as if it worked.
+    if (!cfg.configured && !cfg.keyUnreadable) {
+      if (mounted) {
+        setState(() => _msg = l?.coachAddApiKey ??
+            'Add an API key to use this provider.');
+      }
+      return;
+    }
     guide?.lastActionSucceeded();
-    if (mounted && nav.canPop()) nav.pop();
+    if (mounted) _leave(nav);
+  }
+
+  void _leave(NavigatorState nav) {
+    if (widget.ask case final ask?) {
+      nav.pushReplacement(themedRoute(
+          (_) => CoachScreen(initialMessage: ask, startNewSession: true),
+          name: 'CoachScreen'));
+    } else if (nav.canPop()) {
+      nav.pop();
+    }
   }
 
   Future<void> _closeBrowser() async {
@@ -1666,7 +1736,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
       const SizedBox(height: S.x3),
       Text(
         uiText(c,
-            'Your questions and the rows the coach reads are sent to OpenAI under your ChatGPT account, where your ChatGPT data controls, including model training, may apply. Check them in ChatGPT settings. See exactly what is sent on "What was sent".'),
+            'Your questions and the rows the coach reads are sent to OpenAI under your ChatGPT account, where your ChatGPT data controls, including model training, may apply. Check them in ChatGPT settings.'),
         style: F.cap.copyWith(color: p.ink3, height: 1.5),
       ),
     ];
@@ -1691,7 +1761,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
     final ready = st == null || st == AppleAiStatus.available;
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
+        MergeSemantics(child: Row(children: [
           Icon(LucideIcons.sparkles, size: 20, color: p.ink2),
           const SizedBox(width: S.x3),
           Expanded(
@@ -1759,7 +1829,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                   },
           ),
           ),
-        ]),
+        ])),
         if (_appleMsg != null) ...[
           const SizedBox(height: S.x2),
           Text(uiText(c, _appleMsg!), style: F.cap.copyWith(color: p.on(C.red))),
@@ -1919,7 +1989,9 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                       Text(
                         isPrivateCoachHost(_base.text.trim())
                             ? (l?.coachLocalDataNote ?? 'Your data stays on your own computer, unless Ollama or LM Studio runs a cloud model there.')
-                            : (l?.coachCloudDataNote ?? 'Your questions and the data the coach reads go to this provider. "What was sent" shows exactly what.'),
+                            : (l?.coachCloudSentNote ??
+                                'Your questions, your notes and the rows the coach '
+                                    'reads are sent to this endpoint.'),
                         style: F.cap.copyWith(color: p.ink3, height: 1.5),
                       ),
                       // The guide's local-address step points here: the computer
@@ -1928,7 +2000,14 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                         const SizedBox(height: S.x2),
                         Text(
                           key: CoachSetup.localServeNoteKey,
-                          l?.coachLocalServeNote ?? 'Let the computer answer this phone, on a network you trust. LM Studio: start the server and turn on "Serve on Local Network". Ollama: set OLLAMA_HOST=0.0.0.0 and restart it.',
+                          l?.coachLocalServeSteps ??
+                              'Out of the box, Ollama and LM Studio only answer the '
+                                  'computer they run on. To reach them from this phone, '
+                                  'on a network you trust: in LM Studio, start the server '
+                                  'and turn on "Serve on Local Network"; for Ollama, set '
+                                  'OLLAMA_HOST=0.0.0.0 and restart it. Then replace '
+                                  '"localhost" above with that computer’s address on '
+                                  'your Wi-Fi, for example 192.168.1.20.',
                           style: F.cap.copyWith(color: p.ink3, height: 1.5),
                         ),
                       ],
@@ -1997,8 +2076,8 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                         padding: const EdgeInsets.only(top: S.x2),
                         child: Column(
                           children: [
-                            for (final m in shown.take(60))
-                              Pressable(
+                            for (final m in shown.take(8)) // keeps Save in reach; search narrows
+                              Semantics(selected: m == _model, child: Pressable(
                                 onTap: () => setState(() {
                                   _model = m;
                                   _modelPicked = true;
@@ -2030,7 +2109,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                                     ],
                                   ),
                                 ),
-                              ),
+                              )),
                           ],
                         ),
                       ),

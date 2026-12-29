@@ -20,6 +20,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../l10n/decimal_text.dart';
+import '../../l10n/display_text.dart';
 import '../../data/db.dart';
 import '../../data/day_label.dart';
 import '../../data/local_repository.dart';
@@ -162,6 +163,23 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
   Future<void> _logFood({String meal = 'snack'}) async {
     final ok = await LogFoodSheet.show(context, date: _date, meal: meal);
     if (ok == true) await _load(LoadCause.background);
+  }
+
+  /// Edit the newest of [entries] that lacks [figure]; a new log would add an
+  /// occasion and leave the gap where it was.
+  void _addNumbers(
+      Iterable<FoodEntry> entries, Object? Function(FoodEntry) figure) {
+    final e = entries.where((e) => figure(e) == null).toList();
+    if (e.isEmpty) {
+      _logFood();
+    } else {
+      // By day first: an imported entry has a day but no time.
+      e.sort((a, b) => switch (a.date.compareTo(b.date)) {
+            0 => (a.atTs ?? 0).compareTo(b.atTs ?? 0),
+            final d => d,
+          });
+      _editFood(e.last);
+    }
   }
 
   /// One tap's worth of water, from the field spec that performs the tap.
@@ -370,7 +388,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
             onFix: _logFood,
           )
         else
-          DayEnergyCard(day: day, burned: data.burned),
+          DayEnergyCard(day: day, burned: data.burned, section: _model.key),
         if (_proteinToday(c, day, data) case final protein?) ...[
           const SizedBox(height: S.x4),
           protein,
@@ -428,25 +446,26 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
         if (day.logged && day.kcal.isFloor) ...[
           const SizedBox(height: S.x4),
           StatusCard(
-            l?.nutritionFloorTitle ?? 'Today\'s energy is a floor, not a total',
+            l?.nutritionFloorTitle ?? 'Some of today\'s energy is missing',
             l?.nutritionFloorBody(day.kcal.unknown, day.entries.length) ??
                 '${day.kcal.unknown} of ${day.entries.length} meals were '
                     'logged without an energy figure, so the number above is '
                     'the least you ate rather than what you ate.',
             fix: l?.nutritionAddNumbersFix ?? 'Add the numbers to a meal',
             icon: LucideIcons.circleDashed,
-            onFix: _logFood,
+            onFix: () => _addNumbers(day.entries, (e) => e.kcal),
           ),
         ],
         if (w.daysExcluded > 0) ...[
           const SizedBox(height: S.x4),
-          Observation(
+          StatusCard(
             l?.nutritionDaysNotCounted(w.daysExcluded, w.span) ??
                 '${w.daysExcluded} of the last ${w.span} days could not be '
                     'counted',
             l?.nutritionDayCountsRule ??
                 'A day counts once every meal carries an energy figure '
                     'and the log reaches the evening.',
+            icon: LucideIcons.circleDashed,
           ),
         ],
       ],
@@ -489,7 +508,12 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                       ? ''
                       : l?.nutritionNoCompleteDayTitle ??
                           'No complete day to average yet',
-                  held ? '' : l?.nutritionNoCompleteDayBody ?? 'You have none.',
+                  held
+                      ? ''
+                      : l?.nutritionDayCountsRuleFull(w.span) ??
+                          'A day counts once every occasion carries a figure '
+                              'and the log reaches the evening. None of the '
+                              'last ${w.span} days has.',
                   icon: LucideIcons.chartNoAxesColumn,
                 )
               : Surface(
@@ -518,15 +542,15 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                 children: [
                   InlineMetrics([
                     (l?.nutritionLabelEaten ?? 'Eaten',
-                        '${balance.eaten.round()} kcal', C.domFood),
-                    (l?.nutritionLabelBurned ?? 'Burned',
-                        '${balance.burned.round()} kcal', C.purple),
+                        '${balance.eaten.round()} ${uiText(c, 'kcal')}', C.domFood),
+                    (l?.nutritionLabelEstBurned ?? 'Est. burned',
+                        '${balance.burned.round()} ${uiText(c, 'kcal')}', C.purple),
                     (
                       l?.nutritionLabelBalance ?? 'Balance',
-                      '${balance.balance.round()} kcal',
+                      '${balance.balance.round()} ${uiText(c, 'kcal')}',
                       C.blue,
                     ),
-                  ]),
+                  ], section: _model.key),
                   const SizedBox(height: S.x3),
                   Text(
                     l?.nutritionEatenMeanNote(balance.days) ??
@@ -607,7 +631,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
   static List<(String, String, String, Color)> _goalSpecs(BuildContext c) {
     final l = AppLocalizations.of(c);
     return [
-      ('kcal_target', l?.nutritionDailyEnergy ?? 'Daily energy', 'kcal', C.domFood),
+      ('kcal_target', l?.nutritionDailyEnergy ?? 'Daily energy', uiText(c, 'kcal'), C.domFood),
       ('protein_target', l?.nutritionDailyProtein ?? 'Daily protein', 'g', C.red),
     ];
   }
@@ -630,6 +654,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       sheetAnimationStyle: sheetMotion(context),
       backgroundColor: P.of(context).card,
       shape: const RoundedRectangleBorder(
@@ -637,7 +662,8 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
       ),
       builder: (_) => StatefulBuilder(builder: (s, setSheet) {
         final l = AppLocalizations.of(s);
-        return Padding(
+        // scrolls, so Save stays reachable above the keyboard at large text
+        return SingleChildScrollView(
           padding: EdgeInsets.only(
               left: S.x5,
               right: S.x5,
@@ -729,7 +755,9 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
         else if (set.isEmpty)
           StatusCard(
             l?.nutritionNoTargetsTitle ?? 'No targets set',
-            l?.nutritionNoTargetsBody ?? 'A target here is one you type.',
+            l?.nutritionNoTargetsBody ??
+                'Set a daily energy or protein goal to compare with your '
+                    'seven-day average.',
             fix: l?.nutritionSetTargetFix ?? 'Set a target',
             icon: LucideIcons.target,
             onFix: () => _editTargets(data),
@@ -830,7 +858,11 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
             ? (l?.nutritionAddNumbersFix ?? 'Add the numbers to a meal')
             : (l?.nutritionLogOccasionFix ?? 'Log food'),
         icon: LucideIcons.target,
-        onFix: _logFood,
+        onFix: (m?.floorDays ?? 0) > 0 || data.week.counted.isNotEmpty
+            ? () => _addNumbers(
+                data.week.counted.expand((d) => d.entries),
+                (e) => g.$1 == 'kcal_target' ? e.kcal : e.proteinG)
+            : _logFood,
       );
     }
     // The nutrient's OWN denominator, not the window's count of complete days:
@@ -870,10 +902,13 @@ String _dayShort(String ymd, [AppLocalizations? l]) {
 /// a hedge — it is arithmetic: a total that summed past unknown values is a
 /// lower bound and nothing more.
 class DayEnergyCard extends StatelessWidget {
-  const DayEnergyCard({super.key, required this.day, this.burned});
+  const DayEnergyCard({super.key, required this.day, this.burned, this.section});
 
   final NutritionDay day;
   final Metric? burned;
+
+  /// The load model's section these figures came from.
+  final Object? section;
 
   @override
   Widget build(BuildContext c) {
@@ -920,7 +955,7 @@ class DayEnergyCard extends StatelessWidget {
                 k.value == null
                     ? (l?.nutritionOccasionsUnit(day.entries.length) ??
                         'meal${day.entries.length == 1 ? '' : 's'}')
-                    : 'kcal',
+                    : uiText(c, 'kcal'),
                 style: F.cap.copyWith(color: p.ink3),
               ),
               if (k.value != null)
@@ -935,8 +970,8 @@ class DayEnergyCard extends StatelessWidget {
           if (burned?.value != null) ...[
             const SizedBox(height: S.x4),
             InlineMetrics([
-              (l?.nutritionLabelBurned ?? 'Burned',
-                  '${burned!.value!.round()} kcal', C.purple),
+              (l?.nutritionLabelEstBurnedSoFar ?? 'Est. burned so far',
+                  '${burned!.value!.round()} ${uiText(c, 'kcal')}', C.purple),
               if (k.value != null)
                 (
                   // Eaten is a FLOOR when occasions were logged without an
@@ -946,10 +981,10 @@ class DayEnergyCard extends StatelessWidget {
                   k.isFloor
                       ? (l?.nutritionLabelBalanceAtLeast ?? 'Balance at least')
                       : (l?.nutritionLabelBalance ?? 'Balance'),
-                  '${(k.value! - burned!.value!).round()} kcal',
+                  '${(k.value! - burned!.value!).round()} ${uiText(c, 'kcal')}',
                   C.blue,
                 ),
-            ]),
+            ], section: section),
           ],
         ],
       ),
@@ -1024,7 +1059,7 @@ class MealRow extends StatelessWidget {
                         ? (l?.nutritionLoggedNoEnergy(entries.length) ??
                             '${entries.length} logged · energy not recorded')
                         : '${anyUnknown ? (l?.nutritionAtLeastPrefix ?? 'at least ') : ''}'
-                              '${total.round()} kcal',
+                              '${total.round()} ${uiText(c, 'kcal')}',
                     style: F.over.copyWith(color: p.ink3),
                   ),
                 ],
@@ -1139,20 +1174,28 @@ class _WaterRow extends StatelessWidget {
         // steps through 0.8 → 1.0 → 1.2.
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 78, maxWidth: 120),
-          child: Text(
-            // NEVER a bare em-dash. An absent value says the word; a dash is a
-            // shrug the reader has to interpret, and the suite pins this.
-            held
-                ? ''
-                : ml == null
-                ? (l?.nutritionNoneYet ?? 'None yet')
-                : '${displayFixed(ml! / 1000, 1)} L',
-            textAlign: TextAlign.center,
-            style: ml == null
-                ? F.cap.copyWith(color: p.ink3)
-                : F.n24.copyWith(color: p.ink),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          // Shrinks rather than cuts: a truncated amount is a different number.
+          // Center keeps FittedBox from being stretched to the minimum width.
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                // NEVER a bare em-dash. An absent value says the word; a dash is a
+                // shrug the reader has to interpret, and the suite pins this.
+                held
+                    ? ''
+                    : ml == null
+                    ? (l?.nutritionNoneYet ?? 'None yet')
+                    : '${displayFixed(ml! / 1000, 1)} L',
+                textAlign: TextAlign.center,
+                style: ml == null
+                    ? F.cap.copyWith(color: p.ink3)
+                    : F.n24.copyWith(color: p.ink),
+                maxLines: 1,
+              ),
+            ),
           ),
         ),
         _WaterStep(LucideIcons.plus, onUp),

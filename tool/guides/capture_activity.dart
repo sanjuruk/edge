@@ -9,7 +9,7 @@ import 'package:openstrap_edge/compute/manual_session.dart'; import 'package:ope
 import 'package:openstrap_edge/data/day_label.dart'; import 'package:openstrap_edge/data/db.dart';
 import 'package:openstrap_edge/data/local_repository_impl.dart'; import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/models/activity_suggestion.dart'; import 'package:openstrap_edge/ui2/activity/picker.dart';
-import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileAvatar; import 'package:openstrap_edge/data/journal_fields.dart'
+import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton; import 'package:openstrap_edge/data/journal_fields.dart'
     show JournalFieldSpec, JournalMetricValue; import 'package:openstrap_edge/ui2/guides/guide.dart';
 import 'package:openstrap_edge/ui2/guides/guide_catalogue.dart'; import 'package:openstrap_edge/ui2/guides/guide_run.dart';
 import 'package:openstrap_edge/ui2/guides/guide_runner.dart'; import 'package:openstrap_edge/ui2/guides/guide_step_card.dart';
@@ -25,7 +25,7 @@ List<Guide> get _guides => [
 // Independent review inventory: a catalogue edit must update the capture path.
 const _steps = <String, List<String>>{ 'heart-rate-zones': ['open-strain', 'open-zones', 'set-own-zones'],
   'alarm-schedule': ['open-alarm', 'add-alarm'], 'add-nap': ['open-naps', 'log-nap'],
-  'remove-detected': ['open-detected', 'discard'], 'fix-sleep-times': ['change-times', 'back-to-automatic'],
+  'remove-detected': ['open-detected', 'discard'], 'fix-sleep-times': ['change-times'],
   'delete-workout': ['open-history', 'delete-session'], 'start-workout': ['start-card', 'choose-activity', 'start', 'finish'],
   'log-past-workout': ['open-history', 'log-past', 'log-it'], };
 // Only the hardware boundary is simulated: the real alarm screen and schedule persistence still execute. No radio or wearer device is used for review media.
@@ -114,6 +114,9 @@ Future<void> _advance( WidgetTester t, LiveGuideApp app, Guide guide, GuideStep 
   if (guide.id == 'alarm-schedule' && step.id == 'add-alarm') { expect(find.byType(BottomSheet), findsOneWidget);
     await path.frames('add-alarm: editor sheet'); await path.tap(const Offset(4, 8), 'add-alarm: dismiss editor barrier');
     await path.frames('add-alarm: return to Done'); }
+  if (guide.id == 'start-workout' && step.id == 'finish') { expect(find.byType(BottomSheet), findsOneWidget);
+    await path.frames('finish: confirm sheet'); await path.tap(const Offset(4, 8), 'finish: dismiss confirm barrier');
+    await path.frames('finish: return to Done'); }
   if (guide.id == 'heart-rate-zones' && step.id == 'set-own-zones') { expect(find.byType(BottomSheet), findsOneWidget);
     await path.frames('set-own-zones: edit sheet'); await path.tap(const Offset(4, 8), 'set-own-zones: dismiss editor barrier');
     await path.frames('set-own-zones: return to Done'); } if (guide.id == 'start-workout' && step.id == 'choose-activity') {
@@ -136,7 +139,7 @@ Future<void> _advance( WidgetTester t, LiveGuideApp app, Guide guide, GuideStep 
     expect( app.state.reanalyzing, isFalse, reason: '${step.id} worker completed before DB reset', ); await path.frames('${step.id}: saved state', count: 4); } }
 Future<Map<String, Object?>> _offPath( WidgetTester t, Guide guide, GuideRun run, GlobalKey captureKey, String directory, ) async {
   final l = lookupAppLocalizations(const Locale('en')); final dimControl = switch (guide.id) {
-    'heart-rate-zones' || 'remove-detected' => find.byType(ProfileAvatar), 'fix-sleep-times' => find.text(l.sleepDetailEditNaps), _ => null, };
+    'heart-rate-zones' || 'remove-detected' => find.byType(ProfileButton), 'fix-sleep-times' => find.text(l.sleepDetailEditNaps), _ => null, };
   // Navigation-target steps make every other card a pointer-blocking skeleton. Other first-step dim controls either stay on the same page or are accepted
   // shortcuts within the guide. Capture their real off-path state via a tab, and record this evidence limitation instead of changing production paint.
   final controlFinder = dimControl ?? find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Tab').at(0);
@@ -158,7 +161,7 @@ Future<Map<String, Object?>> _offPath( WidgetTester t, Guide guide, GuideRun run
     'shapeKinds': overlay.paintedShapes .map((s) => s.kind.name) .toSet() .toList(), }; }
 void main() { TestWidgetsFlutterBinding.ensureInitialized(); final enabled = _output?.isNotEmpty ?? false; setUpAll(() async {
     if (!enabled) return; expect( _guides.map((g) => g.id), unorderedEquals(_steps.keys), reason: 'all eight review paths must match the shipped catalogue', );
-    await loadFonts(); // Manrope and Barlow Condensed, including bundled weights.
+    await loadFonts(); // Manrope, including bundled weights.
     await skLoadAppFonts(); // Package-scoped Lucide and SDK MaterialIcons too.
     sqfliteFfiInit(); databaseFactory = databaseFactoryFfi; LocalDb.dbName = 'guide_activity_shots_test.db'; await _resetDb(); });
   tearDownAll(() async { if (enabled) await LocalDb.close(); }); for (final guide in _guides) {

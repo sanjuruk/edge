@@ -157,10 +157,17 @@ class ReadinessData {
     );
   }
 
-  static Future<ReadinessData> load(LocalRepository repo) async {
+  static Future<ReadinessData> load(LocalRepository repo,
+      [AppLocalizations? l]) async {
     final today = await repo.getToday();
     final cd = await repo.getInsights();
     final chart = await repo.getChart('recovery');
+
+    // The same 90 days History counts, so the dated night is one it shows.
+    final scored = [
+      for (final p in pointsOf(chart))
+        if ((daysBehind(p.t) ?? -1) case >= 0 && < 90) p,
+    ];
 
     final daily = today['daily'];
     final gb = cd['readiness_glassbox'];
@@ -172,7 +179,7 @@ class ReadinessData {
     final readiness = head['recovery_state'] == 'provisional'
         ? metricOf(daily is Map ? daily['readiness_provisional'] : null)
         : overnightMetric(
-            today, daily is Map ? daily['readiness'] : null);
+            today, daily is Map ? daily['readiness'] : null, l);
 
     final series = denseDays(pointsOf(chart), 90);
     return ReadinessData(
@@ -193,7 +200,11 @@ class ReadinessData {
       ],
       inputsUsed: (v['inputs_used'] as num?)?.toInt() ?? 0,
       insightsStale: staleReasonOf(cd),
-      heldOverNight: heldOverNightOf(today),
+      // The held-over night is the last one with SLEEP, which need not have a
+      // score. Date the sentence from the history below it, so the two agree.
+      heldOverNight: heldOverNightOf(today) == null || scored.isEmpty
+          ? null
+          : dayLabelOf(DateTime.fromMillisecondsSinceEpoch(scored.last.t * 1000)),
       series: series,
       measuredLately: await _measuredLately(repo, series),
       anchor: DateTime.now(),
@@ -234,7 +245,7 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
   @override
   Future<ReadinessData> read(LocalRepository repo) =>
       requestedDay == todayLabel()
-          ? ReadinessData.load(repo)
+          ? ReadinessData.load(repo, AppLocalizations.of(context))
           : ReadinessData.loadForDay(repo, requestedDay!);
 
   // Opened with no day: every read is today's, so a retry after midnight reads
@@ -260,7 +271,14 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     super.showDay(next);
   }
 
-  int? _pick;
+  /// A notifier, so a scrub rebuilds only the history chart and its panel.
+  final _pick = ValueNotifier<int?>(null);
+
+  @override
+  void dispose() {
+    _pick.dispose();
+    super.dispose();
+  }
 
   // A dated score with no inputs, so the ring card and its sections mount.
   // The figure is a placeholder under the mask, never a score.
@@ -269,6 +287,16 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     day: todayLabel(),
     readiness: const Metric(value: 0, confidence: 1),
   );
+
+  /// The accepted reading, never [shape]: the ring holds it through a refresh.
+  RingReading _ringReading(ReadinessData? d) {
+    final v = d?.readiness.value;
+    return RingReading(
+      color: readinessBand(v).color,
+      frac: v == null ? null : d!.readiness.normalized(100),
+      muted: d?.provisional ?? false,
+    );
+  }
 
   @override
   Widget detail(BuildContext c, ReadinessData? value) {
@@ -316,9 +344,11 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
           // (every input already cleared its floor), so the first function
           // alone fell straight to the generic fallback for it.
           Builder(builder: (c) {
-            final diagReason = readinessInputShortfallNote(d.absentDiag) ??
+            final diagReason = readinessInputShortfallNote(d.absentDiag,
+                    metricName: 'recovery') ??
                 readinessUnstableBaselineNote(
-                    d.absentDiag?['note']?.toString());
+                    d.absentDiag?['note']?.toString(),
+                    metricName: 'recovery');
             // StatusCard.forMetric prefers a prose note already ON the
             // metric (`told`, via whyFromNote) over `why:` — deliberately,
             // for screen-authored text like the held-over "nothing synced
@@ -369,21 +399,20 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
             ]);
           }),
         ] else
-          Surface(
+          OwnLoading(child: Surface(
             child: Column(children: [
               SizedBox(
                 width: 150,
                 height: 150,
                 child: Stack(alignment: Alignment.center, children: [
-                  CustomPaint(
-                    size: const Size(150, 150),
-                    painter: Ring(d.readiness.normalized(100),
-                        d.provisional ? p.ink3 : p.mark(band.color),
-                        p.track,
-                        stroke: 14,
-                        t: animate(c, 1),
-                        solid: !d.provisional,
-                        background: p.card),
+                  RingDial(
+                    _ringReading(value),
+                    section: model.key,
+                    // Before anything is known the band is that of an empty score,
+                    // which would read as a poor one.
+                    placeholder: C.green,
+                    stroke: 14,
+                    size: 150,
                   ),
                   // The ring is a fixed 150 pt; at large text the score and
                   // its band label were 260 pt taller than its inside and ran
@@ -393,14 +422,17 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                     padding: const EdgeInsets.all(22),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Figure('${v.round()}',
-                            style: F.n48.copyWith(
-                                color: d.provisional ? p.ink3 : p.ink)),
-                        if (!bigText(c))
-                          Text(band.label,
-                              style: F.cap.copyWith(color: p.ink3)),
-                      ]),
+                      child: Slow(
+                        section: model.key,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Figure('${v.round()}',
+                              style: F.n48.copyWith(
+                                  color: d.provisional ? p.ink3 : p.ink)),
+                          if (!bigText(c))
+                            Text(band.label,
+                                style: F.cap.copyWith(color: p.ink3)),
+                        ]),
+                      ),
                     ),
                   ),
                 ]),
@@ -410,12 +442,20 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                 const SizedBox(height: S.x2),
                 Text(band.label, style: F.cap.copyWith(color: p.ink3)),
               ],
-              if (recoveryStateLine(d.head, l) case final note?) ...[
-                const SizedBox(height: S.x2),
-                Text(note, style: F.cap.copyWith(color: p.ink3)),
-              ],
+              // Mounted without a line too: a region that came with the line
+              // would show it at once, while the score is still under ink.
+              Slow(
+                section: model.key,
+                child: switch (recoveryStateLine(d.head, l)) {
+                  null => const SizedBox.shrink(),
+                  final note => Padding(
+                      padding: const EdgeInsets.only(top: S.x2),
+                      child: Text(note, style: F.cap.copyWith(color: p.ink3)),
+                    ),
+                },
+              ),
             ]),
-          ),
+          )),
 
         if (d.breakdown.isNotEmpty) ...[
           Section(
@@ -529,7 +569,8 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     final scored = [for (final v in win) ?v];
     // "Steady" is the usual band; abstains under two weeks of scored days.
     final band = usualRangeFor('readiness', scored, null);
-    final pick = _pick == null || _pick! >= win.length ? null : _pick;
+    int? picked() =>
+        (_pick.value ?? win.length) < win.length ? _pick.value : null;
     // The day the series was built for, never the day it is drawn.
     final n = d.anchor ?? DateTime.now();
     final behindToday = calendarDaysBetween(n, DateTime.now());
@@ -542,6 +583,11 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
       }
       return '${dayOf(i)} · ${v.round()} · ${readinessBand(v, l).label}';
     }
+
+    String dayName(int k) => dayNavLabel(
+        dayLabelOf(DateTime(n.year, n.month, n.day - (win.length - 1 - k))), l);
+    // Built once per screen build, not on every scrubbed day.
+    final span = [for (var k = 0; k < win.length; k++) dayName(k)];
 
     // A bar owns its whole column, so the finger picks the column it is in.
     int slot(double v) => (v * win.length).floor().clamp(0, win.length - 1);
@@ -588,12 +634,22 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                     axis: axis,
                     colorOf: (v) => p.on(readinessBand(v, l).color)),
               )
-            : Scrubber(
+            : ValueListenableBuilder<int?>(
+                valueListenable: _pick,
+                builder: (c, _, _) {
+                  final pick = picked();
+                  return Scrubber(
                 value: pick == null ? null : (pick + .5) / win.length,
                 step: 1 / win.length,
                 label: l?.readinessDetailTitle ?? 'Recovery',
                 describe: (v) => says(slot(v)),
-                onChanged: (v) => setState(() => _pick = slot(v)),
+                onChanged: (v) {
+                  _pick.value = slot(v);
+                  // Past midnight: the axis labels move with the panel.
+                  if (calendarDaysBetween(n, DateTime.now()) != behindToday) {
+                    setState(() {});
+                  }
+                },
                 child: CustomPaint(
                   size: Size.infinite,
                   painter: Bars(win, p.on(C.green),
@@ -602,6 +658,8 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                       axis: axis,
                       colorOf: (v) => p.on(readinessBand(v, l).color)),
                 ),
+              );
+                },
               ),
       ),
       // Always there: the newest scored day at rest, or the day the page is for
@@ -610,7 +668,10 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
       // the same reading in print.
       if (win.length >= 2) ...[
         const SizedBox(height: S.x3),
-        Builder(builder: (c) {
+        ValueListenableBuilder<int?>(
+            valueListenable: _pick,
+            builder: (c, _, _) {
+          final pick = picked();
           var latest = win.length - 1;
           while (d.day == null && latest > 0 && win[latest] == null) {
             latest--;
@@ -618,17 +679,11 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
           final i = pick ?? latest;
           final v = win[i];
           final band = v == null ? null : readinessBand(v, l);
-          String dayName(int k) {
-            final day =
-                dayLabelOf(DateTime(n.year, n.month, n.day - (win.length - 1 - k)));
-            return dayNavLabel(day, l);
-          }
-
           return ChartPanel(
             time: pick == null && v == null && d.day == null
                 ? null
                 : dayName(i),
-            timeSpan: [for (var k = 0; k < win.length; k++) dayName(k)],
+            timeSpan: span,
             scrubbed: pick != null,
             color: p.on(C.green),
             cells: [

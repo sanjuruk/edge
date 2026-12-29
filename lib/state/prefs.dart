@@ -114,7 +114,6 @@ class Prefs {
 
   /// The three-tab bar's index (Today, Activity, Health).
   static const String shellTabV3 = 'ui.shell_tab.v3';
-  static const String recapRange = 'ui.recap_range';
   static const String workoutsRange = 'ui.workouts_range';
 
   /// Automatic local backup: the chosen cadence, and when one last ran.
@@ -148,10 +147,6 @@ class Prefs {
   /// turned on, in epoch seconds, so only naps that end after that are logged
   /// without asking: switching it on never rewrites days already past.
   static const String napAutoLogSinceSec = 'activity.nap_auto_log_since_sec';
-
-  /// Per-metric range toggle on the shared MetricScreen (Today/Week/Month/3M).
-  /// Keyed by the metric id so Sleep / Heart / Body each remember independently.
-  static String metricTab(String metric) => 'ui.metric_tab.$metric';
 
   /// One-shot: a second framed band's ASK provisioning is requested and should
   /// run at the next start-up, before anything touches flutter_blue_plus (the
@@ -249,4 +244,6 @@ class Prefs {
   /// The illness watch slid off Today: `night|state` it was about. See
   /// `HomeData.watchDismissed` for when it returns.
   static const String watchDismissed = 'ui.watch_dismissed';
+  /// The finished year whose wrap was watched, so its card leaves Home.
+  static const String yearWrapWatched = 'ui.year_wrap_watched';
 }

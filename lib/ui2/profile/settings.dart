@@ -15,7 +15,7 @@ import 'voice_cues_screen.dart';
 //     field that implies an account.
 
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, visibleForTesting;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, listEquals, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
     show Clipboard, ClipboardData, FilteringTextInputFormatter;
@@ -24,6 +24,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../compute/hr_max.dart' show plausibleMaxHr;
 import '../../compute/profile.dart'
     show plausibleAgeYears, plausibleHeightCm, plausibleWeightKg;
 import '../../data/off_lookup.dart';
@@ -279,7 +280,38 @@ class _MoreSettingsState extends State<MoreSettings>
 
   @override
   Widget build(BuildContext c) {
-    final app = c.watch<AppState>();
+    // Only what the rows draw: AppState notifies about once a second with a
+    // band live. A field read below but missing here goes stale.
+    c.select((AppState a) => (
+          a.reanalyzing,
+          a.reanalyzeProgress,
+          a.isPaired,
+          a.cycleTrackingEnabled,
+          a.autoPause,
+          a.bedtimeGuardEnabled,
+          a.zoneAlertEnabled,
+          a.zoneAlertTargetZone,
+          !a.isConnected || a.engine.isWhoopLink,
+          a.hrBroadcastEnabled,
+          a.hrBroadcastBusy,
+          a.phoneStepsEnabled,
+          a.sleepHmmStagesEnabled,
+          a.countRepsEnabled,
+          a.telemetryConsent,
+          a.healthShareConsent,
+          a.updateChecksAvailable,
+          a.updateChecksEnabled,
+          a.updateAvailable,
+          a.updateMandatory,
+          a.hrAlertEnabled ? a.hrAlertTarget : null,
+          // Stored values a backup restore rewrites under this screen.
+          offLookupAllowed,
+          workoutMapOn,
+          liveMapOn,
+          Prefs.logDayRollover,
+          AppLock.instance.enabled,
+        ));
+    final app = c.read<AppState>();
     final units = c.watch<UnitsController>();
     final theme = c.watch<ThemeController>();
     final clock = c.watch<ClockFormatController>();
@@ -348,6 +380,8 @@ class _MoreSettingsState extends State<MoreSettings>
       onOpenOemAutostart: app.openOemAutostartSettings,
       phoneSteps: app.phoneStepsEnabled,
       sleepHmm: app.sleepHmmStagesEnabled,
+      countReps: app.countRepsEnabled,
+      showCountReps: !app.isConnected || app.engine.isWhoopLink,
       telemetry: app.telemetryConsent,
       barcodeLookup: offLookupAllowed,
       // Shown when the build has the feature OR when this install already
@@ -360,7 +394,6 @@ class _MoreSettingsState extends State<MoreSettings>
       updateChecks: app.updateChecksEnabled,
       updateAvailable: app.updateAvailable,
       updateMandatory: app.updateMandatory,
-      onEditProfile: () => goto(c, const EditProfile()),
       onAlarm: () => goto(c, const AlarmScreen()),
       onNotifications: () => goto(c, const NotificationSettings()),
       onData: () => goto(c, const DataScreen()),
@@ -416,6 +449,7 @@ class _MoreSettingsState extends State<MoreSettings>
       },
       onToggleSleepHmm: () =>
           app.setSleepHmmStages(!app.sleepHmmStagesEnabled),
+      onToggleCountReps: () => app.setCountReps(!app.countRepsEnabled),
       onToggleTelemetry: () async {
         final messenger = ScaffoldMessenger.of(c);
         final saveFailed = AppLocalizations.of(c)?.settingsBarcodeSaveFailed;
@@ -554,10 +588,9 @@ Future<void> toggleHealthSync(AppState app) async {
     case HealthLinkState.notInstalled:
     case HealthLinkState.needsUpdate:
       await app.installHealthConnect();
+    // Just declined: the row says so and opens Health Connect on tap, rather
+    // than throwing the user into it.
     case HealthLinkState.needsPermission:
-      // Android only sends the user to Health Connect's own screen; on iOS
-      // there is nothing to open, and `openSettings` is a no-op there.
-      await app.openHealthConnect();
     case HealthLinkState.ready:
     case HealthLinkState.unsupported:
     case HealthLinkState.unknown:
@@ -801,9 +834,21 @@ Future<void> _confirmReset(BuildContext c, AppState app) async {
   if (ok != true || !c.mounted) return;
   final messenger = ScaffoldMessenger.of(c);
   String? backupCleanupError;
+  // The wipe takes a while: show it, and keep a second tap out.
+  final nav = Navigator.of(c, rootNavigator: true);
+  showDialog<void>(
+    context: c,
+    animationStyle: sheetMotion(c),
+    barrierDismissible: false,
+    builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog.adaptive(
+            content: Text(l?.settingsResetting ?? 'Deleting everything…'))),
+  );
   try {
     backupCleanupError = await app.resetAllData();
   } catch (e) {
+    nav.pop();
     if (c.mounted) {
       ScaffoldMessenger.of(c).showSnackBar(SnackBar(
         content: Text(l?.dataFailed(e.toString()) ?? 'Failed: $e'),
@@ -811,10 +856,11 @@ Future<void> _confirmReset(BuildContext c, AppState app) async {
     }
     return;
   }
+  CommunityNudge.resetSession();
   // resetAllData swaps the gate to Welcome, which is UNDER this screen —
   // without this the user stays on Settings, reading a profile that has been
   // deleted.
-  if (c.mounted) backToRoot(c);
+  nav.popUntil((r) => r.isFirst);
   if (backupCleanupError != null && messenger.mounted) {
     messenger.showSnackBar(SnackBar(
       content: Text(l?.settingsResetBackupWarning ??
@@ -853,7 +899,7 @@ Future<void> _toggleHrBroadcast(BuildContext c, AppState app) async {
   if (!app.isConnected) {
     messenger.showSnackBar(SnackBar(
       content: Text(l?.settingsHrBroadcastNeedConnection ??
-          'Connect to your strap first'),
+          'Connect to your band first'),
     ));
     return;
   }
@@ -862,9 +908,9 @@ Future<void> _toggleHrBroadcast(BuildContext c, AppState app) async {
   messenger.showSnackBar(SnackBar(
     content: Text(r == HrBroadcastResult.notSaved
         ? (l?.settingsHrBroadcastNotSaved ??
-            'Strap updated, but the setting could not be saved')
+            'Band updated, but the setting could not be saved')
         : (l?.settingsHrBroadcastFailed ??
-            'Could not update strap — try again when connected')),
+            "Couldn't update the band. Try again when it's connected.")),
   ));
 }
 
@@ -888,6 +934,7 @@ class MoreSettingsView extends StatelessWidget {
 
   /// EXPERIMENTAL HMM sleep staging (PR #628 review) — off by default.
   final bool sleepHmm;
+  final bool countReps, showCountReps;
 
   /// The live-workout HR-zone-crossing haptic. Off by default; [zoneAlertZone]
   /// (1..5) is only meaningful — and only drawn — while this is on.
@@ -957,8 +1004,7 @@ class MoreSettingsView extends StatelessWidget {
   /// double-tap, step calibration). Default true (gallery, tests).
   final bool hasBand;
 
-  final VoidCallback? onEditProfile,
-      onAlarm,
+  final VoidCallback? onAlarm,
       onNotifications,
       onData,
       onAutomation,
@@ -968,6 +1014,7 @@ class MoreSettingsView extends StatelessWidget {
       onToggleVitalsOnly,
       onTogglePhoneSteps,
       onToggleSleepHmm,
+      onToggleCountReps,
       onToggleTelemetry,
       onToggleBarcodeLookup,
       onToggleAppLock,
@@ -1002,6 +1049,8 @@ class MoreSettingsView extends StatelessWidget {
     this.onOpenOemAutostart,
     this.phoneSteps = false,
     this.sleepHmm = false,
+    this.countReps = false,
+    this.showCountReps = true,
     this.telemetry = false,
     this.barcodeLookup = true,
     this.cycleTracking = false,
@@ -1029,7 +1078,6 @@ class MoreSettingsView extends StatelessWidget {
     this.onVersionTap,
     this.onToggleDev,
     this.onGallery,
-    this.onEditProfile,
     this.onAlarm,
     this.hasBand = true,
     this.onNotifications,
@@ -1041,6 +1089,7 @@ class MoreSettingsView extends StatelessWidget {
     this.onToggleVitalsOnly,
     this.onTogglePhoneSteps,
     this.onToggleSleepHmm,
+    this.onToggleCountReps,
     this.onToggleTelemetry,
     this.onToggleBarcodeLookup,
     this.onToggleAppLock,
@@ -1090,7 +1139,7 @@ class MoreSettingsView extends StatelessWidget {
                   SetRow(LucideIcons.alarmClock,
                       l?.settingsAlarmRowTitle ?? 'Alarm',
                       sub: l?.settingsAlarmRowSub ??
-                          'Buzzes on your wrist, on the band’s own clock',
+                          'Buzzes on your wrist',
                       onTap: onAlarm),
                   SetRow(LucideIcons.moon,
                       l?.settingsBedtimeGuardRowTitle ?? 'Bedtime guard',
@@ -1130,6 +1179,16 @@ class MoreSettingsView extends StatelessWidget {
                                   ?.settingsDoubleTapRowSub ??
                               'What a double-tap on the band does',
                           onTap: () => goto(c, const BandGestures()))),
+                  if (showCountReps)
+                    SetRow(
+                      LucideIcons.repeat2,
+                      l?.settingsCountRepsRowTitle ?? 'Count reps',
+                      sub: l?.settingsCountRepsRowSub ??
+                          'Curls and triceps, band arm only. Experimental, numbers may be wrong',
+                      value: countReps ? on : off,
+                      chevron: false,
+                      onTap: onToggleCountReps,
+                    ),
                   if (showHrBroadcast)
                     SetRow(
                       LucideIcons.radio,
@@ -1189,7 +1248,9 @@ class MoreSettingsView extends StatelessWidget {
                       onTap: () => pickLanguage(c))),
                   SetRow(LucideIcons.ruler,
                       l?.settingsUnitsRowTitle ?? 'Units',
-                      value: units, onTap: onCycleUnits),
+                      value: units,
+                      chevron: false,
+                      onTap: onCycleUnits),
                   SetRow(LucideIcons.clock,
                       l?.settingsClockFormatRowTitle ?? 'Time format',
                       value: switch (clockFormat) {
@@ -1200,6 +1261,7 @@ class MoreSettingsView extends StatelessWidget {
                         ClockFormat.h12 =>
                           l?.settingsClockFormat12h ?? clockFormat.label,
                       },
+                      chevron: false,
                       onTap: onCycleClockFormat),
                   SetRow(LucideIcons.sunMoon,
                       l?.settingsLogDayRowTitle ?? 'Day rolls over at',
@@ -1228,7 +1290,9 @@ class MoreSettingsView extends StatelessWidget {
                 settingsGroup(c, l?.settingsGroupAppearance ?? 'Appearance', [
                   SetRow(LucideIcons.sun,
                       l?.settingsThemeRowTitle ?? 'Theme',
-                      value: appearance, onTap: onCycleAppearance),
+                      value: appearance,
+                      chevron: false,
+                      onTap: onCycleAppearance),
                   if (appIcon != null)
                     _IconRow(chosen: appIcon!, onPick: onPickIcon),
                   SetRow(LucideIcons.activity,
@@ -1363,8 +1427,7 @@ class MoreSettingsView extends StatelessWidget {
                       l?.settingsBarcodeLookupRowTitle ??
                           'Look barcodes up online',
                       sub: l?.settingsBarcodeLookupRowSub ??
-                          'Sends a scanned barcode to openfoodfacts.org. '
-                              'Nothing about you goes with it',
+                          'Sends a scanned barcode to openfoodfacts.org',
                       toggle: barcodeLookup,
                       onTap: onToggleBarcodeLookup),
                   SetRow(LucideIcons.lock,
@@ -1407,8 +1470,11 @@ class MoreSettingsView extends StatelessWidget {
                       // The row states the asymmetry rather than leaving it to
                       // the screen: someone on an iPhone should learn what they
                       // are not getting before they tap into it.
-                      sub: l?.settingsTaskerShortcutsRowSub ??
-                          'Buzz the band from other apps. On Android they can react to it too',
+                      sub: defaultTargetPlatform == TargetPlatform.android
+                          ? (l?.settingsAutomationSubAndroid ??
+                              'React to a sync, or buzz the band')
+                          : (l?.settingsAutomationSubIos ??
+                              'Buzz the band from a shortcut'),
                       onTap: onAutomation),
                 ]),
                 // How a non-WHOOP wearable's numbers are drawn. Developer
@@ -1430,7 +1496,7 @@ class MoreSettingsView extends StatelessWidget {
                       l?.settingsNoticesLicencesRowTitle ??
                           'Notices and licences',
                       sub: l?.settingsNoticesLicencesRowSub ??
-                          'Who this app is not, and whose data it uses',
+                          'Trademarks, data sources, open-source licences',
                       external: true,
                       onTap: () => launchUrl(
                           Uri.parse(
@@ -1661,6 +1727,8 @@ class NotificationSettingsView extends StatelessWidget {
                     if (!VitalsOnlyMode.instance.on)
                     SetRow(LucideIcons.activity,
                         l?.settingsRecoveryReadyRowTitle ?? 'Recovery ready',
+                        sub: l?.settingsRecoveryReadyRowSub ??
+                            'Also when your athlete type changes',
                         toggle: prefs.recoveryEnabled,
                         chevron: false,
                         onTap: () => set(prefs.copyWith(
@@ -1850,8 +1918,8 @@ class NotificationSettingsView extends StatelessWidget {
                   settingsGroup(c, l?.settingsGroupQuietHours ?? 'Quiet hours', [
                     SetRow(LucideIcons.moon,
                         l?.settingsQuietHoursRowTitle ?? 'Quiet hours',
-                        sub: l?.settingsQuietHoursRowSub ??
-                            'Nothing buzzes inside this window',
+                        sub: l?.settingsQuietHoursRowSubHeld ??
+                            'Skips notifications in this window. Your alarm and any medication reminders you turned on still go off',
                         toggle: prefs.quietEnabled,
                         chevron: false,
                         onTap: () => set(
@@ -2101,10 +2169,13 @@ class EditProfile extends StatelessWidget {
             'age',
             'height_cm',
             'weight_kg',
+            'max_hr',
           ])
             k: fields[k],
         });
-        if (c.mounted) Navigator.of(c).maybePop();
+        // Awaited: the pop must run while the form still counts as saving, or
+        // it asks to discard what was just saved.
+        if (c.mounted) await Navigator.of(c).maybePop();
       },
     );
   }
@@ -2155,6 +2226,8 @@ class _EditProfileViewState extends State<EditProfileView> {
       TextEditingController(text: _u.heightField(widget.initial['height_cm'] as num?));
   late final _weight =
       TextEditingController(text: _u.weightField(widget.initial['weight_kg'] as num?));
+  late final _maxHr =
+      TextEditingController(text: _s(widget.initial['max_hr']));
   late String? _sex = (widget.initial['sex'] as String?)?.toLowerCase();
 
   /// The metric values the height/weight fields were last filled from, so an
@@ -2173,9 +2246,19 @@ class _EditProfileViewState extends State<EditProfileView> {
 
   static String _s(Object? v) => v == null ? '' : '$v';
 
+  /// What the form was last filled from, to tell an edit apart on the way out.
+  late final List<String?> _clean;
+  List<String?> get _fields =>
+      [_name.text, _age.text, _height.text, _weight.text, _sex, _maxHr.text];
+  bool get _dirty => !listEquals(_fields, _clean);
+
   @override
   void initState() {
     super.initState();
+    _clean = _fields;
+    for (final t in [_name, _age, _height, _weight, _maxHr]) {
+      t.addListener(() => setState(() {}));
+    }
     if (widget.onImport == null) return;
     lastImportAt(HealthImport.profile).then((at) {
       if (mounted) setState(() => _lastImport = at);
@@ -2211,6 +2294,15 @@ class _EditProfileViewState extends State<EditProfileView> {
           _weight.text = _u.weightField(_shownWeightKg);
         }
         _sex = (fields['sex'] as String?)?.toLowerCase() ?? _sex;
+        // The import has already saved these; they are not unsaved edits.
+        for (final (i, k) in const [
+          (1, 'age'),
+          (2, 'height_cm'),
+          (3, 'weight_kg'),
+          (4, 'sex'),
+        ]) {
+          if (fields.containsKey(k)) _clean[i] = _fields[i];
+        }
       }
       setState(() {
         _importNote = note;
@@ -2236,6 +2328,7 @@ class _EditProfileViewState extends State<EditProfileView> {
     _age.dispose();
     _height.dispose();
     _weight.dispose();
+    _maxHr.dispose();
     super.dispose();
   }
 
@@ -2253,10 +2346,13 @@ class _EditProfileViewState extends State<EditProfileView> {
     final age = Typed.of(_age.text);
     final height = Typed.of(_height.text);
     final weight = Typed.of(_weight.text);
+    final maxHr = Typed.of(_maxHr.text);
+    final maxHrName = l?.settingsMaxHrFieldName ?? 'Maximum heart rate';
     final bad = [
       if (age.bad) (l?.settingsAgeFieldLabel ?? 'Age'),
       if (height.bad) uiText(context, _u.heightLabel),
       if (weight.bad) uiText(context, _u.weightLabel),
+      if (maxHr.bad) maxHrName,
     ];
     if (bad.isNotEmpty) {
       sayUnreadable(context, bad);
@@ -2281,6 +2377,7 @@ class _EditProfileViewState extends State<EditProfileView> {
         uiText(context, _u.heightLabel),
       if (weightKg != null && !plausibleWeightKg(weightKg))
         uiText(context, _u.weightLabel),
+      if (maxHr.value case final m? when !plausibleMaxHr(m)) maxHrName,
     ];
     if (off.isNotEmpty) {
       sayImplausible(context, off);
@@ -2297,6 +2394,7 @@ class _EditProfileViewState extends State<EditProfileView> {
         // Typed in the units on the label, stored in metric.
         'height_cm': heightCm,
         'weight_kg': weightKg,
+        'max_hr': maxHr.value?.round(),
       });
     } catch (e) {
       if (mounted) {
@@ -2313,7 +2411,19 @@ class _EditProfileViewState extends State<EditProfileView> {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
-    return Scaffold(
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        // A save pops while the form still reads as edited.
+        if (_saving ||
+            !_dirty ||
+            await confirmDiscard(
+                c, l?.discardChangesTitle ?? 'Discard changes?')) {
+          if (c.mounted) Navigator.of(c).pop();
+        }
+      },
+      child: Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
         bottom: false,
@@ -2321,12 +2431,17 @@ class _EditProfileViewState extends State<EditProfileView> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
             child: NavBar(l?.settingsEditProfileNavTitle ?? 'Edit profile',
+                // "Speichern" does not fit the one-icon slot.
+                trailingWidth: 88,
                 trailing: Pressable(
                   semanticLabel: l?.actionSave ?? 'Save',
                   onTap: _save,
-                  child: Text(l?.actionSave ?? 'Save',
-                      style: F.body.copyWith(
-                          color: p.on(C.green), fontWeight: FontWeight.w600)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(l?.actionSave ?? 'Save',
+                        style: F.body.copyWith(
+                            color: p.on(C.green), fontWeight: FontWeight.w600)),
+                  ),
                 )),
           ),
           Expanded(
@@ -2361,9 +2476,9 @@ class _EditProfileViewState extends State<EditProfileView> {
                   const SizedBox(height: S.x2),
                   Text(
                       l?.profileSetupOtherSexNote ??
-                          'Calories use the mean of the two published sets. '
-                              'Training load and strain have only two published '
-                              'constants and no third, so they use the male pair.',
+                          'Calories use an average of the male and female '
+                              'formulas. Training load and strain use the male '
+                              'formula.',
                       style: F.cap.copyWith(color: p.ink3, height: 1.45)),
                 ],
                 const SizedBox(height: S.x4),
@@ -2395,12 +2510,27 @@ class _EditProfileViewState extends State<EditProfileView> {
                           'unavailable.',
                   icon: LucideIcons.info,
                 ),
+                const SizedBox(height: S.x6),
+                _text(
+                    c,
+                    _maxHr,
+                    l?.settingsMaxHrFieldLabel ?? 'Maximum heart rate (bpm)',
+                    TextInputType.number),
+                const SizedBox(height: S.x2),
+                Text(
+                    l?.settingsMaxHrFieldHelp ??
+                        'Only if you know yours, for example from a test. It '
+                            'replaces the estimate from your age in strain, '
+                            'zones, calories and workout detection. Leave it '
+                            'blank to keep the estimate.',
+                    style: F.cap.copyWith(color: p.ink3, height: 1.45)),
                 ],
               ),
             ),
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -2425,7 +2555,7 @@ class _EditProfileViewState extends State<EditProfileView> {
           ),
           const SizedBox(height: S.x4),
           BigButton(
-            importLabel(_lastImport),
+            importLabel(_lastImport, l),
             icon: LucideIcons.scale,
             soft: true,
             onTap: _importing ? null : _import,
@@ -2569,17 +2699,16 @@ class _AutomationSettingsState extends State<AutomationSettings> {
                         children: [
                           Text(
                             android
-                                ? (l?.settingsBuzzFromShortcutAndroidBody ??
-                                    'Send '
-                                        'wtf.openstrap.openstrap_edge.BUZZ_STRAP '
-                                        'with this token as the “token” string '
-                                        'extra. Without it any app on the phone '
-                                        'could buzz your band.')
-                                : (l?.settingsBuzzFromShortcutIosBody ??
-                                    'This direction works on iOS: a shortcut you '
-                                        'run yourself can reach the app. What it '
-                                        'cannot do is run itself when the band '
-                                        'syncs.'),
+                                ? (l?.settingsBuzzFromShortcutAndroidSteps ??
+                                    'Send the broadcast '
+                                        'wtf.openstrap.openstrap_edge.BUZZ_STRAP with '
+                                        'Package set to wtf.openstrap.openstrap_edge '
+                                        'and this token as the “token” string extra. '
+                                        'Without both, nothing happens.')
+                                : (l?.settingsBuzzFromShortcutIosSteps ??
+                                    'In the Shortcuts app, add the “Buzz Band” action. '
+                                        'It buzzes only while Edge is connected to the '
+                                        'band.'),
                             style: F.body.copyWith(color: p.ink2, height: 1.4),
                           ),
                           if (android) ...[

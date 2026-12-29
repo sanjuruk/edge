@@ -140,12 +140,12 @@ void main() {
     final app = await _pump(t, const HealthScreen(data: HealthData()));
     final row = find.text('Stay awake');
     expect(find.textContaining('Not for driving'), findsOneWidget);
-    expect(find.textContaining('Do not rely on it while driving'), findsNothing);
+    expect(find.textContaining('do not rely on it while driving'), findsNothing);
 
     await t.ensureVisible(row);
     await t.tap(row);
     await t.pumpAndSettle();
-    expect(find.textContaining('Do not rely on it while driving'),
+    expect(find.textContaining('do not rely on it while driving'),
         findsOneWidget);
     expect(app.stayAwakeOn, isFalse, reason: 'reading is not agreeing');
 

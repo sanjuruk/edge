@@ -259,6 +259,28 @@ class _CompareDaysState extends State<CompareDays> {
     for (final k in compareKeys) CompareRow(k, null, null),
   ];
 
+  /// One measure. At big text the name takes its own line. Each day's value
+  /// is spoken with its day: the columns have no header of their own.
+  Widget _row(BuildContext c, P p, AppLocalizations? l, CompareRow r) {
+    Widget cell(String s, String? day, Color col) => Expanded(
+        flex: 2,
+        child: Text(s,
+            textAlign: TextAlign.end,
+            semanticsLabel: day == null ? null : '${prettyDay(day, l)}: $s',
+            style: F.body.copyWith(color: col)));
+    final name = Text(_label(r.key, l), style: F.body.copyWith(color: p.ink));
+    final values = [
+      cell(_fmt(r.key, r.a), _a, p.ink),
+      cell(_fmt(r.key, r.b), _b, p.ink),
+      cell(_fmtDiff(r.key, r.diff), null, p.ink2),
+    ];
+    return bigText(c)
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [name, Row(children: values)])
+        : Row(children: [Expanded(flex: 3, child: name), ...values]);
+  }
+
   /// The days stay on top, outside the loading rows, so a slow read never
   /// stops you from picking another.
   Widget _card(BuildContext c, P p, AppLocalizations? l, Widget rows) =>
@@ -288,27 +310,7 @@ class _CompareDaysState extends State<CompareDays> {
             if (i > 0) Divider(color: p.line, height: 1),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: S.x3),
-              child: Row(children: [
-                Expanded(
-                    flex: 3,
-                    child: Text(_label(rows[i].key, l),
-                        style: F.body.copyWith(color: p.ink))),
-                Expanded(
-                    flex: 2,
-                    child: Text(_fmt(rows[i].key, rows[i].a),
-                        textAlign: TextAlign.end,
-                        style: F.body.copyWith(color: p.ink))),
-                Expanded(
-                    flex: 2,
-                    child: Text(_fmt(rows[i].key, rows[i].b),
-                        textAlign: TextAlign.end,
-                        style: F.body.copyWith(color: p.ink))),
-                Expanded(
-                    flex: 2,
-                    child: Text(_fmtDiff(rows[i].key, rows[i].diff),
-                        textAlign: TextAlign.end,
-                        style: F.body.copyWith(color: p.ink2))),
-              ]),
+              child: _row(context, p, l, rows[i]),
             ),
           ],
         ]);

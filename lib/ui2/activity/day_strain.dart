@@ -27,6 +27,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/date_text.dart';
 import '../../l10n/decimal_text.dart';
 import '../../models/metric.dart' show whyFromNote;
+import '../../state/clock_format.dart' show dayAxisLabels;
 import '../screens/coach.dart' show AskCoachRow;
 import '../screens/detail_load.dart';
 import '../screens/home_screen.dart' show asOfText, hm;
@@ -62,6 +63,9 @@ class DayStrainData {
   /// number the maths saw.
   final num? maxHrUsed;
 
+  /// Whether [maxHrUsed] is the maximum the user typed, not the age estimate.
+  final bool maxHrEntered;
+
   /// TS-04 — which anchors THIS day's zone bars were binned on: 'karvonen'
   /// (observed ceiling + measured resting HR), 'observed' (measured ceiling
   /// only) or 'tanaka' (the age estimate). The bar's footnote states what the
@@ -94,6 +98,7 @@ class DayStrainData {
     this.strain,
     this.zoneMin,
     this.maxHrUsed,
+    this.maxHrEntered = false,
     this.zoneSource,
     this.zoneMaxHr,
     this.zoneLowerBpm,
@@ -199,6 +204,7 @@ class DayStrainData {
       strain: (s['strain'] as num?)?.toDouble(),
       zoneMin: zoneMin,
       maxHrUsed: s['max_hr_used'] as num?,
+      maxHrEntered: s['max_hr_source'] == 'entered',
       zoneSource: s['zone_source'] as String?,
       zoneMaxHr: s['zone_max_hr'] as num?,
       zoneLowerBpm: switch (s['zone_lower_bpm']) {
@@ -423,15 +429,12 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
       Surface(
         child: Column(children: [
           ChartFrame(
+            section: model.key,
             title: l?.dayStrainChartTitle ?? 'Strain through the day',
             unit: '0–21',
             height: 170,
             yAxis: axis,
-            xLabels: [
-              l?.dayTimelineMidnight ?? 'Midnight',
-              l?.dayTimelineNoon ?? 'Noon',
-              l?.dayTimelineMidnight ?? 'Midnight',
-            ],
+            xLabels: dayAxisLabels(),
             series: d.curve,
             footnote: l?.dayStrainChartFootnote(drawn) ??
                 'Effort above your usual waking pace, over $drawn recorded minutes.',
@@ -520,18 +523,23 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
         [
           l?.dayStrainInputsBase ??
               'How hard your heart worked while awake, from 0 to 21.',
-          if (max != null)
+          if (max != null && d.maxHrEntered)
+            l?.dayStrainInputsMaxHrEntered(max.round()) ??
+                'It uses the maximum heart rate you entered, '
+                    '${max.round()} bpm.'
+          else if (max != null)
             l?.dayStrainInputsMaxHr(max.round()) ??
                 'It uses a maximum of ${max.round()} bpm, estimated from your '
-                    'age and band, not measured.',
+                    'age, not measured.',
           // Said out loud because the zone bar above can now be banded on a
           // MEASURED ceiling while this number is still the age estimate, and
           // two different ceilings on one screen with nothing saying so is
           // exactly the defect TS-03a removed.
           if (max != null &&
+              !d.maxHrEntered &&
               (d.zoneSource == 'karvonen' || d.zoneSource == 'observed'))
             l?.dayStrainInputsMeasuredCeilingNote ??
-                'The zone bar uses your measured maximum. Strain does not, so the strain scores you have already seen stay the same.',
+                'The zone bar uses your measured maximum. Strain uses the estimate.',
           l?.dayStrainInputsRhrAnchor ??
               'It also uses your resting heart rate from the night before, '
                   'so a missed night changes it.',
