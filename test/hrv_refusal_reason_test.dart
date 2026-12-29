@@ -16,7 +16,7 @@ const _refusedNote = 'rmssd_refused:acf1=-0.388 — the NN successive '
     'differences are essentially differenced white noise';
 
 const _title = 'No HRV for last night';
-const _notYet = 'No value yet today.';
+const _notYet = 'Earlier days are under.';
 const _latestLine = 'No HRV for your latest night';
 
 Future<void> _pump(WidgetTester t, MetricData data) async {
