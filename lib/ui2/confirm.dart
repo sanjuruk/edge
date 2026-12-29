@@ -209,16 +209,44 @@ Future<T?> _pickSheet<T>(
 }
 
 /// Opens a [FormDialog] the way the phone opens its own alerts.
+///
+/// Pass every controller the dialog's fields use as [fields]. The future ends
+/// on the tap, but the dialog still builds its fields while it fades out, so
+/// they are disposed here, once it is gone, and never by the caller.
 Future<T?> showForm<T>(
   BuildContext c, {
   required WidgetBuilder builder,
+  List<ChangeNotifier> fields = const [],
   bool barrierDismissible = true,
 }) =>
     showAdaptiveDialog<T>(
       context: c,
       barrierDismissible: barrierDismissible,
-      builder: builder,
+      builder: (_) => _FormFields(fields, builder),
     );
+
+/// Disposes [fields] when the dialog leaves the tree.
+class _FormFields extends StatefulWidget {
+  const _FormFields(this.fields, this.builder);
+  final List<ChangeNotifier> fields;
+  final WidgetBuilder builder;
+
+  @override
+  State<_FormFields> createState() => _FormFieldsState();
+}
+
+class _FormFieldsState extends State<_FormFields> {
+  @override
+  void dispose() {
+    for (final f in widget.fields) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext c) => widget.builder(c);
+}
 
 /// A dialog that holds fields: the phone's own alert around the same content.
 /// Its [actions] are [FormAction]s.

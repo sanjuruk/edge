@@ -2513,7 +2513,8 @@ class _LiveStrengthState extends State<LiveStrength> {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     String? errorText;
-    final picked = await showForm<T>(c,
+    return showForm<T>(c,
+      fields: [ctrl],
       builder: (dc) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           void submit() {
@@ -2575,9 +2576,6 @@ class _LiveStrengthState extends State<LiveStrength> {
         },
       ),
     );
-    // Not disposed: the dialog's exit animation still builds the field after
-    // this returns, and a bare controller holds nothing once the field is gone.
-    return picked;
   }
 
   Future<void> _editWeight(BuildContext c, UnitsController? u) async {

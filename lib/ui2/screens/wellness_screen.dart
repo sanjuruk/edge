@@ -1169,6 +1169,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
   Future<String?> _askName(BuildContext c, String title, String hint) {
     final ctrl = TextEditingController();
     return showForm<String>(c,
+      fields: [ctrl],
       builder: (d) {
         final l = AppLocalizations.of(d);
         return FormDialog(
@@ -1196,7 +1197,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
           ],
         );
       },
-    ).whenComplete(ctrl.dispose);
+    );
   }
 }
 

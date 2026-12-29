@@ -984,6 +984,7 @@ class _WeightRow extends StatelessWidget {
     final ctrl = TextEditingController(text: u?.weightField(kg) ?? '');
     final l = AppLocalizations.of(c);
     return showForm<({double? value})>(c,
+      fields: [ctrl],
       builder: (dc) => FormDialog(
         title: Text(
           l?.journalComposeWeightToday ?? 'Weight today',
@@ -1058,7 +1059,7 @@ class _WeightRow extends StatelessWidget {
           ),
         ],
       ),
-    ).whenComplete(ctrl.dispose);
+    );
   }
 }
 

@@ -416,7 +416,8 @@ Future<EditSetResult?> showEditSetDialog(
   String? weightError;
   String? repsError;
 
-  final result = await showForm<EditSetResult>(context,
+  return showForm<EditSetResult>(context,
+    fields: [weightCtrl, repsCtrl],
     builder: (dc) => StatefulBuilder(
       builder: (ctx, setDialogState) {
         void submit() {
@@ -671,9 +672,6 @@ Future<EditSetResult?> showEditSetDialog(
       },
     ),
   );
-
-  // Controllers are not disposed: the dialog's exit animation still builds them.
-  return result;
 }
 
 /// Epley 1RM estimate — ALWAYS an estimate, never shown without saying so.
@@ -1652,12 +1650,11 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     final l = AppLocalizations.of(context);
     final u = _u;
     final shown = _machineDistance;
-    // Not disposed here: the dialog is still animating out with the field
-    // attached when this resumes. It goes with the route.
     final prefill = shown == null ? '' : displayFixed(shown, 2);
     final ctrl = TextEditingController(text: prefill);
     String? error;
     final meters = await showForm<double>(context,
+      fields: [ctrl],
       builder: (c) => StatefulBuilder(
         builder: (ctx, setDialogState) => FormDialog(
           title: Text(l?.workoutDistanceStatLabel ?? 'Distance'),

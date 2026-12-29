@@ -166,6 +166,7 @@ class _ConnectedAppsState extends State<ConnectedApps> {
   Future<(String, String)?> _apiKeyDialog() {
     final id = TextEditingController(), key = TextEditingController();
     return showForm<(String, String)>(context,
+      fields: [id, key],
       builder: (d) => FormDialog(
         scrollable: true,
         title: Text(uiText(d, 'Connect intervals.icu')),
@@ -189,10 +190,7 @@ class _ConnectedAppsState extends State<ConnectedApps> {
                   child: Text(uiText(d, 'Connect')))),
         ],
       ),
-    ).whenComplete(() {
-      id.dispose();
-      key.dispose();
-    });
+    );
   }
 
   // ── weather / calendar ────────────────────────────────────────────────────
@@ -300,6 +298,7 @@ class _ConnectedAppsState extends State<ConnectedApps> {
   Future<String?> _askIp() {
     final ip = TextEditingController();
     return showForm<String>(context,
+      fields: [ip],
       builder: (d) => FormDialog(
         title: Text(uiText(d, 'No bridge found')),
         content: TextField(

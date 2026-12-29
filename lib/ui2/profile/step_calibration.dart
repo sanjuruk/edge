@@ -244,12 +244,13 @@ class _StepCalibrationScreenState extends State<StepCalibrationScreen> {
     });
   }
 
-  Future<int?> _askCounted() async {
+  Future<int?> _askCounted() {
     final l = AppLocalizations.of(context);
     // Starts empty: a pre-filled target would be banked as the wearer's own
     // count by anyone who just taps Done.
     final ctrl = TextEditingController();
-    final out = await showForm<int>(context,
+    return showForm<int>(context,
+      fields: [ctrl],
       builder: (c) => FormDialog(
         title: Text(l?.stepCalHowManyCounted ?? 'How many steps did you count?'),
         content: TextField(
@@ -278,8 +279,6 @@ class _StepCalibrationScreenState extends State<StepCalibrationScreen> {
         ],
       ),
     );
-    ctrl.dispose();
-    return out;
   }
 
   Future<void> _finish() async {
