@@ -8,6 +8,7 @@ import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/theme/theme_controller.dart';
 import 'package:openstrap_edge/ui2/profile/connected_apps.dart';
 import 'package:openstrap_edge/ui2/profile/health_store.dart';
+import 'package:openstrap_edge/ui2/profile/profile.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,7 +47,12 @@ void main() {
     addTearDown(app.dispose);
     await pump(t, app: app);
     expect(find.text('Health Connect'), findsOneWidget);
-    expect(find.text('Off. Nothing is written to Health Connect'),
+    // Said once: the value beside the name, not a line under it as well.
+    expect(
+        find.descendant(
+            of: find.ancestor(
+                of: find.text('Health Connect'), matching: find.byType(SetRow)),
+            matching: find.text('Off')),
         findsOneWidget);
     await t.tap(find.text('Health Connect'));
     await t.pumpAndSettle();

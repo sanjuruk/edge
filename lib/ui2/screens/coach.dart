@@ -1697,7 +1697,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(uiText(c, 'Apple Intelligence'),
+              Text(AppLocalizations.of(c)?.coachAppleTitle ?? 'Apple Intelligence',
                   style: F.head.copyWith(color: p.ink)),
               Text(
                   uiText(
@@ -1711,7 +1711,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
             ]),
           ),
           Semantics(
-            label: uiText(c, 'Apple Intelligence'),
+            label: AppLocalizations.of(c)?.coachAppleTitle ?? 'Apple Intelligence',
             child: Switch.adaptive(
             value: _apple,
             // Off until the first availability check is in: nothing is saved

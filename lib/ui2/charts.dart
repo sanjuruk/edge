@@ -703,17 +703,23 @@ class Ring extends CustomPainter implements GuideRing {
   /// The day's target, drawn on top of the arc. Null draws none.
   final RingTarget? target;
 
+  /// Light and a rim over the flat colours, as on the buttons.
+  final bool glass;
+
   Ring(this.v, this.color, this.track,
       {this.stroke = 10,
       this.t = 1,
       this.solid = false,
       this.background,
-      this.target});
+      this.target,
+      bool? glass})
+      : glass = glass ?? !flatRings;
 
   @override
   void paint(Canvas cv, Size s) {
     paintSpiral(cv, s, stroke: stroke, track: track, colors: [color],
-        fractions: [v], t: t, solid: solid, background: background);
+        fractions: [v], t: t, solid: solid, glass: glass,
+        background: background);
     final g = target;
     if (g != null) _paintTarget(cv, s, g);
   }
@@ -774,6 +780,7 @@ class Ring extends CustomPainter implements GuideRing {
       o.track != track ||
       o.stroke != stroke ||
       o.background != background ||
+      o.glass != glass ||
       o.target != target;
 }
 
@@ -832,8 +839,12 @@ class StageRing extends CustomPainter implements GuideRing {
 
   final Color? background;
 
+  /// See [Ring.glass].
+  final bool glass;
+
   StageRing(this.arcs, this.track,
-      {this.stroke = 10, this.t = 1, this.background});
+      {this.stroke = 10, this.t = 1, this.background, bool? glass})
+      : glass = glass ?? !flatRings;
 
   @override
   void paint(Canvas cv, Size s) {
@@ -843,12 +854,14 @@ class StageRing extends CustomPainter implements GuideRing {
         colors: arcs.map((a) => a.color).toList(),
         fractions: arcs.map((a) => a.fraction).toList(),
         t: t,
+        glass: glass,
         background: background);
   }
 
   @override
   bool shouldRepaint(covariant StageRing o) =>
       o.track != track ||
+      o.glass != glass ||
       o.background != background ||
       o.stroke != stroke ||
       o.t != t ||
@@ -875,8 +888,12 @@ class DashedRing extends CustomPainter implements GuideRing {
   final double stroke;
   final int segments;
 
+  /// See [Ring.glass].
+  final bool glass;
+
   DashedRing(this.v, this.color, this.track,
-      {this.stroke = 10, this.segments = 24});
+      {this.stroke = 10, this.segments = 24, bool? glass})
+      : glass = glass ?? !flatRings;
 
   @override
   void paint(Canvas cv, Size s) {
@@ -900,6 +917,15 @@ class DashedRing extends CustomPainter implements GuideRing {
         false,
         paint..color = i < filled ? color : track,
       );
+      if (glass && i < filled) {
+        paintGlassArc(
+            cv,
+            (o) => Path()
+              ..addArc(Rect.fromCircle(center: c, radius: r + o),
+                  -pi / 2 + gap * i, dashSweep),
+            stroke: stroke,
+            ring: Rect.fromCircle(center: c, radius: r + stroke / 2));
+      }
     }
   }
 
@@ -909,6 +935,7 @@ class DashedRing extends CustomPainter implements GuideRing {
       o.color != color ||
       o.track != track ||
       o.segments != segments ||
+      o.glass != glass ||
       o.stroke != stroke;
 }
 
@@ -919,7 +946,11 @@ class MacroRing extends CustomPainter implements GuideRing {
   final double v;
   final Color color, track;
 
-  MacroRing(this.v, this.color, this.track);
+  /// See [Ring.glass].
+  final bool glass;
+
+  MacroRing(this.v, this.color, this.track, {bool? glass})
+      : glass = glass ?? !flatRings;
 
   @override
   void paint(Canvas cv, Size s) {
@@ -934,6 +965,11 @@ class MacroRing extends CustomPainter implements GuideRing {
         ..strokeWidth = 6
         ..color = track,
     );
+    Path line(double from, double by, double o) =>
+        Path()..addArc(Rect.fromCircle(center: c, radius: r + o), from, by);
+    if (glass) {
+      paintGlassTrack(cv, (o) => line(0, 2 * pi, o), stroke: 6, track: track);
+    }
     final sweep = 2 * pi * v.clamp(0, 1);
     if (sweep <= 0) return;
     cv.drawArc(
@@ -947,10 +983,15 @@ class MacroRing extends CustomPainter implements GuideRing {
         ..strokeCap = StrokeCap.round
         ..color = color,
     );
+    if (glass) {
+      paintGlassArc(cv, (o) => line(-pi / 2, sweep, o),
+          stroke: 6, ring: Rect.fromCircle(center: c, radius: r + 3));
+    }
   }
 
   @override
-  bool shouldRepaint(covariant MacroRing o) => o.v != v;
+  bool shouldRepaint(covariant MacroRing o) =>
+      o.v != v || o.glass != glass || o.color != color || o.track != track;
 }
 
 /// The four sleep lanes, top to bottom: awake, REM, light, deep.

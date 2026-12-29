@@ -575,9 +575,7 @@ Future<void> toggleHealthSync(AppState app) async {
 String healthSyncSub(
     BuildContext c, bool on, HealthLinkState state, String store) {
   final l = AppLocalizations.of(c);
-  if (!on) {
-    return l?.stateOff ?? 'Off';
-  }
+  if (!on) return ''; // the row says "Off" beside it
   return switch (state) {
     HealthLinkState.ready => l?.settingsHealthSyncReady(store) ??
         'Writes each day’s sleep, resting heart rate, '
@@ -604,9 +602,7 @@ String healthSyncSub(
 String healthStoreSub(BuildContext c, bool on, HealthLinkState state,
     String store, Map<String, HealthWriteAuth> perms) {
   final l = AppLocalizations.of(c);
-  if (!on) {
-    return l?.stateOff ?? 'Off';
-  }
+  if (!on) return ''; // the row says "Off" beside it
   final s = HealthPermissionSummary(perms);
   if (s.anyDenied) {
     return l?.settingsHealthSyncPermsDenied(s.denied, s.total, store) ??

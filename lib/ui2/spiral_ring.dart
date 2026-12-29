@@ -2,6 +2,60 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'theme.dart' show C;
+
+/// Whether rings draw as flat colour: Increase Contrast is on, and light on the
+/// arc would only cost contrast. Read by the painters, which have no context.
+bool get flatRings => WidgetsBinding
+    .instance.platformDispatcher.accessibilityFeatures.highContrast;
+
+/// The empty part of a glass ring: [track] as a shallow channel with a rim on
+/// both edges. The channel's own colour stays [track].
+void paintGlassTrack(Canvas canvas, Path Function(double offset) line,
+    {required double stroke, required Color track}) {
+  final dark = track.computeLuminance() < .2;
+  final rim = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = min(1.0, stroke * .12)
+    ..color = (dark ? C.white : C.n900)
+        .withValues(alpha: track.a * (dark ? .14 : .10));
+  final at = (stroke - rim.strokeWidth) / 2;
+  canvas.drawPath(line(at), rim);
+  canvas.drawPath(line(-at), rim);
+}
+
+/// Light on a filled arc, as on [P.glass]: a soft streak towards the outer
+/// edge, strongest at the top of the ring, and a shade along the inner edge.
+/// Drawn over the arc's own colour, which stays as it is between the two.
+/// [line] is the arc's centre line moved [offset] px outwards. No blur: three
+/// strokes make the streak soft, so an arc that is still moving stays cheap.
+void paintGlassArc(Canvas canvas, Path Function(double offset) line,
+    {required double stroke,
+    required Rect ring,
+    double strength = 1,
+    StrokeCap cap = StrokeCap.round}) {
+  Shader fade(Color c, double top, double bottom) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          c.withValues(alpha: top * strength),
+          c.withValues(alpha: bottom * strength),
+        ],
+      ).createShader(ring);
+  Paint pen(double width, Shader shader) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = cap
+    ..strokeWidth = width * stroke
+    ..shader = shader;
+  canvas.drawPath(line(-.36 * stroke),
+      pen(.16, fade(C.n900, .08, .2)));
+  final streak = line(.2 * stroke);
+  final light = fade(C.white, .22, .08);
+  for (final width in const [.42, .26, .12]) {
+    canvas.drawPath(streak, pen(width, light));
+  }
+}
+
 const double kSpiralSeparator = 1.5;
 
 /// Width of the lap separator: a LINE centred on the upper lap's outer edge,
@@ -117,6 +171,7 @@ void paintSpiral(Canvas canvas, Size size,
     required List<double> fractions,
     required double t,
     bool solid = true,
+    bool glass = false,
     Color? background}) {
   final center = Offset(size.width / 2, size.height / 2);
   final r0 = min(size.width, size.height) / 2 - stroke / 2;
@@ -129,6 +184,13 @@ void paintSpiral(Canvas canvas, Size size,
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
         ..color = track);
+  if (glass) {
+    paintGlassTrack(
+        canvas,
+        (o) => Path()..addOval(Rect.fromCircle(center: center, radius: r0 + o)),
+        stroke: stroke,
+        track: track);
+  }
   final progress = t.clamp(0.0, 1.0);
   final geometry = SpiralGeometry(stroke);
   // Saturation: laps past the one that reaches the floor would repaint it.
@@ -265,6 +327,30 @@ void paintSpiral(Canvas canvas, Size size,
         disc(p, p.to);
       }
       if (p.capStart && !late) disc(p, p.from);
+    }
+    if (glass) {
+      // One streak for the whole lap, so stage joins do not break it. On an
+      // arc of one lap it keeps inside the round ends.
+      final open = total <= 1;
+      final pull = open ? .1 * stroke / (2 * pi * r0) : 0.0;
+      final from = bandsFrom + pull, to = bandsTo - pull;
+      if (to > from) {
+        paintGlassArc(canvas, (o) {
+          final n = max(2, ((to - from) * 180).ceil());
+          final path = Path();
+          for (var i = 0; i <= n; i++) {
+            final s = from + (to - from) * i / n;
+            final at = pt(s, geometry.radiusAt(s, r0) + o);
+            i == 0 ? path.moveTo(at.dx, at.dy) : path.lineTo(at.dx, at.dy);
+          }
+          return path;
+        },
+            stroke: stroke,
+            ring: outer,
+            // An arc that is not a finished reading keeps its softer look.
+            strength: solid ? 1 : .6,
+            cap: open ? StrokeCap.round : StrokeCap.butt);
+      }
     }
   }
   if (once) canvas.restore();

@@ -312,7 +312,7 @@ LineChart(List<double> d, Color color,
            AxisSpec? axis})
 Bars(List<double> d, Color color,
      {int highlight = -1, double t = 1, AxisSpec? axis})
-Ring(double v, Color color, Color track, {double stroke = 10, double t = 1})
+Ring(double v, Color color, Color track, {double stroke = 10, double t = 1})  // glass unless Increase Contrast is on
 MacroRing(double v, Color color, Color track)
 Hypnogram(List<SleepStage> stages, P p, {double t = 1})  // awake/rem/light/deep
 ZoneRows(List<double> minutes, {List<num>? lowerBpm, String? title, footnote, bool compact})

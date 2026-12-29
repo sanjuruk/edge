@@ -17,6 +17,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'skeleton/guide_plot.dart';
+import 'spiral_ring.dart' show flatRings, paintGlassArc;
 import 'trend.dart' show kUsualMinDays;
 
 /// Half the arc's sweep: 300 degrees in all, leaving a 60 degree gap at the
@@ -90,6 +91,9 @@ class BaselineGauge extends CustomPainter implements GuideRing {
   final (String, String)? range;
   final TextStyle? labelStyle;
 
+  /// See [Ring.glass].
+  final bool glass;
+
   BaselineGauge(this.z,
       {required this.twoSided,
       required this.good,
@@ -98,7 +102,9 @@ class BaselineGauge extends CustomPainter implements GuideRing {
       required this.dot,
       required this.stroke,
       this.range,
-      this.labelStyle});
+      this.labelStyle,
+      bool? glass})
+      : glass = glass ?? !flatRings;
 
   /// Canvas angle for [z], 0 at the top centre.
   static double angleOf(double z) =>
@@ -126,6 +132,15 @@ class BaselineGauge extends CustomPainter implements GuideRing {
         GaugeZone.bad => bad,
       };
       cv.drawArc(rect, a0, angleOf(to) - a0, false, bar);
+    }
+    if (glass) {
+      final a0 = angleOf(-kGaugeMaxZ);
+      paintGlassArc(
+          cv,
+          (o) => Path()
+            ..addArc(rect.inflate(o), a0, angleOf(kGaugeMaxZ) - a0),
+          stroke: stroke,
+          ring: rect.inflate(stroke / 2));
     }
 
     // Only where there is room: the 56 pt big-text ring has none, and its
@@ -166,6 +181,7 @@ class BaselineGauge extends CustomPainter implements GuideRing {
       o.bad != bad ||
       o.dot != dot ||
       o.stroke != stroke ||
+      o.glass != glass ||
       o.range != range ||
       o.labelStyle != labelStyle;
 }

@@ -204,6 +204,61 @@ enum SW {
 
   // MARK: - Views
 
+  /// `paintGlassArc` (lib/ui2/spiral_ring.dart) over an arc drawn on the frame
+  /// edge: a soft streak of light near the outer edge, strongest at the top,
+  /// and a shade along the inner one. The arc's own colour stays as it is
+  /// between the two. Nothing where the system recolours the widget or
+  /// Increase Contrast is on: there the arc is one flat colour.
+  struct GlassArc: View {
+    let from: Double
+    let to: Double
+    let line: CGFloat
+    /// Where trim 0 sits, in degrees clockwise from 3 o'clock.
+    var turn: Double = -90
+
+    @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    private func streak(_ out: CGFloat, _ width: CGFloat, _ c: Color,
+                        _ top: Double, _ bottom: Double) -> some View {
+      Circle()
+        .inset(by: -out * line)
+        .trim(from: from, to: to)
+        .rotation(.degrees(turn))
+        .stroke(LinearGradient(colors: [c.opacity(top), c.opacity(bottom)],
+                               startPoint: .top, endPoint: .bottom),
+                style: StrokeStyle(lineWidth: width * line, lineCap: .round))
+    }
+
+    var body: some View {
+      if mode == .fullColor && contrast != .increased && to > from {
+        ZStack {
+          streak(-0.36, 0.16, .black, 0.06, 0.16)
+          streak(0.2, 0.42, .white, 0.22, 0.08)
+          streak(0.2, 0.26, .white, 0.22, 0.08)
+          streak(0.2, 0.12, .white, 0.22, 0.08)
+        }
+      }
+    }
+  }
+
+  /// `paintGlassTrack`: a rim on both edges of the empty ring.
+  struct GlassTrack: View {
+    let line: CGFloat
+    @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+      if mode == .fullColor && contrast != .increased {
+        let rim = SW.pal.ink.opacity(0.1)
+        ZStack {
+          Circle().inset(by: -line * 0.47).stroke(rim, lineWidth: line * 0.06)
+          Circle().inset(by: line * 0.47).stroke(rim, lineWidth: line * 0.06)
+        }
+      }
+    }
+  }
+
   /// Track circle + progress arc from 12 o'clock, round caps.
   struct Ring: View {
     let frac: Double
@@ -214,11 +269,13 @@ enum SW {
       let p = SW.pal
       ZStack {
         Circle().stroke(p.track, lineWidth: lineWidth)
+        GlassTrack(line: lineWidth)
         if frac > 0 {
           Circle()
             .trim(from: 0, to: min(frac, 1))
             .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
             .rotationEffect(.degrees(-90))
+          GlassArc(from: 0, to: min(frac, 1), line: lineWidth)
         }
       }
     }
@@ -477,6 +534,7 @@ enum SW {
             .stroke(zone.2, style: StrokeStyle(lineWidth: line, lineCap: .round))
             .rotationEffect(.degrees(120)) // trim 0 at 7 o'clock, the arc's start
         }
+        GlassArc(from: Self.at(-3), to: Self.at(3), line: line, turn: 120)
         ZStack {
           Circle().fill(p.card).frame(width: line * 2.1, height: line * 2.1)
           Circle().fill(dotColor(p)).frame(width: line * 1.6, height: line * 1.6)
@@ -512,6 +570,9 @@ enum SW {
             .stroke(i < lit ? color : p.track,
                     style: StrokeStyle(lineWidth: line, lineCap: .round))
             .rotationEffect(.degrees(-90))
+          if i < lit {
+            GlassArc(from: gap * Double(i), to: gap * Double(i) + gap * 0.3, line: line)
+          }
         }
         Image(systemName: symbol)
           .font(.system(size: size * 0.32, weight: .medium))
@@ -548,6 +609,7 @@ enum SW {
       let p = SW.pal
       ZStack {
         Circle().stroke(p.track, lineWidth: line)
+        GlassTrack(line: line)
         // Last stage first, so each earlier stage's end cap sits on top.
         ForEach(Array(spans.reversed().enumerated()), id: \.offset) { _, s in
           Circle()
@@ -555,6 +617,7 @@ enum SW {
             .stroke(s.0, style: StrokeStyle(lineWidth: line, lineCap: .round))
             .rotationEffect(.degrees(-90))
         }
+        GlassArc(from: 0, to: spans.last?.2 ?? 0, line: line)
         Image(systemName: symbol)
           .font(.system(size: size * 0.32, weight: .medium))
           .foregroundStyle(iconColor)
