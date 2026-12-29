@@ -857,14 +857,24 @@ class CoachEngine {
       }
       onStatus('Thinking…');
       _trimHistory();
+      // The last step may not ask for more data: whatever was read so far
+      // becomes the answer, instead of being thrown away.
+      final answerNow = i == maxIters - 1;
       final messages = <Map<String, dynamic>>[
-        {'role': 'system', 'content': _systemPrompt()},
+        {
+          'role': 'system',
+          'content': answerNow
+              ? '${_systemPrompt()}\n\n$kCoachAnswerNow'
+              : _systemPrompt(),
+        },
         ..._history,
       ];
 
-      final reply = await _chatWithRetry(messages);
-      final toolCalls = (reply['tool_calls'] as List?) ?? const [];
+      final reply = await _chatWithRetry(messages, answerNow: answerNow);
       final content = (reply['content'] as String?)?.trim();
+      if (answerNow && (content == null || content.isEmpty)) break;
+      final toolCalls =
+          answerNow ? const [] : (reply['tool_calls'] as List?) ?? const [];
       final responseState = <String, dynamic>{
         if (reply['_responses_output'] is List)
           '_responses_output': reply['_responses_output'],
@@ -992,9 +1002,10 @@ class CoachEngine {
   /// passes on its own: a dropped connection, or a busy or failing provider.
   /// Not after a timeout, which has already cost minutes.
   Future<Map<String, dynamic>> _chatWithRetry(
-      List<Map<String, dynamic>> messages) async {
+      List<Map<String, dynamic>> messages,
+      {bool answerNow = false}) async {
     try {
-      return await _chat(messages);
+      return await _chat(messages, answerNow: answerNow);
     } catch (e) {
       final fault = coachFaultOf(e);
       if (fault != CoachFault.offline &&
@@ -1003,16 +1014,17 @@ class CoachEngine {
         rethrow;
       }
       await Future<void>.delayed(retryAfter);
-      return _chat(messages);
+      return _chat(messages, answerNow: answerNow);
     }
   }
 
-  Future<Map<String, dynamic>> _chat(List<Map<String, dynamic>> messages) =>
+  Future<Map<String, dynamic>> _chat(List<Map<String, dynamic>> messages,
+          {bool answerNow = false}) =>
       postChat(config, {
         'model': config.model,
         'messages': messages,
         'tools': _toolDefs,
-        'tool_choice': 'auto',
+        'tool_choice': answerNow ? 'none' : 'auto',
         'temperature': 0.3,
       }, client: _http, appleToday: _todayReadiness, languageCode: languageCode);
 
