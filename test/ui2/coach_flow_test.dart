@@ -57,7 +57,7 @@ class _Provider {
         jsonEncode({
           'error': {'message': 'Test provider unavailable'},
         }),
-        503,
+        400, // a 503 is tried once more by itself
       );
     }
     final body = jsonDecode(request.body) as Map;

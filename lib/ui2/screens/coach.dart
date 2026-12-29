@@ -331,12 +331,8 @@ class _CoachScreenState extends State<CoachScreen> {
         if (!wrote && _input.text.isEmpty) _input.text = t;
         setState(() {
           _items.add(
-            CoachItem.error(
-              e is CoachException
-                  ? e.message
-                  : (AppLocalizations.of(context)?.coachSomethingWrong('$e') ??
-                      'Something went wrong: $e'),
-            ),
+            CoachItem.error(coachFaultText(
+                AppLocalizations.of(context), e, engine.config)),
           );
         });
       }
