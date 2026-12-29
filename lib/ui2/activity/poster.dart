@@ -536,7 +536,7 @@ class PosterCard extends StatelessWidget {
 class PosterStatRow extends StatelessWidget {
   final IconData icon;
 
-  /// Printed in caps. Pass it in sentence case.
+  /// Printed in caps on the share card, as passed on a page.
   final String label;
 
   final String value;
@@ -588,8 +588,10 @@ class PosterStatRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                uiText(c, label).toUpperCase(),
-                style: F.over.copyWith(color: muted, letterSpacing: 1),
+                ink == null ? uiText(c, label) : uiText(c, label).toUpperCase(),
+                style: ink == null
+                    ? F.over.copyWith(color: muted)
+                    : F.over.copyWith(color: muted, letterSpacing: 1),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
