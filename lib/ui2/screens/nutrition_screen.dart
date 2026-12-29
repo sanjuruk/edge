@@ -291,7 +291,8 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
       ),
     );
     final list = ListView(
-      padding: EdgeInsets.fromLTRB(S.x4, widget.page ? 0 : S.x4, S.x4, S.x16),
+      padding: pagePad(c,
+          EdgeInsets.fromLTRB(S.x4, widget.page ? 0 : S.x4, S.x4, S.x16)),
       children: [
         if (!widget.page)
           ScreenTitle(l?.nutritionTitle ?? 'Nutrition', trailing: logFood),
@@ -317,6 +318,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
     return Scaffold(
       backgroundColor: P.of(c).bg,
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),

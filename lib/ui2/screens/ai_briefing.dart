@@ -166,6 +166,7 @@ class _AiBriefingScreenState extends State<AiBriefingScreen> {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -179,7 +180,7 @@ class _AiBriefingScreenState extends State<AiBriefingScreen> {
             ),
             Expanded(
               child: ListView(
-                padding: pad,
+                padding: pagePad(c, pad),
                 children: [
                   const SizedBox(height: S.x2),
                   if (!cfg.configured)

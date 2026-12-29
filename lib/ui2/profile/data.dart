@@ -915,6 +915,7 @@ class _DataScreenState extends State<DataScreen> {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -928,7 +929,7 @@ class _DataScreenState extends State<DataScreen> {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
               children: [
                 // Home shows this too, on the launch it happened. It belongs
                 // here as well because this is the screen someone opens when
