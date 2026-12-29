@@ -79,7 +79,8 @@ void main() {
         expect(rect.height, greaterThanOrEqualTo(48));
         expect(
           rect.bottom,
-          lessThan(780),
+          // Sleep is a page of its own, with no tab bar under it.
+          lessThan(topic == GuideTopic.sleep ? 844 : 780),
           reason: 'above the persistent bottom navigation',
         );
         final node = t.getSemantics(button).getSemanticsData();

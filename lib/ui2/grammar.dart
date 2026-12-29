@@ -452,10 +452,6 @@ class ChartPanel extends StatelessWidget {
   /// not change size between days with and without one.
   final bool reserveNote;
 
-  /// Drawn at rest in place of the reading, for a chart whose newest value is
-  /// not worth a line. The reading keeps its space, so a touch moves nothing.
-  final String? hint;
-
   const ChartPanel({
     super.key,
     required this.time,
@@ -468,7 +464,6 @@ class ChartPanel extends StatelessWidget {
     this.openLabel,
     this.note,
     this.reserveNote = false,
-    this.hint,
   });
 
   static const panelKey = ValueKey('chart-panel');
@@ -495,15 +490,11 @@ class ChartPanel extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
             top: BorderSide(
-                color: scrubbed
-                    ? color
-                    : hint == null
-                        ? p.line
-                        : p.line.withValues(alpha: 0),
+                color: scrubbed ? color : p.line,
                 width: _border)),
       ),
       padding: const EdgeInsets.symmetric(vertical: S.x2),
-      child: _hinted(p, Column(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -549,7 +540,7 @@ class ChartPanel extends StatelessWidget {
             ),
           ],
         ],
-      )),
+      ),
     );
     if (onOpen == null) return panel;
     return Semantics(
@@ -566,19 +557,6 @@ class ChartPanel extends StatelessWidget {
       ),
     );
   }
-
-  Widget _hinted(P p, Widget reading) => hint == null || scrubbed
-      ? reading
-      : Stack(alignment: AlignmentDirectional.centerStart, children: [
-          Visibility(
-            visible: false,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: reading,
-          ),
-          Text(hint!, style: F.cap.copyWith(color: p.ink3)),
-        ]);
 
   /// What a screen reader says for a value that was not recorded.
   static String _none(BuildContext c) =>
@@ -1963,6 +1941,69 @@ class DeepDiveCard extends StatelessWidget {
 // ══════════════════ ROWS — for lists, not cards ══════════════════
 
 /// A metric in a list: name, where it sits against your usual, and the value.
+/// One thing to do or to know by: a coloured icon, its name, and the figure on
+/// the right. The rows of Today's plan and of tonight.
+class PlanRow extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label, value, sub;
+
+  /// Reached: a green tick stands where the figure was.
+  final bool done;
+  final VoidCallback? onTap;
+
+  const PlanRow(this.icon, this.color, this.label, this.value,
+      {super.key, this.sub = '', this.done = false, this.onTap});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final large = bigText(c);
+    final figure = Text(value,
+        style: F.n17.copyWith(color: p.ink, fontWeight: FontWeight.w700));
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: [
+        label,
+        if (done) AppLocalizations.of(c)?.actionDone ?? 'Done',
+        if (value.isNotEmpty) value,
+        if (sub.isNotEmpty) sub,
+      ].join('. '),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: S.x2),
+          child: Row(children: [
+            Icon(icon, size: 20, color: p.on(color)),
+            const SizedBox(width: S.x3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      style: F.body.copyWith(
+                          color: p.ink, fontWeight: FontWeight.w600)),
+                  if (large && value.isNotEmpty) figure,
+                  if (sub.isNotEmpty)
+                    Text(sub, style: F.cap.copyWith(color: p.ink3)),
+                ],
+              ),
+            ),
+            if (!large && value.isNotEmpty) ...[
+              const SizedBox(width: S.x3),
+              figure,
+            ],
+            if (done) ...[
+              const SizedBox(width: S.x2),
+              Icon(LucideIcons.check, size: 20, color: p.on(C.green)),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 class MetricRow extends StatelessWidget {
   final String name, sub, value, unit;
 
@@ -1997,7 +2038,7 @@ class MetricRow extends StatelessWidget {
       children: [
         Text(
           name,
-          style: F.body.copyWith(color: p.ink),
+          style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
           maxLines: bigText(c) ? null : 2,
           overflow: bigText(c) ? null : TextOverflow.ellipsis,
         ),
@@ -2013,7 +2054,7 @@ class MetricRow extends StatelessWidget {
     final big = bigText(c);
     final valueText = Text(
       value,
-      style: F.n17.copyWith(color: p.ink, fontWeight: FontWeight.w600),
+      style: F.n17.copyWith(color: p.ink, fontWeight: FontWeight.w700),
       // At large text the value has a line of its own (see below), and a
       // value that is a WORD ('What applies to you' → a phrase) can still be
       // wider than that line. It wraps there rather than overflowing the row.
@@ -2814,7 +2855,12 @@ class _SubTabsState extends State<SubTabs> {
                       inMutuallyExclusiveGroup: true,
                       child: Pressable(
                       key: _keys.putIfAbsent(i, () => GlobalKey()),
-                      onTap: off ? null : () => widget.onTap(i),
+                      onTap: off
+                          ? null
+                          : () {
+                              if (i != widget.index) tick();
+                              widget.onTap(i);
+                            },
                       // `Pressable` drops `Semantics(button: true)` when `onTap` is
                       // null, so without this a screen reader announced a disabled
                       // pill exactly like a working one.
@@ -2830,26 +2876,26 @@ class _SubTabsState extends State<SubTabs> {
                         padding: const EdgeInsets.symmetric(horizontal: S.x4),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          // THREE STATES, THREE LOOKS. A disabled pill used to compute
-                          // `on == false` and render exactly like a selectable-but-
-                          // unselected one — transparent, same ink — so the user
-                          // tapped it and nothing happened. An inert `card2` slot
-                          // reads as filled-but-dead against both the ink fill of
-                          // the active pill and the empty ground of a live one, and
-                          // `ink3` is solved for 4.5:1 ON `card2` (see theme.dart), so
-                          // this cue costs no contrast the way dimming would.
+                          // THREE STATES, THREE LOOKS. What can be tapped is a
+                          // filled pill, the chosen one in ink; a disabled one
+                          // has no pill at all, so it does not look like a
+                          // button that ignores you.
                   color: off
-                      ? p.card2
+                      ? const Color(0x00000000)
                       : on
                           ? p.ink
-                          : const Color(0x00000000),
+                          : p.card2,
                   borderRadius: R.rPill,
                 ),
                 child: Text(
                   items[i],
                   style: F.cap.copyWith(
-                    color: on ? p.bg : p.ink3,
-                    fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                    color: on
+                        ? p.bg
+                        : off
+                            ? p.ink3
+                            : p.ink2,
+                    fontWeight: off ? FontWeight.w500 : FontWeight.w600,
                   ),
                 ),
                       ),
@@ -3031,6 +3077,9 @@ class BigButton extends StatelessWidget {
   /// Removes something the user cannot get back.
   final bool danger;
 
+  /// The area's own colour in place of green.
+  final Color color;
+
   /// Shows a small spinner in place of [icon] (work in progress).
   final bool busy;
   final VoidCallback? onTap;
@@ -3041,9 +3090,17 @@ class BigButton extends StatelessWidget {
     this.icon,
     this.soft = false,
     this.danger = false,
+    this.color = C.green,
     this.busy = false,
     this.onTap,
   });
+
+  /// An area's own colour is the deep one its text uses in the light theme.
+  Color _solid(P p) => danger
+      ? p.fill(C.red)
+      : color == C.green || p.dark
+          ? p.fill(color)
+          : p.on(color);
 
   @override
   Widget build(BuildContext c) {
@@ -3061,9 +3118,8 @@ class BigButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: soft ? p.card2 : p.fill(danger ? C.red : C.green),
-          borderRadius: R.rMd,
-          boxShadow: soft ? null : p.el(2),
+          color: soft ? p.card2 : _solid(p),
+          borderRadius: R.rPill,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -3154,6 +3210,9 @@ class ChartFrame extends StatelessWidget {
   /// One label per bar: each sits under the middle of its slot. A line's end
   /// points are on the edges, and so are its end labels.
   final bool xSlots;
+
+  /// The last label is today: drawn in ink over the quiet ones.
+  final bool xToday;
   final List<(String, Color)> legend;
   final String? footnote;
 
@@ -3204,6 +3263,7 @@ class ChartFrame extends StatelessWidget {
     this.xLabels = const [],
     this.xInsets = EdgeInsets.zero,
     this.xSlots = false,
+    this.xToday = false,
     this.legend = const [],
     this.footnote,
     this.empty,
@@ -3504,7 +3564,10 @@ class ChartFrame extends StatelessWidget {
                       Expanded(
                         child: Text(
                           xLabels[i],
-                          style: tick,
+                          style: xToday && i == xLabels.length - 1
+                              ? tick.copyWith(
+                                  color: p.ink, fontWeight: FontWeight.w700)
+                              : tick,
                           textAlign: xSlots
                               ? TextAlign.center
                               : i == 0

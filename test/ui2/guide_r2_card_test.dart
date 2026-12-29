@@ -122,7 +122,7 @@ void main() { setUpAll(() => r2OpenDb('guide_r2_card.db')); tearDownAll(LocalDb.
     // The first start walks from Today to Activity and the card holds its place on the way, so both measured runs start on Activity.
     try { await app.runner.start(r2Guide('log-past-workout'), band: null); await settleLiveGuide(t, frames: 18); app.runner.exit(); await settleLiveGuide(t);
       final first = await app.runner.start(r2Guide('log-past-workout'), band: null) as GuideStarted;
-      await settleLiveGuide(t, frames: 18); final initial = _card(t); await _drag(t, const Offset(0, -140));
+      await settleLiveGuide(t, frames: 18); final initial = _card(t); await _drag(t, const Offset(0, 140));
       expect(_card(t).top, isNot(closeTo(initial.top, 1)), reason: 'real drag set run preference'); app.runner.exit();
       await settleLiveGuide(t); expect(find.byKey(GuideStepCard.cardKey), findsNothing);
       final second = await app.runner.start(r2Guide('log-past-workout'), band: null) as GuideStarted; await settleLiveGuide(t, frames: 18);

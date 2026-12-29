@@ -89,49 +89,32 @@ void openCoach(BuildContext c, {String? ask}) => go(
         ? CoachScreen(initialMessage: ask, startNewSession: ask != null)
         : const CoachSetup());
 
-/// Today's way into the coach: a field-shaped door, and under it questions
-/// built from what the screen shows. A tap on a question sends it; nothing is
-/// sent without one. With no model set up there is only the door to set one.
+/// Today's way into the coach: a field-shaped door. With no model set up it is
+/// the door to set one.
 class AskBar extends StatelessWidget {
-  final List<String> questions;
-  const AskBar(this.questions, {super.key});
+  const AskBar({super.key});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
-    final ready = coachReady(c);
-    final ink = p.on(kCoachAccent);
-    final hint = ready
-        ? l?.coachInputHint ?? 'Ask about your health…'
+    final hint = coachReady(c)
+        ? l?.askAboutDay ?? 'Ask about your day'
         : l?.homeCoachSetUpChip ?? 'Set up the coach';
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Pressable(
-        onTap: () => openCoach(c),
-        semanticLabel: ready ? l?.homeAskCoach ?? 'Ask the coach' : hint,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
-          decoration: BoxDecoration(
-            color: p.card,
-            borderRadius: R.rXl,
-            border: Border.all(color: p.line),
-          ),
-          child: Row(children: [
-            Icon(LucideIcons.sparkles, size: 18, color: ink),
-            const SizedBox(width: S.x3),
-            Expanded(
-                child: Text(hint, style: F.body.copyWith(color: p.ink2))),
-          ]),
-        ),
+    return Pressable(
+      onTap: () => openCoach(c),
+      semanticLabel: hint,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
+        decoration: BoxDecoration(color: p.card, borderRadius: R.rPill),
+        child: Row(children: [
+          Icon(LucideIcons.sparkle, size: 18, color: p.on(kCoachAccent)),
+          const SizedBox(width: S.x3),
+          Expanded(child: Text(hint, style: F.body.copyWith(color: p.ink3))),
+        ]),
       ),
-      if (ready)
-        for (final q in questions)
-          Padding(
-            padding: const EdgeInsets.only(top: S.x2),
-            child: AskChip(q, onTap: () => openCoach(c, ask: q)),
-          ),
-    ]);
+    );
   }
 }
 
@@ -149,9 +132,9 @@ class AskChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
         decoration:
-            BoxDecoration(color: p.wash(kCoachAccent), borderRadius: R.rXl),
+            BoxDecoration(color: p.card, borderRadius: R.rPill),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.sparkles, size: 15, color: p.on(kCoachAccent)),
+          Icon(LucideIcons.sparkle, size: 15, color: p.on(kCoachAccent)),
           const SizedBox(width: S.x2),
           Flexible(
               child: Text(question, style: F.cap.copyWith(color: p.ink))),

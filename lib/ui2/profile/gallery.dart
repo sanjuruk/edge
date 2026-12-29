@@ -1004,12 +1004,14 @@ Map<String, Widget> extraCases() => {
       ),
       'usual_track': const UsualTrack(
           UsualMark(68, UsualRange(52, 64), rising: Rising.good)),
+      'plan_row': const PlanRow(
+          LucideIcons.footprints, C.green, 'Steps to go', '3,158'),
       'row_group': const RowGroup([
         MetricRow('Steps', '6,842'),
         MetricRow('Active energy', '486', unit: 'kcal'),
       ]),
       'against_usual': const AgainstUsualCard(_vitals),
-      'ask_bar': const AskBar(['How has my sleep been this week?']),
+      'ask_bar': const AskBar(),
       'ask_chip': AskChip('How has my sleep been this week?', onTap: () {}),
       'info_button': const InfoButton(
           'Stages', 'Each stage is a range, narrower the better we saw it.'),
@@ -1887,11 +1889,6 @@ Map<String, Widget> _listCases() => {
         SizedBox(height: S.x3),
         TierRow(SourceTier.beatToBeat),
       ]),
-      'workout_quick_tile': WorkoutQuickTile(
-        const Activity('Weight training', LucideIcons.dumbbell,
-            C.purple, Track.sets, 6.0),
-        () {},
-      ),
       'activity_row': Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4),
         child: Column(children: [

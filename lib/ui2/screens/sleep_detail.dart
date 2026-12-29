@@ -249,7 +249,7 @@ class SleepData {
   /// for duration and deep, whole percent for efficiency, epoch seconds for
   /// onset. Empty until enough nights exist, which the screen renders as a
   /// [StatusCard] rather than as a comparison against nothing.
-  final List<double> tstHistory, deepHistory, effHistory;
+  final List<double> tstHistory, deepHistory, remHistory, effHistory;
   final List<int> onsetHistory;
 
   /// The shape of last night, as the pipeline published it to `metric_series`.
@@ -274,6 +274,7 @@ class SleepData {
     this.bedtime = Metric.empty,
     this.tstHistory = const [],
     this.deepHistory = const [],
+    this.remHistory = const [],
     this.effHistory = const [],
     this.onsetHistory = const [],
     this.unobservedMin,
@@ -429,6 +430,7 @@ class SleepData {
     var bedtime = Metric.empty;
     var tst = const <double>[];
     var deep = const <double>[];
+    var rem = const <double>[];
     var eff = const <double>[];
     var onsets = const <int>[];
     double? unobserved, wakeups, longest, sol;
@@ -451,6 +453,7 @@ class SleepData {
       final cut = _noonOf(day);
       tst = _trailing(await repo.getChart('sleep'), cut);
       deep = _trailing(await repo.getChart('deep'), cut);
+      rem = _trailing(await repo.getChart('rem'), cut);
       // Stored as whole percent; the night's own `efficiency` is 0…1.
       eff = _trailing(await repo.getChart('efficiency'), cut);
       // The shape of THIS night. Four scalar series, read for one day each — the
@@ -483,6 +486,7 @@ class SleepData {
       bedtime: bedtime,
       tstHistory: tst,
       deepHistory: deep,
+      remHistory: rem,
       effHistory: eff,
       onsetHistory: onsets,
       unobservedMin: unobserved,
@@ -892,14 +896,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       // One card: how long, then the shape of it. Nothing sits above it.
       ..._nightCard(c, p, d, n, night),
 
-      // ── 2b · WHOSE WINDOW IS THIS ──
-      ...?(window?.map(_values)),
-      if (window == null && naps != null) ...[
-        const SizedBox(height: S.x2),
-        GuideBox(child: Align(
-            alignment: AlignmentDirectional.centerStart, child: naps)),
-      ],
-
       // In the evening, tonight comes before last night's detail.
       if (tonightFirst) _tonight(c, p, history),
 
@@ -922,6 +918,15 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       // whichever night is selected, so on a past night they are not that
       // night's numbers.
       if (d.isLatestNight && !tonightFirst) _tonight(c, p, history),
+
+      // ── WHOSE WINDOW IS THIS ──
+      // Correcting the night comes after reading it.
+      ...?(window?.map(_values)),
+      if (window == null && naps != null) ...[
+        const SizedBox(height: S.x2),
+        GuideBox(child: Align(
+            alignment: AlignmentDirectional.centerStart, child: naps)),
+      ],
 
       // ── 4 · WHAT STOOD OUT ──
       // Named after the night the nav bar is already showing. "Unusual last
@@ -1002,7 +1007,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     return [
       Surface(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _answer(c, p, d, n),
+          _answer(c, p, d, n, chart: night.chart),
           if (night.chart) ...[
             const SizedBox(height: S.x5),
             if (whose != null) ...[whose, const SizedBox(height: S.x3)],
@@ -1020,7 +1025,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
 
   /// Total sleep, when it ran, and the two ratios that qualify it. Everything
   /// here is measured; nothing is a judgement.
-  Widget _answer(BuildContext c, P p, SleepData d, Map<String, dynamic> n) {
+  Widget _answer(BuildContext c, P p, SleepData d, Map<String, dynamic> n,
+      {bool chart = false}) {
     final l = AppLocalizations.of(c);
     final tst = n['duration_min'] as num?;
     final eff = n['efficiency'] as num?;
@@ -1074,7 +1080,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
               ),
             ),
         ],
-        if (from.isNotEmpty && to.isNotEmpty) ...[
+        // The chart's own axis carries the times.
+        if (!chart && from.isNotEmpty && to.isNotEmpty) ...[
           const SizedBox(height: S.x3),
           _values(Figure(
               [
@@ -1617,6 +1624,12 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     );
     final facts = _shape(c, d, cycles);
     final notes = [
+      // What each stage came to. A device's own card lists its minutes itself.
+      if (device == null && totals.isNotEmpty)
+        [
+          for (final s in SleepStage.values.reversed)
+            if (totals[s] case final v?) '${s.label(l)}: $v',
+        ].join('\n'),
       // Only our own staging is a range. A device counts its stages, and its
       // card says which ones it cannot report.
       if (device == null &&
@@ -1638,17 +1651,15 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       chart: true,
       body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         LayoutBuilder(builder: (c, box) {
-          final (nameW, totW) =
-              _hypnogramColumns(c, box.maxWidth, stages, totals);
+          final nameW = _laneNameWidth(c, box.maxWidth, stages, totals);
           return ChartFrame(
             section: SleepSection.night,
             title: l?.sleepDetailThroughTheNight ?? 'Through the night',
             unit: l?.sleepDetailUnitStage ?? 'stage',
             header: false,
             height: lane * 4,
-            // Under the bars only, not under the names and totals beside them.
-            xInsets: EdgeInsets.only(
-                left: nameW + S.x2, right: totW == null ? 0 : totW + S.x2),
+            // Under the bars only, not under the names beside them.
+            xInsets: EdgeInsets.only(left: nameW + S.x2),
             xLabels: [
               clockOfTs(t0),
               // No room for a third time beside the names in large text.
@@ -1657,23 +1668,15 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
               clockOfTs(t1),
             ],
             child: _labelledHypnogram(
-                c, p, d, stages, n, lane, totals, nameW, totW),
+                c, p, d, stages, n, lane, totals, nameW),
           );
         }),
         Row(children: [
-          Expanded(child: _values(_scrubPanel(c, p, d, n, stages: true))),
+          Expanded(child: _values(_stageAt(c, p, n))),
           if (notes.isNotEmpty)
             InfoButton(l?.sleepDetailStagesSection ?? 'Stages',
                 notes.join('\n\n')),
         ]),
-        // The stage figures sit beside their lanes. Where they do not fit
-        // there (large text, a narrow phone), they are listed here instead.
-        // A device's own card below lists its minutes itself.
-        if (device == null) LayoutBuilder(
-          builder: (c, box) => _hypnogramColumns(c, box.maxWidth, stages, totals).$2 != null
-              ? const SizedBox.shrink()
-              : _stages(c, p, totals),
-        ),
         if (device != null) ..._deviceStaging(c, p, device),
         // Not our staging: say whose it is, wherever it is drawn.
         if (device == null && n['sleep_source'] == 'vendor_staged') ...[
@@ -1799,7 +1802,15 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   ) =>
       Scrubber(
         value: _fracIn(_scrubT, _spanOf(n)),
-        onChanged: (v) => setState(() => _scrubT = _instantAt(v, _spanOf(n))),
+        onChanged: (v) {
+          final at = _instantAt(v, _spanOf(n)), was = _scrubT;
+          // Felt when the finger crosses into another stage.
+          if (was != null &&
+              SleepData.stageAt(n, was) != SleepData.stageAt(n, at)) {
+            tick();
+          }
+          setState(() => _scrubT = at);
+        },
         label: AppLocalizations.of(c)?.sleepDetailHypnogramLabel ?? 'Hypnogram',
         describe: (v) {
           final l = AppLocalizations.of(c);
@@ -1835,7 +1846,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             // columns, with nothing at all where the band was not recording.
             // Every painter gets the same height, so the four lanes stay on the
             // same four lines across the whole night.
-            Row(children: [
+            // The night draws itself in from bedtime to waking.
+            DrawIn((c, t) => ClipRect(
+              clipper: SweepClip(t),
+              child: Row(children: [
               for (final (st, cols) in _runs(stages))
                 Expanded(
                   flex: cols,
@@ -1843,11 +1857,12 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
                       ? const SizedBox.expand()
                       : CustomPaint(
                           size: Size.infinite,
-                          painter: Hypnogram(st, p, t: animate(c, 1)),
+                          painter: Hypnogram(st, p),
                         ),
                 ),
             ],
           ),
+            )),
             if (_fracIn(_scrubT, _spanOf(n)) case final f?)
               // Aligned by fraction rather than by a measured offset, so the
               // cursor needs no width from the layout.
@@ -1968,11 +1983,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   /// Skin temperature has a lane in the chart but no cell here: it is the raw
   /// sensor count minus the day so far's median, so the number has no unit and
   /// moves as the day grows.
-  /// The stage chart's panel ([stages]) names the stage and the signals
-  /// chart's names the signals, so neither repeats the other.
-  Widget _scrubPanel(BuildContext c, P p, SleepData d, Map<String, dynamic> n,
-      {bool stages = false}) {
-    final l = AppLocalizations.of(c);
+  /// The stage has its own line under its own chart ([_stageAt]), so neither
+  /// repeats the other.
+  Widget _scrubPanel(
+      BuildContext c, P p, SleepData d, Map<String, dynamic> n) {
     final t0 = (n['onset_ts'] as num?)?.toInt();
     final t1 = (n['wake_ts'] as num?)?.toInt();
     if (t0 == null || t1 == null || t1 <= t0) return const SizedBox.shrink();
@@ -1980,24 +1994,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final scrubbed = _fracIn(_scrubT, (t0, t1)) != null;
     final t = scrubbed ? _scrubT! : t1;
 
-    final (known, stage) = SleepData.stageAt(n, t);
-    final pigment = stage == null ? null : Hypnogram.pigment[stage];
-    final stageInk = pigment == null ? null : p.on(pigment);
-    String sentence(String s) =>
-        s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
-    final cells = <ChartPanelCell>[
-      if (stages && known)
-        ChartPanelCell(sentence(l?.sleepDetailUnitStage ?? 'stage'),
-            color: stageInk,
-            // A hole has no pigment; it keeps the swatch's width all the same.
-            reserveSwatch: true,
-            value: stage == null
-                ? (l?.sleepDetailNotMeasuredCap ?? 'Not measured')
-                : _stageName(c, stage),
-            valueColor: stageInk ?? p.ink2,
-        ),
-      if (!stages) ..._signalCells(c, p, d, t),
-    ];
+    final stage = SleepData.stageAt(n, t).$2;
+    final cells = _signalCells(c, p, d, t);
     if (cells.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: S.x3),
@@ -2010,15 +2008,54 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           clockOfTs(t1),
         ],
         scrubbed: scrubbed,
-        color: stageInk ?? p.ink2,
+        color: stage == null ? p.ink2 : p.on(Hypnogram.pigment[stage]!),
         cells: cells,
-        // The stage at the moment of waking says nothing: at rest, say what
-        // the chart does instead.
-        hint: stages
-            ? l?.sleepDetailTapDragNone ??
-                'Tap or drag for any moment'
-            : null,
       ),
+    );
+  }
+
+  /// The line under the stages: the moment under the finger and its stage. At
+  /// rest it says what the chart does, on the same line, so a touch moves
+  /// nothing. The slider speaks the reading itself.
+  Widget _stageAt(BuildContext c, P p, Map<String, dynamic> n) {
+    final l = AppLocalizations.of(c);
+    final t0 = (n['onset_ts'] as num?)?.toInt();
+    final t1 = (n['wake_ts'] as num?)?.toInt();
+    if (t0 == null || t1 == null || t1 <= t0) return const SizedBox.shrink();
+    final (known, stage) =
+        _scrubT == null ? (false, null) : SleepData.stageAt(n, _scrubT!);
+    // Large text needs a second line for the longest stage name. Both states
+    // hold the same height.
+    final lines = bigText(c) ? 2 : 1;
+    final style = F.cap;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+          minHeight: MediaQuery.textScalerOf(c)
+                  .scale(style.fontSize! * style.height!) *
+              lines),
+      child: _fracIn(_scrubT, (t0, t1)) == null
+          ? Text(l?.sleepDetailTapDragNone ?? 'Tap or drag for any moment',
+              maxLines: lines,
+              overflow: TextOverflow.ellipsis,
+              style: style.copyWith(color: p.ink3))
+          : ExcludeSemantics(
+              child: Text(
+                  key: const ValueKey('sleep-stage-at'),
+                  [
+                    clockOfTs(_scrubT!),
+                    if (known)
+                      stage == null
+                          ? l?.sleepDetailNotMeasuredCap ?? 'Not measured'
+                          : _stageName(c, stage),
+                  ].join(' · '),
+                  maxLines: lines,
+                  overflow: TextOverflow.ellipsis,
+                  style: style.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: stage == null
+                          ? p.ink2
+                          : p.on(Hypnogram.pigment[stage]!))),
+            ),
     );
   }
 
@@ -2032,75 +2069,48 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     };
   }
 
-  /// The hypnogram with each lane named on its left and its total on its
-  /// right, so nobody has to match a colour to a key.
+  /// The hypnogram with each lane named on its left, so nobody has to match a
+  /// colour to a key. What each stage came to is behind the info button.
   ///
-  /// The plot comes first. The name column is capped at [_nameShare] of the
+  /// The plot comes first: the name column is capped at [_nameShare] of the
   /// card and ellipsizes past it ("Бодрствование" at 3x would otherwise eat
-  /// the chart), and the totals column is dropped whenever it would leave the
-  /// plot under [_minPlotShare], and always above the big-text threshold. The
-  /// Stages table under the chart carries the same figures.
-  static const _nameShare = .3, _minPlotShare = .55;
+  /// the chart).
+  static const _nameShare = .3;
 
   Widget _labelledHypnogram(BuildContext c, P p, SleepData d,
       List<SleepStage?> stages, Map<String, dynamic> n, double lane,
-      Map<SleepStage, String> totals, double nameW, double? totW,
+      Map<SleepStage, String> totals, double nameW,
   ) {
     final l = AppLocalizations.of(c);
     final ink = Hypnogram.cols(p);
 
-    Widget column(String Function(SleepStage) text, double width,
-            {bool right = false, bool coloured = false,
-    }) =>
-        SizedBox(
-          width: width,
+    return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Spoken by the scrubber's own readout.
+      ExcludeSemantics(
+        child: SizedBox(
+          width: nameW,
           child: Column(children: [
             for (final s in SleepStage.values)
               SizedBox(
                 height: lane,
                 child: Align(
-                  alignment:
-                      right ? Alignment.centerRight : Alignment.centerLeft,
+                  alignment: Alignment.centerLeft,
                   child: Text(
-                    text(s),
-                    textAlign: right ? TextAlign.right : TextAlign.left,
+                    _laneName(l, s, stages, totals),
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
-                    style: coloured
-                        ? _laneNameStyle.copyWith(
-                            color: p.dark
-                                ? ink[s]
-                                : p.on(Hypnogram.pigment[s]!))
-                        : F.over.copyWith(color: p.ink2),
+                    style: _laneNameStyle.copyWith(
+                        color: p.dark ? ink[s] : p.on(Hypnogram.pigment[s]!)),
                   ),
                 ),
               ),
-          ],
+          ]),
+        ),
       ),
-        );
-
-    return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      // Spoken by the totals column, or by the scrubber's own readout.
-      ExcludeSemantics(
-          child: column((s) => _laneName(l, s, stages, totals), nameW,
-              coloured: true)),
       const SizedBox(width: S.x2),
       Expanded(child: _hypnogram(c, p, d, stages, n, lane * 4)),
-      if (totW != null) ...[
-        const SizedBox(width: S.x2),
-        Semantics(
-          label: [
-            for (final s in SleepStage.values)
-              if (totals[s] case final t?) '${s.label(l)} $t',
-          ].join(', '),
-          child: ExcludeSemantics(
-              child: column((s) => totals[s] ?? '', totW, right: true),
-              ),
-        ),
-      ],
-    ],
-      );
+    ]);
   }
 
   static final _laneNameStyle = F.over.copyWith(fontWeight: FontWeight.w600);
@@ -2111,38 +2121,23 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           List<SleepStage?> stages, Map<SleepStage, String> totals) =>
       totals[s] != null || stages.contains(s) ? s.label(l) : '';
 
-  /// The widths beside the bars in a chart [w] wide: the stage names, and the
-  /// totals or null where they do not fit.
-  static (double, double?) _hypnogramColumns(BuildContext c, double w,
+  /// The width of the stage names beside the bars of a chart [w] wide.
+  static double _laneNameWidth(BuildContext c, double w,
       List<SleepStage?> stages, Map<SleepStage, String> totals) {
     final l = AppLocalizations.of(c);
-    final scaler = MediaQuery.textScalerOf(c);
-    final dir = Directionality.of(c);
-    double widest(Iterable<String> ts, TextStyle st) {
-      var w = 0.0;
-      for (final t in ts) {
-        final tp = TextPainter(
-            text: TextSpan(text: t, style: st),
-            textScaler: scaler,
-            textDirection: dir,
-            maxLines: 1,
-        )
-          ..layout();
-        w = math.max(w, tp.width);
-        tp.dispose();
-      }
-      return w.ceilToDouble();
+    var widest = 0.0;
+    for (final s in SleepStage.values) {
+      final tp = TextPainter(
+        text: TextSpan(
+            text: _laneName(l, s, stages, totals), style: _laneNameStyle),
+        textScaler: MediaQuery.textScalerOf(c),
+        textDirection: Directionality.of(c),
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, tp.width);
+      tp.dispose();
     }
-
-    final nameW = math.min(
-        widest([for (final s in SleepStage.values) _laneName(l, s, stages, totals)],
-            _laneNameStyle),
-        w * _nameShare);
-    final totW = widest(totals.values, F.over);
-    final fits = !bigText(c) &&
-        totals.isNotEmpty &&
-        w - nameW - totW - 2 * S.x2 >= w * _minPlotShare;
-    return (nameW, fits ? totW : null);
+    return math.min(widest.ceilToDouble(), w * _nameShare);
   }
 
   /// What each stage came to, as the stage list prints it: a device's own
@@ -2345,6 +2340,28 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         dfmt: (v) => hm(v),
       ),
       );
+    }
+
+    // REM the same way: a range for our own staging, a count for a device's.
+    final remRange =
+        n['sleep_source'] == 'vendor_staged' ? null : _ranges(n)?.rem;
+    if (_stageTotals(n)[SleepStage.rem] case final text?) {
+      rows.add(_Compare(
+        counted: have,
+        label: l?.sleepDetailStageRem ?? 'REM',
+        rising: Rising.good,
+        value: text,
+        tonight: remRange == null
+            ? (n['rem_min'] as num).toDouble()
+            : remRange.pointSec / 60,
+        blur: remRange == null
+            ? 0
+            : (remRange.hiSec - remRange.loSec) / 120,
+        history: d.remHistory,
+        low: l?.sleepDetailLessThanUsual ?? 'less than usual',
+        high: l?.sleepDetailMoreThanUsual ?? 'more than usual',
+        dfmt: (v) => hm(v),
+      ));
     }
 
     final eff = (n['efficiency'] as num?)?.toDouble();
@@ -2787,15 +2804,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             section: SleepSection.history,
             child: d == null
                 ? const Text('—')
-                : Padding(
-                    // Room above the alarm row; alone, the card's own is enough.
-                    padding: EdgeInsets.only(bottom: paired ? S.x4 : 0),
-                    child: _target(c, p, d)),
+                : _target(c, d),
           );
     if (target == null && !paired) return const SizedBox.shrink();
     return Section(
       l?.sleepDetailTonightSection ?? 'Tonight',
       Surface(
+        pad: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x1),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ?target,
           // The alarm buzzes the band; without one it has nothing to arm.
@@ -2808,32 +2823,23 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     );
   }
 
-  Widget _target(BuildContext c, P p, SleepData d) {
+  Widget _target(BuildContext c, SleepData d) {
     final l = AppLocalizations.of(c);
-    final need = d.need.value;
-    final bed = d.bedtime.value;
-    final debt = d.debt.value;
-    final reason = [
-      if (need != null) l?.sleepDetailYourNeedIs(hm(need)) ?? 'Your need is ${hm(need)}',
-      if (debt != null && debt >= 1)
-        l?.sleepDetailYouAreDown(hm(debt)) ?? 'you are ${hm(debt)} down',
-    ].join(', ');
-    return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-                bed != null
-                    ? (l?.sleepTurnInBy ?? 'Turn in by')
-                    : (l?.homeNeed ?? 'Need'),
-                style: F.cap.copyWith(color: p.ink3)),
-            Text(bed != null ? clock(bed) : hm(need),
-                style: F.n34.copyWith(color: p.ink)),
-            if (reason.isNotEmpty) ...[
-              const SizedBox(height: S.x2),
-              Text('$reason.',
-                  style: F.body.copyWith(color: p.ink2, height: 1.5)),
-            ],
-          ]);
+    final need = d.need.value, bed = d.bedtime.value, debt = d.debt.value;
+    final down = debt != null && debt >= 1
+        ? l?.sleepDetailYouAreDown(hm(debt)) ?? 'you are ${hm(debt)} down'
+        : '';
+    return Column(children: [
+      if (bed != null)
+        PlanRow(LucideIcons.bedDouble, C.blue, l?.planBedBy ?? 'Bed by',
+            clock(bed)),
+      if (bed != null && need != null)
+        Divider(color: P.of(c).line, height: 1),
+      if (need != null)
+        PlanRow(LucideIcons.moon, C.blue, l?.planSleepNeed ?? 'Sleep need',
+            hm(need),
+            sub: down.isEmpty ? '' : _capitalise(down)),
+    ]);
   }
 }
 

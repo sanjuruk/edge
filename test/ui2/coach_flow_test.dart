@@ -244,7 +244,7 @@ void main() {
       expect(find.text('test-coach'), findsOneWidget);
       app.navigator.pop();
       await settleLiveGuide(t);
-      await t.tap(_press('Ask the coach').first);
+      await t.tap(_press('Ask about your day').first);
       await settleLiveGuide(t);
       expect(find.byType(CoachScreen), findsOneWidget);
       expect(find.textContaining('Ask about your numbers'), findsOneWidget);
@@ -263,7 +263,7 @@ void main() {
       expect(jsonDecode(post.body)['model'], 'test-coach');
       app.navigator.pop();
       await settleLiveGuide(t);
-      await t.tap(_press('Ask the coach').first);
+      await t.tap(_press('Ask about your day').first);
       await settleLiveGuide(t);
       await settleLiveGuide(t, frames: 30);
       expect(

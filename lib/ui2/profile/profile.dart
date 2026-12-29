@@ -114,7 +114,7 @@ class SetRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: S.x2),
         child: Row(children: [
           SizedBox(
-            width: 24,
+            width: 20,
             child: glyph != null
                 ? glyph!(tint)
                 : Icon(icon, size: 20, color: tint),
@@ -124,7 +124,9 @@ class SetRow extends StatelessWidget {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title,
-                  style: F.body.copyWith(color: danger ? p.on(C.red) : p.ink)),
+                  style: F.body.copyWith(
+                      color: danger ? p.on(C.red) : p.ink,
+                      fontWeight: FontWeight.w600)),
               if (value.isNotEmpty && toggle == null && large) rendered,
               if (sub.isNotEmpty)
                 Text(sub, style: F.cap.copyWith(color: p.ink3)),

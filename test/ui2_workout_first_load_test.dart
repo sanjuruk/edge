@@ -16,7 +16,6 @@ import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/state/locale_controller.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
-import 'package:openstrap_edge/ui2/screens/start_card.dart';
 import 'package:openstrap_edge/ui2/skeleton/async_section.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
@@ -37,7 +36,7 @@ class _BrokenHistoryRepo extends LocalRepository {
       throw const FormatException('database is locked');
 }
 
-Widget _app(AppState app) => MaterialApp(
+Widget _app(AppState app, {bool history = false}) => MaterialApp(
       theme: buildTheme(Brightness.light),
       home: MultiProvider(
         providers: [
@@ -46,7 +45,7 @@ Widget _app(AppState app) => MaterialApp(
             value: LocaleController.seed(null),
           ),
         ],
-        child: const Scaffold(body: WorkoutScreen()),
+        child: Scaffold(body: WorkoutScreen(key: ValueKey(history), history: history)),
       ),
     );
 
@@ -72,10 +71,8 @@ void main() {
 
     expect(_waiting, findsWidgets);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    // No start tiles to tap with a weight that has not been read yet.
-    expect(find.byType(StartCard).hitTestable(), findsNothing);
 
-    await t.tap(find.text('History'));
+    await t.pumpWidget(_app(app, history: true));
     await t.pump();
     expect(find.text('No sessions recorded yet').hitTestable(), findsNothing);
     expect(_waiting, findsWidgets);
@@ -92,9 +89,7 @@ void main() {
     addTearDown(app.dispose);
     app.repo = _BrokenHistoryRepo();
 
-    await t.pumpWidget(_app(app));
-    await t.pumpAndSettle();
-    await t.tap(find.text('History'));
+    await t.pumpWidget(_app(app, history: true));
     await t.pumpAndSettle();
     expect(find.text('No sessions recorded yet'), findsNothing);
     expect(find.text('Activity could not be read'), findsOneWidget);

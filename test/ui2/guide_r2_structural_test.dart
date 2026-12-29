@@ -236,12 +236,11 @@ void main() { setUpAll(() async { await loadFonts(); await skLoadAppFonts(); awa
         final run = started.run; await settleLiveGuide(t, frames: 18); final steps = run.variant.steps;
         SemanticsFinder targetProxy(int i) => find.semantics.byLabel(r2Locale.guideTargetProxy(_plain(steps[i], r2Locale)));
         expect(run.currentStep?.id, 'open-history'); expect(targetProxy(0), findsOneWidget, reason: 'step 1 announces its target');
-        t.semantics.tap(targetProxy(0)); await settleLiveGuide(t, frames: 14); expect(run.currentStep?.id, 'delete-session');
         // A wrong turn, made through the announced tab, then the announced way back.
         _semanticsOwner(t)!.performAction(t.getSemantics(r2Tab(0)).id, SemanticsAction.tap); await settleLiveGuide(t, frames: 12);
         expect(run.state, isA<GuideOffPath>()); final back = find.semantics.byLabel(r2Locale.guideTabProxy(r2Locale.tabActivity));
         expect(back, findsOneWidget, reason: 'the way back to the path is announced'); t.semantics.tap(back);
-        await settleLiveGuide(t, frames: 14); for (var guard = 0; guard < 4 && run.state is! GuideFinished; guard++) {
+        await settleLiveGuide(t, frames: 14); expect(run.currentStep?.id, 'open-history'); for (var guard = 0; guard < 4 && run.state is! GuideFinished; guard++) {
           final i = (run.state as GuideAtStep).index; expect(targetProxy(i), findsOneWidget, reason: 'step ${i + 1} announces its target');
           t.semantics.tap(targetProxy(i)); await settleLiveGuide(t, frames: 14); } expect(run.state, isA<GuideFinished>());
         // The last control opens the app's confirm sheet, a modal: the overlay steps aside for it (D-S9; live_guide_integration_test), so Done is announced once the user has

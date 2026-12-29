@@ -1312,6 +1312,9 @@ class RingTrio extends StatelessWidget {
         if (greeting case final hello?) ...[
           _Hello(hello,
               verdict: said,
+              reason: said == null
+                  ? null
+                  : verdictReason(l, d, overnightAgainstUsual(d, l)),
               // Held at its loaded height while the score is read.
               waiting: waiting && !noScores),
           const SizedBox(height: S.x4),
@@ -1355,32 +1358,42 @@ class RingTrio extends StatelessWidget {
   }
 }
 
-/// The top of the rings card: the hello, and under it the one thing the night
-/// says about today. With no settled recovery the hello stands alone.
+/// The top of the rings card: the one thing the night says about today, and
+/// under it what moved. With no settled recovery it is the hello.
 class _Hello extends StatelessWidget {
   final String hello;
-  final String? verdict;
+  final String? verdict, reason;
   final bool waiting;
-  const _Hello(this.hello, {this.verdict, this.waiting = false});
+  const _Hello(this.hello, {this.verdict, this.reason, this.waiting = false});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final word = verdict ?? (waiting ? '' : null);
+    final word = verdict ?? (waiting ? ' ' : null);
+    // One line is held while the vitals are read, so the rings do not drop.
+    final why = Shown.waiting(c, HomeSection.core) ? ' ' : reason;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(hello,
-            style: word == null
-                ? F.t2.copyWith(color: p.ink)
-                : F.cap.copyWith(color: p.ink3)),
-        if (word != null)
+        if (word == null)
+          Text(hello, style: F.t1.copyWith(color: p.ink))
+        else ...[
           Slow(
             section: HomeRingKind.recovery,
             child: Text(word,
                 key: const ValueKey('home-verdict'),
                 style: F.t1.copyWith(color: p.ink)),
           ),
+          if (why != null) ...[
+            const SizedBox(height: 2),
+            Slow(
+              section: HomeSection.core,
+              child: Text(why,
+                  key: const ValueKey('home-reason'),
+                  style: F.body.copyWith(color: p.ink2)),
+            ),
+          ],
+        ],
       ]),
     );
   }
@@ -1665,18 +1678,6 @@ String strainMetTitle(AppLocalizations? l, Map<String, dynamic> target) {
           'Strain target met ($low–$high)');
 }
 
-/// The day's strain target as fractions of the 0–21 ring, or null when there
-/// is none to draw (no plan). The zone needs both of its ends.
-({double at, double? low, double? high})? _strainAim(Map<String, dynamic>? t) {
-  final at = t?['value'];
-  if (at is! num || !at.isFinite) return null;
-  double? lap(Object? v) =>
-      v is num && v.isFinite ? (v / 21).clamp(0.0, 1.0) : null;
-  final low = lap(t!['low']), high = lap(t['high']);
-  final zone = low != null && high != null && low < high;
-  return (at: lap(at)!, low: zone ? low : null, high: zone ? high : null);
-}
-
 /// "Updated 8:12 · 2 → 28" off a `todayHeadlineOf` `recovery_update`, or null.
 String? recoveryUpdatedLine(Object? update, AppLocalizations? l) {
   if (update case {
@@ -1785,6 +1786,10 @@ class _RingState {
   final HomeRingKind kind;
   final String label, value, sub;
 
+  /// [sub] only says what the figure is out of. The arc draws that, so it is
+  /// spoken and not printed.
+  final bool scale;
+
   /// Shorter wordings of [sub], widest first, that keep its meaning (the
   /// default-target qualifier). The caption tries
   /// [sub], then each of these, and takes the first that fits.
@@ -1811,10 +1816,6 @@ class _RingState {
   /// arc. Null for every other ring and state.
   final List<SleepArc>? arcs;
 
-  /// The strain ring's target as fractions of the lap ([_strainAim]). Null for
-  /// every other ring, and on a day with no plan.
-  final ({double at, double? low, double? high})? aim;
-
   const _RingState(
     this.kind,
     this.label,
@@ -1822,6 +1823,7 @@ class _RingState {
     this.color, {
     required this.value,
     this.sub = '',
+    this.scale = false,
     this.alts = const [],
     this.frac,
     this.calibrating = false,
@@ -1834,7 +1836,6 @@ class _RingState {
     this.twoSided = true,
     this.reading = false,
     this.range,
-    this.aim,
   });
 
   /// The usual range's limits as drawn on the gauge, e.g. ('51', '57').
@@ -1863,15 +1864,11 @@ class _RingState {
   bool get numeral => measured || reading;
 
   _RingState withSub(String sub) => _RingState(kind, label, icon, color,
-      value: value, sub: sub, frac: frac, why: why, provisional: provisional);
+      value: value, sub: sub, scale: true,
+      frac: frac, why: why, provisional: provisional);
 
   Color arc(P p) => calibrating || provisional ? p.ink3 : p.mark(color);
   Color ink(P p) => measured && !provisional ? p.on(color) : p.ink3;
-
-  RingTarget? target(P p) => switch (aim) {
-        final a? => RingTarget.of(p, a.at, low: a.low, high: a.high),
-        null => null,
-      };
 
   String get spoken => [
         label,
@@ -1941,14 +1938,12 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
       return v == null
           ? _gap(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, C.purple,
               d.strain, l?.homeRingNoStrain ?? 'No strain', l, unit: 'days',
-              // The plan row names the target before there is a reading.
-              aim: _strainAim(d.strainTarget),
             )
           : _RingState(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, C.purple,
               value: displayFixed(v, 1), sub: l?.homeStrainOf21 ?? 'of 21',
+              scale: true,
               // Bounded 0-21 scale: out of range is bad data, not overflow.
               frac: (v / 21).clamp(0.0, 1.0),
-              aim: _strainAim(d.strainTarget),
               );
     case HomeRingKind.sleep:
       final label = l?.homeRingSleep ?? 'Sleep';
@@ -1968,6 +1963,7 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
       );
       final target = hm(m.targetMin);
       return _RingState(k, label, LucideIcons.moon, C.blue,
+          scale: true,
           value: hm(m.asleepMin),
           // The target is the learned need, or the 8 h default — and the
           // default says so. It is never passed off as this user's need.
@@ -2136,7 +2132,6 @@ _RingState _gaugeRing(HomeRingKind k, String label, IconData icon, Color color,
 _RingState _gap(HomeRingKind k, String label, IconData icon, Color color,
     Metric m, String word, AppLocalizations? l,
     {String unit = 'nights', String fallbackWhy = '',
-    ({double at, double? low, double? high})? aim,
 }) {
   final counts = baselineCountsFromNote(m.note);
   if (counts != null) {
@@ -2162,8 +2157,6 @@ _RingState _gap(HomeRingKind k, String label, IconData icon, Color color,
           (fallbackWhy.isNotEmpty
               ? fallbackWhy
               : (l?.homeGapNoReason ?? 'No reason recorded.')),
-      // Not on the calibrating ring above: its dashes count days, not strain.
-      aim: aim,
   );
 }
 
@@ -2310,7 +2303,6 @@ class _DialState extends State<_Dial> {
                 stroke: stroke,
                 solid: r.measured,
                 background: p.card,
-                target: r.target(p),
                 ),
       );
   }
@@ -2393,7 +2385,7 @@ class _RingColumn extends StatelessWidget {
               ]),
             ),
           ),
-          const SizedBox(height: S.x3),
+          const SizedBox(height: S.x2),
           _RingText(r, align: TextAlign.center, inside: true),
         ],
     ),
@@ -2511,11 +2503,10 @@ class _RingText extends StatelessWidget {
         ? CrossAxisAlignment.center
         : CrossAxisAlignment.start;
     return Column(crossAxisAlignment: cross, children: [
-      Text(r.label.toUpperCase(),
-          style: F.over.copyWith(color: p.ink3), textAlign: align,
-        ),
+      Text(r.label,
+          style: F.cap.copyWith(color: p.ink2, fontWeight: FontWeight.w500),
+          textAlign: align),
         Slow(section: r.kind, child: Column(crossAxisAlignment: cross, children: [
-        const SizedBox(height: S.x1),
         // Absent reads as words, never as a dash and never as a zero, so it
         // takes the sentence weight rather than the numeral one.
         if (!inside || !(r.numeral || Shown.waiting(c, r.kind)))
@@ -2528,8 +2519,13 @@ class _RingText extends StatelessWidget {
         ),
         // No reserved caption lines: an empty caption takes no space, so the
         // card has no blank band under the rings.
-        if (r.sub.isNotEmpty) const SizedBox(height: 2),
-        if (r.sub.isNotEmpty)
+        // A scored recovery always has one, so its line is held while the score
+        // loads and the card doesn't grow when it lands.
+        if (r.sub.isEmpty &&
+            r.kind == HomeRingKind.recovery &&
+            Shown.waiting(c, r.kind))
+          Text(' ', style: F.cap)
+        else if (r.sub.isNotEmpty && (!r.scale || r.provisional))
           LayoutBuilder(builder: (c, box) {
                   final l = AppLocalizations.of(c);
                   // The three-line bound is the centred column's; the big-text
@@ -3853,10 +3849,28 @@ class _HomeScreenState extends State<HomeScreen>
         if (isToday) ...[
           Slow(
             section: HomeSection.core,
-            child: AskBar(_questions(d, vitals, l)),
+            child: const AskBar(),
           ),
           const SizedBox(height: S.x3),
         ],
+
+        // ── today's plan: only what the app can actually stand behind ──
+        // Skipped on a past day — "3,000 steps left" or "aim for 11.4
+        // strain" about a day already over is an instruction, not a fact.
+        // No-scores mode: a strain target is a score, so no plan at all.
+        if (isToday && !VitalsOnlyMode.instance.on)
+          Section(l?.homeTodaysPlan ?? "Today's plan", Slow(section: HomeSection.plan,
+                  label: l?.homeTodaysPlan ?? "Today's plan",
+                  child: Builder(builder: (c) {
+                    final plan = Shown.data<HomeData>(c, HomeSection.plan) ?? d;
+                    return failed && plan.planPending
+                        ? const Text('?')
+                        : _plan(c, p, plan);
+                  }),
+                ),
+                key: const ValueKey('home-plan'),
+              ),
+        const SizedBox(height: S.x3),
       ],
       if (!bare) ...[
         const _RecoveryStallCard(),
@@ -3888,23 +3902,6 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ),
         ],
-
-        // ── today's plan: only what the app can actually stand behind ──
-        // Skipped on a past day — "3,000 steps left" or "aim for 11.4
-        // strain" about a day already over is an instruction, not a fact.
-        // No-scores mode: a strain target is a score, so no plan at all.
-        if (isToday && !VitalsOnlyMode.instance.on)
-          Section(l?.homeTodaysPlan ?? "Today's plan", Slow(section: HomeSection.plan,
-                  label: l?.homeTodaysPlan ?? "Today's plan",
-                  child: Builder(builder: (c) {
-                    final plan = Shown.data<HomeData>(c, HomeSection.plan) ?? d;
-                    return failed && plan.planPending
-                        ? const Text('?')
-                        : _plan(c, p, plan);
-                  }),
-                ),
-                key: const ValueKey('home-plan'),
-              ),
 
         // ── the ways on from here ──
         //
@@ -4329,12 +4326,6 @@ class _HomeScreenState extends State<HomeScreen>
     ];
   }
 
-  /// Built on a wearable's estimated TRIMP: say so.
-  String _trainingKind(AppLocalizations? l, Map<String, dynamic> target) => [
-        l?.homeTraining ?? 'Training',
-        if (target['estimated'] == true) l?.wearableEstimated ?? 'Estimated',
-      ].join(' · ');
-
   Widget _plan(BuildContext c, P p, HomeData d) {
     final l = AppLocalizations.of(c);
     final steps = <Widget>[], strain = <Widget>[], sleep = <Widget>[];
@@ -4346,88 +4337,62 @@ class _HomeScreenState extends State<HomeScreen>
     final stepsLeft = d.steps.value == null || d.stepGoal <= 0
         ? null
         : (d.stepGoal - d.steps.value!).round();
-    if (stepsLeft != null && stepsLeft > 0) {
-      steps.add(_row(
-          c, p,
-          LucideIcons.footprints,
-          C.green,
-          l?.homeStepsLeft(thousands(stepsLeft)) ?? '${thousands(stepsLeft)} steps left',
-          l?.homeMovement ?? 'Movement',
-          rest
-              ? (l?.homeOptionalToday ?? 'Optional today')
-              : (l?.homeGoalSteps(thousands(d.stepGoal)) ??
-                  'Goal ${thousands(d.stepGoal)}'),
-          false,
-          () => go(c, const MetricDetail('steps')),
-        ),
-      );
-    } else if (stepsLeft != null) {
-      steps.add(_row(c, p, LucideIcons.footprints, C.green,
-          l?.homeStepGoalMet ?? 'Step goal met',
-          l?.homeMovement ?? 'Movement', l?.actionDone ?? 'Done', true,
-          () => go(c, const MetricDetail('steps')),
-        ),
-      );
+    if (stepsLeft != null) {
+      final met = stepsLeft <= 0;
+      steps.add(PlanRow(
+        LucideIcons.footprints,
+        C.green,
+        met
+            ? l?.homeStepGoalMet ?? 'Step goal met'
+            : l?.planStepsToGo ?? 'Steps to go',
+        met ? '' : thousands(stepsLeft),
+        sub: rest && !met ? l?.homeOptionalToday ?? 'Optional today' : '',
+        done: met,
+        onTap: () => go(c, const MetricDetail('steps')),
+      ));
     }
 
     final target = d.strainTarget;
+    // Built on a wearable's estimated TRIMP: say so.
+    final estimated = target?['estimated'] == true
+        ? l?.wearableEstimated ?? 'Estimated'
+        : '';
     if (rest && target?['high'] is num) {
-      final high = displayFixed(target!['high'] as num, 1);
-      final now = d.strain.value;
-      strain.add(_row(
-          c, p,
-          LucideIcons.zap,
-          C.purple,
-          l?.homeKeepStrainUnder(high) ?? 'Keep strain under $high',
-          _trainingKind(l, target),
-          now == null
-              ? ''
-              : (l?.homeStrainNow(displayFixed(now, 1)) ??
-                  'Now ${displayFixed(now, 1)}'),
-          false,
-          () => go(c, const DayStrainDetail()),
-        ),
-      );
+      strain.add(PlanRow(
+        LucideIcons.zap,
+        C.purple,
+        l?.planStrainUnder ?? 'Keep strain under',
+        displayFixed(target!['high'] as num, 1),
+        sub: estimated,
+        onTap: () => go(c, const DayStrainDetail()),
+      ));
     } else if (target != null && target['value'] is num) {
       final aim = target['value'] as num;
-      // The strain ring is on this screen now, so a row still saying "aim for
-      // 11.4" beside a ring reading 14.2 is a plan the day already overtook.
-      // Same shape the step goal above it has always had.
       final met = (d.strain.value ?? -1) >= aim;
-      strain.add(_row(
-          c, p,
-          LucideIcons.zap,
-          C.purple,
-          met
-              ? strainMetTitle(l, target)
-              : (l?.homeAimForStrain(displayFixed(aim, 1)) ??
-                  'Aim for ${displayFixed(aim, 1)} strain'),
-          _trainingKind(l, target),
-          met
-              ? (l?.actionDone ?? 'Done')
-              : '${_fixed1OrEmpty(target['low'])}–'
-                  '${_fixed1OrEmpty(target['high'])}',
-          met,
-          () => go(c, const DayStrainDetail()),
-        ),
-      );
+      strain.add(PlanRow(
+        LucideIcons.zap,
+        C.purple,
+        met
+            ? strainMetTitle(l, target)
+            : l?.planStrainAim ?? 'Strain to aim for',
+        met ? '' : displayFixed(aim, 1),
+        sub: estimated,
+        done: met,
+        onTap: () => go(c, const DayStrainDetail()),
+      ));
     }
 
-    final need = d.sleepNeedMin.value;
+    final need = d.sleepNeedMin.value, bed = d.bedtime.value;
     if (need != null) {
-      sleep.add(_row(
-          c, p,
-          LucideIcons.bedDouble,
-          C.blue,
-          l?.homeSleepNeedRow(hm(need)) ?? '${hm(need)} of sleep',
-          l?.homeTonight ?? 'Tonight',
-          d.bedtime.value == null
-              ? (l?.homeNeed ?? 'Need')
-              : (l?.homeBedTime(clock(d.bedtime.value)) ?? 'Bed ${clock(d.bedtime.value)}'),
-          false,
-          () => go(c, const SleepScreen()),
-        ),
-      );
+      sleep.add(PlanRow(
+        LucideIcons.bedDouble,
+        C.blue,
+        bed == null
+            ? l?.planSleepNeed ?? 'Sleep need'
+            : l?.planBedBy ?? 'Bed by',
+        bed == null ? hm(need) : clock(bed),
+        onTap: () => go(c, const SleepScreen()),
+      ));
     }
 
     final rows = rest
@@ -4443,16 +4408,7 @@ class _HomeScreenState extends State<HomeScreen>
                     : (l?.homeNoPlanWhyNone ?? 'None are established yet.'),
               ) ??
             const SizedBox.shrink()
-        : Surface(
-            pad: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x2),
-            child: Column(children: [
-              for (var i = 0; i < rows.length; i++) ...[
-                if (i > 0) Divider(color: p.line, height: 1),
-                rows[i],
-              ],
-            ],
-            ),
-          );
+        : RowGroup(rows);
 
     return planBody;
   }
@@ -4496,26 +4452,6 @@ class _HomeScreenState extends State<HomeScreen>
 
   /// Up to two things worth asking, from what this screen already shows. No
   /// question names a number the screen does not.
-  List<String> _questions(HomeData d, List<Vital> vitals, AppLocalizations? l) {
-    final verdict = RingTrio.verdict(d, l);
-    final moved =
-        vitals.where((m) => m.mark.side != Side.inside).firstOrNull;
-    return [
-      if (moved != null)
-        moved.mark.side == Side.above
-            ? l?.homeAskAbove(moved.label) ??
-                '${moved.label} above my usual: why?'
-            : l?.homeAskBelow(moved.label) ??
-                '${moved.label} below my usual: why?',
-      if (verdict != null && !VitalsOnlyMode.instance.on)
-        l?.coachStarterRecovery ?? 'How recovered am I today, and why?',
-      if (VitalsOnlyMode.instance.on)
-        l?.coachStarterVitals ??
-            'How do my resting HR and HRV compare with my usual?',
-      l?.coachStarterSleep ?? 'How has my sleep been this week?',
-    ].take(2).toList();
-  }
-
   /// The only quick way into [AiBriefingScreen] used to be the notification
   /// that fires when a briefing is ready — dismiss or miss it, and the
   /// screen was two non-obvious taps deep behind Coach's overflow menu
@@ -4566,53 +4502,6 @@ class _HomeScreenState extends State<HomeScreen>
         if (mounted) reload();
       },
     );
-  }
-
-  Widget _row(BuildContext c, P p, IconData i, Color col, String title, String kind,
-          String meta, bool done, VoidCallback onTap,
-  ) {
-    final metaStyle = F.cap.copyWith(
-        color: done ? p.on(C.green) : p.ink3,
-        fontWeight: done ? FontWeight.w600 : FontWeight.w400);
-    final tp = TextPainter(
-      text: TextSpan(text: meta, style: metaStyle),
-      textScaler: MediaQuery.textScalerOf(c),
-      textDirection: Directionality.of(c),
-      maxLines: 1,
-    )..layout();
-    final metaW = tp.width;
-    tp.dispose();
-    return LayoutBuilder(builder: (c, box) {
-    // Its own line at large text, and wherever it would squeeze the title.
-    final below = bigText(c) || metaW > box.maxWidth * .4;
-    return Pressable(
-        onTap: onTap,
-        semanticLabel: [kind, title, if (meta.isNotEmpty) meta].join('. '),
-        child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: S.x3),
-        child: Row(children: [
-          SizedBox(width: 24, child: Icon(i, size: 20, color: p.ink2)),
-          const SizedBox(width: S.x3),
-          Expanded(
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(kind, style: F.cap.copyWith(color: p.ink3)),
-                  Text(title, style: F.body.copyWith(color: p.ink)),
-                  if (below && meta.isNotEmpty) Text(meta, style: metaStyle),
-                ],
-          ),
-          ),
-          if (!below) ...[
-            const SizedBox(width: S.x2),
-            Text(meta, textAlign: TextAlign.right, style: metaStyle),
-          ],
-        const SizedBox(width: S.x1),
-        Icon(LucideIcons.chevronRight, size: 17, color: p.ink3),
-        ],
-    ),
-      ));
-    });
   }
 }
 

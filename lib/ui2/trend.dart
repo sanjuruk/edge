@@ -197,20 +197,22 @@ class UsualTrack extends StatelessWidget {
   final UsualMark mark;
   const UsualTrack(this.mark, {super.key});
 
-  static const double width = 72;
+  static const double width = 88;
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     return ExcludeSemantics(
-      child: CustomPaint(
-        size: const Size(width, 16),
-        painter: UsualTrackPainter(mark,
-            line: p.line,
-            band: p.mark(C.green).withValues(alpha: p.dark ? .38 : .30),
-            dot: mark.ink(p),
-            halo: p.card),
-      ),
+      // The dot leaves the middle of the range for where the reading sits.
+      child: DrawIn((c, t) => CustomPaint(
+            size: const Size(width, 16),
+            painter: UsualTrackPainter(mark,
+                line: p.line,
+                band: p.mark(C.green).withValues(alpha: p.dark ? .38 : .30),
+                dot: mark.ink(p),
+                halo: p.card,
+                t: t),
+          )),
     );
   }
 }
@@ -220,11 +222,15 @@ class UsualTrackPainter extends CustomPainter implements GuidePlot {
   Color get guideLineColor => dot;
   final UsualMark mark;
   final Color line, band, dot, halo;
+
+  /// 0 draws the dot mid-range, 1 at its reading.
+  final double t;
   const UsualTrackPainter(this.mark,
       {required this.line,
       required this.band,
       required this.dot,
-      required this.halo});
+      required this.halo,
+      this.t = 1});
 
   /// 0–1 along the track; the range covers a third to two thirds.
   static double at(double v, UsualRange r) {
@@ -241,14 +247,16 @@ class UsualTrackPainter extends CustomPainter implements GuidePlot {
     cv.drawRRect(bar(0, s.width, 3), Paint()..color = line);
     cv.drawRRect(
         bar(s.width / 3, s.width * 2 / 3, 8), Paint()..color = band);
-    const r = 5.0;
-    final x = r + at(mark.value, mark.range) * (s.width - 2 * r);
+    const r = 5.5;
+    final to = at(mark.value, mark.range);
+    final x = r + (.5 + (to - .5) * t) * (s.width - 2 * r);
     cv.drawCircle(Offset(x, y), r + 2, Paint()..color = halo);
     cv.drawCircle(Offset(x, y), r, Paint()..color = dot);
   }
 
   @override
   bool shouldRepaint(covariant UsualTrackPainter o) =>
+      o.t != t ||
       o.mark.value != mark.value ||
       o.mark.range != mark.range ||
       o.line != line ||

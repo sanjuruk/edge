@@ -60,6 +60,7 @@ void main() {
 
   testWidgets('a real goal still shows steps left', (t) async {
     await _pump(t, 10000);
-    expect(find.text('9,960 steps left'), findsOneWidget);
+    expect(find.text('Steps to go'), findsOneWidget);
+    expect(find.text('9,960'), findsOneWidget);
   });
 }

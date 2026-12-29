@@ -505,20 +505,21 @@ void main() {
       expect(t.takeException(), isNull);
     }
 
+    /// The line under the stages: the moment under the finger and its stage.
+    final stageAt = find.byKey(const ValueKey('sleep-stage-at'));
+    String stageLine(WidgetTester t) => t.widget<Text>(stageAt).data!;
+
     for (final scale in [1.0, 1.3, 3.1]) {
-      testWidgets('both night panels are there at rest (Latest at wake) and '
-          'keep their size and place at ${scale}x text', (t) async {
+      testWidgets('the signals panel is there at rest (Latest at wake) and '
+          'keeps its size and place at ${scale}x text', (t) async {
         await pump(t, scale: scale);
-        final panels = find.byKey(_panelKey);
-        expect(panels, findsNWidgets(2),
-            reason: 'one under the hypnogram, one under the night signals');
-        final rects = [for (var i = 0; i < 2; i++) t.getRect(panels.at(i))];
-        for (var i = 0; i < 2; i++) {
-          expect(inPanel(panels.at(i), 'Latest · 07:00'), findsOneWidget);
-        }
-        expect(inPanel(panels.at(0), 'Awake'), findsOneWidget);
-        expect(inPanel(panels.at(1), '66 bpm'), findsOneWidget);
-        expect(find.descendant(of: panels.at(1), matching: find.text('—')),
+        final panel = find.byKey(_panelKey);
+        expect(panel, findsOneWidget, reason: 'under the night signals');
+        expect(stageAt, findsNothing, reason: 'the hint holds its place');
+        final rect = t.getRect(panel);
+        expect(inPanel(panel, 'Latest · 07:00'), findsOneWidget);
+        expect(inPanel(panel, '66 bpm'), findsOneWidget);
+        expect(find.descendant(of: panel, matching: find.text('—')),
             findsAtLeastNWidgets(2),
             reason: 'HRV and breathing were not recorded at wake: a dash, '
                 'never a neighbour\'s reading');
@@ -529,13 +530,12 @@ void main() {
           ('Hypnogram', .75, '05:00'),
         ]) {
           await scrub(t, label, at);
-          expect(panels, findsNWidgets(2));
+          expect(panel, findsOneWidget);
           expect(find.byType(Surface).evaluate().length, surfaces,
               reason: 'the old readout added a Surface on every scrub');
-          for (var i = 0; i < 2; i++) {
-            expect(inPanel(panels.at(i), 'Selected · $time'), findsOneWidget);
-            expect(t.getRect(panels.at(i)), rects[i], reason: 'no shift at $time');
-          }
+          expect(inPanel(panel, 'Selected · $time'), findsOneWidget);
+          expect(stageLine(t), startsWith(time));
+          expect(t.getRect(panel), rect, reason: 'no shift at $time');
         }
       });
     }
@@ -556,43 +556,41 @@ void main() {
     testWidgets('Selected shows the stage and EVERY signal at that instant, '
         'and a dash where one was not recorded', (t) async {
       await pump(t);
-      final panels = find.byKey(_panelKey);
-      expect(panels, findsNWidgets(2), reason: 'no panels under the charts');
+      final panel = find.byKey(_panelKey);
+      expect(panel, findsOneWidget, reason: 'no panel under the signals');
       expect(find.textContaining('237'), findsNothing,
           reason: 'a raw sensor delta is a line, never a figure');
       // 01:00: deep sleep; heart rate and HRV were both recorded here.
       await scrub(t, 'Hypnogram', .25);
       // The stage under the stages, the signals under the signals: one moment.
-      expect(inPanel(panels.at(0), 'Deep sleep'), findsOneWidget);
-      expect(inPanel(panels.at(1), '54 bpm'), findsOneWidget);
-      expect(inPanel(panels.at(1), '42 ms'), findsOneWidget);
+      expect(stageLine(t), '01:00 · Deep sleep');
+      expect(inPanel(panel, '54 bpm'), findsOneWidget);
+      expect(inPanel(panel, '42 ms'), findsOneWidget);
       // 03:00: an unobserved stretch; heart rate and breathing, no HRV.
       await scrub(t, 'Through the night', .5);
-      expect(inPanel(panels.at(0), 'Not measured'), findsOneWidget,
+      expect(stageLine(t), '03:00 · Not measured',
           reason: 'a hole in the record is not a stage');
-      expect(inPanel(panels.at(1), '58 bpm'), findsOneWidget);
-      expect(find.descendant(of: panels.at(1), matching: find.textContaining('17.5')),
+      expect(inPanel(panel, '58 bpm'), findsOneWidget);
+      expect(find.descendant(of: panel, matching: find.textContaining('17.5')),
           findsOneWidget);
-      expect(find.descendant(of: panels.at(1), matching: find.textContaining(' ms')),
+      expect(find.descendant(of: panel, matching: find.textContaining(' ms')),
           findsNothing,
           reason: 'no HRV was recorded near 03:00');
       // 05:00: REM, but no signal within reach: nothing is invented.
       await scrub(t, 'Hypnogram', .75);
-      expect(inPanel(panels.at(0), 'REM'), findsOneWidget);
-      for (var i = 0; i < 2; i++) {
-        for (final unit in [' bpm', ' ms', 'br/min']) {
-          expect(find.descendant(of: panels.at(i), matching: find.textContaining(unit)),
-              findsNothing,
-              reason: 'no signal near 05:00, so no $unit value');
-        }
+      expect(stageLine(t), '05:00 · REM');
+      for (final unit in [' bpm', ' ms', 'br/min']) {
+        expect(find.descendant(of: panel, matching: find.textContaining(unit)),
+            findsNothing,
+            reason: 'no signal near 05:00, so no $unit value');
       }
     });
 
     testWidgets('the stage comes from the timestamped boundaries, even '
         'between display samples; the slider agrees', (t) async {
       await pump(t);
-      final panels = find.byKey(_panelKey);
-      expect(panels, findsNWidgets(2), reason: 'no panels under the charts');
+      final panel = find.byKey(_panelKey);
+      expect(panel, findsOneWidget, reason: 'no panel under the signals');
       for (final (seconds, time, stage) in [
         (3599, '23:59', 'Light sleep'),
         (3600, '00:00', 'Deep sleep'),
@@ -604,12 +602,9 @@ void main() {
         (28740, '06:59', 'Awake'),
       ]) {
         await scrub(t, 'Hypnogram', seconds / 28800);
-        for (var i = 0; i < 2; i++) {
-          expect(inPanel(panels.at(i), 'Selected · $time'), findsOneWidget,
-              reason: 'panel $i at $seconds s');
-        }
-        expect(inPanel(panels.at(0), stage), findsOneWidget,
+        expect(inPanel(panel, 'Selected · $time'), findsOneWidget,
             reason: 'at $seconds s');
+        expect(stageLine(t), '$time · $stage', reason: 'at $seconds s');
         final s = t.widget<Scrubber>(plot('Hypnogram'));
         final spoken = stage == 'Not measured' ? 'not measured' : stage;
         // The slider speaks the whole reading the panel is showing: the stage
@@ -621,11 +616,11 @@ void main() {
     });
 
     for (final b in Brightness.values) {
-      testWidgets('the stage caption and value clear 4.5:1 on the panel in $b',
+      testWidgets('the stage line and the caption clear 4.5:1 in $b',
           (t) async {
         await pump(t, b: b);
-        expect(find.byKey(_panelKey), findsNWidgets(2));
-        final panel = find.byKey(_panelKey).first;
+        final panel = find.byKey(_panelKey);
+        expect(panel, findsOneWidget);
         final p = P.of(t.element(panel));
         for (final (at, stage, pigment) in [
           (0.0, 'Light sleep', C.sky),
@@ -636,25 +631,24 @@ void main() {
           await scrub(t, 'Hypnogram', at == 1 ? .9999 : at);
           final caption = find.descendant(
               of: panel, matching: find.byKey(_captionKey));
-          for (final text in [inPanel(panel, stage), caption]) {
+          expect(stageLine(t), endsWith(stage));
+          for (final text in [stageAt, caption]) {
             final color = t.widget<Text>(text).style!.color!;
             expect(color, p.on(pigment));
-            expect(P.contrast(color, p.card2), greaterThanOrEqualTo(4.5));
+            expect(P.contrast(color, p.card), greaterThanOrEqualTo(4.5));
           }
         }
       });
     }
 
-    testWidgets('a night with no recorded signals keeps one panel for the '
-        'hypnogram and fabricates no values', (t) async {
+    testWidgets('a night with no recorded signals has no panel, still says '
+        'its stages, and fabricates no values', (t) async {
       await pump(t, signals: false);
-      final panels = find.byKey(_panelKey);
-      expect(panels, findsOneWidget);
-      expect(inPanel(panels, 'Latest · 07:00'), findsOneWidget);
-      expect(inPanel(panels, 'Awake'), findsOneWidget);
+      expect(find.byKey(_panelKey), findsNothing);
+      await scrub(t, 'Hypnogram', .25);
+      expect(stageLine(t), '01:00 · Deep sleep');
       for (final unit in [' bpm', ' ms', 'br/min']) {
-        expect(find.descendant(of: panels, matching: find.textContaining(unit)),
-            findsNothing);
+        expect(find.textContaining(unit), findsNothing);
       }
     });
 

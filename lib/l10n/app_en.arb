@@ -21236,5 +21236,108 @@
         "type": "String"
       }
     }
+  },
+  "usualAboveYours": "{name} is above your usual",
+  "@usualAboveYours": {
+    "description": "One reading is above the user's own range. A heading, no full stop. {name} is a vital, such as HRV.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualBelowYours": "{name} is below your usual",
+  "@usualBelowYours": {
+    "description": "One reading is below the user's own range. A heading, no full stop. {name} is a vital, such as HRV.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualAllYours": "Your vitals are where they normally sit",
+  "@usualAllYours": {
+    "description": "Every reading is inside the user's own range. A heading, no full stop."
+  },
+  "usualRestNormal": "Everything else is where it normally sits.",
+  "@usualRestNormal": {
+    "description": "Under a heading that names the one reading outside the usual range."
+  },
+  "homeWhyAfterSleep": "{line}, after {sleep} of sleep.",
+  "@homeWhyAfterSleep": {
+    "description": "One line under the verdict on Today. {line} is a whole phrase such as \"HRV is above your usual\"; {sleep} is a duration such as 7h 19m.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "sleep": {
+        "type": "String"
+      }
+    }
+  },
+  "planStepsToGo": "Steps to go",
+  "@planStepsToGo": {
+    "description": "Row in Today's plan. The number of steps left stands beside it."
+  },
+  "planStrainAim": "Strain to aim for",
+  "@planStrainAim": {
+    "description": "Row in Today's plan. The strain target stands beside it."
+  },
+  "planStrainUnder": "Keep strain under",
+  "@planStrainUnder": {
+    "description": "Row in Today's plan on a rest day. The strain limit stands beside it."
+  },
+  "planBedBy": "Bed by",
+  "@planBedBy": {
+    "description": "Row for tonight. The time to go to bed stands beside it."
+  },
+  "planSleepNeed": "Sleep need",
+  "@planSleepNeed": {
+    "description": "Row for tonight. The hours of sleep needed stand beside it."
+  },
+  "askAboutDay": "Ask about your day",
+  "@askAboutDay": {
+    "description": "The field-shaped button on Today that opens the coach."
+  },
+  "activityStrainToGo": "{left} to go to your aim of {aim}",
+  "@activityStrainToGo": {
+    "description": "Under the day's strain. {left} is how much strain is left to today's aim, {aim} the aim.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStrainPast": "Past your aim of {aim}",
+  "@activityStrainPast": {
+    "description": "Under the day's strain once it has reached today's aim.",
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activitySessions": "Sessions",
+  "@activitySessions": {
+    "description": "Heading over the most recent workouts on Activity."
+  },
+  "activityZoneMinutes": "Zone minutes",
+  "@activityZoneMinutes": {
+    "description": "Row on Activity: the minutes the heart spent in training zones today."
+  },
+  "usualSoFar": "So far today",
+  "@usualSoFar": {
+    "description": "Spoken for a daily total that is still growing, in place of \"below usual\"."
+  },
+  "healthTrack": "Track",
+  "@healthTrack": {
+    "description": "Heading on Health over the things the user logs."
+  },
+  "healthLogRow": "Log food, water or medication",
+  "@healthLogRow": {
+    "description": "Row under Track that opens the log sheet."
   }
 }

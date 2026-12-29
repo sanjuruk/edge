@@ -51,9 +51,11 @@ void main() { TestWidgetsFlutterBinding.ensureInitialized(); setUpAll(() async {
   // WHY: the target's own card stays lit and the next main card dims as one unit.
   // # catches: dimming the ring card or leaving the log card bright.
   testWidgets('heart-rate-zones step 1 on Home: own card lit and next card dim', (t) async { final key = GlobalKey();
-    await _start(t, 'heart-rate-zones', key); final o = _overlay(t); final ring = t.getRect(find.ancestor(of: find.text('STRAIN'), matching: find.byType(Surface)).last);
+    await _start(t, 'heart-rate-zones', key); final o = _overlay(t); final ring = t.getRect(find.ancestor(of: find.text('Strain'), matching: find.byType(Surface)).last);
     expect(look(o, ring), 'lit', reason: 'the target\'s own card');
-    final review = t.getRect(find.ancestor(of: find.text('Log'), matching: find.byType(Surface)).last); expect(look(o, review), 'dim'); });
+    // The first card or section under the rings, whatever Home puts there.
+    final next = [for (final e in find.byWidgetPredicate((w) => w is Section || w is Surface).evaluate()) t.getRect(find.byElementPredicate((x) => x == e))]
+        .where((r) => r.top >= ring.bottom).reduce((a, b) => a.top <= b.top ? a : b); expect(look(o, next), 'dim'); });
   // WHY: the window links are one guide unit, though they have no card of their own; the card after it is another unit. They must use the same card-window rule as the other screens.
   // # catches: dimming the edit action, nested dims or leaving the next section lit.
   testWidgets('fix-sleep-times step 1 on Sleep: window card lit and the next card dimmed', (t) async { final key = GlobalKey();

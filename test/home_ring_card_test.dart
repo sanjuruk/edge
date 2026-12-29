@@ -150,7 +150,7 @@ List<String> _whyOrder(WidgetTester t) {
 /// The top-left of each ring's label. The rings must not move when rows come
 /// and go in the bottom slot (no layout shift above the slot).
 Map<String, Offset> _ringPos(WidgetTester t) => {
-      for (final l in ['RECOVERY', 'STRAIN', 'SLEEP'])
+      for (final l in ['Recovery', 'Strain', 'Sleep'])
         l: t.getTopLeft(find.text(l).first),
     };
 
@@ -609,13 +609,15 @@ void main() {
     });
     tearDownAll(() => _thaiFamily = null);
 
-    // A scored night against the 8 h default: 442 of 480 min is 92%.
+    // The caption is printed while the night can still move. A night against
+    // the 8 h default: 442 of 480 min is 92%.
     HomeData slept() => HomeData(
           dayId: '2026-10-04',
           readiness: _m(80),
           strain: _m(5),
           sleepMin: _m(442),
           sleepStages: const SleepStageMin(deep: 70, rem: 95, light: 277, awake: 30),
+          sleepProvisional: true,
         );
 
     for (final lang in ['de', 'en', 'es', 'fr', 'hi', 'it', 'pt', 'ru', 'th', 'zh']) {

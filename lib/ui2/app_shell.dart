@@ -167,6 +167,11 @@ class _AppShellState extends State<AppShell> {
     if (notify) widget.onSelect?.call(d);
   }
 
+  void _tap(ShellDomain d) {
+    if (d != _current) tick();
+    _select(d);
+  }
+
   void _back() {
     if (_history.isEmpty) return;
     setState(() {
@@ -224,11 +229,11 @@ class _AppShellState extends State<AppShell> {
                   GlassTab(d.symbol, d.title(c), waiting: widget.waiting[d]),
               ],
               selected: _current.index,
-              onTap: (i) => _select(ShellDomain.values[i]),
+              onTap: (i) => _tap(ShellDomain.values[i]),
             )
           else
             _TabBar(
-                current: _current, onTap: _select, waiting: widget.waiting),
+                current: _current, onTap: _tap, waiting: widget.waiting),
         ]),
       ),
     );

@@ -6,7 +6,7 @@ import '../../models/metric.dart';
 import '../../state/units_controller.dart';
 import '../ui2.dart';
 import 'health_screen.dart' show skinTempText;
-import 'home_screen.dart' show HomeData;
+import 'home_screen.dart' show HomeData, hm;
 
 /// One overnight vital set against its stored usual range.
 typedef Vital = ({
@@ -110,9 +110,48 @@ class AgainstUsualCard extends StatelessWidget {
         ]);
 }
 
-/// Health's opening line: how many of last night's vitals sit in the user's own
-/// range. The rows under it show which ones do not. Nothing when no vital has a
-/// range yet.
+/// What the readings say together: the one that left its range by name, or
+/// that none did. With several out it counts, and the rows name them.
+({String title, bool rest}) usualHeadline(
+    AppLocalizations? l, List<Vital> vitals) {
+  final out = vitals.where((v) => v.mark.side != Side.inside).toList();
+  if (out.length > 1) {
+    final n = vitals.length - out.length;
+    return (
+      title: l?.healthWithinUsual(n, vitals.length) ??
+          '$n of ${vitals.length} vitals within your usual',
+      rest: false,
+    );
+  }
+  return out.isEmpty
+      ? (
+          title: l?.usualAllYours ?? 'Your vitals are where they normally sit',
+          rest: false,
+        )
+      : (title: usualPhrase(l, out.single), rest: vitals.length > 1);
+}
+
+/// "HRV is above your usual", for a reading outside its range.
+String usualPhrase(AppLocalizations? l, Vital v) => v.mark.side == Side.above
+    ? l?.usualAboveYours(v.label) ?? '${v.label} is above your usual'
+    : l?.usualBelowYours(v.label) ?? '${v.label} is below your usual';
+
+/// The line under Today's verdict: the reading that moved, and the night it
+/// followed. Null when no vital has a usual range yet.
+String? verdictReason(AppLocalizations? l, HomeData d, List<Vital> vitals) {
+  if (vitals.isEmpty) return null;
+  final moved = vitals.where((v) => v.mark.side != Side.inside).firstOrNull;
+  final line = moved == null
+      ? l?.usualAllYours ?? 'Your vitals are where they normally sit'
+      : usualPhrase(l, moved);
+  final slept = d.sleepProvisional ? null : d.sleepMin.value;
+  if (slept == null) return line;
+  return l?.homeWhyAfterSleep(line, hm(slept)) ??
+      '$line, after ${hm(slept)} of sleep.';
+}
+
+/// Health's opening card: [usualHeadline] over the rows it sums up. Nothing
+/// when no vital has a range yet.
 class UsualSummary extends StatelessWidget {
   final List<Vital> vitals;
 
@@ -125,19 +164,21 @@ class UsualSummary extends StatelessWidget {
     if (vitals.isEmpty) return const SizedBox.shrink();
     final p = P.of(c);
     final l = AppLocalizations.of(c);
-    final n = vitals.where((v) => v.mark.side == Side.inside).length;
+    final said = usualHeadline(l, vitals);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(S.x1, 0, S.x1, S.x3),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(
-            l?.healthWithinUsual(n, vitals.length) ??
-                '$n of ${vitals.length} vitals within your usual',
-            style: F.head.copyWith(color: p.ink)),
-        if (night case final night?) ...[
-          const SizedBox(height: S.x1),
-          Text(night, style: F.cap.copyWith(color: p.ink3)),
-        ],
-      ]),
+      padding: const EdgeInsets.only(bottom: S.x3),
+      child: Surface(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(said.title, style: F.t2.copyWith(color: p.ink)),
+          if (said.rest)
+            Text(
+                l?.usualRestNormal ??
+                    'Everything else is where it normally sits.',
+                style: F.body.copyWith(color: p.ink2)),
+          if (night case final night?)
+            Text(night, style: F.cap.copyWith(color: p.ink3)),
+        ]),
+      ),
     );
   }
 }

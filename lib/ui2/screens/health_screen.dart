@@ -57,7 +57,9 @@ import 'custom_chart.dart';
 import 'home_screen.dart';
 import 'investigate.dart';
 import 'journal_compose.dart';
+import 'log_sheet.dart' show showLogSheet;
 import 'metric_detail.dart';
+import 'nutrition_screen.dart';
 import 'wellness_screen.dart';
 import 'what_changed.dart';
 
@@ -737,7 +739,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         builder: (c, _) => ListView(padding: tabPad(c), children: [
       _header(c),
       SubTabs(_tabsOf(l), _tab, _select),
-      const SizedBox(height: S.x5),
+      const SizedBox(height: S.x3),
       switch (_tab) {
         1 => _explore(c, d),
         2 => _labs(c, d),
@@ -894,7 +896,14 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
   List<Widget> _yourDay(BuildContext c) {
     final l = AppLocalizations.of(c);
     return [
-      settingsGroup(c, l?.healthYourDay ?? 'Your day', [
+      settingsGroup(c, l?.healthTrack ?? 'Track', [
+        PlanRow(LucideIcons.plus, C.green,
+            l?.healthLogRow ?? 'Log food, water or medication', '',
+            onTap: () => showLogSheet(c)),
+        SetRow(LucideIcons.utensils, l?.nutritionTitle ?? 'Nutrition',
+            sub: l?.activityNutritionSub ??
+                'Log food and see today\'s protein',
+            onTap: () => go(c, const NutritionScreen(page: true))),
         SetRow(LucideIcons.calendarDays,
             l?.whatChangedTitle ?? 'What changed',
             sub: l?.healthWhatChangedSub ?? 'Any day against your own usual',

@@ -10824,5 +10824,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "usualAboveYours": "{name}: выше обычного",
+  "usualBelowYours": "{name}: ниже обычного",
+  "usualAllYours": "Ваши показатели в обычном диапазоне",
+  "usualRestNormal": "Остальное в обычном диапазоне.",
+  "homeWhyAfterSleep": "{line}. Сон: {sleep}.",
+  "planStepsToGo": "Осталось шагов",
+  "planStrainAim": "Целевая нагрузка",
+  "planStrainUnder": "Держать нагрузку ниже",
+  "planBedBy": "Лечь до",
+  "planSleepNeed": "Нужно сна",
+  "askAboutDay": "Спросите о своём дне",
+  "activityStrainToGo": "До цели {aim} осталось {left}",
+  "activityStrainPast": "Цель {aim} достигнута",
+  "activitySessions": "Тренировки",
+  "activityZoneMinutes": "Минуты в зонах",
+  "usualSoFar": "Сегодня на данный момент",
+  "healthTrack": "Записи",
+  "healthLogRow": "Записать еду, воду или лекарства"
 }
