@@ -1414,25 +1414,29 @@ class _HistoryRow extends StatelessWidget {
       // Its tap offers to score the window from the band's own heart rate
       // instead, which makes it one of ours and replaces the import (#325).
       onTap: w.importedFrom == null ? () => _open(c) : onScore,
-      child: Row(children: [
-              Icon(a.icon, size: 20, color: p.on(a.color)),
-              const SizedBox(width: S.x3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        children: [
+          Icon(a.icon, size: 20, color: p.on(a.color)),
+          const SizedBox(width: S.x3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          // The store's own word for it when it is not ours: the
-                          // catalogue knows the ~40 types this app can start, and
-                          // "Workout" over a surf loses the one thing we were told.
-                          child: Text(
-                            w.importedTitle ?? a.displayName(c),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          style: F.body.copyWith(
-                              color: p.ink, fontWeight: FontWeight.w600)),
+                    Flexible(
+                      // The store's own word for it when it is not ours: the
+                      // catalogue knows the ~40 types this app can start, and
+                      // "Workout" over a surf loses the one thing we were told.
+                      child: Text(
+                        w.importedTitle ?? a.displayName(c),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: F.body.copyWith(
+                          color: p.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     // The flag the setup screen promised, visible on the one
                     // list this session shows up in.
@@ -1440,46 +1444,60 @@ class _HistoryRow extends StatelessWidget {
                       const SizedBox(width: S.x2),
                       Icon(LucideIcons.lock, size: 13, color: p.ink3),
                     ],
-                  ]),
-                  // "Apple Watch · Today, 07:12". The source is not decoration
-                  // and it is not the word "imported": a band-measured session
-                  // and an Apple Watch session are different measurements, and
-                  // the name of the thing that took it is the difference.
-                  Text(
-                      [
-                        if (w.importedFrom != null) w.importedFrom!,
-                        w.when(loc),
-                        ..._facts(c),
-                      ].join(' · '),
-                      style: F.over.copyWith(color: p.ink3)),
-                ]),
+                  ],
+                ),
+                // "Apple Watch · Today, 07:12". The source is not decoration
+                // and it is not the word "imported": a band-measured session
+                // and an Apple Watch session are different measurements, and
+                // the name of the thing that took it is the difference.
+                Text(
+                  [
+                    if (w.importedFrom != null) w.importedFrom!,
+                    w.when(loc),
+                    ..._facts(c),
+                  ].join(' · '),
+                  style: F.over.copyWith(color: p.ink3),
+                ),
+              ],
+            ),
           ),
           if (w.strain != null && !VitalsOnlyMode.instance.on) ...[
-            Text(displayFixed(w.strain!, 1),
-                style: F.n17.copyWith(color: p.ink)),
-            const SizedBox(width: S.x1),
-            Padding(
-              padding: const EdgeInsets.only(top: S.x1),
-              // "strain", not "load". Training load is CTL/ATL over weeks;
-              // this is one session's 0–21 strain, and the two were being
-              // shown under the same word on the same screen.
-              child: Text(loc?.workoutStrainLabel ?? 'strain',
-                  style: F.over.copyWith(color: p.ink3)),
+            // "strain", not "load". Training load is CTL/ATL over weeks; this is
+            // one session's 0–21 strain, and the two were being shown under the
+            // same word on the same screen. Under the number at large text, so
+            // the session's name keeps its width.
+            Wrap(
+              direction: MediaQuery.textScalerOf(c).scale(1) >= 1.6
+                  ? Axis.vertical
+                  : Axis.horizontal,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: S.x1,
+              children: [
+                Text(
+                  displayFixed(w.strain!, 1),
+                  style: F.n17.copyWith(color: p.ink),
+                ),
+                Text(
+                  loc?.workoutStrainLabel ?? 'strain',
+                  style: F.over.copyWith(color: p.ink3),
+                ),
+              ],
             ),
           ],
           if (onDelete != null) ...[
             const SizedBox(width: S.x2),
             Pressable(
-              semanticLabel: loc?.workoutDeleteSessionLabel ?? 'Delete this session',
+              semanticLabel:
+                  loc?.workoutDeleteSessionLabel ?? 'Delete this session',
               onTap: onDelete,
               child: Padding(
                 padding: const EdgeInsets.all(S.x1),
-                child:
-                    Icon(LucideIcons.trash2, size: 17, color: p.ink3),
+                child: Icon(LucideIcons.trash2, size: 17, color: p.ink3),
               ),
             ),
           ],
-            ]),
+        ],
+      ),
     );
   }
 
