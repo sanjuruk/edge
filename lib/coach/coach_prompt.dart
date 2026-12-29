@@ -275,15 +275,30 @@ so in one sentence.
 $notes
 """''';
 
+/// Added to the last step of a turn that is still reading data.
+const String kCoachAnswerNow =
+    'You have used every step for this question. Answer now from what you '
+    'have already read, and say what you could not check.';
+
+const _weekdays = [
+  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+];
+
 /// The system message for one coach turn, [today] being the device-local
-/// date. [vitalsOnly] adds the Vitals only rules; [notes] is the person's own
+/// date and [asked] the moment of the question: "tonight" and "should I train"
+/// mean different things at 7:00 and at 22:00. [vitalsOnly] adds the Vitals only rules; [notes] is the person's own
 /// note from AI settings, left out when empty.
 String coachSystemPrompt(String today,
-    {bool vitalsOnly = false, String? notes}) {
+    {bool vitalsOnly = false, String? notes, DateTime? asked}) {
   final n = coachNotesForPrompt(notes);
+  String two(int v) => '$v'.padLeft(2, '0');
+  final clock = asked == null
+      ? ''
+      : ' It is ${_weekdays[asked.weekday - 1]}, '
+          '${two(asked.hour)}:${two(asked.minute)} local time.';
   return '$kCoachSystemPrompt'
       '${vitalsOnly ? '\n# VITALS ONLY\n$kVitalsOnlyCoachRule' : ''}'
       '${n.isEmpty ? '' : _notesSection(n)}'
       '\n\nToday is $today (device-local date; all day-keyed data uses these '
-      'local dates).';
+      'local dates).$clock';
 }

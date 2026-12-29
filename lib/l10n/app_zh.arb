@@ -4922,5 +4922,11 @@
   "coachCopy": "复制",
   "coachDeleteThisChat": "删除这个聊天？",
   "shellSessionRunning": "训练进行中",
-  "shellSessionFinish": "训练进行中，点按结束"
+  "shellSessionFinish": "训练进行中，点按结束",
+  "coachFaultOffline": "没有网络连接。请检查网络后重试。",
+  "coachFaultLocal": "你在 {host} 上的模型没有回应。请确认它正在运行，并且这部手机在同一网络中。",
+  "coachFaultSlow": "模型回答用时过长。请重试，或询问更短的时间段。",
+  "coachFaultBusy": "你的 AI 服务商繁忙，或你已达到其上限。请稍等一分钟再试。\n\n{detail}",
+  "coachFaultDown": "你的 AI 服务商出现问题。请过几分钟再试。\n\n{detail}",
+  "coachFaultKey": "你的 AI 服务商不接受你的密钥。请在设置中检查。\n\n{detail}"
 }

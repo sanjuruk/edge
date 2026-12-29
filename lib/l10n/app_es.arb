@@ -4922,5 +4922,11 @@
   "coachCopy": "Copiar",
   "coachDeleteThisChat": "¿Eliminar este chat?",
   "shellSessionRunning": "Sesión en curso",
-  "shellSessionFinish": "Sesión en curso. Toca para terminar"
+  "shellSessionFinish": "Sesión en curso. Toca para terminar",
+  "coachFaultOffline": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
+  "coachFaultLocal": "Tu modelo en {host} no respondió. Comprueba que esté en marcha y que este teléfono esté en la misma red.",
+  "coachFaultSlow": "El modelo tardó demasiado en responder. Inténtalo de nuevo o pregunta por un periodo más corto.",
+  "coachFaultBusy": "Tu proveedor de IA está ocupado o alcanzaste su límite. Espera un minuto e inténtalo de nuevo.\n\n{detail}",
+  "coachFaultDown": "Tu proveedor de IA tiene problemas. Inténtalo de nuevo en unos minutos.\n\n{detail}",
+  "coachFaultKey": "Tu proveedor de IA no aceptó tu clave. Revísala en Ajustes.\n\n{detail}"
 }

@@ -4922,5 +4922,11 @@
   "coachCopy": "Copier",
   "coachDeleteThisChat": "Supprimer cette discussion ?",
   "shellSessionRunning": "Séance en cours",
-  "shellSessionFinish": "Séance en cours. Touchez pour terminer"
+  "shellSessionFinish": "Séance en cours. Touchez pour terminer",
+  "coachFaultOffline": "Pas de connexion. Vérifiez votre accès à Internet et réessayez.",
+  "coachFaultLocal": "Votre modèle sur {host} n’a pas répondu. Vérifiez qu’il est lancé et que ce téléphone est sur le même réseau.",
+  "coachFaultSlow": "Le modèle a mis trop de temps à répondre. Réessayez ou posez une question sur une période plus courte.",
+  "coachFaultBusy": "Votre fournisseur d’IA est surchargé ou vous avez atteint sa limite. Attendez une minute et réessayez.\n\n{detail}",
+  "coachFaultDown": "Votre fournisseur d’IA rencontre un problème. Réessayez dans quelques minutes.\n\n{detail}",
+  "coachFaultKey": "Votre fournisseur d’IA n’a pas accepté votre clé. Vérifiez-la dans les réglages.\n\n{detail}"
 }

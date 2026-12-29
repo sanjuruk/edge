@@ -241,8 +241,13 @@ class CoachEngine {
   @visibleForTesting
   void debugTrimHistory() => _trimHistory();
 
+  /// When the open question was asked. One value for the whole turn, so its
+  /// tool steps all resend the same prompt.
+  DateTime _askedAt = DateTime.now();
+
   String _systemPrompt() => withLanguage(
       coachSystemPrompt(_today(),
+          asked: _askedAt,
           vitalsOnly: VitalsOnlyMode.instance.on,
           // Apple's route builds its own instructions and does not read this
           // prompt; the note is left out of it too, so it never depends on that.
@@ -857,9 +862,10 @@ class CoachEngine {
 
   /// [_chat], or null once [stop] is called.
   Future<Map<String, dynamic>?> _chatOrStop(
-      List<Map<String, dynamic>> messages, Completer<void> stop) {
+      List<Map<String, dynamic>> messages, Completer<void> stop,
+      {bool answerNow = false}) {
     if (stop.isCompleted) return Future.value();
-    final reply = _chat(messages);
+    final reply = _chatWithRetry(messages, stop, answerNow: answerNow);
     // A failure after the stop has nobody waiting for it.
     unawaited(reply.then((_) {}, onError: (_) {}));
     return Future.any([reply, stop.future.then((_) => null)]);
@@ -875,6 +881,7 @@ class CoachEngine {
     emit(CoachItem.user(userText));
     _history.add({'role': 'user', 'content': userText});
 
+    _askedAt = DateTime.now();
     _screenClosed = false;
     final stop = _stop = Completer<void>();
     const maxIters = 10;
@@ -886,18 +893,28 @@ class CoachEngine {
       }
       onStatus('Thinking…');
       _trimHistory();
+      // The last step may not ask for more data: whatever was read so far
+      // becomes the answer, instead of being thrown away.
+      final answerNow = i == maxIters - 1;
       final messages = <Map<String, dynamic>>[
-        {'role': 'system', 'content': _systemPrompt()},
+        {
+          'role': 'system',
+          'content': answerNow
+              ? '${_systemPrompt()}\n\n$kCoachAnswerNow'
+              : _systemPrompt(),
+        },
         ..._history,
       ];
 
-      final reply = await _chatOrStop(messages, stop);
+      final reply = await _chatOrStop(messages, stop, answerNow: answerNow);
       if (reply == null) {
         onStatus(null);
         return;
       }
-      final toolCalls = (reply['tool_calls'] as List?) ?? const [];
       final content = (reply['content'] as String?)?.trim();
+      if (answerNow && (content == null || content.isEmpty)) break;
+      final toolCalls =
+          answerNow ? const [] : (reply['tool_calls'] as List?) ?? const [];
       final responseState = <String, dynamic>{
         if (reply['_responses_output'] is List)
           '_responses_output': reply['_responses_output'],
@@ -1016,12 +1033,40 @@ class CoachEngine {
   }
 
   // ── provider call ────────────────────────────────────────────────────────────
-  Future<Map<String, dynamic>> _chat(List<Map<String, dynamic>> messages) =>
+
+  /// How long to wait before the one retry in [_chatWithRetry].
+  @visibleForTesting
+  static Duration retryAfter = const Duration(seconds: 2);
+
+  /// [_chat], tried once more when the first try failed in a way that often
+  /// passes on its own: a dropped connection, or a busy or failing provider.
+  /// Not after a timeout, which has already cost minutes, and never after
+  /// [stop], which means nothing more should be sent.
+  Future<Map<String, dynamic>> _chatWithRetry(
+      List<Map<String, dynamic>> messages, Completer<void> stop,
+      {bool answerNow = false}) async {
+    try {
+      return await _chat(messages, answerNow: answerNow);
+    } catch (e) {
+      final fault = coachFaultOf(e);
+      if (fault != CoachFault.offline &&
+          fault != CoachFault.busy &&
+          fault != CoachFault.down) {
+        rethrow;
+      }
+      await Future.any([Future<void>.delayed(retryAfter), stop.future]);
+      if (stop.isCompleted) rethrow;
+      return _chat(messages, answerNow: answerNow);
+    }
+  }
+
+  Future<Map<String, dynamic>> _chat(List<Map<String, dynamic>> messages,
+          {bool answerNow = false}) =>
       postChat(config, {
         'model': config.model,
         'messages': messages,
         'tools': _toolDefs,
-        'tool_choice': 'auto',
+        'tool_choice': answerNow ? 'none' : 'auto',
         'temperature': 0.3,
       }, client: _http, appleToday: _todayReadiness, languageCode: languageCode);
 
@@ -1145,9 +1190,11 @@ class CoachEngine {
           .then(http.Response.fromStream)
           .timeout(config.requestTimeout);
       if (resp.statusCode != 200) {
-        throw CoachException(chatgpt
-            ? chatGptHttpError(resp.statusCode, utf8.decode(resp.bodyBytes))
-            : 'Provider error (${resp.statusCode}): ${_briefErr(resp.body)}');
+        throw CoachException(
+            chatgpt
+                ? chatGptHttpError(resp.statusCode, utf8.decode(resp.bodyBytes))
+                : 'Provider error (${resp.statusCode}): ${_briefErr(resp.body)}',
+            status: resp.statusCode);
       }
       final Object? j;
       try {
@@ -1746,7 +1793,24 @@ class CoachScreenClosed implements Exception {}
 
 class CoachException implements Exception {
   final String message;
-  CoachException(this.message);
+
+  /// The provider's HTTP status, when the failure was one.
+  final int? status;
+  CoachException(this.message, {this.status});
   @override
   String toString() => message;
 }
+
+/// What kind of failure a coach request met, so the screen can say what to do
+/// about it instead of printing the exception.
+enum CoachFault { offline, slow, busy, down, key, other }
+
+CoachFault coachFaultOf(Object error) => switch (error) {
+      TimeoutException() => CoachFault.slow,
+      // On iOS and Android package:http wraps the socket error in its own.
+      SocketException() || http.ClientException() => CoachFault.offline,
+      CoachException(status: 401 || 403) => CoachFault.key,
+      CoachException(status: 429 || 529) => CoachFault.busy,
+      CoachException(status: final int s) when s >= 500 => CoachFault.down,
+      _ => CoachFault.other,
+    };

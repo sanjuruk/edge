@@ -4908,5 +4908,11 @@
   "coachCopy": "Copiar",
   "coachDeleteThisChat": "Excluir esta conversa?",
   "shellSessionRunning": "Sessão em andamento",
-  "shellSessionFinish": "Sessão em andamento. Toque para encerrar"
+  "shellSessionFinish": "Sessão em andamento. Toque para encerrar",
+  "coachFaultOffline": "Sem conexão. Verifique sua internet e tente de novo.",
+  "coachFaultLocal": "Seu modelo em {host} não respondeu. Verifique se ele está rodando e se este telefone está na mesma rede.",
+  "coachFaultSlow": "O modelo demorou demais para responder. Tente de novo ou pergunte sobre um período menor.",
+  "coachFaultBusy": "Seu provedor de IA está ocupado ou você atingiu o limite dele. Espere um minuto e tente de novo.\n\n{detail}",
+  "coachFaultDown": "Seu provedor de IA está com problemas. Tente de novo em alguns minutos.\n\n{detail}",
+  "coachFaultKey": "Seu provedor de IA não aceitou sua chave. Verifique-a nas Configurações.\n\n{detail}"
 }
