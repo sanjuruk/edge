@@ -64,7 +64,7 @@ void main() {
       (t) async {
     await _pump(t, _data(sleep: 360)); // 75% of 8h
     expect(find.text('Shorter than your average'), findsOneWidget);
-    expect(find.textContaining('2h 00m under your 8h 00m average'),
+    expect(find.textContaining('2h under your 8h average'),
         findsOneWidget);
     expect(find.text('Sleep is short of need'), findsNothing);
   });

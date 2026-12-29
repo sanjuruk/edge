@@ -226,14 +226,14 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
     final base = DateTime.tryParse(day);
     if (base == null) return;
     final l = AppLocalizations.of(context);
-    final from = await showTimePicker(
-      context: context,
+    final from = await pickTime(
+      context,
       initialTime: const TimeOfDay(hour: 14, minute: 0),
       helpText: l?.napsFellAsleepHelp ?? 'When you fell asleep',
     );
     if (from == null || !mounted) return;
-    final to = await showTimePicker(
-      context: context,
+    final to = await pickTime(
+      context,
       initialTime: TimeOfDay(hour: (from.hour + 1) % 24, minute: from.minute),
       helpText: l?.napsWokeUpHelp ?? 'When you woke up',
     );

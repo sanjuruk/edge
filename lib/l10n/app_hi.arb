@@ -1174,7 +1174,7 @@
   "metricDetailNothingRecordedToday": "आज कुछ भी दर्ज नहीं हुआ",
   "metricDetailNoHistoryYet": "{metric} के लिए अभी तक कोई इतिहास नहीं",
   "metricDetailNoValueYet": "आज अभी तक कोई मान नहीं मिला है।",
-  "metricDetailNoValueYetWiderRanges": "आज अभी तक कोई मान नहीं मिला है। ऊपर दी गई बड़ी समयसीमाओं में वे दिन शामिल हैं जिनमें मान मिला।",
+  "metricDetailNoValueYetWiderRanges": "आज अभी कोई मान नहीं। पिछले दिन ऊपर की अवधियों में हैं।",
   "metricDetailNoValueInWindow": "इस समयावधि में किसी भी दिन कोई मान नहीं मिला।",
   "metricDetailWearBandFix": "सीरीज़ शुरू करने के लिए रातभर अपना डिवाइस पहनें",
   "metricDetailHrvNeedsBeatsFix": "इस चार्ट को रात में रिकॉर्ड किए गए धड़कन-दर-धड़कन अंतराल चाहिए, जो केवल धड़कनें रिकॉर्ड करने वाला डिवाइस देता है। चेस्ट स्ट्रैप केवल वर्कआउट के दौरान रिकॉर्ड करता है, और कई घड़ियाँ, रिंग और स्ट्रैप इसके बजाय अपनी HRV बताते हैं: वह उनके डिवाइस पेज पर है",
@@ -1207,14 +1207,13 @@
   "metricDetailLowest": "न्यूनतम",
   "metricDetailTypical": "सामान्य",
   "metricDetailHighest": "अधिकतम",
-  "metricDetailFromDaysCount": "आपके अपने {n} दिनों से।",
   "metricDetailDaysWithWithout": "{withCount} दिन साथ · {withoutCount} दिन बिना",
   "metricDetailPatternsNotCauses": "आपके अपने लॉग में पैटर्न हैं, कारण नहीं।",
   "metricDetailChooseDayHelp": "दिन चुनें",
   "metricDetailPreviousDay": "पिछला दिन",
   "metricDetailNextDay": "अगला दिन",
   "metricDetailChooseDayShowing": "दिन चुनें। {day} दिखाया जा रहा है",
-  "metricDetailNormalRangeSection": "आपकी सामान्य सीमा",
+  "metricDetailNormalRangeSection": "इस अवधि में",
   "metricDetailWhatMovesItSection": "इसे क्या प्रभावित करता है",
   "cycleRemoveLogTitle": "{date} हटाएँ?",
   "cycleRemoveLogBody": "साइकल का दिन, चरण और अगली अनुमानित तारीख — सभी उन दिनों से गिने जाते हैं जो आपने दर्ज किए हैं। केवल आज का दिन दर्ज किया जा सकता है, इसलिए इसे वापस नहीं लाया जा सकेगा।",
@@ -1517,42 +1516,6 @@
   "homeSleepGapFallback": "स्कोर करने लायक लंबी रात दर्ज नहीं हुई।",
   "homeSleepPctOf": "{target} का {pct}%",
   "homeSleepPctOfDefault": "{target} का {pct}% (डिफ़ॉल्ट)",
-  "homeSleepPctCompact": "{target} का {pct}%",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{target} का {pct}% · डिफ़ॉल्ट लक्ष्य",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "डिफ़ॉल्ट {target} का {pct}%",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "रिकवरी कम है",
   "homeWhyRecoveryPlain": "रिकवरी {score}/100",
   "@homeWhyRecoveryPlain": {
@@ -1564,12 +1527,9 @@
   },
   "homeWhySleepTitle": "नींद की कमी",
   "homeWhySleepBody": "आपकी मापी गई नींद ज़रूरत से कम थी।",
-  "homeWhySleepDetail": "{asleep} सोए, आपकी {need} की ज़रूरत से {gap} कम।",
+  "homeWhySleepDetail": "आपकी {need} की ज़रूरत से {gap} कम",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -1579,12 +1539,9 @@
     }
   },
   "homeWhyStrainTitle": "लक्ष्य से अधिक स्ट्रेन",
-  "homeWhyStrainBody": "स्ट्रेन {strain}, आज के लक्ष्य {range} से ऊपर।",
+  "homeWhyStrainBody": "आज का लक्ष्य: {range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -2490,8 +2447,8 @@
   "settingsAgeYearsFieldLabel": "आयु (वर्ष)",
   "settingsFourFieldsTitle": "ये चार चीज़ें आपके नंबर बदलती हैं",
   "settingsFourFieldsBody": "ये हृदय गति ज़ोन, कैलोरी अनुमान और प्रशिक्षण भार को फीड करती हैं। एक को साफ़ करें और केवल उसकी ज़रूरत वाले मेट्रिक्स अनुपलब्ध रहेंगे।",
-  "settingsImportBlockAppleHealth": "लंबाई, वज़न, जन्मदिन और लिंग, सीधे {store} से। लंबाई और वज़न हर बार लिए जाते हैं; आपकी आयु और लिंग केवल एक कमी को भरते हैं, क्योंकि दोनों में बदलाव नहीं होता और यहां पहले से मौजूद मान आपकी अपनी पसंद था।",
-  "settingsImportBlockOther": "लंबाई और वज़न, सीधे {store} से। इसके पास पढ़ने के लिए न जन्मदिन है न लिंग — कोई भी ऐप नहीं पढ़ सकता — इसलिए वे दोनों ऊपर खुद सेट करें।",
+  "settingsImportBlockAppleHealth": "लंबाई, वज़न, जन्मदिन और लिंग {store} से। लंबाई और वज़न हर बार अपडेट होते हैं; आयु और लिंग केवल खाली जगह भरते हैं।",
+  "settingsImportBlockOther": "लंबाई और वज़न {store} से। इसमें आयु और लिंग नहीं होते, उन्हें ऊपर भरें।",
   "settingsNotSetHint": "सेट नहीं है",
   "settingsAutomationNavTitle": "स्वचालन",
   "settingsSyncFinishesSectionTitle": "जब सिंक पूरा हो जाता है",
@@ -3646,7 +3603,7 @@
   "supplementSweepHighest": "{count} दिनों में सबसे अधिक",
   "supplementSweepLowest": "{count} दिनों में सबसे कम",
   "supplementSweepFinding": "{value}: {direction} (आमतौर पर {range})",
-  "supplementSweepPair": "{first} और {second}: दोनों एक ही दिन आपकी सामान्य सीमा से बाहर। यह ध्यान देने लायक है, पर इन दोनों के बीच कोई मापा गया संबंध नहीं है",
+  "supplementSweepPair": "{first} और {second}: दोनों एक ही दिन असामान्य। ज़रूरी नहीं कि एक की वजह दूसरा हो।",
   "supplementProteinShort": "प्रो",
   "supplementCarbsShort": "कार्ब",
   "supplementFatShort": "वसा",
@@ -4331,7 +4288,7 @@
   "homeSleepPctOfAverage": "आपके {avg} औसत का {pct}%",
   "homeSleepPctOfAverageCompact": "{avg} औसत का {pct}%",
   "homeWhySleepShortTitle": "आपके औसत से कम",
-  "homeWhySleepShortBody": "{asleep} नींद, आपके {avg} औसत से {gap} कम।",
+  "homeWhySleepShortBody": "आपके {avg} औसत से {gap} कम",
   "wellnessHrvLastNight": "पिछली रात का HRV",
   "wellnessOvernightHrv": "रात का HRV",
   "wellnessNoHrvTitle": "पिछली रात HRV की कोई रीडिंग नहीं",
@@ -4913,7 +4870,7 @@
   "coachFaultBusy": "आपका AI प्रदाता व्यस्त है, या आप उसकी सीमा तक पहुँच गए हैं। एक मिनट रुककर फिर कोशिश करें।\n\n{detail}",
   "coachFaultDown": "आपके AI प्रदाता को दिक्कत आ रही है। कुछ मिनट बाद फिर कोशिश करें।\n\n{detail}",
   "coachFaultKey": "आपके AI प्रदाता ने आपकी कुंजी स्वीकार नहीं की। उसे सेटिंग्स में जाँचें।\n\n{detail}",
-  "coachUnread": "इस जवाब के लिए मॉडल ने आपका डेटा नहीं पढ़ा, इसलिए ये संख्याएँ आपकी रीडिंग नहीं हैं।",
+  "coachUnread": "यहाँ की कुछ संख्याएँ शायद आपके डेटा से नहीं हैं।",
   "coachStarterTrain": "क्या मुझे आज ज़ोरदार ट्रेनिंग करनी चाहिए?",
   "insightsTitle": "जानने लायक",
   "insightRestingHrUp": "आराम की हृदय गति {days} रातों से {change} bpm ज़्यादा",

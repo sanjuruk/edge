@@ -272,8 +272,8 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await pickTime(
+      context,
       initialTime: _time ?? TimeOfDay.now(),
     );
     if (picked != null && mounted) setState(() => _time = picked);

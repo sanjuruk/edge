@@ -673,6 +673,13 @@ double animate(BuildContext c, double t) => Motion.enabled(c) ? t : 1;
 /// finger. The system's own haptics setting decides whether it is felt.
 void tick() => HapticFeedback.selectionClick();
 
+/// True on iPhone. For the few controls whose shape belongs to the phone and
+/// has no `.adaptive` constructor.
+bool onApple(BuildContext c) => switch (Theme.of(c).platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };
+
 /// The motion gate for `showModalBottomSheet`, which takes an [AnimationStyle]
 /// rather than reading [ThemeData.pageTransitionsTheme] like a route does.
 /// Null keeps the platform default; [AnimationStyle.noAnimation] cuts straight
@@ -720,6 +727,15 @@ ThemeData buildTheme(Brightness b) {
     fontFamily: 'Manrope',
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),
+    // Android's switch; iPhone's draws itself.
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateColor.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? p.inkOnFill : p.ink3),
+      trackColor: WidgetStateColor.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? p.fill(C.green) : p.track),
+      trackOutlineColor: WidgetStateColor.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? p.fill(C.green) : p.ink3),
+    ),
     timePickerTheme: TimePickerThemeData(
       backgroundColor: p.card,
       shape: const RoundedRectangleBorder(borderRadius: R.rXl),

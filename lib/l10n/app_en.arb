@@ -5788,7 +5788,7 @@
   "@metricDetailNoValueYet": {
     "description": "Empty-state body: today has not produced a value and the install has no data at all yet."
   },
-  "metricDetailNoValueYetWiderRanges": "Today has not produced a value yet. The wider ranges above hold the days that did.",
+  "metricDetailNoValueYetWiderRanges": "No value yet today. Earlier days are in the ranges above.",
   "@metricDetailNoValueYetWiderRanges": {
     "description": "Empty-state body: today has not produced a value but wider ranges above have data."
   },
@@ -6033,15 +6033,6 @@
   "@metricDetailHighest": {
     "description": "Label under the highest value in the 'your normal range' 3-stat row."
   },
-  "metricDetailFromDaysCount": "From {n} of your own days.",
-  "@metricDetailFromDaysCount": {
-    "description": "Fallback sentence under the 3-stat row when no percentile rank is available.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailDaysWithWithout": "{withCount} days with · {withoutCount} without",
   "@metricDetailDaysWithWithout": {
     "description": "Row subtitle in the 'what moves it' list: how many logged days had vs. lacked a journal tag.",
@@ -6079,7 +6070,7 @@
       }
     }
   },
-  "metricDetailNormalRangeSection": "Your normal range",
+  "metricDetailNormalRangeSection": "In this period",
   "@metricDetailNormalRangeSection": {
     "description": "Section heading above the lowest/typical/highest 3-stat card."
   },
@@ -7684,42 +7675,6 @@
       }
     }
   },
-  "homeSleepPctCompact": "{pct}% of {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct}% of {target} · default target",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct}% of default {target}",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Recovery is low",
   "@homeWhyRecoveryTitle": {
     "description": "Title of the Home card row that explains a low recovery score."
@@ -7741,13 +7696,10 @@
   "@homeWhySleepBody": {
     "description": "Body of the short-sleep row when the time asleep or the need is not available to quote."
   },
-  "homeWhySleepDetail": "{asleep} asleep, {gap} under your {need} need.",
+  "homeWhySleepDetail": "{gap} under your {need} need",
   "@homeWhySleepDetail": {
-    "description": "Body of the short-sleep row: time asleep and how far under the need it was.",
+    "description": "Body of the short-sleep row: how far under the need the night was.",
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -7760,13 +7712,10 @@
   "@homeWhyStrainTitle": {
     "description": "Title of the Home card row shown when strain is above today's target range."
   },
-  "homeWhyStrainBody": "Strain {strain}, above today’s target of {range}.",
+  "homeWhyStrainBody": "Today’s target: {range}",
   "@homeWhyStrainBody": {
-    "description": "Body of the high-strain row: today's strain and the target range.",
+    "description": "Body of the high-strain row: today's target range.",
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -12603,7 +12552,7 @@
       }
     }
   },
-  "settingsImportBlockOther": "Height and weight, straight out of {store}. It has no birthday and no sex to read — no app can — so set those two above yourself.",
+  "settingsImportBlockOther": "Height and weight from {store}. It has no age or sex, so set those above.",
   "@settingsImportBlockOther": {
     "description": "Import-block explainer text on Health Connect (no birthday support)",
     "placeholders": {
@@ -13923,7 +13872,7 @@
       }
     }
   },
-  "supplementSweepPair": "{first} and {second} — both outside your usual range on the same day, which is worth noticing but is not a measured relationship between them",
+  "supplementSweepPair": "{first} and {second}, both unusual on the same day. One may not explain the other.",
   "@supplementSweepPair": {
     "description": "Presentation-only text; interpolated values remain unchanged.",
     "placeholders": {
@@ -19585,13 +19534,10 @@
   "@homeWhySleepShortTitle": {
     "description": "Vitals only: title of the Today row shown when last night's sleep was well under the person's average time asleep."
   },
-  "homeWhySleepShortBody": "{asleep} asleep, {gap} under your {avg} average.",
+  "homeWhySleepShortBody": "{gap} under your {avg} average",
   "@homeWhySleepShortBody": {
-    "description": "Vitals only: body of that row: time asleep and how far under the average it was.",
+    "description": "Vitals only: body of that row: how far under the average the night was.",
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -21312,9 +21258,9 @@
       }
     }
   },
-  "coachUnread": "The model did not read your data for this answer, so its numbers are not your readings.",
+  "coachUnread": "Some numbers here may not be from your data.",
   "@coachUnread": {
-    "description": "Coach chat: small line under an answer with numbers in it when the model read none of the person's data for it."
+    "description": "Coach chat: small line under an answer with numbers in it when nothing in the chat accounts for them."
   },
   "coachStarterTrain": "Should I train hard today?",
   "@coachStarterTrain": {

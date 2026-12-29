@@ -46,9 +46,15 @@ List<Insight> homeInsights(HomeData d,
       if (watching || inside('hrv')) InsightKind.hrvDown,
       if (watching || inside('resp_rate')) InsightKind.breathingUp,
       if (watching) ...[InsightKind.restingHrDown, InsightKind.hrvUp],
+      // No walk for a body that may be getting sick, or on a day that already
+      // has its steps.
+      if (watching || _stepsMet(d)) InsightKind.stepsDown,
     },
   ).take(2).toList();
 }
+
+bool _stepsMet(HomeData d) =>
+    d.stepGoal > 0 && (d.steps.value ?? 0) >= d.stepGoal;
 
 class InsightRows extends StatelessWidget {
   final List<Insight> insights;
@@ -65,7 +71,10 @@ class InsightRows extends StatelessWidget {
         SetRow(
           _icon(i.kind),
           insightText(i, l),
-          sub: adviceText(i.advice, l, bedtime: bedtime),
+          sub: switch (i.advice) {
+            final a? => adviceText(a, l, bedtime: bedtime),
+            null => '',
+          },
           onTap: () => go(c, _numbers(i.kind)),
         ),
     ]);

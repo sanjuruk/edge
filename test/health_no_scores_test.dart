@@ -34,6 +34,10 @@ Future<void> _pump(WidgetTester t,
         body: HealthScreen(
           tab: tab,
           data: HealthData(
+            // A scored night: without one the sleep card stands for every gap.
+            today: const {
+              'sleep': {'duration_min': 420}
+            },
             charts: {
               'sleep': [(t: now, v: 420.0)],
             },
@@ -60,11 +64,11 @@ void main() {
     VitalsOnlyMode.instance.set(true);
     addTearDown(() => VitalsOnlyMode.instance.set(false));
     await _pump(t);
-    expect(find.text('No stress'), findsNothing);
+    expect(find.textContaining('No stress'), findsNothing);
 
     VitalsOnlyMode.instance.set(false);
     await t.pump();
-    expect(find.text('No stress'), findsOneWidget);
+    expect(find.textContaining('No stress'), findsOneWidget);
   });
 
   testWidgets('All measures drops Strain and heart points', (t) async {

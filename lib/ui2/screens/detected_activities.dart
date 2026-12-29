@@ -457,7 +457,7 @@ class _DetectedActivitiesScreenState extends State<DetectedActivitiesScreen>
                   if (items == null && error == null)
                     const ReservedRows(section: _DetectedLoad.key, extent: 96,
                         memory: 'detected-proposals',
-                        unknown: Center(child: CircularProgressIndicator())),
+                        unknown: Center(child: CircularProgressIndicator.adaptive())),
                   if (error == null && items != null && items.isEmpty)
                     StatusCard(
                       l?.activityNothing ?? 'Nothing to review',
@@ -733,8 +733,11 @@ class ActivityProposalCard extends StatelessWidget {
     );
     final end = DateTime.fromMillisecondsSinceEpoch(suggestion.endTs * 1000);
     final material = MaterialLocalizations.of(c);
+    String time(DateTime value) => material.formatTimeOfDay(
+        TimeOfDay.fromDateTime(value),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(c));
     String when(DateTime value) =>
-        '${material.formatMediumDate(value)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(value), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(c))}';
+        '${material.formatMediumDate(value)} ${time(value)}';
     return Surface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -761,7 +764,7 @@ class ActivityProposalCard extends StatelessWidget {
           ),
           const SizedBox(height: S.x2),
           Text(
-            '${when(start)} – ${when(end)}',
+            '${when(start)} – ${DateUtils.isSameDay(start, end) ? time(end) : when(end)}',
             style: F.body.copyWith(color: p.ink2),
           ),
           Text(
@@ -771,7 +774,7 @@ class ActivityProposalCard extends StatelessWidget {
           ),
           const SizedBox(height: S.x3),
           Wrap(
-            spacing: S.x4,
+            spacing: S.x5,
             runSpacing: S.x2,
             children: [
               _action(c, l?.activityConfirm ?? 'Confirm', onConfirm, accent),
@@ -810,14 +813,11 @@ class ActivityProposalCard extends StatelessWidget {
     Color accent,
   ) => Pressable(
     onTap: tap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: S.x2),
-      child: Text(
-        label,
-        style: F.body.copyWith(
-          color: P.of(c).on(accent),
-          fontWeight: FontWeight.w600,
-        ),
+    child: Text(
+      label,
+      style: F.body.copyWith(
+        color: P.of(c).on(accent),
+        fontWeight: FontWeight.w600,
       ),
     ),
   );
@@ -890,8 +890,8 @@ class _NapProposalEditorState extends State<NapProposalEditor> {
       lastDate: DateTime.now(),
     );
     if (day == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
+    final time = await pickTime(
+      context,
       initialTime: TimeOfDay.fromDateTime(value),
     );
     if (time == null || !mounted) return;

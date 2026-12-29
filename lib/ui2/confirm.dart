@@ -1,9 +1,17 @@
-// "Are you sure?", asked the way the phone asks it.
+// "Are you sure?" and "What time?", asked the way the phone asks them.
 
-import 'package:flutter/cupertino.dart' show CupertinoDialogAction;
+import 'package:flutter/cupertino.dart'
+    show
+        CupertinoDatePicker,
+        CupertinoDatePickerMode,
+        CupertinoDialogAction,
+        CupertinoTextThemeData,
+        CupertinoTheme,
+        CupertinoThemeData;
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../state/clock_format.dart' show use24HourClock;
 import 'theme.dart';
 
 /// Asks [title] and is true only on the explicit yes: a tap outside, Back and
@@ -23,9 +31,7 @@ Future<bool> askFirst(
 }) async {
   final p = P.of(c);
   final keep = no ?? AppLocalizations.of(c)?.actionCancel ?? 'Cancel';
-  final platform = Theme.of(c).platform;
-  final apple =
-      platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+  final apple = onApple(c);
   // An iOS alert centers its text, which breaks up a list of several lines.
   final align = body != null && body.contains('\n') ? TextAlign.start : null;
   final content = [
@@ -72,4 +78,72 @@ Future<bool> askFirst(
     },
   );
   return ok ?? false;
+}
+
+/// Asks for a time of day: a wheel in a sheet on iPhone, Material's clock on
+/// Android. Null when the person backs out.
+Future<TimeOfDay?> pickTime(
+  BuildContext c, {
+  required TimeOfDay initialTime,
+  String? helpText,
+}) {
+  if (!onApple(c)) {
+    return showTimePicker(
+        context: c, initialTime: initialTime, helpText: helpText);
+  }
+  final p = P.of(c);
+  final l = AppLocalizations.of(c);
+  var at = initialTime;
+  return showModalBottomSheet<TimeOfDay>(
+    context: c,
+    isScrollControlled: true,
+    sheetAnimationStyle: sheetMotion(c),
+    backgroundColor: p.card,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
+    ),
+    builder: (s) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(S.x3),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            TextButton(
+              onPressed: () => Navigator.of(s).pop(),
+              child: Text(l?.actionCancel ?? 'Cancel',
+                  style: F.body.copyWith(color: p.ink2)),
+            ),
+            Expanded(
+              child: Text(helpText ?? '',
+                  textAlign: TextAlign.center,
+                  style: F.cap.copyWith(color: p.ink2)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(s).pop(at),
+              child: Text(l?.actionDone ?? 'Done',
+                  style: F.body
+                      .copyWith(color: p.tint, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+          SizedBox(
+            height: 200,
+            child: CupertinoTheme(
+              data: CupertinoThemeData(
+                brightness: Theme.of(s).brightness,
+                textTheme: CupertinoTextThemeData(
+                    dateTimePickerTextStyle: F.n24.copyWith(color: p.ink)),
+              ),
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.time,
+                use24hFormat: use24HourClock,
+                // A day without a clock change, so no time is skipped.
+                initialDateTime:
+                    DateTime(2000, 1, 15, initialTime.hour, initialTime.minute),
+                onDateTimeChanged: (d) => at = TimeOfDay.fromDateTime(d),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    ),
+  );
 }

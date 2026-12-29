@@ -71,6 +71,24 @@ void main() {
     expect(_section, findsNothing);
   });
 
+  testWidgets('a day that has its steps is not asked for a walk', (t) async {
+    HomeData walked(num steps) => HomeData(
+          dayId: '2026-06-30',
+          readiness: _m(72),
+          sleepMin: _m(430),
+          steps: _m(steps),
+          stepGoal: 8000,
+          insightDays: {
+            'steps': _days(9000, [steps.toDouble(), 3000, 3000, 3000]),
+          },
+        );
+    await _pump(t, walked(2000));
+    expect(find.text('Add a short walk today'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await _pump(t, walked(9500));
+    expect(_section, findsNothing);
+  });
+
   testWidgets('never argues with a reading inside its range', (t) async {
     await _pump(t, _data(rhr: 53));
     expect(_section, findsNothing);

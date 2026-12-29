@@ -348,7 +348,7 @@ class ReadingVerdict extends StatelessWidget {
     final ink = good == null ? p.ink2 : p.on(good ? C.green : C.orange);
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: S.x1,
+      spacing: S.x2,
       runSpacing: 2,
       children: [
         if (side != Side.inside)
@@ -364,7 +364,7 @@ class ReadingVerdict extends StatelessWidget {
           style: F.cap.copyWith(color: ink, fontWeight: FontWeight.w600),
         ),
         if (detail.isNotEmpty)
-          Text('· $detail', style: F.cap.copyWith(color: p.ink3)),
+          Text(detail, style: F.cap.copyWith(color: p.ink3)),
       ],
     );
   }

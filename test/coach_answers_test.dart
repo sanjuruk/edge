@@ -188,6 +188,24 @@ void main() {
     expect(items.last.unread, isFalse);
   });
 
+  test('a reading said another way is still that reading', () async {
+    final e = engine((n) async => _say(n == 1
+        ? 'HRV 62, asleep 7 hours and 30 minutes, deep 1h 20m.'
+        : 'Your resting heart rate was 51.'));
+    final same = await ask(e, 'HRV 62.34 ms, asleep 450 min, deep 4800 s?');
+    expect(sent, hasLength(1));
+    expect(same.last.unread, isFalse);
+    final other = await ask(e, 'And my heart?');
+    expect(other.last.unread, isTrue);
+  });
+
+  test('an empty second answer leaves the first one standing', () async {
+    final items = await ask(engine(
+        (n) async => _say(n == 1 ? 'Your HRV was 64 ms.' : '')));
+    expect(items.last.text, 'Your HRV was 64 ms.');
+    expect(items.last.unread, isTrue);
+  });
+
   test('nothing is drawn before anything was read', () async {
     final items = await ask(engine((n) async => _say(n == 1
         ? '```json\n{"name": "plot_chart", "arguments": {"type": "bar", '

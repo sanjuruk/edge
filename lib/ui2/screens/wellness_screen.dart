@@ -1492,8 +1492,8 @@ Future<MedSchedule?> pickMedSchedule(
               Pressable(
                 semanticLabel: l?.wellnessChangeTheTime ?? 'Change the time',
                 onTap: () async {
-                  final at = await showTimePicker(
-                    context: sheet,
+                  final at = await pickTime(
+      sheet,
                     initialTime: TimeOfDay(
                       hour: (minute ~/ 60) % 24,
                       minute: minute % 60,
@@ -2358,8 +2358,8 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
                       value: formatMinuteOfDay(minute),
                       chevron: false,
                       onTap: () async {
-                        final at = await showTimePicker(
-                          context: sheet,
+                        final at = await pickTime(
+      sheet,
                           initialTime: TimeOfDay(
                             hour: (minute ~/ 60) % 24,
                             minute: minute % 60,

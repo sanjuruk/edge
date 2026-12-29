@@ -175,48 +175,32 @@ class SetRow extends StatelessWidget {
   }
 }
 
-/// The app's on/off switch: a pill with a sliding knob, green when on. Purely
-/// visual — the row's own [Pressable] carries the tap, so this takes no
-/// `onTap`. Same look as the inline toggles on the workout-setup screen.
+/// The phone's own on/off switch. Purely visual: the row's own [Pressable]
+/// carries the tap, so this takes no `onTap`.
 class OnOffSwitch extends StatelessWidget {
   const OnOffSwitch({super.key, required this.on});
   final bool on;
 
   @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    return Semantics(
-      toggled: on,
-      child: AnimatedContainer(
-        duration: motion(c, Motion.base),
-        width: 44,
-        height: 26,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: on ? p.fill(C.green) : p.track,
-          borderRadius: R.rPill,
-          // Off, the track (a light grey) and the white knob can wash out in
-          // the light theme; an outline keeps the switch legible when off.
-          border: on ? null : Border.all(color: p.ink3),
-        ),
-        child: AnimatedAlign(
-          duration: motion(c, Motion.base),
-          alignment: on ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              color: p.inkOnFill,
-              shape: BoxShape.circle,
-              // And outline the knob too, so a white knob on a near-white track
-              // still reads as a knob when off.
-              border: on ? null : Border.all(color: p.ink3),
+  Widget build(BuildContext c) => Semantics(
+        toggled: on,
+        child: ExcludeSemantics(
+          child: ExcludeFocus(
+            child: IgnorePointer(
+              // Not every page that shows one stands on a Material.
+              child: Material(
+                type: MaterialType.transparency,
+                child: Switch.adaptive(
+                  value: on,
+                  // Enabled in looks only; no tap gets here.
+                  onChanged: (_) {},
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// A titled card of [SetRow]s, hairline-separated.

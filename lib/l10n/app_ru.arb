@@ -2461,7 +2461,7 @@
     }
   },
   "metricDetailNoValueYet": "За сегодня значения пока нет.",
-  "metricDetailNoValueYetWiderRanges": "За сегодня значения ещё нет. В более широких периодах выше есть дни с рассчитанными значениями.",
+  "metricDetailNoValueYetWiderRanges": "За сегодня значения ещё нет. Прошлые дни — в периодах выше.",
   "metricDetailNoValueInWindow": "За этот период значений нет.",
   "metricDetailWearBandFix": "Носите устройство ночью для начала ряда",
   "metricDetailHrvNeedsBeatsFix": "Для этого графика нужны интервалы между ударами, записанные ночью; их даёт только устройство, которое записывает удары. Нагрудный датчик записывает только во время тренировок, а многие часы, кольца и браслеты вместо этого сообщают собственную ВСР: она на странице устройства",
@@ -2615,14 +2615,6 @@
   "metricDetailLowest": "Наименьшее",
   "metricDetailTypical": "Обычное",
   "metricDetailHighest": "Наибольшее",
-  "metricDetailFromDaysCount": "По {n} вашим дням.",
-  "@metricDetailFromDaysCount": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailDaysWithWithout": "{withCount, plural, one{{withCount} день} few{{withCount} дня} many{{withCount} дней} other{{withCount} дня}} с записью · {withoutCount} без",
   "@metricDetailDaysWithWithout": {
     "placeholders": {
@@ -2646,7 +2638,7 @@
       }
     }
   },
-  "metricDetailNormalRangeSection": "Ваш обычный диапазон",
+  "metricDetailNormalRangeSection": "За этот период",
   "metricDetailWhatMovesItSection": "Что связано с изменениями",
   "cycleRemoveLogTitle": "Удалить {date}?",
   "@cycleRemoveLogTitle": {
@@ -3417,42 +3409,6 @@
       }
     }
   },
-  "homeSleepPctCompact": "{pct}% от {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct}% от {target} · цель по умолчанию",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct}% от {target} по умолч.",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Низкое восстановление",
   "homeWhyRecoveryPlain": "Восстановление {score} из 100",
   "@homeWhyRecoveryPlain": {
@@ -3464,12 +3420,9 @@
   },
   "homeWhySleepTitle": "Недостаточно сна",
   "homeWhySleepBody": "Оценённый сон был короче вашей потребности.",
-  "homeWhySleepDetail": "Сон {asleep}, на {gap} меньше вашей потребности {need}.",
+  "homeWhySleepDetail": "На {gap} меньше вашей потребности {need}",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -3479,12 +3432,9 @@
     }
   },
   "homeWhyStrainTitle": "Нагрузка выше цели",
-  "homeWhyStrainBody": "Нагрузка {strain}, выше сегодняшней цели {range}.",
+  "homeWhyStrainBody": "Цель на сегодня: {range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -5770,7 +5720,7 @@
       }
     }
   },
-  "settingsImportBlockOther": "Рост и вес из {store}. Дату рождения и пол прочитать нельзя — они недоступны любому приложению. Укажите их выше вручную.",
+  "settingsImportBlockOther": "Рост и вес из {store}. Возраста и пола там нет, укажите их выше.",
   "@settingsImportBlockOther": {
     "placeholders": {
       "store": {
@@ -6445,7 +6395,7 @@
       }
     }
   },
-  "supplementSweepPair": "{first} и {second} — оба показателя вышли за ваш обычный диапазон в один день. Это заслуживает внимания, но связь между ними не измерялась.",
+  "supplementSweepPair": "{first} и {second}: оба необычны в один день, но связь между ними не измерялась.",
   "@supplementSweepPair": {
     "placeholders": {
       "first": {
@@ -9807,12 +9757,9 @@
     }
   },
   "homeWhySleepShortTitle": "Меньше вашего среднего",
-  "homeWhySleepShortBody": "{asleep} сна, на {gap} меньше вашего среднего {avg}.",
+  "homeWhySleepShortBody": "На {gap} меньше вашего среднего {avg}",
   "@homeWhySleepShortBody": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -10849,7 +10796,7 @@
       }
     }
   },
-  "coachUnread": "Для этого ответа модель не читала ваши данные, поэтому числа в нём не ваши показатели.",
+  "coachUnread": "Некоторые числа здесь могут быть не из ваших данных.",
   "coachStarterTrain": "Стоит ли мне сегодня тренироваться интенсивно?",
   "insightsTitle": "Стоит знать",
   "insightRestingHrUp": "Пульс в покое выше на {change} уд/мин: {days} {days, plural, few{ночи} other{ночей}} подряд",

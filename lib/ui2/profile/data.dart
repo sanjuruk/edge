@@ -945,7 +945,8 @@ class _DataScreenState extends State<DataScreen> {
                   const SizedBox(height: S.x5),
                 ],
                 if (_busy) ...[
-                  Center(child: CircularProgressIndicator(color: p.tint)),
+                  Center(child: CircularProgressIndicator.adaptive(
+                          valueColor: AlwaysStoppedAnimation(p.tint))),
                   if (_progress != null) ...[
                     const SizedBox(height: S.x3),
                     Center(

@@ -46,7 +46,9 @@ class Insight {
 
   /// How many days it has been so.
   final int days;
-  final InsightAdvice advice;
+
+  /// Null when a stronger line on the same list already gives it.
+  final InsightAdvice? advice;
 }
 
 /// The days a run must hold before it is said.
@@ -111,8 +113,9 @@ String _back(String day, int n) {
 ///
 /// [series] is keyed by stored series key (`rhr`, `rmssd`, …), day label to
 /// value. [recoveryTier] is Today's own band, 0 (rest) to 3, so the advice can
-/// never argue with the headline above it. [quiet] kinds are left out, because
-/// the screen already says them. [scores] false is Vitals only.
+/// never argue with the headline above it. [quiet] kinds are left out: the
+/// screen already says them, or the day answers them. [scores] false is Vitals
+/// only.
 List<Insight> findInsights(
   Map<String, DayValues> series, {
   required String today,
@@ -180,8 +183,9 @@ List<Insight> findInsights(
         InsightKind.strainUp,
         _run(series['strain'], yesterday, up: true, least: (_) => 2),
       ),
-    // Steps are optional on a rest day, and the plan says so.
-    if (recoveryTier != 0)
+    // Steps are optional on a rest day, and the plan says so. In the evening
+    // there is no day left to walk in.
+    if (recoveryTier != 0 && !evening)
       (
         InsightKind.stepsDown,
         _run(series['steps'], yesterday,
@@ -192,20 +196,18 @@ List<Insight> findInsights(
   final out = [?sleep, ?body, ?active]
     ..sort((a, b) => b.strength.compareTo(a.strength));
   if (out.isNotEmpty) {
+    final said = <InsightAdvice>{};
     return [
       for (final (:insight, strength: _) in out)
-        insight.kind == InsightKind.strainUp
-            ? Insight(
-                insight.kind,
-                insight.change,
-                insight.days,
-                easy && !evening
-                    ? InsightAdvice.easyToday
-                    : InsightAdvice.easierSoon)
-            : insight.kind == InsightKind.stepsDown && evening
-                ? Insight(insight.kind, insight.change, insight.days,
-                    InsightAdvice.watch)
-                : insight,
+        () {
+          final advice = insight.kind != InsightKind.strainUp
+              ? insight.advice
+              : easy && !evening
+                  ? InsightAdvice.easyToday
+                  : InsightAdvice.easierSoon;
+          return Insight(insight.kind, insight.change, insight.days,
+              said.add(advice!) ? advice : null);
+        }(),
     ];
   }
   final good = best([

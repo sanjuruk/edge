@@ -1174,7 +1174,7 @@
   "metricDetailNothingRecordedToday": "Rien d’enregistré aujourd’hui",
   "metricDetailNoHistoryYet": "Pas encore d’historique pour {metric}",
   "metricDetailNoValueYet": "Aujourd’hui n’a pas encore produit de valeur.",
-  "metricDetailNoValueYetWiderRanges": "Aujourd’hui n’a pas encore produit de valeur. Les plages plus larges ci-dessus contiennent les jours qui en ont produit une.",
+  "metricDetailNoValueYetWiderRanges": "Pas encore de valeur aujourd’hui. Les jours précédents sont dans les périodes ci-dessus.",
   "metricDetailNoValueInWindow": "Aucun jour de cette plage n’a produit de valeur.",
   "metricDetailWearBandFix": "Portez votre appareil toute la nuit pour démarrer la série",
   "metricDetailHrvNeedsBeatsFix": "Ce graphique a besoin d’intervalles entre battements enregistrés la nuit, que seul un appareil qui enregistre les battements fournit. Une ceinture thoracique n’enregistre que pendant les séances, et beaucoup de montres, bagues et bracelets donnent plutôt leur propre VFC : elle figure sur leur page d’appareil",
@@ -1207,14 +1207,13 @@
   "metricDetailLowest": "Minimum",
   "metricDetailTypical": "Typique",
   "metricDetailHighest": "Maximum",
-  "metricDetailFromDaysCount": "Sur {n} de vos propres jours.",
   "metricDetailDaysWithWithout": "{withCount} jours avec · {withoutCount} sans",
   "metricDetailPatternsNotCauses": "Des tendances dans vos propres journaux, pas des causes.",
   "metricDetailChooseDayHelp": "Choisir un jour",
   "metricDetailPreviousDay": "Jour précédent",
   "metricDetailNextDay": "Jour suivant",
   "metricDetailChooseDayShowing": "Choisir un jour. Affichage de {day}",
-  "metricDetailNormalRangeSection": "Votre plage normale",
+  "metricDetailNormalRangeSection": "Sur cette période",
   "metricDetailWhatMovesItSection": "Ce qui l’influence",
   "cycleRemoveLogTitle": "Supprimer le {date} ?",
   "cycleRemoveLogBody": "Le jour du cycle, la phase et la prochaine date prévue sont tous calculés à partir des jours que vous enregistrez. Seul aujourd'hui peut être enregistré, donc celui-ci ne pourra pas être restauré.",
@@ -1517,42 +1516,6 @@
   "homeSleepGapFallback": "Aucune nuit assez longue pour être évaluée n'a été enregistrée.",
   "homeSleepPctOf": "{pct} % de {target}",
   "homeSleepPctOfDefault": "{pct} % de {target} (par défaut)",
-  "homeSleepPctCompact": "{pct} % de {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct} % de {target} · objectif par défaut",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct} % de {target} par défaut",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Récupération faible",
   "homeWhyRecoveryPlain": "Récupération {score} sur 100",
   "@homeWhyRecoveryPlain": {
@@ -1564,12 +1527,9 @@
   },
   "homeWhySleepTitle": "Sommeil insuffisant",
   "homeWhySleepBody": "Votre sommeil évalué était inférieur à votre besoin.",
-  "homeWhySleepDetail": "{asleep} de sommeil, {gap} de moins que vos {need} nécessaires.",
+  "homeWhySleepDetail": "{gap} de moins que vos {need} nécessaires",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -1579,12 +1539,9 @@
     }
   },
   "homeWhyStrainTitle": "Effort au-dessus de l’objectif",
-  "homeWhyStrainBody": "Effort {strain}, au-dessus de l’objectif du jour de {range}.",
+  "homeWhyStrainBody": "Objectif du jour : {range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -2490,8 +2447,8 @@
   "settingsAgeYearsFieldLabel": "Âge (années)",
   "settingsFourFieldsTitle": "Ces quatre changent vos chiffres",
   "settingsFourFieldsBody": "Elles alimentent les zones de fréquence cardiaque, les estimations caloriques et la charge d’entraînement. Effacez-en un et seules les métriques qui en ont besoin restent indisponibles.",
-  "settingsImportBlockAppleHealth": "Taille, poids, date de naissance et sexe, directement depuis {store}. La taille et le poids sont pris à chaque fois ; votre âge et votre sexe ne comblent qu’un vide, car ni l’un ni l’autre ne dérive et une valeur déjà présente était votre choix.",
-  "settingsImportBlockOther": "Taille et poids, directement depuis {store}. Il n’a ni date de naissance ni sexe à lire — aucune app ne le peut — donc réglez ces deux-là vous-même ci-dessus.",
+  "settingsImportBlockAppleHealth": "Taille, poids, date de naissance et sexe depuis {store}. La taille et le poids sont mis à jour à chaque fois ; l’âge et le sexe ne remplissent qu’un champ vide.",
+  "settingsImportBlockOther": "Taille et poids depuis {store}. L’âge et le sexe n’y figurent pas : indiquez-les ci-dessus.",
   "settingsNotSetHint": "Non défini",
   "settingsAutomationNavTitle": "Automatisation",
   "settingsSyncFinishesSectionTitle": "Quand une synchronisation se termine",
@@ -3646,7 +3603,7 @@
   "supplementSweepHighest": "le plus élevé depuis {count} jours",
   "supplementSweepLowest": "le plus bas depuis {count} jours",
   "supplementSweepFinding": "{value} : {direction} (habituellement {range})",
-  "supplementSweepPair": "{first} et {second} : tous deux hors de votre plage habituelle le même jour. Cela mérite votre attention, mais ce n’est pas une relation mesurée entre les deux",
+  "supplementSweepPair": "{first} et {second} : tous deux inhabituels le même jour. L’un n’explique pas forcément l’autre.",
   "supplementProteinShort": "P",
   "supplementCarbsShort": "G",
   "supplementFatShort": "L",
@@ -4331,7 +4288,7 @@
   "homeSleepPctOfAverage": "{pct} % de ta moyenne de {avg}",
   "homeSleepPctOfAverageCompact": "{pct} % de {avg} en moy.",
   "homeWhySleepShortTitle": "Plus court que ta moyenne",
-  "homeWhySleepShortBody": "{asleep} de sommeil, {gap} sous ta moyenne de {avg}.",
+  "homeWhySleepShortBody": "{gap} sous votre moyenne de {avg}",
   "wellnessHrvLastNight": "VFC cette nuit",
   "wellnessOvernightHrv": "VFC nocturne",
   "wellnessNoHrvTitle": "Aucune mesure de VFC cette nuit",
@@ -4913,7 +4870,7 @@
   "coachFaultBusy": "Votre fournisseur d’IA est surchargé ou vous avez atteint sa limite. Attendez une minute et réessayez.\n\n{detail}",
   "coachFaultDown": "Votre fournisseur d’IA rencontre un problème. Réessayez dans quelques minutes.\n\n{detail}",
   "coachFaultKey": "Votre fournisseur d’IA n’a pas accepté votre clé. Vérifiez-la dans les réglages.\n\n{detail}",
-  "coachUnread": "Le modèle n’a pas lu vos données pour cette réponse : ses chiffres ne sont pas vos mesures.",
+  "coachUnread": "Certains chiffres ne viennent peut-être pas de vos données.",
   "coachStarterTrain": "Est-ce que je devrais m’entraîner dur aujourd’hui ?",
   "insightsTitle": "Bon à savoir",
   "insightRestingHrUp": "Fréquence cardiaque au repos en hausse de {change} bpm depuis {days} nuits",

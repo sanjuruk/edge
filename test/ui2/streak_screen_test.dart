@@ -47,8 +47,8 @@ void main() {
     await _open(t, _run(40));
     expect(find.byType(StreakScreen), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.byIcon(LucideIcons.chevronLeft), findsOneWidget);
-    await t.tap(find.byIcon(LucideIcons.chevronLeft));
+    expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
+    await t.tap(find.byIcon(LucideIcons.arrowLeft));
     await _settle(t);
     expect(find.byType(StreakScreen), findsNothing);
     expect(find.text('open'), findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
   testWidgets('the share icon shows once a tier is held, not before', (t) async {
     await _open(t, _run(40));
     expect(find.byIcon(LucideIcons.share), findsOneWidget);
-    await t.tap(find.byIcon(LucideIcons.chevronLeft));
+    await t.tap(find.byIcon(LucideIcons.arrowLeft));
     await _settle(t);
     await _open(t, _run(3));
     expect(find.byIcon(LucideIcons.share), findsNothing);

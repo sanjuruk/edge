@@ -1004,8 +1004,7 @@ class _Bubble extends StatelessWidget {
                 const SizedBox(height: S.x2),
                 Text(
                   AppLocalizations.of(c)?.coachUnread ??
-                      'The model did not read your data for this answer, so '
-                          'its numbers are not your readings.',
+                      'Some numbers here may not be from your data.',
                   style: F.cap.copyWith(color: p.on(C.orange)),
                 ),
               ],

@@ -917,7 +917,17 @@ class CoachEngine {
         ],
       ];
 
-      final reply = await _chatOrStop(messages, stop, answerNow: answerNow);
+      final Map<String, dynamic>? reply;
+      try {
+        reply = await _chatOrStop(messages, stop, answerNow: answerNow);
+      } catch (_) {
+        // Sent back and then nothing came: the first answer stands, marked.
+        if (draft == null || read) rethrow;
+        _emitAssistantText(draft, emit, unread: true);
+        _history.add({'role': 'assistant', 'content': draft});
+        onStatus(null);
+        return;
+      }
       if (reply == null) {
         onStatus(null);
         return;
@@ -1050,7 +1060,8 @@ class CoachEngine {
   /// Whether [answer] has a figure that nothing in this chat supplied: not a
   /// question, not a tool result, not an earlier answer that had read data.
   /// Single digits are left out, since they are mostly list numbers and "1 or 2
-  /// easy days".
+  /// easy days". A reading said another way is still that reading: rounded, or
+  /// minutes and seconds told as hours and minutes.
   bool _figuresFromNowhere(String answer) {
     final figure = RegExp(r'\d+(?:[.,:]\d+)*');
     Iterable<String> of(String s) =>
@@ -1064,7 +1075,18 @@ class CoachEngine {
       if (role == 'assistant' && !grounded) continue;
       known.addAll(of('${m['content']}'));
     }
-    return of(answer).any((n) => !known.contains(n));
+    final values = [for (final n in known) ?double.tryParse(n)];
+    final rounded = {for (final v in values) '${v.round()}'};
+    // "7 hours and 30 minutes", "7h 30m", "7 Std. 30 Min", "7小时30分".
+    final rest = answer.replaceAllMapped(
+        RegExp(r'(\d{1,2})[^\d.,:\n]{1,12}?(\d{1,2})(?!\d|[.,:]\d)'), (m) {
+      final minutes = int.parse(m[1]!) * 60 + int.parse(m[2]!);
+      return values.any((v) =>
+              (v - minutes).abs() < 1 || (v / 60 - minutes).abs() < 1)
+          ? ''
+          : m[0]!;
+    });
+    return of(rest).any((n) => !known.contains(n) && !rounded.contains(n));
   }
 
   static final Set<String> _toolNames = {

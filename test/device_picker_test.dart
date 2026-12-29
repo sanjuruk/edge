@@ -199,7 +199,7 @@ void main() {
     // `Navigator.maybePop` has nothing to pop and the chevron was dead.
     var backs = 0;
     await _pump(t, _view(onBack: () => backs++));
-    await t.tap(find.byIcon(LucideIcons.chevronLeft));
+    await t.tap(find.byIcon(LucideIcons.arrowLeft));
     await t.pump();
     expect(backs, 1);
   });

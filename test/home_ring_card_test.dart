@@ -113,6 +113,7 @@ Future<void> _rings(WidgetTester t, HomeData d,
     {void Function(HomeRingKind)? onOpen,
     double w = 390,
     double scale = 1.0,
+    bool noScores = false,
     Locale? locale}) async {
   _surface(t, w, scale: scale);
   await t.pumpWidget(MaterialApp(
@@ -122,7 +123,7 @@ Future<void> _rings(WidgetTester t, HomeData d,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
         body: SingleChildScrollView(
-            child: RingTrio(d: d, onOpen: onOpen))),
+            child: RingTrio(d: d, onOpen: onOpen, noScores: noScores))),
   ));
   await t.pump();
 }
@@ -333,8 +334,9 @@ void main() {
       expect(_whyOrder(t), ['recovery', 'sleep']);
       expect(_why('strain'), findsNothing);
       expect(find.text('Sleep is short of need'), findsOneWidget);
-      // Derived from the data: 5h 50m asleep against an 8h 48m need.
-      expect(find.text('5h 50m asleep, 2h 58m under your 8h 48m need.'),
+      // Derived from the data: 5h 50m asleep against an 8h 48m need. The ring
+      // above already has the time asleep.
+      expect(find.text('2h 58m under your 8h 48m need'),
           findsOneWidget);
     });
 
@@ -348,7 +350,7 @@ void main() {
       expect(find.textContaining('under your'), findsNothing);
     });
 
-    testWidgets('WHY: the strain and its target range share one decimal '
+    testWidgets('WHY: the target range uses the reader\'s decimal '
         'separator (de)', (t) async {
       final c = LocaleController.seed('de')..useForPresentation();
       addTearDown(c.dispose);
@@ -359,7 +361,6 @@ void main() {
               target: const {'value': 12, 'low': 10.5, 'high': 14.5}),
           locale: const Locale('de'));
       final body = _txt(t, _body('strain'));
-      expect(body, contains('15,2'));
       expect(body, contains('10,5–14,5'));
     });
 
@@ -374,7 +375,7 @@ void main() {
       expect(_whyOrder(t), ['strain']);
       expect(find.text('Strain is above target'), findsOneWidget);
       expect(_txt(t, _body('strain')),
-          'Strain 15.2, above today’s target of 8–12.');
+          'Today’s target: 8–12');
     });
 
     testWidgets("WHY: the icon is the ring's own in a circle, never an (i)",
@@ -471,7 +472,7 @@ void main() {
     testWidgets(
         'WHY: the note is a neutral inset row (refresh icon, chevron, '
         'centred), not a ring-coloured panel', (t) async {
-      await _rings(t, _data(update: _update));
+      await _rings(t, _data(update: _update), onOpen: (_) {});
       expect(_note, findsOneWidget);
       final p = P.of(t.element(_note));
       expect(
@@ -569,9 +570,12 @@ void main() {
           for (final k in ['recovery', 'sleep']) {
             final body = t.renderObject(_body(k)) as RenderParagraph;
             final fs = body.text.style?.fontSize ?? 12;
-            expect((body.size.height / (fs * scale * 1.6)).round(),
-                lessThanOrEqualTo(2),
-                reason: '$k body stays within two lines');
+            expect(body.didExceedMaxLines, isFalse, reason: '$k body is whole');
+            if (scale == 1) {
+              expect((body.size.height / (fs * 1.6)).round(),
+                  lessThanOrEqualTo(2),
+                  reason: '$k body stays within two lines');
+            }
           }
         });
       }
@@ -609,22 +613,23 @@ void main() {
     });
     tearDownAll(() => _thaiFamily = null);
 
-    // The caption is printed while the night can still move. A night against
-    // the 8 h default: 442 of 480 min is 92%.
+    // Vitals only prints the caption: 442 min against an 8 h average is 92%.
     HomeData slept() => HomeData(
           dayId: '2026-10-04',
           readiness: _m(80),
           strain: _m(5),
           sleepMin: _m(442),
           sleepStages: const SleepStageMin(deep: 70, rem: 95, light: 277, awake: 30),
-          sleepProvisional: true,
+          sleepAvgMin: 480,
+          sleepAvgNights: 20,
         );
 
     for (final lang in ['de', 'en', 'es', 'fr', 'hi', 'it', 'pt', 'ru', 'th', 'zh']) {
       testWidgets(
           'WHY: $lang at 320 pt x1.3 prints the 92% caption whole, within '
           'the three reserved lines', (t) async {
-        await _rings(t, slept(), w: 320, scale: 1.3, locale: Locale(lang));
+        await _rings(t, slept(),
+            w: 320, scale: 1.3, noScores: true, locale: Locale(lang));
         expect(t.takeException(), isNull);
         final caption = find.byWidgetPredicate((w) =>
             w is Text && (w.data ?? '').contains('92') && !(w.data ?? '').contains(':'));

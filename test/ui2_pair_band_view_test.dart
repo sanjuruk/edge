@@ -249,7 +249,7 @@ void main() {
     testWidgets('the back chevron goes where the first run says', (t) async {
       var back = 0;
       await pumpPair(t, view(onBack: () => back++), size: const Size(412, 2400));
-      await t.tap(find.byIcon(LucideIcons.chevronLeft));
+      await t.tap(find.byIcon(LucideIcons.arrowLeft));
       expect(back, 1);
     });
 

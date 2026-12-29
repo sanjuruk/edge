@@ -5453,7 +5453,7 @@
   "@metricDetailNoValueYet": {
     "description": "Empty-state body: today has not produced a value and the install has no data at all yet."
   },
-  "metricDetailNoValueYetWiderRanges": "วันนี้ยังคำนวณค่าไม่ได้ ช่วงเวลาที่กว้างกว่าด้านบนมีวันที่คำนวณได้",
+  "metricDetailNoValueYetWiderRanges": "วันนี้ยังไม่มีค่า ดูวันก่อนหน้าได้ในช่วงเวลาด้านบน",
   "@metricDetailNoValueYetWiderRanges": {
     "description": "Empty-state body: today has not produced a value but wider ranges above have data."
   },
@@ -5662,15 +5662,6 @@
   "@metricDetailHighest": {
     "description": "Label under the highest value in the 'your normal range' 3-stat row."
   },
-  "metricDetailFromDaysCount": "จากข้อมูลของคุณเอง {n} วัน",
-  "@metricDetailFromDaysCount": {
-    "description": "Fallback sentence under the 3-stat row when no percentile rank is available.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailDaysWithWithout": "{withCount} วันที่มี · {withoutCount} วันที่ไม่มี",
   "@metricDetailDaysWithWithout": {
     "description": "Row subtitle in the 'what moves it' list: how many logged days had vs. lacked a journal tag.",
@@ -5708,7 +5699,7 @@
       }
     }
   },
-  "metricDetailNormalRangeSection": "ช่วงปกติของคุณ",
+  "metricDetailNormalRangeSection": "ในช่วงเวลานี้",
   "@metricDetailNormalRangeSection": {
     "description": "Section heading above the lowest/typical/highest 3-stat card."
   },
@@ -7263,42 +7254,6 @@
       }
     }
   },
-  "homeSleepPctCompact": "{pct}% ของ {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct}% ของ {target} · เป้าหมายเริ่มต้น",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct}% ของ {target} เริ่มต้น",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Recovery ต่ำ",
   "@homeWhyRecoveryTitle": {
     "description": "Title of the Home card row that explains a low recovery score."
@@ -7320,13 +7275,10 @@
   "@homeWhySleepBody": {
     "description": "Body of the short-sleep row when the time asleep or the need is not available to quote."
   },
-  "homeWhySleepDetail": "นอนหลับ {asleep} น้อยกว่าที่คุณต้องการ {need} อยู่ {gap}",
+  "homeWhySleepDetail": "น้อยกว่าที่คุณต้องการ {need} อยู่ {gap}",
   "@homeWhySleepDetail": {
-    "description": "Body of the short-sleep row: time asleep and how far under the need it was.",
+    "description": "Body of the short-sleep row: how far under the need the night was.",
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -7339,13 +7291,10 @@
   "@homeWhyStrainTitle": {
     "description": "Title of the Home card row shown when strain is above today's target range."
   },
-  "homeWhyStrainBody": "Strain {strain} เกินเป้าหมายของวันนี้ที่ {range}",
+  "homeWhyStrainBody": "เป้าหมายวันนี้: {range}",
   "@homeWhyStrainBody": {
-    "description": "Body of the high-strain row: today's strain and the target range.",
+    "description": "Body of the high-strain row: today's target range.",
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -11870,7 +11819,7 @@
       }
     }
   },
-  "settingsImportBlockOther": "ส่วนสูงและน้ำหนักจาก {store} โดยตรง ไม่มีวันเกิดหรือเพศให้อ่าน ไม่ว่าแอปใดก็อ่านไม่ได้ โปรดกรอกสองอย่างนั้นด้านบนเอง",
+  "settingsImportBlockOther": "ส่วนสูงและน้ำหนักจาก {store} ไม่มีอายุและเพศ โปรดกรอกด้านบน",
   "@settingsImportBlockOther": {
     "description": "Import-block explainer text on Health Connect (no birthday support)",
     "placeholders": {
@@ -13142,7 +13091,7 @@
       }
     }
   },
-  "supplementSweepPair": "{first} และ {second} ต่างอยู่นอกช่วงปกติในวันเดียวกัน ควรสังเกต แต่ไม่ได้เป็นการวัดความสัมพันธ์ระหว่างสองค่านี้",
+  "supplementSweepPair": "{first} และ {second} ต่างจากปกติในวันเดียวกัน อย่างหนึ่งอาจไม่ได้เป็นสาเหตุของอีกอย่าง",
   "@supplementSweepPair": {
     "description": "Presentation-only text; interpolated values remain unchanged.",
     "placeholders": {
@@ -17681,12 +17630,9 @@
     }
   },
   "homeWhySleepShortTitle": "สั้นกว่าค่าเฉลี่ยของคุณ",
-  "homeWhySleepShortBody": "หลับ {asleep} น้อยกว่าค่าเฉลี่ย {avg} ของคุณ {gap}",
+  "homeWhySleepShortBody": "น้อยกว่าค่าเฉลี่ย {avg} ของคุณ {gap}",
   "@homeWhySleepShortBody": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -18314,7 +18260,7 @@
   "coachFaultBusy": "ผู้ให้บริการ AI ของคุณไม่ว่าง หรือคุณใช้ถึงขีดจำกัดแล้ว รอสักครู่แล้วลองอีกครั้ง\n\n{detail}",
   "coachFaultDown": "ผู้ให้บริการ AI ของคุณมีปัญหา ลองอีกครั้งในอีกไม่กี่นาที\n\n{detail}",
   "coachFaultKey": "ผู้ให้บริการ AI ของคุณไม่ยอมรับคีย์ ตรวจสอบได้ในการตั้งค่า\n\n{detail}",
-  "coachUnread": "โมเดลไม่ได้อ่านข้อมูลของคุณสำหรับคำตอบนี้ ตัวเลขจึงไม่ใช่ค่าที่วัดได้ของคุณ",
+  "coachUnread": "ตัวเลขบางส่วนอาจไม่ได้มาจากข้อมูลของคุณ",
   "coachStarterTrain": "วันนี้ฉันควรฝึกหนักไหม",
   "insightsTitle": "น่ารู้",
   "insightRestingHrUp": "อัตราการเต้นหัวใจขณะพักสูงขึ้น {change} bpm มา {days} คืน",

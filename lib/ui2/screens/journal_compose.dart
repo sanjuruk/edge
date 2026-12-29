@@ -230,8 +230,8 @@ class _JournalComposeState extends State<_JournalEditor> {
     final cur = _values[key];
     if (cur == null) return;
     final l = AppLocalizations.of(context);
-    final at = await showTimePicker(
-      context: context,
+    final at = await pickTime(
+      context,
       initialTime: cur.atMinuteOfDay == null
           ? TimeOfDay.now()
           : TimeOfDay(
@@ -371,7 +371,7 @@ class _JournalComposeState extends State<_JournalEditor> {
             Expanded(
               child: Shown.failed(c, _model.key)
                   ? ListView(
-                      padding: const EdgeInsets.symmetric(vertical: S.x4),
+                      padding: const EdgeInsets.all(S.x4),
                       children: [
                         StatusCard(
                           l?.journalComposeLoadFailed ??
@@ -1495,8 +1495,12 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                             ? SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: p.inkOnFill),
+                                child: CircularProgressIndicator.adaptive(
+                                    strokeWidth: 2,
+                                    backgroundColor:
+                                        onApple(context) ? p.inkOnFill : null,
+                                    valueColor:
+                                        AlwaysStoppedAnimation(p.inkOnFill)),
                               )
                             : Icon(LucideIcons.arrowUp, color: p.inkOnFill),
                       ),

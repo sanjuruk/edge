@@ -1174,7 +1174,7 @@
   "metricDetailNothingRecordedToday": "今天没有记录",
   "metricDetailNoHistoryYet": "{metric}暂无历史记录",
   "metricDetailNoValueYet": "今天还没有产生数值。",
-  "metricDetailNoValueYetWiderRanges": "今天还没有产生数值。上方更宽的时间范围里有已产生数值的日子。",
+  "metricDetailNoValueYetWiderRanges": "今天还没有数值。之前的日子在上方的时间范围里。",
   "metricDetailNoValueInWindow": "此时间范围内没有一天产生数值。",
   "metricDetailWearBandFix": "整夜佩戴设备以开始记录",
   "metricDetailHrvNeedsBeatsFix": "此图表需要夜间记录的逐搏间期，只有记录心跳的设备才能提供。胸带只在锻炼时记录，许多手表、戒指和腕带则报告它们自己的 HRV：它显示在设备页面",
@@ -1207,14 +1207,13 @@
   "metricDetailLowest": "最低",
   "metricDetailTypical": "典型",
   "metricDetailHighest": "最高",
-  "metricDetailFromDaysCount": "来自你自己的 {n} 天。",
   "metricDetailDaysWithWithout": "{withCount} 天有 · {withoutCount} 天无",
   "metricDetailPatternsNotCauses": "这是你自己日志中的模式，不是因果关系。",
   "metricDetailChooseDayHelp": "选择日期",
   "metricDetailPreviousDay": "前一天",
   "metricDetailNextDay": "后一天",
   "metricDetailChooseDayShowing": "选择日期。当前显示 {day}",
-  "metricDetailNormalRangeSection": "你的正常范围",
+  "metricDetailNormalRangeSection": "这段时间内",
   "metricDetailWhatMovesItSection": "影响它的因素",
   "cycleRemoveLogTitle": "删除 {date}？",
   "cycleRemoveLogBody": "周期天数、阶段和预测的下次日期都是根据你记录的日期计算的。只能记录今天，所以这条记录一旦删除就无法恢复。",
@@ -1517,42 +1516,6 @@
   "homeSleepGapFallback": "没有记录到时长足以评分的夜晚。",
   "homeSleepPctOf": "{target} 的 {pct}%",
   "homeSleepPctOfDefault": "{target} 的 {pct}%（默认）",
-  "homeSleepPctCompact": "{target} 的 {pct}%",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{target} 的 {pct}% · 默认目标",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "默认 {target} 的 {pct}%",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "恢复状态偏低",
   "homeWhyRecoveryPlain": "恢复 {score}/100",
   "@homeWhyRecoveryPlain": {
@@ -1564,12 +1527,9 @@
   },
   "homeWhySleepTitle": "睡眠不足",
   "homeWhySleepBody": "已评分的睡眠时长低于你的需求。",
-  "homeWhySleepDetail": "睡了 {asleep}，比所需的 {need} 少 {gap}。",
+  "homeWhySleepDetail": "比所需的 {need} 少 {gap}",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -1579,12 +1539,9 @@
     }
   },
   "homeWhyStrainTitle": "负荷超过目标",
-  "homeWhyStrainBody": "消耗 {strain}，高于今天的目标 {range}。",
+  "homeWhyStrainBody": "今天的目标：{range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -2490,8 +2447,8 @@
   "settingsAgeYearsFieldLabel": "年龄（岁）",
   "settingsFourFieldsTitle": "这四项会影响你的数值",
   "settingsFourFieldsBody": "它们会用于心率区间、卡路里估算和训练负荷。清空其中一项，只有依赖它的指标会变为不可用。",
-  "settingsImportBlockAppleHealth": "身高、体重、生日和性别，直接来自 {store}。身高和体重每次都会读取；你的年龄和性别只会在缺失时才会填入，因为两者都不会随时间漂移，而已有的值是你自己设置的。",
-  "settingsImportBlockOther": "身高和体重，直接来自 {store}。它没有生日和性别信息可读——任何应用都读不到——所以请自行在上方设置这两项。",
+  "settingsImportBlockAppleHealth": "身高、体重、生日和性别来自 {store}。身高和体重每次更新；年龄和性别只填入空白项。",
+  "settingsImportBlockOther": "身高和体重来自 {store}。其中没有年龄和性别，请在上方填写。",
   "settingsNotSetHint": "未设置",
   "settingsAutomationNavTitle": "自动化",
   "settingsSyncFinishesSectionTitle": "同步完成时",
@@ -3646,7 +3603,7 @@
   "supplementSweepHighest": "{count} 天来最高",
   "supplementSweepLowest": "{count} 天来最低",
   "supplementSweepFinding": "{value}：{direction}（通常为 {range}）",
-  "supplementSweepPair": "{first} 和 {second}：同一天都超出了你的常规范围。值得留意，但这并不是两者之间经过测量的关系",
+  "supplementSweepPair": "{first} 和 {second}：同一天都不同寻常，但两者未必有因果关系。",
   "supplementProteinShort": "蛋",
   "supplementCarbsShort": "碳",
   "supplementFatShort": "脂",
@@ -4338,7 +4295,7 @@
   "homeSleepPctOfAverage": "你平均 {avg} 的 {pct}%",
   "homeSleepPctOfAverageCompact": "平均 {avg} 的 {pct}%",
   "homeWhySleepShortTitle": "比你的平均短",
-  "homeWhySleepShortBody": "睡了 {asleep}，比你平均 {avg} 少 {gap}。",
+  "homeWhySleepShortBody": "比你平均的 {avg} 少 {gap}",
   "wellnessHrvLastNight": "昨晚的 HRV",
   "wellnessOvernightHrv": "夜间 HRV",
   "wellnessNoHrvTitle": "昨晚没有 HRV 读数",
@@ -4913,7 +4870,7 @@
   "coachFaultBusy": "你的 AI 服务商繁忙，或你已达到其上限。请稍等一分钟再试。\n\n{detail}",
   "coachFaultDown": "你的 AI 服务商出现问题。请过几分钟再试。\n\n{detail}",
   "coachFaultKey": "你的 AI 服务商不接受你的密钥。请在设置中检查。\n\n{detail}",
-  "coachUnread": "模型回答时没有读取你的数据，因此其中的数字不是你的测量值。",
+  "coachUnread": "这里的部分数字可能不是来自你的数据。",
   "coachStarterTrain": "我今天该进行高强度训练吗？",
   "insightsTitle": "值得留意",
   "insightRestingHrUp": "静息心率连续 {days} 晚高出 {change} bpm",

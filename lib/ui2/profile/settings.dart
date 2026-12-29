@@ -2007,8 +2007,8 @@ class NotificationSettingsView extends StatelessWidget {
   static String _hhmm(int minuteOfDay) => formatClockMinute(minuteOfDay);
 
   static Future<int?> _pickMinute(BuildContext c, int current) async {
-    final picked = await showTimePicker(
-      context: c,
+    final picked = await pickTime(
+      c,
       initialTime: TimeOfDay(hour: (current ~/ 60) % 24, minute: current % 60),
     );
     return picked == null ? null : picked.hour * 60 + picked.minute;
@@ -2431,9 +2431,8 @@ class _EditProfileViewState extends State<EditProfileView> {
                 ? (l?.settingsImportBlockAppleHealth(storeName) ??
                     'Height, weight, birthday and sex from $storeName. Height and weight update every time; age and sex only fill an empty field.')
                 : (l?.settingsImportBlockOther(storeName) ??
-                    'Height and weight, straight out of $storeName. It has no '
-                        'birthday and no sex to read — no app can — so set those '
-                        'two above yourself.'),
+                    'Height and weight from $storeName. It has no age or sex, '
+                        'so set those above.'),
             style: F.cap.copyWith(color: p.ink3, height: 1.5),
           ),
           const SizedBox(height: S.x4),

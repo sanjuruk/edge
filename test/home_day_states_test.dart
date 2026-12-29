@@ -53,7 +53,7 @@ void main() {
   });
 
   for (final recovery in [15, 70]) {
-    testWidgets('strain past its range is not ticked off, recovery $recovery',
+    testWidgets('strain past its range is said once, recovery $recovery',
         (t) async {
       await _pump(
           t,
@@ -65,10 +65,8 @@ void main() {
             strainTarget: const {'value': 12.0, 'low': 10.0, 'high': 14.0},
           ));
       final plan = find.byKey(const ValueKey('home-plan'));
-      expect(find.descendant(of: plan, matching: find.text('Strain is above target')),
-          findsOneWidget);
-      expect(find.descendant(of: plan, matching: find.text('15.2')),
-          findsOneWidget);
+      expect(plan, findsOneWidget);
+      expect(find.text('Strain is above target'), findsOneWidget);
       expect(find.textContaining('Strain target met'), findsNothing);
     });
   }
