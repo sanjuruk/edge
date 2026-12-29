@@ -39,6 +39,7 @@ import 'dart:ui' as ui show TextDirection;
 
 import 'package:clock/clock.dart' as pc;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../streak/streak_loader.dart';
@@ -79,6 +80,7 @@ import '../../notify/notification_prefs.dart' show NotificationPrefs;
 import '../../compute/inputs/pebble_inputs.dart' show kPebbleFamily;
 import '../../state/app_state.dart';
 import '../../state/clock_format.dart' show formatClockOf;
+import '../../state/prefs.dart';
 import '../../state/units_controller.dart';
 import '../../state/vitals_only.dart';
 import '../../sync/background_sync.dart' show syncPairedSensors;
@@ -2653,6 +2655,20 @@ class HomeData {
   final String? illnessDay;
   final double? illnessZ;
 
+  /// The first night of the run [illnessDay] belongs to.
+  final String? illnessSince;
+
+  /// Whether the watch stays off Today after it was slid away. [dismissed] is
+  /// the `night|state` stored then. It returns for a new run, or when the same
+  /// run turns red; another raised night of the same run does not bring it back.
+  bool watchDismissed(String dismissed) {
+    final [night, ...rest] = dismissed.split('|');
+    if (night.isEmpty) return false;
+    final since = illnessSince;
+    if (since != null && since.compareTo(night) > 0) return false;
+    return illnessState != 'red' || rest.firstOrNull == 'red';
+  }
+
   /// `LocalDb.readinessAbsentDiag` off today's bundle — null unless
   /// [readiness] is absent. See `readiness_detail.dart`'s own copy of this
   /// field for why: this card's "not scored" explanation has to be built
@@ -2714,6 +2730,7 @@ class HomeData {
     this.illnessState,
     this.illnessDay,
     this.illnessZ,
+    this.illnessSince,
     this.insightsStale,
     this.absentDiag,
     this.recoveryState,
@@ -2768,6 +2785,7 @@ class HomeData {
         illnessState: state,
         illnessDay: day,
         illnessZ: z,
+        illnessSince: illnessSince,
         insightsStale: insightsStale,
         absentDiag: absentDiag,
         recoveryState: recoveryState ?? this.recoveryState,
@@ -3023,6 +3041,7 @@ class HomeData {
       illnessState: illness is Map ? illness['state']?.toString() : null,
       illnessDay: illness is Map ? illness['date']?.toString() : null,
       illnessZ: illness is Map ? (illness['z'] as num?)?.toDouble() : null,
+      illnessSince: illness is Map ? illness['since']?.toString() : null,
       readiness: readiness,
       absentDiag: absentDiag,
       recoveryState: recoveryState,
@@ -3654,13 +3673,21 @@ class _HomeScreenState extends State<HomeScreen>
     // The one observation Home is allowed to make. On a day that is not scored
     // too: it comes off the cross-day rollup. Under the rings, because it
     // arrives as a scoring pass ends and must not push them down.
-    final watch = switch (_bodyWatch(c, d, todayLabel(widget.now))) {
-      final w? => [
-          const SizedBox(height: S.x3),
-          Slow(section: HomeSection.core, child: Column(children: w)),
-        ],
-      null => const <Widget>[],
-    };
+    final raised = _bodyWatch(c, d, todayLabel(widget.now));
+    // Slid away, the card is gone but the run is not: nothing else here says
+    // all is normal, or says the same thing in other words.
+    final watching = raised != null;
+    final watch = raised == null || d.watchDismissed(_watchDismissed)
+        ? const <Widget>[]
+        : [
+            const SizedBox(height: S.x3),
+            Slow(
+                section: HomeSection.core,
+                child: Column(children: [
+                  _slideAway(c, d, raised),
+                  const SizedBox(height: S.x3),
+                ])),
+          ];
 
     // Nothing while the night is still settling: a run ends on last night.
     final insights = !isToday || mask || failed || !nightShown
@@ -3668,7 +3695,7 @@ class _HomeScreenState extends State<HomeScreen>
         : homeInsights(d,
             today: d.dayId ?? todayLabel(widget.now),
             hour: widget.hour ?? DateTime.now().hour,
-            watching: watch.isNotEmpty,
+            watching: watching,
             scores: !VitalsOnlyMode.instance.on,
             l: l);
 
@@ -3721,7 +3748,7 @@ class _HomeScreenState extends State<HomeScreen>
           key: const ValueKey('home-rings'),
           d: d,
           greeting: hello,
-          watching: watch.isNotEmpty,
+          watching: watching,
           noScores: VitalsOnlyMode.instance.on,
           // The card under them says why.
           reasons: false,
@@ -3768,7 +3795,7 @@ class _HomeScreenState extends State<HomeScreen>
             key: const ValueKey('home-rings'),
             d: d,
             greeting: hello,
-            watching: watch.isNotEmpty,
+            watching: watching,
             noScores: VitalsOnlyMode.instance.on,
             onOpen: open,
           )
@@ -3953,7 +3980,7 @@ class _HomeScreenState extends State<HomeScreen>
   /// [today] is the WALL-CLOCK day at build time, not the loaded payload's: a
   /// payload loaded yesterday and rebuilt today with no new sync has aged a
   /// day all the same.
-  static List<Widget>? _bodyWatch(BuildContext c, HomeData d, String today) {
+  static Widget? _bodyWatch(BuildContext c, HomeData d, String today) {
     final state = d.illnessState;
     if (state == null || state == 'green') return null;
     // The watch publishes the newest SETTLED night, which after days off the
@@ -3981,8 +4008,7 @@ class _HomeScreenState extends State<HomeScreen>
     final sameNight = day == today;
     final z = d.illnessZ;
 
-    return [
-      Observation(
+    return Observation(
         state == 'red'
             ? (l?.homeIllnessRedTitle ?? 'Recent nights add up to a raised resting heart rate')
             : sameNight
@@ -3999,9 +4025,39 @@ class _HomeScreenState extends State<HomeScreen>
                     'Recent nights together put your resting heart rate above your usual, though that night alone was below it. A pattern, not a cause.')),
         advice: l?.homeIllnessAdvice ?? 'Worth noting if it continues past a couple of days.',
         onTap: () => go(c, const MetricDetail('resting_hr')),
+      );
+  }
+
+  // Kept here too: the card must be gone in the frame after the slide, also
+  // where nothing can be stored.
+  String _watchDismissed = Prefs.getString(Prefs.watchDismissed, '');
+
+  /// [card], gone after a slide to either side. Health still lists it.
+  Widget _slideAway(BuildContext c, HomeData d, Widget card) {
+    void dismiss() {
+      tick();
+      final said = '${d.illnessDay}|${d.illnessState}';
+      Prefs.setString(Prefs.watchDismissed, said);
+      setState(() => _watchDismissed = said);
+    }
+
+    // A slide is out of reach for a screen reader, so it is an action there.
+    return MergeSemantics(
+      child: Semantics(
+        customSemanticsActions: {
+          CustomSemanticsAction(
+              label: AppLocalizations.of(c)?.roughNightDismiss ??
+                  'Dismiss'): dismiss,
+        },
+        child: Dismissible(
+          key: ValueKey('watch-${d.illnessDay}-${d.illnessState}'),
+          movementDuration: motion(c, const Duration(milliseconds: 200)),
+          resizeDuration: motion(c, const Duration(milliseconds: 300)),
+          onDismissed: (_) => dismiss(),
+          child: card,
+        ),
       ),
-      const SizedBox(height: S.x3),
-    ];
+    );
   }
 
   /// Pull to sync. Pull used to re-read the phone's database and nothing
