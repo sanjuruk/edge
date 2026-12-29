@@ -67,7 +67,6 @@ class LogFoodSheet extends StatefulWidget {
     // Drag-to-close pops straight past the unsaved-input guard.
     enableDrag: false,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: P.of(c).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),
@@ -579,10 +578,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: S.x4, vertical: S.x3),
-                        decoration: BoxDecoration(
-                          color: m == _meal ? p.fill(C.domFood) : p.card2,
-                          borderRadius: R.rSm,
-                        ),
+                        decoration: p.choice(m == _meal, radius: R.rSm),
                         child: Center(
                           // Smaller rather than broken inside a word.
                           child: FittedBox(
@@ -590,7 +586,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                             child: Text(
                               _mealLabel(c, m),
                               style: F.cap.copyWith(
-                                color: m == _meal ? p.inkOnFill : p.ink2,
+                                color: p.choiceInk(m == _meal),
                               ),
                             ),
                           ),
@@ -936,7 +932,6 @@ String _productLabel(OffProduct p) {
 Future<bool?> _askLookupConsent(BuildContext c) => showModalBottomSheet<bool>(
       context: c,
       sheetAnimationStyle: sheetMotion(c),
-      backgroundColor: P.of(c).card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
       ),

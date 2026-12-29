@@ -166,7 +166,7 @@ class _ActivityPickerState extends State<ActivityPicker> {
                     child: TextField(
                       onChanged: (v) => setState(() => q = v),
                       style: F.body.copyWith(color: p.ink),
-                      cursorColor: p.on(C.purple),
+                      cursorColor: p.tint,
                       decoration: InputDecoration.collapsed(
                           hintText: l?.activityPickerSearchHint(
                                   allActivities.length) ??

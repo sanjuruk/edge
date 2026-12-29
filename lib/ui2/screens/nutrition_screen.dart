@@ -656,7 +656,6 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
       isScrollControlled: true,
       useSafeArea: true,
       sheetAnimationStyle: sheetMotion(context),
-      backgroundColor: P.of(context).card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
       ),

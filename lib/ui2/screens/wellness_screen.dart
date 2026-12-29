@@ -1079,7 +1079,6 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
     await showModalBottomSheet<void>(
       context: c,
       sheetAnimationStyle: sheetMotion(c),
-      backgroundColor: p.card,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (sheet) => SafeArea(
@@ -1425,7 +1424,6 @@ Future<List<int>?> pickHabitDays(
   return showModalBottomSheet<List<int>>(
     context: c,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: p.card,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (sheet) => SafeArea(
@@ -1523,7 +1521,6 @@ Future<MedSchedule?> pickMedSchedule(
   return showModalBottomSheet<MedSchedule>(
     context: c,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: p.card,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (sheet) => SafeArea(
@@ -2347,7 +2344,6 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
   final l = AppLocalizations.of(c);
   return showModalBottomSheet<({bool on, int minuteOfDay})>(
     context: c,
-    backgroundColor: p.card,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (sheet) => SafeArea(

@@ -575,7 +575,6 @@ class _CoachScreenState extends State<CoachScreen> {
   Future<void> _chats() async {
     final engine = _engine;
     if (engine == null) return;
-    final p = P.of(context);
     final locked = _busy;
     void read(LoadCause cause) {
       if (!mounted) return;
@@ -584,11 +583,9 @@ class _CoachScreenState extends State<CoachScreen> {
     }
 
     read(LoadCause.initial);
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: p.bg,
-      showDragHandle: true,
-      isScrollControlled: true,
+    await showPageSheet<void>(
+      context,
+      handle: true,
       builder: (sheet) => CoachChatsSheet(
         chats: _sessions,
         onRetry: () => read(LoadCause.retry),
@@ -1596,7 +1593,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
   Future<void> _welcome() => showModalBottomSheet<void>(
         context: context,
         sheetAnimationStyle: sheetMotion(context),
-        backgroundColor: P.of(context).card,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
         ),
@@ -2178,7 +2174,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
     context: context,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(context),
-    backgroundColor: P.of(context).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),

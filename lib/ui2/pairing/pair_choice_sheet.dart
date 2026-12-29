@@ -112,10 +112,8 @@ class PairChoiceSheet extends StatelessWidget {
 
 /// Shows [sheet] from the bottom; null when dismissed without a choice.
 Future<PairChoice?> showPairChoiceSheet(BuildContext c, PairChoiceSheet sheet) {
-  final p = P.of(c);
   return showModalBottomSheet<PairChoice>(
     context: c,
-    backgroundColor: p.card,
     isScrollControlled: true,
     // Honours Reduce Motion like every other modal sheet in ui2.
     sheetAnimationStyle: sheetMotion(c),

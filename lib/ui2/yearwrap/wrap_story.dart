@@ -201,7 +201,7 @@ class WrapWriter {
   double _far(double meters) => meters / (_mi ? 1609.344 : 1000);
   String _dist(double meters) {
     final v = _far(meters);
-    return '${_n(v, v >= 100 || (v - v.round()).abs() < .05 ? 0 : 1)} $_unit';
+    return '${_n(v, v >= 100 || (v - v.round()).abs() < .05 ? 0 : 1)}\u00A0$_unit';
   }
 
   String _load(double kg) {

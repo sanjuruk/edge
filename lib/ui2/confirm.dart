@@ -176,7 +176,6 @@ Future<T?> _pickSheet<T>(
     context: c,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: p.card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),

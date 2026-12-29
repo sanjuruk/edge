@@ -536,7 +536,6 @@ Future<void> showWearableDetail(
     showModalBottomSheet<void>(
       context: c,
       sheetAnimationStyle: sheetMotion(c),
-      backgroundColor: P.of(c).card,
       builder: (c) => WearableDetail(row: row, cell: cell, device: device),
     );
 

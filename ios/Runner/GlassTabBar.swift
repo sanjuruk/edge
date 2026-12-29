@@ -121,6 +121,11 @@ private final class GlassTabBarContainer: UIView {
   private static let side: CGFloat = 21
   private static let gap: CGFloat = 8
 
+  /// Glass paints its edge just outside its frame, and Flutter only covers a
+  /// platform view inside its bounds: without room above, that edge showed as
+  /// a thin line on top of every sheet. `GlassTabBar.rim` in Dart.
+  private static let rim: CGFloat = 2
+
   init(bar: UITabBar, frame: CGRect) {
     self.bar = bar
     super.init(frame: frame)
@@ -151,7 +156,7 @@ private final class GlassTabBarContainer: UIView {
   override func layoutSubviews() {
     super.layoutSubviews()
     guard !button.isHidden else {
-      bar.frame = bounds
+      bar.frame = bounds.inset(by: UIEdgeInsets(top: Self.rim, left: 0, bottom: 0, right: 0))
       return
     }
     // The bar centres its capsule and keeps a margin on both sides, so its
@@ -160,8 +165,8 @@ private final class GlassTabBarContainer: UIView {
     let size = Self.capsule
     let left = bounds.width - Self.side - size
     let width = min(left - Self.gap + Self.side, Self.threeTabs + 2 * Self.side)
-    bar.frame = CGRect(x: 0, y: 0, width: width, height: bounds.height)
-    button.frame = CGRect(x: left, y: 0, width: size, height: size)
+    bar.frame = CGRect(x: 0, y: Self.rim, width: width, height: bounds.height - Self.rim)
+    button.frame = CGRect(x: left, y: Self.rim, width: size, height: size)
     bringSubviewToFront(button)
   }
 }

@@ -513,7 +513,7 @@ Future<EditSetResult?> showEditSetDialog(
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     style: F.body.copyWith(color: p.ink),
-                    cursorColor: p.on(C.purple),
+                    cursorColor: p.tint,
                     decoration: InputDecoration(
                       labelText:
                           '${l?.activityLiveWeightLabel ?? 'Weight'} ($unitLabel)',
@@ -525,7 +525,7 @@ Future<EditSetResult?> showEditSetDialog(
                         borderSide: BorderSide(color: p.line),
                       ),
                       focusedBorder: UnderlineInputBorder(
-                        borderSide: BorderSide(color: p.on(C.purple)),
+                        borderSide: BorderSide(color: p.tint),
                       ),
                     ),
                     onSubmitted: (_) => submit(),
@@ -555,7 +555,7 @@ Future<EditSetResult?> showEditSetDialog(
                             ? LucideIcons.checkSquare
                             : LucideIcons.square,
                         size: 16,
-                        color: isBodyweight ? p.on(C.purple) : p.ink3,
+                        color: isBodyweight ? p.tint : p.ink3,
                       ),
                       const SizedBox(width: S.x2),
                       Text(
@@ -572,7 +572,7 @@ Future<EditSetResult?> showEditSetDialog(
                   controller: repsCtrl,
                   keyboardType: TextInputType.number,
                   style: F.body.copyWith(color: p.ink),
-                  cursorColor: p.on(C.purple),
+                  cursorColor: p.tint,
                   decoration: InputDecoration(
                     labelText: set.isHold
                         ? (l?.activityLiveHoldLabel ?? 'Hold')
@@ -584,7 +584,7 @@ Future<EditSetResult?> showEditSetDialog(
                       borderSide: BorderSide(color: p.line),
                     ),
                     focusedBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: p.on(C.purple)),
+                      borderSide: BorderSide(color: p.tint),
                     ),
                   ),
                   onSubmitted: (_) => submit(),
@@ -688,7 +688,7 @@ Future<EditSetResult?> showEditSetDialog(
                       child: Text(
                         l?.actionSave ?? 'Save',
                         style: F.body.copyWith(
-                          color: p.on(C.purple),
+                          color: p.tint,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1896,10 +1896,9 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: S.x3),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        color: p.wash(a.color), borderRadius: R.rMd),
+                    decoration: p.choice(false, radius: R.rMd),
                     child: Text('${row * 5 + i + 1}',
-                        style: F.n17.copyWith(color: p.on(a.color))),
+                        style: F.n17.copyWith(color: p.ink)),
                   ),
                 ),
               ),

@@ -1616,11 +1616,12 @@ class ActionCard extends StatelessWidget {
     // title, which is the right loser; above it, it takes its own line.
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
-      decoration: onTap == null ? p.glassOff(color) : p.glassBox(color),
+      // Green like every other button; [color] is the card's own subject.
+      decoration: onTap == null ? p.glassOff(C.green) : p.glassBox(C.green),
       child: Text(
         cta,
         style: F.cap
-            .copyWith(color: p.glass(color).ink, fontWeight: FontWeight.w600),
+            .copyWith(color: p.glass(C.green).ink, fontWeight: FontWeight.w600),
       ),
     );
     final head = Row(
@@ -2655,7 +2656,6 @@ Future<bool> showInfo(
     context: c,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: P.of(c).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),
@@ -2701,7 +2701,6 @@ Future<bool> confirmRemove(
     context: c,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: P.of(c).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),
