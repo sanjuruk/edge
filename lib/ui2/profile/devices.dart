@@ -1702,7 +1702,7 @@ class MyDevicesView extends StatelessWidget {
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: NavBar(l?.devicesMySources ?? 'My sources'),
+            child: NavBar(l?.devicesMySources ?? 'My devices'),
           ),
           Expanded(
             child: ListView(

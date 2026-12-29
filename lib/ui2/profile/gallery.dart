@@ -1865,7 +1865,7 @@ Map<String, Widget> _liveCases() => {
 Map<String, Widget> _listCases() => {
       'set_row': Builder(
         builder: (c) => settingsGroup(c, 'Settings row', [
-          SetRow(LucideIcons.bell, 'Manage notifications',
+          SetRow(LucideIcons.bell, 'Notifications',
               sub: 'Bedtime, recovery, and the ones the band raises itself',
               onTap: () {}),
           SetRow(LucideIcons.ruler, 'Units',

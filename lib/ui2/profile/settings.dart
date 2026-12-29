@@ -1106,7 +1106,7 @@ class MoreSettingsView extends StatelessWidget {
                   SetRow(LucideIcons.moon,
                       l?.settingsBedtimeGuardRowTitle ?? 'Bedtime guard',
                       sub: l?.settingsBedtimeGuardRowSub ??
-                          'Buzzes if your heart rate stays 15 to 44 bpm over resting for 10 minutes after your usual bedtime. Needs the app running',
+                          'Buzzes if your heart rate stays high after your usual bedtime. Needs the app running',
                       toggle: bedtimeGuard,
                       chevron: false,
                       onTap: onToggleBedtimeGuard),
@@ -1117,8 +1117,7 @@ class MoreSettingsView extends StatelessWidget {
                   SetRow(LucideIcons.heartPulse,
                       l?.settingsZoneAlertRowTitle ?? 'HR zone alert',
                       sub: l?.settingsZoneAlertRowSub ??
-                          'Buzz when your heart rate crosses into or out of '
-                              'the target zone during a live workout',
+                          'Buzzes when you enter or leave the target zone in a live workout',
                       toggle: zoneAlertEnabled,
                       chevron: false,
                       onTap: onToggleZoneAlert),
@@ -1147,7 +1146,7 @@ class MoreSettingsView extends StatelessWidget {
                       LucideIcons.radio,
                       l?.settingsHrBroadcastRowTitle ?? 'HR broadcast',
                       sub: l?.settingsHrBroadcastRowSub ??
-                          'Broadcast live heart rate over standard Bluetooth to gym equipment and fitness apps',
+                          'Sends live heart rate to gym equipment and fitness apps',
                       value: hrBroadcastBusy ? '…' : '',
                       toggle: hrBroadcastBusy ? null : hrBroadcast,
                       chevron: false,
@@ -1158,7 +1157,7 @@ class MoreSettingsView extends StatelessWidget {
                   SetRow(LucideIcons.heartPulse,
                       l?.settingsHrAlertRowTitle ?? 'Heart rate alert',
                       sub: l?.settingsHrAlertRowSub ??
-                          'Notifies you at a heart rate you set, outside workouts, while the app is running. Not a medical alert',
+                          'Outside workouts, while the app is running. Not a medical alert',
                       value: hrAlertTarget == null
                           ? off
                           : (l?.settingsHrAlertRowValue(hrAlertTarget!) ??
@@ -1183,8 +1182,7 @@ class MoreSettingsView extends StatelessWidget {
                     SetRow(LucideIcons.power,
                         l?.settingsAutostartRowTitle ?? 'Allow auto-start',
                         sub: l?.settingsAutostartRowSub ??
-                            'This phone’s maker needs one more setting before '
-                                'the app can keep syncing overnight',
+                            'This phone needs one more setting to sync overnight',
                         onTap: onOpenOemAutostart),
                 ]),
                 // Band, App, Analytics, Data, Privacy, Advanced: named for what
@@ -1217,17 +1215,16 @@ class MoreSettingsView extends StatelessWidget {
                   SetRow(LucideIcons.sunMoon,
                       l?.settingsLogDayRowTitle ?? 'Day rolls over at',
                       sub: l?.settingsLogDayRowSub ??
-                          'Habits, journal and check-in before this time count for the day before',
+                          'Anything you log before this time counts for the day before',
                       value: logDayRollover == 0
                           ? (l?.settingsLogDayMidnight ?? 'Midnight')
                           : formatClockMinute(logDayRollover),
                       onTap: onCycleLogDay),
                   SetRow(LucideIcons.bell,
                       l?.settingsManageNotificationsRowTitle ??
-                          'Manage notifications',
+                          'Notifications',
                       sub: l?.settingsManageNotificationsRowSub ??
-                          'What may interrupt you, quiet hours, and off '
-                              'switches for all of them',
+                          'Alerts, reminders and quiet hours',
                       onTap: onNotifications),
                   // Opt-in, and it says what it does rather than what it is
                   // about — "Cycle tracking" alone leaves you guessing whether
@@ -1250,8 +1247,7 @@ class MoreSettingsView extends StatelessWidget {
                   SetRow(LucideIcons.activity,
                       l?.settingsVitalsOnlyRowTitle ?? 'Vitals only',
                       sub: l?.settingsVitalsOnlyRowSub ??
-                          'Only shows vitals and hides scores. Scores '
-                              'are still calculated and saved',
+                          'Hides scores. They are still calculated and saved',
                       toggle: vitalsOnly,
                       chevron: false,
                       onTap: onToggleVitalsOnly),
@@ -1280,8 +1276,7 @@ class MoreSettingsView extends StatelessWidget {
                   SetRow(LucideIcons.pause,
                       l?.settingsAutoPauseRowTitle ?? 'Auto-pause',
                       sub: l?.settingsAutoPauseRowSub ??
-                          'Pauses a GPS run, walk or ride when you stop and '
-                              'resumes once you are moving fast enough again',
+                          'When you stop on a GPS run, walk or ride',
                       toggle: autoPause,
                       chevron: false,
                       onTap: onToggleAutoPause),
@@ -1294,16 +1289,14 @@ class MoreSettingsView extends StatelessWidget {
                       l?.settingsSleepHmmRowTitle ??
                           'Experimental sleep staging (HMM)',
                       sub: l?.settingsSleepHmmRowSub ??
-                          'Research algorithm, not a medical device. Off by '
-                              'default; applies from the next sync',
+                          'Research only, not a medical device. Starts with the next sync',
                       toggle: sleepHmm,
                       chevron: false,
                       onTap: onToggleSleepHmm),
                   SetRow(LucideIcons.footprints,
-                      l?.settingsStepsRowTitle ?? 'Steps',
+                      l?.settingsStepsRowTitle ?? 'Phone steps',
                       sub: l?.settingsStepsRowSub ??
-                          'This phone’s own step counter, for the hours the '
-                              'band doesn’t cover. Nothing leaves the device',
+                          'For hours the band doesn\'t cover. Nothing leaves the device',
                       toggle: phoneSteps,
                       onTap: onTogglePhoneSteps),
                   // Step calibration. A per-wearer correction for the strap's
@@ -1316,8 +1309,7 @@ class MoreSettingsView extends StatelessWidget {
                       LucideIcons.footprints,
                       l?.settingsStepCalibration ?? 'Step calibration',
                       sub: l?.settingsStepCalibrationSub ??
-                          'Teaches the strap your own walking, so its step count '
-                              'fits you. Nothing leaves the device',
+                          'Fits the step count to how you walk',
                       onTap: () => goto(c, const StepCalibrationScreen())),
                   // A repair people go looking for after a flight or an import.
                   // The one-page layout reaches it through the Data group's
@@ -1327,9 +1319,7 @@ class MoreSettingsView extends StatelessWidget {
                     SetRow(LucideIcons.refreshCcw,
                         l?.dataReanalyzeEverything ?? 'Re-analyze everything',
                         sub: l?.dataReanalyzeEverythingSub ??
-                            'Scores every day again from what is stored. Needed '
-                                'after a long-haul flight, and after an import that '
-                                'landed days out of order',
+                            'Scores every day again. Useful after a long flight or an import',
                         value: reanalyzeProgress,
                         chevron: false,
                         onTap: reanalyzing ? null : onReanalyze),
@@ -1432,8 +1422,7 @@ class MoreSettingsView extends StatelessWidget {
                       // the screen: someone on an iPhone should learn what they
                       // are not getting before they tap into it.
                       sub: l?.settingsTaskerShortcutsRowSub ??
-                          'Android only for events out. iOS can buzz the band '
-                              'but cannot be triggered by it',
+                          'Buzz the band from other apps. On Android they can react to it too',
                       onTap: onAutomation),
                 ]),
                 // How a non-WHOOP wearable's numbers are drawn. Developer
@@ -1667,80 +1656,15 @@ class NotificationSettingsView extends StatelessWidget {
                 if (loaded && !granted)
                   StatusCard(
                     l?.settingsNotificationsOffSystemTitle ??
-                        'Notifications are off at the system level',
+                        'Notifications are off',
                     l?.settingsNotificationsOffSystemBody ??
-                        'Nothing below can reach you until the OS lets it.',
+                        'Your phone is blocking them for this app.',
                     fix: l?.settingsTurnThemOn ?? 'Turn them on',
                     icon: LucideIcons.bellOff,
                     onFix: onRequestPermission,
                   ),
                 if (loaded) ...[
-                  settingsGroup(
-                      c,
-                      l?.settingsGroupManageNotifications ??
-                          'Manage notifications', [
-                    SetRow(LucideIcons.heartPulse,
-                        l?.settingsHealthExceptionsRowTitle ??
-                            'Health exceptions',
-                        sub: l?.settingsHealthExceptionsRowSub ??
-                            'One a day at most, and only when something moved away from your usual',
-                        toggle: prefs.healthEnabled,
-                        chevron: false,
-                        onTap: () => set(prefs.copyWith(
-                            healthEnabled: !prefs.healthEnabled))),
-                    SetRow(LucideIcons.watch,
-                        l?.settingsBandAlertsRowTitle ?? 'Band alerts',
-                        sub: l?.settingsBandAlertsRowSub ??
-                            'Flat battery, on the charger, gone quiet',
-                        toggle: prefs.deviceEnabled,
-                        chevron: false,
-                        onTap: () => set(prefs.copyWith(
-                            deviceEnabled: !prefs.deviceEnabled))),
-                    // On by default, unlike the reminders below: this exists to
-                    // catch a wake alarm that silently isn't going to fire, and
-                    // starting silent would defeat the point.
-                    SetRow(LucideIcons.alarmClock,
-                        l?.settingsAlarmLatchFailedRowTitle ??
-                            'Alarm not confirmed',
-                        sub: l?.settingsAlarmLatchFailedRowSub ??
-                            'Warn when the band never confirms an alarm this '
-                                'app just armed',
-                        toggle: prefs.alarmLatchFailedEnabled,
-                        chevron: false,
-                        onTap: () => set(prefs.copyWith(
-                            alarmLatchFailedEnabled:
-                                !prefs.alarmLatchFailedEnabled))),
-                    // Also on by default, same reasoning: silent whenever an
-                    // alarm IS armed for tonight, so it only ever speaks up
-                    // about a real gap.
-                    SetRow(LucideIcons.moon,
-                        l?.settingsAlarmNightCheckRowTitle ??
-                            'No-alarm check-in',
-                        sub: l?.settingsAlarmNightCheckRowSub ??
-                            'A 7pm heads-up on any night with no wake alarm '
-                                'armed — silent otherwise',
-                        toggle: prefs.alarmNightCheckEnabled,
-                        chevron: false,
-                        onTap: () => set(prefs.copyWith(
-                            alarmNightCheckEnabled:
-                                !prefs.alarmNightCheckEnabled))),
-                    // The low-battery levels, only while band alerts are on —
-                    // a level for a muted alert is furniture, same rule as
-                    // the water row below.
-                    if (prefs.deviceEnabled)
-                      SetRow(LucideIcons.batteryLow,
-                          l?.settingsAlertMeAtRowTitle ?? 'Alert me at',
-                          sub: l?.settingsBatteryLevelsRowSub ??
-                              'One warning at each level as the band drains',
-                          value: batteryLevelsLabel(
-                              prefs.batteryAlertLevels, l),
-                          onTap: () async {
-                        final next =
-                            await _pickBatteryLevels(c, prefs.batteryAlertLevels);
-                        if (next != null) {
-                          set(prefs.copyWith(batteryAlertLevels: next));
-                        }
-                      }),
+                  settingsGroup(c, l?.healthYourDay ?? 'Your day', [
                     // The retained recovery-channel switch, now with a real
                     // event behind it again: the morning "recovery is ready"
                     // note. It was cut in the three-class cull and sat dead —
@@ -1750,13 +1674,28 @@ class NotificationSettingsView extends StatelessWidget {
                     if (!VitalsOnlyMode.instance.on)
                     SetRow(LucideIcons.activity,
                         l?.settingsRecoveryReadyRowTitle ?? 'Recovery ready',
-                        sub: l?.settingsRecoveryReadyRowSub ??
-                            'One note when your morning recovery score '
-                                'lands',
                         toggle: prefs.recoveryEnabled,
                         chevron: false,
                         onTap: () => set(prefs.copyWith(
                             recoveryEnabled: !prefs.recoveryEnabled))),
+                    SetRow(LucideIcons.heartPulse,
+                        l?.settingsHealthExceptionsRowTitle ??
+                            'Health alerts',
+                        sub: l?.settingsHealthExceptionsRowSub ??
+                            'When something leaves your usual, once a day at most',
+                        toggle: prefs.healthEnabled,
+                        chevron: false,
+                        onTap: () => set(prefs.copyWith(
+                            healthEnabled: !prefs.healthEnabled))),
+                    // The step-goal achievement's off switch. On by default:
+                    // once a day at most, and only on a real crossing.
+                    SetRow(LucideIcons.trophy,
+                        l?.settingsStepGoalAlertsRowTitle ??
+                            'Step goal reached',
+                        toggle: prefs.stepGoalEnabled,
+                        chevron: false,
+                        onTap: () => set(prefs.copyWith(
+                            stepGoalEnabled: !prefs.stepGoalEnabled))),
                     // Says what it DOES now: the finding is computed from the
                     // week's own crossday rollup (medical flags first, then a
                     // plainly-stated resting-HR drift), and most weeks still
@@ -1765,22 +1704,24 @@ class NotificationSettingsView extends StatelessWidget {
                         l?.settingsWeeklyLookbackRowTitle ??
                             'Weekly lookback',
                         sub: l?.settingsWeeklyLookbackRowSub ??
-                            'Sunday evening, but only for a week that '
-                                'actually found something. Most weeks are quiet',
+                            'Sunday evening, when there is something to say',
                         toggle: prefs.remindersEnabled,
                         chevron: false,
                         onTap: () => set(prefs.copyWith(
                             remindersEnabled: !prefs.remindersEnabled))),
-                    SetRow(LucideIcons.radar,
-                        l?.settingsDetectedWorkoutsRowTitle ?? 'Detected workouts',
-                        sub: l?.activityPushHint ?? 'Push alerts only. Suggestions remain in Detected activities.',
-                        toggle: prefs.autoDetectEnabled, chevron: false,
-                        onTap: () => set(prefs.copyWith(autoDetectEnabled: !prefs.autoDetectEnabled))),
-                    SetRow(LucideIcons.moon,
-                        l?.activityNapAlerts ?? 'Detected naps',
-                        sub: l?.activityPushHint ?? 'Push alerts only. Suggestions remain in Detected activities.',
-                        toggle: prefs.napDetectEnabled, chevron: false,
-                        onTap: () => set(prefs.copyWith(napDetectEnabled: !prefs.napDetectEnabled))),
+                  ]),
+                  settingsGroup(c, l?.settingsGroupReminders ?? 'Reminders', [
+                    // The wind-down nudge. Silent until the Sleep Coach has
+                    // actually LEARNED a bedtime — the nudge's whole content
+                    // is that time, so there is no honest fallback.
+                    SetRow(LucideIcons.moonStar,
+                        l?.settingsWindDownRowTitle ?? 'Wind-down',
+                        sub: l?.settingsWindDownRowSub ??
+                            '45 minutes before bedtime, after a week of wear',
+                        toggle: prefs.windDownEnabled,
+                        chevron: false,
+                        onTap: () => set(prefs.copyWith(
+                            windDownEnabled: !prefs.windDownEnabled))),
                     // Off by default, and it is the switch that lets the nudge
                     // be scheduled at all — see
                     // NotificationService.schedulableIds. It had none, so it
@@ -1791,34 +1732,11 @@ class NotificationSettingsView extends StatelessWidget {
                     SetRow(LucideIcons.footprints,
                         l?.settingsMovementNudgeRowTitle ?? 'Movement nudge',
                         sub: l?.settingsMovementNudgeRowSub ??
-                            'After two hours without moving, or 90 minutes at a desk. On your phone and band',
+                            'After two hours still, or 90 minutes at a desk',
                         toggle: prefs.movementEnabled,
                         chevron: false,
                         onTap: () => set(prefs.copyWith(
                             movementEnabled: !prefs.movementEnabled))),
-                    // The wind-down nudge. Silent until the Sleep Coach has
-                    // actually LEARNED a bedtime — the nudge's whole content
-                    // is that time, so there is no honest fallback.
-                    SetRow(LucideIcons.moonStar,
-                        l?.settingsWindDownRowTitle ?? 'Wind-down',
-                        sub: l?.settingsWindDownRowSub ??
-                            'About 45 minutes before your usual bedtime. Starts after about a week of wear',
-                        toggle: prefs.windDownEnabled,
-                        chevron: false,
-                        onTap: () => set(prefs.copyWith(
-                            windDownEnabled: !prefs.windDownEnabled))),
-                    // The step-goal achievement's off switch. On by default:
-                    // once a day at most, and only on a real crossing.
-                    SetRow(LucideIcons.trophy,
-                        l?.settingsStepGoalAlertsRowTitle ??
-                            'Step goal alerts',
-                        sub: l?.settingsStepGoalAlertsRowSub ??
-                            'Tells you once when today crosses your steps '
-                                'goal',
-                        toggle: prefs.stepGoalEnabled,
-                        chevron: false,
-                        onTap: () => set(prefs.copyWith(
-                            stepGoalEnabled: !prefs.stepGoalEnabled))),
                     // The one prompt whose time is not a guess: it is the
                     // schedule already typed into the Medication tab. Only a
                     // dose still due is armed, and the notification names no
@@ -1828,7 +1746,7 @@ class NotificationSettingsView extends StatelessWidget {
                         l?.settingsMedicationRemindersRowTitle ??
                             'Medication reminders',
                         sub: l?.settingsMedicationRemindersRowSub ??
-                            'One reminder per dose, on your phone and band. Skipped once marked',
+                            'One for each dose you have not marked',
                         toggle: prefs.medsEnabled,
                         chevron: false,
                         onTap: () =>
@@ -1840,7 +1758,7 @@ class NotificationSettingsView extends StatelessWidget {
                     SetRow(LucideIcons.notebookPen,
                         l?.settingsDailyCheckInRowTitle ?? 'Daily check-in',
                         sub: l?.settingsDailyCheckInRowSub ??
-                            'An evening prompt to rate your day. Skipped if you already have',
+                            'Evenings, unless you already did it',
                         toggle: prefs.checkInEnabled,
                         chevron: false,
                         onTap: () => set(prefs.copyWith(
@@ -1850,7 +1768,7 @@ class NotificationSettingsView extends StatelessWidget {
                     SetRow(LucideIcons.glassWater,
                         l?.settingsWaterReminderRowTitle ?? 'Water reminder',
                         sub: l?.settingsWaterReminderRowSub ??
-                            'Reminds you to log a drink while you are awake, on your phone and band',
+                            'While you are awake',
                         toggle: prefs.waterEnabled,
                         chevron: false,
                         onTap: () => set(
@@ -1866,6 +1784,68 @@ class NotificationSettingsView extends StatelessWidget {
                           onTap: () => set(prefs.copyWith(
                               waterIntervalMin:
                                   _nextEvery(prefs.waterIntervalMin)))),
+                  ]),
+                  settingsGroup(c, l?.settingsGroupTheBand ?? 'The band', [
+                    SetRow(LucideIcons.watch,
+                        l?.settingsBandAlertsRowTitle ?? 'Band alerts',
+                        sub: l?.settingsBandAlertsRowSub ??
+                            'Flat battery, on the charger, gone quiet',
+                        toggle: prefs.deviceEnabled,
+                        chevron: false,
+                        onTap: () => set(prefs.copyWith(
+                            deviceEnabled: !prefs.deviceEnabled))),
+                    // The low-battery levels, only while band alerts are on —
+                    // a level for a muted alert is furniture, same rule as
+                    // the water row below.
+                    if (prefs.deviceEnabled)
+                      SetRow(LucideIcons.batteryLow,
+                          l?.settingsAlertMeAtRowTitle ??
+                            'Low battery at',
+                          value: batteryLevelsLabel(
+                              prefs.batteryAlertLevels, l),
+                          onTap: () async {
+                        final next =
+                            await _pickBatteryLevels(c, prefs.batteryAlertLevels);
+                        if (next != null) {
+                          set(prefs.copyWith(batteryAlertLevels: next));
+                        }
+                      }),
+                    // On by default, unlike the reminders below: this exists to
+                    // catch a wake alarm that silently isn't going to fire, and
+                    // starting silent would defeat the point.
+                    SetRow(LucideIcons.alarmClock,
+                        l?.settingsAlarmLatchFailedRowTitle ??
+                            'Alarm not confirmed',
+                        sub: l?.settingsAlarmLatchFailedRowSub ??
+                            'When the band does not confirm an alarm you set',
+                        toggle: prefs.alarmLatchFailedEnabled,
+                        chevron: false,
+                        onTap: () => set(prefs.copyWith(
+                            alarmLatchFailedEnabled:
+                                !prefs.alarmLatchFailedEnabled))),
+                    // Also on by default, same reasoning: silent whenever an
+                    // alarm IS armed for tonight, so it only ever speaks up
+                    // about a real gap.
+                    SetRow(LucideIcons.moon,
+                        l?.settingsAlarmNightCheckRowTitle ??
+                            'No alarm for tonight',
+                        sub: l?.settingsAlarmNightCheckRowSub ??
+                            'At 7 pm, only when none is set',
+                        toggle: prefs.alarmNightCheckEnabled,
+                        chevron: false,
+                        onTap: () => set(prefs.copyWith(
+                            alarmNightCheckEnabled:
+                                !prefs.alarmNightCheckEnabled))),
+                  ]),
+                  settingsGroup(c, l?.settingsGroupDetected ?? 'Detected for you', [
+                    SetRow(LucideIcons.radar,
+                        l?.settingsDetectedWorkoutsRowTitle ?? 'Detected workouts',
+                        toggle: prefs.autoDetectEnabled, chevron: false,
+                        onTap: () => set(prefs.copyWith(autoDetectEnabled: !prefs.autoDetectEnabled))),
+                    SetRow(LucideIcons.moon,
+                        l?.activityNapAlerts ?? 'Detected naps',
+                        toggle: prefs.napDetectEnabled, chevron: false,
+                        onTap: () => set(prefs.copyWith(napDetectEnabled: !prefs.napDetectEnabled))),
                   ]),
                   if (relaySupported)
                     settingsGroup(c, l?.settingsGroupTheStrap ?? 'The strap', [
@@ -1912,7 +1892,7 @@ class NotificationSettingsView extends StatelessWidget {
                         }),
                     SetRow(LucideIcons.triangleAlert,
                         l?.settingsHealthExceptionsBreakThroughRowTitle ??
-                            'Health exceptions break through',
+                            'Let health alerts through',
                         toggle: prefs.criticalOverridesQuiet,
                         chevron: false,
                         onTap: () => set(prefs.copyWith(

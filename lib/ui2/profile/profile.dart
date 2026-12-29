@@ -1158,7 +1158,7 @@ class ProfileHomeView extends StatelessWidget {
                         sub: [
                           if (s != null)
                             l?.profileSourcesCount(s.sources) ??
-                                '${s.sources} source${s.sources == 1 ? '' : 's'}',
+                                '${s.sources} device${s.sources == 1 ? '' : 's'}',
                           if (battery != null)
                             l?.profileBandBattery(battery.$1.round()) ??
                                 'Band ${battery.$1.round()}%',
@@ -1231,28 +1231,24 @@ class ProfileHomeView extends StatelessWidget {
                   SetRow.brand(brandGlyph('assets/icons/github.svg'),
                       l?.profileGithubTitle ?? 'GitHub',
                       sub: l?.profileGithubSub ??
-                          'Please star and show your support — it helps '
-                              'the project grow',
+                          'Star the project',
                       external: true,
                       onTap: () => open3rdPartyLink(kGithubUrl)),
                   SetRow.brand(brandGlyph('assets/icons/reddit.svg'),
                       l?.profileRedditTitle ?? 'Reddit',
                       sub: l?.profileRedditSub ??
-                          'Join r/OpenStrap — post your achievements, '
-                              'questions, anything',
+                          'Questions and achievements on r/OpenStrap',
                       external: true,
                       onTap: () => open3rdPartyLink(kRedditUrl)),
                   SetRow.brand(brandGlyph('assets/icons/discord.svg'), l?.profileDiscordTitle ?? 'Discord',
                       sub: l?.profileDiscordSub ??
-                          'Hang out with other users and the people '
-                              'building this',
+                          'Talk to other users and the people building this',
                       external: true,
                       onTap: () => open3rdPartyLink(kDiscordUrl)),
                   SetRow(LucideIcons.heartHandshake,
                       l?.profileSponsorTitle ?? 'Sponsor',
                       sub: l?.profileSponsorSub ??
-                          'This is a free, open-source project — '
-                              'sponsoring keeps it going',
+                          'Keeps this free project going',
                       external: true,
                       onTap: () => open3rdPartyLink(kSponsorUrl)),
                 ]),

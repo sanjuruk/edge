@@ -71,8 +71,8 @@ void main() {
     var tapped = false;
     await _pump(t, onTap: () => tapped = true);
     expect(isOn(t), isFalse);
-    expect(find.text('Only shows vitals and hides scores. Scores are '
-        'still calculated and saved'), findsOneWidget);
+    expect(find.text('Hides scores. They are still calculated and saved'),
+        findsOneWidget);
     await t.tap(find.text('Vitals only'));
     expect(tapped, isTrue);
 

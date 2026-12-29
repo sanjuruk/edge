@@ -1114,9 +1114,7 @@ class _DataScreenState extends State<DataScreen> {
                   SetRow(LucideIcons.refreshCcw,
                       l?.dataReanalyzeEverything ?? 'Re-analyze everything',
                       sub: l?.dataReanalyzeEverythingSub ??
-                          'Scores every day again from what is stored. Needed '
-                              'after a long-haul flight, and after an import that '
-                              'landed days out of order',
+                          'Scores every day again. Useful after a long flight or an import',
                       value: app.reanalyzeProgress,
                       onTap: _busy || app.reanalyzing
                           ? null
