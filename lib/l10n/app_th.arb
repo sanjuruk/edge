@@ -6266,7 +6266,7 @@
       }
     }
   },
-  "healthReadFailedBody": "โหลดแถวข้อมูลที่เก็บไว้ไม่สำเร็จ ไม่มีการลบข้อมูล เป็นข้อผิดพลาดในการอ่าน",
+  "healthReadFailedBody": "ไม่มีการลบข้อมูล",
   "@healthReadFailedBody": {
     "description": "Read-failure card body"
   },
@@ -7363,7 +7363,7 @@
   "@homeLoadFailedTitle": {
     "description": "Title of the card shown when today's data failed to load from the database."
   },
-  "homeLoadFailedBody": "โหลดข้อมูลประจำวันที่เก็บไว้ไม่สำเร็จ ไม่มีการลบข้อมูล เป็นข้อผิดพลาดในการอ่าน ไม่ใช่ข้อมูลสูญหาย",
+  "homeLoadFailedBody": "ไม่มีการลบข้อมูล",
   "@homeLoadFailedBody": {
     "description": "Body of the card shown when today's data failed to load from the database."
   },
@@ -7381,7 +7381,7 @@
   "@wellnessLoadFailedTitle": {
     "description": "Title of the card shown when the Wellness screen or the sleep plan failed to load from the database."
   },
-  "wellnessLoadFailedBody": "อ่านข้อมูลที่เก็บไว้ไม่สำเร็จ ไม่มีการลบข้อมูล เป็นข้อผิดพลาดในการอ่าน ไม่ใช่ข้อมูลสูญหาย",
+  "wellnessLoadFailedBody": "ไม่มีการลบข้อมูล",
   "@wellnessLoadFailedBody": {
     "description": "Body of the card shown when the Wellness screen or the sleep plan failed to load from the database."
   },
@@ -15970,7 +15970,7 @@
   "@workoutLoadFailedTitle": {
     "description": "Title of the card shown on the Activity tab when the sessions failed to load from the database."
   },
-  "workoutLoadFailedBody": "โหลดการออกกำลังกายไม่สำเร็จ ไม่มีการลบข้อมูล เป็นข้อผิดพลาดในการอ่าน ไม่ใช่ข้อมูลสูญหาย",
+  "workoutLoadFailedBody": "ไม่มีการลบข้อมูล",
   "@workoutLoadFailedBody": {
     "description": "Body of the card shown on the Activity tab when the sessions failed to load from the database."
   },

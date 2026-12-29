@@ -823,7 +823,6 @@ class OsTextField extends StatelessWidget {
         Text(label, style: F.cap.copyWith(color: p.ink2)),
         const SizedBox(height: S.x2),
         _guided(Container(
-          padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
           decoration: BoxDecoration(
             color: p.card,
             borderRadius: R.rMd,
@@ -850,6 +849,9 @@ class OsTextField extends StatelessWidget {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
+                // Inside the field, so a tap anywhere in the box starts typing.
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: S.x3, vertical: S.x3),
                 hintText: hint,
                 hintStyle: F.body.copyWith(color: p.ink3),
                 counterStyle: F.cap.copyWith(color: p.ink3),
@@ -1168,7 +1170,7 @@ class _WeightTrendState extends State<_WeightTrend> {
         StatusCard(
           l?.wellnessLoadFailedTitle ?? 'This could not be read',
           l?.homeLoadFailedBody ??
-              'The stored day failed to load. Nothing was deleted.',
+              'Nothing was deleted.',
           fix: l?.homeTryAgain ?? 'Try again',
           icon: LucideIcons.databaseZap,
           onFix: () => _load(LoadCause.retry),

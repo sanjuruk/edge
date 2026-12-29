@@ -546,7 +546,7 @@ String localizedText(AppLocalizations? l, String text) {
     "Not scored" => l.homeReadinessNotScored,
     "Nothing from last night has reached the app yet." =>
       l.supplementNothingFromLastNightHas71866a,
-    "Nothing recorded says why this is missing." =>
+    "No reason was recorded." =>
       l.supplementNothingRecordedSaysWhyThis97026a,
     "Nothing stood out tonight." => l.supplementNothingStoodOutTonight468e67,
     "Off" => l.supplementOffe3de5a,

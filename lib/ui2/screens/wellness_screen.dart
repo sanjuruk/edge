@@ -284,8 +284,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
   Widget _loadFailed(AppLocalizations? l) => StatusCard(
         l?.wellnessLoadFailedTitle ?? 'This could not be read',
         l?.wellnessLoadFailedBody ??
-            'Reading your stored data failed. Nothing was deleted — this is '
-                'a read that went wrong, not missing data.',
+            'Nothing was deleted.',
         fix: l?.homeTryAgain ?? 'Try again',
         icon: LucideIcons.databaseZap,
         onFix: () => _load(LoadCause.retry),
@@ -469,8 +468,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                   l?.wellnessNoSleepNeedTitle ?? 'No sleep need yet',
                   whyFromNote(_noteOf(coachMap?['need'])) ??
                       (l?.wellnessNoSleepNeedBody ??
-                          'Nothing recorded says why there is no need for '
-                              'tonight.'),
+                          'No reason was recorded.'),
                   icon: LucideIcons.bedDouble,
                 )
               : Surface(
@@ -2006,8 +2004,7 @@ class _JournalFindingsState extends DetailState<JournalFindings, _Findings> {
         StatusCard(
           l?.wellnessLoadFailedTitle ?? 'This could not be read',
           l?.wellnessLoadFailedBody ??
-              'Reading your stored data failed. Nothing was deleted, this is '
-                  'a read that went wrong, not missing data.',
+              'Nothing was deleted.',
           fix: l?.homeTryAgain ?? 'Try again',
           icon: LucideIcons.databaseZap,
           onFix: () => load(LoadCause.retry),

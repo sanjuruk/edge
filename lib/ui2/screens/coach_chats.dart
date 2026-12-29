@@ -329,7 +329,7 @@ class _CoachChatsSheetState extends State<CoachChatsSheet> {
                       StatusCard(
                         l?.wellnessLoadFailedTitle ?? 'This could not be read',
                         l?.wellnessLoadFailedBody ??
-                            'Reading your stored data failed.',
+                            'Nothing was deleted.',
                         fix: l?.coachTryAgainFix ?? 'Try again',
                         icon: LucideIcons.databaseZap,
                         onFix: widget.onRetry,

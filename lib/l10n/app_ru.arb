@@ -2931,7 +2931,7 @@
       }
     }
   },
-  "healthReadFailedBody": "Не удалось загрузить сохранённые строки. Ничего не удалено — ошибка произошла при чтении.",
+  "healthReadFailedBody": "Ничего не удалено.",
   "healthTryAgain": "Повторить",
   "healthWhatVitals": "показатели",
   "healthWhatLabResults": "результаты анализов",
@@ -3496,7 +3496,7 @@
   "homeRecoveryStallCall": "Вызвать экстренные службы",
   "homeRecoveryStallCallFailed": "Не удалось открыть набор номера. Позвоните в экстренные службы с другого телефона.",
   "homeLoadFailedTitle": "Не удалось прочитать сегодняшний день",
-  "homeLoadFailedBody": "Сохранённый день не загрузился. Ничего не удалено: это ошибка чтения, а не отсутствие данных.",
+  "homeLoadFailedBody": "Ничего не удалено.",
   "homeDayLoadFailedTitle": "Не удалось прочитать {day}",
   "@homeDayLoadFailedTitle": {
     "placeholders": {
@@ -3507,7 +3507,7 @@
     }
   },
   "wellnessLoadFailedTitle": "Не удалось прочитать",
-  "wellnessLoadFailedBody": "Не удалось прочитать сохранённые данные. Ничего не удалено — это сбой чтения, а не отсутствие данных.",
+  "wellnessLoadFailedBody": "Ничего не удалено.",
   "homeTryAgain": "Повторить",
   "homeNothingDerivedTitle": "Ночей с оценкой пока нет",
   "homeNothingDerivedBody": "Наденьте устройство на ночь и откройте приложение утром.",
@@ -7940,7 +7940,7 @@
   "journalComposeTryAgain": "Повторить",
   "journalComposeAddToJournal": "Добавить в дневник",
   "workoutLoadFailedTitle": "Не удалось прочитать активность",
-  "workoutLoadFailedBody": "Не удалось загрузить ваши тренировки. Ничего не удалено — это ошибка чтения, а не отсутствие данных.",
+  "workoutLoadFailedBody": "Ничего не удалено.",
   "liveHrNoReadingTitle": "Нет живых данных",
   "liveHrNotPairedWhy": "Браслет не подключён к приложению.",
   "liveHrNotPairedFix": "Подключите его в Профиле, чтобы видеть пульс в реальном времени.",

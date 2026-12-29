@@ -37,7 +37,7 @@ import 'home_screen.dart' show go, pad;
 /// AppState (goldens), like every other provider read in this folder.
 bool pairedIsMaverickOf(BuildContext c) {
   try {
-    return c.watch<AppState>().pairedIsMaverick;
+    return c.select<AppState, bool>((a) => a.pairedIsMaverick);
   } catch (_) {
     return false;
   }
