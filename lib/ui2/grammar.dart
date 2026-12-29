@@ -3166,7 +3166,9 @@ class BigButton extends StatelessWidget {
                       valueColor: AlwaysStoppedAnimation(ink)),
                 ),
                 const SizedBox(width: S.x2),
-              ] else if (icon != null) ...[
+              // At the largest text sizes the word needs the icon's room.
+              ] else if (icon != null &&
+                  MediaQuery.textScalerOf(c).scale(1) < 2) ...[
                 Icon(icon, size: 18, color: ink),
                 const SizedBox(width: S.x2),
               ],
