@@ -670,7 +670,7 @@
   "@dataReanalyzeEverything": {
     "description": "Row title."
   },
-  "dataReanalyzeEverythingSub": "Scores every day again from what is stored. Needed after a long-haul flight, and after an import that landed days out of order",
+  "dataReanalyzeEverythingSub": "Scores every day again. Useful after a long flight or an import",
   "@dataReanalyzeEverythingSub": {
     "description": "Row sub."
   },
@@ -798,7 +798,7 @@
   "@devicesResetToDefault": {
     "description": "Per-signal reset-to-physics-ladder action in the priority editor."
   },
-  "devicesMySources": "My sources",
+  "devicesMySources": "My devices",
   "@devicesMySources": {
     "description": "Screen title."
   },
@@ -1716,7 +1716,7 @@
   "@profileDefaultName": {
     "description": "Default display name."
   },
-  "profileSourcesCount": "{n, plural, one{1 source} other{{n} sources}}",
+  "profileSourcesCount": "{n, plural, =0{None yet} one{1 device} other{{n} devices}}",
   "@profileSourcesCount": {
     "description": "Row sub: N sources.",
     "placeholders": {
@@ -12014,7 +12014,7 @@
   "@settingsBedtimeGuardRowTitle": {
     "description": "Settings row, The band group (title). Buzzes when heart rate stays raised after the usual bedtime."
   },
-  "settingsBedtimeGuardRowSub": "Buzzes if your heart rate stays 15 to 44 bpm over resting for 10 minutes after your usual bedtime. Needs the app running",
+  "settingsBedtimeGuardRowSub": "Buzzes if your heart rate stays high after your usual bedtime. Needs the app running",
   "@settingsBedtimeGuardRowSub": {
     "description": "Settings row, The band group (sub). Buzzes when heart rate stays raised after the usual bedtime."
   },
@@ -12022,7 +12022,7 @@
   "@settingsZoneAlertRowTitle": {
     "description": "Settings row title for the live-workout HR zone crossing haptic"
   },
-  "settingsZoneAlertRowSub": "Buzz when your heart rate crosses into or out of the target zone during a live workout",
+  "settingsZoneAlertRowSub": "Buzzes when you enter or leave the target zone in a live workout",
   "@settingsZoneAlertRowSub": {
     "description": "Settings row subtitle for the HR zone alert toggle"
   },
@@ -12043,11 +12043,11 @@
   "@settingsGroupThisPhone": {
     "description": "Settings group heading for phone-side sensing rows"
   },
-  "settingsStepsRowTitle": "Steps",
+  "settingsStepsRowTitle": "Phone steps",
   "@settingsStepsRowTitle": {
     "description": "Settings row title for the phone's own step counter"
   },
-  "settingsStepsRowSub": "This phone’s own step counter, for the hours the band doesn’t cover. Nothing leaves the device",
+  "settingsStepsRowSub": "For hours the band doesn't cover. Nothing leaves the device",
   "@settingsStepsRowSub": {
     "description": "Settings row subtitle explaining the phone step counter"
   },
@@ -12055,11 +12055,11 @@
   "@settingsGroupNotifications": {
     "description": "Settings group heading for the notifications row"
   },
-  "settingsManageNotificationsRowTitle": "Manage notifications",
+  "settingsManageNotificationsRowTitle": "Notifications",
   "@settingsManageNotificationsRowTitle": {
     "description": "Settings row title opening the notification settings screen"
   },
-  "settingsManageNotificationsRowSub": "What may interrupt you, quiet hours, and off switches for all of them",
+  "settingsManageNotificationsRowSub": "Alerts, reminders and quiet hours",
   "@settingsManageNotificationsRowSub": {
     "description": "Settings row subtitle for the manage-notifications row"
   },
@@ -12201,7 +12201,7 @@
   "@settingsAutostartRowTitle": {
     "description": "Android settings row title, shown only on phone makers with a separate autostart allowlist"
   },
-  "settingsAutostartRowSub": "This phone’s maker needs one more setting before the app can keep syncing overnight",
+  "settingsAutostartRowSub": "This phone needs one more setting to sync overnight",
   "@settingsAutostartRowSub": {
     "description": "Subtitle for the autostart row; tapping opens the phone maker's own settings screen"
   },
@@ -12209,7 +12209,7 @@
   "@settingsTaskerShortcutsRowTitle": {
     "description": "Settings row title opening the automation screen"
   },
-  "settingsTaskerShortcutsRowSub": "Android only for events out. iOS can buzz the band but cannot be triggered by it",
+  "settingsTaskerShortcutsRowSub": "Buzz the band from other apps. On Android they can react to it too",
   "@settingsTaskerShortcutsRowSub": {
     "description": "Settings row subtitle stating the Android/iOS automation asymmetry"
   },
@@ -12325,11 +12325,11 @@
   "@settingsNotificationsNavSub": {
     "description": "Subtitle under the notification settings screen title"
   },
-  "settingsNotificationsOffSystemTitle": "Notifications are off at the system level",
+  "settingsNotificationsOffSystemTitle": "Notifications are off",
   "@settingsNotificationsOffSystemTitle": {
     "description": "Status card title when OS-level notification permission is denied"
   },
-  "settingsNotificationsOffSystemBody": "Nothing below can reach you until the OS lets it.",
+  "settingsNotificationsOffSystemBody": "Your phone is blocking them for this app.",
   "@settingsNotificationsOffSystemBody": {
     "description": "Status card body when OS-level notification permission is denied"
   },
@@ -12337,15 +12337,11 @@
   "@settingsTurnThemOn": {
     "description": "Fix button turning on OS notification permission"
   },
-  "settingsGroupManageNotifications": "Manage notifications",
-  "@settingsGroupManageNotifications": {
-    "description": "Settings group heading listing every individual notification toggle"
-  },
-  "settingsHealthExceptionsRowTitle": "Health exceptions",
+  "settingsHealthExceptionsRowTitle": "Health alerts",
   "@settingsHealthExceptionsRowTitle": {
     "description": "Notification row title for the health-exception alert toggle"
   },
-  "settingsHealthExceptionsRowSub": "One a day at most, and only when something moved away from your usual",
+  "settingsHealthExceptionsRowSub": "When something leaves your usual, once a day at most",
   "@settingsHealthExceptionsRowSub": {
     "description": "Notification row subtitle for the health-exception alert toggle"
   },
@@ -12361,25 +12357,21 @@
   "@settingsAlarmLatchFailedRowTitle": {
     "description": "Notification row title for the alarm latch-failure alert"
   },
-  "settingsAlarmLatchFailedRowSub": "Warn when the band never confirms an alarm this app just armed",
+  "settingsAlarmLatchFailedRowSub": "When the band does not confirm an alarm you set",
   "@settingsAlarmLatchFailedRowSub": {
     "description": "Notification row subtitle for the alarm latch-failure alert"
   },
-  "settingsAlarmNightCheckRowTitle": "No-alarm check-in",
+  "settingsAlarmNightCheckRowTitle": "No alarm for tonight",
   "@settingsAlarmNightCheckRowTitle": {
     "description": "Notification row title for the 7pm no-alarm-tonight check"
   },
-  "settingsAlarmNightCheckRowSub": "A 7pm heads-up on any night with no wake alarm armed — silent otherwise",
+  "settingsAlarmNightCheckRowSub": "At 7 pm, only when none is set",
   "@settingsAlarmNightCheckRowSub": {
     "description": "Notification row subtitle for the 7pm no-alarm-tonight check"
   },
-  "settingsAlertMeAtRowTitle": "Alert me at",
+  "settingsAlertMeAtRowTitle": "Low battery at",
   "@settingsAlertMeAtRowTitle": {
     "description": "Notification row title for the low-battery threshold"
-  },
-  "settingsBatteryLevelsRowSub": "One warning at each level as the band drains",
-  "@settingsBatteryLevelsRowSub": {
-    "description": "Notification row subtitle for the low-battery alert levels"
   },
   "settingsBatteryLevelsOff": "Off",
   "@settingsBatteryLevelsOff": {
@@ -12397,15 +12389,11 @@
   "@settingsRecoveryReadyRowTitle": {
     "description": "Notification row title for the morning recovery-ready alert"
   },
-  "settingsRecoveryReadyRowSub": "One note when your morning recovery score lands",
-  "@settingsRecoveryReadyRowSub": {
-    "description": "Notification row subtitle for the recovery-ready alert"
-  },
   "settingsWeeklyLookbackRowTitle": "Weekly lookback",
   "@settingsWeeklyLookbackRowTitle": {
     "description": "Notification row title for the weekly summary alert"
   },
-  "settingsWeeklyLookbackRowSub": "Sunday evening, but only for a week that actually found something. Most weeks are quiet",
+  "settingsWeeklyLookbackRowSub": "Sunday evening, when there is something to say",
   "@settingsWeeklyLookbackRowSub": {
     "description": "Notification row subtitle for the weekly summary alert"
   },
@@ -12421,7 +12409,7 @@
   "@settingsMovementNudgeRowTitle": {
     "description": "Notification row title for the sedentary-movement nudge"
   },
-  "settingsMovementNudgeRowSub": "After two hours without moving, or 90 minutes at a desk. On your phone and band",
+  "settingsMovementNudgeRowSub": "After two hours still, or 90 minutes at a desk",
   "@settingsMovementNudgeRowSub": {
     "description": "Notification row subtitle for the sedentary-movement nudge"
   },
@@ -12429,23 +12417,19 @@
   "@settingsWindDownRowTitle": {
     "description": "Notification row title for the bedtime wind-down nudge"
   },
-  "settingsWindDownRowSub": "About 45 minutes before your usual bedtime. Starts after about a week of wear",
+  "settingsWindDownRowSub": "45 minutes before bedtime, after a week of wear",
   "@settingsWindDownRowSub": {
     "description": "Notification row subtitle for the bedtime wind-down nudge"
   },
-  "settingsStepGoalAlertsRowTitle": "Step goal alerts",
+  "settingsStepGoalAlertsRowTitle": "Step goal reached",
   "@settingsStepGoalAlertsRowTitle": {
     "description": "Notification row title for the step-goal achievement alert"
-  },
-  "settingsStepGoalAlertsRowSub": "Tells you once when today crosses your steps goal",
-  "@settingsStepGoalAlertsRowSub": {
-    "description": "Notification row subtitle for the step-goal achievement alert"
   },
   "settingsMedicationRemindersRowTitle": "Medication reminders",
   "@settingsMedicationRemindersRowTitle": {
     "description": "Notification row title for medication-dose reminders"
   },
-  "settingsMedicationRemindersRowSub": "One reminder per dose, on your phone and band. Skipped once marked",
+  "settingsMedicationRemindersRowSub": "One for each dose you have not marked",
   "@settingsMedicationRemindersRowSub": {
     "description": "Notification row subtitle for medication-dose reminders"
   },
@@ -12453,7 +12437,7 @@
   "@settingsDailyCheckInRowTitle": {
     "description": "Notification row title for the evening journal check-in prompt"
   },
-  "settingsDailyCheckInRowSub": "An evening prompt to rate your day. Skipped if you already have",
+  "settingsDailyCheckInRowSub": "Evenings, unless you already did it",
   "@settingsDailyCheckInRowSub": {
     "description": "Notification row subtitle for the evening journal check-in prompt"
   },
@@ -12461,7 +12445,7 @@
   "@settingsWaterReminderRowTitle": {
     "description": "Notification row title for the water-logging reminder"
   },
-  "settingsWaterReminderRowSub": "Reminds you to log a drink while you are awake, on your phone and band",
+  "settingsWaterReminderRowSub": "While you are awake",
   "@settingsWaterReminderRowSub": {
     "description": "Notification row subtitle for the water-logging reminder"
   },
@@ -12501,7 +12485,7 @@
   "@settingsQuietHoursEndsRowTitle": {
     "description": "Settings row title for the quiet-hours end time"
   },
-  "settingsHealthExceptionsBreakThroughRowTitle": "Health exceptions break through",
+  "settingsHealthExceptionsBreakThroughRowTitle": "Let health alerts through",
   "@settingsHealthExceptionsBreakThroughRowTitle": {
     "description": "Settings row title toggling whether health-exception alerts bypass quiet hours"
   },
@@ -12937,7 +12921,7 @@
   "@profileGithubTitle": {
     "description": "Title of the Profile row linking to the project's GitHub repo."
   },
-  "profileGithubSub": "Please star and show your support — it helps the project grow",
+  "profileGithubSub": "Star the project",
   "@profileGithubSub": {
     "description": "Subtitle of the Profile row linking to the project's GitHub repo."
   },
@@ -12945,7 +12929,7 @@
   "@profileRedditTitle": {
     "description": "Title of the Profile row linking to the project's subreddit."
   },
-  "profileRedditSub": "Join r/OpenStrap — post your achievements, questions, anything",
+  "profileRedditSub": "Questions and achievements on r/OpenStrap",
   "@profileRedditSub": {
     "description": "Subtitle of the Profile row linking to the project's subreddit."
   },
@@ -12953,7 +12937,7 @@
   "@profileDiscordTitle": {
     "description": "Title of the Profile row linking to the project's Discord server."
   },
-  "profileDiscordSub": "Hang out with other users and the people building this",
+  "profileDiscordSub": "Talk to other users and the people building this",
   "@profileDiscordSub": {
     "description": "Subtitle of the Profile row linking to the project's Discord server."
   },
@@ -12961,7 +12945,7 @@
   "@profileSponsorTitle": {
     "description": "Title of the Profile row linking to GitHub Sponsors."
   },
-  "profileSponsorSub": "This is a free, open-source project — sponsoring keeps it going",
+  "profileSponsorSub": "Keeps this free project going",
   "@profileSponsorSub": {
     "description": "Subtitle of the Profile row linking to GitHub Sponsors."
   },
@@ -13525,7 +13509,6 @@
   "activityEditNap": "Edit nap",
   "activityEditWorkout": "Edit workout",
   "activityNapAlerts": "Detected naps",
-  "activityPushHint": "Push alerts only. Suggestions remain in Detected activities.",
   "devicesWornOn": "Worn on",
   "@devicesWornOn": {
     "description": "Step calibration wearing-location setting"
@@ -17013,7 +16996,7 @@
     }
   },
   "settingsStepCalibration": "Step calibration",
-  "settingsStepCalibrationSub": "Learns how your strap over- or under-counts your own walking, and corrects it on the phone. Nothing is written to the strap and nothing leaves the device",
+  "settingsStepCalibrationSub": "Fits the step count to how you walk",
   "stepCalTitle": "Step calibration",
   "stepCalIntro": "Your strap counts steps off its own motion sensor, and how far off it is depends on you. These routines measure that. Nothing leaves your phone.",
   "stepCalSlowTitle": "Slow walk",
@@ -17900,7 +17883,7 @@
   "@settingsSleepHmmRowTitle": {
     "description": "Title of the experimental HMM sleep staging toggle in Settings."
   },
-  "settingsSleepHmmRowSub": "Research algorithm, not a medical device. Off by default.",
+  "settingsSleepHmmRowSub": "Research only, not a medical device. Starts with the next sync",
   "@settingsSleepHmmRowSub": {
     "description": "Subtitle of the experimental HMM sleep staging toggle in Settings."
   },
@@ -19199,7 +19182,7 @@
   "@settingsHrBroadcastRowTitle": {
     "description": "Settings row title for toggling WHOOP Heart Rate Broadcast over standard Bluetooth"
   },
-  "settingsHrBroadcastRowSub": "Broadcast live heart rate over standard Bluetooth to gym equipment and fitness apps",
+  "settingsHrBroadcastRowSub": "Sends live heart rate to gym equipment and fitness apps",
   "@settingsHrBroadcastRowSub": {
     "description": "Settings row subtitle explaining Heart Rate Broadcast"
   },
@@ -19320,7 +19303,7 @@
   "@settingsLogDayRowTitle": {
     "description": "Settings row title: when the habits/journal day rolls over"
   },
-  "settingsLogDayRowSub": "Habits, journal and check-in before this time count for the day before",
+  "settingsLogDayRowSub": "Anything you log before this time counts for the day before",
   "@settingsLogDayRowSub": {
     "description": "Settings row subtitle explaining the logging-day rollover"
   },
@@ -19348,7 +19331,7 @@
   "@settingsHrAlertRowTitle": {
     "description": "Settings row title for the out-of-workout heart rate target alert"
   },
-  "settingsHrAlertRowSub": "Notifies you at a heart rate you set, outside workouts, while the app is running. Not a medical alert",
+  "settingsHrAlertRowSub": "Outside workouts, while the app is running. Not a medical alert",
   "@settingsHrAlertRowSub": {
     "description": "Settings row subtitle: what the heart rate alert does and its limits"
   },
@@ -19390,7 +19373,7 @@
   "@settingsAutoPauseRowTitle": {
     "description": "Settings row: pause a GPS workout by itself when you stop moving"
   },
-  "settingsAutoPauseRowSub": "Pauses a GPS run, walk or ride when you stop and resumes once you are moving fast enough again",
+  "settingsAutoPauseRowSub": "When you stop on a GPS run, walk or ride",
   "@settingsAutoPauseRowSub": {
     "description": "Subtitle under the Auto-pause settings row"
   },
@@ -19550,7 +19533,7 @@
   "@settingsVitalsOnlyRowTitle": {
     "description": "Settings row title: on hides every score and shows measured vitals in their place"
   },
-  "settingsVitalsOnlyRowSub": "Only shows vitals and hides scores. Scores are still calculated and saved",
+  "settingsVitalsOnlyRowSub": "Hides scores. They are still calculated and saved",
   "@settingsVitalsOnlyRowSub": {
     "description": "Sub-line under the Vitals only row: scores are hidden, not deleted, and still computed"
   },
@@ -21493,5 +21476,13 @@
   "supplementNothingCountedSteps": "Nothing counted steps this day.",
   "@supplementNothingCountedSteps": {
     "description": "Why a day has no step count."
+  },
+  "settingsGroupReminders": "Reminders",
+  "@settingsGroupReminders": {
+    "description": "Group title on the Notifications page."
+  },
+  "settingsGroupDetected": "Found for you",
+  "@settingsGroupDetected": {
+    "description": "Group title on the Notifications page, over workouts and naps the app found by itself."
   }
 }

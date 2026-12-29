@@ -98,7 +98,7 @@ void main() {
         .toList();
     expect(titles, [
       'Experimental sleep staging (HMM)',
-      'Steps',
+      'Phone steps',
       'Step calibration',
       'Re-analyze everything',
     ]);

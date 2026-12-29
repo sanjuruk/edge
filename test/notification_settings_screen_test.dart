@@ -15,7 +15,7 @@ import 'package:openstrap_edge/state/locale_controller.dart';
 import 'package:openstrap_edge/ui2/profile/settings.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
-const _offTitle = 'Notifications are off at the system level';
+const _offTitle = 'Notifications are off';
 
 Widget _app() => ChangeNotifierProvider<LocaleController>.value(
       value: LocaleController.seed(null),
