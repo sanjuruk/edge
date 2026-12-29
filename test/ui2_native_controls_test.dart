@@ -124,4 +124,17 @@ void main() {
       expect(taps, 1);
     });
   }
+
+  testWidgets('a switch is announced as one that can be used', (t) async {
+    final h = t.ensureSemantics();
+    await _pump(t, TargetPlatform.iOS, const OnOffSwitch(on: true));
+    expect(
+        t.getSemantics(find.byType(OnOffSwitch)),
+        isSemantics(
+            hasToggledState: true,
+            isToggled: true,
+            hasEnabledState: true,
+            isEnabled: true));
+    h.dispose();
+  });
 }
