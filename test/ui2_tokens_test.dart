@@ -383,6 +383,9 @@ const _notComponents = {
   // 120 s network call and the keychain. `CoachFigure` — the part a gallery can
   // actually hold — IS in it.
   'CoachScreen', 'CoachSetup', 'AiBriefingScreen',
+  // Its chats sheet: a drag sheet over a live read, with a search field. The
+  // rows it lists are `CoachChatList`, which IS in it.
+  'CoachChatsSheet',
   // The two day-scoped Scaffold routes: each resolves a day, then reads the
   // bundle plus three or four stores to fill it. Their BODIES are what a
   // gallery can hold and both are in it as cases — `timeline_day`,

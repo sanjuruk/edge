@@ -4456,10 +4456,6 @@
   "@coachLocalSub": {
     "description": "Coach AI settings: subtitle shown under local provider presets (Ollama, LM Studio)"
   },
-  "coachMenuSemantic": "แชตและการตั้งค่า AI",
-  "@coachMenuSemantic": {
-    "description": "Coach screen: semantic label on the top-right menu button (chats and AI settings)"
-  },
   "coachModelHint": "ค้นหาหรือพิมพ์รหัสโมเดล",
   "@coachModelHint": {
     "description": "Coach AI settings: placeholder hint in the model search field"
@@ -4521,10 +4517,6 @@
   "coachNotSetUpTitle": "ยังไม่ได้ตั้งค่าโค้ช",
   "@coachNotSetUpTitle": {
     "description": "Coach screen: title shown when the coach has not been set up"
-  },
-  "coachPastChats": "แชตที่ผ่านมา",
-  "@coachPastChats": {
-    "description": "Coach screen: all-caps section header above the list of past chat sessions"
   },
   "coachPickModelFirst": "เลือกหรือพิมพ์ชื่อโมเดลก่อน",
   "@coachPickModelFirst": {
@@ -18413,6 +18405,16 @@
   "usualSoFar": "วันนี้จนถึงตอนนี้",
   "healthTrack": "บันทึก",
   "healthLogRow": "บันทึกอาหาร น้ำ หรือยา",
+  "coachChats": "แชท",
+  "coachSearchChats": "ค้นหาแชท",
+  "coachNoChatMatch": "ไม่พบแชทที่ตรงกัน",
+  "coachLastWeek": "7 วันที่ผ่านมา",
+  "coachChatsKept": "บันทึกไว้ในโทรศัพท์เครื่องนี้ เก็บ 30 แชทล่าสุด",
+  "coachDeleteAllChats": "ลบแชททั้งหมด",
+  "coachContinue": "ต่อจากเดิม",
+  "coachStop": "หยุด",
+  "coachCopy": "คัดลอก",
+  "coachDeleteThisChat": "ลบแชทนี้หรือไม่",
   "shellSessionRunning": "กำลังออกกำลังกาย",
   "shellSessionFinish": "กำลังออกกำลังกาย แตะเพื่อจบ"
 }

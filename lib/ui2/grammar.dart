@@ -1969,35 +1969,38 @@ class PlanRow extends StatelessWidget {
         if (value.isNotEmpty) value,
         if (sub.isNotEmpty) sub,
       ].join('. '),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: S.x2),
-          child: Row(children: [
-            Icon(icon, size: 20, color: p.on(color)),
-            const SizedBox(width: S.x3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label,
-                      style: F.body.copyWith(
-                          color: p.ink, fontWeight: FontWeight.w600)),
-                  if (large && value.isNotEmpty) figure,
-                  if (sub.isNotEmpty)
-                    Text(sub, style: F.cap.copyWith(color: p.ink3)),
-                ],
-              ),
-            ),
-            if (!large && value.isNotEmpty) ...[
+      // The label above says all of it.
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: S.x2),
+            child: Row(children: [
+              Icon(icon, size: 20, color: p.on(color)),
               const SizedBox(width: S.x3),
-              figure,
-            ],
-            if (done) ...[
-              const SizedBox(width: S.x2),
-              Icon(LucideIcons.check, size: 20, color: p.on(C.green)),
-            ],
-          ]),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label,
+                        style: F.body.copyWith(
+                            color: p.ink, fontWeight: FontWeight.w600)),
+                    if (large && value.isNotEmpty) figure,
+                    if (sub.isNotEmpty)
+                      Text(sub, style: F.cap.copyWith(color: p.ink3)),
+                  ],
+                ),
+              ),
+              if (!large && value.isNotEmpty) ...[
+                const SizedBox(width: S.x3),
+                figure,
+              ],
+              if (done) ...[
+                const SizedBox(width: S.x2),
+                Icon(LucideIcons.check, size: 20, color: p.on(C.green)),
+              ],
+            ]),
+          ),
         ),
       ),
     );
@@ -2094,57 +2097,59 @@ class MetricRow extends StatelessWidget {
         if (usual != null) usual.words(l),
         if (sub.isNotEmpty) sub,
       ].join(', '),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: S.x2),
-          child: big
-              // A dense row cannot stay one line at accessibility sizes without
-              // truncating the measurement, and a truncated measurement is
-              // worse than a taller row.
-              ? Row(children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        title,
-                        const SizedBox(height: S.x1),
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: S.x3,
-                          runSpacing: S.x1,
-                          children: [
-                            amount,
-                            if (usual != null) UsualTrack(usual),
-                            ?said,
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ])
-              // THE ROW RULE, and it holds for every label→value row in the
-              // app: the name is the only flexible part, so the measurement
-              // keeps its natural width and every row in a list ends on one
-              // right edge. With a track the value has a least width, so the
-              // tracks of a list stand in one column too.
-              : Row(children: [
-                  Expanded(child: title),
-                  const SizedBox(width: S.x2),
-                  if (usual != null) ...[
-                    UsualTrack(usual),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(minWidth: 96),
-                      child: Padding(
-                        padding:
-                            const EdgeInsetsDirectional.only(start: S.x3),
-                        child: amount,
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: S.x2),
+            child: big
+                // A dense row cannot stay one line at accessibility sizes without
+                // truncating the measurement, and a truncated measurement is
+                // worse than a taller row.
+                ? Row(children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          title,
+                          const SizedBox(height: S.x1),
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: S.x3,
+                            runSpacing: S.x1,
+                            children: [
+                              amount,
+                              if (usual != null) UsualTrack(usual),
+                              ?said,
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                  ] else
-                    amount,
-                  if (said != null) ...[const SizedBox(width: S.x3), said],
-                ]),
+                  ])
+                // THE ROW RULE, and it holds for every label→value row in the
+                // app: the name is the only flexible part, so the measurement
+                // keeps its natural width and every row in a list ends on one
+                // right edge. With a track the value has a least width, so the
+                // tracks of a list stand in one column too.
+                : Row(children: [
+                    Expanded(child: title),
+                    const SizedBox(width: S.x2),
+                    if (usual != null) ...[
+                      UsualTrack(usual),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 96),
+                        child: Padding(
+                          padding:
+                              const EdgeInsetsDirectional.only(start: S.x3),
+                          child: amount,
+                        ),
+                      ),
+                    ] else
+                      amount,
+                    if (said != null) ...[const SizedBox(width: S.x3), said],
+                  ]),
+          ),
         ),
       ),
     );
