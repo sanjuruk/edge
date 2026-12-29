@@ -728,7 +728,9 @@ class _Setup extends StatelessWidget {
                         const SizedBox(height: S.x1),
                         Text(
                           b.description,
-                          style: F.cap.copyWith(color: p.ink3, height: 1.4),
+                          style: F.cap.copyWith(
+                              color: b.key == pattern.key ? p.ink2 : p.ink3,
+                              height: 1.4),
                         ),
                       ],
                     ),

@@ -39,7 +39,6 @@ import '../../state/app_state.dart';
 import '../../state/vitals_only.dart';
 import '../../state/prefs.dart';
 import '../ui2.dart';
-import '../weekday_row.dart';
 import 'detail_load.dart';
 import 'driver_breakdown.dart';
 import 'cycle_screen.dart';

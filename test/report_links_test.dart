@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/sync/paired_device.dart';
+import 'package:openstrap_edge/ui2/ui2.dart';
 import 'package:openstrap_edge/ui2/guides/guide.dart';
 import 'package:openstrap_edge/ui2/guides/guide_catalogue.dart';
 import 'package:openstrap_edge/ui2/guides/guide_target.dart';
@@ -12,7 +13,6 @@ import 'package:openstrap_edge/ui2/guides/help_screen.dart';
 import 'package:openstrap_edge/ui2/profile/gestures.dart';
 import 'package:openstrap_edge/ui2/profile/report_issue.dart';
 import 'package:openstrap_edge/ui2/profile/settings.dart';
-import 'package:openstrap_edge/ui2/theme.dart';
 import 'package:openstrap_edge/ui2/onboarding/pairing.dart';
 import 'package:openstrap_edge/ui2/pairing/pair_help.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -121,9 +121,8 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(ReportIssueScreen), findsOneWidget);
       expect(
-        find.bySemanticsLabel(
-          RegExp(r'Pairing.*selected', caseSensitive: false),
-        ),
+        find.byWidgetPredicate(
+            (w) => w is PickPill && w.text == 'Pairing' && w.picked),
         findsOneWidget,
       );
     },
@@ -154,9 +153,8 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byType(ReportIssueScreen), findsOneWidget);
       expect(
-        find.bySemanticsLabel(
-          RegExp(r'Pairing.*selected', caseSensitive: false),
-        ),
+        find.byWidgetPredicate(
+            (w) => w is PickPill && w.text == 'Pairing' && w.picked),
         findsOneWidget,
       );
     });

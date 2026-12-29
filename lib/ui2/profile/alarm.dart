@@ -37,7 +37,6 @@ import '../../state/clock_format.dart' show formatClock, use24HourClock;
 import '../screens/home_screen.dart' show go, hm, weekdayShortName;
 import '../screens/metric_detail.dart' show detailLinkRow;
 import '../ui2.dart';
-import '../weekday_row.dart';
 import 'profile.dart' show OnOffSwitch, SetRow;
 
 /// What we actually know about the armed alarm.

@@ -496,18 +496,13 @@ class _JournalComposeState extends State<_JournalEditor> {
                             runSpacing: S.x2,
                             children: [
                               for (final t in kJournalPresetTags.where(_offerTag))
-                                Pressable(
+                                PickPill(
+                                  journalTagText(c, t),
+                                  picked: _tags.contains(t),
                                   onTap: () => setState(
                                     () => _tags.contains(t)
                                         ? _tags.remove(t)
                                         : _tags.add(t),
-                                  ),
-                                  child: Pill(
-                                    journalTagText(c, t),
-                                    _tags.contains(t) ? C.domMind : C.n400,
-                                    icon: _tags.contains(t)
-                                        ? LucideIcons.check
-                                        : null,
                                   ),
                                 ),
                             ],

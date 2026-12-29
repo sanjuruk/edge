@@ -3067,7 +3067,11 @@ class Pill extends StatelessWidget {
   final Color color;
   final IconData? icon;
   final bool wrap;
-  const Pill(this.text, this.color, {super.key, this.icon, this.wrap = false});
+
+  /// A choice that is on: the look of a picked tile. See [PickPill].
+  final bool picked;
+  const Pill(this.text, this.color,
+      {super.key, this.icon, this.wrap = false, this.picked = false});
 
   @override
   Widget build(BuildContext c) {
@@ -3075,7 +3079,9 @@ class Pill extends StatelessWidget {
     final ink = p.on(color);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: 5),
-      decoration: BoxDecoration(color: p.wash(color), borderRadius: R.rPill),
+      decoration: picked
+          ? p.picked(color)
+          : BoxDecoration(color: p.wash(color), borderRadius: R.rPill),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -3095,6 +3101,27 @@ class Pill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A small chip that turns a choice on or off.
+class PickPill extends StatelessWidget {
+  final String text;
+  final bool picked;
+  final VoidCallback onTap;
+  const PickPill(this.text,
+      {super.key, required this.picked, required this.onTap});
+
+  @override
+  Widget build(BuildContext c) => MergeSemantics(
+        child: Semantics(
+          selected: picked,
+          child: Pressable(
+            onTap: onTap,
+            child: Pill(text, picked ? C.green : C.n400,
+                icon: picked ? LucideIcons.check : null, picked: picked),
+          ),
+        ),
+      );
 }
 
 /// The primary commitment button: a pill of light green glass, as wide as its

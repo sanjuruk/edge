@@ -22,4 +22,5 @@ export 'spiral_ring.dart';
 export 'confirm.dart';
 export 'theme.dart';
 export 'trend.dart';
+export 'weekday_row.dart';
 export 'whats_new.dart';

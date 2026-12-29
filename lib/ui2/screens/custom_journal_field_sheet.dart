@@ -178,13 +178,10 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                             (JournalFieldKind.duration,
                                 l?.journalFieldKindMinutes ?? 'Minutes'),
                           ])
-                            Pressable(
+                            PickPill(
+                              chipLabel,
+                              picked: _kind == kind,
                               onTap: () => _selectKind(kind),
-                              child: Pill(
-                                chipLabel,
-                                _kind == kind ? C.domMind : C.n400,
-                                icon: _kind == kind ? LucideIcons.check : null,
-                              ),
                             ),
                         ],
                       ),
@@ -204,7 +201,9 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                           runSpacing: S.x2,
                           children: [
                             for (final st in const [1.0, 5.0, 15.0, 50.0, 100.0])
-                              Pressable(
+                              PickPill(
+                                st.round().toString(),
+                                picked: _step == st,
                                 onTap: () => setState(() {
                                   _step = st;
                                   // The ceiling must stay above the step or
@@ -217,11 +216,6 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                                     _max = st * 20;
                                   }
                                 }),
-                                child: Pill(
-                                  st.round().toString(),
-                                  _step == st ? C.domMind : C.n400,
-                                  icon: _step == st ? LucideIcons.check : null,
-                                ),
                               ),
                           ],
                         ),
@@ -239,25 +233,19 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                               _step * 50,
                               _step * 100,
                             ])
-                              Pressable(
+                              PickPill(
+                                m.round().toString(),
+                                picked: _max == m,
                                 onTap: () => setState(() => _max = m),
-                                child: Pill(
-                                  m.round().toString(),
-                                  _max == m ? C.domMind : C.n400,
-                                  icon: _max == m ? LucideIcons.check : null,
-                                ),
                               ),
                           ],
                         ),
                         const SizedBox(height: S.x4),
-                        Pressable(
+                        PickPill(
+                          l?.journalFieldAskLastTime ?? 'Ask when the last one was',
+                          picked: _hasTime,
                           onTap: () =>
                               setState(() => _hasTime = !_hasTime),
-                          child: Pill(
-                            l?.journalFieldAskLastTime ?? 'Ask when the last one was',
-                            _hasTime ? C.domMind : C.n400,
-                            icon: _hasTime ? LucideIcons.check : null,
-                          ),
                         ),
                       ],
                     ],

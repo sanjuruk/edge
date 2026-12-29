@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
@@ -15,6 +17,7 @@ void main() {
               onTap: () {}),
           StatusCard('Nothing scheduled', 'Add what you take.',
               fix: 'Add', onFix: () {}),
+          PickPill('Sleep', picked: true, onTap: () {}),
         ]),
       ),
     ));
@@ -29,6 +32,9 @@ void main() {
     says(BigButton, 'Save');
     says(ActionCard, 'Quit tracker\nCount the days\nStart');
     says(StatusCard, 'Nothing scheduled\nAdd what you take.\nAdd');
+    says(PickPill, 'Sleep');
+    expect(t.getSemantics(find.byType(PickPill)).flagsCollection.isSelected,
+        Tristate.isTrue);
     handle.dispose();
   });
 }
