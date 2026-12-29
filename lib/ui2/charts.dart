@@ -703,7 +703,7 @@ class Ring extends CustomPainter implements GuideRing {
   /// The day's target, drawn on top of the arc. Null draws none.
   final RingTarget? target;
 
-  /// Light and a rim over the flat colours, as on the buttons.
+  /// The colour runs from light to deep along the arc, over a sunken track.
   final bool glass;
 
   Ring(this.v, this.color, this.track,
@@ -915,17 +915,14 @@ class DashedRing extends CustomPainter implements GuideRing {
         -pi / 2 + gap * i,
         dashSweep,
         false,
-        paint..color = i < filled ? color : track,
+        paint
+          ..color = i >= filled
+              ? track
+              : glass
+                  ? ringShade(color, filled < 2 ? .5 : i / (filled - 1),
+                      depth: .5)
+                  : color,
       );
-      if (glass && i < filled) {
-        paintGlassArc(
-            cv,
-            (o) => Path()
-              ..addArc(Rect.fromCircle(center: c, radius: r + o),
-                  -pi / 2 + gap * i, dashSweep),
-            stroke: stroke,
-            ring: Rect.fromCircle(center: c, radius: r + stroke / 2));
-      }
     }
   }
 
@@ -954,39 +951,12 @@ class MacroRing extends CustomPainter implements GuideRing {
 
   @override
   void paint(Canvas cv, Size s) {
-    final c = Offset(s.width / 2, s.height / 2);
-    final r = min(s.width, s.height) / 2 - 4;
-    if (r <= 0) return;
-    cv.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..color = track,
-    );
-    Path line(double from, double by, double o) =>
-        Path()..addArc(Rect.fromCircle(center: c, radius: r + o), from, by);
-    if (glass) {
-      paintGlassTrack(cv, (o) => line(0, 2 * pi, o), stroke: 6, track: track);
-    }
-    final sweep = 2 * pi * v.clamp(0, 1);
-    if (sweep <= 0) return;
-    cv.drawArc(
-      Rect.fromCircle(center: c, radius: r),
-      -pi / 2,
-      sweep,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..strokeCap = StrokeCap.round
-        ..color = color,
-    );
-    if (glass) {
-      paintGlassArc(cv, (o) => line(-pi / 2, sweep, o),
-          stroke: 6, ring: Rect.fromCircle(center: c, radius: r + 3));
-    }
+    // One px inside the box, so the round ends are never cut.
+    cv.save();
+    cv.translate(1, 1);
+    paintSpiral(cv, Size(s.width - 2, s.height - 2), stroke: 6, track: track,
+        colors: [color], fractions: [v.clamp(0, 1)], t: 1, glass: glass);
+    cv.restore();
   }
 
   @override

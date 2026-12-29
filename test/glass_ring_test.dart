@@ -1,5 +1,6 @@
-// The light on a ring sits on top of its colour. It must not change what the
-// ring says: the hue, where the arc ends, or that an empty ring is empty.
+// A ring's colour runs from light to deep along the arc. That must not change
+// what the ring says: the hue, where the arc ends, or that an empty ring is
+// empty.
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -24,6 +25,10 @@ Future<Color Function(double lap, double out)> _probe(CustomPainter p) async {
   };
 }
 
+/// The largest difference in one channel, 0 to 255.
+double _apart(Color a, Color b) =>
+    255 * [(a.r - b.r).abs(), (a.g - b.g).abs(), (a.b - b.b).abs()].reduce(max);
+
 double _hue(Color c) => HSLColor.fromColor(c).hue;
 
 void main() {
@@ -31,33 +36,63 @@ void main() {
 
   for (final b in Brightness.values) {
     final p = P(b == Brightness.dark);
-    testWidgets('${b.name}: the light keeps the hue and the end of the arc',
+    Ring ring(double v, Color color, {bool? glass}) => Ring(v, color, p.track,
+        stroke: _stroke, solid: true, background: p.card, glass: glass);
+
+    testWidgets('${b.name}: light to deep in one hue, ending where it ends',
         (t) async {
       await t.runAsync(() async {
         for (final accent in [C.green, C.purple, C.blue]) {
           final color = p.mark(accent);
-          Ring ring(double v, {bool? glass}) => Ring(v, color, p.track,
-              stroke: _stroke, solid: true, background: p.card, glass: glass);
-          final lit = await _probe(ring(.5)), flat = await _probe(ring(.5, glass: false));
-          for (final lap in [.05, .15, .25, .35, .45]) {
-            // A streak of light, in the ring's own hue.
-            expect(lit(lap, .2).computeLuminance(),
-                greaterThan(flat(lap, .2).computeLuminance()));
-            expect(_hue(lit(lap, .2)), closeTo(_hue(color), 6));
-            // Between the streak and the shade the colour is untouched.
-            expect(_hue(lit(lap, -.12)), closeTo(_hue(color), 2));
-            expect((lit(lap, -.12).computeLuminance() - color.computeLuminance()).abs(),
-                lessThan(.03));
+          final lit = await _probe(ring(.5, color));
+          final flat = await _probe(ring(.5, color, glass: false));
+          final run = [for (final l in [.04, .15, .25, .35, .46]) lit(l, 0)];
+          for (var i = 0; i < run.length; i++) {
+            expect(_hue(run[i]), closeTo(_hue(color), 6));
+            if (i > 0) {
+              expect(run[i].computeLuminance(),
+                  lessThan(run[i - 1].computeLuminance()));
+            }
           }
+          // Halfway, the colour itself.
+          expect(_apart(run[2], color), lessThan(4));
           // Past the end, the track is the track.
+          final empty = await _probe(ring(0, color));
           for (final lap in [.6, .75, .9]) {
-            expect(lit(lap, .2), flat(lap, .2));
+            expect(lit(lap, 0), flat(lap, 0));
+            expect(empty(lap, 0), flat(lap, 0));
           }
-          final empty = await _probe(ring(0));
-          for (final lap in [.0, .25, .5]) {
-            expect(empty(lap, .2), flat(.75, .2));
-          }
+          expect(empty(0, 0), flat(.75, 0));
         }
+      });
+    });
+
+    testWidgets('${b.name}: low, full and past full', (t) async {
+      await t.runAsync(() async {
+        final color = p.mark(C.green);
+        // A dot has no room for the run: it is the colour.
+        final low = await _probe(ring(.02, color));
+        expect(_apart(low(0, 0), color), lessThan(16));
+        expect(_apart(low(.02, 0), color), lessThan(16));
+        // A full ring shows where it ends: deep over its own light start.
+        final full = await _probe(ring(1, color));
+        expect(full(.99, 0).computeLuminance(),
+            lessThan(full(.08, 0).computeLuminance() - .1));
+        // The end's shadow stays on the lap below, off the empty middle.
+        final past = await _probe(ring(1.35, color));
+        expect(past(.378, -.75).a, 0);
+      });
+    });
+
+    testWidgets('${b.name}: a sleep stage stays near its own colour',
+        (t) async {
+      await t.runAsync(() async {
+        final a = p.mark(C.blue), c = p.mark(C.teal);
+        final dial = await _probe(StageRing(
+            [RingArc(a, .5), RingArc(c, .3)], p.track,
+            stroke: _stroke, background: p.card));
+        expect(_apart(dial(.25, 0), a), lessThan(4));
+        expect(_apart(dial(.65, 0), c), lessThan(4));
       });
     });
   }

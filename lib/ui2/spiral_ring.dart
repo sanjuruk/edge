@@ -4,56 +4,41 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart' show C;
 
-/// Whether rings draw as flat colour: Increase Contrast is on, and light on the
-/// arc would only cost contrast. Read by the painters, which have no context.
+/// Whether rings draw as flat colour: Increase Contrast is on, and a paler
+/// start would only cost contrast. Read by the painters, which have no context.
 bool get flatRings => WidgetsBinding
     .instance.platformDispatcher.accessibilityFeatures.highContrast;
 
-/// The empty part of a glass ring: [track] as a shallow channel with a rim on
-/// both edges. The channel's own colour stays [track].
-void paintGlassTrack(Canvas canvas, Path Function(double offset) line,
-    {required double stroke, required Color track}) {
-  final dark = track.computeLuminance() < .2;
-  final rim = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = min(1.0, stroke * .12)
-    ..color = (dark ? C.white : C.n900)
-        .withValues(alpha: track.a * (dark ? .14 : .10));
-  final at = (stroke - rim.strokeWidth) / 2;
-  canvas.drawPath(line(at), rim);
-  canvas.drawPath(line(-at), rim);
+/// [c] at [x] of the way along an arc: lighter where it starts, deeper where
+/// it ends, [c] itself halfway. The hue stays. A lower [depth] keeps it
+/// nearer to [c], where the colour itself is what is read (a sleep stage).
+/// The widgets and the watch repeat these numbers.
+Color ringShade(Color c, double x, {double depth = 1}) {
+  final at = (x.clamp(0.0, 1.0) * 2 - 1) * depth;
+  if (at <= 0) return Color.lerp(c, C.white.withValues(alpha: c.a), -.42 * at)!;
+  final hsv = HSVColor.fromColor(c);
+  return hsv
+      .withSaturation(min(1, hsv.saturation * (1 + .25 * at)))
+      .withValue(hsv.value * (1 - .16 * at))
+      .toColor();
 }
 
-/// Light on a filled arc, as on [P.glass]: a soft streak towards the outer
-/// edge, strongest at the top of the ring, and a shade along the inner edge.
-/// Drawn over the arc's own colour, which stays as it is between the two.
-/// [line] is the arc's centre line moved [offset] px outwards. No blur: three
-/// strokes make the streak soft, so an arc that is still moving stays cheap.
-void paintGlassArc(Canvas canvas, Path Function(double offset) line,
-    {required double stroke,
-    required Rect ring,
-    double strength = 1,
-    StrokeCap cap = StrokeCap.round}) {
-  Shader fade(Color c, double top, double bottom) => LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          c.withValues(alpha: top * strength),
-          c.withValues(alpha: bottom * strength),
-        ],
-      ).createShader(ring);
-  Paint pen(double width, Shader shader) => Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = cap
-    ..strokeWidth = width * stroke
-    ..shader = shader;
-  canvas.drawPath(line(-.36 * stroke),
-      pen(.16, fade(C.n900, .08, .2)));
-  final streak = line(.2 * stroke);
-  final light = fade(C.white, .22, .08);
-  for (final width in const [.42, .26, .12]) {
-    canvas.drawPath(streak, pen(width, light));
-  }
+/// The empty ring sunk a little: a soft shade under its outer edge.
+void _paintTrackDepth(Canvas canvas, Offset center, double r0, double stroke,
+    Color track) {
+  final outer = r0 + stroke / 2;
+  final shade = C.n900
+      .withValues(alpha: track.a * (track.computeLuminance() < .2 ? .45 : .12));
+  canvas.drawCircle(
+      center,
+      r0,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..shader = RadialGradient(
+          colors: [shade.withValues(alpha: 0), shade],
+          stops: [1 - .28 * stroke / outer, 1],
+        ).createShader(Rect.fromCircle(center: center, radius: outer)));
 }
 
 const double kSpiralSeparator = 1.5;
@@ -185,11 +170,7 @@ void paintSpiral(Canvas canvas, Size size,
         ..strokeWidth = stroke
         ..color = track);
   if (glass) {
-    paintGlassTrack(
-        canvas,
-        (o) => Path()..addOval(Rect.fromCircle(center: center, radius: r0 + o)),
-        stroke: stroke,
-        track: track);
+    _paintTrackDepth(canvas, center, r0, stroke, track);
   }
   final progress = t.clamp(0.0, 1.0);
   final geometry = SpiralGeometry(stroke);
@@ -236,9 +217,22 @@ void paintSpiral(Canvas canvas, Size size,
   // everything is drawn into one layer with BlendMode.src, so an overlap
   // replaces what is under it instead of compositing a second time (callers
   // that pass no background keep their look, with no denser patch at the caps).
+  final starts = <double>[];
+  var sum = 0.0;
+  for (final f in scaled) {
+    starts.add(sum);
+    sum += f;
+  }
+  // A short arc has no room for the whole run: it stays near its own colour.
+  final depth = (scaled.where((f) => f > 0).length == 1 ? 1.0 : .5) *
+      min(1.0, total / .2);
   Color colourAt(SpiralPiece p, double s) {
     final c = colors[p.seg];
-    if (solid) return c;
+    if (solid) {
+      if (!glass) return c;
+      return ringShade(c, (s - starts[p.seg]) / scaled[p.seg],
+          depth: depth);
+    }
     final a = .55 + .45 * SpiralGeometry.gradientAt(s, total);
     final faded = c.withValues(alpha: c.a * a);
     return background == null ? faded : Color.alphaBlend(faded, background);
@@ -273,6 +267,31 @@ void paintSpiral(Canvas canvas, Size size,
         ..color = colourAt(p, s)
         ..blendMode = once ? BlendMode.src : BlendMode.srcOver);
 
+  // Where the end of the arc lies over its own start, a soft shadow ahead of
+  // it keeps the end readable. It comes in as the two ends meet.
+  void endShadow(int lap) {
+    final cap = half / (2 * pi * r0);
+    final near = ((total - (1 - 3 * cap)) / (2 * cap)).clamp(0.0, 1.0);
+    if (near == 0 || lap != pieces.last.lap) return;
+    final a = 2 * pi * total;
+    final shade = Rect.fromCircle(
+        center: pt(total, geometry.radiusAt(total, r0)) +
+            Offset(cos(a), sin(a)) * (stroke * .12),
+        radius: half * 1.7);
+    Color ink(double alpha) => C.n900.withValues(alpha: alpha * near);
+    canvas.save();
+    canvas.clipPath(band(total, total + 3 * cap, 0));
+    // Only on the lap below, never on the empty middle.
+    if (total > 1) canvas.clipPath(band(total - 1, total - 1 + 3 * cap, 0));
+    canvas.drawRect(
+        shade,
+        Paint()
+          ..shader = RadialGradient(
+                  colors: [ink(.26), ink(.26), ink(0)], stops: const [0, .5, 1])
+              .createShader(shade));
+    canvas.restore();
+  }
+
   for (final lap in laps.keys.toList()..sort()) {
     final group = laps[lap]!; // already last segment first
     final bandsFrom = group.map((p) => p.from).reduce(min);
@@ -284,14 +303,17 @@ void paintSpiral(Canvas canvas, Size size,
         ..style = PaintingStyle.fill
         ..blendMode = once ? BlendMode.src : BlendMode.srcOver;
       final ua = p.from - p.lap, ub = p.to - p.lap;
-      if (solid || ub - ua < 1e-6) {
+      if ((solid && !glass) || ub - ua < 1e-6) {
         paint.color = colourAt(p, (p.from + p.to) / 2);
       } else {
         paint.shader = SweepGradient(
           startAngle: 0,
           endAngle: 2 * pi,
-          colors: [colourAt(p, p.from), colourAt(p, p.to)],
-          stops: [ua, ub],
+          colors: [
+            for (var i = 0; i <= 8; i++)
+              colourAt(p, p.from + (p.to - p.from) * i / 8),
+          ],
+          stops: [for (var i = 0; i <= 8; i++) ua + (ub - ua) * i / 8],
           transform: const GradientRotation(-pi / 2),
         ).createShader(Rect.fromCircle(center: center, radius: r0));
       }
@@ -321,36 +343,13 @@ void paintSpiral(Canvas canvas, Size size,
     }
     // Caps after every band of the lap, so each segment's round end sits over
     // its clockwise neighbour (and the last one over the first at the seam).
+    if (glass) endShadow(lap);
     for (final p in [...?lateDiscs[lap], ...group]) {
       final late = lateDiscs[lap]?.contains(p) ?? false;
       if (p.capEnd && (late || !(lateDiscs[lap + 1]?.contains(p) ?? false))) {
         disc(p, p.to);
       }
       if (p.capStart && !late) disc(p, p.from);
-    }
-    if (glass) {
-      // One streak for the whole lap, so stage joins do not break it. On an
-      // arc of one lap it keeps inside the round ends.
-      final open = total <= 1;
-      final pull = open ? .1 * stroke / (2 * pi * r0) : 0.0;
-      final from = bandsFrom + pull, to = bandsTo - pull;
-      if (to > from) {
-        paintGlassArc(canvas, (o) {
-          final n = max(2, ((to - from) * 180).ceil());
-          final path = Path();
-          for (var i = 0; i <= n; i++) {
-            final s = from + (to - from) * i / n;
-            final at = pt(s, geometry.radiusAt(s, r0) + o);
-            i == 0 ? path.moveTo(at.dx, at.dy) : path.lineTo(at.dx, at.dy);
-          }
-          return path;
-        },
-            stroke: stroke,
-            ring: outer,
-            // An arc that is not a finished reading keeps its softer look.
-            strength: solid ? 1 : .6,
-            cap: open ? StrokeCap.round : StrokeCap.butt);
-      }
     }
   }
   if (once) canvas.restore();

@@ -17,7 +17,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'skeleton/guide_plot.dart';
-import 'spiral_ring.dart' show flatRings, paintGlassArc;
+import 'spiral_ring.dart' show flatRings, ringShade;
 import 'trend.dart' show kUsualMinDays;
 
 /// Half the arc's sweep: 300 degrees in all, leaving a 60 degree gap at the
@@ -126,23 +126,26 @@ class BaselineGauge extends CustomPainter implements GuideRing {
       ..sort((a, b) => b.$3.index.compareTo(a.$3.index));
     for (final (from, to, zone) in zones) {
       final a0 = angleOf(from);
-      bar.color = switch (zone) {
+      final color = switch (zone) {
         GaugeZone.good => good,
         GaugeZone.mid => mid,
         GaugeZone.bad => bad,
       };
+      // A gauge has no start or end: its colours deepen from top to bottom.
+      bar
+        ..color = color
+        ..shader = glass
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  ringShade(color, 0, depth: .5),
+                  ringShade(color, 1, depth: .5),
+                ],
+              ).createShader(rect)
+            : null;
       cv.drawArc(rect, a0, angleOf(to) - a0, false, bar);
     }
-    if (glass) {
-      final a0 = angleOf(-kGaugeMaxZ);
-      paintGlassArc(
-          cv,
-          (o) => Path()
-            ..addArc(rect.inflate(o), a0, angleOf(kGaugeMaxZ) - a0),
-          stroke: stroke,
-          ring: rect.inflate(stroke / 2));
-    }
-
     // Only where there is room: the 56 pt big-text ring has none, and its
     // caption beside it has the width to say the same thing.
     final range = this.range;
