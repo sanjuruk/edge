@@ -236,8 +236,8 @@ class _LogWorkoutState extends State<LogWorkout> {
 
   Future<void> _pickDate() async {
     final now = widget.now ?? DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await pickDate(
+      context,
       initialDate: _start,
       firstDate: DateTime(2000),
       lastDate: now,

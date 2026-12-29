@@ -249,9 +249,8 @@ class _StepCalibrationScreenState extends State<StepCalibrationScreen> {
     // Starts empty: a pre-filled target would be banked as the wearer's own
     // count by anyone who just taps Done.
     final ctrl = TextEditingController();
-    final out = await showDialog<int>(
-      context: context,
-      builder: (c) => AlertDialog(
+    final out = await showForm<int>(context,
+      builder: (c) => FormDialog(
         title: Text(l?.stepCalHowManyCounted ?? 'How many steps did you count?'),
         content: TextField(
           controller: ctrl,
@@ -260,7 +259,7 @@ class _StepCalibrationScreenState extends State<StepCalibrationScreen> {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         ),
         actions: [
-          TextButton(
+          FormAction(
             onPressed: () => Navigator.of(c).pop(),
             child: Text(l?.stepCalCancel ?? 'Cancel'),
           ),
@@ -268,7 +267,7 @@ class _StepCalibrationScreenState extends State<StepCalibrationScreen> {
             valueListenable: ctrl,
             builder: (_, v, _) {
               final n = int.tryParse(v.text.trim());
-              return TextButton(
+              return FormAction(
                 onPressed: n != null && n > 0
                     ? () => Navigator.of(c).pop(n)
                     : null,

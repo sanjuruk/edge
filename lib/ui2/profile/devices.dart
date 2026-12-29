@@ -2501,8 +2501,7 @@ Future<void> _renameBand(BuildContext c, AppState app, String current) async {
   // Captured before the dialog: `c` is not safe to touch after the await.
   final messenger = ScaffoldMessenger.maybeOf(c);
   final l = AppLocalizations.of(c);
-  final name = await showDialog<String>(
-    context: c,
+  final name = await showForm<String>(c,
     builder: (_) => RenameBandDialog(current: current),
   );
   if (name == null) return;
@@ -2547,7 +2546,7 @@ class _RenameBandDialogState extends State<RenameBandDialog> {
   @override
   Widget build(BuildContext d) {
     final l = AppLocalizations.of(d);
-    return AlertDialog(
+    return FormDialog(
       title: Text(l?.devicesNameThisBand ?? 'Name this band'),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         ValueListenableBuilder<String?>(
@@ -2566,10 +2565,10 @@ class _RenameBandDialogState extends State<RenameBandDialog> {
         ),
       ]),
       actions: [
-        TextButton(
+        FormAction(
             onPressed: () => Navigator.of(d).pop(),
             child: Text(l?.actionCancel ?? 'Cancel')),
-        TextButton(
+        FormAction(
           onPressed: () {
             final v = _ctl.text.trim();
             if (v.isEmpty) {

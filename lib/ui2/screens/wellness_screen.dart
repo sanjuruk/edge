@@ -1168,12 +1168,10 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
 
   Future<String?> _askName(BuildContext c, String title, String hint) {
     final ctrl = TextEditingController();
-    return showDialog<String>(
-      context: c,
+    return showForm<String>(c,
       builder: (d) {
         final l = AppLocalizations.of(d);
-        return AlertDialog(
-          backgroundColor: P.of(d).card,
+        return FormDialog(
           title: Text(title, style: F.head.copyWith(color: P.of(d).ink)),
           content: OsTextField(
             controller: ctrl,
@@ -1181,14 +1179,14 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
             hint: hint,
           ),
           actions: [
-            TextButton(
+            FormAction(
               onPressed: () => Navigator.of(d).pop(),
               child: Text(
                 l?.actionCancel ?? 'Cancel',
                 style: F.body.copyWith(color: P.of(d).ink2),
               ),
             ),
-            TextButton(
+            FormAction(
               onPressed: () => Navigator.of(d).pop(ctrl.text.trim()),
               child: Text(
                 l?.wellnessAdd ?? 'Add',

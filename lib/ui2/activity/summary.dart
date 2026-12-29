@@ -416,8 +416,7 @@ Future<EditSetResult?> showEditSetDialog(
   String? weightError;
   String? repsError;
 
-  final result = await showDialog<EditSetResult>(
-    context: context,
+  final result = await showForm<EditSetResult>(context,
     builder: (dc) => StatefulBuilder(
       builder: (ctx, setDialogState) {
         void submit() {
@@ -468,8 +467,7 @@ Future<EditSetResult?> showEditSetDialog(
           ));
         }
 
-        return AlertDialog(
-          backgroundColor: p.card,
+        return FormDialog(
           title: Text(
             uiText(context, 'Edit set'),
             style: F.head.copyWith(color: p.ink),
@@ -647,14 +645,14 @@ Future<EditSetResult?> showEditSetDialog(
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    TextButton(
+                    FormAction(
                       onPressed: () => Navigator.of(dc).pop(),
                       child: Text(
                         l?.actionCancel ?? 'Cancel',
                         style: F.body.copyWith(color: p.ink2),
                       ),
                     ),
-                    TextButton(
+                    FormAction(
                       onPressed: submit,
                       child: Text(
                         l?.actionSave ?? 'Save',
@@ -1659,10 +1657,9 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     final prefill = shown == null ? '' : displayFixed(shown, 2);
     final ctrl = TextEditingController(text: prefill);
     String? error;
-    final meters = await showDialog<double>(
-      context: context,
+    final meters = await showForm<double>(context,
       builder: (c) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
+        builder: (ctx, setDialogState) => FormDialog(
           title: Text(l?.workoutDistanceStatLabel ?? 'Distance'),
           content: TextField(
             controller: ctrl,
@@ -1672,11 +1669,11 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                 suffixText: _distanceUnit, errorText: error),
           ),
           actions: [
-            TextButton(
+            FormAction(
               onPressed: () => Navigator.of(c).pop(),
               child: Text(l?.actionCancel ?? 'Cancel'),
             ),
-            TextButton(
+            FormAction(
               onPressed: () {
                 // Unchanged text saves nothing: the field shows a rounded
                 // value, and saving it back would overwrite the exact distance.

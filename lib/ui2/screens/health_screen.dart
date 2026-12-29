@@ -2062,10 +2062,9 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
                     'That date is after today. Nothing was saved.')
                 : null;
 
-    final ok = await showDialog<bool>(
-      context: c,
+    final ok = await showForm<bool>(c,
       builder: (dc) => StatefulBuilder(
-        builder: (dc, setLocal) => AlertDialog(
+        builder: (dc, setLocal) => FormDialog(
           title: Text(loc?.healthAddAResult ?? 'Add a result'),
           content: SingleChildScrollView(
             child: Column(
@@ -2111,10 +2110,10 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             ]),
           ),
           actions: [
-            TextButton(
+            FormAction(
                 onPressed: () => Navigator.of(dc).pop(false),
                 child: Text(loc?.actionCancel ?? 'Cancel')),
-            TextButton(
+            FormAction(
                 onPressed: () {
                   final e = check();
                   if (e == null) {

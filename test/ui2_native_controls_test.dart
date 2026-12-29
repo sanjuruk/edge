@@ -54,6 +54,62 @@ void main() {
       expect(backedOut, isTrue);
     });
 
+    testWidgets('a day is asked and returned · ${platform.name}', (t) async {
+      final c = await _pump(t, platform, const SizedBox());
+      final apple = platform == TargetPlatform.iOS;
+      DateTime? got;
+      final asked = pickDate(c,
+          initialDate: DateTime(2026, 5, 12, 9, 30),
+          firstDate: DateTime(2026, 5, 1),
+          lastDate: DateTime(2026, 5, 20),
+          selectableDayPredicate: (d) => d.day != 7).then((v) => got = v);
+      await t.pumpAndSettle();
+      expect(find.byType(DatePickerDialog),
+          apple ? findsNothing : findsOneWidget);
+      expect(find.byType(CalendarDatePicker), findsOneWidget);
+      await t.tap(find.text('5'));
+      await t.pump();
+      await t.tap(find.text('7')); // not on offer
+      await t.pump();
+      await t.tap(find.text(apple ? 'Done' : 'OK'));
+      await t.pumpAndSettle();
+      await asked;
+      expect(got, DateTime(2026, 5, 5));
+    });
+
+    testWidgets('a dialog with a field is the phone\'s own · ${platform.name}',
+        (t) async {
+      final c = await _pump(t, platform, const SizedBox());
+      final apple = platform == TargetPlatform.iOS;
+      final ctl = TextEditingController();
+      addTearDown(ctl.dispose);
+      String? got;
+      final asked = showForm<String>(
+        c,
+        builder: (d) => FormDialog(
+          title: const Text('Name'),
+          content: TextField(controller: ctl),
+          actions: [
+            FormAction(
+                onPressed: () => Navigator.of(d).pop(),
+                child: const Text('Cancel')),
+            FormAction(
+                onPressed: () => Navigator.of(d).pop(ctl.text),
+                child: const Text('Save')),
+          ],
+        ),
+      ).then((v) => got = v);
+      await t.pumpAndSettle();
+      expect(find.byType(CupertinoAlertDialog),
+          apple ? findsOneWidget : findsNothing);
+      expect(find.byType(AlertDialog), apple ? findsNothing : findsOneWidget);
+      await t.enterText(find.byType(TextField), 'Left wrist');
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+      await asked;
+      expect(got, 'Left wrist');
+    });
+
     testWidgets('the switch leaves the tap to its row · ${platform.name}',
         (t) async {
       var taps = 0;

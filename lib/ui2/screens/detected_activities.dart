@@ -883,8 +883,8 @@ class _NapProposalEditorState extends State<NapProposalEditor> {
 
   Future<void> _pick(bool start) async {
     final value = start ? _start : _end;
-    final day = await showDatePicker(
-      context: context,
+    final day = await pickDate(
+      context,
       initialDate: value,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
