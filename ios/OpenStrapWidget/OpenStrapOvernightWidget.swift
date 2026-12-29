@@ -70,7 +70,7 @@ private struct Figure: View {
   var body: some View {
     let p = SW.pal
     VStack(alignment: .leading, spacing: 1) {
-      Text(label.uppercased()).font(SW.over).tracking(0.5).foregroundStyle(p.ink3)
+      Text(label).font(SW.over).foregroundStyle(p.ink2)
       if value >= 0 {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
           Text("\(value)").font(SW.num(24)).foregroundStyle(accent)

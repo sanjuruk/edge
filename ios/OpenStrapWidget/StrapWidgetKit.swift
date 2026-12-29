@@ -80,8 +80,8 @@ enum SW {
   static func num(_ size: CGFloat) -> Font {
     .system(size: size, weight: .bold).monospacedDigit()
   }
-  /// `F.over` — the uppercase label over every ring.
-  static let over = Font.system(size: 11, weight: .semibold)
+  /// The quiet label beside or under every number.
+  static let over = Font.system(size: 12, weight: .medium)
   /// `F.cap` / `F.body`.
   static let cap = Font.system(size: 13)
   static let body = Font.system(size: 15)
@@ -224,11 +224,51 @@ enum SW {
     }
   }
 
-  /// The dial: the arc with the ring's ICON at its centre, exactly as on Home.
-  ///
-  /// The number lives UNDER the dial, not inside it — inside is where "7h 45m"
-  /// overflows its own circle at the first accessibility step, and nothing
-  /// about that string gets shorter.
+  /// The ring as Home draws it: the number inside, its name under it. With no
+  /// reading the icon takes the middle and the word goes under the name.
+  struct NumberDial: View {
+    let label: String
+    let r: RingData
+    let symbol: String
+    let accent: Color
+    var size: CGFloat = 78
+    var line: CGFloat = 7
+
+    /// A score still settling is a number too, drawn grey over its word.
+    private var numeral: Bool { r.value.first?.isNumber ?? false }
+
+    var body: some View {
+      let p = SW.pal
+      VStack(spacing: 3) {
+        ZStack {
+          Ring(frac: r.frac, color: r.color(accent, p), lineWidth: line)
+            .padding(line / 2)
+          if numeral {
+            Text(r.value).font(SW.num(size * 0.27))
+              .foregroundStyle(r.measured ? p.ink : p.ink3)
+              .lineLimit(1).minimumScaleFactor(0.5)
+              .padding(.horizontal, line + 5)
+          } else {
+            Image(systemName: symbol)
+              .font(.system(size: size * 0.26, weight: .medium)).foregroundStyle(p.ink3)
+          }
+        }
+        .frame(width: size, height: size)
+        Text(label).font(SW.over).foregroundStyle(p.ink2).lineLimit(1)
+        if !r.measured {
+          Text(r.calibrating && !r.sub.isEmpty ? r.sub : r.value)
+            .font(.system(size: 12)).foregroundStyle(p.ink3)
+            .lineLimit(1).minimumScaleFactor(0.7)
+        }
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(label)
+      .accessibilityValue([r.value, r.sub, r.why].filter { !$0.isEmpty }.joined(separator: ", "))
+    }
+  }
+
+  /// The small dial: the arc with the ring's ICON at its centre, for a row
+  /// that sets the number beside it.
   struct Dial: View {
     let r: RingData
     let symbol: String
@@ -263,7 +303,8 @@ enum SW {
     var body: some View {
       let p = SW.pal
       VStack(alignment: align, spacing: 1) {
-        Text(label.uppercased()).font(SW.over).tracking(0.5).foregroundStyle(p.ink3)
+        Text(label).font(SW.over).foregroundStyle(p.ink2)
+          .lineLimit(1).minimumScaleFactor(0.8)
         Text(r.value)
           .font(r.measured ? SW.num(valueSize) : SW.body)
           .foregroundStyle(r.measured ? p.ink : p.ink2)
