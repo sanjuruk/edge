@@ -86,6 +86,47 @@ void main() {
     });
   });
 
+  group('P.glass() keeps a button label readable on all of it', () {
+    themes.forEach((name, p) {
+      for (final accent in C.all) {
+        test('$name · $accent', () {
+          final g = p.glass(accent);
+          for (final stop in g.fill) {
+            expect(P.contrast(g.ink, stop), greaterThanOrEqualTo(_aa));
+          }
+        });
+      }
+    });
+  });
+
+  group('a button that waits still reads', () {
+    themes.forEach((name, p) {
+      test(name, () {
+        for (final (hue, ink) in [
+          (C.green, p.glass(C.green).ink),
+          (C.red, p.glass(C.red).ink),
+          (C.n400, p.ink2),
+        ]) {
+          expect(P.contrast(ink, p.glassOff(hue).color!),
+              greaterThanOrEqualTo(_aa));
+        }
+      });
+    });
+  });
+
+  group('clear glass carries the page ink and the red of a removal', () {
+    themes.forEach((name, p) {
+      test(name, () {
+        for (final stop in p.glass(C.n400).fill) {
+          for (final label in [p.ink, C.red]) {
+            final ink = p.glass(C.n400, label: label).ink;
+            expect(P.contrast(ink, stop), greaterThanOrEqualTo(_aa));
+          }
+        }
+      });
+    });
+  });
+
   group('P.on() is also safe on the TINTED surface it lands on', () {
     // `Pill` and the active `SubTabs` chip put `on(a)` on `wash(a)`, which is
     // not one of the three flat surfaces anything was solved against. Five of

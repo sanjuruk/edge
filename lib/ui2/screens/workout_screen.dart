@@ -259,7 +259,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         const SizedBox(height: S.x3),
       ],
       BigButton(loc?.workoutStartSessionLabel ?? 'Start a session',
-          color: C.purple, onTap: () => _openPicker(c, d)),
+          onTap: () => _openPicker(c, d)),
       _againstUsual(c, d),
       _sessions(c, d),
       if (_streak != null) ...[

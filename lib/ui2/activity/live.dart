@@ -885,17 +885,18 @@ class LiveShellState extends State<LiveShell> {
                   child: Container(
                     height: 60,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        color: p.fill(a.color), borderRadius: R.rLg),
+                    decoration: p.glassBox(a.color,
+                        strong: MediaQuery.highContrastOf(c)),
                     child: Icon(
                         paused ? LucideIcons.play : LucideIcons.pause,
                         size: 25,
-                        color: p.inkOnFill),
+                        color: p.glass(a.color).ink),
                   ),
                 ),
               ),
               const SizedBox(width: S.x4),
-              _round(p, LucideIcons.square, p.card2, p.on(C.red),
+              _round(p, LucideIcons.square, C.n400,
+                  p.glass(C.n400, label: C.red).ink,
                   l?.activityLiveFinishSessionLabel ?? 'Finish session',
                   finish),
             ]),
@@ -905,7 +906,7 @@ class LiveShellState extends State<LiveShell> {
     );
   }
 
-  Widget _round(P p, IconData i, Color bg, Color fg, String label,
+  Widget _round(P p, IconData i, Color hue, Color fg, String label,
           VoidCallback? onTap) =>
       Pressable(
         semanticLabel: label,
@@ -913,7 +914,7 @@ class LiveShellState extends State<LiveShell> {
         child: Container(
           width: 54,
           height: 54,
-          decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+          decoration: p.glassBox(hue),
           child: Icon(i, size: 20, color: fg),
         ),
       );
@@ -1047,7 +1048,7 @@ Widget counterButton(P p, IconData i, Color col, String label,
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: p.card2, shape: BoxShape.circle),
+        decoration: p.glassBox(C.n400),
         child: Icon(i, size: size * .42, color: col),
       ),
     );
@@ -2823,14 +2824,13 @@ class _LiveSwimState extends State<LiveSwim> {
               child: Container(
                 width: 110,
                 height: 110,
-                decoration: BoxDecoration(
-                    color: p.fill(C.blue), shape: BoxShape.circle),
+                decoration: p.glassBox(C.blue),
                 child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(LucideIcons.plus, size: 30, color: p.inkOnFill),
+                      Icon(LucideIcons.plus, size: 30, color: p.glass(C.blue).ink),
                       Text(l?.activityLiveLapButtonLabel ?? 'Lap',
-                          style: F.over.copyWith(color: p.inkOnFill)),
+                          style: F.over.copyWith(color: p.glass(C.blue).ink)),
                     ]),
               ),
             ),
