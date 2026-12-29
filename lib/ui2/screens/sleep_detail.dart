@@ -29,7 +29,6 @@ import '../../compute/vendor_sleep.dart' show vendorStagesReported;
 import '../../data/day_label.dart';
 import '../../data/local_repository.dart';
 import '../../l10n/app_localizations.dart';
-import '../../l10n/date_text.dart' show displayDay;
 import '../../l10n/decimal_text.dart';
 import '../../state/app_state.dart';
 import '../../state/locale_controller.dart';
@@ -1002,8 +1001,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       const SizedBox(height: S.x5),
       _values(AskCoachRow(d.isLatestNight
           ? (l?.askCoachSleep ?? 'How was last night against my usual?')
-          : (l?.askCoachSleepDay(displayDay(d.day, l)) ??
-              'How was my sleep on ${displayDay(d.day, l)} against my usual?'))),
+          : (l?.askCoachSleepDay(prettyDay(d.day, l)) ??
+              'How was my sleep on ${prettyDay(d.day, l)} against my usual?'))),
       const SizedBox(height: S.x3),
       // The night this screen is steered to, not the newest one. Dropping it
       // meant stepping back to Tuesday and then tapping Nerd stats landed

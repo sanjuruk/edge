@@ -17,7 +17,6 @@ import '../../data/db.dart';
 import '../../data/local_repository.dart';
 import '../../l10n/decimal_text.dart';
 import '../../l10n/app_localizations.dart';
-import '../../l10n/date_text.dart' show displayDay;
 import '../../models/metric.dart';
 import '../../models/payloads.dart' show todayHeadlineOf;
 import '../ui2.dart';
@@ -114,8 +113,10 @@ class ReadinessData {
     final overview = await repo.getDayOverview(date);
     final chart = await repo.getChart('recovery');
     final readiness = metricOf(overview['readiness']);
-    final anchor = DateTime.now();
-    final series = denseDays(pointsOf(chart), 90);
+    // The chart ends on the day the page is for, so its newest bar and the
+    // panel under it are the score in the ring.
+    final anchor = DateTime.tryParse(date) ?? DateTime.now();
+    final series = denseDays(pointsOf(chart), 90, asOf: anchor);
     return ReadinessData(
       day: date,
       readiness: readiness,
@@ -426,7 +427,8 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                   l?.readinessDetailNoHistoryBody ?? '0 days scored.',
                   // Not said to someone who did wear it: their nights are
                   // counted above, and there is nothing to do but wait.
-                  fix: d.measuredLately
+                  // A past night can no longer be worn.
+                  fix: d.measuredLately || d.day != null
                       ? ''
                       : l?.readinessDetailWearOvernight ??
                           'Wear your device overnight',
@@ -437,10 +439,10 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
         const SizedBox(height: S.x2),
         AskCoachRow(d.day != null
             ? v == null
-                ? (l?.askCoachNoRecoveryDay(displayDay(d.day, l)) ??
-                    'Why was my recovery not scored on ${displayDay(d.day, l)}?')
-                : (l?.askCoachRecoveryDay(v.round(), displayDay(d.day, l)) ??
-                    'Why was my recovery ${v.round()} on ${displayDay(d.day, l)}?')
+                ? (l?.askCoachNoRecoveryDay(prettyDay(d.day, l)) ??
+                    'Why was my recovery not scored on ${prettyDay(d.day, l)}?')
+                : (l?.askCoachRecoveryDay(v.round(), prettyDay(d.day, l)) ??
+                    'Why was my recovery ${v.round()} on ${prettyDay(d.day, l)}?')
             : v == null
                 ? (l?.askCoachNoRecovery ?? 'Why is my recovery not scored?')
                 : (l?.askCoachRecovery(v.round()) ??
@@ -466,7 +468,7 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
   String _historyTitle(BuildContext c, ReadinessData d) {
     final l = AppLocalizations.of(c);
     final n = d.series.any((v) => v != null) ? _window(d).length : 0;
-    return n == 0
+    return n == 0 || d.day != null
         ? (l?.readinessDetailHistoryTitle ?? 'History')
         : (l?.readinessDetailLastNDays(n) ??
             'Last $n day${n == 1 ? '' : 's'}');
@@ -503,6 +505,7 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     int slot(double v) => (v * win.length).floor().clamp(0, win.length - 1);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ChartFrame(
+        section: model.key,
         title: l?.readinessDetailTitle ?? 'Recovery',
         unit: l?.readinessDetailUnit ?? '/100',
         height: 120,
@@ -513,9 +516,11 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
         // already counts it this way; the two screens dated one chart
         // differently.
         xLabels: [
-          l?.readinessDetailDaysAgo(win.length - 1 + behindToday) ??
-              '${win.length - 1 + behindToday} day'
-                  '${win.length - 1 + behindToday == 1 ? '' : 's'} ago',
+          d.day != null
+              ? dayOf(0)
+              : l?.readinessDetailDaysAgo(win.length - 1 + behindToday) ??
+                  '${win.length - 1 + behindToday} day'
+                      '${win.length - 1 + behindToday == 1 ? '' : 's'} ago',
           behindToday <= 0
               ? (l?.readinessDetailToday ?? 'Today')
               : dayOf(win.length - 1),
@@ -557,14 +562,15 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                 ),
               ),
       ),
-      // Always there: the newest scored day at rest, the touched one while a
-      // finger is on the chart. The slider speaks the selection; the panel is
+      // Always there: the newest scored day at rest, or the day the page is for
+      // when it is a past one, and the touched one while a finger is on the
+      // chart. The slider speaks the selection; the panel is
       // the same reading in print.
       if (win.length >= 2) ...[
         const SizedBox(height: S.x3),
         Builder(builder: (c) {
           var latest = win.length - 1;
-          while (latest > 0 && win[latest] == null) {
+          while (d.day == null && latest > 0 && win[latest] == null) {
             latest--;
           }
           final i = pick ?? latest;
@@ -577,7 +583,9 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
           }
 
           return ChartPanel(
-            time: pick == null && v == null ? null : dayName(i),
+            time: pick == null && v == null && d.day == null
+                ? null
+                : dayName(i),
             timeSpan: [for (var k = 0; k < win.length; k++) dayName(k)],
             scrubbed: pick != null,
             color: p.on(C.green),

@@ -332,7 +332,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
       return AskCoachRow(
           l?.askCoachStrain ?? 'How much more should I do today?');
     }
-    final on = displayDay(day, l);
+    final on = displayDay(day, l, weekday: true);
     return AskCoachRow(
         l?.askCoachStrainDay(on) ??
             'How was my strain on $on against my usual?');

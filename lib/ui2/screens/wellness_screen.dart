@@ -446,7 +446,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
         if (!VitalsOnlyMode.instance.on &&
             (data.drivers.isNotEmpty || stale != null))
         Section(
-          l?.wellnessWhatChargedAndDrained ?? 'What charged and drained you',
+          l?.wellnessWhatChargedAndDrained ?? 'What moved your Recovery',
           // Two words and a full stop, before: "hrv", "rhr". No reading, no
           // usual, no direction, no size, and no way to tell a move that
           // mattered from one inside the noise — all of which were already

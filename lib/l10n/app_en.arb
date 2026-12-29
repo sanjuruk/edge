@@ -2874,11 +2874,11 @@
   "@driverBreakdownWithinUsualSpread": {
     "description": "Driver qualifier: change did not clear the smallest-worthwhile-change gate."
   },
-  "driverBreakdownBiggerThanNoise": "bigger than measurement noise",
+  "driverBreakdownBiggerThanNoise": "clearly outside your usual",
   "@driverBreakdownBiggerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread and bigger than measurement noise."
   },
-  "driverBreakdownSmallerThanNoise": "outside your usual spread, but small enough to be measurement noise",
+  "driverBreakdownSmallerThanNoise": "a little outside your usual",
   "@driverBreakdownSmallerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread but still within measurement noise."
   },
@@ -8434,7 +8434,7 @@
   "@wellnessSeeWhatLastNightCost": {
     "description": "Sleep recommendation call-to-action text"
   },
-  "wellnessWhatChargedAndDrained": "What charged and drained you",
+  "wellnessWhatChargedAndDrained": "What moved your Recovery",
   "@wellnessWhatChargedAndDrained": {
     "description": "Section title for readiness drivers"
   },
