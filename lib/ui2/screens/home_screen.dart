@@ -1268,7 +1268,9 @@ class RingTrio extends StatelessWidget {
     final rings = [
       for (final k in _kinds(noScores))
         // The word is the headline, so its place under the ring says the scale.
-        if (k == HomeRingKind.recovery && said != null)
+        // The same while it loads, so the card opens at its loaded height.
+        if (k == HomeRingKind.recovery &&
+            (said != null || waiting && greeting != null && !noScores))
           ring(k).withSub(l?.homeRecoveryOf100 ?? 'of 100')
         // "Rest today" is advice, and a past day is over.
         else if (k == HomeRingKind.recovery &&
@@ -1434,7 +1436,8 @@ class _Hello extends StatelessWidget {
             );
     }
 
-    final word = verdict ?? (waiting ? ' ' : null);
+    // While the score loads these only give the loading bars their width.
+    final word = verdict ?? (waiting ? '0' * 9 : null);
     final style = F.body.copyWith(color: p.ink2);
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -1454,7 +1457,7 @@ class _Hello extends StatelessWidget {
               final said = verdict == null ? const <String>[] : reasons;
               return Text(
                   said.isEmpty
-                      ? ' '
+                      ? (waiting ? '0' * 24 : ' ')
                       : big
                           ? said.first
                           : said.firstWhere((s) => _fits(c, s, style, box.maxWidth),
