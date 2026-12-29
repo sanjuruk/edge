@@ -112,11 +112,11 @@ void main() {
     expect(find.byType(Surface), findsNothing);
   });
 
-  testWidgets('Health counts the vitals in range', (t) async {
+  testWidgets('Health names the vital outside its range', (t) async {
     await _show(t, UsualSummary(overnightAgainstUsual(_d(hrv: 40))));
-    expect(find.text('1 of 2 vitals within your usual'), findsOneWidget);
+    expect(find.text('HRV is below your usual'), findsOneWidget);
     await _show(t, UsualSummary(overnightAgainstUsual(_d())));
-    expect(find.text('2 of 2 vitals within your usual'), findsOneWidget);
+    expect(find.text('Your vitals are where they normally sit'), findsOneWidget);
   });
 
   testWidgets('Health says nothing without enough nights', (t) async {

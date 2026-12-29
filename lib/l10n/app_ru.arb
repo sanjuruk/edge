@@ -10826,10 +10826,34 @@
     }
   },
   "usualAboveYours": "{name}: выше обычного",
+  "@usualAboveYours": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "usualBelowYours": "{name}: ниже обычного",
+  "@usualBelowYours": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "usualAllYours": "Ваши показатели в обычном диапазоне",
   "usualRestNormal": "Остальное в обычном диапазоне.",
   "homeWhyAfterSleep": "{line}. Сон: {sleep}.",
+  "@homeWhyAfterSleep": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "sleep": {
+        "type": "String"
+      }
+    }
+  },
   "planStepsToGo": "Осталось шагов",
   "planStrainAim": "Целевая нагрузка",
   "planStrainUnder": "Держать нагрузку ниже",
@@ -10837,7 +10861,24 @@
   "planSleepNeed": "Нужно сна",
   "askAboutDay": "Спросите о своём дне",
   "activityStrainToGo": "До цели {aim} осталось {left}",
+  "@activityStrainToGo": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
   "activityStrainPast": "Цель {aim} достигнута",
+  "@activityStrainPast": {
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
   "activitySessions": "Тренировки",
   "activityZoneMinutes": "Минуты в зонах",
   "usualSoFar": "Сегодня на данный момент",
