@@ -208,6 +208,9 @@ const _notComponents = {
   // Compare two days: a pushed screen that loads two stored days through the
   // repository, so a gallery case would need a database.
   'CompareDays',
+  // Listens for the phone's motion setting and draws nothing; pumped by
+  // page_transition_test.dart.
+  'ReducedMotionScope',
   // shell and routing. The glass bar is the phone's own tab bar, which a test
   // can't draw; app_shell_glass_test.dart checks what is sent to it.
   'AppShell', 'GlassTabBar', 'Domain', 'GalleryScreen',

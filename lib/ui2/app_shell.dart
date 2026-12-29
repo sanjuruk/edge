@@ -102,6 +102,12 @@ class _AppShellState extends State<AppShell> {
     if (widget.initial != ShellDomain.today) ShellDomain.today,
   ];
 
+  /// One per tab: they are all alive at once, and the route's own controller
+  /// would move every one of them.
+  late final Map<ShellDomain, ScrollController> _scroll = {
+    for (final d in ShellDomain.values) d: ScrollController(),
+  };
+
   @override
   void initState() {
     super.initState();
@@ -136,6 +142,9 @@ class _AppShellState extends State<AppShell> {
   @override
   void dispose() {
     widget.selection?.removeListener(_followSelection);
+    for (final s in _scroll.values) {
+      s.dispose();
+    }
     super.dispose();
   }
 
@@ -168,8 +177,27 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _tap(ShellDomain d) {
-    if (d != _current) tick();
+    if (d != _current) {
+      tick();
+    } else {
+      _toTop(d);
+    }
     _select(d);
+  }
+
+  /// A tap on the tab already on screen goes back to its top, as both systems'
+  /// own apps do.
+  void _toTop(ShellDomain d) {
+    final s = _scroll[d]!;
+    for (final at in s.positions) {
+      if (at.pixels <= at.minScrollExtent) continue;
+      if (Motion.enabled(context)) {
+        at.animateTo(at.minScrollExtent,
+            duration: Motion.toTop, curve: Curves.easeOutCubic);
+      } else {
+        at.jumpTo(at.minScrollExtent);
+      }
+    }
   }
 
   void _back() {
@@ -189,7 +217,11 @@ class _AppShellState extends State<AppShell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: Scaffold(
+      // Also above the Scaffold, which is what answers a tap on the iPhone's
+      // status bar: the tab on screen goes to its top, not the hidden ones.
+      child: PrimaryScrollController(
+        controller: _scroll[_current]!,
+        child: Scaffold(
         backgroundColor: p.bg,
         // The glass needs the page under it. The body's bottom padding is then
         // the bar's height, which [tabPad] adds to each tab's list.
@@ -206,7 +238,13 @@ class _AppShellState extends State<AppShell> {
                     // old shell built all forty screens' worth of state on launch.
                     for (final d in ShellDomain.values)
                       if (_built.contains(d))
-                        widget.builder(c, d)
+                        PrimaryScrollController(
+                          controller: _scroll[d]!,
+                          // Every platform, not only the phones' default set.
+                          automaticallyInheritForPlatforms:
+                              TargetPlatform.values.toSet(),
+                          child: Builder(builder: (c) => widget.builder(c, d)),
+                        )
                       else
                         const SizedBox.shrink(),
                   ],
@@ -239,7 +277,7 @@ class _AppShellState extends State<AppShell> {
             _TabBar(
                 current: _current, onTap: _tap, waiting: widget.waiting),
         ]),
-      ),
+      )),
     );
   }
 }

@@ -74,6 +74,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -81,7 +82,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
               children: [
                 settingsGroup(c, l?.settingsGroupWrite ?? 'Write', [
                   SetRow(LucideIcons.heartPulse,

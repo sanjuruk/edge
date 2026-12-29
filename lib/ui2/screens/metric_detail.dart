@@ -2081,11 +2081,12 @@ Widget detailScaffold(BuildContext c, String title, List<Widget> body,
   final p = P.of(c);
   final list = ListView(
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x12),
+      padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x12)),
       children: body);
   return Scaffold(
     backgroundColor: p.bg,
     body: SafeArea(
+      bottom: false,
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: S.x4),

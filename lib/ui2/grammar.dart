@@ -52,6 +52,11 @@ import 'theme.dart';
 import 'trend.dart';
 import 'skeleton/guide_plot.dart' show GuideDecoration;
 
+/// [base] plus the room the system's gesture bar takes, for a list that runs to
+/// the bottom edge of the screen and scrolls under it.
+EdgeInsets pagePad(BuildContext c, EdgeInsets base) =>
+    base.copyWith(bottom: base.bottom + MediaQuery.paddingOf(c).bottom);
+
 /// ── PRESSABLE ── the only gesture primitive in lib/ui2 ────────────────────
 ///
 /// Guarantees a 44 pt minimum hit area regardless of how small the visual is,

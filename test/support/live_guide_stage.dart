@@ -64,13 +64,20 @@ class LiveStage { final StageTaps taps; final GlobalKey<NavigatorState> navigato
 /// Pumps the stage at 390 x 780 and inserts a [LiveGuideOverlay] for [guide]
 /// into the ROOT overlay itself (not through GuideRunner), so overlay behaviour
 /// is tested apart from the runner's navigation.
+/// The app's theme with 300 ms page changes. The waits in the guide tests are
+/// counted against that; how long the app's own take is page_transition_test's.
+ThemeData guideStageTheme() => buildTheme(Brightness.light).copyWith(
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: ZoomPageTransitionsBuilder(),
+    }));
+
 Future<LiveStage> pumpLiveStage( WidgetTester t, { Guide? guide, double detailsGap = 0, Locale locale = const Locale('en'),
   bool insertOverlay = true, }) async { t.view.physicalSize = const Size(390, 780); t.view.devicePixelRatio = 1; addTearDown(t.view.reset);
   final key = GlobalKey<NavigatorState>(); final taps = StageTaps(); final g = guide ?? stageGuide();
   final variant = (g.variantFor(null) as GuideVariantFound).variant;
   final stage = LiveStage(taps, key, GuideRun(guide: g, variant: variant)); addTearDown(stage.run.dispose); addTearDown(stage.dim.dispose);
   await t.pumpWidget(GuideDimScope(controller: stage.dim, child: MaterialApp(scrollBehavior: const GuideScrollBehavior(), navigatorKey: key,
-    navigatorObservers: [stage.routes], debugShowCheckedModeBanner: false, theme: buildTheme(Brightness.light), locale: locale,
+    navigatorObservers: [stage.routes], debugShowCheckedModeBanner: false, theme: guideStageTheme(), locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales,
     home: StagePages(taps, detailsGap: detailsGap).home(), ))); await t.pump(); if (insertOverlay) { stage.entry = OverlayEntry(
       builder: (_) => LiveGuideOverlay( run: stage.run, navigatorKey: key, routes: stage.routes, onExit: () => stage.exitCount++,

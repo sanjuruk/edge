@@ -3,7 +3,11 @@ package wtf.openstrap.openstrap_edge
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
+import io.flutter.embedding.android.FlutterFragment
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.android.RenderMode
+import io.flutter.embedding.android.TransparencyMode
 import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.MethodChannel
 
@@ -32,10 +36,29 @@ class MainActivity : FlutterFragmentActivity() {
 
         /** Dart side: lib/platform/activity_relaunch.dart. */
         private const val ACTIVITY_CHANNEL = "openstrap/activity"
+
+        /** Dart side: lib/theme/theme_controller.dart. */
+        private const val WINDOW_CHANNEL = "openstrap/window"
     }
 
     override fun getCachedEngineId(): String = EdgeApplication.ENGINE_ID
     override fun shouldDestroyEngineWithHost(): Boolean = false
+
+    /** What the base class builds, with [BackSwipeFragment] in place of its own. */
+    override fun createFlutterFragment(): FlutterFragment {
+        val surface = renderMode == RenderMode.surface
+        val opaque = backgroundMode == BackgroundMode.opaque
+        return FlutterFragment.CachedEngineFragmentBuilder(
+            BackSwipeFragment::class.java, cachedEngineId)
+            .renderMode(renderMode)
+            .transparencyMode(if (opaque) TransparencyMode.opaque else TransparencyMode.transparent)
+            .handleDeeplinking(shouldHandleDeeplinking())
+            .shouldAttachEngineToActivity(shouldAttachEngineToActivity())
+            .destroyEngineWithFragment(shouldDestroyEngineWithHost())
+            .shouldDelayFirstAndroidViewDraw(surface)
+            .shouldAutomaticallyHandleOnBackPressed(true)
+            .build()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Read BEFORE ensureEngine: true means this Activity attaches to a Dart side
@@ -49,6 +72,12 @@ class MainActivity : FlutterFragmentActivity() {
         activityAttached = true
         clearPendingHeadlessBoot()
         super.onCreate(savedInstanceState)
+        // A new window starts with white status icons, and Dart does not repeat a
+        // style it has already sent.
+        if (engineOutlivedActivity) {
+            MethodChannel(engine.dartExecutor.binaryMessenger, WINDOW_CHANNEL)
+                .invokeMethod("created", null)
+        }
         // Opened again from the launcher after the app was closed: the retained engine
         // still has whatever screen was on top (issue #650), where iOS — whose process
         // ends — would start fresh on the saved tab. Ask Dart to close those screens.

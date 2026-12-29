@@ -3,6 +3,7 @@ package wtf.openstrap.openstrap_edge
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
@@ -27,11 +28,18 @@ class SleepWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
+        for (id in appWidgetIds) {
+            appWidgetManager.updateAppWidget(id, StrapWidgets.bySize(appWidgetManager, id, listOf(
+                SizeF(110f, 110f) to build(context, widgetData, tall = false),
+                SizeF(130f, 145f) to build(context, widgetData, tall = true),
+            )))
+        }
+    }
+
+    private fun build(context: Context, widgetData: SharedPreferences, tall: Boolean): RemoteViews {
         val w = StrapWidgets
         val pal = w.pal(widgetData)
-        val fresh = w.fresh(widgetData)
-
-        val views = if (!fresh) {
+        val views = if (!w.fresh(widgetData)) {
             RemoteViews(context.packageName, R.layout.widget_openstrap_nodata).apply {
                 setTextColor(R.id.nodata_title, pal.ink)
                 setTextColor(R.id.nodata_body, pal.inkMuted)
@@ -40,18 +48,14 @@ class SleepWidgetProvider : HomeWidgetProvider() {
             val r = w.ring(widgetData, "sleep")
             val eff = w.readInt(widgetData, "sleep_efficiency", -1)
             RemoteViews(context.packageName, R.layout.widget_sleep).apply {
-                setImageViewBitmap(
-                    R.id.dial_sleep,
-                    w.dialBitmap(
-                        context, 52, 7f, pal.track, r.color(pal.sleep, pal), r.frac,
-                        R.drawable.ic_widget_sleep,
-                    ),
+                w.numberDial(
+                    context, this,
+                    StrapWidgets.NumberDial(
+                        R.id.dial_sleep, R.id.val_sleep, R.id.cap_sleep, R.id.sub_sleep),
+                    context.getString(R.string.widget_sleep_label), r, pal.sleep,
+                    R.drawable.ic_widget_sleep, if (tall) (if (r.why.isEmpty()) 92 else 56) else (if (r.why.isEmpty()) 54 else 32),
+                    pal,
                 )
-                setTextColor(R.id.cap_sleep, pal.inkMuted)
-                setTextViewText(R.id.val_sleep, r.value)
-                setTextColor(R.id.val_sleep, if (r.measured) pal.ink else pal.ink2)
-                setTextViewText(R.id.sub_sleep, r.sub)
-                setTextColor(R.id.sub_sleep, pal.inkMuted)
                 // Efficiency when the night has one, the reason when it does
                 // not, and nothing at all when there is neither — never a dash.
                 val foot = when {
@@ -66,6 +70,6 @@ class SleepWidgetProvider : HomeWidgetProvider() {
         }
         views.setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
         views.setOnClickPendingIntent(R.id.widget_root, w.openAppIntent(context))
-        for (id in appWidgetIds) appWidgetManager.updateAppWidget(id, views)
+        return views
     }
 }

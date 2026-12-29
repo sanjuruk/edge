@@ -364,10 +364,15 @@ class _JournalComposeState extends State<_JournalEditor> {
       child: Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
-            NavBar(l?.journalComposeTitle ?? 'Journal',
-                sub: displayDay(_date, l), onBack: () => Navigator.of(c).maybePop()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: S.x4),
+              child: NavBar(l?.journalComposeTitle ?? 'Journal',
+                  sub: displayDay(_date, l),
+                  onBack: () => Navigator.of(c).maybePop()),
+            ),
             Expanded(
               child: Shown.failed(c, _model.key)
                   ? ListView(
@@ -392,7 +397,7 @@ class _JournalComposeState extends State<_JournalEditor> {
                       value: Shown.has(c, _model.key) ? true : null,
                       shape: () => false,
                       body: (read) => ListView(
-                      padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x8),
+                      padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x8)),
                       children: [
                         MoodPicker(
                           value: _values['mood']?.value.round(),

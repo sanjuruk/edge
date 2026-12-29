@@ -36,9 +36,8 @@
                     android:id="@+id/cap_recovery"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="8sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.05"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="11sp"
                     android:maxLines="1" />
 
                 <TextView
@@ -78,9 +77,8 @@
                     android:id="@+id/cap_strain"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="8sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.05"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="11sp"
                     android:maxLines="1" />
 
                 <TextView
@@ -120,9 +118,8 @@
                     android:id="@+id/cap_sleep"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="8sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.05"
+                    android:fontFamily="sans-serif-medium"
+                    android:textSize="11sp"
                     android:maxLines="1" />
 
                 <TextView

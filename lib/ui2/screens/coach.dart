@@ -1740,6 +1740,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -1749,7 +1750,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: pad,
+                padding: pagePad(c, pad),
                 // Keep the picker/form boundary laid out across fast scrolls.
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
