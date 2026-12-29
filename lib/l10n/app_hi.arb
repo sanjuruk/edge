@@ -1094,7 +1094,7 @@
   "metricDetailNotShownTitle": "ट्रेंड के रूप में नहीं दिखाया गया",
   "metricDetailNothingRecordedToday": "आज कुछ भी दर्ज नहीं हुआ",
   "metricDetailNoHistoryYet": "{metric} के लिए अभी तक कोई इतिहास नहीं",
-  "metricDetailNoValueYetWiderRanges": "आज अभी कोई मान नहीं। पिछले दिन ऊपर की अवधियों में हैं।",
+  "metricDetailNoValueYetWiderRanges": "पिछले दिन ऊपर की दूसरी समयसीमाओं में हैं।",
   "metricDetailWearBandFix": "सीरीज़ शुरू करने के लिए रातभर अपना डिवाइस पहनें",
   "metricDetailHrvRefusedTitle": "पिछली रात का HRV नहीं",
   "metricDetailHrvRefusedBody": "आपके बैंड की धड़कन की रीडिंग इतनी असमान थी कि आपकी साँस को माप के शोर से अलग नहीं किया जा सका, इसलिए अनुमान लगाने के बजाय हमने इसे खाली छोड़ दिया।",

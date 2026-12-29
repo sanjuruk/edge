@@ -5422,7 +5422,7 @@
       }
     }
   },
-  "metricDetailNoValueYetWiderRanges": "No value yet today. Earlier days are in the ranges above.",
+  "metricDetailNoValueYetWiderRanges": "Earlier days are under the other ranges above.",
   "@metricDetailNoValueYetWiderRanges": {
     "description": "Empty-state body: today has not produced a value but wider ranges above have data."
   },

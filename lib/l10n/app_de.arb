@@ -1128,7 +1128,7 @@
   "metricDetailNotShownTitle": "Nicht als Trend angezeigt",
   "metricDetailNothingRecordedToday": "Heute nichts aufgezeichnet",
   "metricDetailNoHistoryYet": "Noch kein Verlauf für {metric}",
-  "metricDetailNoValueYetWiderRanges": "Heute noch kein Wert. Frühere Tage findest du in den Zeiträumen oben.",
+  "metricDetailNoValueYetWiderRanges": "Frühere Tage findest du in den anderen Zeiträumen oben.",
   "metricDetailWearBandFix": "Trag dein Gerät über Nacht, damit die Aufzeichnung beginnt",
   "metricDetailHrvRefusedTitle": "Keine HRV für letzte Nacht",
   "metricDetailHrvRefusedBody": "Die Herzschlagmessungen deines Bands waren zu ungleichmäßig, um deine Atmung von Messrauschen zu unterscheiden. Deshalb haben wir den Wert leer gelassen, statt zu raten.",

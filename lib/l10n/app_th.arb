@@ -5075,7 +5075,7 @@
       }
     }
   },
-  "metricDetailNoValueYetWiderRanges": "วันนี้ยังไม่มีค่า ดูวันก่อนหน้าได้ในช่วงเวลาด้านบน",
+  "metricDetailNoValueYetWiderRanges": "วันก่อนหน้าอยู่ในช่วงเวลาอื่นด้านบน",
   "@metricDetailNoValueYetWiderRanges": {
     "description": "Empty-state body: today has not produced a value but wider ranges above have data."
   },

@@ -1012,10 +1012,9 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
                         nounInSentence(l, uiText(context, spec.title)),
                       ) ??
                       'No history for ${nounInSentence(l, uiText(context, spec.title))} yet'),
-                win == 1 && all.isNotEmpty
+                win == 1 && all.isNotEmpty && _offered(d) > 1
                     ? (l?.metricDetailNoValueYetWiderRanges ??
-                        'No value yet today. Earlier days are in the ranges '
-                            'above.')
+                        'Earlier days are under the other ranges above.')
                     : '',
             // Today opens first now, so this card is what someone with months
             // of history sees on a morning before the derive lands. Telling

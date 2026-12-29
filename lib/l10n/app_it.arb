@@ -1133,7 +1133,7 @@
   "metricDetailNotShownTitle": "Non mostrato come andamento",
   "metricDetailNothingRecordedToday": "Niente registrato oggi",
   "metricDetailNoHistoryYet": "Ancora nessuna cronologia per {metric}",
-  "metricDetailNoValueYetWiderRanges": "Oggi ancora nessun valore. I giorni precedenti sono negli intervalli qui sopra.",
+  "metricDetailNoValueYetWiderRanges": "I giorni precedenti sono negli altri intervalli qui sopra.",
   "metricDetailWearBandFix": "Indossa il dispositivo durante la notte per avviare la serie",
   "metricDetailHrvRefusedTitle": "Nessuna HRV per la notte scorsa",
   "metricDetailHrvRefusedBody": "Le letture del battito della tua fascia erano troppo irregolari per distinguere il respiro dal rumore di misura, quindi l’abbiamo lasciata vuota invece di tirare a indovinare.",

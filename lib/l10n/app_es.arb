@@ -1096,7 +1096,7 @@
   "metricDetailNotShownTitle": "No se muestra como tendencia",
   "metricDetailNothingRecordedToday": "Nada registrado hoy",
   "metricDetailNoHistoryYet": "Aún no hay historial de {metric}",
-  "metricDetailNoValueYetWiderRanges": "Hoy aún no hay valor. Los días anteriores están en los rangos de arriba.",
+  "metricDetailNoValueYetWiderRanges": "Los días anteriores están en los otros rangos de arriba.",
   "metricDetailWearBandFix": "Usa tu dispositivo toda la noche para iniciar la serie",
   "metricDetailHrvRefusedTitle": "Sin VFC de anoche",
   "metricDetailHrvRefusedBody": "Las lecturas de latidos de tu banda fueron demasiado irregulares para distinguir tu respiración del ruido de medición, así que lo dejamos en blanco en lugar de adivinar.",

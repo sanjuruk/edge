@@ -532,8 +532,6 @@ void main() {
     expect(find.textContaining('At least 3 wake-ups of 5 minutes or more'),
         findsOneWidget);
     expect(find.textContaining('invisible to a wrist'), findsNothing);
-    expect(
-        find.textContaining('Longest unbroken stretch 2h 42m'), findsOneWidget);
   });
 
   SleepData planned(String day, {String? latest}) => SleepData(

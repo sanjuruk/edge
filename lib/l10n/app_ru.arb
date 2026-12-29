@@ -2328,7 +2328,7 @@
       }
     }
   },
-  "metricDetailNoValueYetWiderRanges": "За сегодня значения ещё нет. Прошлые дни — в периодах выше.",
+  "metricDetailNoValueYetWiderRanges": "Прошлые дни — в других периодах выше.",
   "metricDetailWearBandFix": "Носите устройство ночью для начала ряда",
   "metricDetailHrvRefusedTitle": "Нет ВСР за прошлую ночь",
   "metricDetailHrvRefusedBody": "Показания пульса с браслета были слишком неровными, чтобы отличить дыхание от шума измерений, поэтому мы оставили значение пустым, а не стали угадывать.",
