@@ -811,29 +811,14 @@ class _EcgDetailScreenState extends State<EcgDetailScreen> {
     final cfg = c.read<CoachConfig>();
     if (!cfg.isPrivateEndpoint) {
       final host = Uri.tryParse(cfg.apiBase)?.host ?? cfg.apiBase;
-      final ok = await showDialog<bool>(
-        context: c,
-        builder: (dc) => AlertDialog(
-          title: Text(
-            l?.ecgAnalyzeCloudTitle ?? 'Send this reading to your model?',
-          ),
-          content: Text(
-            l?.ecgAnalyzeCloudBody(host, cfg.model) ??
-                'The reading summary and the full waveform (every sample the '
-                    'band recorded, 100 per second) will be sent to $host as '
-                    '${cfg.model}. No raw frames, no band serial.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dc).pop(false),
-              child: Text(l?.ecgCancel ?? 'Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dc).pop(true),
-              child: Text(l?.ecgContinue ?? 'Continue'),
-            ),
-          ],
-        ),
+      final ok = await askFirst(
+        c,
+        title: l?.ecgAnalyzeCloudTitle ?? 'Send this reading to your model?',
+        body: l?.ecgAnalyzeCloudBody(host, cfg.model) ??
+            'The reading summary and the full waveform (every sample the '
+                'band recorded, 100 per second) will be sent to $host as '
+                '${cfg.model}. No raw frames, no band serial.',
+        yes: l?.ecgContinue ?? 'Continue',
       );
       if (ok != true || !c.mounted) return;
     }
@@ -913,21 +898,11 @@ class _EcgDetailScreenState extends State<EcgDetailScreen> {
   Future<void> _delete(BuildContext c) async {
     if (_sharingIds.contains(widget.data.reading.id)) return;
     final l = AppLocalizations.of(c);
-    final ok = await showDialog<bool>(
-      context: c,
-      builder: (dc) => AlertDialog(
-        title: Text(l?.ecgDelete ?? 'Delete reading'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dc).pop(false),
-            child: Text(l?.ecgCancel ?? 'Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dc).pop(true),
-            child: Text(l?.ecgDelete ?? 'Delete reading'),
-          ),
-        ],
-      ),
+    final ok = await askFirst(
+      c,
+      title: l?.ecgDelete ?? 'Delete reading',
+      yes: l?.reportDelete ?? 'Delete',
+      destructive: true,
     );
     if (ok != true || !c.mounted) return;
     // A share may have started while the dialog was open. From here on a

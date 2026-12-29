@@ -3781,10 +3781,18 @@ class NavBar extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 52),
       child: Row(
         children: [
-          Pressable(
-            onTap: onBack ?? () => Navigator.maybePop(c),
-            semanticLabel: AppLocalizations.of(c)?.supplementNavBack ?? 'Back',
-            child: Icon(LucideIcons.chevronLeft, size: 24, color: p.ink),
+          // As wide as the other end, so the title stays in the middle.
+          SizedBox(
+            width: math.max(S.tap, trailingWidth),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Pressable(
+                onTap: onBack ?? () => Navigator.maybePop(c),
+                semanticLabel:
+                    AppLocalizations.of(c)?.supplementNavBack ?? 'Back',
+                child: Icon(LucideIcons.chevronLeft, size: 24, color: p.ink),
+              ),
+            ),
           ),
           Expanded(
             child: Padding(

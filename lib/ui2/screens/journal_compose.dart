@@ -341,21 +341,11 @@ class _JournalComposeState extends State<_JournalEditor> {
       canPop: !_dirty || _saving,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final discard = await showDialog<bool>(
-          context: c,
-          builder: (dc) => AlertDialog(
-            title: Text(l?.journalComposeDiscardTitle ?? 'Discard this entry?'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dc, false),
-                child: Text(l?.actionCancel ?? 'Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(dc, true),
-                child: Text(l?.activityDiscard ?? 'Discard'),
-              ),
-            ],
-          ),
+        final discard = await askFirst(
+          c,
+          title: l?.journalComposeDiscardTitle ?? 'Discard this entry?',
+          yes: l?.activityDiscard ?? 'Discard',
+          destructive: true,
         );
         if (discard == true && c.mounted) Navigator.of(c).pop();
       },

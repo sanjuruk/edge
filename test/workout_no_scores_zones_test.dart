@@ -260,7 +260,8 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('Try again'));
       await t.pumpAndSettle();
-      expect(repo.asked.length, before + 7);
+      // The seven days, and today again for the zone minutes row above.
+      expect(repo.asked.length, before + 8);
     });
 
     testWidgets('no zone boundaries also name zones you set yourself',
@@ -277,7 +278,8 @@ void main() {
     await _scrollTo(t, 'Training load');
     expect(find.text('Training load'), findsOneWidget);
     expect(find.text('Time in zones'), findsNothing);
-    expect(repo.asked, isEmpty);
+    // Today, for the zone minutes row; not the week.
+    expect(repo.asked, [dayLabelOf(DateTime.now())]);
 
     VitalsOnlyMode.instance.set(true);
     addTearDown(() => VitalsOnlyMode.instance.set(false));

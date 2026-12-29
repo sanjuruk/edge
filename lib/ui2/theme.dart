@@ -763,6 +763,10 @@ ThemeData buildTheme(Brightness b) {
       cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.ink2),
       confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.tint),
     ),
+    // The seeded scheme's handle is a dark olive bar on every sheet.
+    bottomSheetTheme: BottomSheetThemeData(
+        dragHandleColor: p.ink3.withValues(alpha: .45),
+        dragHandleSize: const Size(36, 5)),
     pageTransitionsTheme: PageTransitionsTheme(builders: {
       for (final e in const PageTransitionsTheme().builders.entries)
         e.key: _Gated(e.value),
