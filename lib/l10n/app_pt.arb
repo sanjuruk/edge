@@ -4898,5 +4898,7 @@
   "activityZoneMinutes": "Minutos em zonas",
   "usualSoFar": "Hoje até agora",
   "healthTrack": "Registrar",
-  "healthLogRow": "Anote comida, água ou medicação"
+  "healthLogRow": "Anote comida, água ou medicação",
+  "shellSessionRunning": "Sessão em andamento",
+  "shellSessionFinish": "Sessão em andamento. Toque para encerrar"
 }

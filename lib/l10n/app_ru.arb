@@ -10842,5 +10842,7 @@
   "activityZoneMinutes": "Минуты в зонах",
   "usualSoFar": "Сегодня на данный момент",
   "healthTrack": "Записи",
-  "healthLogRow": "Записать еду, воду или лекарства"
+  "healthLogRow": "Записать еду, воду или лекарства",
+  "shellSessionRunning": "Тренировка идёт",
+  "shellSessionFinish": "Тренировка идёт. Нажмите, чтобы завершить"
 }

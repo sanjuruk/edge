@@ -4912,5 +4912,7 @@
   "activityZoneMinutes": "Minutes en zones",
   "usualSoFar": "Aujourd’hui jusqu’ici",
   "healthTrack": "Suivre",
-  "healthLogRow": "Noter repas, eau ou médicaments"
+  "healthLogRow": "Noter repas, eau ou médicaments",
+  "shellSessionRunning": "Séance en cours",
+  "shellSessionFinish": "Séance en cours. Touchez pour terminer"
 }

@@ -21339,5 +21339,13 @@
   "healthLogRow": "Log food, water or medication",
   "@healthLogRow": {
     "description": "Row under Track that opens the log sheet."
+  },
+  "shellSessionRunning": "Session running",
+  "@shellSessionRunning": {
+    "description": "Under the activity name on the bar that leads back to a workout in progress."
+  },
+  "shellSessionFinish": "Session running. Tap to finish",
+  "@shellSessionFinish": {
+    "description": "The bar for a workout in progress that this version cannot draw. A tap ends it."
   }
 }

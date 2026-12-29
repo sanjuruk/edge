@@ -4912,5 +4912,7 @@
   "activityZoneMinutes": "ज़ोन मिनट",
   "usualSoFar": "आज अब तक",
   "healthTrack": "ट्रैक करें",
-  "healthLogRow": "भोजन, पानी या दवा दर्ज करें"
+  "healthLogRow": "भोजन, पानी या दवा दर्ज करें",
+  "shellSessionRunning": "सेशन चल रहा है",
+  "shellSessionFinish": "सेशन चल रहा है। खत्म करने के लिए टैप करें"
 }

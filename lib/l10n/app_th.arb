@@ -18412,5 +18412,7 @@
   "activityZoneMinutes": "เวลาใน Zone (นาที)",
   "usualSoFar": "วันนี้จนถึงตอนนี้",
   "healthTrack": "บันทึก",
-  "healthLogRow": "บันทึกอาหาร น้ำ หรือยา"
+  "healthLogRow": "บันทึกอาหาร น้ำ หรือยา",
+  "shellSessionRunning": "กำลังออกกำลังกาย",
+  "shellSessionFinish": "กำลังออกกำลังกาย แตะเพื่อจบ"
 }

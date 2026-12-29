@@ -840,8 +840,10 @@ class _LiveSessionBar extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
+    final l = AppLocalizations.of(c);
     final app = c.read<AppState>();
     final a = _activityFor(app);
+    final running = l?.shellSessionRunning ?? 'Session running';
     // A session the app is holding but this build cannot draw — an older
     // build's type key, say. Never nothing: the bar is the ONLY control that
     // can end an open session, and hiding it left the workout open forever
@@ -854,14 +856,15 @@ class _LiveSessionBar extends StatelessWidget {
           border: Border(top: BorderSide(color: p.line)),
         ),
         child: Pressable(
-          semanticLabel: 'Finish the session that is still running',
           onTap: () => app.stopWorkout(),
           child: Padding(
             padding:
                 const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
             child: Row(children: [
               Expanded(
-                child: Text('Session running — tap to finish',
+                child: Text(
+                    l?.shellSessionFinish ??
+                        'Session running. Tap to finish',
                     style: F.body.copyWith(color: p.ink)),
               ),
               Icon(LucideIcons.square, size: 18, color: p.ink3),
@@ -876,7 +879,7 @@ class _LiveSessionBar extends StatelessWidget {
         border: Border(top: BorderSide(color: p.line)),
       ),
       child: Pressable(
-        semanticLabel: 'Back to your ${a.name.toLowerCase()} session',
+        semanticLabel: '${a.displayName(c)}. $running',
         onTap: () => _resume(c),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -894,12 +897,12 @@ class _LiveSessionBar extends StatelessWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(a.name,
+                    Text(a.displayName(c),
                         style: F.body.copyWith(
                             color: p.ink, fontWeight: FontWeight.w600),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
-                    Text('Session running',
+                    Text(running,
                         style: F.over.copyWith(color: p.ink3)),
                   ]),
             ),

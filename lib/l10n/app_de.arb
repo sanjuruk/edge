@@ -4912,5 +4912,7 @@
   "activityZoneMinutes": "Zonenminuten",
   "usualSoFar": "Heute bisher",
   "healthTrack": "Erfassen",
-  "healthLogRow": "Essen, Wasser oder Medikamente eintragen"
+  "healthLogRow": "Essen, Wasser oder Medikamente eintragen",
+  "shellSessionRunning": "Einheit läuft",
+  "shellSessionFinish": "Einheit läuft. Zum Beenden tippen"
 }

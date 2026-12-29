@@ -220,7 +220,11 @@ class _AppShellState extends State<AppShell> {
             widget.glass
                 ? Padding(
                     padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x2),
-                    child: ClipRRect(borderRadius: R.rXl, child: banner))
+                    // Floating over the page, so it needs an edge of its own.
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(
+                            borderRadius: R.rXl, boxShadow: p.el(5)),
+                        child: ClipRRect(borderRadius: R.rXl, child: banner)))
                 : banner,
           if (widget.glass)
             GlassTabBar(

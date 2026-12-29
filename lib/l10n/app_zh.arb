@@ -4912,5 +4912,7 @@
   "activityZoneMinutes": "区间分钟数",
   "usualSoFar": "今天到目前为止",
   "healthTrack": "记录",
-  "healthLogRow": "记录饮食、饮水或用药"
+  "healthLogRow": "记录饮食、饮水或用药",
+  "shellSessionRunning": "训练进行中",
+  "shellSessionFinish": "训练进行中，点按结束"
 }
