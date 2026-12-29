@@ -64,6 +64,15 @@ void main() {
     expect(find.text('Good to go'), findsOneWidget);
   });
 
+  testWidgets('a past day is not told to rest today', (t) async {
+    await _show(t, _d(score: 12));
+    expect(find.text('12'), findsOneWidget);
+    expect(find.textContaining('Rest today'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Rest today')), findsNothing);
+    await _show(t, _d(score: 12), greeting: 'Good morning');
+    expect(find.text('Rest today'), findsOneWidget);
+  });
+
   for (final scale in [1.0, 1.3]) {
     testWidgets('the longest duration stays inside its ring at $scale', (t) async {
       await _show(
