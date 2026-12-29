@@ -37,6 +37,8 @@ void main() {
     expect(find.text(_why), findsOneWidget);
     expect(find.text('Recovery · Sleep'), findsOneWidget);
     expect(find.text('No resting heart rate'), findsNothing);
+    // Its tile stays, so the night arriving moves nothing below it.
+    expect(find.text('Heart rate'), findsOneWidget);
   });
 
   testWidgets('a scored night with no resting rate still says why', (t) async {

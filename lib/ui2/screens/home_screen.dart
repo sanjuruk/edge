@@ -97,7 +97,7 @@ import '../../theme/theme_switcher.dart' show themedRoute;
 import '../activity/day_strain.dart' show DayStrainDetail;
 import '../activity/share.dart' show shareOrigin;
 import '../profile/alarm.dart'
-    show AlarmArmState, alarmArmOf, alarmDoor;
+    show AlarmArmState, alarmArmOf, alarmDoor, alarmGlanceCard;
 import '../profile/devices.dart' show RePair, formatDayTime;
 import '../profile/profile.dart';
 import '../profile/wearable_numbers.dart'
@@ -1260,10 +1260,10 @@ class RingTrio extends StatelessWidget {
   /// place of the Recovery and Strain scores. Sleep stays.
   final bool noScores;
 
-  /// The hello line, on today only. With it the card opens with the verdict;
-  /// a past day passes null and its word stays under its ring, except "Rest
-  /// today", which would be advice about a day already over.
-  final String? greeting;
+  /// On today the card opens with the verdict. A past day's word stays under
+  /// its ring, except "Rest today", which would be advice about a day already
+  /// over.
+  final bool isToday;
 
   /// The illness watch is on the page, so nothing here says all is normal.
   final bool watching;
@@ -1280,7 +1280,7 @@ class RingTrio extends StatelessWidget {
       this.reasons = true,
       this.onOpen,
       this.noScores = false,
-      this.greeting,
+      this.isToday = false,
       this.watching = false,
       this.onSync,
   });
@@ -1323,7 +1323,7 @@ class RingTrio extends StatelessWidget {
       );
     }
     final waiting = Shown.waiting(c, HomeRingKind.recovery);
-    final said = greeting == null || noScores || waiting
+    final said = !isToday || noScores || waiting
         ? null
         : verdict(Shown.data<HomeData>(c, HomeRingKind.recovery) ?? d, l);
     final rings = [
@@ -1331,11 +1331,11 @@ class RingTrio extends StatelessWidget {
         // The word is the headline, so its place under the ring says the scale.
         // The same while it loads, so the card opens at its loaded height.
         if (k == HomeRingKind.recovery &&
-            (said != null || waiting && greeting != null && !noScores))
+            (said != null || waiting && isToday && !noScores))
           ring(k).withSub(l?.homeRecoveryOf100 ?? 'of 100')
         // "Rest today" is advice, and a past day is over.
         else if (k == HomeRingKind.recovery &&
-            greeting == null &&
+            !isToday &&
             !waiting &&
             verdict(Shown.data<HomeData>(c, k) ?? d, l) != null &&
             restDay(Shown.data<HomeData>(c, k) ?? d))
@@ -1405,16 +1405,19 @@ class RingTrio extends StatelessWidget {
     return Surface(
       elevation: 2,
       child: Column(children: [
-        if (greeting case final hello?) ...[
-          _Hello(hello,
+        // Vitals only never has a verdict, so it has no place for one.
+        if (isToday && !noScores) ...[
+          _Verdict(
               verdict: said,
               reasons: said == null
                   ? const []
                   : verdictReasons(l, d, overnightAgainstUsual(d, l),
                       watching: watching),
-              plain: noScores,
               // Held at its loaded height while the score is read.
-              waiting: waiting && !noScores),
+              state: d.recoveryState,
+              failed: d.failedRings.contains(HomeRingKind.recovery),
+              explained: !reasons,
+              waiting: waiting),
           const SizedBox(height: S.x4),
         ],
         // Rows replace columns by locale, text scale and width only, never by
@@ -1457,38 +1460,47 @@ class RingTrio extends StatelessWidget {
 }
 
 /// The top of the rings card: the one thing the night says about today, and
-/// under it what moved. With no settled recovery it is the hello.
+/// under it what moved. With no settled recovery it says so.
 ///
 /// One line each, held in every state, so a score landing swaps the words and
 /// leaves the rings where they are. Large text wraps instead.
-class _Hello extends StatelessWidget {
-  final String hello;
+class _Verdict extends StatelessWidget {
   final String? verdict;
+
+  /// [HomeData.recoveryState], for the words that stand in for a verdict.
+  final String? state;
+
+  /// The score could not be read.
+  final bool failed;
+
+  /// A card under the rings already has the whole sentence.
+  final bool explained;
 
   /// What moved, longest first: the first that fits on the line is shown.
   final List<String> reasons;
   final bool waiting;
 
-  /// No line under the hello: Vitals only never has a verdict to explain.
-  final bool plain;
-  const _Hello(this.hello,
+  const _Verdict(
       {this.verdict,
+      this.state,
+      this.failed = false,
+      this.explained = false,
       this.reasons = const [],
-      this.waiting = false,
-      this.plain = false});
+      this.waiting = false});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final big = bigText(c);
-    Widget head(String text, [Key? key]) {
+    final l = AppLocalizations.of(c);
+    Widget head(String text, {Key? key, TextStyle? style}) {
       final t = Text(text,
           key: key,
           maxLines: big ? null : 1,
-          style: F.t1.copyWith(color: p.ink));
+          style: style ?? F.t1.copyWith(color: p.ink));
       return big
           ? t
-          // The line keeps its height when a long name makes the text smaller.
+          // The line keeps its height whatever it says.
           : SizedBox(
               height: MediaQuery.textScalerOf(c)
                   .scale(F.t1.fontSize! * F.t1.height!),
@@ -1506,48 +1518,42 @@ class _Hello extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (word == null)
-          head(hello)
+          head(
+              failed
+                  ? l?.wellnessLoadFailedTitle ?? 'This could not be read'
+                  : recoveryStateWord(state, l) == null
+                      ? explained
+                          ? l?.homeReadinessNotScored ?? 'Not scored'
+                          : l?.homeReadinessNotScoredTitle ??
+                              'Recovery is not scored today'
+                      : l?.homeOvernightBuilding ??
+                          'Last night is still being worked out.',
+              style: F.head.copyWith(color: p.ink2))
         else
           Slow(
             section: HomeRingKind.recovery,
-            child: head(word, const ValueKey('home-verdict')),
+            child: head(word, key: const ValueKey('home-verdict')),
           ),
-        if (!plain) ...[
-          const SizedBox(height: 2),
-          Slow(
-            section: HomeSection.core,
-            child: LayoutBuilder(builder: (c, box) {
-              final said = verdict == null ? const <String>[] : reasons;
-              return Text(
-                  said.isEmpty
-                      ? (waiting ? '0' * 24 : ' ')
-                      : big
-                          ? said.first
-                          : said.firstWhere((s) => _fits(c, s, style, box.maxWidth),
-                              orElse: () => said.last),
-                  key: const ValueKey('home-reason'),
-                  maxLines: big ? null : 1,
-                  overflow: big ? null : TextOverflow.ellipsis,
-                  style: style);
-            }),
-          ),
-        ],
+        const SizedBox(height: 2),
+        Slow(
+          section: HomeSection.core,
+          child: LayoutBuilder(builder: (c, box) {
+            final said = verdict == null ? const <String>[] : reasons;
+            return Text(
+                said.isEmpty
+                    ? (waiting ? '0' * 24 : ' ')
+                    : big
+                        ? said.first
+                        : said.firstWhere((s) => textFits(c, s, style, box.maxWidth),
+                            orElse: () => said.last),
+                key: const ValueKey('home-reason'),
+                maxLines: big ? null : 1,
+                overflow: big ? null : TextOverflow.ellipsis,
+                style: style);
+          }),
+        ),
       ]),
     );
-  }
-
-  static bool _fits(
-      BuildContext c, String text, TextStyle style, double width) {
-    final painter = TextPainter(
-      text: TextSpan(
-          text: text, style: DefaultTextStyle.of(c).style.merge(style)),
-      textDirection: Directionality.of(c),
-      textScaler: MediaQuery.textScalerOf(c),
-      maxLines: 1,
-    )..layout();
-    final fits = painter.width <= width;
-    painter.dispose();
-    return fits;
   }
 }
 
@@ -3636,6 +3642,14 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  String? _nameOf(BuildContext c) {
+    try {
+      return c.select<AppState, String?>((a) => a.user?['name']?.toString());
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Morning / afternoon / evening / night. One split at 18:00 greeted 00:30
   /// and 15:40 alike with "Good morning".
   String _greeting(int h, AppLocalizations? l) => switch (h) {
@@ -3707,13 +3721,11 @@ class _HomeScreenState extends State<HomeScreen>
         !RingTrio.has(d, noScores: VitalsOnlyMode.instance.on) &&
         noBandCard(c, l) == null;
 
-    final vitals = mask || VitalsOnlyMode.instance.on
-        ? const <Vital>[]
-        : overnightAgainstUsual(d, l, unitsOf(c));
     final word = _greeting(widget.hour ?? DateTime.now().hour, l);
-    final hello = !isToday
-        ? null
-        : d.name == null || d.name!.isEmpty ? word : '$word, ${d.name}';
+    // The app knows the name before the day is read, so the title does not
+    // change once the numbers arrive.
+    final name = _nameOf(c) ?? d.name ?? '';
+    final hello = name.isEmpty ? word : '$word, $name';
 
     void open(HomeRingKind k) => go(
         c,
@@ -3777,7 +3789,7 @@ class _HomeScreenState extends State<HomeScreen>
 
     return _refreshable(ListView(padding: tabPad(c), children: [
       DayNav(
-        title: l?.tabToday ?? 'Today',
+        title: hello,
         titleIsDay: true,
         day: _day ?? (mask ? todayLabel() : d.dayId),
         // Today too before it has numbers, or a step back is a one-way trip.
@@ -3845,7 +3857,7 @@ class _HomeScreenState extends State<HomeScreen>
         RingTrio(
           key: const ValueKey('home-rings'),
           d: d,
-          greeting: hello,
+          isToday: isToday,
           watching: watching,
           noScores: VitalsOnlyMode.instance.on,
           // The card under them says why.
@@ -3903,7 +3915,7 @@ class _HomeScreenState extends State<HomeScreen>
           RingTrio(
             key: const ValueKey('home-rings'),
             d: d,
-            greeting: hello,
+            isToday: isToday,
             watching: watching,
             noScores: VitalsOnlyMode.instance.on,
             onSync: isToday && noBandCard(c, l) == null ? _syncOf(c) : null,
@@ -3974,18 +3986,25 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           const SizedBox(height: S.x3),
         ],
-        // Vitals only has no rows here: its rings are these same vitals.
-        if (vitals.isNotEmpty) ...[
-          Section(
-            l?.sleepDetailVersusUsualSection ?? 'Against your usual',
-            Slow(
-              section: HomeSection.core,
-              child: AgainstUsualCard(vitals,
-                  onOpen: (k) => go(c,
-                      isToday ? MetricDetail(k) : metricDayScreen(k, _day!))),
+        // ── at a glance ──
+        // First, in the first weeks too: resting HR, steps and the night's
+        // sleep are real from night one, so they lead and the "what arrives
+        // when" card follows them.
+        Section(l?.homeAtAGlance ?? 'At a glance',
+            _glance(c, d, isToday: isToday, pending: mask),
+            key: const ValueKey('home-glance'),
             ),
-            key: const ValueKey('home-usual'),
-          ),
+        const SizedBox(height: S.x3),
+        if (firstWeeks) ...[
+          Slow(section: HomeSection.core, child: firstWeekCard(c,
+              days: _days.length,
+              nightSeen: !d.sleepMin.isEmpty ||
+                  d.heldOverNight != null ||
+                  _days.length > 1,
+              strainScored: !d.strain.isEmpty,
+              recoveryNightsLeft: recoveryNightsLeft,
+                ),
+              ),
           const SizedBox(height: S.x3),
         ],
 
@@ -4030,30 +4049,6 @@ class _HomeScreenState extends State<HomeScreen>
       if (!bare) const CommunityNudge(),
       if (!bare) ...[
 
-        // ── at a glance ──
-        // First, in the first weeks too: resting HR, steps and the night's
-        // sleep are real from night one, so they lead and the "what arrives
-        // when" card follows them.
-        Section(l?.homeAtAGlance ?? 'At a glance',
-            _glance(c, d,
-                isToday: isToday,
-                pending: mask,
-                rhrShown: vitals.any((v) => v.key == 'resting_hr')),
-            key: const ValueKey('home-glance'),
-            ),
-        if (firstWeeks) ...[
-          const SizedBox(height: S.x3),
-          Slow(section: HomeSection.core, child: firstWeekCard(c,
-              days: _days.length,
-              nightSeen: !d.sleepMin.isEmpty ||
-                  d.heldOverNight != null ||
-                  _days.length > 1,
-              strainScored: !d.strain.isEmpty,
-              recoveryNightsLeft: recoveryNightsLeft,
-                ),
-              ),
-        ],
-
         // ── the ways on from here ──
         //
         // DOORS, NOT CARDS, and that is what keeps them on the right side of
@@ -4067,7 +4062,8 @@ class _HomeScreenState extends State<HomeScreen>
       ],
 
       // ── sleep and the next alarm: the same doors ──
-      // Only on a bare day: otherwise they are in the group of doors above.
+      // Only on a bare day: otherwise the alarm is a tile in "At a glance" and
+      // sleep has its ring.
       if (bare) ...[
         const SizedBox(height: S.x3),
         RowGroup([
@@ -4218,7 +4214,6 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _glance(BuildContext c, HomeData d, {required bool isToday, bool pending = false,
-      bool rhrShown = false,
   }) {
     final l = AppLocalizations.of(c);
     // Each ring's tiles draw from that ring's own section.
@@ -4227,9 +4222,13 @@ class _HomeScreenState extends State<HomeScreen>
     final cards = <Widget>[];
     final absent = <StatusCard>[];
 
+    // [none] keeps the tile of a number that is missing: the four hold their
+    // places, and the card under them gives the reason.
     void add(Metric m, Widget Function() card, StatusCard? Function() gap, {bool waiting = false,
+      Widget? none,
     }) {
       if (m.isEmpty && !waiting) {
+        if (none != null) cards.add(none);
         final s = gap();
         if (s != null) absent.add(s);
       } else {
@@ -4256,12 +4255,11 @@ class _HomeScreenState extends State<HomeScreen>
     // Sleep is a RING now, duration and all — the card here was the same
     // number twice on one screen, and the ring is the one that says what the
     // duration was measured against.
-    // Nor when the rows just above already carry it.
     // With the night itself missing, the rings above already say why.
     final nightMissing =
         resting.rhr.value == null &&
         (d.heldOverNight != null || d.overnightBuilding);
-    if (!noScores && !rhrShown && !nightMissing) {
+    if (!noScores) {
       add(
         resting.rhr,
         () => SignalCard(LucideIcons.heart, C.red, l?.homeHeartRate ?? 'Heart rate',
@@ -4289,12 +4287,25 @@ class _HomeScreenState extends State<HomeScreen>
         // resting rate, picked by a human writing copy. Only the branch the
         // screen can actually see is stated; the other defers to the note, or to
         // saying it does not know.
-        () => StatusCard.forMetric(l?.homeNoRestingHr ?? 'No resting heart rate',
-          resting.rhr,
-            why: d.sleepMin.isEmpty
-                ? (l?.homeNoRestingHrWhy ??
-                    'Resting heart rate is read from sleep, and no sleep was recorded.')
-                : '',
+        () => nightMissing
+            ? null
+            : StatusCard.forMetric(
+                l?.homeNoRestingHr ?? 'No resting heart rate',
+                resting.rhr,
+                why: d.sleepMin.isEmpty
+                    ? (l?.homeNoRestingHrWhy ??
+                        'Resting heart rate is read from sleep, and no sleep was recorded.')
+                    : '',
+              ),
+        none: SignalCard(
+          LucideIcons.heart,
+          C.red,
+          l?.homeHeartRate ?? 'Heart rate',
+          '—',
+          sub: l?.homeRestingSub ?? 'Resting',
+          muted: true,
+          section: HomeRingKind.restingHr,
+          onTap: () => go(c, detail('resting_hr')),
         ),
         waiting:
             pending ||
@@ -4353,14 +4364,35 @@ class _HomeScreenState extends State<HomeScreen>
     ),
     );
     final energyFailed = d.failedRings.contains(HomeRingKind.strain);
-    // Missing with no reason to give: a tile like the one beside it.
-    if (activity.calories.isEmpty &&
-        whyFromNote(activity.calories.note) == null &&
-        needMessageFromNote(activity.calories.note) == null &&
-        !pending &&
-        !d.pendingRings.contains(HomeRingKind.strain) &&
-        !energyFailed) {
-      cards.add(SignalCard(
+    add(
+      activity.calories,
+      () => SignalCard(LucideIcons.flame, C.orange, l?.homeActiveEnergy ?? 'Active energy',
+          energyFailed ? '?' : thousands(activity.calories.value),
+          unit: 'kcal',
+          sub: energyFailed
+              ? ''
+              : activity.caloriesTotal.value == null
+                  ? (l?.homeCaloriesEstimated ?? 'Estimated')
+                  : (l?.homeCaloriesTotal(thousands(activity.caloriesTotal.value)) ??
+                      '${thousands(activity.caloriesTotal.value)} total'),
+          section: HomeRingKind.strain,
+          onTap: energyFailed ? null : () => go(c, detail('calories')),
+      ),
+      // No `why:`. It said "Needs your weight and age" — and the measured run
+      // printed that to a profile carrying both, because energy had gone absent
+      // for an entirely different reason that the card never asked for.
+      // With no reason to give, the tile alone says it.
+      () => whyFromNote(activity.calories.note) == null &&
+              needMessageFromNote(activity.calories.note) == null
+          ? null
+          : StatusCard.forMetric(l?.homeNoEnergyEstimate ?? 'No energy estimate',
+              activity.calories,
+            ),
+      // Held while the day is read: the tile is there from the start.
+      waiting: pending ||
+          d.pendingRings.contains(HomeRingKind.strain) ||
+          energyFailed,
+      none: SignalCard(
         LucideIcons.flame,
         C.orange,
         l?.homeActiveEnergy ?? 'Active energy',
@@ -4368,34 +4400,8 @@ class _HomeScreenState extends State<HomeScreen>
         sub: l?.homeStepsNotRecorded ?? 'Not recorded',
         section: HomeRingKind.strain,
         onTap: () => go(c, detail('calories')),
-      ));
-    } else {
-      add(
-        activity.calories,
-        () => SignalCard(LucideIcons.flame, C.orange, l?.homeActiveEnergy ?? 'Active energy',
-            energyFailed ? '?' : thousands(activity.calories.value),
-            unit: 'kcal',
-            sub: energyFailed
-                ? ''
-                : activity.caloriesTotal.value == null
-                    ? (l?.homeCaloriesEstimated ?? 'Estimated')
-                    : (l?.homeCaloriesTotal(thousands(activity.caloriesTotal.value)) ??
-                        '${thousands(activity.caloriesTotal.value)} total'),
-            section: HomeRingKind.strain,
-            onTap: energyFailed ? null : () => go(c, detail('calories')),
-        ),
-        // No `why:`. It said "Needs your weight and age" — and the measured run
-        // printed that to a profile carrying both, because energy had gone absent
-        // for an entirely different reason that the card never asked for.
-        () => StatusCard.forMetric(l?.homeNoEnergyEstimate ?? 'No energy estimate',
-          activity.calories,
-        ),
-        // Held while the day is read: the row is three across from the start.
-        waiting: pending ||
-            d.pendingRings.contains(HomeRingKind.strain) ||
-            energyFailed,
-      );
-    }
+      ),
+    );
     if (noScores) {
       final rrLabel = l?.healthRowRespRate ?? 'Respiratory rate';
       add(
@@ -4448,6 +4454,13 @@ class _HomeScreenState extends State<HomeScreen>
             section: HomeSection.core, onTap: () => go(c, detail('skin_temp')),
           ),
         );
+      }
+    }
+    // The next alarm is not a reading of the day, so only today carries it:
+    // "Tomorrow 07:30" under a day already over would be about a different day.
+    if (isToday) {
+      if (alarmArmOfContext(c) case final (DateTime?, AlarmArmState) a) {
+        cards.add(alarmGlanceCard(c, a.$1, a.$2));
       }
     }
     return LayoutBuilder(builder: (c, box) {
@@ -4630,15 +4643,12 @@ class _HomeScreenState extends State<HomeScreen>
     return planBody;
   }
 
-  /// The next alarm, the briefing and the whole day, in one group. The first
-  /// two are about today, so a past day has only the last.
+  /// The briefing and the whole day, in one group. The briefing is about
+  /// today, so a past day has only the last.
   Widget _doors(BuildContext c, HomeData d, {required bool isToday}) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
-    final alarm = isToday ? alarmArmOfContext(c) : null;
     final rows = <Widget>[
-      if (alarm case final (DateTime?, AlarmArmState) a)
-        Fast(child: alarmDoor(c, a.$1, a.$2, inCard: true)),
       if (isToday)
         Slow(section: HomeSection.core, child: _briefingDoor(c, d)),
       // With no rings drawn there is no sleep ring to tap.

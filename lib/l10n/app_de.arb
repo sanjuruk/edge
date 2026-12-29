@@ -99,6 +99,7 @@
   "alarmBuzzingTheBand": "Vibration ans Band gesendet",
   "alarmSentToBand": "Wecker ans Band gesendet",
   "alarmInThePast": "Dieser Zeitpunkt liegt in der Vergangenheit – der Wecker hat bereits geklingelt oder wurde verpasst",
+  "alarmGlanceInThePast": "Geklingelt oder verpasst",
   "alarmLaterToday": "Später heute",
   "alarmTomorrow": "Morgen",
   "alarmInDays": "In {days} Tagen",

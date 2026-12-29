@@ -35,6 +35,7 @@ import '../../state/app_state.dart';
 import '../../state/clock_format.dart' show formatClock, use24HourClock;
 import '../screens/home_screen.dart' show go, hm, weekdayShortName;
 import '../screens/metric_detail.dart' show detailLinkRow;
+import '../skeleton/shown.dart' show Fast;
 import '../ui2.dart';
 import 'profile.dart' show OnOffSwitch, SetRow;
 
@@ -97,6 +98,32 @@ Widget alarmDoor(BuildContext c, DateTime? at, AlarmArmState state,
           ? SetRow(LucideIcons.alarmClock, title,
               sub: sub, onTap: open)
           : detailLinkRow(c, LucideIcons.alarmClock, title, sub, open);
+    });
+
+/// The same facts as [alarmDoor], as an "At a glance" tile: the armed time
+/// (or "Not set") and, under it, which day and what we know about it. The
+/// icon takes the state's colour, so an unconfirmed alarm is not drawn in the
+/// same calm tone as a confirmed one.
+Widget alarmGlanceCard(BuildContext c, DateTime? at, AlarmArmState state,
+        {DateTime? now}) =>
+    _AlarmTick.wrap(at, now, (n) {
+      final l = AppLocalizations.of(c);
+      // Read from app state, not a screen's load model: never slow.
+      return Fast(child: SignalCard(
+        LucideIcons.alarmClock,
+        AlarmScreenView._stateColor(state),
+        l?.alarmNavTitle ?? 'Alarm',
+        at == null
+            ? (l?.alarmStateNotSet ?? 'Not set')
+            : AlarmScreenView._hhmm(at),
+        sub: at == null
+            ? (l?.alarmSetAnAlarm ?? 'Set an alarm')
+            : at.isAfter(n)
+                ? '${AlarmScreenView._whichDay(c, at, n)} · '
+                    '${AlarmScreenView._localizedStateLabel(c, state)}'
+                : (l?.alarmGlanceInThePast ?? 'Fired or missed'),
+        onTap: () => go(c, const AlarmScreen()),
+      ));
     });
 
 /// Rebuilds [build] at the two moments its text goes stale on its own: when

@@ -844,12 +844,11 @@ void main() {
           p.ink3);
 
       await pumpHome(vitals(provisional: false));
-      // Settled, it is one of the rows against your usual, once on the page.
-      expect(tile, findsNothing);
-      final row = find.widgetWithText(MetricRow, 'Resting heart rate');
+      // Settled, the same tile in full ink.
+      expect(tile, findsOneWidget);
       expect(
           t
-              .widget<Text>(find.descendant(of: row, matching: find.text('52')))
+              .widget<Text>(find.descendant(of: tile, matching: find.text('52')))
               .style!
               .color,
           p.ink);

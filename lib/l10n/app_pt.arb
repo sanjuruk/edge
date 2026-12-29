@@ -97,6 +97,7 @@
   "alarmBuzzingTheBand": "Vibração enviada à pulseira",
   "alarmSentToBand": "Alarme enviado à pulseira",
   "alarmInThePast": "No passado: já tocou ou foi perdido",
+  "alarmGlanceInThePast": "Tocou ou foi perdido",
   "alarmLaterToday": "Mais tarde hoje",
   "alarmTomorrow": "Amanhã",
   "alarmInDays": "Em {days} dias",

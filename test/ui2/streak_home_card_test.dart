@@ -3,6 +3,7 @@
 // debug and the card loses its number.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/ui2/skeleton/async_section.dart';
 import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
@@ -20,6 +21,27 @@ String _d(int back) {
 }
 
 void main() {
+  testWidgets('the mark is a row icon: ticked today, quiet while open', (t) async {
+    for (final done in [true, false]) {
+      final from = done ? 0 : 1;
+      final data = buildStreak(
+        minutesByDay: {for (var b = from; b < 12; b++) _d(b): 30},
+        workoutsByDay: {for (var b = from; b < 12; b++) _d(b): 1},
+        today: _d(0),
+        weekday: 1,
+      );
+      expect(data.doneToday, done);
+      await t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Scaffold(body: StreakHomeBadge(data))));
+      final icon = t.widget<Icon>(find.byType(Icon));
+      final p = P.of(t.element(find.byType(StreakHomeBadge)));
+      expect(icon.icon,
+          done ? LucideIcons.calendarCheck : LucideIcons.calendar);
+      expect(icon.color, done ? p.on(C.green) : p.ink3);
+    }
+  });
+
   testWidgets('the Home streak card shows its number under a ShownScope', (t) async {
     final data = buildStreak(
       minutesByDay: {for (var b = 0; b < 12; b++) _d(b): 30},

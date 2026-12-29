@@ -302,6 +302,10 @@
   "@alarmInThePast": {
     "description": "Which-day label: in the past."
   },
+  "alarmGlanceInThePast": "ปลุกไปแล้วหรือพลาดการปลุก",
+  "@alarmGlanceInThePast": {
+    "description": "Short form of alarmInThePast for the Home 'At a glance' alarm tile, which is half the screen wide."
+  },
   "alarmLaterToday": "ภายในวันนี้",
   "@alarmLaterToday": {
     "description": "Which-day label: later today."

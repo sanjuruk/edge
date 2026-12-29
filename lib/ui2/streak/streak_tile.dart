@@ -232,14 +232,22 @@ class _NextLine extends StatelessWidget {
   }
 }
 
-/// The shield alone, sized for [SignalCard.trailing] on Home. The lead builds
-/// the card; this is only its trailing slot.
+/// The mark on Today's streak line: a row icon like the ones around it. Ticked
+/// and green once today counts, quiet while it is still open. The awards keep
+/// their art on the streak's own screens.
 class StreakHomeBadge extends StatelessWidget {
   final StreakData data;
   const StreakHomeBadge(this.data, {super.key});
 
   @override
-  Widget build(BuildContext c) => ExcludeSemantics(child: streakArt(data, 28));
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return ExcludeSemantics(
+      child: data.doneToday
+          ? Icon(LucideIcons.calendarCheck, size: 20, color: p.on(C.green))
+          : Icon(LucideIcons.calendar, size: 20, color: p.ink3),
+    );
+  }
 }
 
 /// Today's streak, one line under the numbers. [Fast]: it is drawn from the

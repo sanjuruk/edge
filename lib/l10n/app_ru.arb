@@ -112,6 +112,7 @@
   "alarmBuzzingTheBand": "Вибрация отправлена на браслет",
   "alarmSentToBand": "Будильник отправлен на браслет",
   "alarmInThePast": "Время прошло — будильник уже сработал или был пропущен",
+  "alarmGlanceInThePast": "Сработал или пропущен",
   "alarmLaterToday": "Сегодня позже",
   "alarmTomorrow": "Завтра",
   "alarmInDays": "Через {days} дн.",

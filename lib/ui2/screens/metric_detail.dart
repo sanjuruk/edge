@@ -2221,7 +2221,7 @@ class DayNav extends StatelessWidget {
   /// The tab's name. Null under a nav bar.
   final String? title;
 
-  /// The title is the day itself: today by name, a past day by its date.
+  /// The title is the day itself: [title] for today, a past day by its date.
   final bool titleIsDay;
   final Widget? status;
 
@@ -2295,6 +2295,7 @@ class DayNav extends StatelessWidget {
         onTap: days.length < 2 ? null : choose,
         tapLabel: spoken,
         status: status,
+        wraps: titleIsDay && !past,
         actions: Row(mainAxisSize: MainAxisSize.min, children: [
           if (days.length >= 2) ...[previous, next, const SizedBox(width: S.x1)],
           const ProfileButton(),

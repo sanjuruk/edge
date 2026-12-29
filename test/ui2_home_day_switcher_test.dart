@@ -179,14 +179,16 @@ void main() {
       ),
     ));
     await _settle(t);
-    // Today: the title says so, and the picker under it gives the date.
-    expect(find.text('Today'), findsOneWidget);
+    // Today: the title greets, and the picker under it gives the date.
+    expect(find.textContaining('Good morning'), findsOneWidget);
+    expect(find.text('Today'), findsNothing);
     expect(find.text(headerDay(_today)), findsOneWidget);
 
     await t.tap(find.bySemanticsLabel('Previous day'));
     await _settle(t);
     // A past day: the title gives the date, and the picker how far back it is.
     expect(find.text(headerDay(_yesterday)), findsOneWidget);
+    expect(find.textContaining('Good morning'), findsNothing);
     expect(find.text('1 day ago'), findsOneWidget);
     expect(find.textContaining('Synced through'), findsNothing);
   });

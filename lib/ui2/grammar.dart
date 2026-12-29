@@ -3018,6 +3018,10 @@ class ScreenTitle extends StatelessWidget {
 /// [sub] is the day. With [onTap] the name and the day are one button.
 /// [status] is one quiet line under both. Its height is the same whatever it
 /// says, so news about the band never moves the page.
+///
+/// [wraps] is for a title that can be long, such as a greeting with a name: it
+/// goes onto a second line at a smaller size instead of shrinking with the day
+/// under it. The controls stay level with where a one-line title puts them.
 class TabHeader extends StatelessWidget {
   final String title;
   final Widget actions;
@@ -3027,26 +3031,30 @@ class TabHeader extends StatelessWidget {
   /// What a screen reader says for the button.
   final String? tapLabel;
   final Widget? status;
+  final bool wraps;
   const TabHeader(this.title,
       {super.key,
       required this.actions,
       this.sub,
       this.onTap,
       this.tapLabel,
-      this.status});
+      this.status,
+      this.wraps = false});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final big = bigText(c);
-    Widget text = Column(
+    Widget named({bool two = false}) {
+      final Widget text = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Semantics(
             header: true,
             child: Text(title,
-                maxLines: big ? null : 1, style: F.t1.copyWith(color: p.ink)),
+                maxLines: big || two ? null : 1,
+                style: (two ? F.t2 : F.t1).copyWith(color: p.ink)),
           ),
           if (sub case final sub?)
             Row(mainAxisSize: MainAxisSize.min, children: [
@@ -3061,9 +3069,13 @@ class TabHeader extends StatelessWidget {
               ],
             ]),
         ]);
-    if (onTap != null) {
-      text = Pressable(onTap: onTap, semanticLabel: tapLabel, child: text);
+      return onTap == null
+          ? text
+          : Pressable(onTap: onTap, semanticLabel: tapLabel, child: text);
     }
+
+    double line(TextStyle s) =>
+        MediaQuery.textScalerOf(c).scale(s.fontSize! * s.height!);
     return Padding(
       padding: const EdgeInsets.fromLTRB(S.x1, S.x3, 0, S.x3),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -3071,14 +3083,30 @@ class TabHeader extends StatelessWidget {
         if (big) ...[
           Align(alignment: AlignmentDirectional.centerEnd, child: actions),
           const SizedBox(height: S.x2),
-          Align(alignment: AlignmentDirectional.centerStart, child: text),
-        ] else
+          Align(alignment: AlignmentDirectional.centerStart, child: named()),
+        ] else if (wraps)
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (c, box) => Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: named(two: !textFits(c, title, F.t1, box.maxWidth)),
+                ),
+              ),
+            ),
+            const SizedBox(width: S.x3),
+            SizedBox(
+              height: line(F.t1) + (sub == null ? 0 : line(F.cap)),
+              child: Center(widthFactor: 1, child: actions),
+            ),
+          ])
+        else
           Row(children: [
             Expanded(
               child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: text),
+                  child: named()),
             ),
             const SizedBox(width: S.x3),
             actions,
@@ -3087,6 +3115,19 @@ class TabHeader extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Whether [text] takes one line of [width], at this reader's text size.
+bool textFits(BuildContext c, String text, TextStyle style, double width) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: DefaultTextStyle.of(c).style.merge(style)),
+    textDirection: Directionality.of(c),
+    textScaler: MediaQuery.textScalerOf(c),
+    maxLines: 1,
+  )..layout();
+  final fits = painter.width <= width;
+  painter.dispose();
+  return fits;
 }
 
 /// Something waits for an answer behind this control. The words are on the

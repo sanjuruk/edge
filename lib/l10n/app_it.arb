@@ -97,6 +97,7 @@
   "alarmBuzzingTheBand": "Vibrazione inviata alla fascia",
   "alarmSentToBand": "Sveglia inviata alla fascia",
   "alarmInThePast": "Nel passato: è già suonata o è stata persa",
+  "alarmGlanceInThePast": "Suonata o persa",
   "alarmLaterToday": "Più tardi oggi",
   "alarmTomorrow": "Domani",
   "alarmInDays": "Tra {days} giorni",
