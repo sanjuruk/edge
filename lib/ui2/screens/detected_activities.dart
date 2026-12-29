@@ -509,8 +509,7 @@ class _NapAutoLogRowState extends State<NapAutoLogRow> {
         LucideIcons.moon,
         l?.napAutoLogTitle ?? 'Log clear naps automatically',
         sub: l?.napAutoLogSub ??
-            'A detected nap with strong evidence is added without asking. '
-                'You can still edit or remove it',
+            'You can still edit or remove them',
         toggle: on,
         chevron: false,
         onTap: () => _toggle(c, on),

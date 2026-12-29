@@ -236,7 +236,7 @@ class _BeatsState extends DetailState<Beats, BeatsData> {
       c,
       l?.beatsTitle ?? 'Beats',
       [
-        ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
+        ...dayNavRow(requestedDay, model.last?.days, showDay),
         if (Shown.failed(c, model.key)) ...[
           const SizedBox(height: S.x2),
           StatusCard(

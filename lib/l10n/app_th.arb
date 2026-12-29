@@ -2013,7 +2013,7 @@
   "@napsEmptyTitle": {
     "description": "Status card title when a judged day detected zero naps."
   },
-  "napsEmptyBody": "วันนี้ไม่พบช่วงที่อยู่นิ่งนานพอพร้อมอัตราการเต้นหัวใจลดลงตามลักษณะการหลับ",
+  "napsEmptyBody": "ไม่มีช่วงกลางวันที่ดูเหมือนการนอน",
   "@napsEmptyBody": {
     "description": "Status card body explaining why no naps were detected that day."
   },
@@ -2120,18 +2120,6 @@
   "readinessDetailWhatWentIntoIt": "ข้อมูลที่ใช้",
   "@readinessDetailWhatWentIntoIt": {
     "description": "Section header for the readiness input breakdown (scored or empty-state)."
-  },
-  "readinessDetailInputsFooter": "ใช้ข้อมูล {used}/{total} รายการ แต่ละรายการจัดอันดับเทียบประวัติของคุณ เป็นอีกมุมมองของข้อมูลเดียวกัน ไม่ใช่ส่วนย่อยของคะแนนด้านบน",
-  "@readinessDetailInputsFooter": {
-    "description": "Footnote below the breakdown stating how many inputs were used out of the total.",
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
   },
   "readinessDetailBreakdownNoScoreNote": "อีกมุมมองที่ใช้เกณฑ์ผ่อนปรนกว่าของข้อมูลสี่รายการเดิม ไม่ใช่ส่วนที่รวมเป็นคะแนนวันนี้ ซึ่งยังไม่มีด้วยเหตุผลข้างต้น",
   "@readinessDetailBreakdownNoScoreNote": {
@@ -2242,11 +2230,11 @@
   "@readinessDetailRelativeUncalibrated": {
     "description": "Breakdown row tag on the temperature input: it is a relative, uncalibrated sensor deviation."
   },
-  "readinessDetailWithinSpread": "ใช่ อยู่ในช่วงปกติของคุณ",
+  "readinessDetailWithinSpread": "อยู่ในช่วงปกติของคุณ",
   "@readinessDetailWithinSpread": {
     "description": "Breakdown row tag: the input's change was within the user's usual spread (below the smallest-worthwhile-change threshold)."
   },
-  "readinessDetailOutsideRange": "ไม่ อยู่นอกช่วงปกติของคุณ",
+  "readinessDetailOutsideRange": "อยู่นอกช่วงปกติของคุณ",
   "@readinessDetailOutsideRange": {
     "description": "Recovery breakdown row answer: the input moved past the smallest change that counts."
   },
@@ -2266,22 +2254,6 @@
         "type": "int"
       }
     }
-  },
-  "readinessDetailAskHrv": "HRV อยู่ในช่วงปกติของคุณหรือไม่?",
-  "@readinessDetailAskHrv": {
-    "description": "Recovery breakdown row, phrased as a plain question: the HRV input."
-  },
-  "readinessDetailAskRhr": "อัตราการเต้นหัวใจขณะพักอยู่ในช่วงปกติของคุณหรือไม่?",
-  "@readinessDetailAskRhr": {
-    "description": "Recovery breakdown row, phrased as a plain question: the resting heart rate input."
-  },
-  "readinessDetailAskResp": "อัตราการหายใจอยู่ในช่วงปกติของคุณหรือไม่?",
-  "@readinessDetailAskResp": {
-    "description": "Recovery breakdown row, phrased as a plain question: the breathing rate input."
-  },
-  "readinessDetailAskTemp": "อุณหภูมิผิวอยู่ในช่วงปกติของคุณหรือไม่?",
-  "@readinessDetailAskTemp": {
-    "description": "Recovery breakdown row, phrased as a plain question: the skin temperature input."
   },
   "dayStepsTitle": "ก้าว",
   "@dayStepsTitle": {
@@ -3346,7 +3318,7 @@
   "@logWorkoutNoActivityByName": {
     "description": "Empty-state message when the activity search finds no matches"
   },
-  "logFoodTitle": "บันทึกการกินหนึ่งครั้ง",
+  "logFoodTitle": "บันทึกอาหาร",
   "@logFoodTitle": {
     "description": "Heading of the log-food bottom sheet"
   },
@@ -3696,7 +3668,7 @@
   "@dayTimelineNoTimeNote": {
     "description": "Footnote explaining why untimed notes are not placed on the timeline."
   },
-  "dayTimelinePatternsNote": "รูปแบบจากบันทึกของคุณ ไม่ใช่สาเหตุ สองสิ่งที่อยู่ใกล้กันที่นี่เพียงเกิดขึ้นในเวลาใกล้กัน หน้านี้บอกได้เท่านั้น",
+  "dayTimelinePatternsNote": "สิ่งที่เกิดขึ้นใกล้กัน ไม่ใช่สาเหตุ",
   "@dayTimelinePatternsNote": {
     "description": "Footnote reminding the user the timeline shows adjacency, not causation."
   },
@@ -3911,11 +3883,7 @@
   "@nutritionEmptyTodayTitle": {
     "description": "Nutrition Today tab: title when nothing has been logged today"
   },
-  "nutritionEmptyTodayBody": "แตะครั้งเดียวก็นับเป็นบันทึกที่สมบูรณ์",
-  "@nutritionEmptyTodayBody": {
-    "description": "Nutrition Today tab: body text under the empty-today title"
-  },
-  "nutritionLogOccasionFix": "บันทึกการกินหนึ่งครั้ง",
+  "nutritionLogOccasionFix": "บันทึกอาหาร",
   "@nutritionLogOccasionFix": {
     "description": "Nutrition screen: call-to-action button text to log an eating occasion (used in two empty/low-data states)"
   },
@@ -5464,21 +5432,6 @@
   "@metricDetailRangeYear": {
     "description": "Range picker chip: 1-year window, on the metric detail screen."
   },
-  "metricDetailLockedNote": "{label} ต้องมีประวัติ {needed} วัน คุณมี {have} วัน",
-  "@metricDetailLockedNote": {
-    "description": "Note under the range picker explaining why a wider range is not yet unlocked.",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "needed": {
-        "type": "int"
-      },
-      "have": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailNotShownTitle": "ไม่แสดงเป็นแนวโน้ม",
   "@metricDetailNotShownTitle": {
     "description": "StatusCard title for a metric that cannot be charted as a trend (e.g. skin temperature)."
@@ -5715,54 +5668,6 @@
     "placeholders": {
       "n": {
         "type": "int"
-      }
-    }
-  },
-  "metricDetailRankToday": "วันนี้สูงกว่า {pct}% ของวันที่คุณมีข้อมูล",
-  "@metricDetailRankToday": {
-    "description": "Where today sits in the user's own history, as the share of their days it is higher than.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankTodayBand": "วันนี้สูงกว่า {pct}% ของวันที่คุณมีข้อมูล — {band}",
-  "@metricDetailRankTodayBand": {
-    "description": "As metricDetailRankToday, plus a qualitative band label.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
-  "metricDetailRankFrom": "ค่าวันที่ {date} สูงกว่า {pct}% ของวันที่คุณมีข้อมูล",
-  "@metricDetailRankFrom": {
-    "description": "As metricDetailRankToday, for an older reading on a given date.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankFromBand": "ค่าวันที่ {date} สูงกว่า {pct}% ของวันที่คุณมีข้อมูล — {band}",
-  "@metricDetailRankFromBand": {
-    "description": "As metricDetailRankFrom, plus a qualitative band label.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
       }
     }
   },
@@ -9698,7 +9603,7 @@
   "@dayStrainChartTitle": {
     "description": "Chart title above the day's strain-over-time curve"
   },
-  "dayStrainChartFootnote": "การออกแรงที่เกินระดับปกติขณะตื่นของคุณ อาจลดลงภายหลังหากผ่อนกลับสู่ระดับนั้น จากข้อมูลขณะตื่น {drawn} นาที",
+  "dayStrainChartFootnote": "ความหนักที่สูงกว่าระดับปกติขณะตื่น จาก {drawn} นาทีที่บันทึกไว้",
   "@dayStrainChartFootnote": {
     "description": "Footnote under the strain curve chart explaining it tracks effort above baseline pace, not a raw accumulator, so it can dip",
     "placeholders": {
@@ -9745,7 +9650,7 @@
       }
     }
   },
-  "dayStrainZoneFootnoteObserved": "ขอบเขต Zone เป็นเปอร์เซ็นต์ของอัตราการเต้นหัวใจสูงสุดที่เคยพบ ({maxHr} bpm) เป็นค่าที่วัด ไม่ใช่ค่าประมาณ",
+  "dayStrainZoneFootnoteObserved": "อิงจากอัตราการเต้นของหัวใจสูงสุดที่เคยวัดได้ {maxHr} bpm",
   "@dayStrainZoneFootnoteObserved": {
     "description": "Footnote under the day's zone bar when only the ceiling is measured",
     "placeholders": {
@@ -9762,7 +9667,7 @@
   "@dayStrainInputsSection": {
     "description": "Section header above the paragraph explaining what the strain score is built from"
   },
-  "dayStrainInputsBase": "ภาระหัวใจขณะตื่น จากนาทีในแต่ละ HR Zone แสดงในช่วง 0–21",
+  "dayStrainInputsBase": "หัวใจของคุณทำงานหนักแค่ไหนขณะตื่น จาก 0 ถึง 21",
   "@dayStrainInputsBase": {
     "description": "First sentence of the day strain 'what this is made of' explanation"
   },
@@ -9891,7 +9796,7 @@
       }
     }
   },
-  "activityZonesAnchorTanaka": "จาก {maxHr} bpm ที่ประมาณตามอายุ จึงอาจคลาดเคลื่อน 20 bpm ทั้งนี้ Zone จะเปลี่ยนเมื่อสายรัดพบการออกกำลังกายที่หนักพอ",
+  "activityZonesAnchorTanaka": "จาก {maxHr} bpm ที่ประเมินจากอายุ อาจคลาดเคลื่อน 20 bpm จนกว่าสายรัดจะเห็นการออกกำลังหนัก",
   "@activityZonesAnchorTanaka": {
     "description": "Explanation of how zone edges were built from an age-estimated maximum heart rate",
     "placeholders": {
@@ -14096,7 +14001,7 @@
   "@supplementThereIsNoScoredNight5d353d": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementTheseRecordingsAreNotStamped66b52f": "ข้อมูลนี้ไม่ได้ระบุว่าสายรัดใดบันทึก และค่านี้ต้องปรับเทียบรายสายรัด จึงไม่แสดงแทนการเดา",
+  "supplementTheseRecordingsAreNotStamped66b52f": "เราบอกไม่ได้ว่าสายรัดเส้นใดบันทึกข้อมูลนี้",
   "supplementNoCalibrationForThisDevice": "ค่านี้ต้องปรับเทียบแยกตามอุปกรณ์ และยังไม่มีการปรับเทียบสำหรับอุปกรณ์นี้ จึงงดแสดงแทนการคาดเดา",
   "@supplementTheseRecordingsAreNotStamped66b52f": {
     "description": "Presentation-only text for existing interface, exports or notifications."
@@ -15280,7 +15185,7 @@
   "@dayTimelineZoomNoHr": {
     "description": "Shown in place of the zoomed day chart when the chosen window has no heart rate."
   },
-  "dayTimelineZoomPerMinute": "ค่าเฉลี่ยราย 1 นาที ลากจุดปรับเพื่อขยาย เมื่อช่วงไม่เกินสองชั่วโมงจะแสดงทุกวินาทีหากยังเก็บข้อมูลไว้",
+  "dayTimelineZoomPerMinute": "ลากที่จับเพื่อซูมเข้า",
   "@dayTimelineZoomPerMinute": {
     "description": "Footnote under the day heart-rate chart at per-minute resolution."
   },
@@ -16467,7 +16372,7 @@
   "whoopFirmwareWarningAction": "หากคุณใช้ OpenStrap หรือแอปโอเพนซอร์สอื่น หรือวางแผนจะเปลี่ยนไปใช้ในภายหลัง อย่าเชื่อมต่อสายรัดกับแอป WHOOP อย่างเป็นทางการอีก แอปอาจติดตั้งอัปเดตเฟิร์มแวร์โดยอัตโนมัติ ให้ถอนการติดตั้งหรือปิดใช้งานแอป WHOOP เพื่อไม่ให้แอปอัปเดตสายรัดของคุณ",
   "whoopFirmwareWarningDetails": "มีรายงานเกี่ยวกับเฟิร์มแวร์ WHOOP 5.0 / MG เวอร์ชัน 50.43.1.0 และ 50.43.2.0 ว่าเข้าถึงข้อมูลไม่ได้ Bluetooth อาจยังเชื่อมต่อได้ OpenStrap ไม่สามารถออกโทเค็นสมาชิกที่ WHOOP ลงนามซึ่งจำเป็นต่อการปลดล็อกสายรัดที่ได้รับผลกระทบ เรากำลังหาทางแก้ไข แต่ยังไม่มีวิธีแก้ในตอนนี้",
   "napAutoLogTitle": "บันทึกการงีบที่ชัดเจนโดยอัตโนมัติ",
-  "napAutoLogSub": "การงีบที่ตรวจพบและมีหลักฐานชัดเจนจะถูกเพิ่มโดยไม่ถาม คุณยังแก้ไขหรือลบได้",
+  "napAutoLogSub": "คุณยังแก้ไขหรือลบได้",
   "napAutoLogSaveFailed": "บันทึกการตั้งค่าไม่สำเร็จ ลองอีกครั้ง",
   "pairBandNotSensor": "อุปกรณ์นั้นคือ {label} ซึ่งเป็นสายรัด ไม่ใช่เซ็นเซอร์ธรรมดา ไม่ได้บันทึกอะไรไว้",
   "@pairBandNotSensor": {
@@ -18441,5 +18346,17 @@
   "insightBedBy": "เข้านอนก่อน {time}",
   "insightWalk": "วันนี้เดินเล่นสั้น ๆ",
   "insightKeepGoing": "ทำกิจวัตรเดิมต่อไป",
-  "insightWatch": "ดูว่าจะกลับเป็นปกติในคืนถัด ๆ ไปหรือไม่"
+  "insightWatch": "ดูว่าจะกลับเป็นปกติในคืนถัด ๆ ไปหรือไม่",
+  "readinessDetailWeights": "น้ำหนัก",
+  "@readinessDetailWeights": {
+    "description": "Link beside 'What went into it' on Recovery, and the title of the sheet it opens: how much each input counted."
+  },
+  "readinessDetailWeightsBody": "แต่ละค่าเทียบกับประวัติของคุณเอง ผลรวมไม่เท่ากับคะแนน",
+  "@readinessDetailWeightsBody": {
+    "description": "Under the list of weights on Recovery."
+  },
+  "supplementNothingCountedSteps": "วันนี้ไม่มีอุปกรณ์นับก้าว",
+  "@supplementNothingCountedSteps": {
+    "description": "Why a day has no step count."
+  }
 }

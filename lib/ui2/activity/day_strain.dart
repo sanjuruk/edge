@@ -290,7 +290,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
       c,
       l?.dayStrainTitle ?? 'Day strain',
       [
-        ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
+        ...dayNavRow(requestedDay, model.last?.days, showDay),
         if (Shown.failed(c, model.key))
           StatusCard(
             l?.wellnessLoadFailedTitle ?? 'This could not be read',
@@ -430,7 +430,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
             xLabels: const ['00:00', '12:00', '24:00'],
             series: d.curve,
             footnote: l?.dayStrainChartFootnote(drawn) ??
-                'Effort above your usual waking pace. It can ease later if you slow back toward that pace. From $drawn recorded waking minutes.',
+                'Effort above your usual waking pace, over $drawn recorded minutes.',
             child: CustomPaint(
               size: Size.infinite,
               painter: LineChart(d.curve, p.on(C.purple),
@@ -515,7 +515,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
       child: Text(
         [
           l?.dayStrainInputsBase ??
-              'How hard your heart worked while awake, by minutes in each heart-rate zone, on a 0–21 scale.',
+              'How hard your heart worked while awake, from 0 to 21.',
           if (max != null)
             l?.dayStrainInputsMaxHr(max.round()) ??
                 'It was integrated against an assumed maximum of '

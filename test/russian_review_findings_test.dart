@@ -451,76 +451,14 @@ void main() {
     },
   );
 
-  testWidgets('Russian rank sentence carries the plain share', (t) async {
+  testWidgets('Russian normal range says how many days it is from', (t) async {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    for (final n in [1, 2, 3, 11, 12, 21, 22, 23, 100]) {
-      await t.pumpWidget(
-        page(
-          MetricDetail(
-            'resting_hr',
-            key: ValueKey(n),
-            data: MetricData(
-              series: [(t: now, v: 60.0)],
-              percentile: {'percentile_of_you': n},
-            ),
-          ),
-        ),
-      );
-      await t.pumpAndSettle();
-      expect(
-        find.text(ru.metricDetailRankToday(n)),
-        findsOneWidget,
-      );
-      expect(t.takeException(), isNull);
-    }
+    await t.pumpWidget(page(MetricDetail('resting_hr',
+        data: MetricData(series: [(t: now, v: 60.0)]))));
+    await t.pumpAndSettle();
+    expect(find.text(ru.metricDetailFromDaysCount(1)), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
-
-  for (final today in [true, false]) {
-    for (final hasBand in [false, true]) {
-      testWidgets('Russian percentile message today=$today band=$hasBand', (
-        t,
-      ) async {
-        final now = DateTime.now();
-        final at = today ? now : DateTime(now.year, now.month, now.day - 2, 12);
-        final ts = at.millisecondsSinceEpoch ~/ 1000;
-        const band = 'Original provider label';
-        await t.pumpWidget(
-          page(
-            MetricDetail(
-              'resting_hr',
-              data: MetricData(
-                series: [(t: ts, v: 60.0)],
-                daysAvailable: 7,
-                percentile: {
-                  'percentile_of_you': 12,
-                  if (hasBand) 'label': band,
-                },
-              ),
-            ),
-          ),
-        );
-        await t.pumpAndSettle();
-        if (!today) {
-          await t.tap(find.text(ru.metricDetailRange7Days));
-          await t.pumpAndSettle();
-        }
-        final expected = today
-            ? (hasBand
-                  ? ru.metricDetailRankTodayBand(12, band)
-                  : ru.metricDetailRankToday(12))
-            : (hasBand
-                  ? ru.metricDetailRankFromBand(axisDay(ts), 12, band)
-                  : ru.metricDetailRankFrom(axisDay(ts), 12));
-        expect(expected, contains('выше, чем в 12% ваших дней'));
-        // The scrub panel under the chart is always on screen now, which moves
-        // this line below the 600 px test viewport; bring it into view.
-        await t.ensureVisible(find.text(expected, skipOffstage: false));
-        await t.pumpAndSettle();
-        expect(find.text(expected), findsOneWidget);
-        expect(t.takeException(), isNull);
-      });
-    }
-  }
 
   for (final scale in [1.0, 2.0]) {
     testWidgets('SubTabs reveal stays horizontal at ${scale}x text', (t) async {
@@ -629,18 +567,15 @@ void main() {
       );
       await t.pumpAndSettle();
       for (final name in [
-        ru.readinessDetailAskHrv,
-        ru.readinessDetailAskRhr,
-        ru.readinessDetailAskResp,
-        ru.readinessDetailAskTemp,
+        ru.homeDriverHrv,
+        ru.homeDriverRhr,
+        ru.homeDriverResp,
+        ru.homeDriverTemp,
       ]) {
         expect(find.text(name), findsWidgets);
       }
-      // Every row is a question, so an input outside its range still answers.
       expect(
-        find.textContaining(
-          '${ru.readinessDetailOutsideRange} · ${ru.readinessDetailLiftingScore}',
-        ),
+        find.textContaining(ru.readinessDetailLiftingScore),
         findsNWidgets(4),
       );
       expect(jsonEncode(rows), before);

@@ -29,7 +29,7 @@ legacy lib/ui2/skeleton/shown.dart Figure.build AcceptedText 864175957b6a
 legacy lib/ui2/skeleton/shown.dart Slow.build PendingContent 7b9129acb2c7
 legacy lib/ui2/skeleton/shown.dart Slow.build PendingContent 9656d982ff5b
 unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._score Figure 760ac0e6fbd6
-unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace ChartFrame 6d0b28d66e7a
+unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace ChartFrame 93c76dea0a42
 unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace InlineMetrics 195d5eff233b
 unkeyed lib/ui2/activity/live.dart LiveMeasured.build ChartFrame ab41d8cf02cc
 unkeyed lib/ui2/activity/strength_progress.dart _chart ChartFrame 220fec4fee38
@@ -83,7 +83,6 @@ unkeyed lib/ui2/screens/driver_breakdown.dart _chart ChartFrame e001c9ed5f1a
 unkeyed lib/ui2/screens/home_screen.dart _CaptionSpec.build Figure d12e5ba10226
 unkeyed lib/ui2/screens/investigate.dart _InvestigateState._rhythmStrip ChartFrame 091384b7d22b
 unkeyed lib/ui2/screens/journal_compose.dart _WeightTrendState._chart ChartFrame 0048410a0833
-unkeyed lib/ui2/screens/metric_detail.dart _MetricDetailState._hero ChartFrame 6accfe3b675e
 unkeyed lib/ui2/screens/metric_detail.dart _MetricDetailState._hero ChartFrame c88b0817fa71
 unkeyed lib/ui2/screens/metric_detail.dart _MetricDetailState._hero Figure 3450f7434c78
 unkeyed lib/ui2/screens/nutrition_screen.dart DayEnergyCard.build InlineMetrics c617eec95b63

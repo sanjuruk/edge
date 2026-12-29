@@ -84,7 +84,7 @@ void main() {
 
     test('unknown_device_family says what it is, not what a screen guessed', () {
       final s = whyFromNote('unknown_device_family:id=none')!;
-      expect(s, contains('which strap'));
+      expect(s, contains('which band'));
       // It is emphatically NOT a missing-age or a missing-wear story, which is
       // what the two affected screens used to print.
       expect(s.toLowerCase(), isNot(contains('age')));
@@ -92,10 +92,10 @@ void main() {
     });
 
     // A known device with no calibration (a wearable with no motion channel)
-    // IS stamped: "not stamped with which strap" would be false there.
+    // IS stamped: "can't tell which band" would be false there.
     test('a stamped but uncalibrated device is not called unstamped', () {
       final s = whyFromNote('unknown_device_family:id=helio_strap')!;
-      expect(s, isNot(contains('not stamped')));
+      expect(s, isNot(contains('which band')));
       expect(s, contains('no calibration for this one'));
     });
   });

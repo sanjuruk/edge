@@ -944,7 +944,7 @@
   "napsNoReadingTitle": "Нет данных о дневном сне за этот день",
   "napsNoReadingBody": "Дневной сон определяется по той же записи с частотой 1 Гц, что и остальные показатели дня. За этот день записи недостаточно.",
   "napsEmptyTitle": "В этот день дневной сон не обнаружен",
-  "napsEmptyBody": "Не было достаточно долгого периода покоя со снижением пульса, характерным для сна.",
+  "napsEmptyBody": "Днём не было отрезка, похожего на сон.",
   "napsCountsToward": "{mins} дневного сна учитывается в потребности во сне на эту ночь.",
   "@napsCountsToward": {
     "placeholders": {
@@ -994,17 +994,6 @@
   },
   "readinessDetailWhatWasMissing": "Чего не хватило",
   "readinessDetailWhatWentIntoIt": "Что учтено",
-  "readinessDetailInputsFooter": "{used}/{total} исходных показателей. Каждый сравнивается с вашей историей. Это отдельное представление тех же данных, а не части оценки выше.",
-  "@readinessDetailInputsFooter": {
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "readinessDetailBreakdownNoScoreNote": "Упрощённый взгляд на те же четыре показателя. Они не складываются в сегодняшнюю оценку, которой нет по причине выше.",
   "readinessDetailNoBreakdownTitle": "Разбивка пока недоступна",
   "readinessDetailNoBreakdownBody": "Для сравнения каждого показателя с вашей историей нужно около двух недель ночных измерений.",
@@ -1064,8 +1053,8 @@
   "readinessDetailContributionNotReported": "вклад не указан",
   "readinessDetailRelativeUncalibrated": "относительное, без калибровки",
   "readinessDetailFromDeviceReadings": "по собственным измерениям устройства",
-  "readinessDetailWithinSpread": "да, в пределах обычного диапазона",
-  "readinessDetailOutsideRange": "нет, вне обычного диапазона",
+  "readinessDetailWithinSpread": "в пределах обычного диапазона",
+  "readinessDetailOutsideRange": "вне обычного диапазона",
   "readinessDetailLiftingScore": "повышает оценку",
   "readinessDetailLoweringScore": "снижает оценку",
   "readinessDetailWeightPercent": "вес {pct}%",
@@ -1076,10 +1065,6 @@
       }
     }
   },
-  "readinessDetailAskHrv": "ВСР в обычном диапазоне?",
-  "readinessDetailAskRhr": "Пульс в покое в обычном диапазоне?",
-  "readinessDetailAskResp": "Частота дыхания в обычном диапазоне?",
-  "readinessDetailAskTemp": "Температура кожи в обычном диапазоне?",
   "dayStepsTitle": "Шаги",
   "dayStepsThroughDay": "В течение дня",
   "dayStepsToday": "сегодня",
@@ -1579,7 +1564,7 @@
   "logWorkoutSaveNewTimes": "Сохранить новое время",
   "logWorkoutSearchActivities": "Поиск активностей",
   "logWorkoutNoActivityByName": "Активность с таким названием не найдена",
-  "logFoodTitle": "Записать приём пищи",
+  "logFoodTitle": "Записать еду",
   "logFoodClose": "Закрыть",
   "logFoodIAte": "Приём пищи: {meal}",
   "@logFoodIAte": {
@@ -1709,7 +1694,7 @@
   "dayTimelineWhatHappenedSection": "Что произошло",
   "dayTimelineAlsoLoggedSection": "Другие записи этого дня",
   "dayTimelineNoTimeNote": "Эти записи относятся к дню без точного времени, поэтому на временной шкале их нет.",
-  "dayTimelinePatternsNote": "Это совпадения в ваших записях, а не причины. Соседние события лишь произошли примерно в одно время — большего эта страница не утверждает.",
+  "dayTimelinePatternsNote": "События, близкие по времени, а не причины.",
   "journalComposeNotReady": "Ещё не готово — сначала откройте приложение.",
   "journalComposeSaveFailed": "Не удалось сохранить. Проверьте свободное место и повторите.",
   "journalComposeWhenWasLastOne": "Когда это было в последний раз?",
@@ -1803,8 +1788,7 @@
   "nutritionLogFood": "Записать питание",
   "nutritionTitle": "Питание",
   "nutritionEmptyTodayTitle": "За сегодня записей нет",
-  "nutritionEmptyTodayBody": "Одного нажатия достаточно для записи.",
-  "nutritionLogOccasionFix": "Записать приём пищи",
+  "nutritionLogOccasionFix": "Записать еду",
   "nutritionOccasionsSection": "Приёмы пищи",
   "nutritionAddAction": "Добавить",
   "nutritionFloorTitle": "Сегодняшние калории — нижняя граница",
@@ -2466,20 +2450,6 @@
   "metricDetailRange30Days": "30 дней",
   "metricDetailRange6Months": "6 месяцев",
   "metricDetailRangeYear": "Год",
-  "metricDetailLockedNote": "Для «{label}» нужны данные за {needed} дн. У вас — {have}.",
-  "@metricDetailLockedNote": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "needed": {
-        "type": "int"
-      },
-      "have": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailNotShownTitle": "Динамика не показана",
   "metricDetailNothingRecordedToday": "За сегодня ничего не записано",
   "metricDetailNoHistoryYet": "Для «{metric}» пока нет истории",
@@ -2650,50 +2620,6 @@
     "placeholders": {
       "n": {
         "type": "int"
-      }
-    }
-  },
-  "metricDetailRankToday": "Сегодня значение выше, чем в {pct}% ваших дней.",
-  "@metricDetailRankToday": {
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankTodayBand": "Сегодня значение выше, чем в {pct}% ваших дней — {band}.",
-  "@metricDetailRankTodayBand": {
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
-  "metricDetailRankFrom": "Значение за {date} выше, чем в {pct}% ваших дней.",
-  "@metricDetailRankFrom": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankFromBand": "Значение за {date} выше, чем в {pct}% ваших дней — {band}.",
-  "@metricDetailRankFromBand": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
       }
     }
   },
@@ -4767,7 +4693,7 @@
   "dayStrainNoReasonBody": "В записях нет объяснения, почему за этот день не получена нагрузка.",
   "dayStrainWearBandFix": "Носите устройство в течение дня",
   "dayStrainChartTitle": "Нагрузка в течение дня",
-  "dayStrainChartFootnote": "Усилие выше вашего обычного темпа бодрствования. Позже может снизиться, если вы вернётесь к этому темпу. По {drawn} записанным минутам бодрствования.",
+  "dayStrainChartFootnote": "Нагрузка выше вашего обычного уровня бодрствования, записано минут: {drawn}.",
   "@dayStrainChartFootnote": {
     "placeholders": {
       "drawn": {
@@ -4796,7 +4722,7 @@
       }
     }
   },
-  "dayStrainZoneFootnoteObserved": "Границы зон — доли наибольшего наблюдавшегося пульса ({maxHr} уд/мин), измеренного, а не оценённого.",
+  "dayStrainZoneFootnoteObserved": "По самому высокому измеренному пульсу: {maxHr} bpm.",
   "@dayStrainZoneFootnoteObserved": {
     "placeholders": {
       "maxHr": {
@@ -4806,7 +4732,7 @@
   },
   "dayStrainHowSet": "Как определяются зоны",
   "dayStrainInputsSection": "Из чего складывается",
-  "dayStrainInputsBase": "Насколько усердно сердце работало во время бодрствования, по минутам в каждой зоне пульса, по шкале 0–21.",
+  "dayStrainInputsBase": "Насколько напряжённо работало сердце во время бодрствования, от 0 до 21.",
   "dayStrainInputsMaxHr": "Расчёт выполнен с предполагаемым максимальным пульсом {maxHr} уд/мин — оценкой по возрасту и браслету, а не измерением.",
   "@dayStrainInputsMaxHr": {
     "placeholders": {
@@ -4876,7 +4802,7 @@
       }
     }
   },
-  "activityZonesAnchorTanaka": "По {maxHr} уд/мин — оценке по возрасту, поэтому ошибка может быть до 20 уд/мин. Зоны уточнятся после достаточно тяжёлой тренировки.",
+  "activityZonesAnchorTanaka": "От {maxHr} bpm, по оценке для вашего возраста. Возможна ошибка до 20 bpm, пока браслет не увидит тяжёлую тренировку.",
   "@activityZonesAnchorTanaka": {
     "placeholders": {
       "maxHr": {
@@ -6880,7 +6806,7 @@
   "supplementTheRatioOfLowTo817781": "Отношение мощности низких и высоких частот вариабельности межударных интервалов по периодограмме Ломба — Скаргла. Отсчёты неравномерны, поэтому БПФ здесь не подходит.",
   "supplementThereIsNoRestingHeart36a9ca": "Нет пульса в покое из рассчитанной ночи для сравнения.",
   "supplementThereIsNoScoredNight5d353d": "Нет рассчитанной ночи для получения показателя.",
-  "supplementTheseRecordingsAreNotStamped66b52f": "В записях не указано, какой браслет их сделал. Показатель требует калибровки для каждого браслета, поэтому значение не угадывается и не показывается.",
+  "supplementTheseRecordingsAreNotStamped66b52f": "Неизвестно, какой браслет сделал эти записи.",
   "supplementNoCalibrationForThisDevice": "Это значение нужно калибровать для каждого устройства, а для этого калибровки пока нет, поэтому оно не показывается, а не угадывается.",
   "supplementThisDayCameFromAn2dc4b2": "Этот день получен из импорта, где есть только ночь, поэтому за время бодрствования данных нет.",
   "supplementTimeAsleepAsAFraction516f7f": "Доля времени сна во времени, проведённом в постели.",
@@ -7626,7 +7552,7 @@
   },
   "nutritionTargetReached": "Цель достигнута",
   "dayTimelineZoomNoHr": "На этом отрезке нет данных о пульсе",
-  "dayTimelineZoomPerMinute": "Средние за минуту. Потяните ползунки, чтобы приблизить; при окне до двух часов показывается каждая секунда, пока она хранится.",
+  "dayTimelineZoomPerMinute": "Перетащите маркеры, чтобы приблизить.",
   "dayTimelineZoomPerMinuteOnly": "Средние за минуту. Посекундные данные для этого отрезка уже не хранятся.",
   "dayTimelineZoomPerSecond": "Каждая секунда, записанная браслетом. Посекундные данные хранятся только за последние дни.",
   "pairSensorUnreachableIos": "iPhone разрешает приложениям подключаться только к датчикам из системного окна сопряжения, а {label} там пока недоступен. Пока выполните сопряжение на Android.",
@@ -8345,7 +8271,7 @@
   "whoopFirmwareWarningAction": "Если вы пользуетесь OpenStrap или другим приложением с открытым кодом либо планируете перейти на него позже, не подключайте браслет к официальному приложению WHOOP снова. Оно может автоматически установить обновления прошивки. Удалите или отключите приложение WHOOP, чтобы оно не обновляло ваш браслет.",
   "whoopFirmwareWarningDetails": "В сообщениях о прошивках WHOOP 5.0 / MG 50.43.1.0 и 50.43.2.0 описывается заблокированный доступ к данным. Bluetooth при этом может подключаться. OpenStrap не может выпустить подписанный WHOOP токен членства, необходимый для разблокировки затронутых браслетов. Мы работаем над решением, но исправления пока нет.",
   "napAutoLogTitle": "Автоматически записывать явный дневной сон",
-  "napAutoLogSub": "Обнаруженный дневной сон с убедительными признаками добавляется без запроса. Его по-прежнему можно изменить или удалить",
+  "napAutoLogSub": "Их всё равно можно изменить или удалить",
   "napAutoLogSaveFailed": "Не удалось сохранить настройку. Попробуйте ещё раз.",
   "pairBandNotSensor": "Это устройство — {label}, то есть браслет, а не простой датчик. Ничего не сохранено.",
   "@pairBandNotSensor": {
@@ -11043,5 +10969,8 @@
   },
   "insightWalk": "Добавьте сегодня короткую прогулку",
   "insightKeepGoing": "Сохраняйте свой режим",
-  "insightWatch": "Посмотрите, выровняется ли в ближайшие ночи"
+  "insightWatch": "Посмотрите, выровняется ли в ближайшие ночи",
+  "readinessDetailWeights": "Веса",
+  "readinessDetailWeightsBody": "Каждый показатель сравнивается с вашей историей. В сумме они не дают оценку.",
+  "supplementNothingCountedSteps": "В этот день шаги никто не считал."
 }
