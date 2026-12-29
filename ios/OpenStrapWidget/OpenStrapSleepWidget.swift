@@ -45,8 +45,8 @@ private struct SleepSmallView: View {
     let p = SW.pal
     let r = snap.sleep
     VStack(spacing: 6) {
-      SW.Dial(r: r, symbol: "moon.fill", accent: p.sleep, size: 60, line: 8)
-      SW.RingText(label: String(localized: "Sleep"), r: r, accent: p.sleep, valueSize: 22)
+      SW.NumberDial(label: String(localized: "Sleep"), r: r, symbol: "moon.fill",
+                    accent: p.sleep, size: r.why.isEmpty ? 88 : 56, line: 8)
       // Efficiency only when the night has one. It is the share of time in bed
       // actually asleep, and there is no honest placeholder for it.
       if r.measured, snap.efficiency >= 0 {

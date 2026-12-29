@@ -8,7 +8,7 @@
 //  on every foreground; that is the only refresh there is.
 //
 //  IT IS THE SAME THREE RINGS AS HOME NOW — Recovery · Strain · Sleep, in that
-//  order, with the icon inside the dial and the number under it. It used to be
+//  order, with the number inside the ring and its name under it. It used to be
 //  a readiness headline over Strain · Sleep · HRV, which was the previous
 //  design system's home screen; HRV stopped being one of Home's rings in the
 //  rebuild and lives on its own widget (OpenStrapOvernightWidget) instead.
@@ -130,22 +130,16 @@ private struct RingRow: View {
   }
 }
 
-/// The default: three across, the number under the dial.
+/// The default: three across, each as Home draws it.
 private struct RingColumn: View {
   let kind: Trio
   let snap: SW.Snapshot
-  var dial: CGFloat = 48
+  var size: CGFloat = 88
 
   var body: some View {
-    let p = SW.pal
-    let r = kind.data(snap)
-    VStack(spacing: 5) {
-      SW.Dial(r: r, symbol: kind.symbol, accent: kind.accent(snap, p),
-              size: dial, line: 7)
-      SW.RingText(label: kind.label, r: r, accent: kind.accent(snap, p),
-                  valueSize: 20)
-    }
-    .frame(maxWidth: .infinity)
+    SW.NumberDial(label: kind.label, r: kind.data(snap), symbol: kind.symbol,
+                  accent: kind.accent(snap, SW.pal), size: size, line: 8)
+      .frame(maxWidth: .infinity)
   }
 }
 
@@ -170,11 +164,17 @@ private struct MediumView: View {
     Trio.allCases.first { !$0.data(snap).why.isEmpty }
   }
 
+  /// The rings give way to the words under them.
+  private var size: CGFloat {
+    if gap != nil { return 58 }
+    return Trio.allCases.allSatisfy { $0.data(snap).measured } ? 92 : 80
+  }
+
   var body: some View {
     VStack(spacing: 8) {
       HStack(alignment: .top, spacing: 4) {
         ForEach(Array(Trio.allCases.enumerated()), id: \.offset) { _, k in
-          RingColumn(kind: k, snap: snap)
+          RingColumn(kind: k, snap: snap, size: size)
         }
       }
       if let g = gap {
@@ -196,17 +196,15 @@ private struct AccessoryCircularView: View {
     // from a recovery OF zero.
     if r.measured, r.frac >= 0 {
       Gauge(value: min(r.frac, 1)) {
-        Text("RCV")
+        Image(systemName: "bolt.heart")
       } currentValueLabel: {
         Text(r.value)
       }
       .gaugeStyle(.accessoryCircular)
       .widgetAccentable()
     } else {
-      VStack(spacing: 0) {
-        Image(systemName: "bolt.heart").font(.system(size: 15)).widgetAccentable()
-        Text("RCV").font(.system(size: 9, weight: .semibold))
-      }
+      Image(systemName: "bolt.heart").font(.system(size: 22)).widgetAccentable()
+        .accessibilityLabel(Text("Recovery · \(r.value)"))
     }
   }
 }
