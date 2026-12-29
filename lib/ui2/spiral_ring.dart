@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'theme.dart' show C;
+
 /// Whether rings draw as flat colour: Increase Contrast is on, and light on the
 /// arc would only cost contrast. Read by the painters, which have no context.
 bool get flatRings => WidgetsBinding
@@ -15,7 +17,7 @@ void paintGlassTrack(Canvas canvas, Path Function(double offset) line,
   final rim = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = min(1.0, stroke * .12)
-    ..color = (dark ? const Color(0xFFFFFFFF) : const Color(0xFF0F172A))
+    ..color = (dark ? C.white : C.n900)
         .withValues(alpha: track.a * (dark ? .14 : .10));
   final at = (stroke - rim.strokeWidth) / 2;
   canvas.drawPath(line(at), rim);
@@ -46,9 +48,9 @@ void paintGlassArc(Canvas canvas, Path Function(double offset) line,
     ..strokeWidth = width * stroke
     ..shader = shader;
   canvas.drawPath(line(-.36 * stroke),
-      pen(.16, fade(const Color(0xFF000000), .06, .16)));
+      pen(.16, fade(C.n900, .08, .2)));
   final streak = line(.2 * stroke);
-  final light = fade(const Color(0xFFFFFFFF), .22, .08);
+  final light = fade(C.white, .22, .08);
   for (final width in const [.42, .26, .12]) {
     canvas.drawPath(streak, pen(width, light));
   }
