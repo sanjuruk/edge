@@ -33,7 +33,7 @@ private struct BattPal {
   static let light = BattPal(bg: Color(0xFF, 0xFF, 0xFF), ink: Color(0x0F, 0x17, 0x2A),
                              inkMuted: Color(0x62, 0x71, 0x88), track: Color(0xE2, 0xE8, 0xF0))
   static let dark  = BattPal(bg: Color(0x15, 0x1C, 0x26), ink: Color(0xF1, 0xF5, 0xF9),
-                             inkMuted: Color(0x7F, 0x8D, 0xA0), track: Color(0x23, 0x2D, 0x3B))
+                             inkMuted: Color(0x7F, 0x8D, 0xA0), track: Color(0x43, 0x4E, 0x5F))
   static var current: BattPal {
     let isDark = UserDefaults(suiteName: kAppGroup)?.object(forKey: "theme_dark") as? Bool ?? false
     return isDark ? .dark : .light
@@ -202,7 +202,6 @@ private struct BatterySmallView: View {
         .padding(.top, 5)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-    .padding(14)
   }
 }
 

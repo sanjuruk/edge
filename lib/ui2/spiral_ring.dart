@@ -260,9 +260,13 @@ void paintSpiral(Canvas canvas, Size size,
       (lateDiscs[p.lap + 1] ??= []).add(p);
     }
   }
-  void disc(SpiralPiece p, double s) => canvas.drawCircle(
-      pt(s, geometry.radiusAt(s, r0)),
-      half,
+  // The outward half of a round end, reaching a little under its own band. A
+  // whole disc of one colour would show as a dot on the shaded band.
+  void disc(SpiralPiece p, double s, {bool start = false}) => canvas.drawArc(
+      Rect.fromCircle(center: pt(s, geometry.radiusAt(s, r0)), radius: half),
+      -pi / 2 + 2 * pi * s + (start ? pi : 0) - .1,
+      pi + .2,
+      false,
       Paint()
         ..color = colourAt(p, s)
         ..blendMode = once ? BlendMode.src : BlendMode.srcOver);
@@ -349,7 +353,7 @@ void paintSpiral(Canvas canvas, Size size,
       if (p.capEnd && (late || !(lateDiscs[lap + 1]?.contains(p) ?? false))) {
         disc(p, p.to);
       }
-      if (p.capStart && !late) disc(p, p.from);
+      if (p.capStart && !late) disc(p, p.from, start: true);
     }
   }
   if (once) canvas.restore();

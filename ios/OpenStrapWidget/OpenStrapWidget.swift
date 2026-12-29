@@ -151,7 +151,6 @@ private struct SmallView: View {
         RingRow(kind: k, snap: snap)
       }
     }
-    .padding(12)
   }
 }
 
@@ -182,7 +181,6 @@ private struct MediumView: View {
           .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
-    .padding(14)
   }
 }
 

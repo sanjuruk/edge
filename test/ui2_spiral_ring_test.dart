@@ -888,14 +888,8 @@ void main() {
 
 class _Discs implements Canvas {
   int n = 0;
-  var _first = true;
   @override
-  void drawCircle(Offset c, double r, Paint p) {
-    if (_first) {
-      _first = false; // the track
-      return;
-    }
-    // Separator halos are background-coloured (here transparent).
+  void drawArc(Rect r, double start, double sweep, bool center, Paint p) {
     if (p.style == PaintingStyle.fill && p.color.a > 0) n++;
   }
 

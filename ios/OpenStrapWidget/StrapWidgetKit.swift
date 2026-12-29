@@ -43,7 +43,8 @@ enum SW {
       sleep: c(0x689EF7), move: c(0xA988F7))
     static let dark = Pal(
       card: c(0x151C26), ink: c(0xF1F5F9), ink2: c(0x94A3B8),
-      ink3: c(0x7F8DA0), track: c(0x232D3B),
+      // Lighter than the app's: iOS lights dark widget cards from above.
+      ink3: c(0x7F8DA0), track: c(0x434E5F),
       good: c(0x22C55E), warn: c(0xF87E28), bad: c(0xF07374),
       sleep: c(0x689EF7), move: c(0xA988F7))
   }
@@ -266,13 +267,15 @@ enum SW {
           let t = Double(i) / 8
           return Gradient.Stop(color: shade(x0 + (x1 - x0) * t), location: from + (to - from) * t)
         }
+        let paint = AngularGradient(gradient: Gradient(stops: stops), center: .center)
+        let style = StrokeStyle(lineWidth: line, lineCap: .butt)
         ZStack {
           end(from, x0)
-          Circle()
-            .trim(from: from, to: to)
-            .stroke(AngularGradient(gradient: Gradient(stops: stops), center: .center),
-                    style: StrokeStyle(lineWidth: line, lineCap: .butt))
+          Circle().trim(from: from, to: to).stroke(paint, style: style)
           end(to, x1)
+          // The band again over the inner half of the end, which would show as
+          // a dot. Never the first half: a full ring's end lies over its start.
+          Circle().trim(from: max(from, to - 0.5), to: to).stroke(paint, style: style)
         }
         .rotationEffect(.degrees(turn))
       }

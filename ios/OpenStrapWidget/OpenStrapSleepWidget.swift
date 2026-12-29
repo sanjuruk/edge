@@ -58,7 +58,6 @@ private struct SleepSmallView: View {
           .multilineTextAlignment(.center).lineLimit(3)
       }
     }
-    .padding(12)
   }
 }
 
