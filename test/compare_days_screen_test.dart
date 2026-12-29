@@ -243,7 +243,7 @@ void main() {
     expect(find.text('\u22123'), findsOneWidget);
     await choose(t, 0, '2026-05-20'); // left takes the right's day
     expect(find.text('+3'), findsOneWidget);
-    expect(find.text('0'), findsNothing); // never a day against itself
+    expect(find.textContaining('+0'), findsNothing); // no change has no sign
     expect(src.calls.sublist(src.calls.length - 2), ['2026-05-20', '2026-05-19']);
   });
 

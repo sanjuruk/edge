@@ -2917,7 +2917,7 @@
   "@driverBreakdownSyncTheBand": {
     "description": "Absence card action button: sync the band to refresh the rollup."
   },
-  "driverBreakdownAbsenceNoReason": "Nothing recorded says why last night has no breakdown.",
+  "driverBreakdownAbsenceNoReason": "No reason was recorded.",
   "@driverBreakdownAbsenceNoReason": {
     "description": "Absence card body when nothing recorded explains the missing breakdown."
   },
@@ -6637,7 +6637,7 @@
       }
     }
   },
-  "healthReadFailedBody": "The stored rows failed to load. Nothing was deleted — this is a read that went wrong.",
+  "healthReadFailedBody": "Nothing was deleted.",
   "@healthReadFailedBody": {
     "description": "Read-failure card body"
   },
@@ -7793,7 +7793,7 @@
   "@homeLoadFailedTitle": {
     "description": "Title of the card shown when today's data failed to load from the database."
   },
-  "homeLoadFailedBody": "The stored day failed to load. Nothing was deleted — this is a read that went wrong, not missing data.",
+  "homeLoadFailedBody": "Nothing was deleted.",
   "@homeLoadFailedBody": {
     "description": "Body of the card shown when today's data failed to load from the database."
   },
@@ -7811,7 +7811,7 @@
   "@wellnessLoadFailedTitle": {
     "description": "Title of the card shown when the Wellness screen or the sleep plan failed to load from the database."
   },
-  "wellnessLoadFailedBody": "Reading your stored data failed. Nothing was deleted — this is a read that went wrong, not missing data.",
+  "wellnessLoadFailedBody": "Nothing was deleted.",
   "@wellnessLoadFailedBody": {
     "description": "Body of the card shown when the Wellness screen or the sleep plan failed to load from the database."
   },
@@ -8319,7 +8319,7 @@
   "@wellnessNoSleepNeedTitle": {
     "description": "Status card title when no sleep need estimate exists"
   },
-  "wellnessNoSleepNeedBody": "Nothing recorded says why there is no need for tonight.",
+  "wellnessNoSleepNeedBody": "No reason was recorded.",
   "@wellnessNoSleepNeedBody": {
     "description": "Status card fallback body when there is no reason recorded for missing sleep need"
   },
@@ -10244,7 +10244,7 @@
   "@dayStrainNoMinuteTraceTitle": {
     "description": "Status card title when a day has a strain score but no per-minute trace stored"
   },
-  "dayStrainNoReasonBody": "Nothing recorded says why this day produced no strain.",
+  "dayStrainNoReasonBody": "No reason was recorded.",
   "@dayStrainNoReasonBody": {
     "description": "Fallback body text when no strain trace exists and no reason was given by the backend"
   },
@@ -10411,7 +10411,7 @@
   "@catalogueZonesWhy": {
     "description": "Shared footnote under the zone chart on the workout summary and day-strain screens, when the ceiling is a Tanaka age estimate rather than a measured one"
   },
-  "activityZonesNoZonesDefaultBody": "Nothing recorded says why there are no zone edges yet.",
+  "activityZonesNoZonesDefaultBody": "No reason was recorded.",
   "@activityZonesNoZonesDefaultBody": {
     "description": "Fallback explanation when zone edges are missing and no reason was given"
   },
@@ -14540,7 +14540,7 @@
   "@supplementNothingFromLastNightHas71866a": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementNothingRecordedSaysWhyThis97026a": "Nothing recorded says why this is missing.",
+  "supplementNothingRecordedSaysWhyThis97026a": "No reason was recorded.",
   "@supplementNothingRecordedSaysWhyThis97026a": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
@@ -16789,7 +16789,7 @@
   "@workoutLoadFailedTitle": {
     "description": "Title of the card shown on the Activity tab when the sessions failed to load from the database."
   },
-  "workoutLoadFailedBody": "Your sessions failed to load. Nothing was deleted — this is a read that went wrong, not missing data.",
+  "workoutLoadFailedBody": "Nothing was deleted.",
   "@workoutLoadFailedBody": {
     "description": "Body of the card shown on the Activity tab when the sessions failed to load from the database."
   },

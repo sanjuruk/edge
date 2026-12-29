@@ -551,6 +551,8 @@ class ChartPanel extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
+        // The node above says what a tap does; a second one had no name.
+        excludeFromSemantics: true,
         child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: S.tap), child: panel,
         ),
@@ -1776,7 +1778,7 @@ class StatusCard extends StatelessWidget {
                   ? why
                   : need != null
                       ? 'Not enough history yet to know what normal looks like for you.'
-                      : 'Nothing recorded says why this is missing.'),
+                      : 'No reason was recorded.'),
       fix: need ?? '',
       onFix: onFix,
     );

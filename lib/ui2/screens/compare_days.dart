@@ -165,8 +165,9 @@ class _CompareDaysState extends State<CompareDays> {
 
   String _fmtDiff(String k, num? d) {
     if (d == null) return '—';
-    final abs = d.abs();
-    return signed(d.toDouble(), _fmt(k, abs));
+    final shown = _fmt(k, d.abs());
+    // No sign on a difference that rounds away: "+0" reads as a change.
+    return shown == _fmt(k, 0) ? shown : signed(d.toDouble(), shown);
   }
 
   String _label(String k, AppLocalizations? l) => switch (k) {
@@ -220,7 +221,7 @@ class _CompareDaysState extends State<CompareDays> {
       return detailScaffold(c, title, [
         const SizedBox(height: S.x4),
         StatusCard(l?.wellnessLoadFailedTitle ?? 'This could not be read',
-            l?.wellnessLoadFailedBody ?? 'Reading your stored data failed.',
+            l?.wellnessLoadFailedBody ?? 'Nothing was deleted.',
             fix: l?.reportSaveRetry ?? 'Try again',
             onFix: () => days == null
                 ? _loadDates(LoadCause.retry)

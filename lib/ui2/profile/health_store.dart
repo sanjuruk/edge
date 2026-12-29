@@ -23,7 +23,7 @@ import '../../health/health_permission_status.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../ui2.dart';
-import 'profile.dart' show SetRow, settingsGroup;
+import 'profile.dart' show OnOffSwitch, SetRow, settingsGroup;
 import 'settings.dart' show healthSyncSub, toggleHealthSync;
 
 /// The route behind the "Apple Health" / "Health Connect" row in Settings → Data.
@@ -89,12 +89,15 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
                           'Write to $store',
                       sub: healthSyncSub(
                           c, app.healthSyncEnabled, app.healthState, store),
-                      trailing: Switch(
-                          value: app.healthSyncEnabled,
-                          onChanged: (_) => unawaited(toggleHealthSync(app))),
+                      trailing: Pressable(
+                          semanticLabel:
+                              l?.settingsWriteToHealthStoreRowTitle(store) ??
+                                  'Write to $store',
+                          onTap: () => unawaited(toggleHealthSync(app)),
+                          child: OnOffSwitch(on: app.healthSyncEnabled)),
                       chevron: false,
                       // the sub says "tap to open/get/update it" while on, so the
-                      // row does that; the Switch stays the only off control
+                      // row does that; the switch stays the only off control
                       onTap: () => unawaited(app.healthSyncEnabled
                           ? switch (app.healthState) {
                               HealthLinkState.notInstalled ||

@@ -338,8 +338,7 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
           // stored day, so "the stored day failed to load" would name the wrong
           // thing. The generic body says what actually failed.
           l?.wellnessLoadFailedBody ??
-              'Reading your stored data failed. Nothing was deleted — this is a '
-                  'read that went wrong, not missing data.',
+              'Nothing was deleted.',
           fix: l?.homeTryAgain ?? 'Try again',
           icon: LucideIcons.databaseZap,
           onFix: () => load(LoadCause.retry),
@@ -467,7 +466,7 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
                     'Zone edges are percentages of a maximum heart rate, and '
                         'without your age there is nothing to take a percentage of.')
                 : (l?.activityZonesNoZonesDefaultBody ??
-                    'Nothing recorded says why there are no zone edges yet.')),
+                    'No reason was recorded.')),
         fix: noAge ? (l?.activityZonesAddAgeFix ?? 'Add your age in Profile') : '',
         icon: LucideIcons.activity,
       );

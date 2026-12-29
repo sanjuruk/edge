@@ -537,7 +537,7 @@ StatusCard driverAbsenceCard(
     l?.driverBreakdownAbsenceTitle ?? 'No breakdown to show',
     whyFromNote(note) ??
         (l?.driverBreakdownAbsenceNoReason ??
-            'Nothing recorded says why last night has no breakdown.'),
+            'No reason was recorded.'),
     icon: LucideIcons.listTree,
   );
 }

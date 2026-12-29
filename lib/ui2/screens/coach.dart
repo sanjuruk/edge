@@ -592,7 +592,7 @@ class _CoachScreenState extends State<CoachScreen> {
     final l = AppLocalizations.of(c);
     return StatusCard(
       l?.wellnessLoadFailedTitle ?? 'This could not be read',
-      l?.wellnessLoadFailedBody ?? 'Reading your stored data failed.',
+      l?.wellnessLoadFailedBody ?? 'Nothing was deleted.',
       fix: l?.coachTryAgainFix ?? 'Try again',
       icon: LucideIcons.databaseZap,
       onFix: retry,
@@ -1644,7 +1644,9 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                   style: F.cap.copyWith(color: p.ink2)),
             ]),
           ),
-          Switch.adaptive(
+          Semantics(
+            label: uiText(c, 'Apple Intelligence on this iPhone'),
+            child: Switch.adaptive(
             value: _apple,
             // Off until the first availability check is in: nothing is saved
             // on a guess.
@@ -1691,6 +1693,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                       });
                     }
                   },
+          ),
           ),
         ]),
         const SizedBox(height: S.x3),
