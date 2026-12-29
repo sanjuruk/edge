@@ -25,7 +25,7 @@ import '../support/guide_r2_scenes.dart'; import '../support/live_guide_harness.
   // # catches: keepClear contains only Finish and its pill; live status is erased.
   testWidgets('r2 finish card and placeholders avoid live title and timer', (t) async {
     final m = await pumpR2Scene(t, r2Scenes.firstWhere((s) => s.step == 'finish')); try { await settleLiveGuide(t, frames: 18);
-      final title = find.byWidgetPredicate((w) => w is Text && w.data == 'RUNNING');
+      final title = find.byWidgetPredicate((w) => w is Text && w.data == 'Running');
       final timers = find.byWidgetPredicate((w) => w is Text && RegExp(r'^\d{1,2}:\d{2}(:\d{2})?$').hasMatch(w.data ?? ''));
       expect(title, findsOneWidget); expect(timers, findsWidgets, reason: 'the real live clock is visible'); final card = t.getRect(find.byKey(GuideStepCard.cardKey));
       final overlay = t.state<LiveGuideOverlayState>(find.byType(LiveGuideOverlay)); for (final element in [...title.evaluate(), ...timers.evaluate()]) {

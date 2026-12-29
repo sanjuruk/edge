@@ -265,7 +265,7 @@ void main() {
       return app;
     }
 
-    final row = find.text('CRITICAL SPEED');
+    final row = find.text('Critical speed');
     final line = find.textContaining('of your critical speed');
 
     testWidgets('a run gets the row and the percent line', (t) async {
