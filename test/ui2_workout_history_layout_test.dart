@@ -2,7 +2,7 @@ import 'package:flutter/material.dart'; import 'package:flutter/rendering.dart';
 import 'package:openstrap_edge/data/db.dart'; import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart'; import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/state/prefs.dart'; import 'package:openstrap_edge/state/units_controller.dart';
-import 'package:openstrap_edge/ui2/grammar.dart'; import 'package:openstrap_edge/ui2/screens/workout_screen.dart';
+import 'package:openstrap_edge/ui2/activity/summary.dart'; import 'package:openstrap_edge/ui2/grammar.dart'; import 'package:openstrap_edge/ui2/screens/workout_screen.dart';
 import 'package:openstrap_edge/ui2/theme.dart'; import 'package:path/path.dart' as p; import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart'; import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 // Relative, not a fixed date: History shows the last 30 days by default.
@@ -18,9 +18,8 @@ void main() { setUpAll(() async { sqfliteFfiInit();
     databaseFactory = databaseFactoryFfiNoIsolate; await LocalDb.close(); LocalDb.dbName = 'ui2_workout_history_layout_test.db';
     final dir = await databaseFactory.getDatabasesPath(); await databaseFactory.deleteDatabase(p.join(dir, LocalDb.dbName));
     await LocalDb.instance; }); tearDownAll(() async => LocalDb.close());
-  for (final scale in [1.0, 1.3]) { testWidgets('German History at 390 px and ${scale}x keeps session actions inside the card', (t) async {
-      // WHY: CLAIM(history-retime-fits). The clock and unconstrained German "Fix the times" label overflowed the real History card at 1.3x.
-      // Exercise the screen without a guide, then check the rendered action against its card and keep the delete control usable as well.
+  for (final scale in [1.0, 1.3]) { testWidgets('German History at 390 px and ${scale}x keeps the row usable and the time fix one tap away', (t) async {
+      // WHY: CLAIM(history-retime-fits). The German "Fix the times" label once overflowed the History card at 1.3x.
       SharedPreferences.setMockInitialValues({}); await Prefs.ensureLoaded(); t.view.physicalSize = const Size(390, 844);
       t.view.devicePixelRatio = 1; addTearDown(t.view.reset); final app = AppState.forTesting()..repo = _HistoryRepo();
       addTearDown(app.dispose); final l = lookupAppLocalizations(const Locale('de')); await t.pumpWidget(MultiProvider( providers: [
@@ -31,13 +30,14 @@ void main() { setUpAll(() async { sqfliteFfiInit();
             data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)), child: child!, ),
           home: const Scaffold(body: WorkoutScreen()), ), )); await t.pumpAndSettle();
       await t.ensureVisible(find.text(l.workoutTabHistory)); await t.pumpAndSettle(); await t.tap(find.text(l.workoutTabHistory));
-      await t.pumpAndSettle(); final retime = find.byWidgetPredicate((w) =>
-          w is Pressable && w.semanticLabel == l.workoutFixTimesOnSessionLabel); await t.ensureVisible(retime); await t.pumpAndSettle();
-      expect(retime.hitTestable(), findsOneWidget); final label = find.text(l.workoutFixTimes); expect(label, findsOneWidget);
-      final surface = find.ancestor(of: label, matching: find.byType(Surface)).first; final card = t.getRect(surface);
-      final text = t.getRect(label); expect(text.left, greaterThanOrEqualTo(card.left + S.x4));
-      expect(text.right, lessThanOrEqualTo(card.right - S.x4)); final paragraph = t.renderObject<RenderParagraph>(label);
-      expect(paragraph.didExceedMaxLines, isFalse, reason: 'the action stays readable in full');
-      final delete = find.byWidgetPredicate((w) => w is Pressable && w.semanticLabel == l.workoutDeleteSessionLabel);
+      await t.pumpAndSettle();
+      // The row holds one line of facts and its delete control. The time fix is on the session's own page.
+      expect(find.text(l.workoutFixTimes), findsNothing); final delete = find.byWidgetPredicate((w) => w is Pressable && w.semanticLabel == l.workoutDeleteSessionLabel);
       await t.ensureVisible(delete); await t.pumpAndSettle(); expect(delete.hitTestable(), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.tap(find.textContaining('42')); await t.pumpAndSettle(); expect(find.byType(ActivitySummary), findsOneWidget);
+      final label = find.text(l.workoutFixTimes); await t.scrollUntilVisible(label, 300, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+      await t.pumpAndSettle(); expect(label.hitTestable(), findsOneWidget);
+      expect(t.renderObject<RenderParagraph>(label).didExceedMaxLines, isFalse, reason: 'the action stays readable in full');
+      await t.tap(label); await t.pumpAndSettle(); expect(find.byType(ActivitySummary), findsNothing, reason: 'the page with the old times closes');
       expect(t.takeException(), isNull); await t.pumpWidget(const SizedBox()); }); } }

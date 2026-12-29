@@ -82,7 +82,7 @@
   "pairingFailedAdviceTitle": "Браслет найден, но подключение не завершилось",
   "pairingFailedAdviceBody": "Переведите браслет в режим сопряжения (мигающий синий индикатор), затем нажмите «Повторить».",
   "profileSetupTitle": "О вас",
-  "profileSetupBody": "Чтобы продолжить, нужно указать только пол. Возраст, рост и вес влияют на расчёт ваших показателей; если оставить какой-либо из них пустым, недоступными останутся только зависящие от него показатели.",
+  "profileSetupBody": "Для ваших оценок. Обязателен только пол.",
   "profileSetupSexHeader": "Пол",
   "profileSetupSexMale": "Мужской",
   "profileSetupSexFemale": "Женский",
@@ -597,7 +597,7 @@
   },
   "phoneImportMeasuredElsewhere": "Измерения других устройств",
   "phoneImportMeasuredElsewhereBody": "Тонометр, глюкометр, термометр. Браслет этого не измеряет, поэтому у каждого показания указано приложение, которое его записало.",
-  "phoneImportNeverAveraged": "Показаны в исходном виде. Не усредняются с собственными показателями приложения и не используются для обучения оценке этих значений по данным с запястья.",
+  "phoneImportNeverAveraged": "Показаны как получены. Не смешиваются с данными браслета.",
   "phoneImportReadFrom": "Прочитать из {store}",
   "@phoneImportReadFrom": {
     "placeholders": {
@@ -823,7 +823,7 @@
   "findingsLogTitle": "Наблюдения",
   "findingsLogEmptyTitle": "Отклонений не обнаружено",
   "findingsLogEmptyBody": "Сообщать не о чем. Проверки признаков болезни, необычных ночей, температуры кожи и сдвига пульса в покое ничего не нашли.",
-  "findingsLogDerivedNote": "Рассчитывается по вашим дням при каждом открытии, а не сохраняется в момент события. После повторного анализа дня наблюдения могут измениться.",
+  "findingsLogDerivedNote": "Меняется, если день пересчитан.",
   "startCardDefaultSub": "Выберите и начните",
   "monthGridCoverage": "{have} из {total} дней",
   "@monthGridCoverage": {
@@ -891,7 +891,7 @@
     }
   },
   "aiBriefingNoModelTitle": "Модель не настроена",
-  "aiBriefingNoModelBody": "Сводку составляет выбранная вами модель. Пока вы её не выберете, сводки не создаются и данные никуда не отправляются.",
+  "aiBriefingNoModelBody": "Выберите модель, чтобы получать утреннюю сводку. Ничего не отправлено.",
   "aiBriefingChooseModel": "Выбрать модель",
   "aiBriefingNothingTitle": "За сегодня сводки нет",
   "aiBriefingNothingBody": "Сводки создаются по расписанию или по запросу здесь.",
@@ -2023,7 +2023,7 @@
   "coachBriefingMenuSub": "Точный снимок данных, отправленный с устройства",
   "coachBriefingMenuTitle": "Сводка и отправленные данные",
   "coachChooseModelFix": "Выбрать модель",
-  "coachCloudDataNote": "Ваши вопросы и строки данных, которые читает помощник, отправляются на этот адрес. Их точный состав можно посмотреть в разделе «Что отправлено».",
+  "coachCloudDataNote": "Ваши вопросы и данные, которые читает коуч, отправляются этому провайдеру. «Что отправлено» показывает, что именно.",
   "coachDeleteChat": "Удалить {title}",
   "@coachDeleteChat": {
     "placeholders": {
@@ -2056,7 +2056,7 @@
   "coachKeyStillSavedBody": "Сейчас ключ не удалось прочитать из защищённого хранилища. Это бывает, когда приложение запускается при заблокированном телефоне.",
   "coachKeyStillSavedTitle": "Ваш ключ сохранён",
   "coachListModels": "Список моделей",
-  "coachLocalDataNote": "Ваши вопросы и строки данных, которые читает помощник, остаются на вашем компьютере, если только Ollama или LM Studio не запускает на нём облачную модель.",
+  "coachLocalDataNote": "Данные остаются на вашем компьютере, если Ollama или LM Studio не использует там облачную модель.",
   "coachLocalSub": "В этой сети.",
   "coachModelHint": "найдите или введите идентификатор",
   "coachModelSelected": "Будет сохранена модель: {model}",
@@ -2089,7 +2089,6 @@
   "coachSafeWarning": "Ничего не записывается до нажатия ниже.",
   "coachSaveIt": "Сохранить",
   "coachSendLabel": "Отправить",
-  "coachSetupNavSub": "Подключите свою модель",
   "coachSetupNavTitle": "Настройки ИИ",
   "coachSomethingWrong": "Произошла ошибка: {error}",
   "@coachSomethingWrong": {
@@ -2939,31 +2938,6 @@
   "healthWhySleepNotLongEnough": "Не записано достаточно длительного периода сна для расчёта.",
   "healthWhyReadFromNight": "Определяется по ночным данным, а ни одна ночь не рассчитана.",
   "healthWhyNoReadingLastNight": "За прошлую ночь измерений нет.",
-  "healthIllnessRedTitle": "Последние ночи в сумме показывают повышенный пульс в покое",
-  "healthIllnessLastNightTitle": "Прошлая ночь вне обычного диапазона",
-  "healthIllnessDayTitle": "Ночь перед этим днём ({day}) прошла вне обычного диапазона",
-  "@healthIllnessDayTitle": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "healthIllnessBodyNoZ": "В последние ночи пульс в покое выше обычного. Отслеживается один сигнал, поэтому это закономерность, а не причина.",
-  "healthIllnessBodyWithZ": "В сумме за последние ночи пульс в покое выше обычного. Сама по себе та ночь была {direction} нормы на {z} вашего обычного разброса. Это закономерность, а не причина.",
-  "@healthIllnessBodyWithZ": {
-    "placeholders": {
-      "z": {
-        "type": "String"
-      },
-      "direction": {
-        "type": "String"
-      }
-    }
-  },
-  "healthDirectionAbove": "выше",
-  "healthDirectionBelow": "ниже",
-  "healthIllnessAdvice": "Обратите внимание, если это продолжается больше пары дней.",
   "healthObservationsTitle": "Наблюдения",
   "healthSeeAll": "Показать всё",
   "healthNapsTitle": "Дневной сон",
@@ -3499,21 +3473,9 @@
   "homeBreakdownSubtitle": "По часам",
   "homeBriefingTitle": "Сводка",
   "homeBriefingSubtitleEmpty": "Нажмите, чтобы составить сводку за сегодня",
-  "homeIllnessRedTitle": "Последние ночи в сумме показывают повышенный пульс в покое",
-  "homeIllnessAmberSameNight": "Прошлая ночь вне обычного диапазона",
-  "homeIllnessAmberOtherNight": "Ночь перед этим днём ({day}) прошла вне обычного диапазона",
-  "@homeIllnessAmberOtherNight": {
-    "placeholders": {
-      "day": {
-        "type": "String",
-        "example": "Saturday, 20 May"
-      }
-    }
-  },
-  "homeIllnessBodyNoZ": "В последние ночи ваш пульс в покое был выше обычного. Это закономерность, а не причина.",
-  "homeIllnessBodyAbove": "Последние ночи подняли ваш пульс в покое выше обычного. Та ночь тоже была выше. Это закономерность, а не причина.",
-  "homeIllnessBodyBelow": "В сумме последние ночи подняли ваш пульс в покое выше обычного, хотя сама та ночь была ниже. Это закономерность, а не причина.",
-  "homeIllnessAdvice": "Обратите внимание, если это продолжается больше пары дней.",
+  "homeIllnessRedTitle": "Пульс в покое заметно повышен",
+  "homeIllnessAmberSameNight": "Пульс в покое повышен",
+  "homeIllnessBodyNoZ": "Выше вашего обычного в последние ночи. Это закономерность, а не причина.",
   "homeHeartRate": "Пульс",
   "homeRestingSub": "В покое",
   "homeNoRestingHr": "Нет пульса в покое",
@@ -4158,14 +4120,6 @@
   "sleepDetailAsleepWhileInBed": "Сон во время нахождения в постели",
   "sleepDetailLowerThanUsual": "ниже обычного",
   "sleepDetailHigherThanUsual": "выше обычного",
-  "sleepDetailPointsDelta": "на {n} п.п.",
-  "@sleepDetailPointsDelta": {
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
   "sleepDetailFellAsleep": "Засыпание",
   "sleepDetailEarlierThanUsual": "раньше обычного",
   "sleepDetailLaterThanUsual": "позже обычного",
@@ -4180,43 +4134,6 @@
       }
     }
   },
-  "sleepDetailLessThanAny": "{noun}: {value} — меньше, чем в любой из последних {count} ночей; минимум был {lowest}.",
-  "@sleepDetailLessThanAny": {
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "lowest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailMoreThanAny": "{noun}: {value} — больше, чем в любой из последних {count} ночей; максимум был {highest}.",
-  "@sleepDetailMoreThanAny": {
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "highest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailYouSlept": "Вы спали",
-  "sleepDetailShortestNightLately": "Самая короткая ночь за последнее время",
-  "sleepDetailLongestNightLately": "Самая длинная ночь за последнее время",
   "sleepDetailSleepingHrHighTitle": "Пульс во сне был повышен",
   "sleepDetailSleepingHrHighBody": "На {bpm} уд/мин выше обычного. Часто бывает после алкоголя, поздней еды, тяжёлой тренировки или в начале инфекции. Это измерение, а не диагноз.",
   "@sleepDetailSleepingHrHighBody": {
@@ -4288,7 +4205,6 @@
   "workoutKgLiftedUnit": "кг поднято",
   "workoutTonnageFootnoteIntro": "Повторы × вес по подходам, в которых вы указали вес. ",
   "workoutTonnageFootnotePartial": "Подходы без веса не учитываются: это нижняя граница, а не полная сумма. ",
-  "workoutTonnageFootnoteOutro": "Точно для введённых значений, но не позволяет сравнивать разные упражнения. Поэтому не участвует в оценке нагрузки и восстановления.",
   "workoutOverreachHeadline": "Нагрузка за 7 дней в {ratio} раза выше обычной за шесть недель, а пульс в покое был повышен в {nightsElevated} из {nightsConsidered} ночей.",
   "@workoutOverreachHeadline": {
     "placeholders": {
@@ -4460,14 +4376,11 @@
   "workoutDeleteSessionLabel": "Удалить тренировку",
   "workoutStrainLabel": "нагрузка",
   "workoutTimeInZonesTitle": "Время в зонах",
-  "workoutFixTimesOnSessionLabel": "Исправить время этой тренировки",
   "workoutFixTimes": "Исправить время",
   "workoutTimeStatLabel": "Время",
   "workoutDistanceStatLabel": "Расстояние",
   "workoutCaloriesStatLabel": "Калории",
-  "workoutNotCostedValue": "Не оценено",
   "workoutMaxHrStatLabel": "Максимальный пульс",
-  "workoutNoReadingValue": "Нет измерения",
   "workoutConfirmDeleteTitle": "Удалить тренировку «{activity}»?",
   "@workoutConfirmDeleteTitle": {
     "placeholders": {
@@ -5429,14 +5342,6 @@
     }
   },
   "settingsSelectedSuffix": " Выбрано.",
-  "settingsHealthSyncOff": "Выключено. Данные не записываются в {store}",
-  "@settingsHealthSyncOff": {
-    "placeholders": {
-      "store": {
-        "type": "String"
-      }
-    }
-  },
   "settingsHealthSyncReady": "Записывает окончательные данные каждого дня в {store}: сон, пульс в покое, ВСР, частоту дыхания, энергию и тренировки",
   "@settingsHealthSyncReady": {
     "placeholders": {
@@ -5528,7 +5433,6 @@
   "settingsClockFormat12h": "12-часовой",
   "settingsAppearanceSystem": "Системная",
   "settingsCycleTrackingRowTitle": "Отслеживание цикла",
-  "settingsCycleTrackingRowSub": "Добавляет вкладку «Цикл» в раздел «Самочувствие». Отключение скрывает её, сохраняя все записи",
   "settingsGroupYourData": "Ваши данные",
   "settingsExportBackupImportRowTitle": "Экспорт, копии, импорт",
   "settingsExportBackupImportRowSub": "Таблицы, полная копия и загрузка истории",
@@ -6555,7 +6459,7 @@
   },
   "supplementADeviationNotATemperaturefc109f": "Это отклонение, а не температура. Импортированные ночи используют разные единицы, поэтому общий график не строится.",
   "supplementADoseIsDue1543e3": "Пора принять дозу.",
-  "supplementALocalModelCanTake62d4a8": "Локальной модели может понадобиться время на загрузку перед первым ответом. По умолчанию 5 минут (300 с). Облачные провайдеры всегда используют 2 минуты.",
+  "supplementALocalModelCanTake62d4a8": "Локальная модель может запускаться медленно.",
   "supplementALowConfidenceOverlayA9fbabe": "Оценка с низкой уверенностью: датчик на запястье не видит медленные волны мозга. Глубокий сон здесь определяется по стабильности пульса внутри NREM.",
   "supplementAMinuteOfNotesTonightac2cf6": "Минута вечерних записей помогает OpenStrap узнать, что связано с вашим восстановлением.",
   "supplementAPossibleNapIsReady84b3cf": "Можно проверить возможный дневной сон.",
@@ -7003,7 +6907,7 @@
   "devicesBatteryPackSub": "Браслет сообщает данные примерно раз в 10 минут",
   "welcomeArchiveSkipped": "{n, plural, one{{n} день сохранённой истории датчиков в формате, который эта версия не читает. Обновите приложение и снова импортируйте копию.} few{{n} дня сохранённой истории датчиков в формате, который эта версия не читает. Обновите приложение и снова импортируйте копию.} many{{n} дней сохранённой истории датчиков в формате, который эта версия не читает. Обновите приложение и снова импортируйте копию.} other{{n} дня сохранённой истории датчиков в формате, который эта версия не читает. Обновите приложение и снова импортируйте копию.}}",
   "welcomeArchiveRestored": "{n, plural, one{Необработанная история датчиков восстановлена или дополнена за {n} день} few{Необработанная история датчиков восстановлена или дополнена за {n} дня} many{Необработанная история датчиков восстановлена или дополнена за {n} дней} other{Необработанная история датчиков восстановлена или дополнена за {n} дня}}",
-  "coachApiFormatHelp": "Выберите API, который поддерживает ваш сервер. Responses поддерживает рассуждения OpenAI с инструментами.",
+  "coachApiFormatHelp": "Меняйте, только если этого требует ваш провайдер.",
   "coachApiFormatLabel": "API",
   "settingsResetBackupWarning": "Данные приложения удалены. Очистка резервных копий завершилась не полностью: некоторые файлы или доступ к папке могут остаться.",
   "settingsResetPairingKeyWarning": "Данные приложения удалены, но ключ сопряжения датчика не удалось удалить из защищённого хранилища. Удалите всё ещё раз, чтобы повторить попытку.",
@@ -7614,7 +7518,7 @@
   "settingsThemeRowTitle": "Тема",
   "settingsGroupData": "Данные",
   "settingsGroupAdvanced": "Дополнительно",
-  "settingsCycleTrackingRowSubHealth": "Добавляет цикл в раздел «Здоровье». Если выключить, раздел скроется, а всё записанное сохранится",
+  "settingsCycleTrackingRowSubHealth": "Добавляет «Цикл» в «Здоровье»",
   "sleepTabMoreTitle": "Будильник и биологические часы",
   "healthWellbeingTitle": "Настроение, привычки и лекарства",
   "healthWellbeingMindSub": "Дыхание, настроение и дневник",
@@ -7734,8 +7638,8 @@
   "reportAttachGroup": "Вложения",
   "reportScreenshotRow": "Добавить снимок экрана",
   "reportScreenshotRemove": "Убрать снимок экрана",
-  "reportDatabaseRow": "Приложить данные о здоровье за последние 2 недели",
-  "reportDatabaseWarning": "Ваш сон, пульс и другие данные о здоровье за последние 14 дней (посекундные данные могут охватывать меньше дней, если тикет окажется слишком большим), а также ежедневные оценки и настройки. Они отправляются только если это включено, и сервер удаляет их через 14 дней. Тикет с данными о здоровье может весить до 95 МБ, поэтому по возможности используйте Wi-Fi.",
+  "reportDatabaseRow": "Данные о здоровье за 2 недели",
+  "reportDatabaseWarning": "Сон, пульс, оценки и настройки. Удаляются через 14 дней. До 95 МБ.",
   "reportIncludedGroup": "Что будет отправлено",
   "reportIncludedNote": "Категория, заголовок, описание, версия приложения, платформа, версия системы, модель телефона, идентификатор установки и отметки о приложенной базе данных и скриншоте передаются без шифрования, чтобы мы могли отслеживать сообщение, и хранятся 90 дней. Всё остальное шифруется на этом телефоне до отправки, поэтому прочитать это могут только разработчики; это удаляется через 30 дней, а если приложена база данных — через 14 дней. «Поделиться локально» работает иначе: ZIP-архив, который передаётся в меню «Поделиться», не зашифрован.",
   "reportFileManifest": "Этот список файлов",
@@ -7748,8 +7652,8 @@
   "reportFileScreenshot": "Выбранный вами снимок экрана",
   "reportFileDatabase": "Ваша полная база данных о здоровье в сжатом виде",
   "reportFileDatabaseSlice": "Данные о здоровье за последние 14 дней, а также ежедневные оценки и настройки, в сжатом виде",
-  "reportFullDatabaseRow": "Полная база данных о здоровье (только для отправки вручную)",
-  "reportFullDatabaseWarning": "Все ваши данные о здоровье. Они попадают только в файл, который создаёт «Поделиться локально», и никогда не отправляются на наш сервер.",
+  "reportFullDatabaseRow": "Вся база данных о здоровье",
+  "reportFullDatabaseWarning": "Только в файле, которым вы делитесь сами.",
   "reportFullDatabaseNoUpload": "Полная база данных слишком велика для загрузки. Нажмите «Поделиться локально» и отправьте файл нам.",
   "reportDatabaseCovered": "Входит в полную базу данных ниже.",
   "reportStageSlice": "Подготовка данных за 2 недели…",
@@ -7983,7 +7887,7 @@
   "settingsStepCalibration": "Калибровка шагов",
   "settingsStepCalibrationSub": "Подстраивает подсчёт под вашу походку",
   "stepCalTitle": "Калибровка шагов",
-  "stepCalIntro": "Браслет считает шаги по собственному датчику движения, и его погрешность зависит от вас. Эти упражнения её измеряют. Ничего не покидает ваш телефон.",
+  "stepCalIntro": "Пройдитесь немного, чтобы шаги считались верно. Ничего не покидает телефон.",
   "stepCalSlowTitle": "Медленная ходьба",
   "stepCalSlowSub": "идите медленно, телефон в кармане",
   "stepCalSlowGuide": "Идите медленно и ровно, браслет плотно на руке. Сами отсчитайте 100 шагов.",
@@ -8070,7 +7974,7 @@
   },
   "dataStorageGroup": "Хранилище",
   "dataKeepHistory": "Хранить исходные показания",
-  "dataKeepHistorySub": "Сжатая копия посекундных показаний за каждый день, которая остаётся после того, как приложение их удалит. Более старые дни сохраняют свои оценки, но их нельзя пересчитать после улучшения расчётов",
+  "dataKeepHistorySub": "Более старые дни сохраняют оценки, но не пересчитываются",
   "dataKeepDays": "{days} дн.",
   "@dataKeepDays": {
     "placeholders": {
@@ -8100,7 +8004,7 @@
   "dataKeepShorterConfirm": "Удалить старые показания",
   "dataKeepShorterCancel": "Оставить",
   "dataCompact": "Сжать базу данных",
-  "dataCompactSub": "Удаляет то, что настройки выше больше не хранят, и возвращает свободное место телефону. Нужно свободное место примерно вдвое больше размера базы",
+  "dataCompactSub": "Удаляет то, что выше больше не хранится, и освобождает место. Нужно свободно примерно вдвое больше размера базы",
   "dataCompactPruning": "Удаление старых данных…",
   "dataCompactVacuuming": "Сжатие…",
   "dataCompactFreed": "Освобождено {freed} МБ. Теперь база занимает {size} МБ.",
@@ -8172,8 +8076,8 @@
   "deviceFirmwareLabel": "Версия прошивки",
   "bandFirmwareLabel": "Прошивка браслета",
   "bandFirmwareUnavailable": "Недоступно",
-  "whoopFirmwareWarningTitle": "Пользователям WHOOP: не подключайтесь снова к приложению WHOOP",
-  "whoopFirmwareWarningAction": "Если вы пользуетесь OpenStrap или другим приложением с открытым кодом либо планируете перейти на него позже, не подключайте браслет к официальному приложению WHOOP снова. Оно может автоматически установить обновления прошивки. Удалите или отключите приложение WHOOP, чтобы оно не обновляло ваш браслет.",
+  "whoopFirmwareWarningTitle": "Не подключайтесь снова к приложению WHOOP",
+  "whoopFirmwareWarningAction": "Оно может само обновить прошивку браслета. Удалите или отключите его.",
   "whoopFirmwareWarningDetails": "В сообщениях о прошивках WHOOP 5.0 / MG 50.43.1.0 и 50.43.2.0 описывается заблокированный доступ к данным. Bluetooth при этом может подключаться. OpenStrap не может выпустить подписанный WHOOP токен членства, необходимый для разблокировки затронутых браслетов. Мы работаем над решением, но исправления пока нет.",
   "napAutoLogTitle": "Автоматически записывать явный дневной сон",
   "napAutoLogSub": "Их всё равно можно изменить или удалить",
@@ -8314,7 +8218,6 @@
   "pairBandTitle": "Подключите браслет",
   "pairBandSubtitle": "Выберите то, что вы носите. Мы поищем его поблизости.",
   "pairStrapOnlyLink": "У меня только пульсовой ремень",
-  "pairWhoopRowLine": "Сон, восстановление, нагрузка, пульс и многое другое",
   "pairSetUpTitle": "Настройка",
   "capLabelSleep": "Сон",
   "capLabelRecovery": "Восстановление",
@@ -9163,10 +9066,9 @@
   "devicesTimeUnknown": "Время неизвестно",
   "devicesClockNotSetSub": "Браслет записал данные, но его часы не установлены",
   "homeSyncedTimeUnknown": "Данные с браслета, часы не установлены",
-  "coachAppleTitle": "Apple Intelligence на этом iPhone",
-  "coachAppleSub": "Нужны iOS 26 и включённый Apple Intelligence. Ключ не нужен.",
-  "coachAppleChecking": "Проверяем Apple Intelligence…",
-  "coachAppleOnNote": "Коуч, сводки и дневник теперь используют небольшую модель Apple на устройстве. Она отвечает по данным за последние две недели и не может ничего записывать за вас; выключите её, чтобы использовать более крупную модель.",
+  "coachAppleTitle": "Apple Intelligence",
+  "coachAppleSub": "Работает на этом iPhone. Ключ не нужен.",
+  "coachAppleOnNote": "Видит последние две недели. Не может записывать за вас.",
   "coachAppleReady": "Готово.",
   "coachAppleNotEnabled": "Включите Apple Intelligence в Настройках, чтобы использовать модель на устройстве.",
   "coachAppleNotReady": "Модель Apple на устройстве ещё загружается. Попробуйте позже.",
@@ -9561,7 +9463,7 @@
   "settingsLogDayMidnight": "Полночь",
   "wellnessDayChanged": "Пока экран был открыт, день сменился. Данные обновлены; примените правку ещё раз.",
   "aiBriefingJournalReasonsTitle": "Учитывать дневник в объяснении",
-  "aiBriefingJournalReasonsBody": "Сводка сможет упомянуть то, что вы записали вчера, например алкоголь, объясняя восстановление. Эта запись отправляется на настроенный хост модели. Выключено: в новые сводки она не добавляется.",
+  "aiBriefingJournalReasonsBody": "Отправляет вчерашнюю запись вашей модели.",
   "aiBriefingJournalReasonsSaveFailed": "Не удалось сохранить настройку. Попробуйте ещё раз.",
   "settingsHrAlertRowTitle": "Оповещение о пульсе",
   "settingsHrAlertRowSub": "Вне тренировок, пока приложение работает. Это не медицинское оповещение",
@@ -9671,7 +9573,6 @@
   "workoutZonesDayFailed": "Данные по зонам за этот день не загрузились",
   "workoutZonesDayNone": "Нет минут в зонах за этот день",
   "workoutZoneMinutesTileLabel": "Мин в зонах, 7 дней",
-  "workoutTonnageFootnoteOutroNoScores": "Точно для введённых данных, но несравнимо между упражнениями.",
   "workoutLogPastBodyNoScores": "Укажите время сами, и тренировка будет измерена по пульсу, записанному за это время, как любая другая.",
   "logWorkoutMeasuredTitle": "Измерено по записи браслета",
   "logWorkoutMeasuredBody": "Калории считаются по вашему пульсу в эти часы. Ничего не оценивается по длительности.",
@@ -9810,7 +9711,7 @@
   "wellnessHrvLatestNight": "Последняя ВСР",
   "workoutZonesUnreadableTitle": "Не удалось прочитать зоны пульса",
   "workoutZonesUnreadableBody": "Данные ваших зон пульса не загрузились. Ничего не удалено: это сбой чтения, а не отсутствие данных.",
-  "coachLocalServeNote": "По умолчанию Ollama и LM Studio отвечают только компьютеру, на котором работают. Чтобы до них дотянулся этот телефон, только в сети, которой вы доверяете: в LM Studio запустите сервер и включите «Serve on Local Network»; для Ollama задайте OLLAMA_HOST=0.0.0.0 и перезапустите его.",
+  "coachLocalServeNote": "Разрешите компьютеру отвечать этому телефону в сети, которой вы доверяете. LM Studio: запустите сервер и включите «Serve on Local Network». Ollama: задайте OLLAMA_HOST=0.0.0.0 и перезапустите.",
   "coachNotesTitle": "О вас",
   "coachNotesLabel": "Заметки для помощника",
   "coachNotesHint": "например: готовлюсь к полумарафону в апреле. Отвечай коротко.",
@@ -10232,20 +10133,20 @@
   "findingPossibleIllnessDetail": "Две независимые проверки совпадают: в последние ночи пульс в покое выше обычного, и температура кожи тоже поднялась выше обычного. Это может быть ранним признаком болезни, но жара, алкоголь или тяжёлый день могут дать то же самое. Температура кожи здесь относительная, это не измерение жара. Это не диагноз: если вы чувствуете себя плохо, точнее покажет термометр.",
   "dataExportWhatGroup": "Что экспортировать",
   "dataExportScopeFull": "Вся база данных",
-  "dataExportScopeFullSub": "Всё в одном файле для переноса на новый телефон. Пароли, ключи сопряжения и чаты с тренером остаются здесь",
+  "dataExportScopeFullSub": "Всё, для нового телефона",
   "dataExportScopeFullCsvSub": "Все таблицы данных, чтобы открыть в редакторе таблиц. Это не резервная копия: настроек, GPS-маршрутов, сырых данных датчиков и поминутного пульса в ней нет",
   "dataExportScopeMetrics": "Отдельные показатели",
   "dataExportScopeMetricsSub": "Выберите ниже",
   "dataExportScopeSettings": "Настройки",
-  "dataExportScopeSettingsSub": "Ваши предпочтения, чтобы настроить новый телефон. Пароли, ключи сопряжения, блокировка приложения и ещё несколько настроек остаются на этом",
+  "dataExportScopeSettingsSub": "Только ваши настройки",
   "dataExportMetricsGroup": "Показатели",
   "dataExportFormatGroup": "Формат",
   "dataExportFormatDb": "База данных (.db)",
-  "dataExportFormatDbSub": "Файл откроет любая программа SQLite, поэтому храните его надёжно. Часть настроек остаётся на этом телефоне",
+  "dataExportFormatDbSub": "Не защищена. Храните в надёжном месте",
   "dataExportFormatCsv": "Таблица (CSV)",
-  "dataExportFormatCsvSub": "Открывается в Excel или Sheets. Настройки и большинство записей можно импортировать обратно",
+  "dataExportFormatCsvSub": "Открывается в Excel или Sheets",
   "dataExportFormatEncrypted": "Зашифровано",
-  "dataExportFormatEncryptedSub": ".db, защищённая парольной фразой. Забудете её — файл не откроет никто",
+  "dataExportFormatEncryptedSub": "Защищена парольной фразой. Если её забыть, файл не открыть",
   "dataExportMetricsCsvOnly": "Выбранные показатели экспортируются только как таблица",
   "dataExportPickMetric": "Выберите хотя бы один показатель.",
   "dataExportSaveTo": "Сохранить в…",
@@ -10412,7 +10313,6 @@
   "historyNoMatch": "Нет тренировок по этим фильтрам",
   "historyImportsPartial": "Тренировки из других приложений могут быть неполными: здесь видно только то, что синхронизировано",
   "strengthProgressTitle": "Прогресс в силовых",
-  "strengthProgressSub": "История, объём и рекорды по каждому упражнению",
   "strengthProgressAction": "Прогресс",
   "strengthProgressFailed": "Не удалось прочитать ваши подходы.",
   "strengthProgressFailedWhy": "Они по-прежнему сохранены. Попробуйте прочитать их ещё раз.",
@@ -10904,6 +10804,8 @@
   "startFailedTitle": "Не удалось запустить OpenStrap",
   "startFailedBody": "Ваши данные остались на этом устройстве. Ничего не удалено.",
   "startFailedNoError": "Ошибка не записана.",
+  "reportEncryptedLine": "Отчёт отправляется зашифрованным. Основные данные, например версия и название, — нет.",
+  "dataExportLeftOut": "Пароли, ключи сопряжения, чаты с коучем и некоторые настройки не включены.",
   "coachStarterTraining": "Как прошли мои тренировки на этой неделе?",
   "askCoachMetric": "{metric}: как это по сравнению с обычным?"
 }

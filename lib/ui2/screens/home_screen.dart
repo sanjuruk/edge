@@ -1131,6 +1131,15 @@ String prettyDay(String? dayId, [AppLocalizations? l]) {
   );
 }
 
+/// The illness watch in words, the same on Today and in Health. [state] red is
+/// the stronger call.
+String illnessTitle(AppLocalizations? l, Object? state) => state == 'red'
+    ? (l?.homeIllnessRedTitle ?? 'Resting heart rate is clearly up')
+    : (l?.homeIllnessAmberSameNight ?? 'Resting heart rate is up');
+
+String illnessBody(AppLocalizations? l) =>
+    l?.homeIllnessBodyNoZ ?? 'Above your usual over recent nights. A pattern, not a cause.';
+
 /// Glass-box driver keys are the pipeline's own short names.
 const driverLabels = {
   'hrv': 'HRV',
@@ -4007,25 +4016,9 @@ class _HomeScreenState extends State<HomeScreen>
     }
     final l = AppLocalizations.of(c);
 
-    final sameNight = day == today;
-    final z = d.illnessZ;
-
     return Observation(
-        state == 'red'
-            ? (l?.homeIllnessRedTitle ?? 'Recent nights add up to a raised resting heart rate')
-            : sameNight
-                ? (l?.homeIllnessAmberSameNight ?? 'Last night sat outside your normal range')
-                : (l?.homeIllnessAmberOtherNight(prettyDay(d.illnessDay, l)) ??
-                    'The night ending ${prettyDay(d.illnessDay, l)} sat outside your normal range'),
-        z == null
-            ? (l?.homeIllnessBodyNoZ ??
-                'Your resting heart rate has been above your usual over recent nights. A pattern, not a cause.')
-            : (z >= 0
-                ? (l?.homeIllnessBodyAbove ??
-                    'Recent nights put your resting heart rate above your usual. That night was above it too. A pattern, not a cause.')
-                : (l?.homeIllnessBodyBelow ??
-                    'Recent nights together put your resting heart rate above your usual, though that night alone was below it. A pattern, not a cause.')),
-        advice: l?.homeIllnessAdvice ?? 'Worth noting if it continues past a couple of days.',
+        illnessTitle(l, state),
+        illnessBody(l),
         onTap: () => go(c, const MetricDetail('resting_hr')),
       );
   }

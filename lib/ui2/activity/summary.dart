@@ -1330,6 +1330,9 @@ class ActivitySummary extends StatefulWidget {
   /// escalation the spec refuses.
   final bool justFinished;
 
+  /// Correct the session's start and end. Null hides the row.
+  final VoidCallback? onRetime;
+
   /// A card shown first on the Overview (the ghost race result), or null.
   final Widget? ghost;
 
@@ -1337,6 +1340,7 @@ class ActivitySummary extends StatefulWidget {
       {super.key,
       this.weightKg,
       this.onRetrySave,
+      this.onRetime,
       this.ghost,
       this.justFinished = false});
 
@@ -2260,6 +2264,13 @@ class _ActivitySummaryState extends State<ActivitySummary> {
       ConditionsNote(r),
       _basisNote(p),
       ..._shareSection(c),
+      if (widget.onRetime != null) ...[
+        const SizedBox(height: S.x3),
+        RowGroup([
+          SetRow(LucideIcons.clock, l?.workoutFixTimes ?? 'Fix the times',
+              onTap: widget.onRetime),
+        ]),
+      ],
     ];
   }
 

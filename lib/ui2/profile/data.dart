@@ -811,8 +811,7 @@ class _DataScreenState extends State<DataScreen> {
                 ? (l?.dataExportScopeFullCsvSub ??
                     'Every data sheet, to open in a spreadsheet. Not a backup: '
                         'settings and minute-by-minute heart rate are left out')
-                : (l?.dataExportScopeFullSub ??
-                    'Everything in one file, to move to a new phone. Passwords, pairing keys and coach chats stay here')),
+                : (l?.dataExportScopeFullSub ?? 'Everything, for a new phone')),
         scopeRow(
             ExportScope.metrics,
             LucideIcons.chartLine,
@@ -822,11 +821,12 @@ class _DataScreenState extends State<DataScreen> {
             ExportScope.settings,
             LucideIcons.slidersHorizontal,
             l?.dataExportScopeSettings ?? 'Settings',
-            l?.dataExportScopeSettingsSub ??
-                'Your preferences, to set up a new phone. Passwords, '
-                    'pairing keys, app lock and a few other settings stay on '
-                    'this one'),
+            l?.dataExportScopeSettingsSub ?? 'Your preferences only'),
       ]),
+      const SizedBox(height: S.x2),
+      Text(
+          l?.dataExportLeftOut ?? 'Passwords, pairing keys, coach chats and a few settings are not included.',
+          style: F.cap.copyWith(color: P.of(c).ink3)),
       if (_scope == ExportScope.metrics) ...[
         const SizedBox(height: S.x5),
         settingsGroup(c, l?.dataExportMetricsGroup ?? 'Metrics', [
@@ -840,21 +840,17 @@ class _DataScreenState extends State<DataScreen> {
             ExportFormat.db,
             LucideIcons.database,
             l?.dataExportFormatDb ?? 'Database (.db)',
-            l?.dataExportFormatDbSub ??
-                'Any SQLite reader can open it, so keep it safe. A few settings stay on this phone'),
+            l?.dataExportFormatDbSub ?? 'Not locked. Keep it safe'),
         formatRow(
             ExportFormat.csv,
             LucideIcons.fileSpreadsheet,
             l?.dataExportFormatCsv ?? 'Spreadsheet (CSV)',
-            l?.dataExportFormatCsvSub ??
-                'Opens in Excel or Sheets. Settings and most logs can be imported back'),
+            l?.dataExportFormatCsvSub ?? 'Opens in Excel or Sheets'),
         formatRow(
             ExportFormat.encrypted,
             LucideIcons.lock,
             l?.dataExportFormatEncrypted ?? 'Encrypted',
-            l?.dataExportFormatEncryptedSub ??
-                'The .db locked with a passphrase. Forget the passphrase '
-                    'and no one can open the file'),
+            l?.dataExportFormatEncryptedSub ?? 'Locked with a passphrase. If you forget it, the file can’t be opened'),
       ]),
       if (_format == ExportFormat.csv && _scope != ExportScope.settings) ...[
         const SizedBox(height: S.x5),
@@ -1081,11 +1077,7 @@ class _DataScreenState extends State<DataScreen> {
                 settingsGroup(c, l?.dataStorageGroup ?? 'Storage', [
                   SetRow(LucideIcons.archive,
                       l?.dataKeepHistory ?? 'Keep raw readings',
-                      sub: l?.dataKeepHistorySub ??
-                          "A compressed copy of each day's second-by-second "
-                              'readings, kept after the app clears them. A day '
-                              "older than this keeps its scores but can't be "
-                              're-scored when scoring improves',
+                      sub: l?.dataKeepHistorySub ?? 'Older days keep their scores but can’t be re-scored',
                       valueSection: _storage.policy.key,
                       value: policy == null
                           ? Figure.absent
@@ -1093,10 +1085,7 @@ class _DataScreenState extends State<DataScreen> {
                       onTap: _busy ? null : () => _run(() => _stepArchiveWindow(app))),
                   SetRow(LucideIcons.minimize2,
                       l?.dataCompact ?? 'Compact database',
-                      sub: l?.dataCompactSub ??
-                          'Clears what the settings above no longer keep, then '
-                              'gives the unused space back to the phone. Needs '
-                              "free space of about twice the database's size",
+                      sub: l?.dataCompactSub ?? 'Clears what you no longer keep above and frees the space. Needs about twice the database’s size free',
                       valueSection: _storage.disk.key,
                       value: disk == null
                           ? Figure.absent

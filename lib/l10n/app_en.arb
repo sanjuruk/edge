@@ -6,11 +6,11 @@
   "@deviceFirmwareLabel": {"description": "Read-only firmware version label in a paired sensor’s details."},
   "@bandFirmwareLabel": {"description": "Label for the running firmware on the device details and warning screens."},
   "@bandFirmwareUnavailable": {"description": "Value when there is no reported firmware version for the device."},
-  "whoopFirmwareWarningTitle": "WHOOP users: do not reconnect to the WHOOP app",
+  "whoopFirmwareWarningTitle": "Don’t reconnect to the WHOOP app",
   "@whoopFirmwareWarningTitle": {
     "description": "Prominent WHOOP firmware warning shared by connection and pairing screens."
   },
-  "whoopFirmwareWarningAction": "If you use OpenStrap or another open-source app, or plan to switch to one later, do not connect your band to the official WHOOP app again. It can install firmware updates automatically. Uninstall or disable the WHOOP app to prevent it from updating your band.",
+  "whoopFirmwareWarningAction": "It can update your band’s firmware by itself. Uninstall or disable it.",
   "@whoopFirmwareWarningAction": {
     "description": "Prominent WHOOP firmware warning shared by connection and pairing screens."
   },
@@ -327,7 +327,7 @@
   "@profileSetupTitle": {
     "description": "Profile setup screen header."
   },
-  "profileSetupBody": "Sex is the one choice you need to make to continue. Age, height and weight change how your data is scored; leave any of them blank and only the metrics that need it stay unavailable.",
+  "profileSetupBody": "Used for your scores. Only sex is needed.",
   "@profileSetupBody": {
     "description": "Profile setup intro body."
   },
@@ -1642,7 +1642,7 @@
   "@phoneImportMeasuredElsewhereBody": {
     "description": "Explanatory body."
   },
-  "phoneImportNeverAveraged": "Shown as they arrived. Never averaged into one of this app’s own numbers, never used to teach it to guess one from the wrist.",
+  "phoneImportNeverAveraged": "Shown as they arrived. Never mixed with band readings.",
   "@phoneImportNeverAveraged": {
     "description": "Note: never blended."
   },
@@ -2035,7 +2035,7 @@
   "@findingsLogEmptyBody": {
     "description": "Body text of the empty-state card on the Observations screen listing the four quiet watches"
   },
-  "findingsLogDerivedNote": "Worked out from your own days each time this opens, not written down when it happened — so if a day is re-analysed, what it says here changes with it.",
+  "findingsLogDerivedNote": "Updates if a day is re-analysed.",
   "@findingsLogDerivedNote": {
     "description": "Footnote on the Observations screen explaining findings are recomputed each time the screen opens"
   },
@@ -2197,7 +2197,7 @@
   "@aiBriefingNoModelTitle": {
     "description": "Status card title when no coach model is configured."
   },
-  "aiBriefingNoModelBody": "A briefing is written by a model you choose. Until you pick one there is nothing to generate and nothing has been sent anywhere.",
+  "aiBriefingNoModelBody": "Choose a model to get a morning summary. Nothing has been sent.",
   "@aiBriefingNoModelBody": {
     "description": "Status card body when no coach model is configured."
   },
@@ -4218,7 +4218,7 @@
   "@nutritionFloorTitle": {
     "description": "Nutrition Today tab: title warning that today's energy total is a lower bound"
   },
-  "nutritionFloorBody": "{unknown} of {total} occasions were logged without an energy figure, so the number above is the least you ate rather than what you ate.",
+  "nutritionFloorBody": "{unknown} of {total} meals were logged without an energy figure, so the number above is the least you ate rather than what you ate.",
   "@nutritionFloorBody": {
     "description": "Nutrition Today tab: body explaining how many occasions lack an energy figure",
     "placeholders": {
@@ -4230,7 +4230,7 @@
       }
     }
   },
-  "nutritionAddNumbersFix": "Add the numbers to an occasion",
+  "nutritionAddNumbersFix": "Add the numbers to a meal",
   "@nutritionAddNumbersFix": {
     "description": "Nutrition screen: call-to-action to add missing energy numbers to an occasion (used in two places)"
   },
@@ -4246,7 +4246,7 @@
       }
     }
   },
-  "nutritionDayCountsRule": "A day counts once every occasion carries an energy figure and the log reaches the evening.",
+  "nutritionDayCountsRule": "A day counts once every meal carries an energy figure and the log reaches the evening.",
   "@nutritionDayCountsRule": {
     "description": "Nutrition Today tab: short rule explaining what makes a day count for averages"
   },
@@ -4431,7 +4431,7 @@
       }
     }
   },
-  "nutritionFloorAverageBody": "Every complete day had an occasion logged without a {nutrient} figure, so the average would only be a lower bound.",
+  "nutritionFloorAverageBody": "Every complete day had a meal logged without a {nutrient} figure, so the average would only be a lower bound.",
   "@nutritionFloorAverageBody": {
     "description": "Nutrition Goals tab: explanation that every complete day lacked this nutrient's figure",
     "placeholders": {
@@ -4455,7 +4455,7 @@
       }
     }
   },
-  "nutritionDayCountsRuleFull": "A day counts once every occasion carries a figure and the log reaches the evening. None of the last {span} days has.",
+  "nutritionDayCountsRuleFull": "A day counts once every meal carries a figure and the log reaches the evening. None of the last {span} days has.",
   "@nutritionDayCountsRuleFull": {
     "description": "Nutrition Goals tab: full rule explaining what makes a day count, when none of the recent days qualify",
     "placeholders": {
@@ -4513,7 +4513,7 @@
   "@nutritionAtLeast": {
     "description": "Nutrition Today card: pill label shown when the energy total is a floor, not an exact total"
   },
-  "nutritionOccasionsUnit": "{n, plural, one{occasion} other{occasions}}",
+  "nutritionOccasionsUnit": "{n, plural, one{meal} other{meals}}",
   "@nutritionOccasionsUnit": {
     "description": "Nutrition Today card: unit word next to the raw occasion count when no energy figure exists",
     "placeholders": {
@@ -4522,7 +4522,7 @@
       }
     }
   },
-  "nutritionOccasionsCount": "{n, plural, one{{n} occasion} other{{n} occasions}}",
+  "nutritionOccasionsCount": "{n, plural, one{{n} meal} other{{n} meals}}",
   "@nutritionOccasionsCount": {
     "description": "Nutrition Today card: '· N occasions' note shown alongside the energy total",
     "placeholders": {
@@ -4632,7 +4632,7 @@
   "@nutritionRemoveWater": {
     "description": "Nutrition Today tab: semantic label on the water minus-step button"
   },
-  "coachApiFormatHelp": "Choose the API your endpoint supports. Responses supports OpenAI reasoning with tools.",
+  "coachApiFormatHelp": "Change it only if your provider asks for it.",
   "@coachApiFormatHelp": {
     "description": "Coach AI settings: helper text under the provider API format dropdown (Responses / Chat Completions are API names, keep untranslated)"
   },
@@ -4672,7 +4672,7 @@
   "@coachChooseModelFix": {
     "description": "Coach screen: call-to-action button to open AI setup when no model is configured"
   },
-  "coachCloudDataNote": "Your questions and the rows the coach reads are sent to this endpoint. See exactly what that is on \"What was sent\".",
+  "coachCloudDataNote": "Your questions and the data the coach reads go to this provider. \"What was sent\" shows exactly what.",
   "@coachCloudDataNote": {
     "description": "Coach AI settings: privacy note shown when a cloud provider is selected"
   },
@@ -4735,7 +4735,7 @@
   "@coachListModels": {
     "description": "Coach AI settings: button label to fetch the list of available models"
   },
-  "coachLocalDataNote": "Your questions and the rows the coach reads stay on your own machine, unless Ollama or LM Studio is running a cloud model there.",
+  "coachLocalDataNote": "Your data stays on your own computer, unless Ollama or LM Studio runs a cloud model there.",
   "@coachLocalDataNote": {
     "description": "Coach AI settings: privacy note shown when a local provider is selected"
   },
@@ -4820,10 +4820,6 @@
   "coachSendLabel": "Send",
   "@coachSendLabel": {
     "description": "Coach screen: semantic label on the send-message button"
-  },
-  "coachSetupNavSub": "Bring your own model",
-  "@coachSetupNavSub": {
-    "description": "Coach AI settings: nav bar subtitle"
   },
   "coachSetupNavTitle": "AI settings",
   "@coachSetupNavTitle": {
@@ -6692,51 +6688,6 @@
   "@healthWhyNoReadingLastNight": {
     "description": "Why-absent reason: no respiratory reading from last night"
   },
-  "healthIllnessRedTitle": "Recent nights add up to a raised resting heart rate",
-  "@healthIllnessRedTitle": {
-    "description": "Illness observation card title, red/severe state"
-  },
-  "healthIllnessLastNightTitle": "Last night sat outside your normal range",
-  "@healthIllnessLastNightTitle": {
-    "description": "Illness observation card title when the flagged night is last night"
-  },
-  "healthIllnessDayTitle": "The night ending {day} sat outside your normal range",
-  "@healthIllnessDayTitle": {
-    "description": "Illness observation card title when the flagged night is an earlier day. The {day} is the WAKE day the night ended on (the app's day label), not the evening it began.",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "healthIllnessBodyNoZ": "Your resting heart rate has run above your usual over recent nights. This tracks one signal, so it shows a pattern, not a cause.",
-  "@healthIllnessBodyNoZ": {
-    "description": "Illness observation card body when no z-score is available"
-  },
-  "healthIllnessBodyWithZ": "Recent nights together put your resting heart rate above your usual. On its own, that night was {z}× your normal night-to-night swing {direction} it. A pattern, not a cause.",
-  "@healthIllnessBodyWithZ": {
-    "description": "Illness observation card body including the standard-deviation figure and direction",
-    "placeholders": {
-      "z": {
-        "type": "String"
-      },
-      "direction": {
-        "type": "String"
-      }
-    }
-  },
-  "healthDirectionAbove": "above",
-  "@healthDirectionAbove": {
-    "description": "Direction word: above (baseline)"
-  },
-  "healthDirectionBelow": "below",
-  "@healthDirectionBelow": {
-    "description": "Direction word: below (baseline)"
-  },
-  "healthIllnessAdvice": "Worth noting if it continues past a couple of days.",
-  "@healthIllnessAdvice": {
-    "description": "Illness observation card advice line"
-  },
   "healthObservationsTitle": "Observations",
   "@healthObservationsTitle": {
     "description": "Section title over the illness/findings observation card"
@@ -7877,39 +7828,17 @@
   "@homeBriefingSubtitleEmpty": {
     "description": "Link row subtitle under the briefing title when nothing has been generated for today yet."
   },
-  "homeIllnessRedTitle": "Recent nights add up to a raised resting heart rate",
+  "homeIllnessRedTitle": "Resting heart rate is clearly up",
   "@homeIllnessRedTitle": {
     "description": "Illness watch headline in the red state: accumulated evidence of a raised resting heart rate, which one very high night can produce. Must not claim consecutive nights."
   },
-  "homeIllnessAmberSameNight": "Last night sat outside your normal range",
+  "homeIllnessAmberSameNight": "Resting heart rate is up",
   "@homeIllnessAmberSameNight": {
     "description": "Illness watch headline when last night sat outside the normal range (amber state, same night)."
   },
-  "homeIllnessAmberOtherNight": "The night ending {day} sat outside your normal range",
-  "@homeIllnessAmberOtherNight": {
-    "description": "Illness watch headline naming a specific past night. The {day} is the WAKE day the night ended on (the app's day label), not the evening it began.",
-    "placeholders": {
-      "day": {
-        "type": "String",
-        "example": "Saturday, 20 May"
-      }
-    }
-  },
-  "homeIllnessBodyNoZ": "Your resting heart rate has been above your usual over recent nights. A pattern, not a cause.",
+  "homeIllnessBodyNoZ": "Above your usual over recent nights. A pattern, not a cause.",
   "@homeIllnessBodyNoZ": {
     "description": "Illness watch body text when no standardised-deviation figure is available."
-  },
-  "homeIllnessBodyAbove": "Recent nights put your resting heart rate above your usual. That night was above it too. A pattern, not a cause.",
-  "@homeIllnessBodyAbove": {
-    "description": "Illness watch body text when the flagged night's heart rate sat above baseline."
-  },
-  "homeIllnessBodyBelow": "Recent nights together put your resting heart rate above your usual, though that night alone was below it. A pattern, not a cause.",
-  "@homeIllnessBodyBelow": {
-    "description": "Illness watch body text when the flagged night's heart rate sat below baseline."
-  },
-  "homeIllnessAdvice": "Worth noting if it continues past a couple of days.",
-  "@homeIllnessAdvice": {
-    "description": "Illness watch advice line."
   },
   "homeHeartRate": "Heart rate",
   "@homeHeartRate": {
@@ -9234,15 +9163,6 @@
   "@sleepDetailHigherThanUsual": {
     "description": "Verdict phrase: sleep efficiency was higher than usual."
   },
-  "sleepDetailPointsDelta": "{n} percentage points",
-  "@sleepDetailPointsDelta": {
-    "description": "Verdict prefix: how far sleep efficiency was from the usual median, in percentage points; followed by the lower/higher-than-usual phrase.",
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
   "sleepDetailFellAsleep": "Fell asleep",
   "@sleepDetailFellAsleep": {
     "description": "Row label in the 'against your usual' comparison: sleep onset time."
@@ -9266,54 +9186,6 @@
         "type": "int"
       }
     }
-  },
-  "sleepDetailLessThanAny": "{noun} {value} — less than any of your last {count} nights, the lowest of which was {lowest}.",
-  "@sleepDetailLessThanAny": {
-    "description": "Insight card body: a measure was the lowest across the recent-night history.",
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "lowest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailMoreThanAny": "{noun} {value} — more than any of your last {count} nights, the highest of which was {highest}.",
-  "@sleepDetailMoreThanAny": {
-    "description": "Insight card body: a measure was the highest across the recent-night history.",
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "highest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailYouSlept": "You slept",
-  "@sleepDetailYouSlept": {
-    "description": "Noun phrase used as the subject of the total-sleep-duration extreme sentence, e.g. 'You slept 5h 10m'."
-  },
-  "sleepDetailShortestNightLately": "Your shortest night lately",
-  "@sleepDetailShortestNightLately": {
-    "description": "Insight card title: shortest night in the recent record."
-  },
-  "sleepDetailLongestNightLately": "Your longest night lately",
-  "@sleepDetailLongestNightLately": {
-    "description": "Insight card title: longest night in the recent record."
   },
   "sleepDetailSleepingHrHighTitle": "Sleeping heart rate ran high",
   "@sleepDetailSleepingHrHighTitle": {
@@ -9465,10 +9337,6 @@
   "workoutTonnageFootnotePartial": "Sets logged without one are not in it, so this is a floor rather than a total. ",
   "@workoutTonnageFootnotePartial": {
     "description": "Conditional clause inserted into the tonnage footnote when some sets had no weight"
-  },
-  "workoutTonnageFootnoteOutro": "Exact for what you typed and worthless across exercises — kept out of strain and recovery for that reason.",
-  "@workoutTonnageFootnoteOutro": {
-    "description": "Closing sentence of the tonnage chart footnote"
   },
   "workoutOverreachHeadline": "Your last 7 days of load are {ratio}× your usual six weeks, and resting heart rate ran high on {nightsElevated} of {nightsConsidered} nights.",
   "@workoutOverreachHeadline": {
@@ -9782,10 +9650,6 @@
   "@workoutTimeInZonesTitle": {
     "description": "Chart title on the history row zone bar"
   },
-  "workoutFixTimesOnSessionLabel": "Fix the times on this session",
-  "@workoutFixTimesOnSessionLabel": {
-    "description": "Semantic label on the retime control of a history row"
-  },
   "workoutFixTimes": "Fix the times",
   "@workoutFixTimes": {
     "description": "Retime button text on a history row, and title of the retime screen"
@@ -9802,17 +9666,9 @@
   "@workoutCaloriesStatLabel": {
     "description": "Session stat row label for calories"
   },
-  "workoutNotCostedValue": "Not costed",
-  "@workoutNotCostedValue": {
-    "description": "Session stat row value when calories were not estimated"
-  },
   "workoutMaxHrStatLabel": "Max HR",
   "@workoutMaxHrStatLabel": {
     "description": "Session stat row label for peak heart rate"
-  },
-  "workoutNoReadingValue": "No reading",
-  "@workoutNoReadingValue": {
-    "description": "Session stat row value when the band recorded nothing"
   },
   "workoutConfirmDeleteTitle": "Delete this {activity}?",
   "@workoutConfirmDeleteTitle": {
@@ -11770,15 +11626,6 @@
   "@settingsSelectedSuffix": {
     "description": "Accessibility suffix appended when an option is the current selection"
   },
-  "settingsHealthSyncOff": "Off. Nothing is written to {store}",
-  "@settingsHealthSyncOff": {
-    "description": "Health-sync subtitle when the write toggle is off",
-    "placeholders": {
-      "store": {
-        "type": "String"
-      }
-    }
-  },
   "settingsHealthSyncReady": "Writes each day’s sleep, resting heart rate, HRV, respiratory rate, energy and workouts to {store} once it is final",
   "@settingsHealthSyncReady": {
     "description": "Health-sync subtitle when the write is active and ready",
@@ -12016,10 +11863,6 @@
   "settingsCycleTrackingRowTitle": "Cycle tracking",
   "@settingsCycleTrackingRowTitle": {
     "description": "Settings row title toggling cycle tracking"
-  },
-  "settingsCycleTrackingRowSub": "Adds the Cycle tab to Wellness. Off hides it and keeps everything already logged",
-  "@settingsCycleTrackingRowSub": {
-    "description": "Settings row subtitle for the cycle-tracking toggle"
   },
   "settingsGroupYourData": "Your data",
   "@settingsGroupYourData": {
@@ -14038,7 +13881,7 @@
   "@supplementADoseIsDue1543e3": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementALocalModelCanTake62d4a8": "A local model can take a while to load before its first reply. Default is 5 minutes (300s). Cloud providers always use 2 minutes.",
+  "supplementALocalModelCanTake62d4a8": "A local model can be slow to start.",
   "@supplementALocalModelCanTake62d4a8": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
@@ -16121,7 +15964,7 @@
   "@settingsGroupAdvanced": {
     "description": "Settings group: automation and other rarely changed settings."
   },
-  "settingsCycleTrackingRowSubHealth": "Adds Cycle to Health. Off hides it and keeps everything already logged",
+  "settingsCycleTrackingRowSubHealth": "Adds Cycle to Health",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
   },
@@ -16399,11 +16242,11 @@
   "@reportScreenshotRemove": {
     "description": "Issue report: remove the picked screenshot."
   },
-  "reportDatabaseRow": "Include the last 2 weeks of health data",
+  "reportDatabaseRow": "Last 2 weeks of health data",
   "@reportDatabaseRow": {
     "description": "Issue report: switch to attach the database. Off by default."
   },
-  "reportDatabaseWarning": "Your sleep, heart rate and other health data from the last 14 days (fewer days of second-by-second data if the ticket would be too big), plus your daily scores and settings. It goes only if this is on, and the server deletes it after 14 days. A ticket with health data can be up to 95 MB, so use Wi-Fi if you can.",
+  "reportDatabaseWarning": "Sleep, heart rate, scores and settings. Deleted after 14 days. Up to 95 MB.",
   "@reportDatabaseWarning": {
     "description": "Issue report: plain warning under the database switch."
   },
@@ -16455,11 +16298,11 @@
   "@reportFileDatabaseSlice": {
     "description": "Issue report file description: database_14d.db.gz."
   },
-  "reportFullDatabaseRow": "Full health database (share locally only)",
+  "reportFullDatabaseRow": "Full health database",
   "@reportFullDatabaseRow": {
     "description": "Issue report: switch to put the whole database in the locally shared file. Off by default; never uploaded."
   },
-  "reportFullDatabaseWarning": "Your whole health record. It only goes in the file Share locally makes, never to our server.",
+  "reportFullDatabaseWarning": "Only in the file you share yourself.",
   "@reportFullDatabaseWarning": {
     "description": "Issue report: plain line under the full database switch."
   },
@@ -16888,7 +16731,7 @@
   "settingsStepCalibration": "Step calibration",
   "settingsStepCalibrationSub": "Fits the step count to how you walk",
   "stepCalTitle": "Step calibration",
-  "stepCalIntro": "Your strap counts steps off its own motion sensor, and how far off it is depends on you. These routines measure that. Nothing leaves your phone.",
+  "stepCalIntro": "Walk a little so steps count right. Nothing leaves your phone.",
   "stepCalSlowTitle": "Slow walk",
   "stepCalSlowSub": "walk slowly, phone in your pocket",
   "stepCalSlowGuide": "Walk slowly and evenly, strap snug. Count 100 steps yourself.",
@@ -16985,7 +16828,7 @@
   "@dataKeepHistory": {
     "description": "Row title: how long the compressed raw-reading archive is kept."
   },
-  "dataKeepHistorySub": "A compressed copy of each day's second-by-second readings, kept after the app clears them. A day older than this keeps its scores but can't be re-scored when scoring improves",
+  "dataKeepHistorySub": "Older days keep their scores but can’t be re-scored",
   "@dataKeepHistorySub": {
     "description": "Row sub for the archive window setting."
   },
@@ -17036,7 +16879,7 @@
   "@dataCompact": {
     "description": "Row title: compact the database file."
   },
-  "dataCompactSub": "Clears what the settings above no longer keep, then gives the unused space back to the phone. Needs free space of about twice the database's size",
+  "dataCompactSub": "Clears what you no longer keep above and frees the space. Needs about twice the database’s size free",
   "@dataCompactSub": {
     "description": "Row sub for Compact database."
   },
@@ -17390,10 +17233,6 @@
   "pairStrapOnlyLink": "I only have a heart-rate strap",
   "@pairStrapOnlyLink": {
     "description": "Text link under the band list for someone with only a heart-rate strap."
-  },
-  "pairWhoopRowLine": "Sleep, recovery, strain, heart rate and more",
-  "@pairWhoopRowLine": {
-    "description": "Line under each WHOOP on the first-run list."
   },
   "pairSetUpTitle": "Set up",
   "@pairSetUpTitle": {
@@ -18513,19 +18352,15 @@
       }
     }
   },
-  "coachAppleTitle": "Apple Intelligence on this iPhone",
+  "coachAppleTitle": "Apple Intelligence",
   "@coachAppleTitle": {
     "description": "Coach, AI settings: Apple's on-device model (Foundation Models) option."
   },
-  "coachAppleSub": "Needs iOS 26 and Apple Intelligence turned on. No key needed.",
+  "coachAppleSub": "Runs on this iPhone. No key.",
   "@coachAppleSub": {
     "description": "Coach, AI settings: Apple's on-device model (Foundation Models) option."
   },
-  "coachAppleChecking": "Checking Apple Intelligence…",
-  "@coachAppleChecking": {
-    "description": "Coach, AI settings: Apple's on-device model (Foundation Models) option."
-  },
-  "coachAppleOnNote": "The coach, briefings and journal now use Apple’s small on-device model. It answers from your last two weeks and can’t log things for you; switch it off to use a bigger model instead.",
+  "coachAppleOnNote": "Sees your last two weeks. Can’t log for you.",
   "@coachAppleOnNote": {
     "description": "Coach, AI settings: Apple's on-device model (Foundation Models) option."
   },
@@ -19209,7 +19044,7 @@
   "@aiBriefingJournalReasonsTitle": {
     "description": "Switch row on the morning briefing screen: send journal-derived reasons to the model"
   },
-  "aiBriefingJournalReasonsBody": "Lets the briefing mention what you logged yesterday, such as alcohol, when it explains your recovery. That entry is sent to your configured model host. Off: it is not added to new briefings.",
+  "aiBriefingJournalReasonsBody": "Sends yesterday’s entry to your model.",
   "@aiBriefingJournalReasonsBody": {
     "description": "Subtitle under the journal-in-the-why switch"
   },
@@ -19390,10 +19225,6 @@
   "workoutZoneMinutesTileLabel": "Zone min, 7 days",
   "@workoutZoneMinutesTileLabel": {
     "description": "Vitals only: Activity › History summary tile label under the total minutes in heart-rate zones over the last 7 days"
-  },
-  "workoutTonnageFootnoteOutroNoScores": "Exact for what you typed and worthless across exercises.",
-  "@workoutTonnageFootnoteOutroNoScores": {
-    "description": "Vitals only: end of the Mechanical load chart footnote, without the mention of strain and recovery"
   },
   "workoutLogPastBodyNoScores": "Enter the times yourself and it is measured from the heart rate recorded across them, like any other session.",
   "@workoutLogPastBodyNoScores": {
@@ -19649,7 +19480,7 @@
   "@workoutZonesUnreadableBody": {
     "description": "Activity zones card body in Vitals only when the zone boundaries or the daily zone minutes could not be read."
   },
-  "coachLocalServeNote": "Out of the box, Ollama and LM Studio only answer the computer they run on. To reach them from this phone, on a network you trust: in LM Studio, start the server and turn on \"Serve on Local Network\"; for Ollama, set OLLAMA_HOST=0.0.0.0 and restart it.",
+  "coachLocalServeNote": "Let the computer answer this phone, on a network you trust. LM Studio: start the server and turn on \"Serve on Local Network\". Ollama: set OLLAMA_HOST=0.0.0.0 and restart it.",
   "@coachLocalServeNote": {
     "description": "Coach AI settings: under the API key field while a local endpoint is set. How to let Ollama or LM Studio take requests from the Wi-Fi."
   },
@@ -20355,7 +20186,7 @@
   "@dataExportScopeFull": {
     "description": "Data > Export screen."
   },
-  "dataExportScopeFullSub": "Everything in one file, to move to a new phone. Passwords, pairing keys and coach chats stay here",
+  "dataExportScopeFullSub": "Everything, for a new phone",
   "@dataExportScopeFullSub": {
     "description": "Data > Export screen."
   },
@@ -20375,7 +20206,7 @@
   "@dataExportScopeSettings": {
     "description": "Data > Export screen."
   },
-  "dataExportScopeSettingsSub": "Your preferences, to set up a new phone. Passwords, pairing keys, app lock and a few other settings stay on this one",
+  "dataExportScopeSettingsSub": "Your preferences only",
   "@dataExportScopeSettingsSub": {
     "description": "Data > Export screen."
   },
@@ -20391,7 +20222,7 @@
   "@dataExportFormatDb": {
     "description": "Data > Export screen."
   },
-  "dataExportFormatDbSub": "Any SQLite reader can open it, so keep it safe. A few settings stay on this phone",
+  "dataExportFormatDbSub": "Not locked. Keep it safe",
   "@dataExportFormatDbSub": {
     "description": "Data > Export screen."
   },
@@ -20399,7 +20230,7 @@
   "@dataExportFormatCsv": {
     "description": "Data > Export screen."
   },
-  "dataExportFormatCsvSub": "Opens in Excel or Sheets. Settings and most logs can be imported back",
+  "dataExportFormatCsvSub": "Opens in Excel or Sheets",
   "@dataExportFormatCsvSub": {
     "description": "Data > Export screen."
   },
@@ -20407,7 +20238,7 @@
   "@dataExportFormatEncrypted": {
     "description": "Data > Export screen."
   },
-  "dataExportFormatEncryptedSub": "The .db locked with a passphrase. Forget the passphrase and no one can open the file",
+  "dataExportFormatEncryptedSub": "Locked with a passphrase. If you forget it, the file can’t be opened",
   "@dataExportFormatEncryptedSub": {
     "description": "Data > Export screen."
   },
@@ -20684,8 +20515,6 @@
   "@historyImportsPartial": {"description": "Muted note on History when 12 months is selected: imported workouts may be incomplete, since only what has been synced from the health store shows."},
   "strengthProgressTitle": "Strength progress",
   "@strengthProgressTitle": {"description": "Title of the per-exercise strength history screen, and of the row that opens it."},
-  "strengthProgressSub": "History, volume and records for each exercise",
-  "@strengthProgressSub": {"description": "Line under that row."},
   "strengthProgressAction": "Progress",
   "@strengthProgressAction": {"description": "Link beside an exercise on a finished strength session; opens that exercise's history."},
   "strengthProgressFailed": "Could not read your sets.",
@@ -21410,6 +21239,14 @@
   "startFailedNoError": "No error was recorded.",
   "@startFailedNoError": {
     "description": "Start-up failure screen: shown in place of the error text when there is none."
+  },
+  "reportEncryptedLine": "Your report is sent encrypted. Basic details, such as app version and title, are not.",
+  "@reportEncryptedLine": {
+    "description": "One line on the report page; the full list is under What is included"
+  },
+  "dataExportLeftOut": "Passwords, pairing keys, coach chats and a few settings are not included.",
+  "@dataExportLeftOut": {
+    "description": "Under the export choices: what no export contains"
   },
   "coachStarterTraining": "How was my training this week?",
   "@coachStarterTraining": {"description": "A question the user sends to the AI coach, in the first person."},

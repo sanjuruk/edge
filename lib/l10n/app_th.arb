@@ -208,7 +208,7 @@
   "@profileSetupTitle": {
     "description": "Profile setup screen header."
   },
-  "profileSetupBody": "ต้องเลือกเพศเพื่อดำเนินการต่อ อายุ ส่วนสูง และน้ำหนักมีผลต่อการคำนวณคะแนน หากเว้นข้อมูลใดไว้ จะไม่มีเฉพาะค่าที่จำเป็นต้องใช้ข้อมูลนั้น",
+  "profileSetupBody": "ใช้คำนวณคะแนนของคุณ จำเป็นแค่เพศ",
   "@profileSetupBody": {
     "description": "Profile setup intro body."
   },
@@ -1324,7 +1324,7 @@
   "@phoneImportMeasuredElsewhereBody": {
     "description": "Explanatory body."
   },
-  "phoneImportNeverAveraged": "แสดงตามที่ได้รับ ไม่เฉลี่ยรวมเป็นค่าที่แอปนี้คำนวณเอง และไม่ใช้สอนให้เดาค่าจากข้อมือ",
+  "phoneImportNeverAveraged": "แสดงตามที่ได้รับ ไม่ปนกับค่าจากสายรัด",
   "@phoneImportNeverAveraged": {
     "description": "Note: never blended."
   },
@@ -1717,7 +1717,7 @@
   "@findingsLogEmptyBody": {
     "description": "Body text of the empty-state card on the Observations screen listing the four quiet watches"
   },
-  "findingsLogDerivedNote": "คำนวณจากข้อมูลรายวันของคุณทุกครั้งที่เปิดหน้านี้ ไม่ได้บันทึกผลไว้ตอนเกิดเหตุ หากวิเคราะห์วันใดใหม่ ข้อความที่นี่จะเปลี่ยนตาม",
+  "findingsLogDerivedNote": "เปลี่ยนเมื่อวิเคราะห์วันใหม่อีกครั้ง",
   "@findingsLogDerivedNote": {
     "description": "Footnote on the Observations screen explaining findings are recomputed each time the screen opens"
   },
@@ -1879,7 +1879,7 @@
   "@aiBriefingNoModelTitle": {
     "description": "Status card title when no coach model is configured."
   },
-  "aiBriefingNoModelBody": "สรุปเขียนโดยโมเดลที่คุณเลือก จนกว่าจะเลือกโมเดล จะยังสร้างสรุปไม่ได้และไม่มีการส่งข้อมูลไปที่ใด",
+  "aiBriefingNoModelBody": "เลือกโมเดลเพื่อรับสรุปตอนเช้า ยังไม่มีการส่งข้อมูล",
   "@aiBriefingNoModelBody": {
     "description": "Status card body when no coach model is configured."
   },
@@ -4300,7 +4300,7 @@
   "@nutritionRemoveWater": {
     "description": "Nutrition Today tab: semantic label on the water minus-step button"
   },
-  "coachApiFormatHelp": "เลือก API ที่ปลายทางรองรับ Responses รองรับการให้เหตุผลของ OpenAI พร้อมเครื่องมือ",
+  "coachApiFormatHelp": "เปลี่ยนเฉพาะเมื่อผู้ให้บริการของคุณขอ",
   "@coachApiFormatHelp": {
     "description": "Coach AI settings: helper text under the provider API format dropdown (Responses / Chat Completions are API names, keep untranslated)"
   },
@@ -4340,7 +4340,7 @@
   "@coachChooseModelFix": {
     "description": "Coach screen: call-to-action button to open AI setup when no model is configured"
   },
-  "coachCloudDataNote": "คำถามของคุณและแถวข้อมูลที่โค้ชอ่านจะถูกส่งไปยังปลายทางนี้ ดูข้อมูลที่ส่งจริงได้ใน “ข้อมูลที่ส่ง”",
+  "coachCloudDataNote": "คำถามและข้อมูลที่โค้ชอ่านจะส่งไปยังผู้ให้บริการนี้ \"ข้อมูลที่ส่ง\" แสดงว่าส่งอะไรบ้าง",
   "@coachCloudDataNote": {
     "description": "Coach AI settings: privacy note shown when a cloud provider is selected"
   },
@@ -4403,7 +4403,7 @@
   "@coachListModels": {
     "description": "Coach AI settings: button label to fetch the list of available models"
   },
-  "coachLocalDataNote": "คำถามของคุณและแถวข้อมูลที่โค้ชอ่านจะอยู่บนเครื่องของคุณเอง เว้นแต่โมเดลนั้นเป็นโมเดลคลาวด์ที่ให้บริการผ่านเครื่องนั้น",
+  "coachLocalDataNote": "ข้อมูลของคุณอยู่บนคอมพิวเตอร์ของคุณเอง เว้นแต่ Ollama หรือ LM Studio จะใช้โมเดลคลาวด์",
   "@coachLocalDataNote": {
     "description": "Coach AI settings: privacy note shown when a local provider is selected"
   },
@@ -4488,10 +4488,6 @@
   "coachSendLabel": "ส่ง",
   "@coachSendLabel": {
     "description": "Coach screen: semantic label on the send-message button"
-  },
-  "coachSetupNavSub": "ใช้โมเดลของคุณเอง",
-  "@coachSetupNavSub": {
-    "description": "Coach AI settings: nav bar subtitle"
   },
   "coachSetupNavTitle": "การตั้งค่า AI",
   "@coachSetupNavTitle": {
@@ -6321,51 +6317,6 @@
   "@healthWhyNoReadingLastNight": {
     "description": "Why-absent reason: no respiratory reading from last night"
   },
-  "healthIllnessRedTitle": "หลายคืนล่าสุดแสดงอัตราการเต้นหัวใจขณะพักสูงขึ้น",
-  "@healthIllnessRedTitle": {
-    "description": "Illness observation card title, red/severe state"
-  },
-  "healthIllnessLastNightTitle": "เมื่อคืนอยู่นอกช่วงปกติของคุณ",
-  "@healthIllnessLastNightTitle": {
-    "description": "Illness observation card title when the flagged night is last night"
-  },
-  "healthIllnessDayTitle": "คืนก่อนหน้า {day} อยู่นอกช่วงปกติของคุณ",
-  "@healthIllnessDayTitle": {
-    "description": "Illness observation card title when the flagged night is an earlier day",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "healthIllnessBodyNoZ": "อัตราการเต้นหัวใจขณะพักสูงกว่าปกติในหลายคืนล่าสุด ติดตามสัญญาณเดียว จึงแสดงรูปแบบ ไม่ใช่สาเหตุ",
-  "@healthIllnessBodyNoZ": {
-    "description": "Illness observation card body when no z-score is available"
-  },
-  "healthIllnessBodyWithZ": "หลายคืนล่าสุดรวมกันแสดงอัตราการเต้นหัวใจขณะพักสูงกว่าปกติ คืนดังกล่าวเพียงคืนเดียว{direction}ค่าปกติอยู่ {z} เท่าของความผันผวนระหว่างคืน เป็นรูปแบบ ไม่ใช่สาเหตุ",
-  "@healthIllnessBodyWithZ": {
-    "description": "Illness observation card body including the standard-deviation figure and direction",
-    "placeholders": {
-      "z": {
-        "type": "String"
-      },
-      "direction": {
-        "type": "String"
-      }
-    }
-  },
-  "healthDirectionAbove": "สูงกว่า",
-  "@healthDirectionAbove": {
-    "description": "Direction word: above (baseline)"
-  },
-  "healthDirectionBelow": "ต่ำกว่า",
-  "@healthDirectionBelow": {
-    "description": "Direction word: below (baseline)"
-  },
-  "healthIllnessAdvice": "ควรสังเกตหากเป็นต่อเนื่องเกินสองสามวัน",
-  "@healthIllnessAdvice": {
-    "description": "Illness observation card advice line"
-  },
   "healthObservationsTitle": "ข้อสังเกต",
   "@healthObservationsTitle": {
     "description": "Section title over the illness/findings observation card"
@@ -7444,39 +7395,17 @@
   "@homeBriefingSubtitleEmpty": {
     "description": "Link row subtitle under the briefing title when nothing has been generated for today yet."
   },
-  "homeIllnessRedTitle": "หลายคืนล่าสุดแสดงอัตราการเต้นหัวใจขณะพักสูงขึ้น",
+  "homeIllnessRedTitle": "อัตราหัวใจขณะพักสูงขึ้นชัดเจน",
   "@homeIllnessRedTitle": {
     "description": "Illness watch headline in the red state: accumulated evidence of a raised resting heart rate, which one very high night can produce. Must not claim consecutive nights."
   },
-  "homeIllnessAmberSameNight": "เมื่อคืนอยู่นอกช่วงปกติของคุณ",
+  "homeIllnessAmberSameNight": "อัตราหัวใจขณะพักสูงขึ้น",
   "@homeIllnessAmberSameNight": {
     "description": "Illness watch headline when last night sat outside the normal range (amber state, same night)."
   },
-  "homeIllnessAmberOtherNight": "คืนก่อนหน้า {day} อยู่นอกช่วงปกติของคุณ",
-  "@homeIllnessAmberOtherNight": {
-    "description": "Illness watch headline naming a specific past night that sat outside the normal range.",
-    "placeholders": {
-      "day": {
-        "type": "String",
-        "example": "Saturday, 20 May"
-      }
-    }
-  },
-  "homeIllnessBodyNoZ": "ข้อมูลช่วงคืนล่าสุดแสดงอัตราการเต้นหัวใจขณะพักสูงกว่าปกติ เป็นรูปแบบ ไม่ใช่สาเหตุ",
+  "homeIllnessBodyNoZ": "สูงกว่าปกติของคุณในหลายคืนที่ผ่านมา เป็นรูปแบบ ไม่ใช่สาเหตุ",
   "@homeIllnessBodyNoZ": {
     "description": "Illness watch body text when no standardised-deviation figure is available."
-  },
-  "homeIllnessBodyAbove": "ข้อมูลช่วงคืนล่าสุดแสดงอัตราการเต้นหัวใจขณะพักสูงกว่าปกติ คืนนั้นก็สูงกว่าเช่นกัน เป็นรูปแบบ ไม่ใช่สาเหตุ",
-  "@homeIllnessBodyAbove": {
-    "description": "Illness watch body text when the flagged night's heart rate sat above baseline, with the deviation amount."
-  },
-  "homeIllnessBodyBelow": "ข้อมูลช่วงคืนล่าสุดรวมกันแสดงอัตราการเต้นหัวใจขณะพักสูงกว่าปกติ แม้คืนนั้นเพียงคืนเดียวจะต่ำกว่า เป็นรูปแบบ ไม่ใช่สาเหตุ",
-  "@homeIllnessBodyBelow": {
-    "description": "Illness watch body text when the flagged night's heart rate sat below baseline, with the deviation amount."
-  },
-  "homeIllnessAdvice": "ควรสังเกตหากเป็นต่อเนื่องเกินสองสามวัน",
-  "@homeIllnessAdvice": {
-    "description": "Illness watch advice line."
   },
   "homeHeartRate": "อัตราการเต้นหัวใจ",
   "@homeHeartRate": {
@@ -8655,15 +8584,6 @@
   "@sleepDetailHigherThanUsual": {
     "description": "Verdict phrase: sleep efficiency was higher than usual."
   },
-  "sleepDetailPointsDelta": "{n} จุดเปอร์เซ็นต์",
-  "@sleepDetailPointsDelta": {
-    "description": "Verdict prefix: how far sleep efficiency was from the usual median, in percentage points; followed by the lower/higher-than-usual phrase.",
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
   "sleepDetailFellAsleep": "หลับเมื่อ",
   "@sleepDetailFellAsleep": {
     "description": "Row label in the 'against your usual' comparison: sleep onset time."
@@ -8687,54 +8607,6 @@
         "type": "int"
       }
     }
-  },
-  "sleepDetailLessThanAny": "{noun} {value} — น้อยกว่าทุกคืนใน {count} คืนล่าสุด ซึ่งต่ำสุดคือ {lowest}",
-  "@sleepDetailLessThanAny": {
-    "description": "Insight card body: a measure was the lowest across the recent-night history.",
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "lowest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailMoreThanAny": "{noun} {value} — มากกว่าทุกคืนใน {count} คืนล่าสุด ซึ่งสูงสุดคือ {highest}",
-  "@sleepDetailMoreThanAny": {
-    "description": "Insight card body: a measure was the highest across the recent-night history.",
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "highest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailYouSlept": "คุณนอน",
-  "@sleepDetailYouSlept": {
-    "description": "Noun phrase used as the subject of the total-sleep-duration extreme sentence, e.g. 'You slept 5h 10m'."
-  },
-  "sleepDetailShortestNightLately": "คืนที่นอนสั้นที่สุดช่วงนี้",
-  "@sleepDetailShortestNightLately": {
-    "description": "Insight card title: shortest night in the recent record."
-  },
-  "sleepDetailLongestNightLately": "คืนที่นอนยาวที่สุดช่วงนี้",
-  "@sleepDetailLongestNightLately": {
-    "description": "Insight card title: longest night in the recent record."
   },
   "sleepDetailSleepingHrHighTitle": "อัตราการเต้นหัวใจขณะนอนสูง",
   "@sleepDetailSleepingHrHighTitle": {
@@ -8886,10 +8758,6 @@
   "workoutTonnageFootnotePartial": "ไม่รวมเซ็ตที่ไม่ระบุน้ำหนัก จึงเป็นค่าขั้นต่ำ ไม่ใช่ยอดรวม ",
   "@workoutTonnageFootnotePartial": {
     "description": "Conditional clause inserted into the tonnage footnote when some sets had no weight"
-  },
-  "workoutTonnageFootnoteOutro": "ถูกต้องตามที่กรอก แต่ใช้เทียบข้ามท่าไม่ได้ จึงไม่นำไปใช้ใน Strain และ Recovery",
-  "@workoutTonnageFootnoteOutro": {
-    "description": "Closing sentence of the tonnage chart footnote"
   },
   "workoutOverreachHeadline": "ภาระ 7 วันล่าสุดเป็น {ratio} เท่าของค่าปกติหกสัปดาห์ และอัตราการเต้นหัวใจขณะพักสูง {nightsElevated} จาก {nightsConsidered} คืน",
   "@workoutOverreachHeadline": {
@@ -9197,10 +9065,6 @@
   "@workoutTimeInZonesTitle": {
     "description": "Chart title on the history row zone bar"
   },
-  "workoutFixTimesOnSessionLabel": "แก้เวลาการออกกำลังกายนี้",
-  "@workoutFixTimesOnSessionLabel": {
-    "description": "Semantic label on the retime control of a history row"
-  },
   "workoutFixTimes": "แก้เวลา",
   "@workoutFixTimes": {
     "description": "Retime button text on a history row, and title of the retime screen"
@@ -9217,17 +9081,9 @@
   "@workoutCaloriesStatLabel": {
     "description": "Session stat row label for calories"
   },
-  "workoutNotCostedValue": "ยังไม่ได้คำนวณ",
-  "@workoutNotCostedValue": {
-    "description": "Session stat row value when calories were not estimated"
-  },
   "workoutMaxHrStatLabel": "HR สูงสุด",
   "@workoutMaxHrStatLabel": {
     "description": "Session stat row label for peak heart rate"
-  },
-  "workoutNoReadingValue": "ไม่มีค่าที่วัดได้",
-  "@workoutNoReadingValue": {
-    "description": "Session stat row value when the band recorded nothing"
   },
   "workoutConfirmDeleteTitle": "ลบ{activity}นี้หรือไม่?",
   "@workoutConfirmDeleteTitle": {
@@ -11105,15 +10961,6 @@
   "@settingsSelectedSuffix": {
     "description": "Accessibility suffix appended when an option is the current selection"
   },
-  "settingsHealthSyncOff": "ปิด ไม่มีการเขียนข้อมูลไปยัง {store}",
-  "@settingsHealthSyncOff": {
-    "description": "Health-sync subtitle when the write toggle is off",
-    "placeholders": {
-      "store": {
-        "type": "String"
-      }
-    }
-  },
   "settingsHealthSyncReady": "เขียนการนอน อัตราการเต้นหัวใจขณะพัก HRV อัตราการหายใจ พลังงาน และการออกกำลังกายของแต่ละวันไปยัง {store} เมื่อข้อมูลสรุปสมบูรณ์แล้ว",
   "@settingsHealthSyncReady": {
     "description": "Health-sync subtitle when the write is active and ready",
@@ -11345,10 +11192,6 @@
   "settingsCycleTrackingRowTitle": "ติดตามรอบเดือน",
   "@settingsCycleTrackingRowTitle": {
     "description": "Settings row title toggling cycle tracking"
-  },
-  "settingsCycleTrackingRowSub": "เพิ่มแท็บรอบเดือนในสุขภาวะ เมื่อปิดจะซ่อนแท็บและเก็บข้อมูลที่บันทึกไว้",
-  "@settingsCycleTrackingRowSub": {
-    "description": "Settings row subtitle for the cycle-tracking toggle"
   },
   "settingsGroupYourData": "ข้อมูลของคุณ",
   "@settingsGroupYourData": {
@@ -13256,7 +13099,7 @@
   "@supplementADoseIsDue1543e3": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementALocalModelCanTake62d4a8": "โมเดลในเครื่องอาจโหลดนานก่อนตอบครั้งแรก ค่าเริ่มต้นคือ 5 นาที (300 วินาที) ผู้ให้บริการคลาวด์ใช้ 2 นาทีเสมอ",
+  "supplementALocalModelCanTake62d4a8": "โมเดลในเครื่องอาจเริ่มช้า",
   "@supplementALocalModelCanTake62d4a8": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
@@ -15311,7 +15154,7 @@
   "@settingsGroupAdvanced": {
     "description": "Settings group: automation and other rarely changed settings."
   },
-  "settingsCycleTrackingRowSubHealth": "เพิ่มรอบเดือนในสุขภาพ เมื่อปิดจะซ่อนและเก็บข้อมูลที่บันทึกไว้",
+  "settingsCycleTrackingRowSubHealth": "เพิ่มรอบเดือนในหน้าสุขภาพ",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
   },
@@ -15580,11 +15423,11 @@
   "@reportScreenshotRemove": {
     "description": "Issue report: remove the picked screenshot."
   },
-  "reportDatabaseRow": "แนบข้อมูลสุขภาพ 2 สัปดาห์ล่าสุด",
+  "reportDatabaseRow": "ข้อมูลสุขภาพ 2 สัปดาห์ล่าสุด",
   "@reportDatabaseRow": {
     "description": "Issue report: switch to attach the database. Off by default."
   },
-  "reportDatabaseWarning": "การนอน อัตราการเต้นหัวใจ และข้อมูลสุขภาพอื่นใน 14 วันล่าสุด (ข้อมูลรายวินาทีอาจมีน้อยวันกว่านี้หากรายงานใหญ่เกินไป) พร้อมคะแนนรายวันและการตั้งค่า ส่งเฉพาะเมื่อเปิดตัวเลือกนี้ และเซิร์ฟเวอร์ลบหลัง 14 วัน รายงานที่แนบข้อมูลสุขภาพอาจใหญ่ถึง 95 MB ควรใช้ Wi-Fi หากทำได้",
+  "reportDatabaseWarning": "การนอน อัตราการเต้นหัวใจ คะแนน และการตั้งค่า ลบหลัง 14 วัน สูงสุด 95 MB",
   "@reportDatabaseWarning": {
     "description": "Issue report: plain warning under the database switch."
   },
@@ -15636,11 +15479,11 @@
   "@reportFileDatabaseSlice": {
     "description": "Issue report file description: database_14d.db.gz."
   },
-  "reportFullDatabaseRow": "ฐานข้อมูลสุขภาพทั้งหมด (แชร์ในเครื่องเท่านั้น)",
+  "reportFullDatabaseRow": "ฐานข้อมูลสุขภาพทั้งหมด",
   "@reportFullDatabaseRow": {
     "description": "Issue report: switch to put the whole database in the locally shared file. Off by default; never uploaded."
   },
-  "reportFullDatabaseWarning": "ประวัติสุขภาพทั้งหมดของคุณ รวมเฉพาะในไฟล์ที่สร้างด้วย “แชร์ในเครื่อง” ไม่ส่งไปเซิร์ฟเวอร์ของเรา",
+  "reportFullDatabaseWarning": "เฉพาะในไฟล์ที่คุณแชร์เอง",
   "@reportFullDatabaseWarning": {
     "description": "Issue report: plain line under the full database switch."
   },
@@ -16006,7 +15849,7 @@
   "settingsStepCalibration": "ปรับเทียบจำนวนก้าว",
   "settingsStepCalibrationSub": "ปรับการนับก้าวให้เข้ากับการเดินของคุณ",
   "stepCalTitle": "ปรับเทียบจำนวนก้าว",
-  "stepCalIntro": "สายรัดนับก้าวจากเซ็นเซอร์การเคลื่อนไหวของตัวเอง และความคลาดเคลื่อนขึ้นอยู่กับตัวคุณ ขั้นตอนเหล่านี้ใช้วัดค่านั้น ไม่มีข้อมูลออกจากโทรศัพท์ของคุณ",
+  "stepCalIntro": "เดินสักหน่อยเพื่อให้นับก้าวได้ถูกต้อง ไม่มีข้อมูลออกจากโทรศัพท์",
   "stepCalSlowTitle": "เดินช้า",
   "stepCalSlowSub": "เดินช้า ๆ โดยใส่โทรศัพท์ไว้ในกระเป๋า",
   "stepCalSlowGuide": "เดินช้า ๆ อย่างสม่ำเสมอ รัดสายให้กระชับ นับเอง 100 ก้าว",
@@ -16103,7 +15946,7 @@
   "@dataKeepHistory": {
     "description": "Row title: how long the compressed raw-reading archive is kept."
   },
-  "dataKeepHistorySub": "สำเนาแบบบีบอัดของค่าที่อ่านได้รายวินาทีในแต่ละวัน ซึ่งเก็บไว้หลังจากแอปล้างข้อมูลแล้ว วันที่เก่ากว่านี้ยังคงมีคะแนนอยู่ แต่จะคำนวณคะแนนใหม่ไม่ได้เมื่อการให้คะแนนได้รับการปรับปรุง",
+  "dataKeepHistorySub": "วันเก่ากว่านั้นยังมีคะแนน แต่คำนวณใหม่ไม่ได้",
   "@dataKeepHistorySub": {
     "description": "Row sub for the archive window setting."
   },
@@ -16154,7 +15997,7 @@
   "@dataCompact": {
     "description": "Row title: compact the database file."
   },
-  "dataCompactSub": "ล้างข้อมูลที่การตั้งค่าด้านบนไม่ได้เก็บไว้แล้ว จากนั้นคืนพื้นที่ที่ไม่ได้ใช้ให้โทรศัพท์ ต้องมีพื้นที่ว่างประมาณสองเท่าของขนาดฐานข้อมูล",
+  "dataCompactSub": "ล้างสิ่งที่ไม่เก็บไว้แล้วตามด้านบนและคืนพื้นที่ ต้องมีที่ว่างราวสองเท่าของขนาดฐานข้อมูล",
   "@dataCompactSub": {
     "description": "Row sub for Compact database."
   },
@@ -16244,8 +16087,8 @@
   "deviceFirmwareLabel": "เวอร์ชันเฟิร์มแวร์",
   "bandFirmwareLabel": "เฟิร์มแวร์ของสายรัด",
   "bandFirmwareUnavailable": "ไม่พร้อมใช้งาน",
-  "whoopFirmwareWarningTitle": "ผู้ใช้ WHOOP: อย่าเชื่อมต่อกับแอป WHOOP อีก",
-  "whoopFirmwareWarningAction": "หากคุณใช้ OpenStrap หรือแอปโอเพนซอร์สอื่น หรือวางแผนจะเปลี่ยนไปใช้ในภายหลัง อย่าเชื่อมต่อสายรัดกับแอป WHOOP อย่างเป็นทางการอีก แอปอาจติดตั้งอัปเดตเฟิร์มแวร์โดยอัตโนมัติ ให้ถอนการติดตั้งหรือปิดใช้งานแอป WHOOP เพื่อไม่ให้แอปอัปเดตสายรัดของคุณ",
+  "whoopFirmwareWarningTitle": "อย่าเชื่อมต่อกับแอป WHOOP อีก",
+  "whoopFirmwareWarningAction": "แอปอาจอัปเดตเฟิร์มแวร์ของสายรัดเอง ให้ถอนการติดตั้งหรือปิดใช้งาน",
   "whoopFirmwareWarningDetails": "มีรายงานเกี่ยวกับเฟิร์มแวร์ WHOOP 5.0 / MG เวอร์ชัน 50.43.1.0 และ 50.43.2.0 ว่าเข้าถึงข้อมูลไม่ได้ Bluetooth อาจยังเชื่อมต่อได้ OpenStrap ไม่สามารถออกโทเค็นสมาชิกที่ WHOOP ลงนามซึ่งจำเป็นต่อการปลดล็อกสายรัดที่ได้รับผลกระทบ เรากำลังหาทางแก้ไข แต่ยังไม่มีวิธีแก้ในตอนนี้",
   "napAutoLogTitle": "บันทึกการงีบที่ชัดเจนโดยอัตโนมัติ",
   "napAutoLogSub": "คุณยังแก้ไขหรือลบได้",
@@ -16548,10 +16391,6 @@
   "pairStrapOnlyLink": "ฉันมีแค่สายคาดวัดหัวใจ",
   "@pairStrapOnlyLink": {
     "description": "Text link under the band list for someone with only a heart-rate strap."
-  },
-  "pairWhoopRowLine": "การนอน, Recovery, Strain, อัตราการเต้นของหัวใจ และอื่น ๆ",
-  "@pairWhoopRowLine": {
-    "description": "Line under each WHOOP on the first-run list."
   },
   "pairSetUpTitle": "ตั้งค่า",
   "@pairSetUpTitle": {
@@ -17031,10 +16870,9 @@
       }
     }
   },
-  "coachAppleTitle": "Apple Intelligence บน iPhone เครื่องนี้",
-  "coachAppleSub": "ต้องใช้ iOS 26 และเปิด Apple Intelligence ไม่ต้องใช้คีย์",
-  "coachAppleChecking": "กำลังตรวจสอบ Apple Intelligence…",
-  "coachAppleOnNote": "โค้ช สรุป และบันทึกประจำวันจะใช้โมเดลขนาดเล็กของ Apple บนอุปกรณ์ โดยตอบจากข้อมูลสองสัปดาห์ล่าสุดของคุณและบันทึกอะไรแทนคุณไม่ได้ ปิดเมื่อต้องการใช้โมเดลที่ใหญ่กว่า",
+  "coachAppleTitle": "Apple Intelligence",
+  "coachAppleSub": "ทำงานบน iPhone เครื่องนี้ ไม่ต้องใช้คีย์",
+  "coachAppleOnNote": "ดูข้อมูลสองสัปดาห์ล่าสุด บันทึกแทนคุณไม่ได้",
   "coachAppleReady": "พร้อมแล้ว",
   "coachAppleNotEnabled": "เปิด Apple Intelligence ในการตั้งค่าเพื่อใช้โมเดลบนอุปกรณ์",
   "coachAppleNotReady": "โมเดลบนอุปกรณ์ของ Apple ยังดาวน์โหลดไม่เสร็จ ลองอีกครั้งภายหลัง",
@@ -17432,7 +17270,7 @@
   "settingsLogDayMidnight": "เที่ยงคืน",
   "wellnessDayChanged": "วันเปลี่ยนระหว่างที่หน้านี้เปิดอยู่ โหลดใหม่แล้ว โปรดแก้ไขอีกครั้ง",
   "aiBriefingJournalReasonsTitle": "ใช้บันทึกประจำวันประกอบคำอธิบาย",
-  "aiBriefingJournalReasonsBody": "ให้สรุปประจำวันกล่าวถึงสิ่งที่คุณบันทึกเมื่อวาน เช่น แอลกอฮอล์ เมื่ออธิบาย Recovery รายการนั้นจะถูกส่งไปยังโฮสต์โมเดลที่คุณตั้งค่าไว้ ปิด: จะไม่ถูกเพิ่มในสรุปใหม่",
+  "aiBriefingJournalReasonsBody": "ส่งบันทึกของเมื่อวานไปยังโมเดลของคุณ",
   "aiBriefingJournalReasonsSaveFailed": "บันทึกการตั้งค่านี้ไม่ได้ ลองอีกครั้ง",
   "settingsHrAlertRowTitle": "แจ้งเตือนอัตราการเต้นของหัวใจ",
   "settingsHrAlertRowSub": "นอกการออกกำลังกาย ขณะเปิดแอป ไม่ใช่การแจ้งเตือนทางการแพทย์",
@@ -17499,10 +17337,6 @@
   "workoutZoneMinutesTileLabel": "นาทีใน Zone 7 วัน",
   "@workoutZoneMinutesTileLabel": {
     "description": "Vitals only: Activity › History summary tile label under the total minutes in heart-rate zones over the last 7 days"
-  },
-  "workoutTonnageFootnoteOutroNoScores": "แม่นยำตามที่คุณป้อน แต่เปรียบเทียบข้ามท่าออกกำลังกายไม่ได้",
-  "@workoutTonnageFootnoteOutroNoScores": {
-    "description": "Vitals only: end of the Mechanical load chart footnote, without the mention of strain and recovery"
   },
   "workoutLogPastBodyNoScores": "ป้อนเวลาเอง แล้วระบบจะวัดจากอัตราการเต้นของหัวใจที่บันทึกในช่วงนั้น เหมือนเซสชันอื่น ๆ",
   "@workoutLogPastBodyNoScores": {
@@ -17657,7 +17491,7 @@
   "wellnessHrvLatestNight": "HRV ล่าสุด",
   "workoutZonesUnreadableTitle": "อ่าน HR Zone ไม่ได้",
   "workoutZonesUnreadableBody": "โหลดข้อมูล HR Zone ของคุณไม่สำเร็จ ไม่มีข้อมูลใดถูกลบ นี่คือการอ่านที่ผิดพลาด ไม่ใช่ข้อมูลที่หายไป",
-  "coachLocalServeNote": "โดยค่าเริ่มต้น Ollama และ LM Studio จะตอบเฉพาะคอมพิวเตอร์ที่ตัวเองทำงานอยู่ หากต้องการเข้าถึงจากโทรศัพท์เครื่องนี้ เฉพาะในเครือข่ายที่คุณไว้ใจ: ใน LM Studio ให้เริ่มเซิร์ฟเวอร์แล้วเปิด \"Serve on Local Network\" ส่วน Ollama ให้ตั้ง OLLAMA_HOST=0.0.0.0 แล้วเปิดใหม่",
+  "coachLocalServeNote": "ให้คอมพิวเตอร์ตอบโทรศัพท์เครื่องนี้ได้ บนเครือข่ายที่คุณไว้ใจ LM Studio: เริ่มเซิร์ฟเวอร์แล้วเปิด \"Serve on Local Network\" Ollama: ตั้งค่า OLLAMA_HOST=0.0.0.0 แล้วเริ่มใหม่",
   "coachNotesTitle": "เกี่ยวกับคุณ",
   "coachNotesLabel": "บันทึกถึงโค้ช",
   "coachNotesHint": "เช่น กำลังซ้อมฮาล์ฟมาราธอนเดือนเมษายน ขอคำตอบสั้น ๆ",
@@ -17899,20 +17733,20 @@
   "findingPossibleIllnessDetail": "การตรวจสองอย่างที่แยกกันให้ผลตรงกัน: หลายคืนล่าสุดอัตราการเต้นหัวใจขณะพักของคุณสูงกว่าปกติ และอุณหภูมิผิวของคุณก็สูงขึ้นกว่าปกติด้วย นี่อาจเป็นสัญญาณเริ่มเจ็บป่วย แต่ความร้อน แอลกอฮอล์ หรือวันที่หนักก็ทำให้เกิดแบบเดียวกันได้ อุณหภูมิผิวในที่นี้เป็นค่าสัมพัทธ์ ไม่ใช่การวัดไข้ นี่ไม่ใช่การวินิจฉัย หากรู้สึกไม่สบาย เทอร์โมมิเตอร์จะบอกได้มากกว่า",
   "dataExportWhatGroup": "สิ่งที่จะส่งออก",
   "dataExportScopeFull": "ฐานข้อมูลทั้งหมด",
-  "dataExportScopeFullSub": "ทุกอย่างในไฟล์เดียว สำหรับย้ายไปโทรศัพท์เครื่องใหม่ รหัสผ่าน คีย์จับคู่ และแชตกับโค้ชจะอยู่ที่นี่",
+  "dataExportScopeFullSub": "ทุกอย่าง สำหรับโทรศัพท์เครื่องใหม่",
   "dataExportScopeFullCsvSub": "ชีตข้อมูลทั้งหมด สำหรับเปิดในสเปรดชีต ไม่ใช่ข้อมูลสำรอง: ไม่มีการตั้งค่า เส้นทาง GPS ข้อมูลเซ็นเซอร์ดิบ และอัตราการเต้นของหัวใจรายนาที",
   "dataExportScopeMetrics": "ตัวชี้วัดที่เลือก",
   "dataExportScopeMetricsSub": "เลือกด้านล่าง",
   "dataExportScopeSettings": "การตั้งค่า",
-  "dataExportScopeSettingsSub": "ค่าที่คุณเลือกไว้ สำหรับตั้งค่าโทรศัพท์เครื่องใหม่ รหัสผ่าน คีย์จับคู่ ล็อกแอป และการตั้งค่าอื่นอีกเล็กน้อยจะอยู่ในเครื่องนี้",
+  "dataExportScopeSettingsSub": "เฉพาะการตั้งค่าของคุณ",
   "dataExportMetricsGroup": "ตัวชี้วัด",
   "dataExportFormatGroup": "รูปแบบ",
   "dataExportFormatDb": "ฐานข้อมูล (.db)",
-  "dataExportFormatDbSub": "โปรแกรมอ่าน SQLite ใดก็เปิดได้ จึงควรเก็บให้ปลอดภัย การตั้งค่าบางอย่างจะอยู่ในโทรศัพท์นี้",
+  "dataExportFormatDbSub": "ไม่ได้ล็อก เก็บให้ปลอดภัย",
   "dataExportFormatCsv": "สเปรดชีต (CSV)",
-  "dataExportFormatCsvSub": "เปิดได้ใน Excel หรือ Sheets นำเข้าการตั้งค่าและบันทึกส่วนใหญ่กลับมาได้",
+  "dataExportFormatCsvSub": "เปิดใน Excel หรือ Sheets",
   "dataExportFormatEncrypted": "เข้ารหัส",
-  "dataExportFormatEncryptedSub": ".db ที่ล็อกด้วยวลีรหัสผ่าน หากลืมวลีรหัสผ่าน จะไม่มีใครเปิดไฟล์ได้",
+  "dataExportFormatEncryptedSub": "ล็อกด้วยวลีรหัสผ่าน หากลืมจะเปิดไฟล์ไม่ได้",
   "dataExportMetricsCsvOnly": "ตัวชี้วัดที่เลือกส่งออกเป็นสเปรดชีตเท่านั้น",
   "dataExportPickMetric": "เลือกตัวชี้วัดอย่างน้อยหนึ่งรายการ",
   "dataExportSaveTo": "บันทึกไปที่…",
@@ -18060,7 +17894,6 @@
   "historyNoMatch": "ไม่มีการออกกำลังกายที่ตรงกับตัวกรองนี้",
   "historyImportsPartial": "การออกกำลังกายจากแอปอื่นอาจไม่ครบ: แสดงเฉพาะที่ซิงค์แล้วเท่านั้น",
   "strengthProgressTitle": "ความก้าวหน้าด้านความแข็งแรง",
-  "strengthProgressSub": "ประวัติ ปริมาณการฝึก และสถิติของแต่ละท่า",
   "strengthProgressAction": "ความก้าวหน้า",
   "strengthProgressFailed": "อ่านเซ็ตของคุณไม่ได้",
   "strengthProgressFailedWhy": "ข้อมูลยังถูกบันทึกอยู่ ลองอ่านอีกครั้ง",
@@ -18270,6 +18103,8 @@
   "startFailedTitle": "เปิด OpenStrap ไม่สำเร็จ",
   "startFailedBody": "ข้อมูลของคุณยังอยู่ในอุปกรณ์นี้ ไม่มีอะไรถูกลบ",
   "startFailedNoError": "ไม่มีการบันทึกข้อผิดพลาด",
+  "reportEncryptedLine": "รายงานของคุณส่งแบบเข้ารหัส แต่ข้อมูลพื้นฐาน เช่น เวอร์ชันแอปและชื่อเรื่อง ไม่ได้เข้ารหัส",
+  "dataExportLeftOut": "ไม่รวมรหัสผ่าน คีย์จับคู่ แชตกับโค้ช และการตั้งค่าบางอย่าง",
   "coachStarterTraining": "สัปดาห์นี้การฝึกของฉันเป็นอย่างไรบ้าง",
   "askCoachMetric": "{metric}: เทียบกับปกติของฉันแล้วเป็นอย่างไร"
 }

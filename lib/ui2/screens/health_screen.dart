@@ -1178,16 +1178,12 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
 
     final illness = d.today['illness'];
     final state = illness is Map ? illness['state']?.toString() : null;
-    // The CUSUM watch runs on NOCTURNAL RESTING HEART RATE ALONE. The copy here
-    // used to name skin temperature as a second firing signal; the detector has
-    // never been given a temperature series. `z` is its own standardised
-    // deviation, so the sentence can say how far out the night sat.
-    final illnessZ = illness is Map ? (illness['z'] as num?) : null;
+    // The watch runs on nocturnal resting heart rate alone, so the words name
+    // nothing else.
     // The payload carries the night it is about. It is one entry per DERIVED
     // day, so after a gap "Last night" named a night the user did not wear the
     // band for.
     final illnessDay = illness is Map ? illness['date']?.toString() : null;
-    final illnessBehind = _behind(illnessDay, widget.now);
 
     // Hoisted out of the tree so the section that now wraps it does not push
     // its copy two levels deeper. The card itself is untouched.
@@ -1199,36 +1195,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             illnessDay == null ||
             !isRecentFindingDate(illnessDay, today: todayLabel(widget.now))
         ? null
-        : Observation(
-            state == 'red'
-                ? (l?.healthIllnessRedTitle ??
-                    'Recent nights add up to a raised resting heart rate')
-                : (illnessBehind == null || illnessBehind <= 0
-                    ? (l?.healthIllnessLastNightTitle ??
-                        'Last night sat outside your normal range')
-                      : (l?.healthIllnessDayTitle(prettyDay(illnessDay, l)) ??
-                            'The night ending ${prettyDay(illnessDay, l)} sat outside your normal range')),
-            // The RUN is what is above baseline — the accumulator only clears
-            // after two nights back under. The stored z is the LATEST night's
-            // own deviation and can be negative while the run is still up,
-            // which read as "tracking above your own baseline, 1.3 deviations
-            // below it".
-            illnessZ == null
-                ? (l?.healthIllnessBodyNoZ ??
-                    'Your resting heart rate has run above your usual over recent nights. This tracks one signal, so it shows a pattern, not a cause.')
-                : (l?.healthIllnessBodyWithZ(
-                        illnessZ.abs().toStringAsFixed(1),
-                        illnessZ >= 0
-                            ? (l.healthDirectionAbove)
-                            : (l.healthDirectionBelow)) ??
-                    'Recent nights together put your resting heart rate above '
-                        'your usual. On its own, that night was '
-                        '${illnessZ.abs().toStringAsFixed(1)}× your normal '
-                        'night-to-night swing ${illnessZ >= 0 ? 'above' : 'below'} '
-                        'it. A pattern, not a cause.'),
-            advice: l?.healthIllnessAdvice ??
-                'Worth noting if it continues past a couple of days.',
-          );
+        : Observation(illnessTitle(l, state), illnessBody(l));
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // WHOOP MG only: the ECG door appears once the paired band has

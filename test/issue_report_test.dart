@@ -250,8 +250,8 @@ void main() {
         theme: buildTheme(Brightness.light),
         home: const ReportIssueScreen()));
     await tester.pumpAndSettle();
-    const slice = 'Include the last 2 weeks of health data';
-    const full = 'Full health database (share locally only)';
+    const slice = 'Last 2 weeks of health data';
+    const full = 'Full health database';
     OnOffSwitch sw(int i) => tester.widget<OnOffSwitch>(find.byType(OnOffSwitch).at(i));
     expect(find.text(slice), findsOneWidget);
     expect(find.text(full), findsOneWidget);
@@ -259,6 +259,11 @@ void main() {
     expect(sw(1).on, isFalse);
     expect(find.text('Create ticket'), findsOneWidget);
     expect(find.text('Share locally'), findsOneWidget);
+    // What is encrypted stays in sight. The file list is one tap away.
+    expect(find.textContaining('Your report is sent encrypted'), findsOneWidget);
+    expect(find.text(reportPaths().first), findsNothing);
+    await tester.tap(find.text('What\'s included'));
+    await tester.pumpAndSettle();
     for (final path in reportPaths()) {
       expect(find.text(path), findsOneWidget, reason: path);
     }

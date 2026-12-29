@@ -51,10 +51,6 @@ import 'rough_night.dart';
 /// quartiles of three or four nights are noise wearing a band's clothing.
 const _minNights = 7;
 
-/// Nights before "your shortest night in N" is worth saying. A record inside a
-/// week is a coincidence.
-const _recordNights = 14;
-
 /// How far back the comparison window reaches. Long enough to be stable, short
 /// enough to still be "you lately" rather than "you last season".
 const _window = 28;
@@ -176,12 +172,6 @@ int? _noonOf(String? day) => day == null
 }
 
 String _pct(double v) => '${v.round()}%';
-
-/// The efficiency gap in percentage points, in the reader's language. It is
-/// glued in front of the localized lower/higher phrase, so an English unit
-/// here left every other locale reading a half-English verdict.
-String sleepEfficiencyDelta(AppLocalizations? l, double v) =>
-    l?.sleepDetailPointsDelta('${v.round()}') ?? '${v.round()} percentage points';
 
 /// A reading with its unit, in the display locale: metric detail prints the
 /// same number through [displayFixed] and a translated unit, so a raw
@@ -2374,7 +2364,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         history: d.effHistory,
         low: l?.sleepDetailLowerThanUsual ?? 'lower than usual',
         high: l?.sleepDetailHigherThanUsual ?? 'higher than usual',
-        dfmt: (v) => sleepEfficiencyDelta(l, v),
       ),
       );
     }
@@ -2440,57 +2429,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final l = AppLocalizations.of(c);
     final items = <Widget>[];
 
-    void extreme(
-      double? v,
-      List<double> hist,
-      String noun,
-      String lowLabel,
-      String highLabel,
-      String Function(double) fmt,
-    ) {
-      if (v == null || hist.length < _recordNights) return;
-      final lo = hist.reduce(math.min), hi = hist.reduce(math.max);
-      // Strictly beyond, not equal to. Stage minutes are whole minutes so ties
-      // are ordinary, and a tie printed "less than any of your last 20 nights,
-      // the lowest of which was 41m" — the claim and its evidence disagreeing
-      // in one sentence.
-      if (v < lo) {
-        items.add(InsightCard(
-            lowLabel,
-            l?.sleepDetailLessThanAny(noun, fmt(v), hist.length, fmt(lo)) ??
-                '$noun ${fmt(v)} — less than any of your last ${hist.length} '
-                    'nights, the lowest of which was ${fmt(lo)}.',
-            icon: LucideIcons.trendingDown,
-            color: C.orange,
-          ),
-        );
-      } else if (v > hi) {
-        items.add(InsightCard(
-            highLabel,
-            l?.sleepDetailMoreThanAny(noun, fmt(v), hist.length, fmt(hi)) ??
-                '$noun ${fmt(v)} — more than any of your last ${hist.length} '
-                    'nights, the highest of which was ${fmt(hi)}.',
-            icon: LucideIcons.trendingUp,
-            color: C.green,
-          ),
-        );
-      }
-    }
-
-    extreme(
-        (n['duration_min'] as num?)?.toDouble(),
-        d.tstHistory,
-        l?.sleepDetailYouSlept ?? 'You slept',
-        l?.sleepDetailShortestNightLately ?? 'Your shortest night lately',
-        l?.sleepDetailLongestNightLately ?? 'Your longest night lately',
-        hm,
-    );
-    // SLP-13a — NO deep-sleep extreme. `segment.dart` emits
-    // `deep_low_confidence` and calls the Light/Deep split unvalidated; ranking
-    // last night's deep minutes against 28 other nights of the same unvalidated
-    // split is the most confident wrong claim the screen could make. The row in
-    // "Against your usual" stays, because a band is a distribution, not a
-    // record claim.
+    // How long the night was against other nights is the first row of
+    // "Against your usual", so it is not a card here too.
 
     // Detection against the user's own resting baseline, never a diagnosis: a
     // sleeping heart rate this far above baseline is the signal the illness
@@ -2795,7 +2735,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final paired = alarm != null && c.select<AppState, bool>((a) => a.isPaired);
     final target = VitalsOnlyMode.instance.on ||
             (d == null && Shown.failed(c, SleepSection.history)) ||
-            // Neither figure: "Sleep need tonight" below says why, once.
+            // Neither figure: the sleep plan below says why, once.
             (d != null && d.need.isEmpty && d.bedtime.isEmpty)
         ? null
         : Slow(
@@ -2862,8 +2802,9 @@ class _Compare extends StatelessWidget {
   /// neither of which is a count.
   final double blur;
 
-  /// Renders the SIZE of a difference on this row's axis.
-  final String Function(double) dfmt;
+  /// Renders the SIZE of a difference on this row's axis. Null says only the
+  /// direction: points of a percentage read as noise.
+  final String Function(double)? dfmt;
 
   /// The nights the line under the card already names; a row over a different
   /// number of nights says its own.
@@ -2879,7 +2820,7 @@ class _Compare extends StatelessWidget {
     required this.history,
     required this.low,
     required this.high,
-    required this.dfmt,
+    this.dfmt,
     required this.counted,
   });
 
@@ -2914,9 +2855,9 @@ class _Compare extends StatelessWidget {
             called: side,
             word: side == Side.inside
                 ? null
-                : blur > 0
+                : blur > 0 || dfmt == null
                     ? _capitalise(words)
-                    : '${dfmt((tonight - band.mid).abs())} $words'));
+                    : '${dfmt!((tonight - band.mid).abs())} $words'));
   }
 }
 
