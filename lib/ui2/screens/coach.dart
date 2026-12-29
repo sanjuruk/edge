@@ -1084,8 +1084,8 @@ class _Preset {
   const _Preset(this.label, this.sub, this.baseUrl, {this.local = false});
 }
 
-List<_Preset> _presets(BuildContext c) {
-  final local = AppLocalizations.of(c)?.coachLocalSub ??
+List<_Preset> _presets(BuildContext? c) {
+  final local = (c == null ? null : AppLocalizations.of(c))?.coachLocalSub ??
       'On this network.';
   return <_Preset>[
     _Preset('Ollama', local, 'http://localhost:11434/v1', local: true),
@@ -1135,6 +1135,12 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
   static bool _notesRefused = false;
   static int _notesSeq = 0;
   late CoachApi _api;
+
+  /// The address is part of the setup only for a model on the user's own
+  /// computer or an address of their own. A named cloud provider already has
+  /// it, so there it sits under Advanced. Set when a provider is picked, not
+  /// while typing, so the field never moves under the cursor.
+  late bool _addressFirst;
 
   /// "ChatGPT" is chosen instead of a base URL + key. Saved by [_save] only;
   /// signing in alone does not switch how the coach is paid for.
@@ -1197,6 +1203,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
     _refreshAppleStatus();
     // Apple Intelligence may be turned on in Settings while this is open.
     WidgetsBinding.instance.addObserver(this);
+    _addressFirst = !_presets(null).any((x) => !x.local && x.baseUrl == cfg.baseUrl.trim());
     _chatgptAuth = cfg.chatgpt;
     _model = cfg.savedModel;
     _modelPicked = false;
@@ -1546,6 +1553,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
             if (_signingIn) _chatgptAuth.cancelSignIn();
             _chatgpt = false;
             _base.text = preset.baseUrl;
+            _addressFirst = preset.local;
             _api = CoachApi.defaultFor(preset.baseUrl);
             _models = const [];
             _model = '';
@@ -1628,33 +1636,46 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
     ];
   }
 
-  /// Apple's on-device model: one switch, and what state the model is in.
+  /// Whether Apple's model is worth a card: known to be possible on this
+  /// phone, or already chosen, so it can be switched off.
+  bool get _showApple =>
+      _apple ||
+      switch (_appleStatus) {
+        null ||
+        AppleAiStatus.unsupported ||
+        AppleAiStatus.deviceNotEligible =>
+          false,
+        _ => true,
+      };
+
+  /// Apple's on-device model: one switch and one line, which says what is in
+  /// the way when it cannot run.
   Widget _appleCard(BuildContext c, P p) {
     final st = _appleStatus;
-    final ready = st == AppleAiStatus.available;
+    final ready = st == null || st == AppleAiStatus.available;
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration:
-                BoxDecoration(color: p.wash(C.indigo), borderRadius: R.rSm),
-            child: Icon(LucideIcons.sparkles, size: 18, color: p.on(C.indigo)),
-          ),
+          Icon(LucideIcons.sparkles, size: 20, color: p.ink2),
           const SizedBox(width: S.x3),
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(uiText(c, 'Apple Intelligence on this iPhone'),
+              Text(uiText(c, 'Apple Intelligence'),
                   style: F.head.copyWith(color: p.ink)),
-              Text(uiText(c, 'Needs iOS 26 and Apple Intelligence turned on. No key needed.'),
+              Text(
+                  uiText(
+                      c,
+                      !ready
+                          ? st.message
+                          : _apple
+                              ? 'Sees your last two weeks. Can’t log for you.'
+                              : 'Runs on this iPhone. No key.'),
                   style: F.cap.copyWith(color: p.ink2)),
             ]),
           ),
           Semantics(
-            label: uiText(c, 'Apple Intelligence on this iPhone'),
+            label: uiText(c, 'Apple Intelligence'),
             child: Switch.adaptive(
             value: _apple,
             // Off until the first availability check is in: nothing is saved
@@ -1668,10 +1689,8 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                       // have just turned Apple Intelligence on in Settings.
                       final fresh = await _refreshAppleStatus();
                       if (!mounted) return;
-                      if (fresh != AppleAiStatus.available) {
-                        setState(() => _appleMsg = fresh.message);
-                        return;
-                      }
+                      // The card's line already says why not.
+                      if (fresh != AppleAiStatus.available) return;
                     }
                     try {
                       await cfg.save(useApple: on);
@@ -1705,19 +1724,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
           ),
           ),
         ]),
-        const SizedBox(height: S.x3),
-        Text(
-            st == null
-                ? uiText(c, 'Checking Apple Intelligence…')
-                : uiText(c, st.message),
-            style: F.cap.copyWith(color: ready ? p.on(C.green) : p.ink3)),
-        if (_apple) ...[
-          const SizedBox(height: S.x2),
-          Text(
-              uiText(c,
-                  'The coach, briefings and journal now use Apple’s small on-device model. It answers from your last two weeks and can’t log things for you; switch it off to use a bigger model instead.'),
-              style: F.cap.copyWith(color: p.ink3)),
-        ],
         if (_appleMsg != null) ...[
           const SizedBox(height: S.x2),
           Text(uiText(c, _appleMsg!), style: F.cap.copyWith(color: p.on(C.red))),
@@ -1725,6 +1731,77 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
       ]),
     );
   }
+
+  Widget _address(AppLocalizations? l) => OsTextField(
+        fieldKey: CoachSetup.baseUrlKey,
+        controller: _base,
+        label: l?.coachBaseUrlLabel ?? 'Base URL',
+        hint: 'http://localhost:11434/v1',
+      );
+
+  Widget _apiField(BuildContext c, P p, AppLocalizations? l) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l?.coachApiFormatLabel ?? 'API',
+            style: F.over.copyWith(color: p.ink3)),
+        const SizedBox(height: S.x2),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: S.x3),
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: R.rMd,
+            border: Border.all(color: p.line),
+          ),
+          child: Semantics(
+            label: l?.coachApiFormatLabel ?? 'API',
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<CoachApi>(
+                value: _api,
+                isExpanded: true,
+                dropdownColor: p.card,
+                style: F.body.copyWith(color: p.ink),
+                items: const [
+                  DropdownMenuItem(
+                    value: CoachApi.responses,
+                    child: Text('Responses'),
+                  ),
+                  DropdownMenuItem(
+                    value: CoachApi.chatCompletions,
+                    child: Text('Chat Completions'),
+                  ),
+                  DropdownMenuItem(
+                    value: CoachApi.messages,
+                    child: Text('Messages (Anthropic)'),
+                  ),
+                ],
+                onChanged: (api) {
+                  if (api == null || api == _api) return;
+                  // The API decides how models are listed
+                  // (Messages uses Anthropic's auth), so a
+                  // list fetched under the old one may not
+                  // be servable. The typed model stays.
+                  setState(() {
+                    _api = api;
+                    // A row picked from that list goes with
+                    // it; a typed or saved id stays.
+                    if (_modelPicked) _model = '';
+                    _modelPicked = false;
+                    _models = const [];
+                    _msg = null;
+                  });
+                },
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: S.x2),
+        Text(
+          l?.coachApiFormatHelp ??
+                'Change it only if your provider asks for it.',
+          style: F.cap.copyWith(color: p.ink3, height: 1.5),
+        ),
+      ],
+    );
 
   @override
   Widget build(BuildContext c) {
@@ -1745,8 +1822,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: S.x4),
-              child: NavBar(l?.coachSetupNavTitle ?? 'AI settings',
-                  sub: l?.coachSetupNavSub ?? 'Bring your own model'),
+              child: NavBar(l?.coachSetupNavTitle ?? 'AI settings'),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -1756,7 +1832,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Apple's on-device model exists only on iPhone (iOS 26+).
-                    if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                    if (defaultTargetPlatform == TargetPlatform.iOS && _showApple) ...[
                       _appleCard(c, p),
                       const SizedBox(height: S.x4),
                     ],
@@ -1778,78 +1854,10 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     else if (_chatgpt)
                       ..._chatGptFields(c, p)
                     else ...[
-                      const SizedBox(height: S.x4),
-                      OsTextField(
-                        fieldKey: CoachSetup.baseUrlKey,
-                        controller: _base,
-                        label: l?.coachBaseUrlLabel ?? 'Base URL',
-                        hint: 'http://localhost:11434/v1',
-                      ),
-                      const SizedBox(height: S.x4),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l?.coachApiFormatLabel ?? 'API',
-                              style: F.over.copyWith(color: p.ink3)),
-                          const SizedBox(height: S.x2),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: S.x3),
-                            decoration: BoxDecoration(
-                              color: p.card,
-                              borderRadius: R.rMd,
-                              border: Border.all(color: p.line),
-                            ),
-                            child: Semantics(
-                              label: l?.coachApiFormatLabel ?? 'API',
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<CoachApi>(
-                                  value: _api,
-                                  isExpanded: true,
-                                  dropdownColor: p.card,
-                                  style: F.body.copyWith(color: p.ink),
-                                  items: const [
-                                    DropdownMenuItem(
-                                      value: CoachApi.responses,
-                                      child: Text('Responses'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: CoachApi.chatCompletions,
-                                      child: Text('Chat Completions'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: CoachApi.messages,
-                                      child: Text('Messages (Anthropic)'),
-                                    ),
-                                  ],
-                                  onChanged: (api) {
-                                    if (api == null || api == _api) return;
-                                    // The API decides how models are listed
-                                    // (Messages uses Anthropic's auth), so a
-                                    // list fetched under the old one may not
-                                    // be servable. The typed model stays.
-                                    setState(() {
-                                      _api = api;
-                                      // A row picked from that list goes with
-                                      // it; a typed or saved id stays.
-                                      if (_modelPicked) _model = '';
-                                      _modelPicked = false;
-                                      _models = const [];
-                                      _msg = null;
-                                    });
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: S.x2),
-                          Text(
-                            l?.coachApiFormatHelp ??
-                                'Choose the API your endpoint supports. Responses '
-                                    'supports OpenAI reasoning with tools.',
-                            style: F.cap.copyWith(color: p.ink3, height: 1.5),
-                          ),
-                        ],
-                      ),
+                      if (_addressFirst) ...[
+                        const SizedBox(height: S.x4),
+                        _address(l),
+                      ],
                       const SizedBox(height: S.x4),
                       OsTextField(
                         fieldKey: CoachSetup.apiKeyKey,
@@ -1876,13 +1884,11 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                       Text(
                         isPrivateCoachHost(_base.text.trim())
                             ? (l?.coachLocalDataNote ??
-                                'Your questions and the rows the coach reads stay on '
-                                    'your own machine, unless Ollama or LM Studio is '
-                                    'running a cloud model there.')
+                                'Your data stays on your own computer, unless Ollama or '
+                                    'LM Studio runs a cloud model there.')
                             : (l?.coachCloudDataNote ??
-                                'Your questions and the rows the coach reads are sent '
-                                    'to this endpoint. See exactly what that is on '
-                                    '"What was sent".'),
+                                'Your questions and the data the coach reads go to '
+                                    'this provider. "What was sent" shows exactly what.'),
                         style: F.cap.copyWith(color: p.ink3, height: 1.5),
                       ),
                       // The guide's local-address step points here: the computer
@@ -1892,14 +1898,37 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                         Text(
                           key: CoachSetup.localServeNoteKey,
                           l?.coachLocalServeNote ??
-                              'Out of the box, Ollama and LM Studio only answer the '
-                                  'computer they run on. To reach them from this phone, '
-                                  'on a network you trust: in LM Studio, start the server '
-                                  'and turn on "Serve on Local Network"; for Ollama, set '
-                                  'OLLAMA_HOST=0.0.0.0 and restart it.',
+                              'Let the computer answer this phone, on a network you '
+                                  'trust. LM Studio: start the server and turn on "Serve '
+                                  'on Local Network". Ollama: set OLLAMA_HOST=0.0.0.0 '
+                                  'and restart it.',
                           style: F.cap.copyWith(color: p.ink3, height: 1.5),
                         ),
                       ],
+                    ],
+                    if (!_apple && !_chatgpt) ...[
+                      const SizedBox(height: S.x2),
+                      Disclosure(l?.settingsGroupAdvanced ?? 'Advanced', [
+                        if (!_addressFirst) ...[
+                          _address(l),
+                          const SizedBox(height: S.x4),
+                        ],
+                        _apiField(c, p, l),
+                        if (_isLocal) ...[
+                          const SizedBox(height: S.x4),
+                          OsTextField(
+                            controller: _timeout,
+                            label: uiText(c, 'Request timeout (seconds)'),
+                            hint: '300',
+                            keyboard: TextInputType.number,
+                          ),
+                          const SizedBox(height: S.x2),
+                          Text(
+                            uiText(c, 'A local model can be slow to start.'),
+                            style: F.cap.copyWith(color: p.ink3),
+                          ),
+                        ],
+                      ]),
                     ],
                     // Apple on-device needs no endpoint, model list or Save.
                     if (!_apple) ...[
@@ -1978,23 +2007,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
-                    if (_isLocal) ...[
-                      const SizedBox(height: S.x4),
-                      OsTextField(
-                        controller: _timeout,
-                        label: uiText(c, 'Request timeout (seconds)'),
-                        hint: '300',
-                        keyboard: TextInputType.number,
-                      ),
-                      const SizedBox(height: S.x3),
-                      Text(
-                        uiText(
-                          c,
-                          'A local model can take a while to load before its first reply. Default is 5 minutes (300s). Cloud providers always use 2 minutes.',
-                        ),
-                        style: F.cap.copyWith(color: p.ink3, height: 1.5),
-                      ),
-                    ],
                     const SizedBox(height: S.x4),
                     BigButton(
                       l?.actionSave ?? 'Save',

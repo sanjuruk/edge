@@ -3185,6 +3185,45 @@ class BigButton extends StatelessWidget {
   }
 }
 
+/// Details most people never need: one quiet line that opens in place.
+class Disclosure extends StatefulWidget {
+  final String label;
+  final List<Widget> children;
+  const Disclosure(this.label, this.children, {super.key});
+
+  @override
+  State<Disclosure> createState() => _DisclosureState();
+}
+
+class _DisclosureState extends State<Disclosure> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Semantics(
+        expanded: _open,
+        child: Pressable(
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: S.x3),
+            child: Row(children: [
+              Expanded(
+                child:
+                    Text(widget.label, style: F.body.copyWith(color: p.ink2)),
+              ),
+              Icon(_open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                  size: 18, color: p.ink3),
+            ]),
+          ),
+        ),
+      ),
+      if (_open) ...widget.children,
+    ]);
+  }
+}
+
 // ══════════════════ CHART FRAME ══════════════════
 /// Everything a chart needs in order to be read: what it is, what it is
 /// measured in, what the heights mean, what the colours mean, and what the

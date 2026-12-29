@@ -45,7 +45,6 @@ import '../activity/favorites.dart';
 import '../activity/ghost.dart' show GhostCandidate;
 import '../activity/live.dart';
 import '../activity/picker.dart';
-import '../activity/poster.dart' show PosterStatRow;
 import '../activity/strength_progress.dart';
 import '../activity/summary.dart';
 import '../activity/zones.dart' show ZonesDetail;
@@ -70,7 +69,7 @@ import 'detected_activities.dart' show PendingReview, reviewText;
 import 'home_screen.dart' show hm, metricOf, tabPad, thousands, unitsOf;
 import 'history_filter.dart';
 import 'log_workout.dart';
-import 'metric_detail.dart' show DayNav, MetricDetail, detailLinkRow, detailScaffold;
+import 'metric_detail.dart' show DayNav, MetricDetail, detailScaffold;
 
 class WorkoutScreen extends StatefulWidget {
   /// Every session, as a page of its own: opened from the Sessions list.
@@ -816,7 +815,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   /// full card it sat below a month of sessions (#1340), and on For you. The
   /// band's own finds wait on the screen behind it, so it says when there are
   /// any.
-  Widget _logPastRow(BuildContext c) => RowGroup([_logPast(c)]);
+  Widget _logPastRow(BuildContext c, [_WorkoutData? d]) =>
+      RowGroup([_logPast(c), if (d != null) ..._strengthRow(c, d)]);
 
   Widget _logPast(BuildContext c) => PendingReview(
         ActivityKind.workout,
@@ -835,20 +835,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
 
   /// The list under it holds a month of sessions; the sets go back further, so
   /// this shows after a longer break too.
-  List<Widget> _strengthProgressLink(BuildContext c, _WorkoutData d) {
-    if (!d.hasStrengthProgress) return const [];
-    final loc = AppLocalizations.of(c);
-    return [
-      const SizedBox(height: S.x3),
-      detailLinkRow(
-          c,
-          LucideIcons.dumbbell,
-          loc?.strengthProgressTitle ?? 'Strength progress',
-          loc?.strengthProgressSub ??
-              'History, volume and records for each exercise',
-          () => _push(c, const StrengthProgressScreen())),
-    ];
-  }
+  List<Widget> _strengthRow(BuildContext c, _WorkoutData d) => [
+        if (d.hasStrengthProgress)
+          SetRow(
+              LucideIcons.dumbbell,
+              AppLocalizations.of(c)?.strengthProgressTitle ??
+                  'Strength progress',
+              onTap: () => _push(c, const StrengthProgressScreen())),
+      ];
 
   Widget _summaryTiles(BuildContext c, _WorkoutData d) {
     final p = P.of(c);
@@ -916,7 +910,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
             icon: LucideIcons.dumbbell,
           ),
         ..._yearNote(c),
-        ..._strengthProgressLink(c, d),
+        if (d.hasStrengthProgress) ...[
+          const SizedBox(height: S.x3),
+          RowGroup(_strengthRow(c, d)),
+        ],
         const SizedBox(height: S.x5),
         _logPastCard(c),
         const SizedBox(height: S.x5),
@@ -973,14 +970,13 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         ),
       ],
       const SizedBox(height: S.x3),
-      _logPastRow(c),
+      _logPastRow(c, d),
       // The import card lives UP HERE, under the numbers it feeds — at the
       // bottom of a long list nobody reached it without scrolling past every
       // session it exists to fill.
       const SizedBox(height: S.x3),
       ..._importCard(c, d),
       ..._morningAfter(c, p, d),
-      ..._strengthProgressLink(c, d),
       const SizedBox(height: S.x5),
       _periodChips(c),
       const SizedBox(height: S.x2),
@@ -1402,7 +1398,15 @@ class _HistoryRow extends StatelessWidget {
     final nav = Navigator.of(c);
     final r = await _detailOf(c.read<AppState>(), w);
     await nav.push(MaterialPageRoute(
-        builder: (_) => ActivitySummary(r, weightKg: weightKg)));
+        builder: (_) => ActivitySummary(r,
+            weightKg: weightKg,
+            // The summary shows the old window, so it closes first.
+            onRetime: onRetime == null
+                ? null
+                : () {
+                    nav.pop();
+                    onRetime!();
+                  })));
     onChanged?.call();
   }
 
@@ -1411,22 +1415,14 @@ class _HistoryRow extends StatelessWidget {
     final p = P.of(c);
     final loc = AppLocalizations.of(c);
     final a = w.activity;
-    final stats = _stats(c);
     return Surface(
       // An imported row does not open the summary: that screen shows a
       // session THIS band measured and has nowhere to say whose workout it is.
       // Its tap offers to score the window from the band's own heart rate
       // instead, which makes it one of ours and replaces the import (#325).
       onTap: w.importedFrom == null ? () => _open(c) : onScore,
-      child: Column(children: [
-        Row(children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration:
-                BoxDecoration(color: p.wash(a.color), borderRadius: R.rMd),
-            child: Icon(a.icon, size: 19, color: p.on(a.color)),
-          ),
+      child: Row(children: [
+              Icon(a.icon, size: 20, color: p.on(a.color)),
               const SizedBox(width: S.x3),
               Expanded(
                 child: Column(
@@ -1457,9 +1453,11 @@ class _HistoryRow extends StatelessWidget {
                   // and an Apple Watch session are different measurements, and
                   // the name of the thing that took it is the difference.
                   Text(
-                      w.importedFrom == null
-                          ? w.when(loc)
-                          : '${w.importedFrom} · ${w.when(loc)}',
+                      [
+                        if (w.importedFrom != null) w.importedFrom!,
+                        w.when(loc),
+                        ..._facts(c),
+                      ].join(' · '),
                       style: F.over.copyWith(color: p.ink3)),
                 ]),
           ),
@@ -1488,90 +1486,23 @@ class _HistoryRow extends StatelessWidget {
               ),
             ),
           ],
-            ],
-          ),
-        if (w.zoneMinutes.length == 5) ...[
-          const SizedBox(height: S.x4),
-          ZoneRows(w.zoneMinutes,
-              compact: true,
-              title: loc?.workoutTimeInZonesTitle ?? 'Time in zones'),
-        ],
-          const SizedBox(height: S.x4),
-        for (var i = 0; i < stats.length; i++) ...[
-          if (i > 0) Divider(color: p.line, height: S.x5),
-          PosterStatRow(
-            icon: statIcon(stats[i].$1),
-            label: stats[i].$1,
-            value: stats[i].$2,
-            unit: stats[i].$3,
-            accent: p.on(a.color),
-          ),
-        ],
-        // The way to correct a window the detector clipped, or one a session
-        // started late. Nested inside the card's own tap: the inner Pressable
-        // wins, so the row still opens the summary everywhere else.
-        if (onRetime != null) ...[
-          Divider(color: p.line, height: S.x5),
-          Pressable(
-            onTap: onRetime,
-            semanticLabel: loc?.workoutFixTimesOnSessionLabel ??
-                'Fix the times on this session',
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(LucideIcons.clock, size: 14, color: p.tint),
-              const SizedBox(width: S.x2),
-              Flexible(
-                child: Text(loc?.workoutFixTimes ?? 'Fix the times',
-                    textAlign: TextAlign.center,
-                    style: F.cap.copyWith(
-                        color: p.tint, fontWeight: FontWeight.w600)),
-              ),
             ]),
-          ),
-        ],
-      ]),
     );
   }
 
-  /// `(name, value, unit)`. Absence is a WORD here rather than a dropped row,
-  /// which is the one place this differs from the summary's own stat block:
-  /// this is a LIST of sessions read against each other, and a card that
-  /// quietly loses its calorie line reads as a lighter session rather than an
-  /// uncosted one. The unit is null in that case — 'Not costed kcal' is not a
-  /// sentence.
-  List<(String, String, String?)> _stats(BuildContext c) {
-    final loc = AppLocalizations.of(c);
+  /// How long it was, then what only this row can say. A session of ours opens
+  /// its summary, which holds the rest; an imported one has no page of its
+  /// own, so its source's distance and calories stay here.
+  List<String> _facts(BuildContext c) {
     final units = c.watch<UnitsController>();
-    final timeLabel = loc?.workoutTimeStatLabel ?? 'Time';
-    final caloriesLabel = loc?.workoutCaloriesStatLabel ?? 'Calories';
-    return w.importedFrom != null
-      ? [
-          // An imported row prints only what the recording app actually
-          // recorded, and drops the rest rather than saying "No reading": this
-          // band was not on the wrist, so there is no reading it could have
-          // taken and nothing was lost. The calories are the SOURCE's figure,
-          // shown under the source's name a line above — never added to ours,
-          // because two devices' calorie models summed is a number neither of
-          // them would stand behind.
-          (timeLabel, hms(w.duration), null),
-          if (w.distanceM != null && w.distanceM! > 0)
-            (loc?.workoutDistanceStatLabel ?? 'Distance',
-                displayFixed(units.distanceValue(w.distanceM!), 2),
-                units.distanceUnit),
-          if (w.calories != null)
-            (caloriesLabel, grouped(w.calories!), 'kcal'),
-        ]
-      : [
-          (timeLabel, hms(w.duration), null),
-          if (w.calories == null)
-            (caloriesLabel, loc?.workoutNotCostedValue ?? 'Not costed', null)
-          else
-            (caloriesLabel, grouped(w.calories!), 'kcal'),
-          if (w.maxHr == null)
-            (loc?.workoutMaxHrStatLabel ?? 'Max HR',
-                loc?.workoutNoReadingValue ?? 'No reading', null)
-          else
-            (loc?.workoutMaxHrStatLabel ?? 'Max HR', '${w.maxHr}', 'bpm'),
-        ];
+    return [
+      hm(w.duration.inMinutes),
+      if (w.importedFrom != null) ...[
+        if (w.distanceM != null && w.distanceM! > 0)
+          '${displayFixed(units.distanceValue(w.distanceM!), 2)} ${units.distanceUnit}',
+        if (w.calories != null) '${grouped(w.calories!)} kcal',
+      ],
+    ];
   }
 }
 

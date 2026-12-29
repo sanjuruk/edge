@@ -349,17 +349,21 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                           _busy ? null : () => setState(() => _full = !_full)),
                 ]),
                 const SizedBox(height: S.x5),
-                settingsGroup(c, l.reportIncludedGroup, [
-                  for (final path in reportPaths(
-                      screenshotExt: draft.screenshotExt,
-                      database: draft.includeDatabase,
-                      fullDatabase: draft.fullDatabase))
-                    SetRow(LucideIcons.fileText, path,
-                        sub: describeReportFile(l, path), chevron: false),
-                ]),
-                const SizedBox(height: S.x2),
-                Text(l.reportIncludedNote,
+                Text(l.reportEncryptedLine,
                     style: F.cap.copyWith(color: p.ink2, height: 1.5)),
+                Disclosure(l.reportIncludedGroup, [
+                  RowGroup([
+                    for (final path in reportPaths(
+                        screenshotExt: draft.screenshotExt,
+                        database: draft.includeDatabase,
+                        fullDatabase: draft.fullDatabase))
+                      SetRow(LucideIcons.fileText, path,
+                          sub: describeReportFile(l, path), chevron: false),
+                  ]),
+                  const SizedBox(height: S.x2),
+                  Text(l.reportIncludedNote,
+                      style: F.cap.copyWith(color: p.ink2, height: 1.5)),
+                ]),
                 if (sent != null) ...[
                   const SizedBox(height: S.x5),
                   StatusCard(l.reportSentTitle, l.reportSentBody(sent.id),
@@ -392,14 +396,10 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                               : _save),
                 ],
                 const SizedBox(height: S.x5),
-                Opacity(
-                  opacity: _full ? 0.4 : 1,
-                  child: BigButton(
-                      _step != null && _ticketBusy ? _step! : l.reportSend,
-                      icon: LucideIcons.send,
-                      busy: _step != null && _ticketBusy,
-                      onTap: _busy || _full ? null : _send),
-                ),
+                BigButton(_step != null && _ticketBusy ? _step! : l.reportSend,
+                    icon: LucideIcons.send,
+                    busy: _step != null && _ticketBusy,
+                    onTap: _busy || _full ? null : _send),
                 if (_full) ...[
                   const SizedBox(height: S.x2),
                   Text(l.reportFullDatabaseNoUpload,
