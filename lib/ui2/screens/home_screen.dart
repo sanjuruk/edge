@@ -4011,7 +4011,13 @@ class _HomeScreenState extends State<HomeScreen>
       if (!bare) ...[
         // The header line says what runs; this says why the last sync ended
         // without an answer. Under the rings, so they stay put.
-        if (isToday && _phaseLine(c, scored: true) == null)
+        // Not [_phaseLine]: it reads the download window, which moves with
+        // every banked batch, and all of Home would rebuild for it.
+        if (isToday &&
+            !syncingNowOf(c) &&
+            !_crunching(c) &&
+            !_bandComing &&
+            !Shown.waiting(c, HomeSection.sync))
           if (_syncEndedCard(c, l) case final ended?) ...[
             ended,
             const SizedBox(height: S.x3),
@@ -4474,22 +4480,15 @@ class _HomeScreenState extends State<HomeScreen>
         if (i + 1 >= cards.length)
           cards[i]
         else
-          // A shrinking subtitle can still occupy two lines after its text
-          // fits on one. Match the cards using their laid-out heights.
-          // IntrinsicHeight is here for relayout, not sizing: each cell is laid
-          // out tight, so without an intrinsic query a card that grows later
-          // (the steps dial arriving) overflows its old row height.
+          // Not a Table, as above. A Table also drops the screen reader's
+          // node of a card whose loading ends.
           IntrinsicHeight(
-            child: Table(
-              columnWidths: const {1: FixedColumnWidth(S.x3)},
-              defaultVerticalAlignment:
-                  TableCellVerticalAlignment.intrinsicHeight,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TableRow(children: [
-                  cards[i],
-                  const SizedBox.shrink(),
-                  cards[i + 1],
-                ]),
+                Expanded(child: cards[i]),
+                const SizedBox(width: S.x3),
+                Expanded(child: cards[i + 1]),
               ],
             ),
           ),

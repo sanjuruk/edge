@@ -311,10 +311,10 @@ void main() {
     await t.pumpAndSettle();
     await t.enterText(_field('What'), 'Toast');
     await t.pump();
-    expect(find.text('I ate lunch'), findsNothing);
+    expect(find.text('Log lunch'), findsNothing);
     await t.enterText(_field('What'), '');
     await t.pump();
-    expect(find.text('I ate lunch'), findsOneWidget);
+    expect(find.text('Log lunch'), findsOneWidget);
   });
 
   testWidgets('closing the sheet asks before dropping typed food', (t) async {

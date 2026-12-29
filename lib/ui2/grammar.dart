@@ -1054,8 +1054,10 @@ class SignalCard extends StatelessWidget {
           Row(
             children: [
               Icon(icon, size: 16, color: p.on(color)),
-              const SizedBox(width: S.x2),
-              Expanded(child: compact ? const SizedBox(height: S.x5) : name),
+              // As tall as the ring that can arrive beside the name, so the
+              // card keeps its height when it does.
+              const SizedBox(width: S.x2, height: S.x5),
+              Expanded(child: compact ? const SizedBox.shrink() : name),
               ?trailing,
             ],
           ),

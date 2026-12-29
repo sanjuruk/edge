@@ -19,7 +19,7 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: LiveSwim(activityByName('swimming')!),
     ));
-    final add = find.text('LAP');
+    final add = find.text('Lap');
     await t.tap(add);
     await t.pump(const Duration(seconds: 1));
     await t.tap(add);

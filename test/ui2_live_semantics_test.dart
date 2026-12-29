@@ -37,8 +37,8 @@ void main() {
     LiveDraft.begin(a);
     LiveDraft.current!.put('exercise_plan', ['bench_press']);
     await _pump(t, LiveStrength(a));
-    expect(find.bySemanticsLabel(RegExp('WEIGHT 40 kg')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('REPS 8')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Weight 40 kg')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Reps 8')), findsOneWidget);
     handle.dispose();
   });
 

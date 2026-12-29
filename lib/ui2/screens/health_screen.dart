@@ -1399,7 +1399,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             : prettyDay(v.day, l);
     // Today's skin temperature comes off the latest OVERNIGHT bundle, so it
     // names its night when that is not today. A past day reads its own.
-    final past = _vDay != null;
+    final past = _vDay != null ||
+        (!isToday && v.days.isNotEmpty && v.day != v.days.first);
     final tempNight =
         past || named != null ? null : heldOverNightOf(d?.today ?? const {});
     final rhr = past ? v.heart['resting_hr'] as num? : null;
