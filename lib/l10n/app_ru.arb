@@ -3581,7 +3581,7 @@
   "homeNoRestingHrWhy": "Пульс в покое определяется во сне, но сон не записан.",
   "homeSteps": "Шаги",
   "homeStepsNone": "Нет",
-  "homeStepsNotRecorded": "НЕ ЗАПИСАНО",
+  "homeStepsNotRecorded": "Не записано",
   "homeStepsPercentGoal": "{pct}% цели",
   "@homeStepsPercentGoal": {
     "placeholders": {

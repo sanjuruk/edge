@@ -1631,7 +1631,7 @@
   "homeNoRestingHrWhy": "La fréquence cardiaque au repos est lue depuis le sommeil, et aucun sommeil n'a été enregistré.",
   "homeSteps": "Pas",
   "homeStepsNone": "Aucun",
-  "homeStepsNotRecorded": "NON ENREGISTRÉ",
+  "homeStepsNotRecorded": "Non enregistré",
   "homeStepsPercentGoal": "{pct} % de l'objectif",
   "homeActiveEnergy": "Énergie active",
   "homeCaloriesEstimated": "Estimé",

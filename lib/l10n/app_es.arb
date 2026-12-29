@@ -1639,7 +1639,7 @@
   "homeNoRestingHrWhy": "La frecuencia cardíaca en reposo se obtiene del sueño, y no se registró ningún sueño.",
   "homeSteps": "Pasos",
   "homeStepsNone": "Ninguno",
-  "homeStepsNotRecorded": "NO REGISTRADO",
+  "homeStepsNotRecorded": "No registrado",
   "homeStepsPercentGoal": "{pct} % del objetivo",
   "homeActiveEnergy": "Energía activa",
   "homeCaloriesEstimated": "Estimado",

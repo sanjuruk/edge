@@ -598,7 +598,8 @@ void main() {
     await t.tap(find.bySemanticsLabel('Previous day'));
     await _settle(t);
 
-    final title = find.text('Some of this day\'s data is missing');
+    // One thing is missing that the Sleep card has not already said.
+    final title = find.text('No resting heart rate');
     await t.scrollUntilVisible(title, 300,
         scrollable: find.byType(Scrollable).first);
     expect(title, findsOneWidget);

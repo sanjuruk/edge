@@ -1679,7 +1679,7 @@
   "homeNoRestingHrWhy": "La frequenza cardiaca a riposo si legge dal sonno, e non è stato registrato alcun sonno.",
   "homeSteps": "Passi",
   "homeStepsNone": "Nessuno",
-  "homeStepsNotRecorded": "NON REGISTRATI",
+  "homeStepsNotRecorded": "Non registrati",
   "homeStepsPercentGoal": "{pct}% dell'obiettivo",
   "homeActiveEnergy": "Energia attiva",
   "homeCaloriesEstimated": "Stimata",

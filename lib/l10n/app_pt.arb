@@ -1639,7 +1639,7 @@
   "homeNoRestingHrWhy": "A frequência cardíaca em repouso é lida durante o sono, e nenhum sono foi registrado.",
   "homeSteps": "Passos",
   "homeStepsNone": "Nenhum",
-  "homeStepsNotRecorded": "NÃO REGISTRADO",
+  "homeStepsNotRecorded": "Não registrado",
   "homeStepsPercentGoal": "{pct}% da meta",
   "homeActiveEnergy": "Energia ativa",
   "homeCaloriesEstimated": "Estimada",

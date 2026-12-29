@@ -1310,11 +1310,16 @@ class RingTrio extends StatelessWidget {
       if (!noScores)
         if (recoveryUpdatedLine(info.readinessUpdate, l) case final note?)
           _HomeUpdateNote(line: note, onTap: _open(c, HomeRingKind.recovery)),
-      for (final r in gaps)
-        _HomeNoteRow(
+      // Rings missing for the same reason share one row.
+      for (final (i, r) in gaps.indexed)
+        if (!gaps.take(i).any((e) => e.why == r.why))
+          _HomeNoteRow(
             id: 'gap:${r.kind.name}',
             showChevron: onOpen != null,
-            title: r.label,
+            title: [
+              for (final e in gaps)
+                if (e.why == r.why) e.label,
+            ].join(' · '),
             text: presentationText(l, r.why ?? ''),
             onTap: _open(c, r.kind),
         ),
@@ -3997,6 +4002,7 @@ class _HomeScreenState extends State<HomeScreen>
       if (!bare) ...[
         const _RecoveryStallCard(),
       ],
+      if (bare && firstWeeks) const SizedBox(height: S.x3),
       if (isToday) ..._logging(c),
       if (!bare) const CommunityNudge(),
       if (!bare) ...[
@@ -4211,7 +4217,11 @@ class _HomeScreenState extends State<HomeScreen>
     // number twice on one screen, and the ring is the one that says what the
     // duration was measured against.
     // Nor when the rows just above already carry it.
-    if (!noScores && !rhrShown) {
+    // With the night itself missing, the rings above already say why.
+    final nightMissing =
+        resting.rhr.value == null &&
+        (d.heldOverNight != null || d.overnightBuilding);
+    if (!noScores && !rhrShown && !nightMissing) {
       add(
         resting.rhr,
         () => SignalCard(LucideIcons.heart, C.red, l?.homeHeartRate ?? 'Heart rate',
@@ -4271,7 +4281,7 @@ class _HomeScreenState extends State<HomeScreen>
       sub: d.failedRings.contains(HomeRingKind.strain)
             ? ''
             : activity.steps.value == null
-          ? (l?.homeStepsNotRecorded ?? 'NOT RECORDED')
+          ? (l?.homeStepsNotRecorded ?? 'Not recorded')
           : [
               if (activity.stepGoal > 0)
                 l?.homeStepsPercentGoal(
@@ -4300,27 +4310,45 @@ class _HomeScreenState extends State<HomeScreen>
             ),
     ),
     );
-    add(
-      activity.calories,
-      () => SignalCard(LucideIcons.flame, C.orange, l?.homeActiveEnergy ?? 'Active energy',
-          thousands(activity.calories.value),
-          unit: 'kcal',
-          sub: activity.caloriesTotal.value == null
-              ? (l?.homeCaloriesEstimated ?? 'Estimated')
-              : (l?.homeCaloriesTotal(thousands(activity.caloriesTotal.value)) ??
-                  '${thousands(activity.caloriesTotal.value)} total'),
-          section: HomeRingKind.strain,
-          onTap: () => go(c, detail('calories')),
-      ),
-      // No `why:`. It said "Needs your weight and age" — and the measured run
-      // printed that to a profile carrying both, because energy had gone absent
-      // for an entirely different reason that the card never asked for.
-      () => StatusCard.forMetric(l?.homeNoEnergyEstimate ?? 'No energy estimate',
+    // Missing with no reason to give: a tile like the one beside it.
+    if (activity.calories.isEmpty &&
+        whyFromNote(activity.calories.note) == null &&
+        needMessageFromNote(activity.calories.note) == null &&
+        !pending &&
+        !d.pendingRings.contains(HomeRingKind.strain) &&
+        !d.failedRings.contains(HomeRingKind.strain)) {
+      cards.add(SignalCard(
+        LucideIcons.flame,
+        C.orange,
+        l?.homeActiveEnergy ?? 'Active energy',
+        l?.homeStepsNone ?? 'None',
+        sub: l?.homeStepsNotRecorded ?? 'Not recorded',
+        section: HomeRingKind.strain,
+        onTap: () => go(c, detail('calories')),
+      ));
+    } else {
+      add(
         activity.calories,
-      ),
-      // Held while the day is read: the row is three across from the start.
-      waiting: pending || d.pendingRings.contains(HomeRingKind.strain),
-    );
+        () => SignalCard(LucideIcons.flame, C.orange, l?.homeActiveEnergy ?? 'Active energy',
+            thousands(activity.calories.value),
+            unit: 'kcal',
+            sub: activity.caloriesTotal.value == null
+                ? (l?.homeCaloriesEstimated ?? 'Estimated')
+                : (l?.homeCaloriesTotal(thousands(activity.caloriesTotal.value)) ??
+                    '${thousands(activity.caloriesTotal.value)} total'),
+            section: HomeRingKind.strain,
+            onTap: () => go(c, detail('calories')),
+        ),
+        // No `why:`. It said "Needs your weight and age" — and the measured run
+        // printed that to a profile carrying both, because energy had gone absent
+        // for an entirely different reason that the card never asked for.
+        () => StatusCard.forMetric(l?.homeNoEnergyEstimate ?? 'No energy estimate',
+          activity.calories,
+        ),
+        // Held while the day is read: the row is three across from the start.
+        waiting: pending || d.pendingRings.contains(HomeRingKind.strain),
+      );
+    }
     if (noScores) {
       final rrLabel = l?.healthRowRespRate ?? 'Respiratory rate';
       add(
@@ -4489,7 +4517,19 @@ class _HomeScreenState extends State<HomeScreen>
     final estimated = target?['estimated'] == true
         ? l?.wearableEstimated ?? 'Estimated'
         : '';
-    if (rest && target?['high'] is num) {
+    final high = target?['high'], now = d.strain.value;
+    // Past the top of the range the row says so, as the card under the rings
+    // does: a tick for "met" beside "above target" reads as two answers.
+    if (high is num && now != null && now > high) {
+      strain.add(PlanRow(
+        LucideIcons.zap,
+        C.purple,
+        l?.homeWhyStrainTitle ?? 'Strain is above target',
+        displayFixed(now, 1),
+        sub: estimated,
+        onTap: () => go(c, const DayStrainDetail()),
+      ));
+    } else if (rest && target?['high'] is num) {
       strain.add(PlanRow(
         LucideIcons.zap,
         C.purple,
