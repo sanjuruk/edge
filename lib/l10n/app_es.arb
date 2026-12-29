@@ -4936,5 +4936,7 @@
   "readinessDetailWeightsBody": "Cada uno se compara con tu propio historial. No suman la puntuación.",
   "supplementNothingCountedSteps": "Nada contó pasos este día.",
   "settingsGroupReminders": "Recordatorios",
-  "settingsGroupDetected": "Detectado para ti"
+  "settingsGroupDetected": "Detectado para ti",
+  "homeStrainOf21Target": "de 21, objetivo {aim}",
+  "homeWhySleptOnly": "Tras {sleep} de sueño."
 }

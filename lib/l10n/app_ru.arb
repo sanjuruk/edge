@@ -10969,5 +10969,21 @@
   "readinessDetailWeightsBody": "Каждый показатель сравнивается с вашей историей. В сумме они не дают оценку.",
   "supplementNothingCountedSteps": "В этот день шаги никто не считал.",
   "settingsGroupReminders": "Напоминания",
-  "settingsGroupDetected": "Найдено за вас"
+  "settingsGroupDetected": "Найдено за вас",
+  "homeStrainOf21Target": "из 21, цель {aim}",
+  "@homeStrainOf21Target": {
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWhySleptOnly": "После сна: {sleep}.",
+  "@homeWhySleptOnly": {
+    "placeholders": {
+      "sleep": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -4936,5 +4936,7 @@
   "readinessDetailWeightsBody": "हर एक की तुलना आपके अपने इतिहास से होती है। इन्हें जोड़ने पर स्कोर नहीं बनता।",
   "supplementNothingCountedSteps": "इस दिन कदम गिनने वाला कुछ नहीं था।",
   "settingsGroupReminders": "रिमाइंडर",
-  "settingsGroupDetected": "आपके लिए मिला"
+  "settingsGroupDetected": "आपके लिए मिला",
+  "homeStrainOf21Target": "21 में से, लक्ष्य {aim}",
+  "homeWhySleptOnly": "{sleep} की नींद के बाद।"
 }

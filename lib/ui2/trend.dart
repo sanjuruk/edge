@@ -176,15 +176,19 @@ class UsualMark {
 
   String words(AppLocalizations? l) => word ?? usualWord(l, side);
 
+  /// Outside the range on its better side, or on its worse one. Null inside,
+  /// and where neither side is better.
+  bool? get good => side == Side.inside || rising == Rising.neither
+      ? null
+      : (side == Side.above) == (rising == Rising.good);
+
   /// Ink inside the range. Outside it, green or orange where the direction has
   /// a better side, and still ink where it has none.
-  Color ink(P p) {
-    if (side == Side.inside) return p.ink;
-    if (rising == Rising.neither) return p.ink;
-    return (side == Side.above) == (rising == Rising.good)
-        ? p.on(C.green)
-        : p.on(C.orange);
-  }
+  Color ink(P p) => switch (good) {
+        null => p.ink,
+        true => p.on(C.green),
+        false => p.on(C.orange),
+      };
 }
 
 /// THE mark for "against your usual": a dot on your own range.
