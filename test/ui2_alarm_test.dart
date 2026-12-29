@@ -75,7 +75,7 @@ void main() {
               armedAt: DateTime(2026, 8, 22, 21),
               state: AlarmArmState.confirmed,
               now: DateTime(2026, 8, 22, 9))));
-      expect(find.text('Later today'), findsOneWidget);
+      expect(find.textContaining('Later today · in '), findsOneWidget);
     });
   });
 

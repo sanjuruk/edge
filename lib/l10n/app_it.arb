@@ -4505,7 +4505,7 @@
   },
   "focusTimerTitle": "Timer di concentrazione",
   "focusTimerDone": "Tempo scaduto.",
-  "focusTimerMeta": "Invia una notifica verso l'ora di fine; Android potrebbe ritardarla con il risparmio energetico. La fascia vibra solo se l'app è ancora in esecuzione e la fascia è connessa.",
+  "focusTimerMeta": "Invia una notifica verso l'ora di fine. La fascia vibra solo se l'app è ancora in esecuzione e la fascia è connessa.",
   "focusTimerStart": "Avvia",
   "focusTimerStop": "Ferma",
   "focusTimerDismiss": "Fatto",
@@ -4940,5 +4940,6 @@
   "settingsGroupReminders": "Promemoria",
   "settingsGroupDetected": "Rilevati per te",
   "homeStrainOf21Target": "su 21, obiettivo {aim}",
-  "homeWhySleptOnly": "Dopo {sleep} di sonno."
+  "homeWhySleptOnly": "Dopo {sleep} di sonno.",
+  "alarmInTime": "tra {time}"
 }

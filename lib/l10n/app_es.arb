@@ -4407,7 +4407,7 @@
   },
   "focusTimerTitle": "Temporizador de enfoque",
   "focusTimerDone": "Se acabó el tiempo.",
-  "focusTimerMeta": "Envía una notificación hacia la hora de fin; Android puede retrasarla con el ahorro de batería. Tu pulsera solo vibra mientras la app sigue abierta y la pulsera está conectada.",
+  "focusTimerMeta": "Envía una notificación hacia la hora de fin. Tu pulsera solo vibra mientras la app sigue abierta y la pulsera está conectada.",
   "focusTimerStart": "Iniciar",
   "focusTimerStop": "Detener",
   "focusTimerDismiss": "Listo",
@@ -4938,5 +4938,6 @@
   "settingsGroupReminders": "Recordatorios",
   "settingsGroupDetected": "Detectado para ti",
   "homeStrainOf21Target": "de 21, objetivo {aim}",
-  "homeWhySleptOnly": "Tras {sleep} de sueño."
+  "homeWhySleptOnly": "Tras {sleep} de sueño.",
+  "alarmInTime": "en {time}"
 }

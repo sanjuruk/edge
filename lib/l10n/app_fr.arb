@@ -4407,7 +4407,7 @@
   },
   "focusTimerTitle": "Minuteur de concentration",
   "focusTimerDone": "Le temps est écoulé.",
-  "focusTimerMeta": "Envoie une notification vers l'heure de fin ; Android peut la retarder en économie de batterie. Votre bracelet ne vibre que si l'app tourne encore et que le bracelet est connecté.",
+  "focusTimerMeta": "Envoie une notification vers l'heure de fin. Votre bracelet ne vibre que si l'app tourne encore et que le bracelet est connecté.",
   "focusTimerStart": "Démarrer",
   "focusTimerStop": "Arrêter",
   "focusTimerDismiss": "Terminé",
@@ -4938,5 +4938,6 @@
   "settingsGroupReminders": "Rappels",
   "settingsGroupDetected": "Détecté pour vous",
   "homeStrainOf21Target": "sur 21, objectif {aim}",
-  "homeWhySleptOnly": "Après {sleep} de sommeil."
+  "homeWhySleptOnly": "Après {sleep} de sommeil.",
+  "alarmInTime": "dans {time}"
 }

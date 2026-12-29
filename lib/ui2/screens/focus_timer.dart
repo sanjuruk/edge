@@ -168,7 +168,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
             const SizedBox(height: S.x3),
             Text(
                 l?.focusTimerMeta ??
-                    'Buzzes your band and sends a notification at about the end time. Android may delay it in battery saving.',
+                    'Sends a notification at about the end time. Your band buzzes only while the app is still running and the band is connected.',
                 style: F.cap.copyWith(color: p.ink3)),
           ];
         }

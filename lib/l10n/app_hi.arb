@@ -4407,7 +4407,7 @@
   },
   "focusTimerTitle": "फ़ोकस टाइमर",
   "focusTimerDone": "समय पूरा हुआ।",
-  "focusTimerMeta": "अंत के समय के आसपास नोटिफ़िकेशन भेजता है; बैटरी सेवर में Android इसे देर से दिखा सकता है। बैंड तभी वाइब्रेट होगा जब ऐप चल रहा हो और बैंड जुड़ा हो।",
+  "focusTimerMeta": "अंत के समय के आसपास नोटिफ़िकेशन भेजता है। बैंड तभी वाइब्रेट होगा जब ऐप चल रहा हो और बैंड जुड़ा हो।",
   "focusTimerStart": "शुरू करें",
   "focusTimerStop": "रोकें",
   "focusTimerDismiss": "हो गया",
@@ -4938,5 +4938,6 @@
   "settingsGroupReminders": "रिमाइंडर",
   "settingsGroupDetected": "आपके लिए मिला",
   "homeStrainOf21Target": "21 में से, लक्ष्य {aim}",
-  "homeWhySleptOnly": "{sleep} की नींद के बाद।"
+  "homeWhySleptOnly": "{sleep} की नींद के बाद।",
+  "alarmInTime": "{time} में"
 }

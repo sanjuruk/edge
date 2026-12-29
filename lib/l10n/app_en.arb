@@ -810,11 +810,11 @@
   "@devicesNothingMeasuringYet": {
     "description": "Status card title."
   },
-  "devicesPhoneCountingBody": "The phone counts steps and nothing else. Heart rate, sleep, recovery and temperature all abstain until a band is paired.",
+  "devicesPhoneCountingBody": "The phone only counts steps. Heart rate, sleep, recovery and temperature need a band.",
   "@devicesPhoneCountingBody": {
     "description": "Status card body: phone only."
   },
-  "devicesNothingMeasuringBody": "No band is paired and no phone steps are arriving, so every metric in the app will abstain rather than estimate.",
+  "devicesNothingMeasuringBody": "No band is paired and no phone steps are arriving, so there is nothing to show yet.",
   "@devicesNothingMeasuringBody": {
     "description": "Status card body: nothing measuring."
   },
@@ -826,7 +826,7 @@
   "@devicesLive": {
     "description": "Section header."
   },
-  "devicesQualityLadder": "The quality ladder",
+  "devicesQualityLadder": "How good each source is",
   "@devicesQualityLadder": {
     "description": "Section header."
   },
@@ -12797,7 +12797,7 @@
   "@devicesTierBeatToBeatLabel": {
     "description": "SourceTier label: electrical beat-to-beat sensor (chest strap)"
   },
-  "devicesTierBeatToBeatDetail": "Electrical R-peak detection.",
+  "devicesTierBeatToBeatDetail": "Reads the electrical signal of each heartbeat.",
   "@devicesTierBeatToBeatDetail": {
     "description": "SourceTier detail: electrical beat-to-beat sensor (chest strap)"
   },
@@ -12813,7 +12813,7 @@
   "@devicesTierPhoneLabel": {
     "description": "SourceTier label: phone motion coprocessor, steps only"
   },
-  "devicesTierPhoneDetail": "The phone’s own motion coprocessor. Steps and nothing else.",
+  "devicesTierPhoneDetail": "The phone’s motion sensor. Steps and nothing else.",
   "@devicesTierPhoneDetail": {
     "description": "SourceTier detail: phone motion coprocessor, steps only"
   },
@@ -19722,7 +19722,7 @@
   "@cycleComparisonNotCorrectionVitals": {
     "description": "Cycle screen footnote in Vitals only."
   },
-  "devicesPhoneCountingBodyVitals": "The phone counts steps and nothing else. Heart rate, sleep and temperature all abstain until a band is paired.",
+  "devicesPhoneCountingBodyVitals": "The phone only counts steps. Heart rate, sleep and temperature need a band.",
   "@devicesPhoneCountingBodyVitals": {
     "description": "Devices screen, phone steps only, Vitals only."
   },
@@ -20001,7 +20001,7 @@
   "@focusTimerDone": {
     "description": "Focus timer: focusTimerDone"
   },
-  "focusTimerMeta": "Sends a notification at about the end time; Android may delay it in battery saving. Your band buzzes only while the app is still running and the band is connected.",
+  "focusTimerMeta": "Sends a notification at about the end time. Your band buzzes only while the app is still running and the band is connected.",
   "@focusTimerMeta": {
     "description": "Focus timer: focusTimerMeta"
   },
@@ -21499,6 +21499,15 @@
     "description": "One line under the verdict on Today when no reading explains it. {sleep} is a duration such as 7h 19m.",
     "placeholders": {
       "sleep": {
+        "type": "String"
+      }
+    }
+  },
+  "alarmInTime": "in {time}",
+  "@alarmInTime": {
+    "description": "Time left until the alarm, after the day: Tomorrow · in 8h 35m",
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }
