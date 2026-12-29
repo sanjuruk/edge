@@ -277,6 +277,11 @@ so in one sentence.
 $notes
 """''';
 
+/// Added to the last step of a turn that is still reading data.
+const String kCoachAnswerNow =
+    'You have used every step for this question. Answer now from what you '
+    'have already read, and say what you could not check.';
+
 /// The system message for one coach turn, [today] being the device-local
 /// date. [vitalsOnly] adds the Vitals only rules; [notes] is the person's own
 /// note from AI settings, left out when empty.
