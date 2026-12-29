@@ -280,6 +280,11 @@ class VitalsData {
   final List<String> days;
 
   final Map<String, dynamic> timeline, lungs, wear, hrv;
+
+  /// A past day's own night: resting heart rate and skin temperature from
+  /// [heart], the time asleep from [sleep]. Empty for today, whose rows come
+  /// from [HealthData].
+  final Map<String, dynamic> heart, sleep;
   const VitalsData({
     this.day,
     this.days = const [],
@@ -287,6 +292,8 @@ class VitalsData {
     this.lungs = const {},
     this.wear = const {},
     this.hrv = const {},
+    this.heart = const {},
+    this.sleep = const {},
   });
 
   // One decode of each day bundle per load, not one per getter (see
@@ -310,6 +317,8 @@ class VitalsData {
       lungs: await repo.getDayLungs(day),
       wear: await repo.getDayWear(day),
       hrv: await repo.getDayHrv(day),
+      heart: want == null ? const {} : await repo.getDayHeart(day),
+      sleep: want == null ? const {} : await repo.getDaySleepV2(day),
     );
   }
 }
@@ -855,8 +864,6 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
           vitalsFailed,
         ],
       ] else ...[
-        // Skin temperature comes from the Health read, not the day's own.
-        ?healthFailed,
         vitalsFailed ??
             detailRegion<VitalsData>(c, _vitalSigns.key,
                 value: v,
@@ -1333,9 +1340,16 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     final behind = _behind(v.day);
     final isToday = behind == null || behind <= 0;
     final dayWord = isToday ? (l?.healthToday ?? 'Today') : prettyDay(v.day, l);
-    // Skin temperature comes off the latest OVERNIGHT bundle, not the day the
-    // other three rows describe, so it gets its own night when they differ.
-    final tempNight = heldOverNightOf(d?.today ?? const {});
+    // Today's skin temperature comes off the latest OVERNIGHT bundle, so it
+    // names its night when that is not today. A past day reads its own.
+    final past = _vDay != null ||
+        !(isToday || v.day == null || v.day == v.days.firstOrNull);
+    final tempNight = past ? null : heldOverNightOf(d?.today ?? const {});
+    final rhr = past ? v.heart['resting_hr'] as num? : null;
+    final asleep = past ? metricOf(v.sleep['duration_min']).value : null;
+    Widget detail(String key) => past && v.day != null
+        ? metricDayScreen(key, v.day!)
+        : MetricDetail(key);
 
     final highs = v.timeline['highs'];
     num? high(String k) {
@@ -1353,16 +1367,9 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     final wearAsOf = v.wear['as_of'] as num?;
     final wearAsOfText =
         wearAsOf == null ? '' : asOfText(wearAsOf, v.day ?? todayLabel(), l);
-    // It is that one night's reading: a past day picked in the switcher must
-    // not wear it.
-    final tempHere = isToday ||
-        v.day == null ||
-        v.day == tempNight ||
-        v.day == v.days.firstOrNull;
     final temp = skinTempText(
-        !tempHere
-            ? null
-            : (d?.today['skin_temp'] as Map?)?.cast<String, dynamic>(),
+        ((past ? v.heart['skin_temp'] : d?.today['skin_temp']) as Map?)
+            ?.cast<String, dynamic>(),
         night: tempNight,
         units: unitsOf(c),
         l: l);
@@ -1373,6 +1380,15 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     // not belong beside the number: it goes under the name, where every other
     // list in the app already puts it.
     return [
+      if (rhr != null)
+        MetricRow(LucideIcons.heart, C.red,
+            l?.healthRowRestingHr ?? 'Resting heart rate', '${rhr.round()}',
+            sub: l?.healthSubOvernight ?? 'Overnight', unit: 'bpm',
+            onTap: () => go(c, detail('resting_hr'))),
+      if (asleep != null)
+        MetricRow(LucideIcons.moon, C.blue, l?.healthRowSleep ?? 'Sleep',
+            hm(asleep),
+            sub: dayWord, onTap: () => go(c, detail('sleep'))),
       if (lo != null && hi != null)
         MetricRow(LucideIcons.heart, C.red, l?.healthRowHeartRate ?? 'Heart rate',
             '${lo.round()} – ${hi.round()}',
@@ -1397,7 +1413,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
           // Both this row and the wear row below it carry a FULL, written,
           // cited spec in `metric_detail.dart` that no tap in the app opened.
           // The number was on screen and its method was unreachable.
-          onTap: () => go(c, const MetricDetail('skin_temp')),
+          onTap: () => go(c, detail('skin_temp')),
         ),
       if (worn != null)
         MetricRow(LucideIcons.watch, C.green, l?.healthRowWearTime ?? 'Wear time',
@@ -1426,24 +1442,15 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (rows.isEmpty) ...[
-        // Skin temperature comes from the Health read, so until that lands
-        // this day is not known to be empty: the card is held under the mask
-        // rather than saying nothing was measured and then being replaced.
-        // A failed Health read has its own card above, and the day is still
-        // not known to be empty: no claim of an empty day beside it.
-        if (!Shown.failed(c, _day.key))
-          Slow(
-            section: _day.key,
-            child: StatusCard(
-              l?.healthNothingMeasuredDay ?? 'Nothing measured for this day',
-              l?.healthNoBandRecordings ?? 'No band recordings reached this day.',
-              fix: syncOf(c) == null
-                  ? ''
-                  : (l?.healthSyncTheBand ?? 'Sync your device'),
-              icon: LucideIcons.watch,
-              onFix: syncOf(c),
-            ),
-          ),
+        StatusCard(
+          l?.healthNothingMeasuredDay ?? 'Nothing measured for this day',
+          l?.healthNoBandRecordings ?? 'No band recordings reached this day.',
+          fix: syncOf(c) == null
+              ? ''
+              : (l?.healthSyncTheBand ?? 'Sync your device'),
+          icon: LucideIcons.watch,
+          onFix: syncOf(c),
+        ),
       ] else
         _rowList(p, rows),
 
@@ -1468,25 +1475,20 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         ),
       // The chart is its own card, outside the deep dive's tap target: a touch
       // on it reads a night, and only the card above opens Investigate.
-      if (rmssd != null && d != null) ...[
+      if (DateTime.tryParse(v.day ?? '') case final day?
+          when rmssd != null && d != null) ...[
         const SizedBox(height: S.x3),
-        Surface(child: _hrvPreview(c, d)),
+        Surface(child: _hrvPreview(c, d, day)),
       ],
     ]);
   }
 
-  /// The HRV preview. Framed like every other chart:
-  /// what it is, what it is measured in, what the heights mean, and how far
-  /// back it reaches — all read off the series actually drawn.
-  Widget _hrvPreview(BuildContext c, HealthData d) {
+  /// The HRV preview: thirty CALENDAR nights ending on the day shown, dense, so
+  /// a night with no record is a hole and not joined across. Both ends of the
+  /// axis are dated, because "last night" is not the night this day is about.
+  Widget _hrvPreview(BuildContext c, HealthData d, DateTime end) {
     const days = 30;
-    final pts = d.points('hrv');
-    // The window is thirty CALENDAR nights, dense, ending last night. The list
-    // used to be the newest thirty STORED nights, which after a sync gap could
-    // span two months while both axis labels — counted off the array — claimed
-    // it spanned thirty. Nights with no record are holes, not joined across.
-    final end = DateTime.now();
-    final win = denseDays(pts, days);
+    final win = denseDays(d.points('hrv'), days, asOf: end);
     final have = [for (final v in win) ?v];
     final axis = AxisSpec.of(have, ticks: 2);
     final p = P.of(c);
@@ -1499,23 +1501,23 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       label: heading,
       color: p.on(C.green),
       format: (v) => '${v.round()} ms',
-      // The axis calls the last slot "Last night"; so do the panel and slider.
-      dayWord: (i) =>
-          i == win.length - 1 ? (l?.healthSubLastNight ?? 'Last night') : null,
       builder: (c, pick, scrub, panel) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ChartFrame(
-            title: l?.healthRmssdOfLastNights(have.length, days) ??
-                'HRV, ${have.length} of the last $days nights',
+            section: _day.key,
+            title: l?.healthRowHrv ?? 'HRV',
             unit: 'ms',
             height: 48,
             yAxis: axis,
             xLabels: have.length < 2
                 ? const []
                 : [
-                    l?.healthNightsAgo(days - 1) ?? '${days - 1} nights ago',
-                    l?.healthSubLastNight ?? 'Last night',
+                    prettyDay(
+                        dayLabelOf(
+                            DateTime(end.year, end.month, end.day - days + 1)),
+                        l),
+                    prettyDay(dayLabelOf(end), l),
                   ],
             empty: have.length < 2
                 ? NoData(

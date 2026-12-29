@@ -69,7 +69,6 @@ unkeyed lib/ui2/screens/cycle_screen.dart _CycleHistoryState._cycleDayChart Char
 unkeyed lib/ui2/screens/cycle_screen.dart _CycleHistoryState._lengths ChartFrame 1a041163371a
 unkeyed lib/ui2/screens/cycle_screen.dart _currentCycleChart ChartFrame 73e29d24ff38
 unkeyed lib/ui2/screens/day_timeline.dart dayGraphCard ChartFrame a1bf56e39272
-unkeyed lib/ui2/screens/health_screen.dart _HealthScreenState._hrvPreview ChartFrame 8a3861acc355
 unkeyed lib/ui2/screens/home_screen.dart _CaptionSpec.build Figure d12e5ba10226
 unkeyed lib/ui2/screens/journal_compose.dart _WeightTrendState._chart ChartFrame 0048410a0833
 unkeyed lib/ui2/screens/metric_detail.dart _MetricDetailState._hero ChartFrame c88b0817fa71

@@ -6285,27 +6285,6 @@
   "@healthTimeFrequencyNonLinear": {
     "description": "Deep-dive card subtitle"
   },
-  "healthRmssdOfLastNights": "HRV จาก {have} ใน {days} คืนล่าสุด",
-  "@healthRmssdOfLastNights": {
-    "description": "HRV preview chart title: RMSSD, N of the last M nights",
-    "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "healthNightsAgo": "{n} คืนที่แล้ว",
-  "@healthNightsAgo": {
-    "description": "HRV preview chart x-axis label: N nights ago",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "healthOneNightNotTrend": "คืนเดียวยังไม่เป็นแนวโน้ม",
   "@healthOneNightNotTrend": {
     "description": "HRV preview chart empty message when fewer than two nights are stored"
