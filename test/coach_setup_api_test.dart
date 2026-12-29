@@ -101,6 +101,23 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
   });
 
+  testWidgets('a cloud provider keeps its address under Advanced, a local one '
+      'shows it first', (tester) async {
+    final config = CoachConfig();
+    addTearDown(config.dispose);
+    await _mount(tester, config);
+    await tester.tap(find.text('Advanced'));
+    await tester.pumpAndSettle();
+    expect(find.text('Base URL', skipOffstage: false), findsNothing);
+    expect(_apiField, findsNothing);
+    // This phone has no on-device model, so its card takes no room.
+    expect(find.text('Apple Intelligence', skipOffstage: false), findsNothing);
+
+    await _preset(tester, 'Ollama');
+    expect(find.text('Base URL', skipOffstage: false), findsOneWidget);
+    expect(_apiField, findsNothing);
+  });
+
   testWidgets('every preset chooses its API without inspecting the model', (
     tester,
   ) async {

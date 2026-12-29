@@ -10585,7 +10585,6 @@
   "planStrainUnder": "Держать нагрузку ниже",
   "planBedBy": "Лечь до",
   "planSleepNeed": "Нужно сна",
-  "askAboutDay": "Спросите о своём дне",
   "activityStrainToGo": "До цели {aim} осталось {left}",
   "@activityStrainToGo": {
     "placeholders": {
@@ -10806,5 +10805,7 @@
   "startFailedBody": "Ваши данные остались на этом устройстве. Ничего не удалено.",
   "startFailedNoError": "Ошибка не записана.",
   "reportEncryptedLine": "Отчёт отправляется зашифрованным. Основные данные, например версия и название, — нет.",
-  "dataExportLeftOut": "Пароли, ключи сопряжения, чаты с коучем и некоторые настройки не включены."
+  "dataExportLeftOut": "Пароли, ключи сопряжения, чаты с коучем и некоторые настройки не включены.",
+  "coachStarterTraining": "Как прошли мои тренировки на этой неделе?",
+  "askCoachMetric": "{metric}: как это по сравнению с обычным?"
 }

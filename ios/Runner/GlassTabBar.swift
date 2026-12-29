@@ -46,15 +46,18 @@ private final class GlassTabBarFactory: NSObject, FlutterPlatformViewFactory {
 
 private final class GlassTabBarView: NSObject, FlutterPlatformView, UITabBarDelegate {
   private let bar: UITabBar
+  private let container: GlassTabBarContainer
   private let channel: FlutterMethodChannel
   private var symbols: [String] = []
 
   init(frame: CGRect, viewId: Int64, messenger: FlutterBinaryMessenger, args: Any?) {
     bar = UITabBar(frame: frame)
+    container = GlassTabBarContainer(bar: bar, frame: frame)
     channel = FlutterMethodChannel(
       name: "\(GlassTabBar.viewType)/\(viewId)", binaryMessenger: messenger)
     super.init()
     bar.delegate = self
+    container.onAsk = { [weak self] in self?.channel.invokeMethod("ask", arguments: nil) }
     update(args)
     channel.setMethodCallHandler { [weak self] call, result in
       guard call.method == "update" else { return result(FlutterMethodNotImplemented) }
@@ -63,7 +66,7 @@ private final class GlassTabBarView: NSObject, FlutterPlatformView, UITabBarDele
     }
   }
 
-  func view() -> UIView { bar }
+  func view() -> UIView { container }
 
   /// Everything the bar shows, in one map. Items are rebuilt only when their
   /// symbols change: replacing them mid-slide would cut the highlight short.
@@ -72,7 +75,8 @@ private final class GlassTabBarView: NSObject, FlutterPlatformView, UITabBarDele
       let items = map["items"] as? [[String: Any]],
       let selected = map["selected"] as? Int, items.indices.contains(selected)
     else { return }
-    bar.overrideUserInterfaceStyle = map["dark"] as? Bool == true ? .dark : .light
+    container.overrideUserInterfaceStyle = map["dark"] as? Bool == true ? .dark : .light
+    container.setAsk(label: map["ask"] as? String)
     if let tint = map["tint"] as? Int { bar.tintColor = UIColor(argb: tint) }
     let names = items.map { $0["symbol"] as? String ?? "" }
     if names != symbols {
@@ -100,6 +104,65 @@ private final class GlassTabBarView: NSObject, FlutterPlatformView, UITabBarDele
 
   func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
     channel.invokeMethod("select", arguments: item.tag)
+  }
+}
+
+/// The bar with the coach's round glass button beside it, where the system
+/// puts a separate search button.
+private final class GlassTabBarContainer: UIView {
+  private let bar: UITabBar
+  private let button = UIButton(type: .system)
+  var onAsk: (() -> Void)?
+
+  /// The system bar's own capsule: its height, its width with three tabs when
+  /// there is room, and its distance from the sides.
+  private static let capsule: CGFloat = 62
+  private static let threeTabs: CGFloat = 275
+  private static let side: CGFloat = 21
+  private static let gap: CGFloat = 8
+
+  init(bar: UITabBar, frame: CGRect) {
+    self.bar = bar
+    super.init(frame: frame)
+    addSubview(bar)
+    if #available(iOS 26.0, *) {
+      var look = UIButton.Configuration.glass()
+      look.image = UIImage(
+        systemName: "sparkle",
+        withConfiguration: UIImage.SymbolConfiguration(pointSize: 21, weight: .medium))
+      look.cornerStyle = .capsule
+      button.configuration = look
+    }
+    button.isHidden = true
+    button.addAction(UIAction { [weak self] _ in self?.onAsk?() }, for: .touchUpInside)
+    addSubview(button)
+  }
+
+  required init?(coder: NSCoder) { fatalError("not made from a nib") }
+
+  func setAsk(label: String?) {
+    button.accessibilityLabel = label
+    if button.isHidden != (label == nil) {
+      button.isHidden = label == nil
+      setNeedsLayout()
+    }
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard !button.isHidden else {
+      bar.frame = bounds
+      return
+    }
+    // The bar centres its capsule and keeps a margin on both sides, so its
+    // frame ends one margin past the capsule. No wider than the capsule needs,
+    // or the tabs would sit further from the edge than the button does.
+    let size = Self.capsule
+    let left = bounds.width - Self.side - size
+    let width = min(left - Self.gap + Self.side, Self.threeTabs + 2 * Self.side)
+    bar.frame = CGRect(x: 0, y: 0, width: width, height: bounds.height)
+    button.frame = CGRect(x: left, y: 0, width: size, height: size)
+    bringSubviewToFront(button)
   }
 }
 

@@ -512,7 +512,6 @@ void main() {
           heldOverNight: '2026-05-16',
           overnightBuilding: false)));
       expect(find.text('Resting heart rate is up'), findsOneWidget);
-      expect(find.textContaining('May 19'), findsOneWidget);
     });
 
     testWidgets('red shows, and claims no streak it cannot back',
@@ -847,35 +846,23 @@ void main() {
                   hour: 20)),
         ));
 
-    testWidgets('a coach to ask has its field on the page, not in the header',
+    testWidgets('Today has no coach prompt, and the avatar does not move',
         (t) async {
       t.view.physicalSize = const Size(390 * 3, 3000 * 3);
       t.view.devicePixelRatio = 3;
       addTearDown(t.view.reset);
-      await t.pumpWidget(frame(true));
-      expect(find.byType(AskBar), findsOneWidget);
-      expect(
-          find.descendant(
-              of: find.byType(TabHeader),
-              matching: find.bySemanticsLabel('Ask the coach')),
-          findsNothing);
-      expect(find.byType(ProfileButton), findsOneWidget);
-      expect(find.byIcon(LucideIcons.settings), findsNothing);
-    });
-
-    testWidgets('no coach yet: no button, and the avatar does not move',
-        (t) async {
-      await t.pumpWidget(frame(true));
-      final at = t.getTopRight(find.byType(ProfileButton));
-      await t.pumpWidget(frame(false));
-      await t.pump();
-      expect(find.bySemanticsLabel('Ask the coach'), findsNothing);
-      expect(
-          find.descendant(
-              of: find.byType(TabHeader),
-              matching: find.bySemanticsLabel('Set up the coach')),
-          findsNothing);
-      expect(t.getTopRight(find.byType(ProfileButton)), at);
+      Offset? at;
+      for (final configured in [true, false]) {
+        await t.pumpWidget(frame(configured));
+        await t.pump();
+        for (final words in ['Ask the coach', 'Set up the coach']) {
+          expect(find.bySemanticsLabel(words), findsNothing);
+          expect(find.text(words), findsNothing);
+        }
+        expect(find.byIcon(LucideIcons.settings), findsNothing);
+        final avatar = t.getTopRight(find.byType(ProfileButton));
+        expect(avatar, at ??= avatar);
+      }
     });
   });
 

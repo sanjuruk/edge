@@ -4792,7 +4792,6 @@
   "planStrainUnder": "Manter o esforço abaixo de",
   "planBedBy": "Na cama até",
   "planSleepNeed": "Sono necessário",
-  "askAboutDay": "Pergunte sobre o seu dia",
   "activityStrainToGo": "Faltam {left} para a sua meta de {aim}",
   "activityStrainPast": "Meta de {aim} atingida",
   "activitySessions": "Sessões",
@@ -4850,5 +4849,7 @@
   "startFailedBody": "Seus dados continuam neste aparelho. Nada foi apagado.",
   "startFailedNoError": "Nenhum erro foi registrado.",
   "reportEncryptedLine": "Seu relato é enviado criptografado. Dados básicos, como versão e título, não.",
-  "dataExportLeftOut": "Senhas, chaves de pareamento, conversas do coach e alguns ajustes não são incluídos."
+  "dataExportLeftOut": "Senhas, chaves de pareamento, conversas do coach e alguns ajustes não são incluídos.",
+  "coachStarterTraining": "Como foi meu treino nesta semana?",
+  "askCoachMetric": "{metric}: como está em relação ao meu normal?"
 }

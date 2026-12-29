@@ -4806,7 +4806,6 @@
   "planStrainUnder": "Strain unter",
   "planBedBy": "Ins Bett bis",
   "planSleepNeed": "Schlafbedarf",
-  "askAboutDay": "Frag etwas zu deinem Tag",
   "activityStrainToGo": "Noch {left} bis zu deinem Ziel von {aim}",
   "activityStrainPast": "Ziel von {aim} erreicht",
   "activitySessions": "Einheiten",
@@ -4864,5 +4863,7 @@
   "startFailedBody": "Deine Daten sind noch auf diesem Gerät. Es wurde nichts gelöscht.",
   "startFailedNoError": "Es wurde kein Fehler aufgezeichnet.",
   "reportEncryptedLine": "Dein Bericht wird verschlüsselt gesendet. Grunddaten wie App-Version und Titel nicht.",
-  "dataExportLeftOut": "Passwörter, Kopplungsschlüssel, Coach-Chats und einige Einstellungen sind nicht enthalten."
+  "dataExportLeftOut": "Passwörter, Kopplungsschlüssel, Coach-Chats und einige Einstellungen sind nicht enthalten.",
+  "coachStarterTraining": "Wie war mein Training diese Woche?",
+  "askCoachMetric": "{metric}: Wie ist das im Vergleich zu sonst?"
 }

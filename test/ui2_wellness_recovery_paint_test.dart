@@ -213,6 +213,14 @@ Future<void> _frames(WidgetTester t) async {
   }
 }
 
+/// The working behind a number opens on tap.
+Future<void> _tapOpen(WidgetTester t, String title) async {
+  await t.ensureVisible(find.text(title));
+  await t.pumpAndSettle();
+  await t.tap(find.text(title));
+  await t.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -231,7 +239,10 @@ void main() {
 
         expect(find.text('What moved your Recovery'), findsOneWidget);
         expect(find.text('Sleep need tonight'), findsOneWidget);
+        expect(find.byType(DriverBreakdown), findsNothing);
+        await _tapOpen(t, 'What moved your Recovery');
         expect(find.byType(DriverBreakdown), findsOneWidget);
+        await _tapOpen(t, 'Sleep need tonight');
         _expectCardPainted(t);
       }, timeout: const Timeout(Duration(seconds: 60)));
 
@@ -349,6 +360,7 @@ void main() {
         dark: false, scale: 1.0, repo: _Repo(), locale: const Locale('ru'));
 
     // need 28800 s, debt 1.4 h.
+    await _tapOpen(t, lookupAppLocalizations(const Locale('ru')).wellnessSleepNeedTonight);
     expect(find.text('8 ч 00 мин'), findsOneWidget);
     expect(find.text('1 ч 24 мин'), findsOneWidget);
     expect(find.textContaining(RegExp(r'\d+h \d+m')), findsNothing);

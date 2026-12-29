@@ -4806,7 +4806,6 @@
   "planStrainUnder": "स्ट्रेन इससे नीचे रखें",
   "planBedBy": "सोने का समय",
   "planSleepNeed": "ज़रूरी नींद",
-  "askAboutDay": "अपने दिन के बारे में पूछें",
   "activityStrainToGo": "आपके {aim} के लक्ष्य तक {left} बाकी",
   "activityStrainPast": "{aim} का लक्ष्य पूरा",
   "activitySessions": "सेशन",
@@ -4864,5 +4863,7 @@
   "startFailedBody": "आपका डेटा अब भी इस डिवाइस पर है। कुछ भी हटाया नहीं गया।",
   "startFailedNoError": "कोई त्रुटि दर्ज नहीं हुई।",
   "reportEncryptedLine": "आपकी रिपोर्ट एन्क्रिप्ट होकर भेजी जाती है। ऐप वर्शन और शीर्षक जैसी बुनियादी जानकारी नहीं।",
-  "dataExportLeftOut": "पासवर्ड, पेयरिंग कुंजियाँ, कोच चैट और कुछ सेटिंग्स शामिल नहीं हैं।"
+  "dataExportLeftOut": "पासवर्ड, पेयरिंग कुंजियाँ, कोच चैट और कुछ सेटिंग्स शामिल नहीं हैं।",
+  "coachStarterTraining": "इस हफ़्ते मेरी ट्रेनिंग कैसी रही?",
+  "askCoachMetric": "{metric}: यह मेरे सामान्य स्तर के मुकाबले कैसा है?"
 }

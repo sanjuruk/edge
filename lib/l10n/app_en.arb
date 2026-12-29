@@ -20891,10 +20891,6 @@
   "@planSleepNeed": {
     "description": "Row for tonight. The hours of sleep needed stand beside it."
   },
-  "askAboutDay": "Ask about your day",
-  "@askAboutDay": {
-    "description": "The field-shaped button on Today that opens the coach."
-  },
   "activityStrainToGo": "{left} to go to your aim of {aim}",
   "@activityStrainToGo": {
     "description": "Under the day's strain. {left} is how much strain is left to today's aim, {aim} the aim.",
@@ -21251,5 +21247,9 @@
   "dataExportLeftOut": "Passwords, pairing keys, coach chats and a few settings are not included.",
   "@dataExportLeftOut": {
     "description": "Under the export choices: what no export contains"
-  }
+  },
+  "coachStarterTraining": "How was my training this week?",
+  "@coachStarterTraining": {"description": "A question the user sends to the AI coach, in the first person."},
+  "askCoachMetric": "{metric}: how does this compare with my usual?",
+  "@askCoachMetric": {"description": "A question the user sends to the AI coach about one number, e.g. Resting heart rate.", "placeholders": {"metric": {"type": "String"}}}
 }
