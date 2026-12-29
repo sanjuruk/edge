@@ -21423,5 +21423,13 @@
         "type": "String"
       }
     }
+  },
+  "coachUnread": "The model did not read your data for this answer, so its numbers are not your readings.",
+  "@coachUnread": {
+    "description": "Coach chat: small line under an answer with numbers in it when the model read none of the person's data for it."
+  },
+  "coachStarterTrain": "Should I train hard today?",
+  "@coachStarterTrain": {
+    "description": "Coach screen: a question to start from."
   }
 }

@@ -4928,5 +4928,7 @@
   "coachFaultSlow": "模型回答用时过长。请重试，或询问更短的时间段。",
   "coachFaultBusy": "你的 AI 服务商繁忙，或你已达到其上限。请稍等一分钟再试。\n\n{detail}",
   "coachFaultDown": "你的 AI 服务商出现问题。请过几分钟再试。\n\n{detail}",
-  "coachFaultKey": "你的 AI 服务商不接受你的密钥。请在设置中检查。\n\n{detail}"
+  "coachFaultKey": "你的 AI 服务商不接受你的密钥。请在设置中检查。\n\n{detail}",
+  "coachUnread": "模型回答时没有读取你的数据，因此其中的数字不是你的测量值。",
+  "coachStarterTrain": "我今天该进行高强度训练吗？"
 }

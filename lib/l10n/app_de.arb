@@ -4928,5 +4928,7 @@
   "coachFaultSlow": "Das Modell hat zu lange gebraucht. Versuche es erneut oder frage nach einem kürzeren Zeitraum.",
   "coachFaultBusy": "Dein KI-Anbieter ist ausgelastet oder dein Limit ist erreicht. Warte eine Minute und versuche es erneut.\n\n{detail}",
   "coachFaultDown": "Dein KI-Anbieter hat gerade Probleme. Versuche es in ein paar Minuten erneut.\n\n{detail}",
-  "coachFaultKey": "Dein KI-Anbieter hat deinen Schlüssel nicht akzeptiert. Prüfe ihn in den Einstellungen.\n\n{detail}"
+  "coachFaultKey": "Dein KI-Anbieter hat deinen Schlüssel nicht akzeptiert. Prüfe ihn in den Einstellungen.\n\n{detail}",
+  "coachUnread": "Das Modell hat für diese Antwort deine Daten nicht gelesen. Die Zahlen sind nicht deine Messwerte.",
+  "coachStarterTrain": "Soll ich heute hart trainieren?"
 }

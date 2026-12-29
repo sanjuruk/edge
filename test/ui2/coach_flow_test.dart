@@ -57,7 +57,7 @@ class _Provider {
         jsonEncode({
           'error': {'message': 'Test provider unavailable'},
         }),
-        503,
+        400, // a 503 is tried once more by itself
       );
     }
     final body = jsonDecode(request.body) as Map;
@@ -254,7 +254,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      final post = fake.requests.where((r) => r.method == 'POST').single;
+      final post = fake.requests.firstWhere((r) => r.method == 'POST');
       expect(post.url.path, '/v1/responses');
       expect(post.headers['authorization'], 'Bearer test-placeholder-key');
       expect(jsonDecode(post.body)['model'], 'test-coach');

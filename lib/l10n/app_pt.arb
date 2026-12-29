@@ -4914,5 +4914,7 @@
   "coachFaultSlow": "O modelo demorou demais para responder. Tente de novo ou pergunte sobre um período menor.",
   "coachFaultBusy": "Seu provedor de IA está ocupado ou você atingiu o limite dele. Espere um minuto e tente de novo.\n\n{detail}",
   "coachFaultDown": "Seu provedor de IA está com problemas. Tente de novo em alguns minutos.\n\n{detail}",
-  "coachFaultKey": "Seu provedor de IA não aceitou sua chave. Verifique-a nas Configurações.\n\n{detail}"
+  "coachFaultKey": "Seu provedor de IA não aceitou sua chave. Verifique-a nas Configurações.\n\n{detail}",
+  "coachUnread": "O modelo não leu seus dados para esta resposta, então os números não são suas leituras.",
+  "coachStarterTrain": "Devo treinar pesado hoje?"
 }

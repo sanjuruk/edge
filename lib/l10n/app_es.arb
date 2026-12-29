@@ -4928,5 +4928,7 @@
   "coachFaultSlow": "El modelo tardó demasiado en responder. Inténtalo de nuevo o pregunta por un periodo más corto.",
   "coachFaultBusy": "Tu proveedor de IA está ocupado o alcanzaste su límite. Espera un minuto e inténtalo de nuevo.\n\n{detail}",
   "coachFaultDown": "Tu proveedor de IA tiene problemas. Inténtalo de nuevo en unos minutos.\n\n{detail}",
-  "coachFaultKey": "Tu proveedor de IA no aceptó tu clave. Revísala en Ajustes.\n\n{detail}"
+  "coachFaultKey": "Tu proveedor de IA no aceptó tu clave. Revísala en Ajustes.\n\n{detail}",
+  "coachUnread": "El modelo no leyó tus datos para esta respuesta, así que sus números no son tus lecturas.",
+  "coachStarterTrain": "¿Debería entrenar fuerte hoy?"
 }

@@ -141,14 +141,19 @@ class CoachItem {
   final ChartSpec? chart;
   /// Generic render spec ({type, title?, ...payload}) drawn by [CoachRender].
   final Map<String, dynamic>? render;
-  CoachItem.user(this.text) : kind = CoachItemKind.user, chart = null, render = null;
-  CoachItem.assistant(this.text) : kind = CoachItemKind.assistant, chart = null, render = null;
-  CoachItem.error(this.text) : kind = CoachItemKind.error, chart = null, render = null;
-  CoachItem.chart(this.chart) : kind = CoachItemKind.chart, text = null, render = null;
-  CoachItem.render(this.render) : kind = CoachItemKind.render, text = null, chart = null;
 
-  Map<String, dynamic> toJson() =>
-      {'kind': kind.name, 'text': text, 'chart': chart?.toJson(), 'render': render};
+  /// An answer with figures in it from a turn that read none of the data.
+  final bool unread;
+  CoachItem.user(this.text) : kind = CoachItemKind.user, chart = null, render = null, unread = false;
+  CoachItem.assistant(this.text, {this.unread = false}) : kind = CoachItemKind.assistant, chart = null, render = null;
+  CoachItem.error(this.text) : kind = CoachItemKind.error, chart = null, render = null, unread = false;
+  CoachItem.chart(this.chart) : kind = CoachItemKind.chart, text = null, render = null, unread = false;
+  CoachItem.render(this.render) : kind = CoachItemKind.render, text = null, chart = null, unread = false;
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind.name, 'text': text, 'chart': chart?.toJson(), 'render': render,
+        if (unread) 'unread': true,
+      };
 
   static CoachItem fromJson(Map<String, dynamic> j) {
     final k = j['kind'];
@@ -162,7 +167,7 @@ class CoachItem {
     final t = j['text']?.toString();
     if (k == 'user') return CoachItem.user(t);
     if (k == 'error') return CoachItem.error(t);
-    return CoachItem.assistant(t);
+    return CoachItem.assistant(t, unread: j['unread'] == true);
   }
 }
 
@@ -885,6 +890,8 @@ class CoachEngine {
     _screenClosed = false;
     final stop = _stop = Completer<void>();
     const maxIters = 10;
+    var read = false; // data has been read this turn
+    String? draft; // an answer sent back once: figures, and nothing read
     for (var i = 0; i < maxIters; i++) {
       // the confirm screen is gone: stop instead of letting the model retry
       if (_screenClosed) {
@@ -904,6 +911,10 @@ class CoachEngine {
               : _systemPrompt(),
         },
         ..._history,
+        if (draft != null && !read) ...[
+          {'role': 'assistant', 'content': draft},
+          {'role': 'user', 'content': kCoachReadFirst},
+        ],
       ];
 
       final reply = await _chatOrStop(messages, stop, answerNow: answerNow);
@@ -913,8 +924,13 @@ class CoachEngine {
       }
       final content = (reply['content'] as String?)?.trim();
       if (answerNow && (content == null || content.isEmpty)) break;
-      final toolCalls =
+      var toolCalls =
           answerNow ? const [] : (reply['tool_calls'] as List?) ?? const [];
+      // Some local models write the call out as their answer.
+      final written = toolCalls.isEmpty && !answerNow
+          ? toolCallsInText(content ?? '')
+          : const <Map<String, dynamic>>[];
+      if (written.isNotEmpty) toolCalls = written;
       final responseState = <String, dynamic>{
         if (reply['_responses_output'] is List)
           '_responses_output': reply['_responses_output'],
@@ -925,15 +941,28 @@ class CoachEngine {
       };
 
       if (toolCalls.isEmpty) {
-        if (content != null && content.isNotEmpty) _emitAssistantText(content, emit);
+        // Reading is the model's call: an answer in words needs no data. One
+        // with figures from nowhere is sent back once, then shown for what it
+        // is. Apple's model is handed its data, so it is exempt.
+        final unread = !read &&
+            !config.usesApple &&
+            _figuresFromNowhere(content ?? '');
+        if (draft == null && unread) {
+          draft = content;
+          continue;
+        }
+        if (content != null && content.isNotEmpty) {
+          _emitAssistantText(content, emit, unread: unread);
+        }
         _history.add({'role': 'assistant', 'content': content ?? '', ...responseState});
         onStatus(null);
         return;
       }
 
       // Assistant turn that requested tools (echo any interim text).
-      if (content != null && content.isNotEmpty) _emitAssistantText(content, emit);
-      _history.add({'role': 'assistant', 'content': content ?? '', 'tool_calls': toolCalls, ...responseState});
+      final said = written.isEmpty ? content ?? '' : '';
+      if (said.isNotEmpty) _emitAssistantText(said, emit);
+      _history.add({'role': 'assistant', 'content': said, 'tool_calls': toolCalls, ...responseState});
 
       for (final tcRaw in toolCalls) {
         final tc = tcRaw as Map;
@@ -982,8 +1011,23 @@ class CoachEngine {
           continue;
         }
 
+        // A chart of numbers nobody supplied can only be made up.
+        if ((name == 'plot_chart' || name == 'render') &&
+            !_chatHasRead() &&
+            _figuresFromNowhere(jsonEncode(args))) {
+          _history.add({
+            'role': 'tool',
+            'tool_call_id': id,
+            'name': name,
+            'content': 'Error: nothing was drawn, because no data has been '
+                'read in this chat. Read the rows first, then draw them.',
+          });
+          continue;
+        }
+
         onStatus(_statusFor(name, args));
         final result = await _runTool(name, args, onItem: emit, confirm: confirm);
+        read = read || _reads(name);
         _history.add({
           'role': 'tool',
           'tool_call_id': id,
@@ -996,13 +1040,103 @@ class CoachEngine {
     onStatus(null);
   }
 
+  /// Whether [tool] returns the person's data, rather than writing or drawing.
+  static bool _reads(Object? tool) =>
+      tool == 'run_sql' || '$tool'.startsWith('get_');
+
+  bool _chatHasRead() =>
+      _history.any((m) => m['role'] == 'tool' && _reads(m['name']));
+
+  /// Whether [answer] has a figure that nothing in this chat supplied: not a
+  /// question, not a tool result, not an earlier answer that had read data.
+  /// Single digits are left out, since they are mostly list numbers and "1 or 2
+  /// easy days".
+  bool _figuresFromNowhere(String answer) {
+    final figure = RegExp(r'\d+(?:[.,:]\d+)*');
+    Iterable<String> of(String s) =>
+        figure.allMatches(s).map((m) => m[0]!).where((n) => n.length > 1);
+    final known = {...of(_today())};
+    var grounded = false; // a tool answered since the last question
+    for (final m in _history) {
+      final role = m['role'];
+      if (role == 'user') grounded = false;
+      if (role == 'tool') grounded = true;
+      if (role == 'assistant' && !grounded) continue;
+      known.addAll(of('${m['content']}'));
+    }
+    return of(answer).any((n) => !known.contains(n));
+  }
+
+  static final Set<String> _toolNames = {
+    for (final t in _toolDefs) '${(t['function'] as Map)['name']}',
+  };
+
+  /// The tool calls in an answer that is nothing but tool calls written out as
+  /// JSON, bare, fenced or in `<tool_call>` tags. With words around them
+  /// ("Let me look first."), only calls that read, set apart by a fence, a tag
+  /// or a line of their own, count.
+  /// Empty for anything else.
+  @visibleForTesting
+  static List<Map<String, dynamic>> toolCallsInText(String text) {
+    final bare = text
+        .replaceAll(RegExp(r'```[a-zA-Z0-9_-]*|</?tool_call>'), '\n')
+        .trim();
+    if (!bare.startsWith('{') || !bare.endsWith('}')) {
+      final blocks = RegExp(r'```[a-zA-Z0-9_-]*\n([\s\S]*?)```'
+              r'|<tool_call>([\s\S]*?)</tool_call>'
+              r'|^(\{.*\})\s*$', multiLine: true)
+          .allMatches(text)
+          .map((m) => (m.group(1) ?? m.group(2) ?? m.group(3)!).trim())
+          .where((b) => b.startsWith('{') && b.endsWith('}'));
+      return [
+        for (final (i, c) in blocks.expand(toolCallsInText).indexed)
+          if (_reads((c['function'] as Map)['name'])) {...c, 'id': 'written_$i'},
+      ].followedBy([
+        // Local models also write the query itself. `run_sql` only reads.
+        for (final (i, m) in RegExp(
+                r'```sql\s*\n\s*((?:SELECT|WITH)\b[\s\S]*?)```',
+                caseSensitive: false).allMatches(text).indexed)
+          {
+            'id': 'written_sql_$i',
+            'type': 'function',
+            'function': {
+              'name': 'run_sql',
+              'arguments': jsonEncode({'sql': m.group(1)!.trim()}),
+            },
+          },
+      ]).toList();
+    }
+    final calls = <Map<String, dynamic>>[];
+    for (final part in [bare].followedBy(
+        bare.contains('\n') ? bare.split(RegExp(r'\n\s*(?=\{)')) : const [])) {
+      try {
+        final j = jsonDecode(part.trim());
+        final args =
+            j is Map ? j['arguments'] ?? j['parameters'] ?? const {} : null;
+        if (j is! Map || args is! Map || !_toolNames.contains(j['name'])) {
+          return const [];
+        }
+        calls.add({
+          'id': 'written_${calls.length}',
+          'type': 'function',
+          'function': {'name': j['name'], 'arguments': jsonEncode(args)},
+        });
+        if (part == bare) break;
+      } on FormatException {
+        if (part != bare) return const [];
+      }
+    }
+    return calls;
+  }
+
   // Some providers (esp. ones with shaky tool-calling) sometimes answer with a
   // fenced JSON code block instead of actually calling plot_chart/render — that
   // renders as an unexplained grey code block in the UI (GptMarkdown's default
   // code-field styling), not a chart. Detect a chart/render JSON payload inside
   // any fence and draw it as a real figure instead; leave real code fences (rare,
   // the coach is told never to write code) or non-figure JSON untouched.
-  static void _emitAssistantText(String content, void Function(CoachItem) emit) {
+  static void _emitAssistantText(String content, void Function(CoachItem) emit,
+      {bool unread = false}) {
     final fence = RegExp(r'```[a-zA-Z0-9_-]*\n([\s\S]*?)```');
     final figures = <CoachItem>[];
     final cleaned = content.replaceAllMapped(fence, (m) {
@@ -1026,7 +1160,7 @@ class CoachEngine {
       }
       return m.group(0) ?? '';
     }).trim();
-    if (cleaned.isNotEmpty) emit(CoachItem.assistant(cleaned));
+    if (cleaned.isNotEmpty) emit(CoachItem.assistant(cleaned, unread: unread));
     for (final f in figures) {
       emit(f);
     }
