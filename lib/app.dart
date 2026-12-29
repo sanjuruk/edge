@@ -391,9 +391,16 @@ class _Gate extends StatelessWidget {
           AppRoute.loading => const _Loading(),
           AppRoute.failed => const _InitFailed(),
           AppRoute.welcome => const WelcomeScreen(),
-          AppRoute.pairing => DevicePickerScreen(
-              onSkip: () => OnboardingBypass.mark(OnboardingBypass.kPairing),
-              onBack: () => context.read<AppState>().backToWelcome()),
+          // The gate swaps screens without a route, so Android's Back has to be
+          // told that Welcome comes before this.
+          AppRoute.pairing => PopScope<Object?>(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) context.read<AppState>().backToWelcome();
+              },
+              child: DevicePickerScreen(
+                  onSkip: () => OnboardingBypass.mark(OnboardingBypass.kPairing),
+                  onBack: () => context.read<AppState>().backToWelcome())),
           AppRoute.profile => ProfileSetupScreen(
               onDone: () => OnboardingBypass.mark(OnboardingBypass.kProfile)),
           AppRoute.shell => const AppMainShell(),
