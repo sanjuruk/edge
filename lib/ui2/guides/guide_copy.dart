@@ -190,7 +190,7 @@ enum GuideCopy implements GuideText {
         GuideCopy.coachFooter0Title => l.guideAnotherWayInTitle,
         GuideCopy.coachFooter0Body => l.guideCoachAltBody(l.coachNavTitle, l.tabToday),
         GuideCopy.coachFooter1Title => l.guideCoachMissingTitle(l.coachWhereModelRuns),
-        GuideCopy.coachFooter1Body => l.guideCoachMissingBody(localizedText(l, 'Apple Intelligence')),
+        GuideCopy.coachFooter1Body => l.guideCoachMissingBody(l.coachAppleTitle),
         GuideCopy.coachFooter2Title => l.guideCoachDataTitle,
         GuideCopy.coachFooter2Body => l.guideCoachDataBody(l.coachBriefingMenuTitle),
       };
