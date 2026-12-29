@@ -26,7 +26,7 @@ String localizedDate(
   if (pattern != null) return DateFormat(pattern, locale).format(date);
   if (short) return DateFormat.MMMd(locale).format(date);
   if (weekday) {
-    final result = DateFormat('EEEE, d MMMM', locale).format(date);
+    final result = DateFormat.MMMEd(locale).format(date);
     return '${result[0].toUpperCase()}${result.substring(1)}';
   }
   return DateFormat.yMMMd(locale).format(date);

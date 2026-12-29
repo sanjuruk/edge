@@ -1057,7 +1057,7 @@ String weekdayShortName(int weekday, AppLocalizations? l) {
   ][weekday - 1];
 }
 
-/// 'YYYY-MM-DD' → "Saturday, 20 May".
+/// 'YYYY-MM-DD' → "Sat, May 20", in the order the language uses.
 String prettyDay(String? dayId, [AppLocalizations? l]) {
   final d = dayId == null ? null : DateTime.tryParse(dayId);
   if (d == null) return '';

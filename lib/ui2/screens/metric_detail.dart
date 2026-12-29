@@ -2266,9 +2266,24 @@ class DayNav extends StatelessWidget {
         ]),
       );
     }
+    // Several days back, one tap returns. It sits in the bar, so nothing under
+    // it moves, and the empty copy on the left keeps the date centred.
+    final showToday = i > 0 && (_dayBehind(days.first) ?? 1) <= 0;
+    Widget back() => Pressable(
+        onTap: () => onDay(days.first),
+        semanticLabel: l?.homeBackToToday ?? 'Back to today',
+        child: Text(l?.healthToday ?? 'Today',
+            style: F.cap.copyWith(color: p.on(C.domHome))));
     return GuideBox(
       child: Row(children: [
         previous,
+        if (showToday && !bigText(c))
+          Visibility(
+              visible: false,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: back()),
         Expanded(
           child: Pressable(
             onTap: choose,
@@ -2283,6 +2298,7 @@ class DayNav extends StatelessWidget {
             ),
           ),
         ),
+        if (showToday) back(),
         next,
       ]),
     );

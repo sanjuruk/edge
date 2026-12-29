@@ -369,7 +369,11 @@ class _DayStepsDetailState extends DetailState<DayStepsDetail, DayStepsData> {
             unit: l?.dayStepsUnit ?? 'steps',
             height: 150,
             yAxis: axis,
-            xLabels: const ['00:00', '12:00', '24:00'],
+            xLabels: [
+              l?.dayTimelineMidnight ?? 'Midnight',
+              l?.dayTimelineNoon ?? 'Noon',
+              l?.dayTimelineMidnight ?? 'Midnight',
+            ],
             series: totals,
             // ONE colour, one key — a day with a single sensor has nothing to
             // tell apart, and a legend of one is noise.
