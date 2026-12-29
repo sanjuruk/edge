@@ -18510,5 +18510,8 @@
   "dayStrainHistory": "ประวัติ Strain",
   "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ",
   "sleepDetailVerdictUsual": "{verdict} · ปกติ {lo}–{hi}",
-  "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ"
+  "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ",
+  "homeKeepStrainUnder": "รักษา Strain ให้ต่ำกว่า {high}",
+  "homeStrainNow": "ตอนนี้ {value}",
+  "homeOptionalToday": "วันนี้ไม่บังคับ"
 }

@@ -4909,5 +4909,8 @@
   "dayStrainHistory": "Strain-Verlauf",
   "dayStrainHistorySub": "Deine Tage im Vergleich zu sonst",
   "sleepDetailVerdictUsual": "{verdict} · üblich {lo}–{hi}",
-  "sleepDetailBarExplainNights": "Der Balken zeigt die mittlere Hälfte deiner letzten {n} Nächte."
+  "sleepDetailBarExplainNights": "Der Balken zeigt die mittlere Hälfte deiner letzten {n} Nächte.",
+  "homeKeepStrainUnder": "Strain unter {high} halten",
+  "homeStrainNow": "Jetzt {value}",
+  "homeOptionalToday": "Heute optional"
 }

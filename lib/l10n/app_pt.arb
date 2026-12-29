@@ -4895,5 +4895,8 @@
   "dayStrainHistory": "Histórico de esforço",
   "dayStrainHistorySub": "Seus dias em relação ao habitual",
   "sleepDetailVerdictUsual": "{verdict} · habitual {lo} a {hi}",
-  "sleepDetailBarExplainNights": "A barra é a metade central das suas últimas {n} noites."
+  "sleepDetailBarExplainNights": "A barra é a metade central das suas últimas {n} noites.",
+  "homeKeepStrainUnder": "Mantenha o esforço abaixo de {high}",
+  "homeStrainNow": "Agora {value}",
+  "homeOptionalToday": "Opcional hoje"
 }

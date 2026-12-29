@@ -4909,5 +4909,8 @@
   "dayStrainHistory": "应力历史",
   "dayStrainHistorySub": "每天与你的平常水平对比",
   "sleepDetailVerdictUsual": "{verdict}·平时范围为 {lo}–{hi}",
-  "sleepDetailBarExplainNights": "此条形表示你最近 {n} 晚数据的中间一半范围。"
+  "sleepDetailBarExplainNights": "此条形表示你最近 {n} 晚数据的中间一半范围。",
+  "homeKeepStrainUnder": "将消耗值保持在 {high} 以下",
+  "homeStrainNow": "当前 {value}",
+  "homeOptionalToday": "今天可选"
 }

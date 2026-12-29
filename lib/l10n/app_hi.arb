@@ -4909,5 +4909,8 @@
   "dayStrainHistory": "स्ट्रेन इतिहास",
   "dayStrainHistorySub": "आपके दिन, आपके सामान्य की तुलना में",
   "sleepDetailVerdictUsual": "{verdict} · सामान्य सीमा {lo}–{hi}",
-  "sleepDetailBarExplainNights": "यह पट्टी आपकी पिछली {n} रातों के बीच के आधे हिस्से को दर्शाती है।"
+  "sleepDetailBarExplainNights": "यह पट्टी आपकी पिछली {n} रातों के बीच के आधे हिस्से को दर्शाती है।",
+  "homeKeepStrainUnder": "स्ट्रेन {high} से नीचे रखें",
+  "homeStrainNow": "अभी {value}",
+  "homeOptionalToday": "आज वैकल्पिक"
 }

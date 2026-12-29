@@ -10830,5 +10830,22 @@
         "type": "int"
       }
     }
-  }
+  },
+  "homeKeepStrainUnder": "Держите нагрузку ниже {high}",
+  "@homeKeepStrainUnder": {
+    "placeholders": {
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStrainNow": "Сейчас {value}",
+  "@homeStrainNow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOptionalToday": "Сегодня по желанию"
 }
