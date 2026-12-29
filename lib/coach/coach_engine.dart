@@ -243,8 +243,13 @@ class CoachEngine {
   @visibleForTesting
   void debugTrimHistory() => _trimHistory();
 
+  /// When the open question was asked. One value for the whole turn, so its
+  /// tool steps all resend the same prompt.
+  DateTime _askedAt = DateTime.now();
+
   String _systemPrompt() => withLanguage(
       coachSystemPrompt(_today(),
+          asked: _askedAt,
           vitalsOnly: VitalsOnlyMode.instance.on,
           // Apple's route builds its own instructions and does not read this
           // prompt; the note is left out of it too, so it never depends on that.
@@ -847,6 +852,7 @@ class CoachEngine {
     // awaited: the request does not wait on the disk.
     unawaited(persist(trim: false));
 
+    _askedAt = DateTime.now();
     _screenClosed = false;
     const maxIters = 10;
     for (var i = 0; i < maxIters; i++) {
