@@ -19,7 +19,7 @@ legacy lib/ui2/screens/coach.dart _CoachScreenState._build CircularProgressIndic
 legacy lib/ui2/screens/detected_activities.dart _DetectedActivitiesScreenState._build CircularProgressIndicator 2e38e77b22c3
 legacy lib/ui2/screens/ecg.dart EcgCaptureBody.build CircularProgressIndicator 2e38e77b22c3
 legacy lib/ui2/screens/ecg.dart EcgCaptureBody.build LinearProgressIndicator 024b44cfc0c1
-legacy lib/ui2/screens/home_screen.dart _HeaderStatus.build CircularProgressIndicator 7cbb30a4c7cf
+legacy lib/ui2/screens/home_screen.dart _HeaderStatus._running CircularProgressIndicator 7cbb30a4c7cf
 legacy lib/ui2/screens/home_screen.dart _HomeScreenState._phaseStatusCard CircularProgressIndicator 65394ddef0e0
 legacy lib/ui2/screens/home_screen.dart _HomeScreenState._refreshable RefreshIndicator 780c511bb1c2
 legacy lib/ui2/screens/journal_compose.dart _JournalAiSheetState.build CircularProgressIndicator 7c91fed33c08

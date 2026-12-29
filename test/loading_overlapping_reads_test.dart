@@ -51,8 +51,8 @@ void main() {
     expect(find.text('41'), findsOneWidget);
   });
 
-  testWidgets('a background read during a requested same-day refresh keeps '
-      'its placeholders', (t) async {
+  testWidgets('a background read during a pull keeps the last figures '
+      'on screen', (t) async {
     final repo = LoadingTabsRepo();
     final app = await mountLoadingTab(t, repo, const HomeScreen(hour: 9));
     expect(find.text('73'), findsOneWidget);
@@ -62,20 +62,22 @@ void main() {
     final pull =
         t.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh();
     await loadingFrames(t);
-    expect(_masked, findsWidgets, reason: 'pull-to-refresh is requested');
+    expect(_masked, findsNothing, reason: 'the last figures stay');
+    expect(find.text('73'), findsOneWidget);
 
     final background = repo.hold('today');
     app.bumpInsights();
     await loadingFrames(t);
     expect(pulled.isCompleted, isFalse);
     expect(background.isCompleted, isFalse);
-    expect(_masked, findsWidgets,
-        reason: 'the background read must not cancel the requested wait');
+    expect(_masked, findsNothing);
+    expect(find.text('73'), findsOneWidget);
 
     pulled.complete(repo.today());
     background.complete(repo.today(74));
     await pull;
     await loadingFrames(t);
+    await t.pump(const Duration(seconds: 1));
     expect(_masked, findsNothing);
     expect(find.text('74'), findsOneWidget);
 

@@ -136,18 +136,23 @@ String usualPhrase(AppLocalizations? l, Vital v) => v.mark.side == Side.above
     ? l?.usualAboveYours(v.label) ?? '${v.label} is above your usual'
     : l?.usualBelowYours(v.label) ?? '${v.label} is below your usual';
 
-/// The line under Today's verdict: the reading that moved, and the night it
-/// followed. Null when no vital has a usual range yet.
-String? verdictReason(AppLocalizations? l, HomeData d, List<Vital> vitals) {
-  if (vitals.isEmpty) return null;
+/// The line under Today's verdict, longest first: the reading that moved and
+/// the night it followed, then the reading alone. Empty when no vital has a
+/// usual range yet.
+List<String> verdictReasons(
+    AppLocalizations? l, HomeData d, List<Vital> vitals) {
+  if (vitals.isEmpty) return const [];
   final moved = vitals.where((v) => v.mark.side != Side.inside).firstOrNull;
   final line = moved == null
       ? l?.usualAllYours ?? 'Your vitals are where they normally sit'
       : usualPhrase(l, moved);
   final slept = d.sleepProvisional ? null : d.sleepMin.value;
-  if (slept == null) return line;
-  return l?.homeWhyAfterSleep(line, hm(slept)) ??
-      '$line, after ${hm(slept)} of sleep.';
+  return [
+    if (slept != null)
+      l?.homeWhyAfterSleep(line, hm(slept)) ??
+          '$line, after ${hm(slept)} of sleep.',
+    line,
+  ];
 }
 
 /// Health's opening card: [usualHeadline] over the rows it sums up. Nothing
