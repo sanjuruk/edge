@@ -154,7 +154,7 @@ class GuideRun extends ChangeNotifier {
   /// What a page is remembered by. The app shell is ONE page for every tab, so a tab
   /// is remembered by its own element: another tab that happens to print the same
   /// words as the target (Today has an "Alarm" tile) must not revive a step that
-  /// was matched on the Sleep tab.
+  /// was matched on the Sleep screen.
   static Element _memoryKey(Element root, Element content) {
     if (identical(content, root)) return root;
     // Pre-order: the IndexedStack, its raw stack, then the one current tab.

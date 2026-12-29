@@ -16357,7 +16357,7 @@
   },
   "sleepTabMoreTitle": "Alarm and body clock",
   "@sleepTabMoreTitle": {
-    "description": "Sleep tab section with links to the alarm and the body clock."
+    "description": "Sleep screen section with links to the alarm and the body clock."
   },
   "healthWellbeingTitle": "Mind, habits and medication",
   "@healthWellbeingTitle": {
@@ -18117,13 +18117,13 @@
   "@guideAlarmTitle": {
     "description": "Title of the navigation guide for the weekly alarm schedule."
   },
-  "guideAlarmStep1": "On the **{tab}** tab, scroll down to **{section}** and tap **{row}**.",
+  "guideAlarmStep1": "On the **{tab}** screen, scroll down to **{section}** and tap **{row}**.",
   "@guideAlarmStep1": {
-    "description": "Step 1 caption. Words between ** ** are bold and must be the in-app labels, passed in: {tab} is the Sleep tab name, {section} the \"Alarm and body clock\" heading, {row} the Alarm row.",
+    "description": "Step 1 caption. Words between ** ** are bold and must be the in-app labels, passed in: {tab} is the Sleep screen name, {section} the \"Alarm and body clock\" heading, {row} the Alarm row.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "section": {
         "type": "String",
@@ -18205,13 +18205,13 @@
   "@guideAddNapTitle": {
     "description": "Title of the navigation guide for adding a nap by hand."
   },
-  "guideAddNapStep1": "On the **{tab}** tab, tap **{naps}** under your last night.",
+  "guideAddNapStep1": "On the **{tab}** screen, tap **{naps}** under your last night.",
   "@guideAddNapStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep tab name, {naps} the Naps button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep screen name, {naps} the Naps button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -18303,13 +18303,13 @@
   "@guideRemoveSavedTitle": {
     "description": "Footer card title: the nap or workout was already accepted earlier."
   },
-  "guideRemoveSavedBody": "Open the **{sleep}** tab and tap **{naps}**. Tap **{notNap}** on a nap the band found, or **{delete}** on one you logged yourself.",
+  "guideRemoveSavedBody": "Open the **{sleep}** screen and tap **{naps}**. Tap **{notNap}** on a nap the band found, or **{delete}** on one you logged yourself.",
   "@guideRemoveSavedBody": {
     "description": "Footer card body. Bold words are in-app labels.",
     "placeholders": {
       "sleep": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -18341,7 +18341,7 @@
     "placeholders": {
       "sleep": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -18361,13 +18361,13 @@
   "@guideFixTimesTitle": {
     "description": "Title of the navigation guide for correcting when a night started and ended."
   },
-  "guideFixTimesStep1": "On the **{tab}** tab, tap **{change}** under your last night. It reads **{set}** until you have set the times yourself. You are asked when you went to bed, then when you got up.",
+  "guideFixTimesStep1": "On the **{tab}** screen, tap **{change}** under your last night. It reads **{set}** until you have set the times yourself. You are asked when you went to bed, then when you got up.",
   "@guideFixTimesStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep tab, {change} and {set} the two texts of the same button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep screen, {change} and {set} the two texts of the same button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "change": {
         "type": "String",

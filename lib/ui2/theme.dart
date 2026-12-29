@@ -108,7 +108,7 @@ class C {
   static const white = Color(0xFFFFFFFF);
 
   /// Each domain owns an accent — the mental map is colour-coded, and the map
-  /// is the point. Today, Sleep, Activity and Health are the four tabs; food
+  /// is the point. Today, Activity and Health are the three tabs; food
   /// and mind keep their accents as sections inside Activity and Health.
   static const domHome = green;
   static const domSleep = indigo;

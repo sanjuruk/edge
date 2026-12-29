@@ -915,7 +915,7 @@ class MoreSettingsView extends StatelessWidget {
   /// Minutes past midnight the habits/journal day rolls over at; 0 = midnight.
   final int logDayRollover;
 
-  /// Vitals only: on shows one screen of vitals instead of the four tabs.
+  /// Vitals only: on shows one screen of vitals instead of the tabs.
   final bool vitalsOnly;
 
   /// EXPERIMENTAL HMM sleep staging (PR #628 review) — off by default.

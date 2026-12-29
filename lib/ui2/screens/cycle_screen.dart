@@ -176,7 +176,7 @@ class CycleData {
 }
 
 /// The Wellness sub-tab. Renders a `Column`, so it drops straight into the
-/// screen's own `ListView` the way the other four tabs do.
+/// screen's own `ListView` the way the tabs do.
 class CycleTab extends StatefulWidget {
   final CycleData? data;
 

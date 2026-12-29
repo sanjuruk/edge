@@ -67,7 +67,7 @@ import '../streak/streak_unlock.dart';
 import '../../models/activity_suggestion.dart' show ActivityKind;
 import 'detail_load.dart';
 import 'detected_activities.dart' show PendingReview, reviewText;
-import 'home_screen.dart' show metricOf, thousands, unitsOf;
+import 'home_screen.dart' show metricOf, tabPad, thousands, unitsOf;
 import 'coach.dart' show AskCoachRow;
 import '../../data/local_repository.dart' show kDefaultStepGoal;
 import 'history_filter.dart';
@@ -211,7 +211,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           _ => _history(c, d),
         };
         return ListView(
-          padding: const EdgeInsets.only(bottom: S.x16),
+          padding: tabPad(c, const EdgeInsets.only(bottom: S.x16)),
           children: [
             for (final w in <Widget>[
               DayNav(

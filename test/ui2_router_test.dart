@@ -19,6 +19,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import 'package:openstrap_edge/state/prefs.dart';
+import 'package:openstrap_edge/ui2/screens/sleep_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:openstrap_edge/app.dart';
 import 'package:openstrap_edge/ble/ble_state.dart';
 import 'package:openstrap_edge/data/models.dart' show DeviceState;
@@ -129,11 +132,15 @@ void main() {
     });
   });
 
-  group('deep links survive the four-tab layout', () {
+  group('deep links survive the three-tab layout', () {
     test('every notification tab index resolves', () {
       expect(domainForTab(0), ShellDomain.today);
-      // Sleep has a tab again; Heart and Body live in Health.
-      expect(domainForTab(1), ShellDomain.sleep);
+      // Sleep opens over Today; Heart and Body live in Health.
+      expect(domainForTab(1), ShellDomain.today);
+      expect(screenForTab(1), isA<SleepScreen>());
+      for (final tab in [0, 2, 3, 4, 9, -1]) {
+        expect(screenForTab(tab), isNull, reason: '$tab');
+      }
       expect(domainForTab(2), ShellDomain.health);
       expect(domainForTab(3), ShellDomain.health);
       expect(domainForTab(4), ShellDomain.activity);
@@ -152,6 +159,26 @@ void main() {
       expect(domainForSavedTab(42), ShellDomain.today);
     });
 
+    test('a tab saved by the four-tab bar reopens where its content went',
+        () async {
+      Future<ShellDomain> open(Map<String, Object> saved) async {
+        SharedPreferences.setMockInitialValues(saved);
+        await Prefs.reload();
+        return restoredShellTab();
+      }
+
+      // Today, Sleep, Activity, Health.
+      expect(await open({Prefs.shellTabV2: 0}), ShellDomain.today);
+      expect(await open({Prefs.shellTabV2: 1}), ShellDomain.today);
+      expect(await open({Prefs.shellTabV2: 2}), ShellDomain.activity);
+      expect(await open({Prefs.shellTabV2: 3}), ShellDomain.health);
+      // The three-tab bar's own index wins once there is one.
+      expect(await open({Prefs.shellTabV2: 3, Prefs.shellTabV3: 1}),
+          ShellDomain.activity);
+      expect(await open({Prefs.shellTab: 1}), ShellDomain.health);
+      expect(await open({}), ShellDomain.today);
+    });
+
     test('every kRoute constant lands somewhere deliberate', () {
       final routes = {
         kRouteAiMorning: ShellDomain.today,
@@ -163,7 +190,7 @@ void main() {
         kRouteDetectedActivities: ShellDomain.activity,
         kRouteWater: ShellDomain.activity,
         kRouteWorkoutIdle: ShellDomain.activity,
-        kRouteAlarm: ShellDomain.sleep,
+        kRouteAlarm: ShellDomain.today,
       };
       routes.forEach((route, domain) {
         expect(domainForRoute(route), domain, reason: route);

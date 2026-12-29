@@ -46,7 +46,7 @@ int _overlays(WidgetTester t) => find.byType(LiveGuideOverlay).evaluate().length
       }, child: const Scaffold(body: Text('Busy capture')), ))); final result = await h.runner.start(stageGuide(), band: null);
     await _frames(t); expect(result, isA<GuideStartBlocked>()); expect(attempts, 1); expect(find.text('Save capture?'), findsOneWidget);
     expect(find.text('Busy capture', skipOffstage: false), findsOneWidget); expect(h.runner.activeRun, isNull); expect(_overlays(t), 0); });
-  group('start', () { for (final (start, tab) in [ (GuideStart.today, ShellDomain.today), (GuideStart.sleep, ShellDomain.sleep),
+  group('start', () { for (final (start, tab) in [ (GuideStart.today, ShellDomain.today),
       (GuideStart.activity, ShellDomain.activity), (GuideStart.health, ShellDomain.health), ]) {
       testWidgets('${start.name}: pops every route above the shell root, THEN selects the ${tab.name} tab', (t) async {
         // why: spec "pop to the shell's root route and select that destination with the shell's own API". The order matters: selecting a tab under a

@@ -5,9 +5,10 @@ import 'package:openstrap_edge/data/db.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/ui2/guides/help_screen.dart';
 import 'package:openstrap_edge/ui2/guides/help_entry.dart';
+import 'package:openstrap_edge/ui2/guides/guide.dart';
 import '../support/skeleton_fixture.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import '../support/guide_r2_scenes.dart' show r2OpenDb, r2Tab;
+import '../support/guide_r2_scenes.dart' show r2GoToStart, r2OpenDb;
 import '../support/live_guide_harness.dart';
 
 const _ids = {
@@ -34,9 +35,8 @@ void main() {
     ) async {
       final semantics = t.ensureSemantics();
       try {
-        await pumpLiveGuideApp(t, brightness: Brightness.dark);
-        await t.tap(r2Tab(topic.index));
-        await settleLiveGuide(t);
+        final app = await pumpLiveGuideApp(t, brightness: Brightness.dark);
+        await r2GoToStart(t, app, GuideStart.values.byName(topic.name));
         for (
           var i = 0;
           i < 30 && t.any(find.byType(CircularProgressIndicator));

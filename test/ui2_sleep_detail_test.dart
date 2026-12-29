@@ -684,7 +684,6 @@ void main() {
         theme: buildTheme(Brightness.light),
         home: Scaffold(
           body: SleepDetail(
-            embedded: true,
             data: planned(day, latest: latest),
             todayFooter: const [Text('the sleep plan')],
             footer: const [Text('alarm and body clock')],

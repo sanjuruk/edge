@@ -136,7 +136,7 @@ Future<List<Map<String, Object>>> realActionSemantics(WidgetTester t) async {
         t,
         repo,
         sleep
-            ? SleepDetail(embedded: true, day: loadingYesterday)
+            ? SleepDetail(day: loadingYesterday)
             : const HomeScreen(hour: 9),
         locale: Locale(german ? 'de' : 'en'),
       );

@@ -241,7 +241,7 @@ Future<void> goto(BuildContext c, Widget w) =>
 Future<void> openProfile(BuildContext c) => goto(c, const ProfileHome());
 
 /// The way into Profile, in the top-right of every tab. It used to be a gear
-/// on Home only, so four tabs out of five had no road to devices, battery,
+/// on Home only, so most tabs had no road to devices, battery,
 /// export or settings.
 class ProfileButton extends StatelessWidget {
   const ProfileButton({super.key});

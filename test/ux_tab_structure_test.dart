@@ -1,4 +1,4 @@
-// The four-tab layout: what moved where, and the pieces that came with it.
+// The three-tab layout: what moved where, and the pieces that came with it.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,21 +25,19 @@ Widget _app(Widget child) => MaterialApp(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('the Sleep tab is the Sleep screen with a tab header',
+  test('the bar is Today, Activity and Health', () {
+    expect(ShellDomain.values.map((d) => d.label),
+        ['Today', 'Activity', 'Health']);
+  });
+
+  testWidgets('sleep is a pushed screen with a way back and its plan below',
       (t) async {
     await t.pumpWidget(_app(const SleepDetail(
-      embedded: true,
       data: SleepData(),
       footer: [Text('plan below the night')],
     )));
     await t.pump();
-    expect(find.byType(ProfileButton), findsOneWidget);
     expect(find.text('plan below the night'), findsOneWidget);
-    // A tab has no way back; the pushed screen keeps its arrow.
-    expect(find.byIcon(LucideIcons.chevronLeft), findsNothing);
-
-    await t.pumpWidget(_app(const SleepDetail(data: SleepData())));
-    await t.pump();
     expect(find.byIcon(LucideIcons.chevronLeft), findsOneWidget);
     expect(find.byType(ProfileButton), findsNothing);
   });
@@ -103,8 +101,8 @@ void main() {
     expect(find.bySemanticsLabel('Profile and settings'), findsOneWidget);
   });
 
-  test('the four-tab index is stored under its own key', () {
-    expect(Prefs.shellTabV2, isNot(Prefs.shellTab));
+  test('each bar stored its index under its own key', () {
+    expect({Prefs.shellTab, Prefs.shellTabV2, Prefs.shellTabV3}, hasLength(3));
   });
 
   testWidgets('the avatar shows an initial when a name is known', (t) async {

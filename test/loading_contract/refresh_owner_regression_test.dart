@@ -29,7 +29,7 @@ void main() {
             textScaler: TextScaler.linear(large ? 1.6 : 1),
           ),
           child: sleep
-              ? SleepDetail(embedded: true, day: loadingYesterday)
+              ? SleepDetail(day: loadingYesterday)
               : const HomeScreen(hour: 9),
         )),
       );
@@ -195,7 +195,7 @@ void main() {
       await mountLoadingTab(
         t,
         repo,
-        SleepDetail(embedded: true, day: loadingYesterday),
+        SleepDetail(day: loadingYesterday),
         providedApp: app,
       );
       first.complete(signalData);
@@ -281,7 +281,7 @@ void main() {
     final app = await mountLoadingTab(
       t,
       repo,
-      SleepDetail(embedded: true, day: loadingYesterday),
+      SleepDetail(day: loadingYesterday),
     );
     selectLoadingDay(t, loadingOlder);
     await t.pump();

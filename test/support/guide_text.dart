@@ -21,8 +21,9 @@ class FnGate implements RevealGate { final bool Function() _open; const FnGate(t
 class FnChrome implements SkeletonChrome { final List<Rect> Function(Element root) _read; const FnChrome(this._read);
   @override List<Rect> of(Element root) => _read(root); }
 /// A [GuideShellLink] that records and forwards to closures.
-class FnShellLink implements GuideShellLink { final void Function(ShellDomain tab) _selectTab; final Future<void> Function() _openSettings;
-  const FnShellLink({required void Function(ShellDomain tab) selectTab, required Future<void> Function() openSettings})
-      : _selectTab = selectTab, _openSettings = openSettings;
+class FnShellLink implements GuideShellLink { final void Function(ShellDomain tab) _selectTab; final Future<void> Function() _openSettings; final Future<void> Function()? _openSleep;
+  const FnShellLink({required void Function(ShellDomain tab) selectTab, required Future<void> Function() openSettings, Future<void> Function()? openSleep})
+      : _selectTab = selectTab, _openSettings = openSettings, _openSleep = openSleep;
   @override void selectTab(ShellDomain tab) => _selectTab(tab);
-  @override Future<void> openSettings() => _openSettings(); }
+  @override Future<void> openSettings() => _openSettings();
+  @override Future<void> openSleep() async => _openSleep?.call(); }

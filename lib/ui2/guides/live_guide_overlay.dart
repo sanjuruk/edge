@@ -969,7 +969,7 @@ class LiveGuideOverlayState extends State<LiveGuideOverlay> with TickerProviderS
         (hop?.kind == GuideHopKind.tab
             ? GuideNavigation.tabIndex(hop!.node)
             : null) ?? switch (widget.run.guide.start) {
-      GuideStart.today => 0, GuideStart.sleep => 1, GuideStart.activity => 2, GuideStart.health => 3,
+      GuideStart.today || GuideStart.sleep => 0, GuideStart.activity => 1, GuideStart.health => 2,
       GuideStart.settings => -1,
     };
     if (back == null &&

@@ -43,7 +43,7 @@ import 'ui2/screens/log_workout.dart';
 import 'models/activity_suggestion.dart' show ActivityKind;
 import 'ui2/screens/detected_activities.dart';
 import 'ui2/screens/nutrition_screen.dart';
-import 'ui2/screens/sleep_tab.dart';
+import 'ui2/screens/sleep_screen.dart';
 import 'ui2/screens/wellness_screen.dart';
 import 'ui2/screens/workout_screen.dart';
 import 'ui2/ui2.dart';
@@ -481,16 +481,19 @@ class _InitFailed extends StatelessWidget {
 /// A notification's tab index → the domain that now owns that content.
 ///
 /// The indices come from `tap_router.dart`, which still speaks the original
-/// five-tab vocabulary (Today · Sleep · Heart · Body · Workouts). Sleep has a
-/// tab again; Heart and Body live in Health. Payloads from older builds keep
+/// five-tab vocabulary (Today · Sleep · Heart · Body · Workouts). Sleep is
+/// pushed over Today ([screenForTab]); Heart and Body live in Health. Payloads from older builds keep
 /// working, which is the whole point — a notification is scheduled days
 /// before it is tapped.
 ShellDomain domainForTab(int tab) => switch (tab) {
-      1 => ShellDomain.sleep,
       2 || 3 => ShellDomain.health,
       4 => ShellDomain.activity,
       _ => ShellDomain.today,
     };
+
+/// What a tab index opens on top of [domainForTab]: Sleep had a tab, and is a
+/// screen now.
+Widget? screenForTab(int tab) => tab == 1 ? const SleepScreen() : null;
 
 /// The tab a build with the five-tab bar (Home, Health, Nutrition, Workout,
 /// Wellness) saved → where that content lives now.
@@ -500,12 +503,18 @@ ShellDomain domainForSavedTab(int old) => switch (old) {
       _ => ShellDomain.today,
     };
 
-/// The tab to open on: the four-tab index once one was saved, otherwise the
-/// old five-tab index translated, so an upgrade lands where the user was.
+/// The tab to open on: the three-tab index once one was saved, otherwise an
+/// older bar's index translated, so an upgrade lands where the user was. Sleep
+/// opens from Today now.
 ShellDomain restoredShellTab() {
-  final v2 = Prefs.getInt(Prefs.shellTabV2, -1);
-  if (v2 >= 0 && v2 < ShellDomain.values.length) return ShellDomain.values[v2];
-  return domainForSavedTab(Prefs.getInt(Prefs.shellTab, 0));
+  final v3 = Prefs.getInt(Prefs.shellTabV3, -1);
+  if (v3 >= 0 && v3 < ShellDomain.values.length) return ShellDomain.values[v3];
+  return switch (Prefs.getInt(Prefs.shellTabV2, -1)) {
+    0 || 1 => ShellDomain.today,
+    2 => ShellDomain.activity,
+    3 => ShellDomain.health,
+    _ => domainForSavedTab(Prefs.getInt(Prefs.shellTab, 0)),
+  };
 }
 
 /// A deep-link sub-screen route → the domain it belongs to.
@@ -543,9 +552,9 @@ ShellDomain domainForRoute(String route) => switch (routePath(route)) {
       kRouteWorkoutIdle => ShellDomain.activity,
       // Battery and band alerts. Profile is pushed over Today.
       kRouteProfile => ShellDomain.today,
-      // The alarm safety notifications and the alarm-fired note: the alarm
-      // lives on the Sleep tab now.
-      kRouteAlarm => ShellDomain.sleep,
+      // The alarm safety notifications and the alarm-fired note: Today carries
+      // the alarm's door.
+      kRouteAlarm => ShellDomain.today,
       kRouteRecap => ShellDomain.health,
       _ => ShellDomain.today,
     };
@@ -602,7 +611,7 @@ Widget? screenForRoute(String route) => switch (routePath(route)) {
       _ => null,
     };
 
-/// The signed-in app: [AppShell] with the four real tabs, the deep-link
+/// The signed-in app: [AppShell] with the three real tabs, the deep-link
 /// plumbing and the running-workout bar. Public so integration tests (live
 /// guides) mount the very shell the app runs, not a copy of its tab mapping.
 class AppMainShell extends StatefulWidget {
@@ -710,11 +719,21 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
       }
       return;
     }
-    if (tab >= 0) _go(domainForTab(tab));
+    if (tab < 0) return;
+    _go(domainForTab(tab));
+    if (screenForTab(tab) case final screen?) {
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => screen));
+    }
   }
 
   @override
   void selectTab(ShellDomain tab) => _go(tab, persist: false);
+
+  @override
+  Future<void> openSleep() async {
+    if (mounted) await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SleepScreen()));
+  }
 
   @override
   Future<void> openSettings() async {
@@ -724,7 +743,7 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
   void _go(ShellDomain d, {bool persist = true}) {
     if (d == _domain) return;
     setState(() => _domain = d);
-    if (persist) Prefs.setInt(Prefs.shellTabV2, d.index);
+    if (persist) Prefs.setInt(Prefs.shellTabV3, d.index);
     // AppShell reports notifier-driven changes through onSelect as well.
     // Keep guide write suppression scoped to that synchronous notification.
     final previous = _persistSelection;
@@ -751,14 +770,17 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
     // SELECT, not watch: a bool that flips twice a workout, not the ~1 Hz
     // AppState tick.
     final live = context.select<AppState, bool>((a) => a.activeWorkout != null);
+    final guiding = context
+        .select<GuideRunner?, bool>((g) => g?.activeRun != null);
     return PendingReview(ActivityKind.workout, (context, n) => AppShell(
+      glass: GlassBar.available && !guiding,
       waiting: {if (n > 0) ShellDomain.activity: reviewText(context, n)},
       initial: _domain,
       selection: _selection,
       banner: live ? const _LiveSessionBar() : null,
       onSelect: (d) {
         _domain = d;
-        if (_persistSelection) Prefs.setInt(Prefs.shellTabV2, d.index);
+        if (_persistSelection) Prefs.setInt(Prefs.shellTabV3, d.index);
         // Manual tab changes (and Back) must update the notifier too:
         // otherwise it goes stale and a later _go to that stale value fires
         // no change event, so AppShell would not follow the deep link.
@@ -766,7 +788,6 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
       },
       builder: (c, d) => switch (d) {
         ShellDomain.today => const HomeScreen(),
-        ShellDomain.sleep => const SleepTab(),
         ShellDomain.activity => const WorkoutScreen(),
         ShellDomain.health => const HealthScreen(),
       },

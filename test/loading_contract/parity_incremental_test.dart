@@ -50,7 +50,7 @@ void main() {
         t,
         repo,
         sleep
-            ? SleepDetail(embedded: true, day: loadingYesterday)
+            ? SleepDetail(day: loadingYesterday)
             : const HomeScreen(hour: 9),
       );
       if (core != null) {
@@ -112,7 +112,7 @@ void main() {
     await mountLoadingTab(
       t,
       sleep,
-      SleepDetail(embedded: true, day: loadingYesterday),
+      SleepDetail(day: loadingYesterday),
     );
     timeline.complete({
       'hr': [
@@ -155,7 +155,7 @@ void main() {
             t,
             repo,
             sleep
-                ? SleepDetail(embedded: true, day: loadingYesterday)
+                ? SleepDetail(day: loadingYesterday)
                 : const HomeScreen(hour: 9),
           );
           expect(find.byType(DayNav), findsOneWidget);
@@ -210,7 +210,7 @@ void main() {
         await mountLoadingTab(
           t,
           repo,
-          SleepDetail(embedded: true, day: loadingYesterday),
+          SleepDetail(day: loadingYesterday),
           providedApp: app,
         );
         expect(app.probes, contains(loadingYesterday));
@@ -257,7 +257,7 @@ void main() {
       await mountLoadingTab(
         t,
         repo,
-        SleepDetail(embedded: true, day: loadingYesterday),
+        SleepDetail(day: loadingYesterday),
         providedApp: app,
       );
       final old = app.hold(loadingYesterday);

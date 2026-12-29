@@ -34,6 +34,7 @@ import '../../l10n/date_text.dart';
 // only three of them and they are read together.
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui show TextDirection;
 
 import 'package:clock/clock.dart' as pc;
@@ -99,12 +100,18 @@ import 'log_sheet.dart' show logRow;
 import 'metric_detail.dart';
 import 'readiness_detail.dart';
 import 'sleep_detail.dart';
+import 'sleep_screen.dart';
 import 'coach.dart' show AskBar;
 
 // ═══════════════════ shared plumbing ═══════════════════
 
-/// Page padding. The bottom inset clears the shell's floating nav.
+/// Page padding.
 const pad = EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x16 + S.x8);
+
+/// [base] for a tab's own list, whose end clears the glass bar it scrolls
+/// under. Under a solid bar the inset is zero and this is [base].
+EdgeInsets tabPad(BuildContext c, [EdgeInsets base = pad]) => base.copyWith(
+    bottom: math.max(base.bottom, MediaQuery.paddingOf(c).bottom + S.x6));
 
 /// Push a detail screen. Every drill-down in ui2 goes through here.
 ///
@@ -673,7 +680,7 @@ Metric overnightMetric(Map<String, dynamic> today, Object? raw,
 ///
 /// `getToday` withholds today's overnight block until it settles (#448), which
 /// is what keeps a partial night's readiness off this screen. Sleep is a
-/// different question: the Sleep tab has always shown that same stored row, so
+/// different question: the Sleep screen has always shown that same stored row, so
 /// Home was the only surface that said nothing for an hour after waking — or
 /// twelve, when the band stopped recording at wake. The repository serves that
 /// night's sleep summary on its own key while it is provisional, and nothing on
@@ -3560,7 +3567,7 @@ class _HomeScreenState extends State<HomeScreen>
         (failed ? errorShape : _model.loading ? const HomeData() : null);
 
     if (d == null) {
-      return _refreshable(ListView(padding: pad, children: [
+      return _refreshable(ListView(padding: tabPad(c), children: [
         // The header is there on a first run, a failed read and a sync in
         // flight too: that is when "how far are we?" is worth answering.
         // Stepping to a neighbouring day keeps the stepper on screen.
@@ -3667,7 +3674,7 @@ class _HomeScreenState extends State<HomeScreen>
     // to start, that outranks anything else this screen has to say today.
     final rebuilt = dbRebuiltCard(dbRebuildOf(c), l);
 
-    return _refreshable(ListView(padding: pad, children: [
+    return _refreshable(ListView(padding: tabPad(c), children: [
       DayNav(
         title: l?.tabToday ?? 'Today',
         titleIsDay: true,
@@ -3768,7 +3775,7 @@ class _HomeScreenState extends State<HomeScreen>
                   // stays null even after the switcher steps back onto it:
                   // today's ring is the held-over night, and only the default
                   // pick resolves to that one.
-                  HomeRingKind.sleep => SleepDetail(day: isToday ? null : _day),
+                  HomeRingKind.sleep => SleepScreen(day: isToday ? null : _day),
                   HomeRingKind.restingHr => isToday || _day == null
                       ? const MetricDetail('resting_hr')
                       : metricDayScreen('resting_hr', _day!),
@@ -3907,13 +3914,17 @@ class _HomeScreenState extends State<HomeScreen>
         _doors(c, d, isToday: isToday),
       ],
 
-      // ── the next alarm: a door, same as the one above ──
-      // Only on a bare day: otherwise it leads the group of doors above.
-      if (isToday && bare)
-        if (alarmArmOfContext(c) case final (DateTime?, AlarmArmState) a) ...[
-          const SizedBox(height: S.x3),
-          alarmDoor(c, a.$1, a.$2),
-        ],
+      // ── sleep and the next alarm: the same doors ──
+      // Only on a bare day: otherwise they are in the group of doors above.
+      if (bare) ...[
+        const SizedBox(height: S.x3),
+        RowGroup([
+          _sleepDoor(c, isToday: isToday),
+          if (isToday)
+            if (alarmArmOfContext(c) case final (DateTime?, AlarmArmState) a)
+              alarmDoor(c, a.$1, a.$2, inCard: true),
+        ]),
+      ],
       // The Today guide starts on the strain ring, which a bare past day does not draw.
       if (isToday) const HelpEntry(topic: GuideTopic.today),
     ],
@@ -4414,7 +4425,7 @@ class _HomeScreenState extends State<HomeScreen>
               ? (l?.homeNeed ?? 'Need')
               : (l?.homeBedTime(clock(d.bedtime.value)) ?? 'Bed ${clock(d.bedtime.value)}'),
           false,
-          () => go(c, const SleepDetail()),
+          () => go(c, const SleepScreen()),
         ),
       );
     }
@@ -4457,6 +4468,10 @@ class _HomeScreenState extends State<HomeScreen>
         Fast(child: alarmDoor(c, a.$1, a.$2, inCard: true)),
       if (isToday)
         Slow(section: HomeSection.core, child: _briefingDoor(c, d)),
+      // With no rings drawn there is no sleep ring to tap.
+      if (d.failedRings.isEmpty &&
+          !RingTrio.has(d, noScores: VitalsOnlyMode.instance.on))
+        _sleepDoor(c, isToday: isToday),
       SetRow(LucideIcons.chartGantt,
           l?.homeBreakdownTitle ?? 'Breakdown of your day',
           sub: l?.homeBreakdownSubtitle ?? 'Hour by hour',
@@ -4472,6 +4487,12 @@ class _HomeScreenState extends State<HomeScreen>
       ]),
     );
   }
+
+  /// The way into sleep on a day that draws no sleep ring: a missed night is
+  /// typed in there, and naps are listed there.
+  Widget _sleepDoor(BuildContext c, {required bool isToday}) => SetRow(
+      LucideIcons.moon, AppLocalizations.of(c)?.tabSleep ?? 'Sleep',
+      onTap: () => go(c, SleepScreen(day: isToday ? null : _day)));
 
   /// Up to two things worth asking, from what this screen already shows. No
   /// question names a number the screen does not.

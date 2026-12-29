@@ -2,7 +2,7 @@
 //
 // Health tells you what your body did. Wellness is where you tell it back.
 // It is no longer a tab: Health pushes it (Mind, Habits, Medication, Cycle),
-// and the Sleep tab shows its sleep plan on its own ([sleepPlanOnly]). The
+// and the Sleep screen shows its sleep plan on its own ([sleepPlanOnly]). The
 // sub-tab indices stay logical (Mind 0, sleep plan 1, Habits 2, Medication 3,
 // Cycle 4) so a deep link to [medsTab] means the same thing it always did.
 //
@@ -57,7 +57,7 @@ import 'quit_tracker.dart';
 
 class WellnessScreen extends StatefulWidget {
   /// Only the sleep plan (need, debt, bedtime, what charged and drained you),
-  /// as a block inside the Sleep tab rather than a page.
+  /// as a block inside the Sleep screen rather than a page.
   final bool sleepPlanOnly;
 
   /// Which section this page is: [habitsTab], [medsTab] or [cycleTab]. Each is
