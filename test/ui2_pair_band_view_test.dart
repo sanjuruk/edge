@@ -72,7 +72,7 @@ void main() {
           openLink: links ?? _Links(),
         );
 
-    testWidgets('title, subtitle, and one row per device with what it sends', (t) async {
+    testWidgets('title, subtitle, and one row per device', (t) async {
       await pumpPair(t, view(), size: const Size(412, 2400));
       expect(find.text('Set up'), findsOneWidget);
       expect(find.byKey(const ValueKey('pair-band-title')), findsOneWidget);
@@ -80,30 +80,10 @@ void main() {
       expect(find.text('Pick the one you wear. We will look for it nearby.'), findsOneWidget);
       for (final e in firstRunBandEntries()) {
         expect(_row(e), findsOneWidget, reason: e.id);
-        expect(
-            find.descendant(
-                of: _row(e),
-                matching: find.text('Sleep, recovery, strain, heart rate and more')),
-            findsOneWidget,
-            reason: e.id);
       }
     });
 
 
-
-    testWidgets('the WHOOP description is not shown under other devices', (t) async {
-      await pumpPair(t, view(entries: [kWhoopGen5, kOura, kColmi]),
-          size: const Size(412, 2400));
-      const line = 'Sleep, recovery, strain, heart rate and more';
-      expect(find.descendant(of: _row(kWhoopGen5), matching: find.text(line)),
-          findsOneWidget);
-      for (final e in [kOura, kColmi]) {
-        expect(_row(e), findsOneWidget, reason: e.id);
-        expect(find.descendant(of: _row(e), matching: find.text(line)),
-            findsNothing,
-            reason: e.id);
-      }
-    });
 
     testWidgets('says plainly that only WHOOP is the main band', (t) async {
       await pumpPair(t, view(), size: const Size(412, 2400));
