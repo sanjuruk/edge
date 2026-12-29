@@ -4219,7 +4219,7 @@
   "@nutritionLogOccasionFix": {
     "description": "Nutrition screen: call-to-action button text to log an eating occasion (used in two empty/low-data states)"
   },
-  "nutritionOccasionsSection": "Occasions",
+  "nutritionOccasionsSection": "Meals",
   "@nutritionOccasionsSection": {
     "description": "Nutrition Today tab: section header above the meal rows"
   },
