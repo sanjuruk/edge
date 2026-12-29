@@ -130,6 +130,6 @@ void main() {
                   children: timelineBody(c, TimelineData(day: '2026-08-14', graph: g))))),
     ));
     expect(find.byType(RangeSlider), findsOneWidget);
-    expect(find.textContaining('1-minute averages'), findsOneWidget);
+    expect(find.text('Drag the handles to zoom in.'), findsOneWidget);
   });
 }
