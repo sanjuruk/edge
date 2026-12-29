@@ -385,7 +385,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         section: _model.key,
         child: RowGroup([
           MetricRow(loc?.homeSteps ?? 'Steps',
-              d.steps == null ? Figure.absent : thousands(d.steps),
+              d.steps == null ? '' : thousands(d.steps),
+              sub: d.steps == null
+                  ? loc?.homeStepsNotRecorded ?? 'Not recorded'
+                  : '',
               usual: mark(d.steps, d.stepsUsual),
               onTap: () => goto(c, const MetricDetail('steps'))),
           if (d.zoneMin != null)
@@ -393,10 +396,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                 '${d.zoneMin}',
                 unit: 'min', onTap: () => _push(c, const ZonesDetail())),
           MetricRow(loc?.homeActiveEnergy ?? 'Active energy',
-              d.kcal == null ? Figure.absent : thousands(d.kcal),
+              d.kcal == null ? '' : thousands(d.kcal),
               unit: d.kcal == null ? '' : 'kcal',
               sub: d.kcalTotal == null
-                  ? ''
+                  ? (d.kcal == null
+                      ? loc?.homeStepsNotRecorded ?? 'Not recorded'
+                      : '')
                   : loc?.homeCaloriesTotal(thousands(d.kcalTotal)) ??
                       '${thousands(d.kcalTotal)} total',
               usual: mark(d.kcal, d.kcalUsual),

@@ -138,11 +138,11 @@ void main() {
     });
     await _pump(t, const LogFoodSheet());
     expect(find.text('Food 0'), findsNothing, reason: 'only five by default');
-    await t.enterText(_field('SEARCH YOUR FOODS'), 'Food 0');
+    await t.enterText(_field('Search your foods'), 'Food 0');
     await _settle(t);
     expect(find.widgetWithText(FoodRow, 'Food 0'), findsOneWidget);
     expect(find.text('Oat porridge'), findsNothing);
-    await t.enterText(_field('SEARCH YOUR FOODS'), 'zzz');
+    await t.enterText(_field('Search your foods'), 'zzz');
     await _settle(t);
     expect(find.text('Nothing you have logged matches that.'), findsOneWidget);
   });
@@ -184,7 +184,7 @@ void main() {
     await t.tap(find.text('Chocolate bar'));
     await t.pumpAndSettle();
     expect(find.text('Edit this entry'), findsOneWidget);
-    await t.enterText(_field('ENERGY (KCAL)'), '480');
+    await t.enterText(_field('Energy (kcal)'), '480');
     await t.tap(find.descendant(
         of: find.byType(LogFoodSheet), matching: find.text('Dinner')));
     await t.pump();

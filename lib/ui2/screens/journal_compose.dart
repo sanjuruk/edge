@@ -69,6 +69,18 @@ class _JournalComposeState extends State<_JournalEditor> {
   // water, caffeine and alcohol stay on the calendar day (see settings copy)
   late final String _intakeDay = widget.date ?? dayLabelOf(_now);
   static const _intakeKeys = {'water_ml', 'caffeine_mg', 'alcohol_units'};
+
+  /// Tags that ask what a field above them already asks.
+  static const _tagFields = {
+    'caffeine': 'caffeine_mg',
+    'alcohol': 'alcohol_units',
+    'stress': 'stress',
+    'screens late': 'screens_min',
+  };
+
+  /// One question once. A tag already on the day stays, so it can be removed.
+  bool _offerTag(String t) =>
+      _tags.contains(t) || !_specs.any((s) => s.key == _tagFields[t]);
   final _note = TextEditingController();
 
   List<JournalFieldSpec> _specs = const [];
@@ -478,7 +490,7 @@ class _JournalComposeState extends State<_JournalEditor> {
                             spacing: S.x2,
                             runSpacing: S.x2,
                             children: [
-                              for (final t in kJournalPresetTags)
+                              for (final t in kJournalPresetTags.where(_offerTag))
                                 Pressable(
                                   onTap: () => setState(
                                     () => _tags.contains(t)
@@ -684,15 +696,19 @@ class FieldStepper extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  spec.custom ? spec.label : uiText(c, spec.label),
+                  fieldName,
+                  // A blank row says so to a screen reader only: drawn, it was
+                  // the same two words on every line of the page.
+                  semanticsLabel: v == null
+                      ? '$fieldName, ${l?.journalComposeNotLogged ?? 'Not logged'}'
+                      : null,
                   style: F.body.copyWith(color: p.ink),
                 ),
-                Text(
-                  v == null
-                      ? (l?.journalComposeNotLogged ?? 'Not logged')
-                      : spec.formatWithUnit(v),
-                  style: F.over.copyWith(color: p.ink3),
-                ),
+                if (v != null)
+                  Text(
+                    spec.formatWithUnit(v),
+                    style: F.over.copyWith(color: p.ink3),
+                  ),
                 if (v != null && v > 0 && onTime != null)
                   Pressable(
                     semanticLabel:
@@ -804,7 +820,7 @@ class OsTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label.toUpperCase(), style: F.over.copyWith(color: p.ink3)),
+        Text(label, style: F.cap.copyWith(color: p.ink2)),
         const SizedBox(height: S.x2),
         _guided(Container(
           padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
@@ -902,14 +918,13 @@ class _WeightRow extends StatelessWidget {
                   children: [
                     Text(l?.journalComposeWeightLabel ?? 'Weight',
                         style: F.body.copyWith(color: p.ink)),
-                    Text(
-                      v == null
-                          ? (l?.journalComposeNotEntered ?? 'Not entered')
-                          : (l?.journalComposeEnteredNotMeasured(
-                                  u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v)) ??
-                              '${u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v)} · entered, not measured'),
-                      style: F.over.copyWith(color: p.ink3),
-                    ),
+                    if (v != null)
+                      Text(
+                        l?.journalComposeEnteredNotMeasured(
+                                u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v)) ??
+                            '${u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v)} · entered, not measured',
+                        style: F.over.copyWith(color: p.ink3),
+                      ),
                   ],
                 ),
               ),

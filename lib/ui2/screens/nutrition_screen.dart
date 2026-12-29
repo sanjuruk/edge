@@ -375,7 +375,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
           protein,
         ],
         Section(
-          l?.nutritionOccasionsSection ?? 'Occasions',
+          l?.nutritionOccasionsSection ?? 'Meals',
           Surface(
             pad: const EdgeInsets.symmetric(horizontal: S.x4),
             child: Column(
@@ -1018,12 +1018,8 @@ class MealRow extends StatelessWidget {
                     _mealLabel(c, meal),
                     style: F.body.copyWith(color: p.ink),
                   ),
-                  Text(
-                    entries.isEmpty && held
-                        ? ''
-                        : entries.isEmpty
-                        ? (l?.nutritionNotLogged ?? 'Not logged')
-                        : total == null
+                  if (entries.isNotEmpty) Text(
+                    total == null
                         ? (l?.nutritionLoggedNoEnergy(entries.length) ??
                             '${entries.length} logged · energy not recorded')
                         : '${anyUnknown ? (l?.nutritionAtLeastPrefix ?? 'at least ') : ''}'
@@ -1135,16 +1131,6 @@ class _WaterRow extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(l?.nutritionWaterLabel ?? 'Water', style: F.body.copyWith(color: p.ink)),
-            Text(
-              held
-                  ? ''
-                  : ml == null
-                  ? (l?.nutritionNotLogged ?? 'Not logged')
-                  : (l?.nutritionTapToChange ?? 'Tap − or + to change'),
-              style: F.over.copyWith(color: p.ink3),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
           ]),
         ),
         _WaterStep(LucideIcons.minus, onDown),
