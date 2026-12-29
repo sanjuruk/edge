@@ -350,7 +350,11 @@ class _PlaceholderContext extends PaintingContext {
           kind: skeletonKindOfPlot(plot),
           rect: offset & child.size,
           section: 0,
-          color: mutedGuideColor(plot.guideLineColor),
+          // While loading it is the real track, so the arc draws into it and no
+          // full ring of color flashes first.
+          color: t.maskValues && plot is GuideRing
+              ? t.palette.track
+              : mutedGuideColor(plot.guideLineColor),
         ),
       ], offset & child.size);
       return;

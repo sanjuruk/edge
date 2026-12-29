@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openstrap_edge/health/health_export.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/theme/theme_controller.dart';
@@ -44,17 +45,19 @@ void main() {
   testWidgets('the health store row is on Connections and opens its screen',
       (t) async {
     final app = AppState.forTesting();
+    // Named after the machine the tests run on, not the test's platform.
+    final store = app.healthStoreName;
     addTearDown(app.dispose);
     await pump(t, app: app);
-    expect(find.text('Health Connect'), findsOneWidget);
+    expect(find.text(store), findsOneWidget);
     // Said once: the value beside the name, not a line under it as well.
     expect(
         find.descendant(
             of: find.ancestor(
-                of: find.text('Health Connect'), matching: find.byType(SetRow)),
+                of: find.text(store), matching: find.byType(SetRow)),
             matching: find.text('Off')),
         findsOneWidget);
-    await t.tap(find.text('Health Connect'));
+    await t.tap(find.text(store));
     await t.pumpAndSettle();
     expect(find.byType(HealthStoreScreen), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
@@ -63,6 +66,6 @@ void main() {
       (t) async {
     await pump(t);
     expect(find.byType(ConnectedApps), findsOneWidget);
-    expect(find.text('Health Connect'), findsNothing);
+    expect(find.text(HealthExporter.storeName), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

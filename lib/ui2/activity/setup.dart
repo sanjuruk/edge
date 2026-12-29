@@ -679,10 +679,11 @@ class _ActivitySetupState extends State<ActivitySetup> {
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: S.x3),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-              color: on ? p.fill(C.green) : p.card2, borderRadius: R.rPill),
+          decoration: on
+              ? p.picked(C.green)
+              : BoxDecoration(color: p.card2, borderRadius: R.rPill),
           child: Text(label,
-              style: F.cap.copyWith(color: on ? p.inkOnFill : p.ink)),
+              style: F.cap.copyWith(color: on ? p.tint : p.ink)),
         ),
       );
 

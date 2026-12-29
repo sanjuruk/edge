@@ -106,6 +106,25 @@ void main() {
         await t.tap(add.last);
         await t.pump(const Duration(milliseconds: 400));
         await t.enterText(find.byType(TextField), 'Vitamin D');
+        // As tall as its one field, not as the screen (2400 here).
+        expect(
+            t.getBottomLeft(find.text('Add').last).dy -
+                t.getTopLeft(find.byType(TextField)).dy,
+            lessThan(200));
+        // A finger on Add keeps the keyboard: when it went, the dialog moved
+        // out from under the finger and nothing was added.
+        final finger =
+            await t.startGesture(t.getCenter(find.text('Add').last));
+        await t.pump();
+        expect(
+            t
+                .state<EditableTextState>(find.byType(EditableText))
+                .widget
+                .focusNode
+                .hasFocus,
+            isTrue);
+        await finger.cancel();
+        await t.pump();
         await closes(t, 'Add');
       });
 

@@ -437,8 +437,39 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   Future<void> _openSession(
       BuildContext c, _PastWorkout w, double? weightKg) async {
     final r = await _detailOf(c.read<AppState>(), w);
-    if (c.mounted) await _push(c, ActivitySummary(r, weightKg: weightKg));
+    if (!c.mounted) return;
+    final retime = _retimeOf(c, w);
+    await _push(
+        c,
+        ActivitySummary(r,
+            weightKg: weightKg,
+            // The summary shows the old window, so it closes first.
+            onRetime: retime == null
+                ? null
+                : () {
+                    Navigator.of(c).pop();
+                    retime();
+                  }));
   }
+
+  /// Corrects a session's window. A retime is a re-score over the new window,
+  /// so it is offered only where there is something of ours to re-score: an
+  /// imported row's times belong to the app that recorded it, and this band
+  /// measured nothing across them.
+  VoidCallback? _retimeOf(BuildContext c, _PastWorkout w) =>
+      w.importedFrom != null || w.id.isEmpty
+          ? null
+          : () => _push(
+                c,
+                LogWorkout(
+                  sessionId: w.id,
+                  start: w.start,
+                  end: w.start.add(w.duration),
+                  activity: w.activity,
+                  title: AppLocalizations.of(c)?.workoutFixTimes ??
+                      'Fix the times',
+                ),
+              );
 
   /// Kilos moved per day over the same seven slots the strain bars use.
   ///
@@ -1008,22 +1039,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                       if (mounted) reload();
                     }
                   : null,
-              // A retime is a re-score over the new window, so it is offered
-              // only where there is something of ours to re-score: an imported
-              // row's times belong to the app that recorded it, and this band
-              // measured nothing across them.
-              onRetime: w.importedFrom == null && w.id.isNotEmpty
-                  ? () => _push(
-                        c,
-                        LogWorkout(
-                          sessionId: w.id,
-                          start: w.start,
-                          end: w.start.add(w.duration),
-                          activity: w.activity,
-                          title: loc?.workoutFixTimes ?? 'Fix the times',
-                        ),
-                      )
-                  : null),
+              onRetime: _retimeOf(c, w)),
           const SizedBox(height: S.x3),
         ],
       ],
@@ -1122,25 +1138,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     return [
       Surface(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // ONE ROW in the parent card — no nested box: tick = hourly sweep,
-          // ↻ = fetch NOW (only meaningful while the tick is on). The
+          // ONE ROW in the parent card — no nested box: the switch is the hourly
+          // sweep, ↻ fetches NOW. The
           // refresh tap is the only thing that ever prompts for access.
           Row(
             children: [
-              Pressable(
-                semanticLabel: _autoImport
-                    ? (loc?.workoutAutoImportOnLabel ??
-                        'Auto-import on. Tap to turn off.')
-                    : (loc?.workoutAutoImportOffLabel ??
-                        'Auto-import off. Tap to turn on.'),
-                onTap: () => _setAutoImport(!_autoImport),
-                child: Icon(
-                  _autoImport ? LucideIcons.circleCheckBig : LucideIcons.circle,
-                  size: 22,
-                  color: _autoImport ? p.on(C.domMove) : p.ink3,
-                ),
-              ),
-              const SizedBox(width: S.x3),
               Expanded(
                 child: Text(
                     loc?.workoutImportFromStore(storeName) ??
@@ -1156,8 +1158,17 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                   child: _importing
                       ? Icon(LucideIcons.refreshCw, size: 18, color: p.ink3)
                       : Icon(LucideIcons.refreshCw,
-                          size: 18, color: p.on(C.domMove)),
+                          size: 18, color: p.ink2),
                 ),
+              ),
+              Semantics(
+                label: _autoImport
+                    ? (loc?.workoutAutoImportOnLabel ??
+                        'Auto-import on. Tap to turn off.')
+                    : (loc?.workoutAutoImportOffLabel ??
+                        'Auto-import off. Tap to turn on.'),
+                child: Switch.adaptive(
+                    value: _autoImport, onChanged: _setAutoImport),
               ),
             ],
           ),

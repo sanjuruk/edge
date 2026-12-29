@@ -467,23 +467,17 @@ class _IconRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: S.x3),
       child: Row(children: [
-        Container(
-          width: 32,
-          height: 32,
-          alignment: Alignment.center,
-          decoration:
-              BoxDecoration(color: p.wash(C.indigo), borderRadius: R.rSm),
-          child: Icon(LucideIcons.image, size: 16, color: p.on(C.indigo)),
-        ),
+        Icon(LucideIcons.image, size: 20, color: p.ink2),
         const SizedBox(width: S.x3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(l?.settingsIconRowTitle ?? 'Icon',
-                style: F.body.copyWith(color: p.ink)),
+                style: F.body
+                    .copyWith(color: p.ink, fontWeight: FontWeight.w600)),
             // The cost, stated where the choice is made. iOS shows its own
             // alert on every change and there is no way to turn that off.
             Text(l?.settingsIconRowConfirmHint ?? 'iPhone will ask you to confirm',
-                style: F.over.copyWith(color: p.ink3)),
+                style: F.cap.copyWith(color: p.ink3)),
           ]),
         ),
         const SizedBox(width: S.x2),
@@ -1091,7 +1085,7 @@ class MoreSettingsView extends StatelessWidget {
                 // on the Profile screen — because two doors to one form is how
                 // a user ends up unsure which one is the real setting.
                 if (show(SettingsSection.band))
-                settingsGroup(c, l?.settingsGroupTheBand ?? 'The band', [
+                settingsGroup(c, sec == null ? (l?.settingsGroupTheBand ?? 'The band') : null, [
                   if (hasBand) ...[
                   SetRow(LucideIcons.alarmClock,
                       l?.settingsAlarmRowTitle ?? 'Alarm',
@@ -1277,7 +1271,7 @@ class MoreSettingsView extends StatelessWidget {
                 // How metrics are worked out: experimental algorithms, step
                 // sources and calibration, and re-scoring stored days.
                 if (show(SettingsSection.analytics))
-                settingsGroup(c, l?.profileSettingsAnalytics ?? 'Analytics', [
+                settingsGroup(c, sec == null ? (l?.profileSettingsAnalytics ?? 'Analytics') : null, [
                   SetRow(LucideIcons.moonStar,
                       l?.settingsSleepHmmRowTitle ??
                           'Experimental sleep staging (HMM)',
@@ -1318,7 +1312,7 @@ class MoreSettingsView extends StatelessWidget {
                         onTap: reanalyzing ? null : onReanalyze),
                 ]),
                 if (show(SettingsSection.data))
-                settingsGroup(c, l?.settingsGroupData ?? 'Data', [
+                settingsGroup(c, sec == null ? (l?.settingsGroupData ?? 'Data') : null, [
                   if (sec == null)
                     SetRow(LucideIcons.download,
                         l?.settingsExportBackupImportRowTitle ??
@@ -1355,7 +1349,7 @@ class MoreSettingsView extends StatelessWidget {
                   ],
                 ]),
                 if (show(SettingsSection.privacy))
-                settingsGroup(c, l?.settingsGroupPrivacy ?? 'Privacy', [
+                settingsGroup(c, sec == null ? (l?.settingsGroupPrivacy ?? 'Privacy') : null, [
                   SetRow(LucideIcons.bug,
                       l?.settingsCrashReportsRowTitle ?? 'Crash reports',
                       sub: l?.settingsCrashReportsRowSub ??
@@ -1376,8 +1370,7 @@ class MoreSettingsView extends StatelessWidget {
                   SetRow(LucideIcons.lock,
                       l?.settingsAppLockRowTitle ?? 'App lock',
                       sub: l?.settingsAppLockRowSub ??
-                          'Ask for Face ID, fingerprint or passcode when '
-                              'the app opens',
+                          "Uses your phone's screen lock when the app opens",
                       toggle: appLock,
                       onTap: onToggleAppLock),
                   if (showHealthShare)
@@ -1407,7 +1400,7 @@ class MoreSettingsView extends StatelessWidget {
                         onTap: onToggleUpdateChecks),
                 ]),
                 if (show(SettingsSection.advanced))
-                settingsGroup(c, l?.settingsGroupAdvanced ?? 'Advanced', [
+                settingsGroup(c, sec == null ? (l?.settingsGroupAdvanced ?? 'Advanced') : null, [
                   SetRow(LucideIcons.workflow,
                       l?.settingsTaskerShortcutsRowTitle ??
                           'Tasker and Shortcuts',

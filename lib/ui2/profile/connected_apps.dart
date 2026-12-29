@@ -344,9 +344,11 @@ class _ConnectedAppsState extends State<ConnectedApps> {
                 if (app != null)
                   settingsGroup(c, AppLocalizations.of(c)?.healthTitle ?? 'Health', [
                     SetRow(LucideIcons.heartPulse, app.healthStoreName,
-                        sub: healthStoreSub(c, app.healthSyncEnabled,
-                            app.healthState, app.healthStoreName,
-                            app.healthPermissions),
+                        // Off says it once, on the right.
+                        sub: app.healthSyncEnabled
+                            ? healthStoreSub(c, true, app.healthState,
+                                app.healthStoreName, app.healthPermissions)
+                            : '',
                         value: app.healthSyncEnabled ? on : off,
                         onTap: () => goto(c, const HealthStoreScreen())),
                   ]),
@@ -369,7 +371,7 @@ class _ConnectedAppsState extends State<ConnectedApps> {
                 ]),
                 settingsGroup(c, t('Coach context'), [
                   SetRow(LucideIcons.cloudSun, t('Weather and air'),
-                      sub: t('Lets the coach check weather, air quality and pollen, adds a heat or air note to outdoor workouts, and compares your nights after bad-air days in Health. $kWeatherAttribution'),
+                      sub: t('For the coach, outdoor workouts and your nights. $kWeatherAttribution'),
                       toggle: _weather,
                       chevron: false,
                       onTap: _tapWeather),

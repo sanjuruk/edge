@@ -184,9 +184,20 @@ void paintRingBar(Canvas canvas, Size size,
   canvas.clipPath(Path()..addOval(outer));
   if (once) canvas.saveLayer(outer.inflate(1), Paint());
 
-  void disc(Color color, double s, [double grow = 0]) => canvas.drawCircle(
+  void disc(Color color, double s, double grow) => canvas.drawCircle(
       pt(s),
       half + grow,
+      Paint()
+        ..color = color
+        ..blendMode = mode);
+
+  // The outward half of a round end, reaching a little under its own band. A
+  // whole disc of one colour would show as a dot on the shaded band.
+  void cap(Color color, double s, {bool start = false}) => canvas.drawArc(
+      Rect.fromCircle(center: pt(s), radius: half),
+      -pi / 2 + 2 * pi * s + (start ? pi : 0) - .1,
+      pi + .2,
+      false,
       Paint()
         ..color = color
         ..blendMode = mode);
@@ -217,10 +228,10 @@ void paintRingBar(Canvas canvas, Size size,
     }
     // The start cap goes under the end caps: at 100% the last one closes the ring.
     if (from <= start && (short || over)) {
-      disc(colourAt(segs.first, start), start);
+      cap(colourAt(segs.first, start), start, start: true);
     }
     for (final p in shown) {
-      disc(colourAt(p, p.to), p.to);
+      cap(colourAt(p, p.to), p.to);
     }
   }
 

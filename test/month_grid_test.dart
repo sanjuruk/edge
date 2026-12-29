@@ -52,6 +52,11 @@ void main() {
       expect(r.higherBetter, isTrue);
     });
 
+    test('the day in progress is not set against whole days', () {
+      final all = pts([0.2, 9, 8]);
+      expect([for (final p in finishedDays(all, DateTime.now())) p.v], [9, 8]);
+    });
+
     test('strain has no better side', () {
       final r = gridRow(
           'strain', pts(List<double>.generate(30, (i) => 5 + i % 7)));

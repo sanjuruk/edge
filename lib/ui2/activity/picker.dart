@@ -157,14 +157,13 @@ class _ActivityPickerState extends State<ActivityPicker> {
                 Icon(LucideIcons.search, size: 17, color: p.ink3),
                 const SizedBox(width: S.x2),
                 Expanded(
-                  // Labelled and focused: this screen's entire purpose is the
-                  // search, and a hint-only field announces nothing once a
-                  // character is in it.
+                  // Labelled: a hint-only field announces nothing once a
+                  // character is in it. Not focused: the keyboard would cover
+                  // the categories under it.
                   child: GuideBox(child: Semantics(
                     label: l?.activityPickerSearchLabel ?? 'Search activities',
                     textField: true,
                     child: TextField(
-                      autofocus: true,
                       onChanged: (v) => setState(() => q = v),
                       style: F.body.copyWith(color: p.ink),
                       cursorColor: p.on(C.purple),

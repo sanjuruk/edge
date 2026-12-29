@@ -174,7 +174,6 @@ private struct SmallView: View {
         VitalRow(kind: k, entry: entry)
       }
     }
-    .padding(12)
   }
 }
 
@@ -199,7 +198,6 @@ private struct MediumView: View {
           .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
-    .padding(14)
   }
 }
 

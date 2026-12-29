@@ -1655,14 +1655,6 @@
       }
     }
   },
-  "phoneImportMovedTitle": "Height, weight and workouts moved",
-  "@phoneImportMovedTitle": {
-    "description": "Status card title: moved features."
-  },
-  "phoneImportMovedBody": "Height and weight are on Edit profile now, and workouts this phone recorded are on Workout, under History. Each one sits on the screen it fills.",
-  "@phoneImportMovedBody": {
-    "description": "Status card body: moved features."
-  },
   "phoneImportRhrDenied": "{store} did not grant resting heart rate. Nothing was read.",
   "@phoneImportRhrDenied": {
     "description": "Permission denied message.",
@@ -8541,15 +8533,6 @@
   "@wellnessPickAtLeastOneDay": {
     "description": "Validation hint when no weekday is selected in the schedule picker"
   },
-  "wellnessDueDays": "Due {days}.",
-  "@wellnessDueDays": {
-    "description": "Schedule picker summary of which days the dose is due",
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "wellnessMoreForMed": "More for {label}",
   "@wellnessMoreForMed": {
     "description": "Accessibility label for the overflow/more menu button on a medication row",
@@ -11978,7 +11961,7 @@
   "@settingsAppLockRowTitle": {
     "description": "Settings row title toggling the Face ID / fingerprint / passcode lock"
   },
-  "settingsAppLockRowSub": "Ask for Face ID, fingerprint or passcode when the app opens",
+  "settingsAppLockRowSub": "Uses your phone's screen lock when the app opens",
   "@settingsAppLockRowSub": {
     "description": "Settings row subtitle for the app-lock toggle"
   },

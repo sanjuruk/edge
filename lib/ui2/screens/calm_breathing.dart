@@ -728,7 +728,9 @@ class _Setup extends StatelessWidget {
                         const SizedBox(height: S.x1),
                         Text(
                           b.description,
-                          style: F.cap.copyWith(color: p.ink3, height: 1.4),
+                          style: F.cap.copyWith(
+                              color: b.key == pattern.key ? p.ink2 : p.ink3,
+                              height: 1.4),
                         ),
                       ],
                     ),
@@ -757,15 +759,15 @@ class _Setup extends StatelessWidget {
                             l?.calmBreathingMinutesSemantic(m) ?? '$m minutes',
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: S.x3),
-                          decoration: BoxDecoration(
-                            color: m == minutes ? p.fill(C.domMind) : p.card,
-                            borderRadius: R.rMd,
-                          ),
+                          decoration: m == minutes
+                              ? p.picked(C.domMind, radius: R.rMd)
+                              : BoxDecoration(
+                                  color: p.card, borderRadius: R.rMd),
                           child: Center(
                             child: Text(
                               l?.calmBreathingMinutesAbbrev(m) ?? '$m min',
                               style: F.body.copyWith(
-                                color: m == minutes ? p.inkOnFill : p.ink2,
+                                color: m == minutes ? p.tint : p.ink2,
                               ),
                             ),
                           ),

@@ -1207,50 +1207,13 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                         const SizedBox(height: S.x3),
                         // 7 circular weekday buttons on ONE even horizontal
                         // row (Apple Sleep Schedule style — never wraps).
-                        Row(
-                          children: [
-                            for (var d = 1; d <= 7; d++)
-                              Expanded(
-                                child: Center(
-                                  child: Semantics(
-                                    selected: isRecurring && _days.contains(d),
-                                    child: Pressable(
-                                      semanticLabel: weekdayShortName(d, l),
-                                      onTap: () => setState(() {
-                                        _days.contains(d)
-                                            ? _days.remove(d)
-                                            : _days.add(d);
-                                        _error = null;
-                                      }),
-                                      child: Container(
-                                        width: 36,
-                                        height: 36,
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color:
-                                              isRecurring && _days.contains(d)
-                                                  ? p.fill(C.domSleep)
-                                                  : p.card2,
-                                        ),
-                                        child: Text(
-                                          weekdayShortName(d, l)
-                                              .characters
-                                              .first,
-                                          style: F.cap.copyWith(
-                                            color: isRecurring &&
-                                                    _days.contains(d)
-                                                ? p.inkOnFill
-                                                : p.ink2,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
+                        WeekdayRow(
+                          picked: isRecurring ? _days.toSet() : const {},
+                          color: C.domSleep,
+                          onTap: (d) => setState(() {
+                            _days.contains(d) ? _days.remove(d) : _days.add(d);
+                            _error = null;
+                          }),
                         ),
                         const SizedBox(height: S.x3),
                         Wrap(

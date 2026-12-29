@@ -76,8 +76,9 @@ private struct Figure: View {
           Text("\(value)").font(SW.num(24)).foregroundStyle(accent)
           Text(unit).font(SW.cap).foregroundStyle(p.ink3)
         }
+        .lineLimit(1).minimumScaleFactor(0.7)
         if !against.isEmpty {
-          Text(against).font(SW.cap).foregroundStyle(p.ink3).lineLimit(1)
+          Text(against).font(SW.cap).foregroundStyle(p.ink3).lineLimit(1).minimumScaleFactor(0.7)
         }
       } else {
         Text("Not measured").font(SW.body).foregroundStyle(p.ink2)
@@ -113,7 +114,6 @@ private struct OvernightSmallView: View {
       }
       Spacer(minLength: 0)
     }
-    .padding(12)
   }
 }
 

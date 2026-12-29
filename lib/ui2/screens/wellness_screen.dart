@@ -1185,6 +1185,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
             controller: ctrl,
             label: l?.wellnessNameLabel ?? 'Name',
             hint: hint,
+            autofocus: true,
           ),
           actions: [
             FormAction(
@@ -1397,49 +1398,12 @@ Future<List<int>?> pickHabitDays(
                   ],
                 ),
                 const SizedBox(height: S.x3),
-                Wrap(
-                  spacing: S.x2,
-                  runSpacing: S.x2,
-                  children: [
-                    for (var d = 1; d <= 7; d++)
-                      Semantics(
-                        selected: picked.contains(d),
-                        child: Pressable(
-                          semanticLabel: weekdayShortName(d, l),
-                          onTap: () => setSheet(() {
-                            picked.contains(d)
-                                ? picked.remove(d)
-                                : picked.add(d);
-                          }),
-                          child: Container(
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: S.x4,
-                              vertical: S.x2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: picked.contains(d)
-                                  ? p.wash(C.domMind)
-                                  : p.card2,
-                              borderRadius: R.rPill,
-                              border: Border.all(
-                                color: picked.contains(d)
-                                    ? p.on(C.domMind)
-                                    : p.line,
-                              ),
-                            ),
-                            child: Text(
-                              weekdayShortName(d, l),
-                              style: F.cap.copyWith(
-                                color: picked.contains(d)
-                                    ? p.on(C.domMind)
-                                    : p.ink2,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                WeekdayRow(
+                  picked: picked,
+                  color: C.domMind,
+                  onTap: (d) => setSheet(() {
+                    picked.contains(d) ? picked.remove(d) : picked.add(d);
+                  }),
                 ),
                 const SizedBox(height: S.x5),
                 BigButton(
@@ -1537,46 +1501,12 @@ Future<MedSchedule?> pickMedSchedule(
                 style: F.over.copyWith(color: p.ink3),
               ),
               const SizedBox(height: S.x2),
-              Wrap(
-                spacing: S.x2,
-                runSpacing: S.x2,
-                children: [
-                  for (var d = 1; d <= 7; d++)
-                    Semantics(
-                      selected: picked.contains(d),
-                      child: Pressable(
-                      semanticLabel: weekdayShortName(d, l),
-                      onTap: () => setSheet(() {
-                        picked.contains(d) ? picked.remove(d) : picked.add(d);
-                      }),
-                      child: Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: S.x4,
-                          vertical: S.x2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: picked.contains(d)
-                              ? p.wash(C.domMind)
-                              : p.card2,
-                          borderRadius: R.rPill,
-                          border: Border.all(
-                            color: picked.contains(d)
-                                ? p.on(C.domMind)
-                                : p.line,
-                          ),
-                        ),
-                        child: Text(
-                          weekdayShortName(d, l),
-                          style: F.cap.copyWith(
-                            color: picked.contains(d)
-                                ? p.on(C.domMind)
-                                : p.ink2,
-                          ),
-                        ),
-                      ),
-                    )),
-                ],
+              WeekdayRow(
+                picked: picked,
+                color: C.domMind,
+                onTap: (d) => setSheet(() {
+                  picked.contains(d) ? picked.remove(d) : picked.add(d);
+                }),
               ),
               const SizedBox(height: S.x3),
               // A schedule with no days is not a schedule. Saying so beats
@@ -1584,13 +1514,11 @@ Future<MedSchedule?> pickMedSchedule(
               Text(
                 picked.isEmpty
                     ? (l?.wellnessPickAtLeastOneDay ?? 'Pick at least one day.')
-                    : (l?.wellnessDueDays(_daysLabel(c, picked.toList())) ??
-                        'Due ${_daysLabel(c, picked.toList()).toLowerCase()}.'),
+                    : _daysLabel(c, picked.toList()),
                 style: F.cap.copyWith(color: p.ink3),
               ),
               const SizedBox(height: S.x4),
               Pressable(
-                semanticLabel: l?.wellnessRemindMe ?? 'Remind me',
                 onTap: () => setSheet(() => remindMe = !remindMe),
                 child: Container(
                   padding: const EdgeInsets.all(S.x4),
@@ -1766,11 +1694,12 @@ class _Check extends StatelessWidget {
       height: 28,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: on ? p.fill(C.green) : p.card2,
-        border: on ? null : Border.all(color: p.line, width: 1.6),
+        color: on ? p.glass(C.green).fill[1] : p.card2,
+        border: Border.all(
+            color: on ? p.glass(C.green).rim : p.line, width: 1.6),
       ),
       child: on
-          ? Icon(LucideIcons.check, size: 15, color: p.inkOnFill)
+          ? Icon(LucideIcons.check, size: 15, color: p.tint)
           : const SizedBox.shrink(),
     );
     if (onTap == null) return box;

@@ -385,6 +385,12 @@ Map<String, Widget> componentCases() => {
         Pill('Estimated', C.yellow, icon: LucideIcons.circleDashed),
         Pill('Relative', C.purple),
       ]),
+      'pick_pill': Wrap(spacing: S.x2, runSpacing: S.x2, children: [
+        PickPill('Sleep', picked: true, onTap: () {}),
+        PickPill('Workout', picked: false, onTap: () {}),
+      ]),
+      'weekday_row': WeekdayRow(
+          picked: const {1, 2, 3, 4, 5}, color: C.green, onTap: (_) {}),
       'big_button': Column(children: [
         BigButton('Start workout', icon: LucideIcons.play, onTap: () {}),
         const SizedBox(height: S.x3),

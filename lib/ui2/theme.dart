@@ -115,7 +115,7 @@ class C {
   static const domHealth = blue;
   static const domFood = orange;
   static const domMove = purple;
-  static const domMind = teal;
+  static const domMind = green;
 
   /// Every accent the contrast test sweeps. Adding a colour above without
   /// adding it here means it ships unverified.
@@ -169,7 +169,13 @@ class P {
   /// solving against, and five of six accents measured 4.30–4.49 there. The
   /// solver only ever nudges toward the page ink, so clearing the second
   /// surface cannot un-clear the first.
-  Color on(Color accent) {
+  ///
+  /// Green is the ink of the green [glass] buttons, so a link, a picked choice
+  /// and the button under it are one green. [mark] keeps the raw one for rings.
+  Color on(Color accent) =>
+      accent == C.green ? glass(accent).ink : _on(accent);
+
+  Color _on(Color accent) {
     final toward = dark ? ink : C.n900;
     final flat = _solve(accent, toward, card2, dark);
     return _solve(flat, toward, Color.alphaBlend(wash(accent), card2), dark);
@@ -178,7 +184,7 @@ class P {
   /// [accent] as a ring arc, never text: the dark theme's colour in both
   /// themes. On a white card it can fall below 3:1, so the number under the
   /// ring carries the reading.
-  Color mark(Color accent) => const P(true).on(accent);
+  Color mark(Color accent) => const P(true)._on(accent);
 
   /// Text and marks you can press, and the choice that is picked. One color
   /// for all of them, so the others stay free to mean data.
@@ -187,6 +193,11 @@ class P {
   /// [accent] rendered as a FILLED surface under [inkOnFill], darkened until
   /// white text on it clears [_aa]. Buttons, chips, CTA badges.
   Color fill(Color accent) => _solve(accent, const Color(0xFF000000), C.white, false);
+
+  /// The track of a switch that is on. The thumb's place says it too, so this
+  /// needs no text contrast and can stay as light as the buttons.
+  Color get switchOn =>
+      Color.alphaBlend(C.green.withValues(alpha: .8), card);
 
   /// A tinted wash of [accent] — the InsightCard / Pill / active-tab
   /// background. Never carries text of its own colour; pair it with [on].
@@ -211,6 +222,17 @@ class P {
       rim: tint(dark ? .55 : .42),
       // The stop nearest the ink's own lightness is the hardest to read on.
       ink: _solve(label ?? accent, dark ? ink : C.n900, fill[dark ? 0 : 1], dark),
+    );
+  }
+
+  /// The picked one of several choices: [accent]'s glass, flat. Text on it is
+  /// `glass(accent).ink`.
+  BoxDecoration picked(Color accent, {BorderRadius radius = R.rPill}) {
+    final g = glass(accent);
+    return BoxDecoration(
+      color: g.fill[1],
+      borderRadius: radius,
+      border: Border.all(color: g.rim),
     );
   }
 
@@ -842,14 +864,20 @@ ThemeData buildTheme(Brightness b) {
     // A field's error or hint wraps at large text instead of being cut off.
     inputDecorationTheme: const InputDecorationThemeData(
         errorMaxLines: 4, helperMaxLines: 4),
-    // Android's switch; iPhone's draws itself.
+    // Text on the page, so the tint solved for text: [primary] is solved as a
+    // fill and is too dim to read on a dark page.
+    textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+            foregroundColor: p.tint, disabledForegroundColor: p.ink3)),
+    // Both phones' switches in the app's green; iPhone's own is brighter.
+    adaptations: [_SwitchGreen(p)],
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateColor.resolveWith((states) =>
           states.contains(WidgetState.selected) ? p.inkOnFill : p.ink3),
       trackColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.fill(C.green) : p.track),
+          states.contains(WidgetState.selected) ? p.switchOn : p.track),
       trackOutlineColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.fill(C.green) : p.ink3),
+          states.contains(WidgetState.selected) ? p.switchOn : p.ink3),
     ),
     timePickerTheme: TimePickerThemeData(
       backgroundColor: p.card,
@@ -903,4 +931,21 @@ ThemeData buildTheme(Brightness b) {
         e.key: _Gated(e.value),
     }),
   );
+}
+
+/// iPhone's switch ignores [SwitchThemeData] unless an adaptation hands it one.
+class _SwitchGreen extends Adaptation<SwitchThemeData> {
+  final P p;
+  const _SwitchGreen(this.p);
+
+  @override
+  SwitchThemeData adapt(ThemeData theme, SwitchThemeData defaultValue) =>
+      switch (theme.platform) {
+        TargetPlatform.iOS || TargetPlatform.macOS => SwitchThemeData(
+            trackColor: WidgetStateProperty.resolveWith((states) =>
+                states.contains(WidgetState.selected)
+                    ? p.switchOn
+                    : null)),
+        _ => defaultValue,
+      };
 }

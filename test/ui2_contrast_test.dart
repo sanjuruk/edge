@@ -25,6 +25,30 @@ import 'package:openstrap_edge/ui2/theme.dart';
 const _aa = 4.5;
 
 void main() {
+  test('one green for links, picked choices and buttons; rings keep theirs', () {
+    for (final p in const [P(false), P(true)]) {
+      expect(p.tint, p.glass(C.green).ink);
+      expect(p.on(C.domMind), p.tint);
+      expect(p.mark(C.green), C.green);
+      final box = p.picked(C.green);
+      expect(box.color, p.glass(C.green).fill[1]);
+      expect((box.border! as Border).top.color, p.glass(C.green).rim);
+    }
+  });
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('a switch that is on is the app green on ${platform.name}',
+        (t) async {
+      await t.pumpWidget(MaterialApp(
+        theme: buildTheme(Brightness.dark).copyWith(platform: platform),
+        home: Material(
+            child: Switch.adaptive(value: true, onChanged: (_) {})),
+      ));
+      final green = const P(true).switchOn;
+      expect(find.byType(Switch), paints..rrect(color: green));
+    });
+  }
+
   final themes = {'light': const P(false), 'dark': const P(true)};
 
   // The tokens' own luminance/contrast maths, checked against the two anchors
@@ -209,8 +233,9 @@ void main() {
       const light = P(false), dark = P(true);
       expect(Hypnogram.cols(light), Hypnogram.cols(dark));
       for (final a in C.all) {
-        expect(light.mark(a), dark.on(a));
-        expect(dark.mark(a), dark.on(a));
+        // Green text follows the buttons; rings keep the raw green.
+        if (a != C.green) expect(dark.mark(a), dark.on(a));
+        expect(light.mark(a), dark.mark(a));
       }
     });
 

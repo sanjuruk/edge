@@ -137,12 +137,12 @@ const activityLibrary = <ActGroup>[
     Activity(
         'Trail running', LucideIcons.mountain, C.green, Track.distance, 10.5,
         gps: true, gait: true),
-    Activity('Walking', LucideIcons.footprints, C.teal, Track.distance, 3.5,
+    Activity('Walking', LucideIcons.footprints, C.blue, Track.distance, 3.5,
         gps: true, gait: true),
     // No MET: no compendium row is confirmable from this repo, and a number
     // borrowed from plain walking would be a stand-in. HR-based estimate applies.
     // No gait flag: poles change the arm swing the step counter relies on.
-    Activity('Nordic walking', LucideIcons.footprints, C.teal, Track.distance,
+    Activity('Nordic walking', LucideIcons.footprints, C.blue, Track.distance,
         null,
         gps: true),
     Activity('Hiking', LucideIcons.mountainSnow, C.green, Track.distance, 6.0,
@@ -155,7 +155,7 @@ const activityLibrary = <ActGroup>[
     Activity('Cycling', LucideIcons.bike, C.blue, Track.distance, 8.0,
         gps: true),
     Activity('Indoor bike', LucideIcons.bike, C.blue, Track.duration, 7.0),
-    Activity('Rowing', LucideIcons.sailboat, C.teal, Track.distance, 7.0),
+    Activity('Rowing', LucideIcons.sailboat, C.blue, Track.distance, 7.0),
     Activity('Swimming', LucideIcons.waves, C.blue, Track.distance, 8.3),
     Activity('Elliptical', LucideIcons.activity, C.purple, Track.duration, 5.0),
     Activity(
@@ -191,7 +191,7 @@ const activityLibrary = <ActGroup>[
     Activity('Basketball', LucideIcons.volleyball, C.orange, Track.duration, 8.0),
     Activity('Cricket', LucideIcons.target, C.green, Track.duration, 5.0),
     Activity('Tennis', LucideIcons.volleyball, C.yellow, Track.duration, 7.3),
-    Activity('Badminton', LucideIcons.volleyball, C.teal, Track.duration, 5.5),
+    Activity('Badminton', LucideIcons.volleyball, C.green, Track.duration, 5.5),
     Activity(
         'Table tennis', LucideIcons.volleyball, C.blue, Track.duration, 4.0),
     Activity('Squash', LucideIcons.volleyball, C.red, Track.duration, 12.0),
@@ -236,7 +236,7 @@ const activityLibrary = <ActGroup>[
     Activity('Kayaking', LucideIcons.sailboat, C.blue, Track.distance, 5.0,
         gps: true),
     Activity('Surfing', LucideIcons.waves, C.blue, Track.duration, 5.0),
-    Activity('Paddleboard', LucideIcons.sailboat, C.teal, Track.distance, 6.0,
+    Activity('Paddleboard', LucideIcons.sailboat, C.blue, Track.distance, 6.0,
         gps: true),
     Activity('Skiing', LucideIcons.snowflake, C.blue, Track.distance, 7.0,
         gps: true),
@@ -252,20 +252,20 @@ const activityLibrary = <ActGroup>[
     Activity('Horse riding', LucideIcons.rabbit, C.orange, Track.duration, 5.5),
   ]),
   ActGroup('Mind & body', LucideIcons.leaf, [
-    Activity('Yoga', LucideIcons.personStanding, C.teal, Track.stillness, 3.0),
-    Activity('Pilates', LucideIcons.personStanding, C.teal, Track.stillness, 3.8),
+    Activity('Yoga', LucideIcons.personStanding, C.green, Track.stillness, 3.0),
+    Activity('Pilates', LucideIcons.personStanding, C.green, Track.stillness, 3.8),
     Activity(
         'Stretching', LucideIcons.personStanding, C.green, Track.stillness, 2.3),
     Activity(
         'Mobility', LucideIcons.personStanding, C.green, Track.stillness, 3.0),
-    Activity('Tai chi', LucideIcons.wind, C.teal, Track.stillness, 3.0),
-    Activity('Breathwork', LucideIcons.wind, C.teal, Track.stillness, 1.5),
+    Activity('Tai chi', LucideIcons.wind, C.green, Track.stillness, 3.0),
+    Activity('Breathwork', LucideIcons.wind, C.green, Track.stillness, 1.5),
     Activity('Meditation', LucideIcons.brain, C.purple, Track.stillness, 1.3),
   ]),
   ActGroup('Everyday', LucideIcons.house, [
     Activity('Housework', LucideIcons.house, C.n500, Track.duration, 3.3),
     Activity('Gardening', LucideIcons.sprout, C.green, Track.duration, 3.8),
-    Activity('Dog walking', LucideIcons.dog, C.teal, Track.distance, 3.0,
+    Activity('Dog walking', LucideIcons.dog, C.blue, Track.distance, 3.0,
         gps: true, gait: true),
     Activity('Childcare', LucideIcons.baby, C.pink, Track.duration, 3.0),
     Activity('DIY', LucideIcons.hammer, C.orange, Track.duration, 4.5),
@@ -375,10 +375,10 @@ const quickStart = <Activity>[
       gps: true, gait: true),
   Activity('Weight training', LucideIcons.dumbbell, C.purple, Track.sets, 6.0),
   Activity('Cycling', LucideIcons.bike, C.blue, Track.distance, 8.0, gps: true),
-  Activity('Walking', LucideIcons.footprints, C.teal, Track.distance, 3.5,
+  Activity('Walking', LucideIcons.footprints, C.blue, Track.distance, 3.5,
       gps: true, gait: true),
   Activity('Football', LucideIcons.volleyball, C.green, Track.duration, 8.0),
-  Activity('Yoga', LucideIcons.personStanding, C.teal, Track.stillness, 3.0),
+  Activity('Yoga', LucideIcons.personStanding, C.green, Track.stillness, 3.0),
 ];
 
 final List<Activity> allActivities = [

@@ -122,6 +122,15 @@ GridRow gridRow(String key, List<ChartPoint> points, {DateTime? asOf}) {
   );
 }
 
+/// [points] without the one for the day [now] is in.
+List<ChartPoint> finishedDays(List<ChartPoint> points, DateTime now) => [
+      for (final p in points)
+        if (calendarDaysBetween(
+                DateTime.fromMillisecondsSinceEpoch(p.t * 1000), now) !=
+            0)
+          p,
+    ];
+
 /// Every row, loaded. One `getChart` per domain — the same read the trend
 /// cards already do.
 ///
@@ -132,9 +141,11 @@ Future<List<GridRow>> loadGridRows(LocalRepository repo,
   for (final key in kGridMetrics) {
     if (!scores && isScoreKey(key)) continue;
     try {
-      out.add(gridRow(
-          key, pointsOf(await repo.getChart(specOf(key).chartKey)),
-          asOf: asOf));
+      var points = pointsOf(await repo.getChart(specOf(key).chartKey));
+      // Strain grows until the day ends. Set against whole days, this morning's
+      // is below usual every morning, so the day in progress has no cell yet.
+      if (key == 'strain') points = finishedDays(points, DateTime.now());
+      out.add(gridRow(key, points, asOf: asOf));
     } catch (_) {/* a series we cannot read is a row we do not draw */}
   }
   return out;

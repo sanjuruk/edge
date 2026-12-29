@@ -205,21 +205,22 @@ class OnOffSwitch extends StatelessWidget {
       );
 }
 
-/// A titled card of [SetRow]s, hairline-separated.
-Widget settingsGroup(BuildContext c, String title, List<Widget> rows) {
+/// A titled card of [SetRow]s, hairline-separated. No [title] on a page whose
+/// own name already says it.
+Widget settingsGroup(BuildContext c, String? title, List<Widget> rows) {
   final p = P.of(c);
-  return Section(
-    title,
-    Surface(
-      pad: const EdgeInsets.symmetric(horizontal: S.x4),
-      child: Column(children: [
-        for (var i = 0; i < rows.length; i++) ...[
-          rows[i],
-          if (i < rows.length - 1) Divider(color: p.line, height: 1),
-        ],
-      ]),
-    ),
+  final card = Surface(
+    pad: const EdgeInsets.symmetric(horizontal: S.x4),
+    child: Column(children: [
+      for (var i = 0; i < rows.length; i++) ...[
+        rows[i],
+        if (i < rows.length - 1) Divider(color: p.line, height: 1),
+      ],
+    ]),
   );
+  return title == null
+      ? Padding(padding: const EdgeInsets.only(top: S.x3), child: card)
+      : Section(title, card);
 }
 
 /// Push a screen, keeping the enclosing domain accent. Returns when it pops,

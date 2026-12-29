@@ -1337,14 +1337,6 @@
       }
     }
   },
-  "phoneImportMovedTitle": "ย้ายส่วนสูง น้ำหนัก และการออกกำลังกายแล้ว",
-  "@phoneImportMovedTitle": {
-    "description": "Status card title: moved features."
-  },
-  "phoneImportMovedBody": "ส่วนสูงและน้ำหนักอยู่ใน “แก้ไขโปรไฟล์” ส่วนการออกกำลังกายที่โทรศัพท์บันทึกอยู่ใน “ออกกำลังกาย” ใต้ “ประวัติ” ข้อมูลแต่ละอย่างอยู่ในหน้าที่นำไปใช้",
-  "@phoneImportMovedBody": {
-    "description": "Status card body: moved features."
-  },
   "phoneImportRhrDenied": "{store} ไม่อนุญาตให้อ่านอัตราการเต้นหัวใจขณะพัก จึงไม่ได้อ่านข้อมูล",
   "@phoneImportRhrDenied": {
     "description": "Permission denied message.",
@@ -7976,15 +7968,6 @@
   "@wellnessPickAtLeastOneDay": {
     "description": "Validation hint when no weekday is selected in the schedule picker"
   },
-  "wellnessDueDays": "กำหนดใช้ {days}",
-  "@wellnessDueDays": {
-    "description": "Schedule picker summary of which days the dose is due",
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "wellnessMoreForMed": "เพิ่มเติมสำหรับ {label}",
   "@wellnessMoreForMed": {
     "description": "Accessibility label for the overflow/more menu button on a medication row",
@@ -11263,7 +11246,7 @@
   },
   "settingsBarcodeLookupRowSub": "ส่งบาร์โค้ดที่สแกนไปยัง openfoodfacts.org โดยไม่แนบข้อมูลเกี่ยวกับคุณ",
   "settingsAppLockRowTitle": "ล็อกแอป",
-  "settingsAppLockRowSub": "ขอ Face ID ลายนิ้วมือ หรือรหัสผ่านเมื่อเปิดแอป",
+  "settingsAppLockRowSub": "ใช้การล็อกหน้าจอของโทรศัพท์เมื่อเปิดแอป",
   "settingsAppLockUnavailable": "ตั้งค่าการล็อกหน้าจอบนโทรศัพท์เครื่องนี้ก่อน",
   "settingsAppLockSaveFailed": "เปลี่ยนการล็อกแอปไม่ได้ ลองอีกครั้ง",
   "appLockReason": "ปลดล็อก OpenStrap",

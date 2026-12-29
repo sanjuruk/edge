@@ -274,8 +274,13 @@ internal object StrapWidgets {
         }
         pen.style = Paint.Style.STROKE
         pen.strokeWidth = stroke
-        canvas.drawArc(rect, start, sweep, false, pen)
+        val band = Paint(pen)
+        canvas.drawArc(rect, start, sweep, false, band)
         end(1f)
+        // The band again over the inner half of the end, which would show as a
+        // dot. Never the first half: a full ring's end lies over its start.
+        val last = sweep.coerceAtMost(180f)
+        canvas.drawArc(rect, start + sweep - last, last, false, band)
     }
 
     /** Track circle + progress arc from 12 o'clock, round caps — the iOS Ring. */

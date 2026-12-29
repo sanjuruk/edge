@@ -2317,7 +2317,7 @@ class _LiveStrengthState extends State<LiveStrength> {
           children: List.generate(5, (i) {
             final v = i + 6; // Borg CR-10 reps-in-reserve range
             final on = rpe == v;
-            const cols = [C.green, C.teal, C.blue, C.orange, C.red];
+            const cols = [C.green, C.blue, C.purple, C.orange, C.red];
             return Expanded(
               child: Semantics(
                 selected: on,
@@ -2382,7 +2382,7 @@ class _LiveStrengthState extends State<LiveStrength> {
     final u = unitsOf(c);
     return Column(children: [
         Text(l?.activityLiveRestingHeader ?? 'Resting',
-            style: F.over.copyWith(color: p.on(C.teal))),
+            style: F.over.copyWith(color: p.on(C.green))),
         const SizedBox(height: S.x3),
         SizedBox(
           width: 170,
@@ -2391,7 +2391,7 @@ class _LiveStrengthState extends State<LiveStrength> {
             CustomPaint(
                 size: const Size(170, 170),
                 painter:
-                    Ring(restLeft.value / _restTotal, p.on(C.teal), p.track,
+                    Ring(restLeft.value / _restTotal, p.on(C.green), p.track,
                         solid: true)),
             Column(mainAxisSize: MainAxisSize.min, children: [
               Text(clock(restLeft.value), style: F.n34.copyWith(color: p.ink)),
@@ -2427,7 +2427,7 @@ class _LiveStrengthState extends State<LiveStrength> {
                           ),
                         ),
                         const SizedBox(width: S.x1),
-                        Icon(LucideIcons.pencil, size: 12, color: p.on(C.teal)),
+                        Icon(LucideIcons.pencil, size: 12, color: p.on(C.green)),
                       ],
                     ),
                   ),
@@ -3041,7 +3041,7 @@ class _LiveFlowState extends State<LiveFlow>
           Container(
             height: 210,
             decoration: BoxDecoration(
-                borderRadius: R.rXl, color: p.wash(C.teal)),
+                borderRadius: R.rXl, color: p.wash(C.green)),
             child: Stack(alignment: Alignment.center, children: [
               RepaintBoundary(child: AnimatedBuilder(
                 animation: breath,
@@ -3053,18 +3053,18 @@ class _LiveFlowState extends State<LiveFlow>
                     size: const Size(170, 170),
                     painter: BreathRing(
                         animate(ctx, Curves.easeInOut.transform(breath.value)),
-                        p.on(C.teal))),
+                        p.on(C.green))),
               )),
               Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(LucideIcons.personStanding,
-                    size: 46, color: p.on(C.teal)),
+                    size: 46, color: p.on(C.green)),
                 const SizedBox(height: S.x2),
                 Text(_poseLabel(ctx, poses[pose]),
                     style: F.t2.copyWith(color: p.ink)),
                 const SizedBox(height: S.x1),
                 Text(l?.activityLiveHoldTime(clock(hold)) ??
                     'Hold · ${clock(hold)}',
-                    style: F.cap.copyWith(color: p.on(C.teal))),
+                    style: F.cap.copyWith(color: p.on(C.green))),
               ]),
             ]),
           ),
@@ -3093,7 +3093,7 @@ class _LiveFlowState extends State<LiveFlow>
                             right: i == poses.length - 1 ? 0 : 3),
                         height: 5,
                         decoration: BoxDecoration(
-                            color: i <= pose ? p.on(C.teal) : p.track,
+                            color: i <= pose ? p.on(C.green) : p.track,
                             borderRadius: R.rPill),
                       ),
                     )),
@@ -3500,7 +3500,7 @@ class _LiveIntervalState extends State<LiveInterval> {
         final work = _engine.work;
         final round = _engine.round;
         final left = _engine.left;
-        final col = work ? C.red : C.teal;
+        final col = work ? C.red : C.green;
         final pips = _engine.pips;
         return Column(children: [
           const SizedBox(height: S.x5),
@@ -3637,7 +3637,7 @@ class _IntervalOverlayState extends State<IntervalOverlay> {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final work = _engine.work;
-    final col = work ? C.red : C.teal;
+    final col = work ? C.red : C.green;
     return Surface(
       child: Column(children: [
         Row(children: [

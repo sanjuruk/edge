@@ -496,18 +496,13 @@ class _JournalComposeState extends State<_JournalEditor> {
                             runSpacing: S.x2,
                             children: [
                               for (final t in kJournalPresetTags.where(_offerTag))
-                                Pressable(
+                                PickPill(
+                                  journalTagText(c, t),
+                                  picked: _tags.contains(t),
                                   onTap: () => setState(
                                     () => _tags.contains(t)
                                         ? _tags.remove(t)
                                         : _tags.add(t),
-                                  ),
-                                  child: Pill(
-                                    journalTagText(c, t),
-                                    _tags.contains(t) ? C.domMind : C.n400,
-                                    icon: _tags.contains(t)
-                                        ? LucideIcons.check
-                                        : null,
                                   ),
                                 ),
                             ],
@@ -807,6 +802,7 @@ class OsTextField extends StatelessWidget {
     this.keyboard,
     this.fieldKey,
     this.maxLength,
+    this.autofocus = false,
   });
 
   /// Keys the drawn field box, which is then one guide unit (a Help guide can
@@ -821,10 +817,15 @@ class OsTextField extends StatelessWidget {
   /// Stops input at this many characters and shows the count under the field.
   final int? maxLength;
 
+  /// For a dialog that asks for this one thing.
+  final bool autofocus;
+
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     return Column(
+      // As tall as the field: a dialog around it would fill the screen.
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: F.cap.copyWith(color: p.ink2)),
@@ -844,18 +845,26 @@ class OsTextField extends StatelessWidget {
             textField: true,
             child: TextField(
               controller: controller,
+              autofocus: autofocus,
               maxLines: lines,
               minLines: 1,
               maxLength: maxLength,
               keyboardType: keyboard,
               // iOS number pads have no return key: tapping anywhere else is
-              // the only way to put the keyboard away.
-              onTapOutside: (_) => FocusScope.of(c).unfocus(),
+              // the only way to put the keyboard away. Not in a dialog, which
+              // drops down as the keyboard goes: the button under the finger
+              // moved away and the tap did nothing.
+              onTapOutside: ModalRoute.of(c) is RawDialogRoute
+                  ? (_) {}
+                  : (_) => FocusScope.of(c).unfocus(),
               style: F.body.copyWith(color: p.ink),
               cursorColor: p.on(C.domMind),
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
+                // The box around it is the fill. A dialog's own fill on top
+                // showed square corners.
+                filled: false,
                 // Inside the field, so a tap anywhere in the box starts typing.
                 contentPadding: const EdgeInsets.symmetric(
                     horizontal: S.x3, vertical: S.x3),
@@ -1431,13 +1440,15 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                               constraints: BoxConstraints(
                                   maxWidth: MediaQuery.of(c).size.width * 0.75),
                               decoration: BoxDecoration(
-                                color: t.fromUser ? p.fill(C.domMind) : p.card2,
+                                color: t.fromUser
+                                    ? p.glass(C.domMind).fill[1]
+                                    : p.card2,
                                 borderRadius: R.rMd,
                               ),
                               child: Text(
                                 t.text,
                                 style: F.body.copyWith(
-                                  color: t.fromUser ? p.inkOnFill : p.ink,
+                                  color: p.ink,
                                 ),
                               ),
                             ),
@@ -1491,10 +1502,9 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                         width: 44,
                         height: 44,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: p.fill(C.domMind),
-                          borderRadius: R.rMd,
-                        ),
+                        decoration: p
+                            .glassBox(C.domMind)
+                            .copyWith(borderRadius: R.rMd),
                         child: _busy
                             ? SizedBox(
                                 width: 18,
@@ -1502,11 +1512,11 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                                 child: CircularProgressIndicator.adaptive(
                                     strokeWidth: 2,
                                     backgroundColor:
-                                        onApple(context) ? p.inkOnFill : null,
+                                        onApple(context) ? p.tint : null,
                                     valueColor:
-                                        AlwaysStoppedAnimation(p.inkOnFill)),
+                                        AlwaysStoppedAnimation(p.tint)),
                               )
-                            : Icon(LucideIcons.arrowUp, color: p.inkOnFill),
+                            : Icon(LucideIcons.arrowUp, color: p.tint),
                       ),
                     ),
                   ],

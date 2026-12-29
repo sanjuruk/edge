@@ -305,13 +305,15 @@ private struct ShadedArc: View {
       let t = Double(i) / 8
       return Gradient.Stop(color: shade(t), location: to * t)
     }
+    let paint = AngularGradient(gradient: Gradient(stops: stops), center: .center)
+    let style = StrokeStyle(lineWidth: line, lineCap: .butt)
     ZStack {
       end(0)
-      Circle()
-        .trim(from: 0, to: to)
-        .stroke(AngularGradient(gradient: Gradient(stops: stops), center: .center),
-                style: StrokeStyle(lineWidth: line, lineCap: .butt))
+      Circle().trim(from: 0, to: to).stroke(paint, style: style)
       end(to)
+      // The band again over the inner half of the end, which would show as a
+      // dot. Never the first half: a full ring's end lies over its start.
+      Circle().trim(from: max(0, to - 0.5), to: to).stroke(paint, style: style)
     }
     .rotationEffect(.degrees(-90))
   }
