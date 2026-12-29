@@ -239,6 +239,7 @@ const Map<String, String> kPrefTypes = {
   'ui.stay_awake_explained': 'bool',
   'ui.shell_tab': 'int',
   'ui.shell_tab.v2': 'int',
+  'ui.shell_tab.v3': 'int',
   'ui.whats_new_seen_version': 'string',
   'ui.wearable_show_estimates': 'bool',
   'ui.wearable_side_by_side': 'bool',
