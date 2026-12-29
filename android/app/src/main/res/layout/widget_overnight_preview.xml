@@ -35,9 +35,8 @@
                 android:layout_height="wrap_content"
                 android:text="@string/widget_hrv_label"
                 android:textColor="@color/widget_preview_muted"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView
@@ -70,9 +69,8 @@
             android:layout_height="wrap_content"
             android:text="@string/widget_rhr_label"
             android:textColor="@color/widget_preview_muted"
-            android:textSize="9sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.05"
+            android:fontFamily="sans-serif-medium"
+            android:textSize="12sp"
             android:maxLines="1" />
 
         <TextView

@@ -56,8 +56,8 @@ class OvernightWidgetProvider : HomeWidgetProvider() {
                         R.drawable.ic_widget_hrv,
                     ),
                 )
-                setTextColor(R.id.cap_hrv, pal.inkMuted)
-                setTextColor(R.id.cap_rhr, pal.inkMuted)
+                setTextColor(R.id.cap_hrv, pal.ink2)
+                setTextColor(R.id.cap_rhr, pal.ink2)
                 // The absence is a WORD, in the sentence colour. Never a dash,
                 // and never a zero — a zero RMSSD is a claim about a heart.
                 setTextViewText(R.id.val_hrv, if (hrv >= 0) "$hrv ms" else "Not measured")

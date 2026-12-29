@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-  The wide face: Recovery · Strain · Sleep across, the icon inside each dial and
-  the number under it — the same trio, in the same order, as `RingTrio` on Home
-  (lib/ui2/screens/home_screen.dart). Every string and every colour is set at
-  render time; nothing here decides what a metric means.
+  The Vitals widget's wide face: Resting HR · HRV · Sleep across, the icon in
+  each gauge and the reading under it. Every string and every colour is set at
+  render time (VitalsWidgetProvider).
 
   The last row is the absence: which ring is missing and the reason the pipeline
   gave for it, GONE when every ring is reporting.
@@ -38,9 +37,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView
@@ -83,9 +81,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView
@@ -128,9 +125,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView

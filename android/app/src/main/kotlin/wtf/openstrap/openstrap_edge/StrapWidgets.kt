@@ -1,6 +1,7 @@
 package wtf.openstrap.openstrap_edge
 
 import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -8,6 +9,12 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Typeface
+import android.os.Build
+import android.util.SizeF
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 
 /**
@@ -168,6 +175,16 @@ internal object StrapWidgets {
     ) {
         val measured: Boolean get() = state == 0
 
+        /** A score still settling is a number too, drawn grey over its word. */
+        val numeral: Boolean get() = value.firstOrNull()?.isDigit() == true
+
+        /** What stands under the name of a ring that is not a reading. */
+        val word: String get() = when {
+            measured -> ""
+            state == 1 && sub.isNotEmpty() -> sub
+            else -> value
+        }
+
         /** Arc and numeral share one colour, and the colour IS the signal that
          *  this is not a reading. */
         fun color(accent: Int, pal: Pal): Int = if (measured) accent else pal.inkMuted
@@ -227,10 +244,73 @@ internal object StrapWidgets {
     }
 
     /**
-     * The dial: the arc with the ring's ICON at its centre, as on Home. The
-     * number lives UNDER the dial, not inside it — inside is where "7h 45m"
-     * overflows its own circle at the first accessibility step, and nothing
-     * about that string gets shorter.
+     * One RemoteViews per size a face is drawn at, smallest first. Android 12+
+     * lets the launcher pick by live size; below that the widget's own size
+     * picks the largest that fits.
+     */
+    fun bySize(
+        manager: AppWidgetManager,
+        id: Int,
+        faces: List<Pair<SizeF, RemoteViews>>,
+    ): RemoteViews {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return RemoteViews(faces.toMap())
+        val o = manager.getAppWidgetOptions(id)
+        val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+        return (faces.lastOrNull { it.first.width <= w && it.first.height <= h } ?: faces.first()).second
+    }
+
+    /** The views of one ring with its number inside. */
+    class NumberDial(val dial: Int, val value: Int, val cap: Int, val word: Int)
+
+    /**
+     * One ring as Today draws it: the number inside, its name under it. With no
+     * number the ring holds its icon, and the word for it goes under the name.
+     * The number's size follows the ring, not the phone's text size, so
+     * "10h 45m" never runs over the arc.
+     */
+    fun numberDial(
+        context: Context,
+        views: RemoteViews,
+        at: NumberDial,
+        label: String,
+        r: RingData,
+        accent: Int,
+        iconRes: Int,
+        sizeDp: Int,
+        pal: Pal,
+    ) {
+        val strokeDp = sizeDp * 0.09f
+        val arc = ringBitmap(context, sizeDp, strokeDp, pal.track, r.color(accent, pal), r.frac)
+        views.setImageViewBitmap(at.dial,
+            if (r.numeral) arc else withIcon(context, arc, iconRes, pal.inkMuted))
+        views.setViewVisibility(at.value, if (r.numeral) View.VISIBLE else View.GONE)
+        if (r.numeral) {
+            views.setTextViewText(at.value, r.value)
+            views.setTextColor(at.value, if (r.measured) pal.ink else pal.inkMuted)
+            views.setTextViewTextSize(at.value, TypedValue.COMPLEX_UNIT_DIP,
+                fitted(r.value, sizeDp * 0.27f, sizeDp - 2 * strokeDp - 12))
+        }
+        views.setTextViewText(at.cap, label)
+        views.setTextColor(at.cap, pal.ink2)
+        views.setViewVisibility(at.word, if (r.word.isEmpty()) View.GONE else View.VISIBLE)
+        views.setTextViewText(at.word, r.word)
+        views.setTextColor(at.word, pal.inkMuted)
+    }
+
+    /** [max], or the size at which [text] is [width] wide. */
+    private fun fitted(text: String, max: Float, width: Float): Float {
+        val paint = Paint().apply {
+            typeface = Typeface.DEFAULT_BOLD
+            textSize = max
+        }
+        val w = paint.measureText(text)
+        return if (w <= width) max else max * width / w
+    }
+
+    /**
+     * The dial with the ring's ICON at its centre, for a face that sets the
+     * number beside it or under it.
      *
      * The icon is drawn into the same bitmap rather than stacked as a second
      * RemoteViews child: one view per dial, and the tint cannot drift from the
