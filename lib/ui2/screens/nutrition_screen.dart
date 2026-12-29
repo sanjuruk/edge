@@ -87,7 +87,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
 
   /// Read on every use, never captured once: the shell keeps this tab alive in
   /// its IndexedStack, so a field initialiser would still be yesterday after
-  /// midnight and an occasion logged at 00:05 would land on the wrong day.
+  /// midnight and a meal logged at 00:05 would land on the wrong day.
   String get _date => todayLabel();
   final _model = DetailLoad<_NutritionData>('nutrition');
 
@@ -251,7 +251,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
     final v = day.protein.value;
     if (v == null) {
       return GoalTrajectory(label, l?.nutritionNotRecorded ?? 'Not recorded',
-          goal, l?.nutritionAddNumbersFix ?? 'Add the numbers to an occasion',
+          goal, l?.nutritionAddNumbersFix ?? 'Add the numbers to a meal',
           0, C.red, rateDown: false);
     }
     // Rounded up: 99.6 of 100 g is still 1 g to go, never "reached".
@@ -430,10 +430,10 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
           StatusCard(
             l?.nutritionFloorTitle ?? 'Today\'s energy is a floor, not a total',
             l?.nutritionFloorBody(day.kcal.unknown, day.entries.length) ??
-                '${day.kcal.unknown} of ${day.entries.length} occasions were '
+                '${day.kcal.unknown} of ${day.entries.length} meals were '
                     'logged without an energy figure, so the number above is '
                     'the least you ate rather than what you ate.',
-            fix: l?.nutritionAddNumbersFix ?? 'Add the numbers to an occasion',
+            fix: l?.nutritionAddNumbersFix ?? 'Add the numbers to a meal',
             icon: LucideIcons.circleDashed,
             onFix: _logFood,
           ),
@@ -445,7 +445,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                 '${w.daysExcluded} of the last ${w.span} days could not be '
                     'counted',
             l?.nutritionDayCountsRule ??
-                'A day counts once every occasion carries an energy figure '
+                'A day counts once every meal carries an energy figure '
                     'and the log reaches the evening.',
           ),
         ],
@@ -813,7 +813,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
         // completeness is a sentence the user can see is false.
         (m?.floorDays ?? 0) > 0
             ? (l?.nutritionFloorAverageBody(nutrient) ??
-                'Every complete day had an occasion logged without a '
+                'Every complete day had a meal logged without a '
                     '$nutrient figure, so the average would only be a lower '
                     'bound.')
             : data.week.counted.isNotEmpty
@@ -823,11 +823,11 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                         'counted, but none of them carried a $nutrient '
                         'figure.')
                 : (l?.nutritionDayCountsRuleFull(data.week.span) ??
-                    'A day counts once every occasion carries a figure and '
+                    'A day counts once every meal carries a figure and '
                         'the log reaches the evening. None of the last '
                         '${data.week.span} days has.'),
         fix: (m?.floorDays ?? 0) > 0 || data.week.counted.isNotEmpty
-            ? (l?.nutritionAddNumbersFix ?? 'Add the numbers to an occasion')
+            ? (l?.nutritionAddNumbersFix ?? 'Add the numbers to a meal')
             : (l?.nutritionLogOccasionFix ?? 'Log food'),
         icon: LucideIcons.target,
         onFix: _logFood,
@@ -919,14 +919,14 @@ class DayEnergyCard extends StatelessWidget {
               Text(
                 k.value == null
                     ? (l?.nutritionOccasionsUnit(day.entries.length) ??
-                        'occasion${day.entries.length == 1 ? '' : 's'}')
+                        'meal${day.entries.length == 1 ? '' : 's'}')
                     : 'kcal',
                 style: F.cap.copyWith(color: p.ink3),
               ),
               if (k.value != null)
                 Text(
                   '· ${l?.nutritionOccasionsCount(day.entries.length) ??
-                      '${day.entries.length} occasion'
+                      '${day.entries.length} meal'
                           '${day.entries.length == 1 ? '' : 's'}'}',
                   style: F.cap.copyWith(color: p.ink2),
                 ),

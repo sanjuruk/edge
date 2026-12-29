@@ -25,6 +25,7 @@ Future<void> _mount(WidgetTester tester, CoachConfig config) async {
     ),
   );
   await tester.pumpAndSettle();
+  await _openAdvanced(tester);
 }
 
 Finder get _apiField => find.byType(DropdownButton<CoachApi>);
@@ -41,6 +42,15 @@ Finder _textField(String label) => find.descendant(
   ),
   matching: find.byType(TextField, skipOffstage: false),
 );
+
+/// The API type, and a cloud provider's address, sit under Advanced.
+Future<void> _openAdvanced(WidgetTester tester) async {
+  if (_apiField.evaluate().isNotEmpty) return;
+  await tester.ensureVisible(find.text('Advanced'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Advanced'));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _chooseApi(WidgetTester tester, CoachApi api) async {
   await tester.ensureVisible(_apiField);

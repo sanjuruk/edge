@@ -454,10 +454,7 @@ class _StepCalibrationScreenState extends State<StepCalibrationScreen> {
     final p = P.of(c);
     return [
       Text(
-        l?.stepCalIntro ??
-            'Your strap counts steps off its own motion sensor, and how far off '
-                'it is depends on you. These routines measure that. Nothing '
-                'leaves your phone.',
+        l?.stepCalIntro ?? 'Walk a little so steps count right. Nothing leaves your phone.',
         style: F.cap.copyWith(color: p.ink2, height: 1.5),
       ),
       if (_outcome != null) ...[

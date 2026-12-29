@@ -481,14 +481,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                       ? (loc?.workoutTonnageFootnotePartial ??
                           'Sets logged without one are not in it, so '
                               'this is a floor rather than a total. ')
-                      : '') +
-                  (VitalsOnlyMode.instance.on
-                      ? (loc?.workoutTonnageFootnoteOutroNoScores ??
-                          'Exact for what you typed and worthless across '
-                              'exercises.')
-                      : (loc?.workoutTonnageFootnoteOutro ??
-                          'Exact for what you typed and worthless across exercises — '
-                              'kept out of strain and recovery for that reason.')),
+                      : ''),
               series: d.tonnage7,
               child: scrub(CustomPaint(
                 size: Size.infinite,

@@ -367,10 +367,7 @@ class _PhoneImportState extends State<PhoneImport> {
                           ),
                           const SizedBox(height: S.x3),
                           Text(
-                            l?.phoneImportNeverAveraged ??
-                                'Shown as they arrived. Never averaged into one of '
-                                    'this app’s own numbers, never used to teach it to '
-                                    'guess one from the wrist.',
+                            l?.phoneImportNeverAveraged ?? 'Shown as they arrived. Never mixed with band readings.',
                             style: F.cap.copyWith(color: p.ink3, height: 1.5),
                           ),
                           const SizedBox(height: S.x4),

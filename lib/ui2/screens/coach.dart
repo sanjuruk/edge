@@ -1796,8 +1796,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
         ),
         const SizedBox(height: S.x2),
         Text(
-          l?.coachApiFormatHelp ??
-                'Change it only if your provider asks for it.',
+          l?.coachApiFormatHelp ?? 'Change it only if your provider asks for it.',
           style: F.cap.copyWith(color: p.ink3, height: 1.5),
         ),
       ],
@@ -1883,12 +1882,8 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                       // shared-network address may be used without a key even if another device owns it.
                       Text(
                         isPrivateCoachHost(_base.text.trim())
-                            ? (l?.coachLocalDataNote ??
-                                'Your data stays on your own computer, unless Ollama or '
-                                    'LM Studio runs a cloud model there.')
-                            : (l?.coachCloudDataNote ??
-                                'Your questions and the data the coach reads go to '
-                                    'this provider. "What was sent" shows exactly what.'),
+                            ? (l?.coachLocalDataNote ?? 'Your data stays on your own computer, unless Ollama or LM Studio runs a cloud model there.')
+                            : (l?.coachCloudDataNote ?? 'Your questions and the data the coach reads go to this provider. "What was sent" shows exactly what.'),
                         style: F.cap.copyWith(color: p.ink3, height: 1.5),
                       ),
                       // The guide's local-address step points here: the computer
@@ -1897,18 +1892,15 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                         const SizedBox(height: S.x2),
                         Text(
                           key: CoachSetup.localServeNoteKey,
-                          l?.coachLocalServeNote ??
-                              'Let the computer answer this phone, on a network you '
-                                  'trust. LM Studio: start the server and turn on "Serve '
-                                  'on Local Network". Ollama: set OLLAMA_HOST=0.0.0.0 '
-                                  'and restart it.',
+                          l?.coachLocalServeNote ?? 'Let the computer answer this phone, on a network you trust. LM Studio: start the server and turn on "Serve on Local Network". Ollama: set OLLAMA_HOST=0.0.0.0 and restart it.',
                           style: F.cap.copyWith(color: p.ink3, height: 1.5),
                         ),
                       ],
                     ],
                     if (!_apple && !_chatgpt) ...[
                       const SizedBox(height: S.x2),
-                      Disclosure(l?.settingsGroupAdvanced ?? 'Advanced', [
+                      Disclosure(key: const ValueKey('advanced'),
+                          l?.settingsGroupAdvanced ?? 'Advanced', [
                         if (!_addressFirst) ...[
                           _address(l),
                           const SizedBox(height: S.x4),

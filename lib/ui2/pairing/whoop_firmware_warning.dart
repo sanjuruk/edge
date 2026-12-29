@@ -15,8 +15,7 @@ class WhoopFirmwareWarning extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = P.of(context);
     final l = AppLocalizations.of(context);
-    final title = l?.whoopFirmwareWarningTitle ??
-        'WHOOP users: do not reconnect to the WHOOP app';
+    final title = l?.whoopFirmwareWarningTitle ?? 'Don’t reconnect to the WHOOP app';
     return Container(
       padding: const EdgeInsets.all(S.x4),
       decoration: BoxDecoration(
@@ -53,12 +52,7 @@ class WhoopFirmwareWarning extends StatelessWidget {
           ),
           const SizedBox(height: S.x2),
           Text(
-            l?.whoopFirmwareWarningAction ??
-                'If you use OpenStrap or another open-source app, or plan to '
-                    'switch to one later, do not connect your band to the '
-                    'official WHOOP app again. It can install firmware updates '
-                    'automatically. Uninstall or disable the WHOOP app to '
-                    'prevent it from updating your band.',
+            l?.whoopFirmwareWarningAction ?? 'It can update your band’s firmware by itself. Uninstall or disable it.',
             style: F.cap.copyWith(color: p.ink2),
           ),
           if (bandFirmware case final value?) ...[

@@ -23,7 +23,6 @@ import 'package:openstrap_edge/compute/derivation_engine.dart';
 import 'package:openstrap_edge/data/day_label.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/data/local_repository_impl.dart';
-import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/models/metric.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton;
@@ -471,7 +470,7 @@ void main() {
     testWidgets('amber shows — this is the whole point of the change',
         (t) async {
       await t.pumpWidget(frame(base.copyOrIllness('amber', '2026-05-20', 2.4)));
-      expect(find.textContaining('outside your normal range'), findsOneWidget);
+      expect(find.text('Resting heart rate is up'), findsOneWidget);
     });
 
     // The watch is a verdict about the newest SETTLED night. While the night
@@ -483,14 +482,14 @@ void main() {
       for (final s in ['night_in_progress', 'provisional']) {
         await t.pumpWidget(frame(base.copyOrIllness('amber', '2026-05-20', 2.4,
             recoveryState: s)));
-        expect(find.textContaining('normal range'), findsNothing, reason: s);
-        expect(find.textContaining('add up to a raised'), findsNothing,
+        expect(find.textContaining('Resting heart rate is'), findsNothing, reason: s);
+        expect(find.text('Resting heart rate is clearly up'), findsNothing,
             reason: s);
       }
       // Settled: the same verdict is shown.
       await t.pumpWidget(frame(base.copyOrIllness('amber', '2026-05-20', 2.4,
           recoveryState: 'final')));
-      expect(find.textContaining('outside your normal range'), findsOneWidget);
+      expect(find.text('Resting heart rate is up'), findsOneWidget);
     });
 
     // A held-over night only means "settling" when today's records actually
@@ -503,23 +502,23 @@ void main() {
           recoveryState: 'final',
           heldOverNight: '2026-05-19',
           overnightBuilding: true)));
-      expect(find.textContaining('add up to a raised'), findsNothing);
-      expect(find.textContaining('normal range'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
+      expect(find.textContaining('Resting heart rate is'), findsNothing);
     });
 
-    testWidgets('a stale held-over night keeps the dated verdict', (t) async {
+    testWidgets('a stale held-over night keeps the verdict', (t) async {
       await t.pumpWidget(frame(base.copyOrIllness('amber', '2026-05-19', 2.2,
           recoveryState: 'final',
           heldOverNight: '2026-05-16',
           overnightBuilding: false)));
-      expect(find.textContaining('The night ending'), findsOneWidget);
+      expect(find.text('Resting heart rate is up'), findsOneWidget);
       expect(find.textContaining('May 19'), findsOneWidget);
     });
 
     testWidgets('red shows, and claims no streak it cannot back',
         (t) async {
       await t.pumpWidget(frame(base.copyOrIllness('red', '2026-05-20', 3.1)));
-      expect(find.textContaining('add up to a raised resting heart rate'), findsOneWidget);
+      expect(find.text('Resting heart rate is clearly up'), findsOneWidget);
       // Accumulated evidence, not a streak: one high night can turn it red.
       expect(find.textContaining('in a row'), findsNothing);
       expect(find.textContaining('running above'), findsNothing);
@@ -527,35 +526,14 @@ void main() {
 
     testWidgets('green is SILENT, not a card saying you are fine', (t) async {
       await t.pumpWidget(frame(base.copyOrIllness('green', '2026-05-20', 0.2)));
-      expect(find.textContaining('normal range'), findsNothing);
-      expect(find.textContaining('add up to a raised'), findsNothing);
+      expect(find.textContaining('Resting heart rate is'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
     });
 
     testWidgets('no state at all is silent too — the CUSUM wants 7 nights',
         (t) async {
       await t.pumpWidget(frame(base));
-      expect(find.textContaining('normal range'), findsNothing);
-    });
-
-    testWidgets('a negative z says BELOW while the run is still up', (t) async {
-      // The stored z is the latest night's own deviation and can be negative
-      // while the accumulator is still raised — it only clears after two
-      // nights back under. Printing "1.3 deviations" without a direction read
-      // as "above your baseline, 1.3 below it".
-      await t.pumpWidget(frame(base.copyOrIllness('red', '2026-05-20', -1.3)));
-      expect(find.textContaining('though that night alone was below it'),
-          findsOneWidget);
-    });
-
-    testWidgets('an older night is named rather than called last night',
-        (t) async {
-      // The day label is the morning that night ENDED on; the title says so
-      // ("the night ending …") instead of leaving it readable as the night of
-      // that date — the night after it.
-      await t.pumpWidget(frame(base.copyOrIllness('amber', '2026-05-19', 2.2)));
-      expect(find.textContaining('The night ending'), findsOneWidget);
-      expect(find.textContaining('May 19'), findsOneWidget);
-      expect(find.textContaining('Last night'), findsNothing);
+      expect(find.textContaining('Resting heart rate is'), findsNothing);
     });
 
     // The watch publishes the newest SETTLED night, which after a few days off
@@ -563,13 +541,13 @@ void main() {
     // read as current. Older verdicts live in Observations, not on Home.
     testWidgets('a verdict older than yesterday stays off Home', (t) async {
       await t.pumpWidget(frame(base.copyOrIllness('red', '2026-05-16', 3.1)));
-      expect(find.textContaining('add up to a raised'), findsNothing);
-      expect(find.textContaining('normal range'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
+      expect(find.textContaining('Resting heart rate is'), findsNothing);
     });
 
     testWidgets('an undated verdict renders nothing', (t) async {
       await t.pumpWidget(frame(base.copyOrIllness('red', null, 3.1)));
-      expect(find.textContaining('add up to a raised'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
     });
 
     // A screen that stays mounted across midnight with no new sync keeps the
@@ -577,48 +555,10 @@ void main() {
     testWidgets('the card expires when the calendar moves on', (t) async {
       final d = base.copyOrIllness('red', '2026-05-19', 3.1);
       await t.pumpWidget(frame(d, now: DateTime(2026, 5, 20, 9)));
-      expect(find.textContaining('add up to a raised'), findsOneWidget);
+      expect(find.text('Resting heart rate is clearly up'), findsOneWidget);
       await t.pumpWidget(frame(d, now: DateTime(2026, 5, 21, 9)));
-      expect(find.textContaining('add up to a raised'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
     });
-
-    testWidgets("yesterday's night is not called last night on a new day",
-        (t) async {
-      // Loaded on the 20th about the 20th's night; it is now the 21st.
-      await t.pumpWidget(frame(base.copyOrIllness('amber', '2026-05-20', 2.4),
-          now: DateTime(2026, 5, 21, 9)));
-      expect(find.textContaining('May 20 sat outside'), findsOneWidget);
-      expect(find.textContaining('Last night'), findsNothing);
-    });
-  });
-
-  // The date is the WAKE day (the morning the night ended on). The title says
-  // so in the reader's own language instead of leaving "{day} sat outside…"
-  // readable as the night of that date.
-  test('the earlier night is named as the night that ended that day', () {
-    const enOut = 'The night ending Friday, 25 December sat outside your '
-        'normal range';
-    final en = lookupAppLocalizations(const Locale('en'));
-    expect(en.homeIllnessAmberOtherNight('Friday, 25 December'), enOut);
-    expect(en.healthIllnessDayTitle('Friday, 25 December'), enOut);
-    final de = lookupAppLocalizations(const Locale('de'));
-    expect(de.homeIllnessAmberOtherNight('Freitag, 25 Dezember'),
-        'Die Nacht auf Freitag, 25 Dezember lag außerhalb deines '
-        'Normalbereichs');
-    expect(de.healthIllnessDayTitle('Freitag, 25 Dezember'),
-        'Die Nacht auf Freitag, 25 Dezember lag außerhalb deines normalen '
-        'Bereichs');
-    // Portuguese: "dia" is gender-neutral, so the title works for every
-    // weekday (segunda-feira is feminine, sábado/domingo are masculine).
-    final pt = lookupAppLocalizations(const Locale('pt'));
-    expect(
-        pt.homeIllnessAmberOtherNight('Sábado, 25 de dezembro'),
-        'A noite que terminou no dia Sábado, 25 de dezembro ficou fora da '
-        'sua faixa normal');
-    expect(
-        pt.healthIllnessDayTitle('Segunda-feira, 20 de maio'),
-        'A noite que terminou no dia Segunda-feira, 20 de maio ficou fora '
-        'da sua faixa normal');
   });
 
   // Health's copy of the watch takes the same freshness rule as Home and the
@@ -646,36 +586,33 @@ void main() {
 
     testWidgets('a red night yesterday shows', (t) async {
       await pump(t, '2026-05-19');
-      expect(find.textContaining('add up to a raised resting heart rate'), findsOneWidget);
+      expect(find.text('Resting heart rate is clearly up'), findsOneWidget);
       expect(find.textContaining('in a row'), findsNothing);
       expect(find.textContaining('running above'), findsNothing);
     });
 
     testWidgets('a red night four days back does not', (t) async {
       await pump(t, '2026-05-16');
-      expect(find.textContaining('add up to a raised resting heart rate'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
     });
 
     testWidgets('an undated verdict renders nothing', (t) async {
       await pump(t, null);
-      expect(find.textContaining('add up to a raised resting heart rate'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
     });
 
     testWidgets('the card expires when the calendar moves on', (t) async {
       // Same cached payload (built for the 20th), but it is now the 21st.
       await pump(t, '2026-05-19', now: DateTime(2026, 5, 21, 9));
-      expect(find.textContaining('add up to a raised resting heart rate'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
     });
 
-    // "Last night" and the gate read the same clock: an amber verdict about
-    // the clock's own day is last night, one about the day before is named.
-    testWidgets('amber names the night by the same clock the gate uses',
-        (t) async {
+    // The words name no night, so they stay true for either one.
+    testWidgets('amber says less than red, in the words Home uses', (t) async {
       await pump(t, '2026-05-20', state: 'amber');
-      expect(find.textContaining('Last night sat outside'), findsOneWidget);
-      await pump(t, '2026-05-20', state: 'amber', now: DateTime(2026, 5, 21, 9));
-      expect(find.textContaining('Last night sat outside'), findsNothing);
-      expect(find.textContaining('May 20 sat outside'), findsOneWidget);
+      expect(find.text('Resting heart rate is up'), findsOneWidget);
+      expect(find.text('Above your usual over recent nights. A pattern, not a cause.'),
+          findsOneWidget);
     });
   });
 

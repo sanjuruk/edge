@@ -576,7 +576,7 @@ String healthSyncSub(
     BuildContext c, bool on, HealthLinkState state, String store) {
   final l = AppLocalizations.of(c);
   if (!on) {
-    return l?.settingsHealthSyncOff(store) ?? 'Off. Nothing is written to $store';
+    return l?.stateOff ?? 'Off';
   }
   return switch (state) {
     HealthLinkState.ready => l?.settingsHealthSyncReady(store) ??
@@ -605,7 +605,7 @@ String healthStoreSub(BuildContext c, bool on, HealthLinkState state,
     String store, Map<String, HealthWriteAuth> perms) {
   final l = AppLocalizations.of(c);
   if (!on) {
-    return l?.settingsHealthSyncOff(store) ?? 'Off. Nothing is written to $store';
+    return l?.stateOff ?? 'Off';
   }
   final s = HealthPermissionSummary(perms);
   if (s.anyDenied) {
@@ -1230,9 +1230,7 @@ class MoreSettingsView extends StatelessWidget {
                   // switching it off throws the entries away.
                   SetRow(LucideIcons.droplet,
                       l?.settingsCycleTrackingRowTitle ?? 'Cycle tracking',
-                      sub: l?.settingsCycleTrackingRowSubHealth ??
-                          'Adds Cycle to Health. Off hides it and keeps '
-                              'everything already logged',
+                      sub: l?.settingsCycleTrackingRowSubHealth ?? 'Adds Cycle to Health',
                       toggle: cycleTracking,
                       onTap: onToggleCycleTracking),
                 ]),
