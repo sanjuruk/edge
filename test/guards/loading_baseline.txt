@@ -67,7 +67,7 @@ unkeyed lib/ui2/screens/beats.dart _BeatsState._nightCurve InlineMetrics a814e8a
 unkeyed lib/ui2/screens/beats.dart _BeatsState._poincare ChartFrame 7c028052b6f0
 unkeyed lib/ui2/screens/beats.dart _BeatsState._poincare InlineMetrics b3d2dce70718
 unkeyed lib/ui2/screens/beats.dart _BeatsState._rhythm ChartFrame ed33597709e3
-unkeyed lib/ui2/screens/calm_breathing.dart _Result.build SignalCard 68cf8a51f518
+unkeyed lib/ui2/screens/calm_breathing.dart _Result.build SignalCard c76a6440d928
 unkeyed lib/ui2/screens/circadian_detail.dart _CircadianDetailState._forecast ChartFrame 5c79f4db8bf3
 unkeyed lib/ui2/screens/circadian_detail.dart _CircadianDetailState._stillness ChartFrame 685453130788
 unkeyed lib/ui2/screens/circadian_detail.dart _CircadianDetailState.detail ChartFrame e9e0c3374ed7
@@ -85,9 +85,9 @@ unkeyed lib/ui2/screens/investigate.dart _InvestigateState._rhythmStrip ChartFra
 unkeyed lib/ui2/screens/journal_compose.dart _WeightTrendState._chart ChartFrame 0048410a0833
 unkeyed lib/ui2/screens/metric_detail.dart _MetricDetailState._hero ChartFrame c88b0817fa71
 unkeyed lib/ui2/screens/metric_detail.dart _MetricDetailState._hero Figure 3450f7434c78
-unkeyed lib/ui2/screens/nutrition_screen.dart DayEnergyCard.build InlineMetrics c617eec95b63
+unkeyed lib/ui2/screens/nutrition_screen.dart DayEnergyCard.build InlineMetrics a631814ecec8
 unkeyed lib/ui2/screens/nutrition_screen.dart _NutritionScreenState._weekChart ChartFrame 1964cd522246
-unkeyed lib/ui2/screens/nutrition_screen.dart _NutritionScreenState._weekTab InlineMetrics a69350cda028
+unkeyed lib/ui2/screens/nutrition_screen.dart _NutritionScreenState._weekTab InlineMetrics e132f6b71525
 unkeyed lib/ui2/screens/readiness_detail.dart _ReadinessDetailState.detail Figure f4caff3e360a
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._answer Figure 0b2f39ae3ecf
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._answer Figure 8a168984d1a7

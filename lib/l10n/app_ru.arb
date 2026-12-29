@@ -83,19 +83,19 @@
   "pairingFailedAdviceBody": "Переведите браслет в режим сопряжения (мигающий синий индикатор), затем нажмите «Повторить».",
   "profileSetupTitle": "О вас",
   "profileSetupBody": "Чтобы продолжить, нужно указать только пол. Возраст, рост и вес влияют на расчёт ваших показателей; если оставить какой-либо из них пустым, недоступными останутся только зависящие от него показатели.",
-  "profileSetupSexHeader": "ПОЛ",
+  "profileSetupSexHeader": "Пол",
   "profileSetupSexMale": "Мужской",
   "profileSetupSexFemale": "Женский",
   "profileSetupSexPreferNotToSay": "Не указывать",
   "profileSetupOtherSexNote": "Для расчёта калорий используется среднее значение двух опубликованных наборов коэффициентов. Для тренировочной нагрузки и показателя «Нагрузка» опубликованы только два набора коэффициентов, поэтому используется мужской.",
-  "profileSetupAgeLabel": "ВОЗРАСТ",
+  "profileSetupAgeLabel": "Возраст",
   "profileSetupAgeUnit": "лет",
   "profileSetupAgeConsequence": "Без него недоступны: зоны пульса, калории и фитнес-возраст.",
-  "profileSetupHeightLabel": "РОСТ",
+  "profileSetupHeightLabel": "Рост",
   "profileSetupHeightConsequence": "Без него недоступны: длина шага и расстояние по шагам.",
-  "profileSetupWeightLabel": "ВЕС",
+  "profileSetupWeightLabel": "Вес",
   "profileSetupWeightConsequence": "Без него недоступны: калории и тренировочная нагрузка.",
-  "profileSetupOptional": "НЕОБЯЗАТЕЛЬНО",
+  "profileSetupOptional": "Необязательно",
   "profileSetupPickOneToContinue": "Выберите один из вариантов выше, чтобы продолжить.",
   "alarmNavTitle": "Будильник",
   "alarmFiredAt": "Сработал в {time}",
@@ -107,8 +107,8 @@
     }
   },
   "alarmNavSub": "Будит вибрацией браслета, а не телефона",
-  "alarmArmedFor": "УСТАНОВЛЕН НА",
-  "alarmNextLabel": "СЛЕДУЮЩИЙ",
+  "alarmArmedFor": "Установлен на",
+  "alarmNextLabel": "Следующий",
   "alarmScheduleGroup": "Расписание на неделю",
   "alarmWakeTimeRowTitle": "Время пробуждения",
   "alarmNotConnectedTitle": "Браслет не подключён",
@@ -145,7 +145,7 @@
   "alarmDetailPending": "Команда дошла до браслета. Подтверждение обычно приходит в течение нескольких секунд.",
   "alarmDetailUnknown": "Это время приложение отправило последним, но браслет его не подтвердил. Для уверенности установите его снова при подключении.",
   "bandNotifNavTitle": "Уведомления на браслете",
-  "bandNotifNavSub": "КОГДА БРАСЛЕТ ВИБРИРУЕТ",
+  "bandNotifNavSub": "Когда браслет вибрирует",
   "bandNotifUnsupportedTitle": "На этом телефоне функция недоступна",
   "bandNotifUnsupportedBody": "Определять, какое приложение отправило уведомление, можно только в Android. iOS не предоставляет такой доступ ни одному приложению, включая это.",
   "bandNotifRelayGroup": "Передача уведомлений",
@@ -280,8 +280,8 @@
   "devicesPhoneCountingBody": "Телефон считает только шаги. Пульс, сон, восстановление и температура недоступны, пока не подключён браслет.",
   "devicesNothingMeasuringBody": "Браслет не подключён и шаги с телефона не поступают, поэтому приложение не будет оценивать показатели приблизительно.",
   "devicesPairABand": "Подключить браслет",
-  "devicesLive": "СЕЙЧАС",
-  "devicesQualityLadder": "КАЧЕСТВО ИСТОЧНИКОВ",
+  "devicesLive": "Сейчас",
+  "devicesQualityLadder": "Качество источников",
   "devicesNothingHereYet": "Пока ничего нет",
   "devicesExperimental": "Экспериментально",
   "devicesStreamingBeats": "Передаёт интервалы между ударами",
@@ -883,7 +883,7 @@
   "journalFieldMaxPerDay": "Максимальное значение за день",
   "journalFieldAskLastTime": "Спрашивать время последней записи",
   "journalFieldStartTracking": "Начать отслеживание",
-  "aiBriefingForDay": "ЗА {day}",
+  "aiBriefingForDay": "За {day}",
   "@aiBriefingForDay": {
     "placeholders": {
       "day": {
@@ -934,8 +934,8 @@
   "aiBriefingNoneCardBody": "Проверка выполняется на этом телефоне. Модель вызывается только при наличии наблюдения, которое можно ей передать. Сегодня таких наблюдений нет.",
   "aiBriefingEmptyCardTitle": "Нет данных для отправки",
   "aiBriefingEmptyCardBody": "На момент составления ни у одного показателя не было значения, поэтому запрос их не содержал.",
-  "napsFellAsleepHelp": "КОГДА ВЫ ЗАСНУЛИ",
-  "napsWokeUpHelp": "КОГДА ВЫ ПРОСНУЛИСЬ",
+  "napsFellAsleepHelp": "Когда вы заснули",
+  "napsWokeUpHelp": "Когда вы проснулись",
   "napsInvalidWindow": "Дневной сон длится от 5 минут до 3 часов. Более долгий сон относится к ночному, где можно просмотреть его стадии.",
   "napsOverlap": "Этот период пересекается с уже записанным дневным сном. Сначала удалите прежнюю запись, чтобы не учитывать одно время дважды.",
   "napsOverlapsSleep": "Этот период пересекается с основным сном, который уже учитывает это время. Запишите только часть после подъёма или исправьте ночь.",
@@ -1519,7 +1519,7 @@
   "logWorkoutCouldNotDismiss": "Не удалось отклонить. Повторите попытку.",
   "logWorkoutAdjustTimes": "Изменить время",
   "logWorkoutDetectedActivityTitle": "Обнаруженная активность",
-  "logWorkoutYoursToConfirmSub": "ПОДТВЕРДИТЕ САМИ",
+  "logWorkoutYoursToConfirmSub": "Подтвердите сами",
   "logWorkoutReadFailedTitle": "Не удалось прочитать обнаруженную активность",
   "logWorkoutReadFailedBody": "Хранилище не ответило. Ничего не записано и не отклонено.",
   "logWorkoutTryAgain": "Повторить",
@@ -1623,7 +1623,7 @@
   },
   "logFoodPillOpenFoodFacts": "Open Food Facts",
   "logFoodPillYours": "Ваши данные",
-  "logFoodBareOccasion": "ЗАПИСАНО · КАЛОРИИ НЕ УКАЗАНЫ",
+  "logFoodBareOccasion": "Записано · калории не указаны",
   "logFoodOpensInBrowser": "{label}, открывается в браузере",
   "@logFoodOpensInBrowser": {
     "placeholders": {
@@ -1835,9 +1835,9 @@
   "nutritionLabelFat": "Жиры",
   "nutritionLabelFibre": "Клетчатка",
   "nutritionEnergyBalance": "Баланс калорий",
-  "nutritionLabelEaten": "СЪЕДЕНО",
-  "nutritionLabelBurned": "ПОТРАЧЕНО",
-  "nutritionLabelBalance": "БАЛАНС",
+  "nutritionLabelEaten": "Съедено",
+  "nutritionLabelBurned": "Потрачено",
+  "nutritionLabelBalance": "Баланс",
   "nutritionEatenMeanNote": "Съедено и израсходовано — средние за {days, plural, one{{days} полный день} few{одни и те же {days} полных дня} many{одни и те же {days} полных дней} other{одни и те же {days} полного дня}}.",
   "@nutritionEatenMeanNote": {
     "placeholders": {
@@ -1870,7 +1870,7 @@
   "nutritionBodySpentToday": "Расход энергии за сегодня",
   "nutritionEstimatedExpenditure": "Оценка расхода энергии",
   "nutritionNotMeasured": "Не измерено",
-  "nutritionExpenditureSub": "СЕГОДНЯ, ПО ПУЛЬСУ И ВАШЕМУ ПРОФИЛЮ",
+  "nutritionExpenditureSub": "Сегодня, по пульсу и вашему профилю",
   "nutritionRemoveTitle": "Удалить {label}?",
   "@nutritionRemoveTitle": {
     "placeholders": {
@@ -1951,8 +1951,8 @@
       }
     }
   },
-  "nutritionLoggedToday": "ЗАПИСАНО СЕГОДНЯ",
-  "nutritionEatenToday": "СЪЕДЕНО СЕГОДНЯ",
+  "nutritionLoggedToday": "Записано сегодня",
+  "nutritionEatenToday": "Съедено сегодня",
   "nutritionAtLeast": "Не менее",
   "nutritionOccasionsUnit": "{n, plural, one{приём пищи} few{приёма пищи} many{приёмов пищи} other{приёма пищи}}",
   "@nutritionOccasionsUnit": {
@@ -1970,7 +1970,7 @@
       }
     }
   },
-  "nutritionLabelBalanceAtLeast": "БАЛАНС НЕ МЕНЕЕ",
+  "nutritionLabelBalanceAtLeast": "Баланс не менее",
   "nutritionNotLogged": "Не записано",
   "nutritionLoggedNoEnergy": "Записей: {n} · энергетическая ценность не указана",
   "@nutritionLoggedNoEnergy": {
@@ -1987,7 +1987,7 @@
   "nutritionMealSnacks": "Перекусы",
   "nutritionNotCounted": "Не подсчитано",
   "nutritionNotRecorded": "Не записано",
-  "nutritionEveryDayNoFigure": "В КАЖДОМ ПОЛНОМ ДНЕ ЕСТЬ ПРИЁМ ПИЩИ БЕЗ ЗНАЧЕНИЯ «{label}»",
+  "nutritionEveryDayNoFigure": "В каждом полном дне есть приём пищи без значения «{label}»",
   "@nutritionEveryDayNoFigure": {
     "placeholders": {
       "label": {
@@ -1995,7 +1995,7 @@
       }
     }
   },
-  "nutritionNoDayRecorded": "НЕТ ПОЛНЫХ ДНЕЙ СО ЗНАЧЕНИЕМ «{label}»",
+  "nutritionNoDayRecorded": "Нет полных дней со значением «{label}»",
   "@nutritionNoDayRecorded": {
     "placeholders": {
       "label": {
@@ -2003,7 +2003,7 @@
       }
     }
   },
-  "nutritionMeanOfCompleteDaysCaps": "{n, plural, one{СРЕДНЕЕ ЗА {n} ПОЛНЫЙ ДЕНЬ} few{СРЕДНЕЕ ЗА {n} ПОЛНЫХ ДНЯ} many{СРЕДНЕЕ ЗА {n} ПОЛНЫХ ДНЕЙ} other{СРЕДНЕЕ ЗА {n} ПОЛНОГО ДНЯ}}",
+  "nutritionMeanOfCompleteDaysCaps": "{n, plural, one{Среднее за {n} полный день} few{Среднее за {n} полных дня} many{Среднее за {n} полных дней} other{Среднее за {n} полного дня}}",
   "@nutritionMeanOfCompleteDaysCaps": {
     "placeholders": {
       "n": {
@@ -2011,7 +2011,7 @@
       }
     }
   },
-  "nutritionLeftOutAsFloor": " · {n} ИСКЛЮЧЕНО КАК НИЖНЯЯ ГРАНИЦА",
+  "nutritionLeftOutAsFloor": " · {n} исключено как нижняя граница",
   "@nutritionLeftOutAsFloor": {
     "placeholders": {
       "n": {
@@ -2117,7 +2117,7 @@
   "coachTryAgainFix": "Повторить",
   "coachUntitledChat": "Чат без названия",
   "coachWhereModelRuns": "Где работает модель",
-  "coachYourDataYourModel": "ВАШИ ДАННЫЕ, ВАША МОДЕЛЬ",
+  "coachYourDataYourModel": "Ваши данные, ваша модель",
   "investigateProvenanceLabel": "Происхождение данных",
   "investigateDayLabel": "День",
   "investigateCoverageLabel": "Покрытие",
@@ -2245,7 +2245,7 @@
       }
     }
   },
-  "investigateAcrossNOwnNights": "ПО {n} ВАШИМ НОЧАМ",
+  "investigateAcrossNOwnNights": "По {n} вашим ночам",
   "@investigateAcrossNOwnNights": {
     "placeholders": {
       "n": {
@@ -2303,7 +2303,7 @@
   "investigateUnitless": "без единицы",
   "investigateStorage": "Хранилище",
   "investigateOneValuePerDerivedDay": "одно значение на рассчитанный день",
-  "investigateMethodLabel": "МЕТОД",
+  "investigateMethodLabel": "Метод",
   "investigateNotDocumented": "Не описан.",
   "calmBreathingResonanceLabel": "Резонанс",
   "calmBreathingResonanceDescription": "Ровные вдохи и выдохи, около {rate} дыханий в минуту. В этом режиме оценивается согласованность.",
@@ -2360,7 +2360,7 @@
       }
     }
   },
-  "calmBreathingPaceOfRate": "ТЕМП {block} ИЗ {total} · {rate} ДЫХАНИЙ В МИНУТУ",
+  "calmBreathingPaceOfRate": "Темп {block} из {total} · {rate} дыханий в минуту",
   "@calmBreathingPaceOfRate": {
     "placeholders": {
       "block": {
@@ -2384,8 +2384,8 @@
   },
   "calmBreathingNoScoreForSession": "Нет оценки согласованности за эту сессию",
   "calmBreathingScoringNeedsBand": "Для оценки нужны интервалы с браслета. Он не подключён: темп задаётся, но сеанс не сохраняется.",
-  "calmBreathingBeforeLabel": "ДО",
-  "calmBreathingAfterLabel": "ПОСЛЕ",
+  "calmBreathingBeforeLabel": "До",
+  "calmBreathingAfterLabel": "После",
   "calmBreathingSitStill": "Немного посидите неподвижно.",
   "calmBreathingStaySitting": "Оставайтесь сидеть.",
   "calmBreathingNothingPacingScored": "Дышите как обычно. Темп не задаётся, оценка не выполняется.",
@@ -2400,9 +2400,9 @@
   "calmBreathingTooFewBeatTimings": "За сеанс слишком мало чистых интервалов для оценки.",
   "calmBreathingThatIsDone": "Готово.",
   "calmBreathingCardiacCoherence": "Согласованность сердечного ритма",
-  "calmBreathingHowStronglyFollowedPace": "НАСКОЛЬКО СИЛЬНО ПУЛЬС СЛЕДОВАЛ ТЕМПУ ДЫХАНИЯ",
+  "calmBreathingHowStronglyFollowedPace": "Насколько сильно пульс следовал темпу дыхания",
   "calmBreathingStoppedThere": "Остановлено.",
-  "calmBreathingHowStronglyEachPace": "НАСКОЛЬКО СИЛЬНО ПУЛЬС СЛЕДОВАЛ КАЖДОМУ ТЕМПУ",
+  "calmBreathingHowStronglyEachPace": "Насколько сильно пульс следовал каждому темпу",
   "calmBreathingBreathsAMinute": "{rate} дыханий в минуту",
   "@calmBreathingBreathsAMinute": {
     "placeholders": {
@@ -2673,8 +2673,8 @@
   "cycleNoPeriodTitle": "Менструация пока не записана",
   "cycleNoPeriodBody": "Подсчёт по записанным вами дням.",
   "cycleLogPeriodButton": "Записать начало менструации сегодня",
-  "cycleLogKindStart": "НАЧАЛО",
-  "cycleLogKindEnd": "КОНЕЦ",
+  "cycleLogKindStart": "Начало",
+  "cycleLogKindEnd": "Конец",
   "cycleAcrossCyclesTitle": "По вашим циклам",
   "cycleUnitCompleteCycle": "полный цикл",
   "cycleUnitCompleteCycles": "полных циклов",
@@ -2684,7 +2684,7 @@
   "cycleReproOptionalHint": "Необязательно. Пока вы не выберете, приложение не показывает фазу.",
   "cycleReproPrivateHint": "Только вы и этот телефон. Никогда не экспортируется.",
   "cycleTurnOffTracking": "Выключить отслеживание цикла",
-  "cycleDayInThisCycle": "ДЕНЬ ЦИКЛА",
+  "cycleDayInThisCycle": "День цикла",
   "cycleCountedFromLastStart": "от последнего записанного начала",
   "cycleOfAboutDays": "из примерно {days}",
   "@cycleOfAboutDays": {
@@ -2698,8 +2698,8 @@
   "cyclePhaseFollicular": "Фолликулярная",
   "cyclePhaseOvulation": "Период овуляции",
   "cyclePhaseLuteal": "Лютеиновая",
-  "cycleNextPeriodBetween": "СЛЕДУЮЩАЯ МЕНСТРУАЦИЯ ОЖИДАЕТСЯ МЕЖДУ",
-  "cycleNextPeriodAround": "СЛЕДУЮЩАЯ МЕНСТРУАЦИЯ ОЖИДАЕТСЯ ОКОЛО",
+  "cycleNextPeriodBetween": "Следующая менструация ожидается между",
+  "cycleNextPeriodAround": "Следующая менструация ожидается около",
   "cycleFromOneMeasuredGap": "по единственному измеренному промежутку: он не показывает изменчивость вашего цикла",
   "cyclePastEndOfIt": "после конца диапазона прошло {days} дн. · ",
   "@cyclePastEndOfIt": {
@@ -2822,7 +2822,7 @@
       }
     }
   },
-  "cycleNightOfLabel": "НОЧЬ НА {date}",
+  "cycleNightOfLabel": "Ночь на {date}",
   "@cycleNightOfLabel": {
     "placeholders": {
       "date": {
@@ -3043,9 +3043,9 @@
   },
   "healthBodyClockTitle": "Биологические часы",
   "healthChronotypeJetlagRegularity": "Естественное время сна, сдвиг в выходные и постоянство режима",
-  "healthChronotypeLabel": "ЕСТЕСТВЕННОЕ ВРЕМЯ СНА",
-  "healthSocialJetlagLabel": "СДВИГ В ВЫХОДНЫЕ",
-  "healthRegularityLabel": "ПОСТОЯНСТВО",
+  "healthChronotypeLabel": "Естественное время сна",
+  "healthSocialJetlagLabel": "Сдвиг в выходные",
+  "healthRegularityLabel": "Постоянство",
   "healthConsistencyTitle": "Постоянство",
   "healthDaysWithRecord": "Дни с оценкой за последние 30 дней",
   "healthToday": "Сегодня",
@@ -3679,7 +3679,7 @@
   "wellnessTabHabits": "Привычки",
   "wellnessTabMedication": "Лекарства",
   "wellnessTabCycle": "Цикл",
-  "wellnessStartASitting": "НАЧАТЬ ПРАКТИКУ",
+  "wellnessStartASitting": "Начать практику",
   "wellnessExercisesNoun": "упражнения",
   "wellnessPickOneAndGo": "Выберите и начните",
   "wellnessLastMinutes": "Последний: {count} мин",
@@ -3913,7 +3913,7 @@
   "wellnessSun": "Вс",
   "wellnessWhenYouTakeIt": "Время приёма",
   "wellnessChangeTheTime": "Изменить время",
-  "wellnessWhichDays": "В КАКИЕ ДНИ",
+  "wellnessWhichDays": "В какие дни",
   "wellnessPickAtLeastOneDay": "Выберите хотя бы один день.",
   "wellnessDueDays": "Запланировано: {days}.",
   "@wellnessDueDays": {
@@ -4103,9 +4103,9 @@
   "sleepDetailOvernightSection": "Ночные сигналы",
   "sleepDetailTonightSection": "Этой ночью",
   "sleepDetailTotalSleep": "Общий сон",
-  "sleepDetailInBed": "В ПОСТЕЛИ",
-  "sleepDetailWatched": "НАБЛЮДАЛОСЬ",
-  "sleepDetailAsleep": "СОН",
+  "sleepDetailInBed": "В постели",
+  "sleepDetailWatched": "Наблюдалось",
+  "sleepDetailAsleep": "Сон",
   "sleepDetailWatchedExplain": "Наблюдалось {watched} из {inBed} в постели; остальное не измерено. Длительность сна и доли стадий ниже рассчитаны только по наблюдавшемуся времени.",
   "@sleepDetailWatchedExplain": {
     "placeholders": {
@@ -4152,8 +4152,8 @@
   "sleepDetailIWasAsleep": "Я спал(а)",
   "sleepDetailReanalysing": "Повторный анализ ночи…",
   "sleepDetailCorrectionFailedTitle": "Исправление не применено",
-  "sleepDetailBedTimeHelp": "КОГДА ВЫ ЛЕГЛИ В ПОСТЕЛЬ",
-  "sleepDetailWakeTimeHelp": "КОГДА ВЫ ВСТАЛИ",
+  "sleepDetailBedTimeHelp": "Когда вы легли в постель",
+  "sleepDetailWakeTimeHelp": "Когда вы встали",
   "sleepDetailReanalyseFailed": "Ночь не пересчитана: шёл другой пересчёт или произошла ошибка. Время сохранено: откройте «Аналитика» и запустите повторный анализ.",
   "sleepDetailWindowUnrecorded": "Время сохранено, но браслет почти всё это время ничего не записывал (был снят или заряжался), поэтому оценивать нечего.",
   "sleepDetailWindowNoSleep": "Время сохранено, но в записях браслета за эти часы нет сна, который можно оценить.",
@@ -4287,9 +4287,9 @@
       }
     }
   },
-  "sleepDetailSleepingHr": "ПУЛЬС ВО СНЕ",
-  "sleepDetailLowest": "МИНИМУМ",
-  "sleepDetailBreathingCaps": "ДЫХАНИЕ",
+  "sleepDetailSleepingHr": "Пульс во сне",
+  "sleepDetailLowest": "Минимум",
+  "sleepDetailBreathingCaps": "Дыхание",
   "sleepDetailSkinTemp": "Температура кожи",
   "sleepDetailYourNeedIs": "Ваша потребность — {need}",
   "@sleepDetailYourNeedIs": {
@@ -4393,8 +4393,8 @@
       }
     }
   },
-  "workoutQuickStartHeader": "БЫСТРЫЙ СТАРТ",
-  "workoutFavoritesHeader": "ИЗБРАННОЕ",
+  "workoutQuickStartHeader": "Быстрый старт",
+  "workoutFavoritesHeader": "Избранное",
   "workoutCalorieNeedWeightTitle": "Для оценки калорий нужен ваш вес",
   "workoutAddWeightFix": "Укажите вес в профиле",
   "workoutCalorieEstimatesTitle": "Калории — оценочные значения",
@@ -4623,10 +4623,10 @@
   "activityRoutineSave": "Сохранить как программу",
   "activityRoutineSaved": "Сохранено как программа",
   "activityRoutineStart": "Начать эту программу",
-  "activityRoutineHeader": "ПРОГРАММА",
+  "activityRoutineHeader": "Программа",
   "activityRoutineNone": "Без программы",
   "activityRoutineEdit": "Изменить программу",
-  "activityRoutineExercisesHeader": "УПРАЖНЕНИЯ",
+  "activityRoutineExercisesHeader": "Упражнения",
   "activityRoutineStartNamed": "Начать: {name}",
   "@activityRoutineStartNamed": {
     "placeholders": {
@@ -4650,9 +4650,9 @@
   },
   "activityPickerNoMatchTitle": "Подходящей активности нет",
   "activityPickerNoMatchBody": "В каталоге около семидесяти активностей с опубликованными энергозатратами. Выберите ближайшую.",
-  "activityPickerQuickStart": "БЫСТРЫЙ СТАРТ",
-  "activityPickerRecent": "НЕДАВНИЕ",
-  "activityPickerMostDone": "ЧАЩЕ ВСЕГО",
+  "activityPickerQuickStart": "Быстрый старт",
+  "activityPickerRecent": "Недавние",
+  "activityPickerMostDone": "Чаще всего",
   "activityAddFavoriteLabel": "Добавить «{name}» в избранное",
   "@activityAddFavoriteLabel": {
     "placeholders": {
@@ -4686,7 +4686,7 @@
       }
     }
   },
-  "dayStrainToday": "СЕГОДНЯ",
+  "dayStrainToday": "Сегодня",
   "dayStrainTitle": "Нагрузка за день",
   "dayStrainNoTraceTitle": "Нет графика нагрузки за этот день",
   "dayStrainNoMinuteTraceTitle": "Нет поминутного графика за этот день",
@@ -4750,7 +4750,7 @@
   "activityZonesNoCeilingTanakaTail": " Пока максимум не измерен, зоны ниже определяются по возрасту.",
   "activityZonesNoCeilingDefaultBody": "Учитывается только высокий пульс, сохранявшийся 15 секунд во время движения. Односекундный скачок не считается пульсом.",
   "activityZonesWearBandFix": "Носите устройство на обычных интенсивных тренировках",
-  "activityZonesHighestSeenLabel": "НАИБОЛЬШИЙ ИЗМЕРЕННЫЙ",
+  "activityZonesHighestSeenLabel": "Наибольший измеренный",
   "activityZonesBpmUnit": "уд/мин",
   "activityZonesCeilingOnDate": "за {date}",
   "@activityZonesCeilingOnDate": {
@@ -4846,12 +4846,12 @@
   },
   "activityShareTitle": "Поделиться",
   "activityShareOpenFailed": "Не удалось открыть меню отправки.",
-  "activitySharePhotoHeader": "ВАШЕ ФОТО",
+  "activitySharePhotoHeader": "Ваше фото",
   "activityShareAddPhoto": "Добавить фото",
   "activityShareChangePhoto": "Изменить фото",
   "activitySharePhotoHint": "С этого телефона. Ничего не загружается",
   "activityShareRemovePhoto": "Удалить фото",
-  "activityShareBasemapHeader": "КАРТА",
+  "activityShareBasemapHeader": "Карта",
   "activityShareDrawMap": "Показать настоящую карту",
   "activityShareMapHint": "Запрашивает участки карты маршрута у CARTO. При отключении показан только маршрут",
   "activityShareFetchingMapTitle": "Загрузка карты",
@@ -4862,7 +4862,7 @@
   "activityShareStatusPrivateBody": "Скрыта из сводок и экспорта.",
   "activityPosterFormatPost": "Публикация",
   "activityPosterFormatStory": "История",
-  "activitySummaryRpeHeadline": "НАСКОЛЬКО ТЯЖЕЛО БЫЛО?",
+  "activitySummaryRpeHeadline": "Насколько тяжело было?",
   "activitySummaryRpeBody": "Ваша собственная оценка усилия. Это ощущение, а не измерение: оно может отличаться от показателей выше.",
   "activitySummaryRateEffort": "Оценить усилие: {n} из 10",
   "@activitySummaryRateEffort": {
@@ -5120,17 +5120,17 @@
   },
   "activitySummaryNoSplitsTitle": "Нет отрезков этой тренировки",
   "activitySummaryNoSplitsBody": "Для отрезков нужно записанное расстояние.",
-  "activitySummaryKm": "КМ",
-  "activitySummaryPace": "ТЕМП",
+  "activitySummaryKm": "Км",
+  "activitySummaryPace": "Темп",
   "activitySummaryHr": "ПУЛЬС",
   "activitySummarySetsLoggedZero": "Записанных подходов: 0.",
   "activitySummaryRoundHeader": "Р",
-  "activitySummaryWorkHeader": "РАБОТА",
-  "activitySummaryRestHeader": "ОТДЫХ",
-  "activitySummaryAvgBpm": "СРЕДНИЙ ПУЛЬС",
-  "activitySummaryLapHeader": "КРУГ",
-  "activitySummaryTimeHeader": "ВРЕМЯ",
-  "activitySummarySpeedVsFastest": "СКОРОСТЬ ОТНОСИТЕЛЬНО ЛУЧШЕЙ",
+  "activitySummaryWorkHeader": "Работа",
+  "activitySummaryRestHeader": "Отдых",
+  "activitySummaryAvgBpm": "Средний пульс",
+  "activitySummaryLapHeader": "Круг",
+  "activitySummaryTimeHeader": "Время",
+  "activitySummarySpeedVsFastest": "Скорость относительно лучшей",
   "activitySummaryBodyweightReps": "{n, plural, one{{n} повтор} few{{n} повтора} many{{n} повторов} other{{n} повтора}} · собственный вес",
   "@activitySummaryBodyweightReps": {
     "placeholders": {
@@ -5224,10 +5224,10 @@
     }
   },
   "activityLiveDeniedForeverBody": "Геолокация запрещена для приложения. Изменить это можно только в настройках.",
-  "activityLiveDurationHeader": "ДЛИТЕЛЬНОСТЬ",
-  "activityLiveEffortRpeHeader": "УСИЛИЕ (RPE)",
+  "activityLiveDurationHeader": "Длительность",
+  "activityLiveEffortRpeHeader": "Усилие (RPE)",
   "activityLiveEndSet": "Завершить сет",
-  "activityLiveExerciseOf": "УПРАЖНЕНИЕ {index} ИЗ {total}",
+  "activityLiveExerciseOf": "Упражнение {index} из {total}",
   "@activityLiveExerciseOf": {
     "placeholders": {
       "index": {
@@ -5255,7 +5255,7 @@
       }
     }
   },
-  "activityLiveIntervalSubtitle": "{workSec} С РАБОТА · {restSec} С ОТДЫХ",
+  "activityLiveIntervalSubtitle": "{workSec} с работа · {restSec} с отдых",
   "@activityLiveIntervalSubtitle": {
     "placeholders": {
       "workSec": {
@@ -5268,7 +5268,7 @@
   },
   "activityLiveKcalEstUnit": "ккал · оценка",
   "activityLiveKgVolumeUnit": "кг объёма",
-  "activityLiveLapButtonLabel": "КРУГ",
+  "activityLiveLapButtonLabel": "Круг",
   "activityLiveLapsChartTitle": "Круги",
   "activityLiveLapsCount": "{count, plural, one{{count} круг} few{{count} круга} many{{count} кругов} other{{count} круга}} · {stroke}",
   "@activityLiveLapsCount": {
@@ -5290,7 +5290,7 @@
     }
   },
   "activityLiveLogAsBodyweight": "Записать с собственным весом",
-  "activityLiveMatchSetSubtitle": "СЕТ {n}",
+  "activityLiveMatchSetSubtitle": "Сет {n}",
   "@activityLiveMatchSetSubtitle": {
     "placeholders": {
       "n": {
@@ -5308,7 +5308,7 @@
   },
   "activityLiveMinimiseLabel": "Свернуть",
   "activityLiveNextExercise": "Следующее упражнение",
-  "activityLiveNextLabel": "ДАЛЕЕ",
+  "activityLiveNextLabel": "Далее",
   "activityLiveNextPose": "Следующая поза",
   "activityLiveNextRest": "Отдых · {time}",
   "@activityLiveNextRest": {
@@ -5340,7 +5340,7 @@
   "activityLiveNoRouteOffTitle": "Нет маршрута: геолокация выключена",
   "activityLiveOneLapFewer": "Убрать один круг",
   "activityLiveOpenSettings": "Открыть настройки",
-  "activityLiveOpponentLabel": "СОПЕРНИК",
+  "activityLiveOpponentLabel": "Соперник",
   "activityLivePauseLabel": "Пауза",
   "activityLivePerLapUnit": "на круг",
   "activityLivePointLabel": "Очко: {side}",
@@ -5351,7 +5351,7 @@
       }
     }
   },
-  "activityLivePoolSubtitle": "БАССЕЙН {len} М · {stroke}",
+  "activityLivePoolSubtitle": "Бассейн {len} м · {stroke}",
   "@activityLivePoolSubtitle": {
     "placeholders": {
       "len": {
@@ -5367,7 +5367,7 @@
   "activityLivePoseChildsPose": "Поза ребёнка",
   "activityLivePoseForwardFold": "Наклон вперёд",
   "activityLivePoseMountain": "Гора",
-  "activityLivePoseOf": "ПОЗА {index} ИЗ {total}",
+  "activityLivePoseOf": "Поза {index} из {total}",
   "@activityLivePoseOf": {
     "placeholders": {
       "index": {
@@ -5395,7 +5395,7 @@
       }
     }
   },
-  "activityLiveRepsLabel": "ПОВТОРЫ",
+  "activityLiveRepsLabel": "Повторы",
   "activityLiveRepsLoggedBodyweight": "{n, plural, one{Записан {n} повтор} few{Записано {n} повтора} many{Записано {n} повторов} other{Записано {n} повтора}}",
   "@activityLiveRepsLoggedBodyweight": {
     "placeholders": {
@@ -5413,10 +5413,10 @@
     }
   },
   "activityLiveRepsUnit": "повторов",
-  "activityLiveRestingHeader": "ОТДЫХ",
+  "activityLiveRestingHeader": "Отдых",
   "activityLiveRestWord": "Отдых",
   "activityLiveResumeLabel": "Продолжить",
-  "activityLiveRoundLabel": "РАУНД {n}",
+  "activityLiveRoundLabel": "Раунд {n}",
   "@activityLiveRoundLabel": {
     "placeholders": {
       "n": {
@@ -5442,7 +5442,7 @@
       }
     }
   },
-  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} ПОДХОД} few{{n} ПОДХОДА} many{{n} ПОДХОДОВ} other{{n} ПОДХОДА}}",
+  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
   "@activityLiveSetsCountSubtitle": {
     "placeholders": {
       "n": {
@@ -5450,7 +5450,7 @@
       }
     }
   },
-  "activityLiveSetsListHeader": "ПОДХОДЫ",
+  "activityLiveSetsListHeader": "Подходы",
   "activityLiveSetsUnit": "подходов",
   "activityLiveStepsUnit": "шагов",
   "activityLiveStrainUnit": "нагрузка",
@@ -5458,12 +5458,12 @@
   "activityLiveStrokeBreast": "Брасс",
   "activityLiveStrokeFly": "Баттерфляй",
   "activityLiveStrokeFree": "Вольный стиль",
-  "activityLiveThisExerciseLabel": "ЭТО УПРАЖНЕНИЕ",
+  "activityLiveThisExerciseLabel": "Это упражнение",
   "activityLiveTimeInZonesTitle": "Время в зонах",
   "activityLiveTimeUnit": "время",
   "activityLiveTryAgain": "Повторить",
   "activityLiveTurnOnLocation": "Включить геолокацию",
-  "activityLiveVolumeSetsSubtitle": "{kg} КГ · {n, plural, one{{n} ПОДХОД} few{{n} ПОДХОДА} many{{n} ПОДХОДОВ} other{{n} ПОДХОДА}}",
+  "activityLiveVolumeSetsSubtitle": "{kg} кг · {n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
   "@activityLiveVolumeSetsSubtitle": {
     "placeholders": {
       "kg": {
@@ -5474,7 +5474,7 @@
       }
     }
   },
-  "activityLiveWeightLabel": "ВЕС",
+  "activityLiveWeightLabel": "Вес",
   "activityLiveWeightRepsLogged": "Записано {kg} кг × {n}",
   "@activityLiveWeightRepsLogged": {
     "placeholders": {
@@ -5487,7 +5487,7 @@
     }
   },
   "activityLiveWorkWord": "Работа",
-  "activityLiveYouLabel": "ВЫ",
+  "activityLiveYouLabel": "Вы",
   "activityLiveZoneLabel": "Зона {z}",
   "@activityLiveZoneLabel": {
     "placeholders": {
@@ -5657,7 +5657,7 @@
   "settingsDeveloperModeRowTitle": "Режим разработчика",
   "settingsResetAllDataRowTitle": "Сбросить все данные",
   "settingsNotificationsNavTitle": "Уведомления",
-  "settingsNotificationsNavSub": "ЧТО МОЖЕТ ВАС ПОБЕСПОКОИТЬ",
+  "settingsNotificationsNavSub": "Что может вас побеспокоить",
   "settingsNotificationsOffSystemTitle": "Уведомления выключены",
   "settingsNotificationsOffSystemBody": "Телефон блокирует их для этого приложения.",
   "settingsTurnThemOn": "Включить",
@@ -5754,12 +5754,12 @@
   },
   "settingsAgeFieldLabel": "Возраст",
   "settingsEditProfileNavTitle": "Изменить профиль",
-  "settingsNameFieldLabel": "ИМЯ",
-  "settingsSexFieldLabel": "ПОЛ",
+  "settingsNameFieldLabel": "Имя",
+  "settingsSexFieldLabel": "Пол",
   "settingsSexMale": "Мужской",
   "settingsSexFemale": "Женский",
   "settingsSexPreferNotToSay": "Не указывать",
-  "settingsAgeYearsFieldLabel": "ВОЗРАСТ (ЛЕТ)",
+  "settingsAgeYearsFieldLabel": "Возраст (лет)",
   "settingsFourFieldsTitle": "Эти четыре поля влияют на показатели",
   "settingsFourFieldsBody": "Используются для зон пульса, оценки калорий и тренировочной нагрузки. Если очистить поле, недоступными останутся только показатели, которым оно нужно.",
   "settingsImportBlockAppleHealth": "Рост, вес, дата рождения и пол из {store}. Рост и вес обновляются каждый раз; возраст и пол заполняются, только если поле пустое.",
@@ -9680,7 +9680,7 @@
   "activityLiveAutoPaused": "Автопауза",
   "activityLiveAvgHrLabel": "средний пульс с начала",
   "activityLiveSplitPaceLabel": "/{unit} этот отрезок",
-  "activityLiveSplitsTitle": "ОТРЕЗКИ",
+  "activityLiveSplitsTitle": "Отрезки",
   "activityLiveCurrentSplit": "Текущий отрезок: {distance} за {time}",
   "@activityLiveSplitPaceLabel": {
     "placeholders": {

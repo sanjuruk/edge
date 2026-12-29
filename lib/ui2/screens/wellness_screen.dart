@@ -565,7 +565,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                         ),
                       ),
                       Pressable(
-                        semanticLabel: l?.wellnessWhichDays ?? 'WHICH DAYS',
+                        semanticLabel: l?.wellnessWhichDays ?? 'Which days',
                         onTap: () => _editHabitDays(c, h),
                         child: Padding(
                           padding: const EdgeInsets.only(right: S.x3),
@@ -1357,7 +1357,7 @@ Future<List<int>?> pickHabitDays(
                   children: [
                     Expanded(
                       child: Text(
-                        l?.wellnessWhichDays ?? 'WHICH DAYS',
+                        l?.wellnessWhichDays ?? 'Which days',
                         style: F.over.copyWith(color: p.ink3),
                       ),
                     ),
@@ -1525,7 +1525,7 @@ Future<MedSchedule?> pickMedSchedule(
               ),
               const SizedBox(height: S.x4),
               Text(
-                l?.wellnessWhichDays ?? 'WHICH DAYS',
+                l?.wellnessWhichDays ?? 'Which days',
                 style: F.over.copyWith(color: p.ink3),
               ),
               const SizedBox(height: S.x2),

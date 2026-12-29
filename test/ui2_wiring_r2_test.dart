@@ -1261,7 +1261,7 @@ void main() {
 
     testWidgets('it names no condition, no number and no severity', (t) async {
       await pumpI(t, ana.cvhrPersonalDistribution(nights(20, recent: 3)));
-      expect(find.textContaining('ACROSS 20 OF YOUR OWN NIGHTS'), findsOneWidget);
+      expect(find.textContaining('Across 20 of your own nights'), findsOneWidget);
       expect(find.textContaining('running higher'), findsOneWidget);
       // The vocabulary that turns a screen into a diagnosis, in any casing.
       final page = t
@@ -1623,7 +1623,7 @@ void main() {
         ),
         scale: 3.1,
       );
-      expect(find.text('Breathing at rest, awake'.toUpperCase()),
+      expect(find.text('Breathing at rest, awake'),
           findsOneWidget);
     });
   });

@@ -35,12 +35,12 @@ void main() {
 
     expect(find.text('61'), findsOneWidget);
     expect(find.byType(Pill), findsOneWidget);
-    // Below the multi-device gate the label is the const 'LIVE' Pill and
+    // Below the multi-device gate the label is the const 'Live' Pill and
     // nothing wraps it with the device-switch semantics — the card's own
     // Surface has its own, unrelated Pressable elsewhere in the tree, so a
     // bare `findsNothing` on Pressable would be too broad; the switch
     // affordance's own semantic label is the specific, addressable marker.
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('Live'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Tap to switch device')), findsNothing);
   });
 }

@@ -919,7 +919,7 @@ class _InvestigateState extends DetailState<Investigate, InvestigateData> {
         color: p.card2,
         elevation: 0,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l?.investigateAcrossNOwnNights(n) ?? 'ACROSS $n OF YOUR OWN NIGHTS',
+          Text(l?.investigateAcrossNOwnNights(n) ?? 'Across $n of your own nights',
               style: F.over.copyWith(color: p.ink3)),
           const SizedBox(height: S.x3),
           Text(
@@ -1128,7 +1128,7 @@ class _InvestigateState extends DetailState<Investigate, InvestigateData> {
       elevation: 0,
       color: p.card2,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l?.investigateMethodLabel ?? 'METHOD', style: F.over.copyWith(color: p.ink3)),
+        Text(l?.investigateMethodLabel ?? 'Method', style: F.over.copyWith(color: p.ink3)),
         const SizedBox(height: S.x2),
         Text(
             spec.method.isEmpty

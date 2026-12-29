@@ -513,7 +513,7 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
             runSpacing: S.x2,
             children: [
               Text(
-                l?.cycleDayInThisCycle ?? 'DAY IN THIS CYCLE',
+                l?.cycleDayInThisCycle ?? 'Day in this cycle',
                 style: F.over.copyWith(color: p.ink3),
               ),
               if (d.phase != 'unknown')
@@ -577,9 +577,9 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
                 Text(
                   ranged
                       ? (l?.cycleNextPeriodBetween ??
-                            'NEXT PERIOD, EXPECTED BETWEEN')
+                            'Next period, expected between')
                       : (l?.cycleNextPeriodAround ??
-                            'NEXT PERIOD, EXPECTED AROUND'),
+                            'Next period, expected around'),
                   style: F.over.copyWith(color: p.ink3),
                 ),
                 const SizedBox(height: S.x1),
@@ -827,8 +827,8 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
                   ),
                   Text(
                     recent[i]['kind'] == 'start'
-                        ? (l?.cycleLogKindStart ?? 'START')
-                        : (l?.cycleLogKindEnd ?? 'END'),
+                        ? (l?.cycleLogKindStart ?? 'Start')
+                        : (l?.cycleLogKindEnd ?? 'End'),
                     style: F.over.copyWith(color: p.ink3),
                   ),
                   const SizedBox(width: S.x3),
@@ -1239,8 +1239,8 @@ class _CycleHistoryState extends State<_CycleHistory> {
         children: [
           if (night.isNotEmpty) ...[
             Text(
-              l?.cycleNightOfLabel(_short(night.last, l).toUpperCase()) ??
-                  'NIGHT OF ${_short(night.last, l).toUpperCase()}',
+              l?.cycleNightOfLabel(_short(night.last, l)) ??
+                  'Night of ${_short(night.last, l)}',
               style: F.over.copyWith(color: p.ink3),
             ),
             const SizedBox(height: S.x2),

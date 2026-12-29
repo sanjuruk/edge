@@ -174,7 +174,7 @@ class _AiBriefingScreenState extends State<AiBriefingScreen> {
                 uiText(c, widget.period.title),
                 sub: b == null
                     ? ''
-                    : (l?.aiBriefingForDay(b.day) ?? 'FOR ${b.day}'),
+                    : (l?.aiBriefingForDay(b.day) ?? 'For ${b.day}'),
               ),
             ),
             Expanded(
