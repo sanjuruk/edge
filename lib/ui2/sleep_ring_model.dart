@@ -89,8 +89,8 @@ SleepRingModel _slept(
       arcs.add(SleepArc(SleepArcKind.awake, awakeMin * k));
     }
     // Summed in floating point, the stage arcs can land a hair past [sweep]
-    // (1.0000000000000002 for 512/108/119 and 182 awake), which `lapsFor`
-    // rounds up to a second lap. Take any excess off the last arc.
+    // (1.0000000000000002 for 512/108/119 and 182 awake), which
+    // would be progress nobody slept. Take any excess off the last arc.
     for (var i = 0; i < 4; i++) {
       final total = arcs.fold(0.0, (a, e) => a + e.fraction);
       if (total <= sweep) break;

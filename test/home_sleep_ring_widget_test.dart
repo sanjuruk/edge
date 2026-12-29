@@ -165,7 +165,7 @@ const _nightMap = {
 
 void main() {
   group('bounded scores are clamped at the call site', () {
-    testWidgets('recovery 130 and strain 30 draw one lap, not a spiral',
+    testWidgets('recovery 130 and strain 30 draw one lap, with no plus',
         (t) async {
       await _pump(
         t,

@@ -241,24 +241,46 @@ struct WatchGlanceView: View {
 
 // MARK: - Components
 
-/// `ringShade` (lib/ui2/spiral_ring.dart): [c] at [x] of the way along an arc,
-/// lighter where it starts and deeper where it ends.
-private func ringShade(_ c: Color, _ x: Double, _ depth: Double) -> Color {
-  let at = (min(max(x, 0), 1) * 2 - 1) * depth
-  var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-  let ui = UIColor(c)
-  if at <= 0 {
-    guard ui.getRed(&r, green: &g, blue: &b, alpha: &a) else { return c }
-    func up(_ v: CGFloat) -> Double { Double(v) + (1 - Double(v)) * -0.42 * at }
-    return Color(red: up(r), green: up(g), blue: up(b)).opacity(Double(a))
+/// The hue a run starts at, in degrees: `_startHue` in ring_bar.dart.
+private func startHue(_ h: Double) -> Double {
+  switch h {
+  case ..<12, 330...: return (h + 345).truncatingRemainder(dividingBy: 360)
+  case ..<70: return h + 14
+  case ..<160: return max(70, h - 70)
+  case ..<190: return h - 28
+  case ..<245: return h - 18
+  default: return h + 24
   }
-  var h: CGFloat = 0, s: CGFloat = 0
-  guard ui.getHue(&h, saturation: &s, brightness: &b, alpha: &a) else { return c }
-  return Color(hue: Double(h), saturation: min(Double(s) * (1 + 0.25 * at), 1),
-               brightness: Double(b) * (1 - 0.16 * at)).opacity(Double(a))
 }
 
-/// An arc from 12 o'clock whose colour runs from light to deep, as on the
+/// `ringShade` (lib/ui2/ring_bar.dart): [c] at [x] of the way along an arc. It
+/// starts at a neighbouring hue and ends deeper; with [run] false only the
+/// shade moves.
+private func ringShade(_ c: Color, _ x: Double, _ depth: Double, run: Bool = true) -> Color {
+  let to = min(max(x, 0), 1)
+  let at = (to < 0.6 ? to / 0.6 - 1 : (to - 0.6) / 0.4) * depth
+  let ui = UIColor(c)
+  var h: CGFloat = 0, s: CGFloat = 0, v: CGFloat = 0, a: CGFloat = 0
+  guard ui.getHue(&h, saturation: &s, brightness: &v, alpha: &a) else { return c }
+  if at > 0 {
+    return Color(hue: Double(h), saturation: min(Double(s) * (1 + 0.25 * at), 1),
+                 brightness: Double(v) * (1 - 0.16 * at)).opacity(Double(a))
+  }
+  let turn = run && s >= 0.35
+  let start = turn
+    ? UIColor(hue: CGFloat(startHue(Double(h) * 360) / 360), saturation: max(0.45, s * 0.8),
+              brightness: v + (1 - v) * 0.7, alpha: 1)
+    : UIColor(red: 1, green: 1, blue: 1, alpha: 1)
+  let part = turn ? -at : -0.25 * at
+  var r0: CGFloat = 0, g0: CGFloat = 0, b0: CGFloat = 0
+  var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0
+  guard ui.getRed(&r0, green: &g0, blue: &b0, alpha: nil),
+        start.getRed(&r1, green: &g1, blue: &b1, alpha: nil) else { return c }
+  func mix(_ p: CGFloat, _ q: CGFloat) -> Double { Double(p) + Double(q - p) * part }
+  return Color(red: mix(r0, r1), green: mix(g0, g1), blue: mix(b0, b1)).opacity(Double(a))
+}
+
+/// An arc from 12 o'clock whose colour runs by `ringShade`, as on the
 /// phone. The ends are drawn on their own, so a full ring shows where it stops.
 /// One flat colour with Increase Contrast.
 private struct ShadedArc: View {

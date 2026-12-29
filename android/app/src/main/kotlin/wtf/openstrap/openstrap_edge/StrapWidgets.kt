@@ -217,39 +217,58 @@ internal object StrapWidgets {
     }
 
     // ── ring renderer ────────────────────────────────────────────────────────
-    /** `ringShade` (lib/ui2/spiral_ring.dart): [color] at [x] of the way along
-     *  an arc, lighter where it starts and deeper where it ends. */
-    private fun ringShade(color: Int, x: Float, depth: Float): Int {
-        val at = (x.coerceIn(0f, 1f) * 2 - 1) * depth
-        if (at <= 0) {
-            fun up(c: Int) = (c + (255 - c) * -.42f * at).toInt()
-            return Color.argb(Color.alpha(color), up(Color.red(color)),
-                up(Color.green(color)), up(Color.blue(color)))
-        }
-        val hsv = FloatArray(3)
-        Color.colorToHSV(color, hsv)
-        hsv[1] = (hsv[1] * (1 + .25f * at)).coerceAtMost(1f)
-        hsv[2] *= 1 - .16f * at
-        return Color.HSVToColor(Color.alpha(color), hsv)
+    /** The hue a run starts at, in degrees: `_startHue` in ring_bar.dart. */
+    private fun startHue(h: Float): Float = when {
+        h < 12 || h >= 330 -> (h + 345) % 360
+        h < 70 -> h + 14
+        h < 160 -> maxOf(70f, h - 70)
+        h < 190 -> h - 28
+        h < 245 -> h - 18
+        else -> h + 24
     }
 
-    /** A round-ended arc whose colour runs from light to deep along it. The ends
+    /** `ringShade` (lib/ui2/ring_bar.dart): [color] at [x] of the way along
+     *  an arc. It starts at a neighbouring hue and ends deeper; with [run]
+     *  false only the shade moves. */
+    private fun ringShade(color: Int, x: Float, depth: Float, run: Boolean): Int {
+        val to = x.coerceIn(0f, 1f)
+        val at = (if (to < .6f) to / .6f - 1 else (to - .6f) / .4f) * depth
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        val (h, s, v) = hsv
+        if (at > 0) {
+            hsv[1] = (s * (1 + .25f * at)).coerceAtMost(1f)
+            hsv[2] = v * (1 - .16f * at)
+            return Color.HSVToColor(Color.alpha(color), hsv)
+        }
+        val turn = run && s >= .35f
+        val start = if (turn) {
+            Color.HSVToColor(floatArrayOf(startHue(h), maxOf(.45f, s * .8f), v + (1 - v) * .7f))
+        } else Color.WHITE
+        val part = if (turn) -at else -.25f * at
+        fun mix(a: Int, b: Int) = Math.round(a + (b - a) * part)
+        return Color.argb(Color.alpha(color), mix(Color.red(color), Color.red(start)),
+            mix(Color.green(color), Color.green(start)), mix(Color.blue(color), Color.blue(start)))
+    }
+
+    /** A round-ended arc whose colour runs by [ringShade] along it. The ends
      *  are discs of their own, so a full ring shows where it stops. */
     private fun shadedArc(canvas: Canvas, rect: RectF, stroke: Float, start: Float,
-                          sweep: Float, color: Int, depth: Float) {
+                          sweep: Float, color: Int, depth: Float,
+                          run: Boolean) {
         val pen = Paint(Paint.ANTI_ALIAS_FLAG)
         val r = rect.width() / 2
         fun end(x: Float) {
             val a = Math.toRadians((start + sweep * x).toDouble())
             pen.shader = null
             pen.style = Paint.Style.FILL
-            pen.color = ringShade(color, x, depth)
+            pen.color = ringShade(color, x, depth, run)
             canvas.drawCircle(rect.centerX() + (kotlin.math.cos(a) * r).toFloat(),
                 rect.centerY() + (kotlin.math.sin(a) * r).toFloat(), stroke / 2, pen)
         }
         end(0f)
         pen.shader = SweepGradient(rect.centerX(), rect.centerY(),
-            IntArray(9) { ringShade(color, it / 8f, depth) },
+            IntArray(9) { ringShade(color, it / 8f, depth, run) },
             FloatArray(9) { sweep / 360 * it / 8 }).apply {
             setLocalMatrix(Matrix().apply { setRotate(start, rect.centerX(), rect.centerY()) })
         }
@@ -289,7 +308,8 @@ internal object StrapWidgets {
         canvas.drawArc(rect, 0f, 360f, false, paint)
         val frac = t.coerceIn(0.0, 1.0).toFloat()
         if (frac > 0) {
-            shadedArc(canvas, rect, stroke, -90f, 360 * frac, color, (frac / .2f).coerceAtMost(1f))
+            shadedArc(canvas, rect, stroke, -90f, 360 * frac, color,
+                (frac / .2f).coerceAtMost(1f), run = true)
         }
         return bmp
     }
@@ -446,7 +466,8 @@ internal object StrapWidgets {
             val a0 = gaugeAngle(from)
             // A gauge has no start or end: its colours deepen from top to bottom.
             bar.shader = LinearGradient(0f, rect.top, 0f, rect.bottom,
-                ringShade(color, 0f, .5f), ringShade(color, 1f, .5f), Shader.TileMode.CLAMP)
+                ringShade(color, 0f, .5f, false), ringShade(color, 1f, .5f, false),
+                Shader.TileMode.CLAMP)
             canvas.drawArc(rect, a0.toFloat(), (gaugeAngle(to) - a0).toFloat(), false, bar)
         }
         val a = Math.toRadians(gaugeAngle(z))
@@ -490,7 +511,7 @@ internal object StrapWidgets {
         val gap = 360f / segments
         for (i in 0 until segments) {
             paint.color = if (i >= filled) trackColor
-                else ringShade(color, if (filled < 2) .5f else i / (filled - 1f), .5f)
+                else ringShade(color, if (filled < 2) .5f else i / (filled - 1f), .5f, false)
             canvas.drawArc(rect, -90f + gap * i, gap * 0.3f, false, paint)
         }
         return withIcon(context, bmp, iconRes, color)
@@ -558,7 +579,7 @@ internal object StrapWidgets {
         // Half the run of a one-colour ring: here the colour is the stage.
         val depth = (if (spans.size == 1) 1f else .5f) * (at / .2).coerceAtMost(1.0).toFloat()
         for ((color, start, sweep) in spans.asReversed()) {
-            shadedArc(canvas, rect, stroke, -90f + start, sweep, color, depth)
+            shadedArc(canvas, rect, stroke, -90f + start, sweep, color, depth, spans.size == 1)
         }
         return withIcon(context, bmp, iconRes, iconColor)
     }

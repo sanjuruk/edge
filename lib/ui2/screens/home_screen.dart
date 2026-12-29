@@ -1913,7 +1913,7 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
             value: '${v.round()}',
             sub: l?.homeRecoveryFinishingUp ?? 'Finishing up',
             // Recovery is a bounded 0-100 score: out of range is bad data,
-            // not overflow, so it never spirals.
+            // not overflow, so it never shows a plus.
             frac: (v / 100).clamp(0.0, 1.0),
             provisional: true,
         );
