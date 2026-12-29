@@ -659,7 +659,19 @@ Map<String, dynamic> buildCrossDayBundle(
   }
 
   T? at<T>(List<T> out, int? i) => (i == null || i >= out.length) ? null : out[i];
-  final latestIllness = at(illness, newestScored((i) => rhrList[i] != null));
+  final illnessAt = newestScored((i) => rhrList[i] != null);
+  final latestIllness = at(illness, illnessAt);
+  // The first night of the run the latest entry belongs to: what tells a new
+  // run from another night of the one already seen. A night that was not
+  // scored (null z) neither starts nor ends a run.
+  String? illnessSince;
+  if (latestIllness != null) {
+    for (var i = illnessAt!; i >= 0; i--) {
+      if (illness[i].z == null) continue;
+      if (illness[i].state == ana.IllnessState.green) break;
+      illnessSince = illness[i].date;
+    }
+  }
   final latestAnomaly = at(
     anomaly,
     newestScored((i) =>
@@ -703,7 +715,9 @@ Map<String, dynamic> buildCrossDayBundle(
   return <String, dynamic>{
     'computed_at_marker': true,
     'n_days': n,
-    'illness': latestIllness?.toJson(),
+    'illness': latestIllness == null
+        ? null
+        : {...latestIllness.toJson(), 'since': ?illnessSince},
     'anomaly': latestAnomaly?.toJson(),
     'temp_illness': latestTemp?.toJson(),
     'load': load.toJson((v) => v.toJson()),

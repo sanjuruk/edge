@@ -245,4 +245,8 @@ class Prefs {
 
   /// The user has read what "Stay awake" cannot do and turned it on.
   static const String stayAwakeExplained = 'ui.stay_awake_explained';
+
+  /// The illness watch slid off Today: `night|state` it was about. See
+  /// `HomeData.watchDismissed` for when it returns.
+  static const String watchDismissed = 'ui.watch_dismissed';
 }

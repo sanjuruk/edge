@@ -483,6 +483,17 @@ void main() {
       expect((b['temp_illness'] as Map)['date'], '2024-01-29');
     });
 
+    test('the alert entry names the first night of its run', () {
+      Object? since(List<Map<String, dynamic>> days) =>
+          (buildCrossDayBundle(days, const {})['illness'] as Map)['since'];
+      // The raised nights start on the 27th.
+      expect(since(_synthDays(30, rhrSpikeLast: true)), '2024-01-27');
+      final gap = _synthDays(30, rhrSpikeLast: true);
+      gap[28]['rhr'] = null;
+      expect(since(gap), '2024-01-27', reason: 'an unscored night in between');
+      expect(since(_synthDays(30)), isNull, reason: 'no run, no start');
+    });
+
     // A settled day with no overnight inputs (a day worn only in daytime) is
     // a night the detectors could not score: they hold it green by
     // construction. Publishing it would hide a red run that is still open.
