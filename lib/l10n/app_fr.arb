@@ -4930,5 +4930,22 @@
   "coachFaultDown": "Votre fournisseur d’IA rencontre un problème. Réessayez dans quelques minutes.\n\n{detail}",
   "coachFaultKey": "Votre fournisseur d’IA n’a pas accepté votre clé. Vérifiez-la dans les réglages.\n\n{detail}",
   "coachUnread": "Le modèle n’a pas lu vos données pour cette réponse : ses chiffres ne sont pas vos mesures.",
-  "coachStarterTrain": "Est-ce que je devrais m’entraîner dur aujourd’hui ?"
+  "coachStarterTrain": "Est-ce que je devrais m’entraîner dur aujourd’hui ?",
+  "insightsTitle": "Bon à savoir",
+  "insightRestingHrUp": "Fréquence cardiaque au repos en hausse de {change} bpm depuis {days} nuits",
+  "insightRestingHrDown": "Fréquence cardiaque au repos en baisse de {change} bpm depuis {days} nuits",
+  "insightHrvDown": "VFC en baisse de {change} ms depuis {days} nuits",
+  "insightHrvUp": "VFC en hausse de {change} ms depuis {days} nuits",
+  "insightBreathingUp": "Fréquence respiratoire en hausse de {change} par minute depuis {days} nuits",
+  "insightSleepShort": "{change} de sommeil en moins depuis {days} nuits",
+  "insightSleepLate": "Endormissement {change} plus tard depuis {days} nuits",
+  "insightStrainUp": "Effort en hausse de {change} depuis {days} jours",
+  "insightStepsDown": "{change} pas de moins par jour depuis {days} jours",
+  "insightEasyToday": "Allez-y doucement aujourd’hui",
+  "insightEasierSoon": "Prévoyez ensuite une journée plus légère",
+  "insightBedEarlier": "Couchez-vous un peu plus tôt ce soir",
+  "insightBedBy": "Soyez au lit avant {time}",
+  "insightWalk": "Faites une courte marche aujourd’hui",
+  "insightKeepGoing": "Gardez votre rythme",
+  "insightWatch": "Voyez si cela se stabilise les prochaines nuits"
 }

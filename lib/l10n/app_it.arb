@@ -4932,5 +4932,22 @@
   "coachFaultDown": "Il tuo provider di IA ha un problema. Riprova tra qualche minuto.\n\n{detail}",
   "coachFaultKey": "Il tuo provider di IA non ha accettato la chiave. Controllala nelle Impostazioni.\n\n{detail}",
   "coachUnread": "Il modello non ha letto i tuoi dati per questa risposta: i numeri non sono le tue misure.",
-  "coachStarterTrain": "Oggi posso allenarmi intensamente?"
+  "coachStarterTrain": "Oggi posso allenarmi intensamente?",
+  "insightsTitle": "Da sapere",
+  "insightRestingHrUp": "Frequenza cardiaca a riposo più alta di {change} bpm da {days} notti",
+  "insightRestingHrDown": "Frequenza cardiaca a riposo più bassa di {change} bpm da {days} notti",
+  "insightHrvDown": "HRV più bassa di {change} ms da {days} notti",
+  "insightHrvUp": "HRV più alta di {change} ms da {days} notti",
+  "insightBreathingUp": "Frequenza respiratoria più alta di {change} al minuto da {days} notti",
+  "insightSleepShort": "Dormi {change} in meno da {days} notti",
+  "insightSleepLate": "Ti addormenti {change} più tardi da {days} notti",
+  "insightStrainUp": "Sforzo più alto di {change} da {days} giorni",
+  "insightStepsDown": "{change} passi in meno al giorno da {days} giorni",
+  "insightEasyToday": "Oggi vacci piano",
+  "insightEasierSoon": "Programma poi una giornata più leggera",
+  "insightBedEarlier": "Vai a letto un po’ prima stasera",
+  "insightBedBy": "A letto entro le {time}",
+  "insightWalk": "Fai una breve camminata oggi",
+  "insightKeepGoing": "Mantieni la tua routine",
+  "insightWatch": "Vedi se si assesta nelle prossime notti"
 }

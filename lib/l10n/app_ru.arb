@@ -10929,5 +10929,119 @@
     }
   },
   "coachUnread": "Для этого ответа модель не читала ваши данные, поэтому числа в нём не ваши показатели.",
-  "coachStarterTrain": "Стоит ли мне сегодня тренироваться интенсивно?"
+  "coachStarterTrain": "Стоит ли мне сегодня тренироваться интенсивно?",
+  "insightsTitle": "Стоит знать",
+  "insightRestingHrUp": "Пульс в покое выше на {change} уд/мин: {days} {days, plural, few{ночи} other{ночей}} подряд",
+  "@insightRestingHrUp": {
+    "placeholders": {
+      "change": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightRestingHrDown": "Пульс в покое ниже на {change} уд/мин: {days} {days, plural, few{ночи} other{ночей}} подряд",
+  "@insightRestingHrDown": {
+    "placeholders": {
+      "change": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightHrvDown": "ВСР ниже на {change} мс: {days} {days, plural, few{ночи} other{ночей}} подряд",
+  "@insightHrvDown": {
+    "placeholders": {
+      "change": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightHrvUp": "ВСР выше на {change} мс: {days} {days, plural, few{ночи} other{ночей}} подряд",
+  "@insightHrvUp": {
+    "placeholders": {
+      "change": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightBreathingUp": "Частота дыхания выше на {change} в минуту: {days} {days, plural, few{ночи} other{ночей}} подряд",
+  "@insightBreathingUp": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightSleepShort": "Сон короче на {change}: {days} {days, plural, few{ночи} other{ночей}} подряд",
+  "@insightSleepShort": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightSleepLate": "Засыпаете позже на {change}: {days} {days, plural, few{ночи} other{ночей}} подряд",
+  "@insightSleepLate": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStrainUp": "Нагрузка выше на {change}: {days} {days, plural, few{дня} other{дней}} подряд",
+  "@insightStrainUp": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStepsDown": "Шагов в день меньше на {change}: {days} {days, plural, few{дня} other{дней}} подряд",
+  "@insightStepsDown": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightEasyToday": "Не перегружайтесь сегодня",
+  "insightEasierSoon": "Запланируйте день полегче",
+  "insightBedEarlier": "Лягте сегодня чуть раньше",
+  "insightBedBy": "Лягте до {time}",
+  "@insightBedBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightWalk": "Добавьте сегодня короткую прогулку",
+  "insightKeepGoing": "Сохраняйте свой режим",
+  "insightWatch": "Посмотрите, выровняется ли в ближайшие ночи"
 }

@@ -44,6 +44,7 @@ import '../../ecg/ecg_waveform_buffer.dart';
 import '../../data/journal_fields.dart';
 import '../../data/med_store.dart';
 import '../../data/nutrition_store.dart';
+import '../../ai/insights.dart';
 import '../../ai/nightly_sweep.dart' show SweepFinding;
 import '../../compute/findings.dart';
 import '../../models/metric.dart';
@@ -52,6 +53,7 @@ import '../../models/activity_suggestion.dart';
 import '../screens/detected_activities.dart';
 import '../screens/log_sheet.dart' show LogSheet;
 import '../screens/against_usual.dart';
+import '../screens/insights_card.dart';
 import '../guides/help_entry.dart';
 import '../pairing/pair_help.dart';
 import '../screens/slot_scrub.dart';
@@ -1026,6 +1028,10 @@ Map<String, Widget> extraCases() => {
         MetricRow('Active energy', '486', unit: 'kcal'),
       ]),
       'against_usual': const AgainstUsualCard(_vitals),
+      'insight_rows': const InsightRows([
+        Insight(InsightKind.restingHrUp, 6, 3, InsightAdvice.easyToday),
+        Insight(InsightKind.sleepLate, 68, 4, InsightAdvice.bed),
+      ], bedtime: 1365),
       'ask_bar': const AskBar(),
       'ask_chip': AskChip('How has my sleep been this week?', onTap: () {}),
       'info_button': const InfoButton(
