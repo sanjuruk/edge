@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart'
-    show DiagnosticPropertiesBuilder, DoubleProperty, ValueListenable;
+    show
+        DiagnosticPropertiesBuilder,
+        DoubleProperty,
+        ValueListenable;
 import '../skeleton/load_memory.dart';
 import '../skeleton/reading_actions.dart';
 import 'home_load.dart';
@@ -34,6 +37,7 @@ import '../../l10n/date_text.dart';
 // only three of them and they are read together.
 
 import 'dart:async';
+import 'dart:io' show File;
 import 'dart:math' as math;
 import 'dart:ui' as ui show TextDirection;
 
@@ -42,6 +46,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../streak/streak_loader.dart';
 import '../streak/streak_logic.dart';
 import '../streak/streak_sheet.dart';
@@ -62,6 +67,8 @@ import '../../data/day_label.dart'
     show calendarDaysBetween, dayLabelOf, localDayStartSec, todayLabel;
 import '../../compute/onehz_pipeline.dart'
     show readinessInputShortfallNote, readinessUnstableBaselineNote;
+import '../../ble/band_status_l10n.dart' show localizedBandStatus;
+import '../../ble/ble_state.dart' show BandCondition, BandStatus;
 import '../../data/db.dart' show DbRebuild, LocalDb;
 import '../../data/journal_fields.dart' show formatMinuteOfDay;
 import '../../data/local_repository.dart';
@@ -79,6 +86,7 @@ import '../../models/payloads.dart' show todayHeadlineOf;
 import '../../notify/notification_prefs.dart' show NotificationPrefs;
 import '../../compute/inputs/pebble_inputs.dart' show kPebbleFamily;
 import '../../state/app_state.dart';
+import '../../state/sync_controller.dart' show DeriveSaveTimeout;
 import '../../state/clock_format.dart' show formatClockOf;
 import '../../state/prefs.dart';
 import '../../state/units_controller.dart';
@@ -87,6 +95,7 @@ import '../../sync/background_sync.dart' show syncPairedSensors;
 import '../../sync/sync_progress.dart';
 import '../../theme/theme_switcher.dart' show themedRoute;
 import '../activity/day_strain.dart' show DayStrainDetail;
+import '../activity/share.dart' show shareOrigin;
 import '../profile/alarm.dart'
     show AlarmArmState, alarmArmOf, alarmDoor;
 import '../profile/devices.dart' show RePair, formatDayTime;
@@ -98,6 +107,7 @@ import 'against_usual.dart';
 import 'insights_card.dart';
 import '../skeleton/async_section.dart';
 import '../guides/help_entry.dart';
+import '../yearwrap/wrap_entry.dart';
 import 'ai_briefing.dart' show AiBriefingScreen;
 import 'day_timeline.dart' show DayTimelineScreen;
 import 'health_screen.dart' show skinTempText;
@@ -122,9 +132,8 @@ EdgeInsets tabPad(BuildContext c, [EdgeInsets base = pad]) => base.copyWith(
 /// This was a raw `PageRouteBuilder` with its own fade+slide, which silently
 /// killed the iOS edge-swipe-back on all ~20 screens it pushes — a
 /// PageRouteBuilder has no interactive back-gesture machinery. The app's own
-/// transition is registered in the theme instead (see page_transitions.dart),
-/// so a plain route gets the fade-through on Android and the Cupertino slide
-/// WITH swipe-back on iOS. [themedRoute] also keeps the pushed screen
+/// transitions are registered in the theme instead (see buildTheme), so a plain
+/// route keeps the platform's own one, WITH swipe-back on iOS. [themedRoute] also keeps the pushed screen
 /// re-colouring on an appearance change and names the route for Crashlytics.
 void go(BuildContext c, Widget w) => Navigator.of(c)
     .push(themedRoute((_) => w, name: w.runtimeType.toString()));
@@ -164,14 +173,18 @@ UnitsController? unitsOf(BuildContext c) {
 /// paired it syncs the paired wearables instead ([syncPairedSensors]).
 VoidCallback? syncOf(BuildContext c) {
   final sync = syncTaskOf(c);
-  return sync == null ? null : () => unawaited(sync());
+  return sync == null ? null : () => sync().ignore();
 }
 
 /// [syncOf], with the Sync's future, for a caller that tracks when it ends.
-Future<void> Function()? syncTaskOf(BuildContext c) {
+Future<void> Function()? syncTaskOf(
+  BuildContext c, {
+  Future<void> Function() wearableSync = syncPairedSensors,
+}) {
   try {
     final app = c.read<AppState>();
-    return app.isPaired ? app.syncNow : syncPairedSensors;
+    // The pull indicator has its own deadline. Home tracks the actual sync.
+    return app.isPaired ? app.syncNow : wearableSync;
   } catch (_) {
     return null;
   }
@@ -191,8 +204,8 @@ Widget? noBandCard(BuildContext c, AppLocalizations? l) {
   }
   return StatusCard(
     l?.devicesNoBandPaired ?? 'No band is paired',
-    l?.pairingSkipNote ??
-        'The app opens without a band. Nothing is measured until one is paired.',
+    l?.homeNoBandBody ??
+        'All-day heart rate and sleep need a band, ring or watch.',
     fix: l?.devicesPairABand ?? 'Pair a band',
     icon: LucideIcons.watch,
     onFix: () => goto(c, const RePair()),
@@ -282,16 +295,6 @@ Future<void> _call(BuildContext c) async {
 bool workoutLiveOf(BuildContext c) {
   try {
     return c.select<AppState, bool>((a) => a.activeWorkout != null);
-  } catch (_) {
-    return false;
-  }
-}
-
-/// Whether cycle tracking is on, or false in a golden. `select` for the same
-/// reason as its neighbours.
-bool cycleTrackingOf(BuildContext c) {
-  try {
-    return c.select<AppState, bool>((a) => a.cycleTrackingEnabled);
   } catch (_) {
     return false;
   }
@@ -489,13 +492,23 @@ Widget? batteryLine(BuildContext c) {
   final (pct, charging) = battery;
   final p = P.of(c);
   final color = lowBattery(pct, charging) ? p.on(C.red) : p.ink3;
-  return Row(mainAxisSize: MainAxisSize.min, children: [
-    Icon(charging ? LucideIcons.batteryCharging : LucideIcons.battery,
-        size: 13, color: color,
+  return Semantics(
+    label: '${AppLocalizations.of(c)?.devicesBattery ?? 'Battery'} '
+        '${pct.round()}%',
+    excludeSemantics: true,
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(
+        charging
+            ? LucideIcons.batteryCharging
+            : lowBattery(pct, charging)
+                ? LucideIcons.batteryLow
+                : LucideIcons.battery,
+        size: 13,
+        color: color,
       ),
-    const SizedBox(width: 3),
-    Text('${pct.round()}%', style: F.cap.copyWith(color: color)),
-  ],
+      const SizedBox(width: 3),
+      Text('${pct.round()}%', style: F.cap.copyWith(color: color)),
+    ]),
   );
 }
 
@@ -838,21 +851,81 @@ Map<String, dynamic>? staleReasonOf(Map<String, dynamic> insights) =>
 /// The counts are stated per table rather than summed. "1,204 rows recovered"
 /// reads as reassurance; "nutrition 0" is the sentence that actually tells
 /// someone their food log is gone.
-StatusCard? dbRebuiltCard(DbRebuild? r, [AppLocalizations? l]) {
+///
+/// [details] (Your data) keeps the raw table names, the path and the cause for
+/// a support report. Home names only what was entered by hand, in plain words.
+StatusCard? dbRebuiltCard(DbRebuild? r,
+    [AppLocalizations? l, VoidCallback? onShare, bool details = false]) {
   if (r == null) return null;
-  final saved = r.salvaged.entries.where((e) => e.value > 0).toList()
+  final names = <String, String>{
+    'journal': l?.dataExportSetJournal ?? 'Journal',
+    'food_entry': l?.homeDbRebuiltFood ?? 'Food log',
+    'med_dose': l?.dataExportSetMedication ?? 'Medication',
+    'lab_result': l?.dataExportSetLabs ?? 'Lab results',
+    'strength_set': l?.dataExportSetStrength ?? 'Strength sets',
+    'cycle_log': l?.dataExportSetCycle ?? 'Cycle log',
+    'sessions': l?.dataExportSetWorkouts ?? 'Workouts',
+    'day_result': l?.homeDbRebuiltDays ?? 'Days of results',
+  };
+  final shown = r.salvaged.entries
+      .where((e) => details || names.containsKey(e.key))
+      .toList();
+  final saved = shown.where((e) => e.value > 0).toList()
     ..sort((a, b) => b.value.compareTo(a.value));
-  final lost = r.salvaged.entries.where((e) => e.value == 0).toList();
-  final savedList = saved.map((e) => '${e.key} ${thousands(e.value)}').join(' · ');
-  final lostList = lost.map((e) => e.key).join(' · ');
+  final lost = shown.where((e) => e.value == 0).toList();
+  String name(String table) => details ? table : names[table]!;
+  final savedList =
+      saved.map((e) => '${name(e.key)} ${thousands(e.value)}').join(' · ');
+  final lostList = lost.map((e) => name(e.key)).join(' · ');
+  // From every table, not just the named ones: band data alone coming back is
+  // not "nothing".
+  final nothing = !r.salvaged.values.any((v) => v > 0);
+  final body = [
+    if (nothing)
+      l?.homeDbRebuiltNothingRecovered ?? 'Nothing could be read back.'
+    else if (saved.isNotEmpty)
+      l?.homeDbRebuiltRecovered(savedList) ?? 'Recovered: $savedList.',
+    if (lost.isNotEmpty)
+      l?.homeDbRebuiltEmpty(lostList) ?? 'Empty: $lostList.',
+  ].join(' ');
+  final kept = details
+      ? '${l?.homeDbRebuiltKept(r.quarantinePath) ?? 'The original file is kept at ${r.quarantinePath} — nothing was deleted.'}'
+          '\n\n${r.cause}'
+      : l?.homeDbRebuiltKeptHere ??
+          'The original file is kept on this phone. Nothing was deleted.';
   return StatusCard(
     l?.homeDbRebuiltTitle ?? 'Your database was rebuilt',
-    '${r.cause}\n\n'
-        '${saved.isEmpty ? (l?.homeDbRebuiltNothingRecovered ?? 'Nothing could be read back.') : (l?.homeDbRebuiltRecovered(savedList) ?? 'Recovered: $savedList.')}'
-        '${lost.isEmpty ? '' : ' ${l?.homeDbRebuiltEmpty(lostList) ?? 'Empty: $lostList.'}'}'
-        '\n\n${l?.homeDbRebuiltKept(r.quarantinePath) ?? 'The original file is kept at ${r.quarantinePath} — nothing was deleted.'}',
+    [
+      if (body.isNotEmpty) body,
+      kept,
+      if (onShare != null)
+        l?.homeDbRebuiltShareNote ??
+            'Sharing it sends all your health data, unencrypted.',
+    ].join('\n\n'),
+    fix: onShare == null ? '' : (l?.homeDbRebuiltShare ?? 'Share the old file'),
+    onFix: onShare,
     icon: LucideIcons.databaseBackup,
   );
+}
+
+/// Hands the quarantined database to the share sheet. It is the user's whole
+/// health record, so it only leaves on this tap.
+Future<void> shareRebuiltDb(BuildContext c, DbRebuild r) async {
+  final messenger = ScaffoldMessenger.of(c);
+  final failed = AppLocalizations.of(c)?.activityShareOpenFailed ??
+      'Could not open the share sheet.';
+  final origin = shareOrigin(c);
+  try {
+    // Recent writes can still live in the -wal, which was moved with it.
+    final wal = '${r.quarantinePath}-wal';
+    await Share.shareXFiles(
+      [XFile(r.quarantinePath), if (File(wal).existsSync()) XFile(wal)],
+      sharePositionOrigin: origin,
+    );
+  } catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(failed)));
+    debugPrint('share failed: $e');
+  }
 }
 
 /// The bare day during a live workout — missing COMPUTE, not data. A live
@@ -882,9 +955,9 @@ StatusCard? staleInsightsCard(
           'Updating after the latest app update.',
       'stale' => built == null || built.isEmpty
           ? (l?.homeInsightsStaleOverWeek ??
-              'Your trends were last updated over a week ago. Sync your device to bring them up to date.')
+              'Your trends were last updated over a week ago.')
           : (l?.homeInsightsStaleOnDay(prettyDay(built, l)) ??
-              'Your trends were last updated on ${prettyDay(built, l)}. Sync your device to bring them up to date.'),
+              'Your trends were last updated on ${prettyDay(built, l)}.'),
       _ => l?.homeInsightsNoVersionStamp ?? 'Your trends are being updated. This takes a minute after a sync.',
     },
     fix: onSync == null ? '' : (l?.homeSyncBand ?? 'Sync your device'),
@@ -1013,21 +1086,6 @@ String asOfText(num ts, String shownDay, [AppLocalizations? l]) {
 String clockOfTs(num? ts) {
   if (ts == null) return '';
   return formatClockOf(DateTime.fromMillisecondsSinceEpoch(ts.round() * 1000));
-}
-
-const _months = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
-String monthName(int month, AppLocalizations? l) {
-  if (l == null) return _months[month - 1];
-  return [
-    l.homeMonthJanuary, l.homeMonthFebruary, l.homeMonthMarch,
-    l.homeMonthApril, l.homeMonthMay, l.homeMonthJune,
-    l.homeMonthJuly, l.homeMonthAugust, l.homeMonthSeptember,
-    l.homeMonthOctober, l.homeMonthNovember, l.homeMonthDecember,
-  ][month - 1];
 }
 
 const _monthsShort = [
@@ -1213,6 +1271,8 @@ class RingTrio extends StatelessWidget {
   /// The rows under the rings. Off where a card below says why the day is
   /// empty.
   final bool reasons;
+  /// Sync, for the "nothing from last night" row. Null opens the ring instead.
+  final VoidCallback? onSync;
 
   const RingTrio(
       {super.key,
@@ -1222,6 +1282,7 @@ class RingTrio extends StatelessWidget {
       this.noScores = false,
       this.greeting,
       this.watching = false,
+      this.onSync,
   });
 
   /// The recovery verdict, or null while there is no settled score to give one
@@ -1289,6 +1350,8 @@ class RingTrio extends StatelessWidget {
         .where((r) => r.why != null &&
             r.why != (l?.homeGapNoReason ?? 'No reason recorded.') &&
             !info.pendingRings.contains(r.kind) && !info.failedRings.contains(r.kind)).toList();
+    final nothingYet = l?.homeOvernightNothingYet ??
+        'Nothing from last night has reached the app yet.';
     // THERE IS NO "THESE TWO ARE FROM SATURDAY" LINE ANY MORE, and there is
     // nothing left for one to explain. Recovery and sleep used to be served
     // from the last scored night whenever today's had not settled, and this
@@ -1329,7 +1392,7 @@ class RingTrio extends StatelessWidget {
                 if (e.why == r.why) e.label,
             ].join(' · '),
             text: presentationText(l, r.why ?? ''),
-            onTap: _open(c, r.kind),
+            onTap: (r.why == nothingYet ? onSync : null) ?? _open(c, r.kind),
         ),
     ];
     final slot = [
@@ -1626,7 +1689,7 @@ double? strainAim(HomeData d) {
 
 /// The day's strain target as fractions of the 0–21 ring, or null when there
 /// is none to draw. The zone needs both of its ends.
-({double at, double? low, double? high})? _strainAim(HomeData d) {
+RingPlan? _strainAim(HomeData d) {
   final at = strainAim(d);
   if (at == null || !at.isFinite) return null;
   double? lap(Object? v) =>
@@ -1818,6 +1881,10 @@ class _RingState {
   /// arc. Null for every other ring and state.
   final List<SleepArc>? arcs;
 
+  /// The strain ring's target as fractions of the lap ([_strainAim]). Null for
+  /// every other ring, and on a day with no plan.
+  final RingPlan? aim;
+
   const _RingState(
     this.kind,
     this.label,
@@ -1841,15 +1908,6 @@ class _RingState {
     this.aim,
   });
 
-  /// The strain ring's target as fractions of the lap ([_strainAim]). Null for
-  /// every other ring, and on a day with no plan.
-  final ({double at, double? low, double? high})? aim;
-
-  RingTarget? target(P p) => switch (aim) {
-        final a? => RingTarget.of(p, a.at, low: a.low, high: a.high),
-        null => null,
-      };
-
   /// The usual range's limits as drawn on the gauge, e.g. ('51', '57').
   final (String, String)? range;
 
@@ -1859,7 +1917,7 @@ class _RingState {
   final bool reading;
 
   /// Where today sits against the usual range (see [usualZ]): set only for a
-  /// measured no-scores gauge, which [_Dial] then draws as [BaselineGauge].
+  /// measured no-scores gauge, which is then drawn as [BaselineGauge].
   final double? z;
 
   /// The gauge turns red on both sides (HRV), or only above (resting HR).
@@ -2141,7 +2199,7 @@ _RingState _gaugeRing(HomeRingKind k, String label, IconData icon, Color color,
 _RingState _gap(HomeRingKind k, String label, IconData icon, Color color,
     Metric m, String word, AppLocalizations? l,
     {String unit = 'nights', String fallbackWhy = '',
-    ({double at, double? low, double? high})? aim,
+    RingPlan? aim,
 }) {
   final counts = baselineCountsFromNote(m.note);
   if (counts != null) {
@@ -2172,153 +2230,58 @@ _RingState _gap(HomeRingKind k, String label, IconData icon, Color color,
   );
 }
 
-/// The scored night split by stage, in the hypnogram's own colours — or null
-/// when the night is one solid arc (stage totals absent) or not a night.
-List<RingArc>? _stageArcs(_RingState r, P p) {
-  final arcs = r.arcs;
-  if (arcs == null || arcs.every((a) => a.kind == SleepArcKind.solid)) {
-    return null;
-  }
-  final cols = Hypnogram.cols(p);
-  return [
-    for (final a in arcs)
-      RingArc(
-          // A provisional night is a figure that can still move, so its stage
-          // arcs wear the same muted ink as the solid provisional arc and as
-          // the recovery ring in the same state. The FRACTIONS are the night's
-          // own and stay put: only the colour says "not settled yet".
-          r.provisional
-              ? p.ink3
-              : cols[switch (a.kind) {
-                  SleepArcKind.deep => SleepStage.deep,
-                  SleepArcKind.rem => SleepStage.rem,
-                  SleepArcKind.light => SleepStage.light,
-                  _ => SleepStage.awake,
-                }]!,
-          a.fraction,
+/// [r] as the shared dial draws it. The blank ring of a read wears the ring's own
+/// hue, never a band's: nothing about the day is known yet.
+Widget _dial(BuildContext c, _RingState r,
+        {required String? day,
+        required double stroke,
+        required Widget Function(Color ink) centre}) =>
+    RingDial(
+      RingReading(
+        day: day,
+        color: r.color,
+        frac: r.frac,
+        muted: r.provisional,
+        solid: r.measured,
+        arcs: r.arcs,
+        plan: r.aim,
+        instead: _notARing(r),
       ),
-  ];
-}
-
-/// The dial itself. An empty [frac] draws the track and nothing else — which is
-/// exactly what [Ring] already does with a zero sweep.
-class _Dial extends StatefulWidget {
-  final _RingState r;
-  final double stroke;
-
-  /// The day [r] was read for.
-  final String? day;
-
-  /// The section is being read again and [r] is the blank ring.
-  final bool waiting;
-
-  const _Dial(this.r,
-      {super.key, required this.stroke, this.day, this.waiting = false});
-
-  @override
-  State<_Dial> createState() => _DialState();
-}
-
-class _DialState extends State<_Dial> {
-  /// The sweep of the last reading that showed. Kept while a refresh waits, so
-  /// the ring does not empty and fill again when the same value comes back.
-  double _to = 0;
-
-  /// Where a new tween starts: empty, or the value reduced motion landed on.
-  double _from = 0;
-
-  /// What [_to] is a reading of: its day, and whether there is one at all.
-  (String?, bool) _of = (null, false);
-
-  /// The arc moves from what it drew to what is true: from empty the first
-  /// time the ring shows a day's value (Home opening, a placeholder resolving,
-  /// a step to another day), and from the old value, not from zero, when a
-  /// sync changes it. A value that goes away takes its arc with it at once. A
-  /// rebuild with the same value does not move; reduced motion lands at once.
-  /// The sweep is animated, not `t`: `t` scales up from zero and stops at 1,
-  /// so it can draw a ring in but not take one down to a lower value.
-  @override
-  Widget build(BuildContext c) {
-    final r = widget.r;
-    // The placeholder outlasts the read. An arc that moved under it would be
-    // most of the way there by the time the ring shows.
-    final hidden = widget.waiting || PendingContent.covers(c);
-    if (!hidden) {
-      // Calibrating dashes count nights, not a reading.
-      final read = r.calibrating ? null : r.frac;
-      final of = (widget.day, read != null);
-      // Another day, or no reading on one side: nothing to move from.
-      if (of != _of) _from = 0;
-      _of = of;
-      _to = read ?? 0;
-    }
-    // No tween here: a zero duration does not stop one that is running.
-    if (!Motion.enabled(c)) {
-      _from = _to;
-      return _paint(c, hidden ? 0 : _to);
-    }
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(_of),
-      tween: Tween(begin: _from, end: _to),
-      duration: Motion.reveal,
-      curve: Curves.easeOutCubic,
-      builder: (c, swept, _) => _paint(c, hidden ? 0 : swept),
+      key: ValueKey(r.kind),
+      section: r.kind,
+      memoryId: 'home-ring-${r.kind.name}',
+      placeholder: _ringOf(r.kind, const HomeData(), null).color,
+      stroke: stroke,
+      centre: centre,
     );
-  }
 
-  Widget _paint(BuildContext c, double swept) {
-    final p = P.of(c);
-    final r = widget.r, stroke = widget.stroke;
-    final stages = r.z == null && !r.calibrating ? _stageArcs(r, p) : null;
-    // The stage arcs keep their split while the night's sweep moves. At rest
-    // [swept] is exactly the sweep, so they are the night's own fractions.
-    final to = r.frac ?? 0, k = to > 0 ? swept / to : 1.0;
-    return CustomPaint(
-        size: Size.infinite,
-        // Calibrating draws as discrete dashes filling in night by night;
-        // a finished (or absent-but-not-calibrating) ring draws the
-        // continuous arc, solid only once it is an actual measurement.
-        painter: r.z != null
-            ? BaselineGauge(r.z!,
-                twoSided: r.twoSided,
-                // The sleep ring's own shading, at its main (Light) arc's
-                // lightness, so the three rings read as one set.
-                // A reading still settling is drawn grey, as the provisional
-                // sleep ring's arcs are.
-                good: r.provisional
-                    ? p.ink3
-                    : Hypnogram.shadeAs(p, C.green, SleepStage.light),
-                mid: r.provisional
-                    ? p.ink3
-                    : Hypnogram.shadeAs(p, C.orange, SleepStage.light),
-                bad: r.provisional
-                    ? p.ink3
-                    : Hypnogram.shadeAs(p, C.red, SleepStage.light),
-                dot: p.card,
-                stroke: stroke,
-                range: r.range,
-                labelStyle: F.over.copyWith(color: p.ink3),
-                )
-            : r.calibrating
-            // One dash per night the baseline needs, not a fixed count —
-            // "6 of 14" draws as 14 divisions with 6 filled.
-            ? DashedRing(r.frac ?? 0, r.arc(p), p.track,
-                stroke: stroke, segments: r.need ?? 24,
-                )
-            : stages != null
-            ? StageRing(
-                [for (final a in stages) RingArc(a.color, a.fraction * k)],
-                p.track,
-                stroke: stroke, background: p.card,
-                )
-            : Ring(swept, r.arc(p), p.track,
-                stroke: stroke,
-                solid: r.measured,
-                background: p.card,
-                target: r.target(p),
-                ),
-      );
+/// The dials with no sweep to move, or null for a ring.
+CustomPainter Function(P p, Color track, double stroke)? _notARing(
+    _RingState r) {
+  if (r.calibrating) {
+    // One dash per night the baseline needs, not a fixed count: "6 of 14" draws
+    // as 14 divisions with 6 filled.
+    return (p, track, stroke) => DashedRing(r.frac ?? 0, p.ink3, track,
+        stroke: stroke, segments: r.need ?? 24);
   }
+  final z = r.z;
+  if (z == null) return null;
+  return (p, track, stroke) {
+    // The sleep ring's own shading, at its main (Light) arc's lightness, so the
+    // three rings read as one set. A reading still settling is drawn grey, as the
+    // provisional sleep ring's arcs are.
+    Color shade(Color hue) =>
+        r.provisional ? p.ink3 : Hypnogram.shadeAs(p, hue, SleepStage.light);
+    return BaselineGauge(z,
+        twoSided: r.twoSided,
+        good: shade(C.green),
+        mid: shade(C.orange),
+        bad: shade(C.red),
+        dot: p.card,
+        stroke: stroke,
+        range: r.range,
+        labelStyle: F.over.copyWith(color: p.ink3));
+  };
 }
 
 /// What sits in the middle of a dial: the figure, or the ring's glyph when
@@ -2326,7 +2289,10 @@ class _DialState extends State<_Dial> {
 /// The figure shrinks to the circle rather than crossing the arc.
 class _DialCentre extends StatelessWidget {
   final _RingState r;
-  const _DialCentre(this.r);
+
+  /// The glyph's color, from the dial.
+  final Color ink;
+  const _DialCentre(this.r, this.ink);
 
   @override
   Widget build(BuildContext c) {
@@ -2364,7 +2330,7 @@ class _DialCentre extends StatelessWidget {
                     style: F.n24
                         .copyWith(color: r.provisional ? p.ink3 : p.ink)),
           ),
-          if (glyph) Icon(r.icon, size: 20, color: r.ink(p)),
+          if (glyph) Icon(r.icon, size: 20, color: ink),
         ]),
       );
     });
@@ -2387,15 +2353,10 @@ class _RingColumn extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 108),
             child: AspectRatio(
               aspectRatio: 1,
-              child: Stack(alignment: Alignment.center, children: [
-                Positioned.fill(child: Slow(section: r.kind,
-                  memoryId: 'home-ring-${r.kind.name}', child: _Dial(Shown.waiting(c, r.kind)
-                    ? _ringOf(r.kind, const HomeData(), AppLocalizations.of(c)) : r,
-                    key: ValueKey(r.kind), stroke: 8, day: day,
-                    waiting: Shown.waiting(c, r.kind)),
-                )),
-                _DialCentre(r),
-              ]),
+              child: _dial(c, r,
+                  day: day,
+                  stroke: 8,
+                  centre: (ink) => _DialCentre(r, ink)),
             ),
           ),
           const SizedBox(height: S.x2),
@@ -2422,15 +2383,10 @@ class _RingRow extends StatelessWidget {
             SizedBox(
               width: 56,
               height: 56,
-              child: Stack(alignment: Alignment.center, children: [
-                Positioned.fill(child: Slow(section: r.kind,
-                  memoryId: 'home-ring-${r.kind.name}', child: _Dial(Shown.waiting(c, r.kind)
-                    ? _ringOf(r.kind, const HomeData(), AppLocalizations.of(c)) : r,
-                    key: ValueKey(r.kind), stroke: 5, day: day,
-                    waiting: Shown.waiting(c, r.kind)),
-                )),
-                Icon(r.icon, size: 15, color: r.ink(P.of(c))),
-              ]),
+              child: _dial(c, r,
+                  day: day,
+                  stroke: 5,
+                  centre: (ink) => Icon(r.icon, size: 15, color: ink)),
             ),
             const SizedBox(width: S.x3),
             Expanded(child: _RingText(r, align: TextAlign.start)),
@@ -3022,7 +2978,8 @@ class HomeData {
         settledRhr.value == null && provisionalRhr.value != null;
     final rhrProvisional = rhrFromProvisional && greyWhileSettling;
     final settledHrv = overnightMetric(
-        today, rmssd == null ? null : {'value': rmssd, 'unit': 'ms'}, l,
+        // With no value, today['hrv'] carries only the reason it was refused.
+        today, rmssd == null ? today['hrv'] : {'value': rmssd, 'unit': 'ms'}, l,
       );
     final hrvProv = today['hrv_provisional'];
     final provisionalRmssd = vitalsOn && hrvProv is Map && hrvProv['provisional'] == true
@@ -3272,6 +3229,11 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
+  /// The Steps card sits left or right by which other cards have a reading, and
+  /// can cross the grid as a read lands. Its ring and figures keep their loading
+  /// state only if the card is the same one on both sides.
+  final _stepsCard = GlobalKey();
+
   // Home's reads. Event handlers call it; the display reads its sections.
   late final _model = HomeLoad(
     repo: () => repoOf(context),
@@ -3318,35 +3280,86 @@ class _HomeScreenState extends State<HomeScreen>
   /// deriving must see it show up without a relaunch.
   List<String> get _days => _model.days;
 
-  /// Set the moment "Sync the band" is tapped, cleared once real progress has
-  /// a signal of its own (`syncingNow`) or after [_tapGrace] with nothing —
-  /// the bridge over the gap between the tap and the first record landing,
-  /// where neither `busy` (skipped entirely on the common fast-reclaim path)
-  /// nor `syncingNow` has moved yet and the button would otherwise look inert.
-  bool _syncTapped = false;
-  Timer? _syncTapTimer;
+  /// The tapped Sync joined a connection that is still coming up. Set when it
+  /// ends, until records land or [_tapGrace] runs out.
+  bool _bandComing = false;
+  Timer? _bandComingTimer;
+
+  /// The last tapped Sync ended without reaching the band.
+  bool _syncMissed = false;
   static const _tapGrace = Duration(seconds: 20);
 
   // Home's Sync buttons go through the model, so a revision the Sync fires
   // is read as requested.
   VoidCallback? _syncOf(BuildContext c) {
     final sync = syncTaskOf(c);
-    return sync == null ? null : () => unawaited(_model.whileSyncing(sync));
+    return sync == null ? null : () => unawaited(_tapSync(sync));
   }
 
-  void _tapSync(VoidCallback sync) {
-    sync();
-    setState(() => _syncTapped = true);
-    _syncTapTimer?.cancel();
-    _syncTapTimer = Timer(_tapGrace, () {
-      if (mounted) setState(() => _syncTapped = false);
+  Future<void> _tapSync(Future<void> Function() sync) async {
+    _bandComingTimer?.cancel();
+    setState(() => _bandComing = _syncMissed = false);
+    try {
+      await _model.whileSyncing(sync);
+    } on DeriveSaveTimeout {
+      // The save, not the band: the status card offers another try.
+      return;
+    } catch (_) {
+      // The status card says so; a revision re-reads what did land.
+    }
+    if (!mounted) return;
+    _bandComingTimer?.cancel();
+    if (_bandPending(context)) {
+      setState(() => _bandComing = true);
+      _bandComingTimer = Timer(_tapGrace, _settleTap);
+    } else {
+      _settleTap();
+    }
+  }
+
+  void _settleTap() {
+    if (!mounted) return;
+    final missed = _bandFault(context) != null;
+    setState(() {
+      _bandComing = false;
+      _syncMissed = missed;
     });
+  }
+
+  bool _bandPending(BuildContext c) {
+    try {
+      final app = c.read<AppState>();
+      return app.isPaired &&
+          const {BandCondition.connecting, BandCondition.scanning}
+              .contains(app.engine.bandStatus.condition);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Why the paired band is not linked, or null when it is (or is on its way,
+  /// or none is paired).
+  BandStatus? _bandFault(BuildContext c) {
+    try {
+      final app = c.read<AppState>();
+      if (!app.isPaired) return null;
+      final s = app.engine.bandStatus;
+      return switch (s.condition) {
+        BandCondition.connected ||
+        BandCondition.connecting ||
+        BandCondition.scanning =>
+          null,
+        _ => s,
+      };
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
   void dispose() {
+    _bandComingTimer?.cancel();
     VitalsOnlyMode.instance.removeListener(_onNoScores);
-    _syncTapTimer?.cancel();
     _lifecycle?.dispose();
     _model.dispose();
     super.dispose();
@@ -3446,36 +3459,29 @@ class _HomeScreenState extends State<HomeScreen>
   /// already restricts the arrows to [_days] — so this just re-loads for it.
   void _goDay(String day) => _model.showDay(day);
 
-  /// The "nothing derived yet" card, upgraded with the one thing it used to
-  /// withhold: whether anything is actually happening right now. Tapping Sync
-  /// used to leave this card looking identical whether the band was mid-drain
-  /// or the tap had silently gone nowhere — "I am not sure if it is actually
-  /// syncing or not, no progress, no cue" was exactly that gap. `syncingNow` is
-  /// the one signal that is honest across BOTH session paths (a fresh connect
-  /// sets `busy`; the common fast-reclaim-from-background path never does), so
-  /// it is what ends "connecting", not `busy`. `deriving`/`derivePending` catch
-  /// the LAST mile — the backlog landed, `syncingNow` has gone quiet again, but
-  /// this screen is still bare because the heavy derive it depends on hasn't
-  /// finished. Without that phase the card would flash back to a bare "Nothing
-  /// derived yet" for the minute or so a full sleep-stage + spectra pass takes.
-  /// The syncing / analyzing / connecting phase card — valid whether or not
-  /// [HomeData] itself has loaded yet, which is why it does not take one.
-  /// Shared by the fully-bare first-run path (`d == null`) and the
-  /// derived-but-empty bare-day path, so a first-run tap of "Sync the band"
-  /// gets the same connecting/syncing feedback as every other one. Returns
-  /// null when none of the three phases apply, so the caller falls through
-  /// to its own "nothing yet" copy.
+  /// Queued work can be held for hours. Only active computation takes
+  /// precedence over retry once the caller has stopped waiting.
+  bool _crunching(BuildContext c) =>
+      derivingOf(c) &&
+      (!Shown.failed(c, HomeSection.sync) ||
+          c.select<AppState, bool>((app) => app.deriving));
+
+  bool _paired(BuildContext c) {
+    try {
+      return c.read<AppState>().isPaired;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// A timed-out request can leave durable work queued behind a workout.
+  /// Offer retry even while the scheduler is still holding that work.
   Widget? _phaseStatusCard(BuildContext c, AppLocalizations? l) {
     final syncing = syncingNowOf(c);
-    final deriving = derivingOf(c);
-    // The tap latch is otherwise cleared only by its 20s grace timer — if
-    // real progress lands before that timer fires, clear it here too so the
-    // UI does not bounce back to "Connecting" once syncing/deriving goes
-    // quiet again.
-    if ((syncing || deriving) && _syncTapped) {
-      _syncTapped = false;
-      _syncTapTimer?.cancel();
-    }
+    final showCalculation = _crunching(c);
+    // It came: when these cards go, connecting is not what comes next. The timer
+    // stays, to say why if the band is lost after all.
+    if (syncing || showCalculation) _bandComing = false;
     final spinner = SizedBox(
       width: 16,
       height: 16,
@@ -3484,16 +3490,20 @@ class _HomeScreenState extends State<HomeScreen>
     );
 
     if (syncing) {
-      return StatusCard(
-        l?.homeSyncingTitle ?? 'Syncing with your band',
-        l?.homeSyncingBody ?? 'Pulling data now — this can take a few minutes '
-            'on a full backlog.',
-        leading: spinner,
-        progress: syncStatusProgress(
-            downloadProgressOf(c), todayLabel(widget.now), l),
+      // Its own context: the download window moves with every banked batch,
+      // and only this card should rebuild for it.
+      return Builder(
+        builder: (c) => StatusCard(
+          l?.homeSyncingTitle ?? 'Syncing with your band',
+          l?.homeSyncingBody ??
+              'This can take a few minutes if there is a lot to catch up on.',
+          leading: spinner,
+          progress: syncStatusProgress(
+              downloadProgressOf(c), todayLabel(widget.now), l),
+        ),
       );
     }
-    if (deriving) {
+    if (showCalculation) {
       Widget card(({int done, int total})? days) => StatusCard(
             l?.homeAnalyzingTitle ?? 'Crunching last night\'s numbers',
             VitalsOnlyMode.instance.on
@@ -3511,11 +3521,39 @@ class _HomeScreenState extends State<HomeScreen>
         builder: (_, v, _) => card(v),
       );
     }
-    if (_syncTapped) {
+    if (_bandComing || Shown.waiting(c, HomeSection.sync)) {
       return StatusCard(
-        l?.homeConnectingTitle ?? 'Connecting to your band',
+        _paired(c)
+            ? (l?.homeConnectingTitle ?? 'Connecting to your band')
+            : (l?.devicesSyncing ?? 'Syncing'),
         l?.homeConnectingBody ?? 'Hang on — this usually takes a few seconds.',
         leading: spinner,
+      );
+    }
+    return _syncEndedCard(c, l);
+  }
+
+  /// Why the last sync ended without an answer, or null when it did not.
+  Widget? _syncEndedCard(BuildContext c, AppLocalizations? l) {
+    final fault = _syncMissed ? _bandFault(c) : null;
+    if (fault != null) {
+      final s = localizedBandStatus(c, fault);
+      return StatusCard(
+        s.title,
+        s.fix == null ? s.reason : '${s.reason}\n\n${s.fix}.',
+        fix: l?.homeSyncBand ?? 'Sync your device',
+        icon: LucideIcons.bluetoothOff,
+        onFix: _syncOf(c),
+      );
+    }
+    // After the band's own reason, which says more.
+    if (Shown.failed(c, HomeSection.sync)) {
+      return StatusCard(
+        l?.homeSyncBand ?? 'Sync your device',
+        l?.devicesOuraCheckpointUnconfirmed ??
+            'The sync could not be completed. Please try syncing again.',
+        fix: l?.homeTryAgain ?? 'Try again',
+        onFix: _syncOf(c),
       );
     }
     return null;
@@ -3527,7 +3565,9 @@ class _HomeScreenState extends State<HomeScreen>
   ({String text, ValueListenable<({int done, int total})?>? days})? _phaseLine(
       BuildContext c, {required bool scored}) {
     final l = AppLocalizations.of(c);
-    if (syncingNowOf(c)) {
+    final syncing = syncingNowOf(c), crunching = _crunching(c);
+    if (syncing || crunching) _bandComing = false;
+    if (syncing) {
       final got = downloadProgressOf(c)?.fraction;
       final text = l?.devicesSyncing ?? 'Syncing';
       return (
@@ -3535,7 +3575,7 @@ class _HomeScreenState extends State<HomeScreen>
         days: null,
       );
     }
-    if (derivingOf(c)) {
+    if (crunching) {
       return (
         text: scored
             ? l?.loadingUpdating ?? 'Updating'
@@ -3543,8 +3583,13 @@ class _HomeScreenState extends State<HomeScreen>
         days: deriveDayProgressOf(c),
       );
     }
-    if (_syncTapped) {
-      return (text: l?.bandStatusConnectingTitle ?? 'Connecting', days: null);
+    if (_bandComing || Shown.waiting(c, HomeSection.sync)) {
+      return (
+        text: _paired(c)
+            ? l?.bandStatusConnectingTitle ?? 'Connecting'
+            : l?.devicesSyncing ?? 'Syncing',
+        days: null,
+      );
     }
     return null;
   }
@@ -3578,7 +3623,7 @@ class _HomeScreenState extends State<HomeScreen>
               'Last scored night: ${prettyDay(d.heldOverNight, l)}.'),
       fix: sync == null ? '' : (l?.homeSyncBand ?? 'Sync your device'),
       icon: LucideIcons.watch,
-      onFix: sync == null ? null : () => _tapSync(sync),
+      onFix: sync,
     );
     if (phase == null) return idle;
     // The running card takes the idle one's height, so what is under it stays
@@ -3623,8 +3668,11 @@ class _HomeScreenState extends State<HomeScreen>
     // them apart: whether this install has ever scored a night. "No band
     // recordings processed yet" said to someone with three months of history is
     // the first-run answer to a gap, and it is wrong.
+    // The core stage can land before any ring has been read. Until they all have,
+    // an empty day is a day still being read, not one with nothing on it.
+    final reading = mask || d.pendingRings.isNotEmpty;
     final bare =
-        !mask && d.failedRings.isEmpty && d.readiness.isEmpty &&
+        !reading && d.failedRings.isEmpty && d.readiness.isEmpty &&
         d.sleepMin.isEmpty &&
         d.strain.isEmpty &&
         d.rhr.isEmpty &&
@@ -3723,7 +3771,9 @@ class _HomeScreenState extends State<HomeScreen>
     final stale = staleInsightsCard(d.insightsStale, _syncOf(c), l);
     // Right under the header: if the app had to rebuild the database
     // to start, that outranks anything else this screen has to say today.
-    final rebuilt = dbRebuiltCard(dbRebuildOf(c), l);
+    final rebuild = dbRebuildOf(c);
+    final rebuilt = dbRebuiltCard(rebuild, l,
+        rebuild == null ? null : () => unawaited(shareRebuiltDb(c, rebuild)));
 
     return _refreshable(ListView(padding: tabPad(c), children: [
       DayNav(
@@ -3747,8 +3797,21 @@ class _HomeScreenState extends State<HomeScreen>
 
       if (bare) ...[
         const _RecoveryStallCard(),
+        const YearWrapCard(),
       ],
       _readActions(c),
+      // A failed read with nothing kept for this day: say so, and that the
+      // data is safe. The retry is the action just above.
+      if (failed && widget.data == null && !Shown.has(c, HomeSection.core))
+        StatusCard(
+          _day == null
+              ? (l?.homeLoadFailedTitle ?? 'Today could not be read')
+              : (l?.homeDayLoadFailedTitle(prettyDay(_day, l)) ??
+                  '${prettyDay(_day, l)} could not be read'),
+          l?.homeLoadFailedBody ??
+              'Nothing was deleted.',
+          icon: LucideIcons.databaseZap,
+        ),
       // The active wearable's day, cell by cell. Nothing on a WHOOP-only
       // install, nor when the screen is handed its data.
       // The kept shape stands in only beneath a placeholder: drawn unmasked,
@@ -3760,6 +3823,20 @@ class _HomeScreenState extends State<HomeScreen>
         Slow(
           section: HomeSection.wearable,
           child: WearableCellsCard.forReading(reading, kHomeWearableRows),
+        ),
+      // A second device whose read failed must not just vanish. A whole
+      // failed day already has its own card above.
+      if (!failed &&
+          _activeWearableAdapter(c) != null &&
+          Shown.failed(c, HomeSection.wearable) &&
+          Shown.data<WearableReading>(c, HomeSection.wearable) == null)
+        StatusCard(
+          l?.homeWearableLoadFailedTitle ?? 'Device readings could not be read',
+          l?.homeLoadFailedBody ??
+              'Nothing was deleted.',
+          fix: l?.homeTryAgain ?? 'Try again',
+          icon: LucideIcons.databaseZap,
+          onFix: () => _model.refresh(LoadCause.retry),
         ),
 
       const TelemetryNotice(),
@@ -3785,6 +3862,14 @@ class _HomeScreenState extends State<HomeScreen>
         isToday && (widget.workoutLive ?? workoutLiveOf(c))
             ? workoutHoldCard(l)
             : _bareStatusCard(c, d, l, pastDay: !isToday),
+        // The hold explains the day, not a Sync that ended without an answer.
+        if (isToday &&
+            (widget.workoutLive ?? workoutLiveOf(c)) &&
+            Shown.failed(c, HomeSection.sync))
+          if (_phaseStatusCard(c, l) case final phase?) ...[
+            const SizedBox(height: S.x3),
+            phase,
+          ],
         ...watch,
         const SizedBox(height: S.x3),
         // The first morning is exactly when "when do I get numbers?" is
@@ -3793,6 +3878,9 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: S.x3),
           Slow(section: HomeSection.core, child: firstWeekCard(c,
               days: _days.length,
+              nightSeen: !d.sleepMin.isEmpty ||
+                  d.heldOverNight != null ||
+                  _days.length > 1,
               strainScored: false,
               usualNights: baselineNights(d.baselines?['resting_hr']),
               recoveryNightsLeft: recoveryNightsLeft,
@@ -3811,13 +3899,14 @@ class _HomeScreenState extends State<HomeScreen>
         // diagnostic used to go nowhere but a Firebase breadcrumb. It belongs
         // one tap away, on the Readiness screen: a wall of per-input
         // diagnostics on Home makes the app read as broken.
-        if (mask || d.failedRings.isNotEmpty || RingTrio.has(d, noScores: VitalsOnlyMode.instance.on))
+        if (reading || d.failedRings.isNotEmpty || RingTrio.has(d, noScores: VitalsOnlyMode.instance.on))
           RingTrio(
             key: const ValueKey('home-rings'),
             d: d,
             greeting: hello,
             watching: watching,
             noScores: VitalsOnlyMode.instance.on,
+            onSync: isToday && noBandCard(c, l) == null ? _syncOf(c) : null,
             onOpen: open,
           )
         else if (VitalsOnlyMode.instance.on)
@@ -3920,7 +4009,15 @@ class _HomeScreenState extends State<HomeScreen>
         const SizedBox(height: S.x3),
       ],
       if (!bare) ...[
+        // The header line says what runs; this says why the last sync ended
+        // without an answer. Under the rings, so they stay put.
+        if (isToday && _phaseLine(c, scored: true) == null)
+          if (_syncEndedCard(c, l) case final ended?) ...[
+            ended,
+            const SizedBox(height: S.x3),
+          ],
         const _RecoveryStallCard(),
+        const YearWrapCard(),
       ],
       if (bare && firstWeeks) const SizedBox(height: S.x3),
       if (isToday) ..._logging(c),
@@ -3942,6 +4039,9 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: S.x3),
           Slow(section: HomeSection.core, child: firstWeekCard(c,
               days: _days.length,
+              nightSeen: !d.sleepMin.isEmpty ||
+                  d.heldOverNight != null ||
+                  _days.length > 1,
               strainScored: !d.strain.isEmpty,
               recoveryNightsLeft: recoveryNightsLeft,
                 ),
@@ -4074,7 +4174,8 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _refreshable(Widget list) => LoadingStatus(pending: _model.loading,
       failed: _model.failed, query: _day ?? todayLabel(widget.now),
-      userInitiated: _model.cause.requested, label: 'Today',
+      userInitiated: _model.cause.requested,
+      label: AppLocalizations.of(context)?.tabToday ?? 'Today',
       child: RefreshIndicator.adaptive(onRefresh: _pullToSync, child: list));
 
   Future<void> _pullToSync() async {
@@ -4089,7 +4190,7 @@ class _HomeScreenState extends State<HomeScreen>
       // The header says how the sync goes, so the pull's own spinner does not
       // sit over the rings until it ends.
       final sync = app.isPaired ? app.syncNow : syncPairedSensors;
-      _tapSync(() => unawaited(_syncThenRead(sync)));
+      unawaited(_syncThenRead(sync));
       return;
     }
     await _reread();
@@ -4098,9 +4199,9 @@ class _HomeScreenState extends State<HomeScreen>
   Future<void> _syncThenRead(Future<void> Function() sync) async {
     try {
       // A long backlog keeps going in the background after this.
-      await _model.whileSyncing(sync).timeout(const Duration(seconds: 90));
+      await _tapSync(sync).timeout(const Duration(seconds: 90));
     } catch (_) {
-      // A timeout or a failed sync still re-reads what did land.
+      // A timeout still re-reads what did land.
     }
     if (mounted) await _reread();
   }
@@ -4201,12 +4302,13 @@ class _HomeScreenState extends State<HomeScreen>
     // rather than the whole card being replaced by a paragraph about wrist
     // motion: the answer to "how many steps" is short either way.
     cards.add(SignalCard(
+      key: _stepsCard,
       LucideIcons.footprints,
       C.green,
       l?.homeSteps ?? 'Steps',
       d.failedRings.contains(HomeRingKind.strain)
             ? '?'
-            : activity.steps.value == null ? (l?.homeStepsNone ?? 'None') : thousands(activity.steps.value),
+            : activity.steps.value == null ? (l?.homeStepsNone ?? 'No count') : thousands(activity.steps.value),
       // The sensor rides the line that is already there rather than adding a
       // row: the day is resolved per window now, so "8,412" can be the strap's
       // count, the phone's, or both, and the card has to say which. The split
@@ -4226,35 +4328,37 @@ class _HomeScreenState extends State<HomeScreen>
         section: HomeRingKind.strain, onTap: d.failedRings.contains(HomeRingKind.strain)
             ? null
             : () => go(c, detail('steps')),
-      trailing: d.failedRings.contains(HomeRingKind.strain) ||
-                activity.steps.value == null ||
-                activity.stepGoal <= 0
-          ? null
-          : SizedBox(
-              width: 20,
-              height: 20,
-              child: CustomPaint(
-                painter: Ring(
-                    activity.steps.value! / activity.stepGoal, C.green,
-                    P.of(c).track,
-                    stroke: 3, solid: true,
-                  ),
-              ),
-            ),
+      // Read with the strain section, as the count beside it is.
+      trailing: RingDial(
+        RingReading(
+          color: C.green,
+          frac: d.failedRings.contains(HomeRingKind.strain) ||
+                  activity.steps.value == null ||
+                  activity.stepGoal <= 0
+              ? null
+              : activity.steps.value! / activity.stepGoal,
+        ),
+        section: HomeRingKind.strain,
+        placeholder: C.green,
+        stroke: 3,
+        size: 20,
+        keepsTrack: false,
+      ),
     ),
     );
+    final energyFailed = d.failedRings.contains(HomeRingKind.strain);
     // Missing with no reason to give: a tile like the one beside it.
     if (activity.calories.isEmpty &&
         whyFromNote(activity.calories.note) == null &&
         needMessageFromNote(activity.calories.note) == null &&
         !pending &&
         !d.pendingRings.contains(HomeRingKind.strain) &&
-        !d.failedRings.contains(HomeRingKind.strain)) {
+        !energyFailed) {
       cards.add(SignalCard(
         LucideIcons.flame,
         C.orange,
         l?.homeActiveEnergy ?? 'Active energy',
-        l?.homeStepsNone ?? 'None',
+        l?.homeStepsNone ?? 'No count',
         sub: l?.homeStepsNotRecorded ?? 'Not recorded',
         section: HomeRingKind.strain,
         onTap: () => go(c, detail('calories')),
@@ -4263,14 +4367,16 @@ class _HomeScreenState extends State<HomeScreen>
       add(
         activity.calories,
         () => SignalCard(LucideIcons.flame, C.orange, l?.homeActiveEnergy ?? 'Active energy',
-            thousands(activity.calories.value),
+            energyFailed ? '?' : thousands(activity.calories.value),
             unit: 'kcal',
-            sub: activity.caloriesTotal.value == null
-                ? (l?.homeCaloriesEstimated ?? 'Estimated')
-                : (l?.homeCaloriesTotal(thousands(activity.caloriesTotal.value)) ??
-                    '${thousands(activity.caloriesTotal.value)} total'),
+            sub: energyFailed
+                ? ''
+                : activity.caloriesTotal.value == null
+                    ? (l?.homeCaloriesEstimated ?? 'Estimated')
+                    : (l?.homeCaloriesTotal(thousands(activity.caloriesTotal.value)) ??
+                        '${thousands(activity.caloriesTotal.value)} total'),
             section: HomeRingKind.strain,
-            onTap: () => go(c, detail('calories')),
+            onTap: energyFailed ? null : () => go(c, detail('calories')),
         ),
         // No `why:`. It said "Needs your weight and age" — and the measured run
         // printed that to a profile carrying both, because energy had gone absent
@@ -4279,7 +4385,9 @@ class _HomeScreenState extends State<HomeScreen>
           activity.calories,
         ),
         // Held while the day is read: the row is three across from the start.
-        waiting: pending || d.pendingRings.contains(HomeRingKind.strain),
+        waiting: pending ||
+            d.pendingRings.contains(HomeRingKind.strain) ||
+            energyFailed,
       );
     }
     if (noScores) {
@@ -4287,7 +4395,7 @@ class _HomeScreenState extends State<HomeScreen>
       add(
         d.resp,
         () => SignalCard(LucideIcons.wind, C.teal, rrLabel,
-            displayFixed(d.resp.value!, 1),
+            d.resp.value == null ? '' : displayFixed(d.resp.value!, 1),
             unit: 'br/min',
             sub: d.respProvisional
                 ? _nightWord(d, l, noScores: noScores)
@@ -4300,6 +4408,7 @@ class _HomeScreenState extends State<HomeScreen>
                 'No respiratory rate',
             d.resp,
         ),
+        waiting: pending,
       );
       // Only a device that measures it gives a %: no reading, no tile, and
       // not listed as missing — a WHOOP was never going to have one.
@@ -4367,12 +4476,22 @@ class _HomeScreenState extends State<HomeScreen>
         else
           // A shrinking subtitle can still occupy two lines after its text
           // fits on one. Match the cards using their laid-out heights.
-          Table(
-            columnWidths: const {1: FixedColumnWidth(S.x3)},
-            defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-            children: [
-              TableRow(children: [cards[i], const SizedBox.shrink(), cards[i + 1]]),
-            ],
+          // IntrinsicHeight is here for relayout, not sizing: each cell is laid
+          // out tight, so without an intrinsic query a card that grows later
+          // (the steps dial arriving) overflows its old row height.
+          IntrinsicHeight(
+            child: Table(
+              columnWidths: const {1: FixedColumnWidth(S.x3)},
+              defaultVerticalAlignment:
+                  TableCellVerticalAlignment.intrinsicHeight,
+              children: [
+                TableRow(children: [
+                  cards[i],
+                  const SizedBox.shrink(),
+                  cards[i + 1],
+                ]),
+              ],
+            ),
           ),
         ],
         // The activity streak: today only, and only once any workout exists.
@@ -4390,7 +4509,8 @@ class _HomeScreenState extends State<HomeScreen>
                     'Some of today\'s data is missing')
                 : (l?.homeSomeDayDataMissingTitle ??
                     'Some of this day\'s data is missing'),
-            absent) case final missing?) ...[
+            absent,
+            say: (t) => presentationText(l, t)) case final missing?) ...[
           const SizedBox(height: S.x3),
           Slow(section: HomeSection.core, child: missing),
         ],
@@ -4503,7 +4623,7 @@ class _HomeScreenState extends State<HomeScreen>
                 // withheld.
                 why: d.insightsStale != null
                     ? (l?.homeNoPlanWhyStale ?? 'Your trends are being updated. This takes a minute after a sync.')
-                    : (l?.homeNoPlanWhyNone ?? 'None are established yet.'),
+                    : (l?.homeNoPlanWhyNone ?? 'Not enough data for step, strain or sleep targets yet.'),
               ) ??
             const SizedBox.shrink()
         : RowGroup(rows);
@@ -4615,7 +4735,11 @@ Widget firstWeekCard(BuildContext c,
     // Nights actually folded into the resting HR baseline: what the usual
     // range needs, not the days recorded. Null falls back to the day count.
     int? usualNights,
+    // Whether a night has actually been scored; a day with only daytime data
+    // is not one. Null falls back to the day count.
+    bool? nightSeen,
 }) {
+  final slept = nightSeen ?? days > 0;
   final p = P.of(c);
   final l = AppLocalizations.of(c);
   final strainDay = quietHrrMinDays + 1;
@@ -4644,8 +4768,8 @@ Widget firstWeekCard(BuildContext c,
           style: F.head.copyWith(color: p.ink),
         ),
       const SizedBox(height: S.x2),
-      step(days > 0, l?.homeFirstWeekWear ?? 'Wear your device tonight'),
-      step(days > 0,
+      step(slept, l?.homeFirstWeekWear ?? 'Wear your device tonight'),
+      step(slept,
           l?.homeFirstWeekSleep ?? 'Sleep: the morning after your first night',
         ),
       // Settings › Vitals only: the milestones are the readings and the
@@ -4653,7 +4777,7 @@ Widget firstWeekCard(BuildContext c,
       if (VitalsOnlyMode.instance.on) ...[
         // A Pebble 2 SE has no HR sensor, and nothing tells it from a
         // Pebble 2 before a night has synced: a Pebble is not promised one.
-        step(days > 0,
+        step(slept,
             _activeWearableAdapter(c) == kPebbleFamily
                 ? (l?.homeFirstWeekVitalsHrSensor ??
                     'Resting HR, if your watch has a heart-rate sensor: the morning after your first night')

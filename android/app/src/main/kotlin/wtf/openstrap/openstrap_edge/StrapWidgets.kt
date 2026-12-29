@@ -17,6 +17,7 @@ import android.graphics.SweepGradient
 import android.graphics.Typeface
 import android.os.Build
 import android.util.SizeF
+import android.text.format.DateUtils
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -79,8 +80,6 @@ internal object StrapWidgets {
     const val ORANGE = 0xFFF97316.toInt()
     const val RED = 0xFFEF4444.toInt()
     const val BLUE = 0xFF3B82F6.toInt()      // sleep
-    const val PURPLE = 0xFF8B5CF6.toInt()    // strain / movement
-    const val N400 = 0xFF94A3B8.toInt()
 
     /**
      * How old the snapshot may be before the widget stops presenting it as
@@ -195,25 +194,20 @@ internal object StrapWidgets {
         fun color(accent: Int, pal: Pal): Int = if (measured) accent else pal.inkMuted
     }
 
-    fun ring(prefs: SharedPreferences, key: String): RingData = RingData(
-        readInt(prefs, "ring_${key}_state", 2),
-        prefs.getString("ring_${key}_value", "") ?: "",
-        prefs.getString("ring_${key}_sub", "") ?: "",
-        prefs.getString("ring_${key}_why", "") ?: "",
-        readDouble(prefs, "ring_${key}_frac", -1.0),
-    )
-
-    // ── formatting ───────────────────────────────────────────────────────────
-    /** "45m" / "7h 05m" — the phone's own `hm()` (lib/ui2/screens/home_screen.dart),
-     *  so the same night reads identically on the phone, the widget and iOS.
-     *  Empty for "no measurement": never a bare dash. */
-    fun hm(min: Int): String {
-        if (min < 0) return ""
-        if (min < 60) return "${min}m"
-        // Locale.ROOT: default-locale %d emits localized digit shapes (ar/fa/bn),
-        // diverging from the plain "$x" templates beside it — two digit systems
-        // on one widget. The iOS sibling formats invariantly.
-        return String.format(java.util.Locale.ROOT, "%dh %02dm", min / 60, min % 60)
+    fun ring(prefs: SharedPreferences, key: String): RingData {
+        // Strain is a per-day total, so it gets none of the 26 h grace: a
+        // snapshot written before local midnight holds yesterday's.
+        val at = readLong(prefs, "updated_at", 0)
+        if (key == "strain" && at > 0L && !DateUtils.isToday(at * 1000)) {
+            return RingData(2, "", "", "", -1.0)
+        }
+        return RingData(
+            readInt(prefs, "ring_${key}_state", 2),
+            prefs.getString("ring_${key}_value", "") ?: "",
+            prefs.getString("ring_${key}_sub", "") ?: "",
+            prefs.getString("ring_${key}_why", "") ?: "",
+            readDouble(prefs, "ring_${key}_frac", -1.0),
+        )
     }
 
     // ── ring renderer ────────────────────────────────────────────────────────
@@ -539,7 +533,7 @@ internal object StrapWidgets {
      * StageRing (lib/ui2/charts.dart) on one lap: the track, then each stage's
      * share of the sweep from 12 o'clock with round caps, each stage's end
      * laid over the next one's start as Home draws it. Against your average
-     * the arcs arrive already scaled to one lap (sleepRingVsAverage), every
+     * the arcs arrive already scaled to one lap (SleepRingModel.oneLap), every
      * stage in proportion; the clamp below is a guard, not the cap (the
      * number under it still says 112%).
      */

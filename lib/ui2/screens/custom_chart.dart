@@ -13,11 +13,12 @@ import '../../data/db.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/display_text.dart';
 import '../../state/vitals_only.dart';
+import '../onboarding/profile_setup.dart' show formatDay;
 import '../ui2.dart';
 import 'detail_load.dart';
 import 'custom_chart_math.dart';
 import 'home_screen.dart' show go, metricValue, unitBeside;
-import 'metric_detail.dart' show detailScaffold, headerDay, specOf;
+import 'metric_detail.dart' show detailScaffold, specOf;
 
 /// (MetricSpec key, metric_series key). The pairs the Health catalogue
 /// charts; `skin_temp_z` is left out because a z-score has no useful median.
@@ -318,7 +319,8 @@ class _CustomChartScreenState extends State<CustomChartScreen> {
 
     return [
       Surface(
-        child: SizedBox(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
           height: _chartHeight,
           child: fl.LineChart(LineChartData(
             minX: 0,
@@ -348,22 +350,9 @@ class _CustomChartScreenState extends State<CustomChartScreen> {
                   ),
                 ),
               ),
-              bottomTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 24,
-                  interval: (d.days.length - 1).toDouble(),
-                  getTitlesWidget: (v, m) => SideTitleWidget(
-                    axisSide: m.axisSide,
-                    fitInside: SideTitleFitInsideData.fromTitleMeta(m,
-                        distanceFromEdge: 0),
-                    child: Text(
-                        headerDay(
-                            d.days[v.round().clamp(0, d.days.length - 1)], l),
-                        style: F.over.copyWith(color: p.ink3)),
-                  ),
-                ),
-              ),
+              // The two dates are a Row below: fl_chart centres a title on
+              // its spot, which hangs half of each end date off the card.
+              bottomTitles: const AxisTitles(),
             ),
             lineTouchData: LineTouchData(
               touchTooltipData: LineTouchTooltipData(
@@ -402,6 +391,16 @@ class _CustomChartScreenState extends State<CustomChartScreen> {
             ],
           )),
         ),
+        const SizedBox(height: S.x2),
+        Row(children: [
+          for (final (i, day) in [d.days.first, d.days.last].indexed)
+            Expanded(
+              child: Text(formatDay(DateTime.parse(day), l),
+                  textAlign: i == 0 ? TextAlign.start : TextAlign.end,
+                  style: F.cap.copyWith(color: p.ink3)),
+            ),
+        ]),
+        ]),
       ),
       const SizedBox(height: S.x3),
       Text(
@@ -440,6 +439,7 @@ class _Picker extends StatelessWidget {
       Expanded(
         child: DropdownButton<(String, String)>(
           isExpanded: true,
+          itemHeight: null,
           value: value,
           underline: const SizedBox.shrink(),
           style: F.body.copyWith(color: p.ink),

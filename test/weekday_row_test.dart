@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
-import 'package:openstrap_edge/ui2/weekday_row.dart';
 
 void main() {
   for (final (lang, first, last) in [

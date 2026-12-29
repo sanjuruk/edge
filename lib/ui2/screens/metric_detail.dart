@@ -92,7 +92,6 @@ class MetricSpec {
   /// Non-null when this metric must NOT be charted. The string is the honest
   /// reason, shown as a `StatusCard` in place of the chart.
   final String? suppress;
-  final String? suppressFix;
 
   /// How it is computed, and who published the method. Rendered by Nerd stats.
   final String method;
@@ -120,7 +119,6 @@ class MetricSpec {
     this.icon = LucideIcons.activity,
     this.higherBetter = true,
     this.suppress,
-    this.suppressFix,
     this.method = '',
     this.citation = '',
     this.requires = const {},
@@ -425,9 +423,8 @@ const _specs = <String, MetricSpec>{
     color: C.orange,
     icon: LucideIcons.thermometer,
     higherBetter: false,
-    suppress: 'A deviation, not a temperature. Imported nights carry different '
-              'units, so they are not charted together.',
-    suppressFix: 'Shown tonight on Vitals',
+    suppress: 'This is a change from your usual, not a temperature. Last '
+        'night\'s reading is on Vitals.',
     method: 'The night\'s mean raw sensor reading, expressed as distance from '
         'your own recent nights. The charted trend is that uncalibrated ADC '
         'distance, with no conversion to degrees. (A WHOOP 5 reads in real '
@@ -525,14 +522,6 @@ class MetricData {
   /// [_deviceOptions]. Empty means no filter is drawn.
   final List<DeviceOption> sources;
 
-  /// The device whose data [series] holds, or NULL for the merged view.
-  ///
-  /// Null is the ONLY value on this screen in M6: `metric_series` holds one
-  /// merged value per day and a per-device daily trend does not exist and must
-  /// not be faked (final-plan §6.4, §7.3). Selecting a device DIMS the days it
-  /// did not contribute to; it does not re-query.
-  final String? viewingDeviceId;
-
   /// The newest day bundle's personal `baselines` block, loaded only for the
   /// metrics the pipeline keeps a baseline for ([kBaselineKeyOf]). It is the
   /// usual range the chart draws, the same band the recovery breakdown draws.
@@ -556,7 +545,6 @@ class MetricData {
     this.coverage = const {},
     this.recording = const {},
     this.sources = const [],
-    this.viewingDeviceId,
     this.baselines,
     this.hrvRefusal,
     this.hrvRefusalDay,
@@ -622,7 +610,6 @@ class MetricData {
       coverage: coverage,
       recording: recording,
       sources: _deviceOptions(candidates, coverage),
-      // viewingDeviceId stays null: see the field's doc.
       baselines: baselines,
       hrvRefusal: hrvRefusal,
       hrvRefusalDay: hrvRefusalDay,
@@ -705,9 +692,12 @@ String _contributors(List<String> names) => names.join(' + ');
 /// readout with NO value but with coverage. Plural-safe without a plural rule:
 /// naming two devices and getting the verb agreement wrong is how this reads as
 /// machine output.
-String _wereRecording(List<String> names) => names.length == 1
-    ? '${names.first} was recording'
-    : '${names.length} devices were recording';
+String _wereRecording(AppLocalizations? l, List<String> names) =>
+    names.length == 1
+        ? l?.metricDetailWasRecording(names.first) ??
+            '${names.first} was recording'
+        : l?.metricDetailDevicesWereRecording(names.length) ??
+            '${names.length} devices were recording';
 
 bool _labelSources(MetricData d) {
   if (d.coverage.isEmpty) return false;
@@ -795,7 +785,12 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
   /// The slot the user has put a finger on, as an index into the DENSE window.
   /// Null until they touch the chart. A window change clears it: slot 12 of a
   /// 30-day window is not slot 12 of a year.
-  int? _pick;
+  /// A notifier, so a scrub rebuilds only the chart and its panel.
+  final _pick = ValueNotifier<int?>(null);
+
+  /// The day the drawn window ends on. Taken with the window, so a scrub after
+  /// midnight still names the day each slot was filled for.
+  DateTime _asOf = DateTime.now();
   List<String> _span = const [];
   String _spanKey = '';
 
@@ -844,7 +839,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
   Widget _ranges(BuildContext c, MetricData d) {
     final n = _offered(d);
     return SubTabs(_labelsOf(c).sublist(0, n), _range.clamp(0, n - 1),
-        (i) => setState(() => (_range = i, _pick = null, _device = null)));
+        (i) => setState(() => (_range = i, _pick.value = null, _device = null)));
   }
 
   /// The line under today's number: a month, or a week while that is all there
@@ -873,7 +868,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.metricKey != widget.metricKey) {
       _range = 0;
-      _pick = null;
+      _pick.value = null;
       _device = null;
     }
     _updateLiveView();
@@ -891,6 +886,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
   @override
   void dispose() {
     _liveHrOwner?.releaseLiveHrView();
+    _pick.dispose();
     super.dispose();
   }
 
@@ -937,6 +933,16 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     );
   }
 
+  /// Today's count against the goal, from the accepted reading and never
+  /// [shape]: the ring holds it through a refresh.
+  RingReading _goalRing(MetricData? d, Color color) {
+    final steps = d == null ? null : denseDays(d.series, 1).lastOrNull;
+    return RingReading(
+      color: color,
+      frac: steps == null || d!.stepGoal <= 0 ? null : steps / d.stepGoal,
+    );
+  }
+
   @override
   Widget detail(BuildContext c, _MetricReading? value) {
     final l = AppLocalizations.of(c);
@@ -947,7 +953,6 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         StatusCard(
           l?.metricDetailNotShownTitle ?? 'Not shown as a trend',
           uiText(context, spec.suppress!),
-          fix: uiText(context, spec.suppressFix ?? ''),
           icon: spec.icon,
         ),
         const SizedBox(height: S.x5),
@@ -981,7 +986,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         // derived. The painter breaks the line at a null rather than joining
         // over it, and the axis labels can be dated because the slots ARE the
         // dates.
-        final series = denseDays(all, win);
+        final series = denseDays(all, win, asOf: _asOf = DateTime.now());
         final vals = [for (final v in series) ?v];
         // Last night WAS measured and refused. "Not produced a value yet"
         // promises a number that is not coming; say why it is blank instead.
@@ -1007,15 +1012,11 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
                         nounInSentence(l, uiText(context, spec.title)),
                       ) ??
                       'No history for ${nounInSentence(l, uiText(context, spec.title))} yet'),
-            win == 1
-                ? (all.isEmpty
-                    ? (l?.metricDetailNoValueYet ??
-                        'Today has not produced a value yet.')
-                    : (l?.metricDetailNoValueYetWiderRanges ??
+                win == 1 && all.isNotEmpty
+                    ? (l?.metricDetailNoValueYetWiderRanges ??
                         'No value yet today. Earlier days are in the ranges '
-                            'above.'))
-                : (l?.metricDetailNoValueInWindow ??
-                    'No day in this window produced a value.'),
+                            'above.')
+                    : '',
             // Today opens first now, so this card is what someone with months
             // of history sees on a morning before the derive lands. Telling
             // them to wear the band is a promise that cannot change anything —
@@ -1029,8 +1030,8 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
                     // their own HRV (on their device page) instead, and a
                     // chest strap records only during workouts.
                     : widget.metricKey == 'hrv' && !_bandPaired(context)
-                        ? (l?.metricDetailHrvNeedsBeatsFix ??
-                            'This chart needs beat-to-beat intervals recorded overnight, which only a device that records beats supplies. A chest strap records only during workouts, and many watches, rings and straps report their own HRV instead: it is on their device page')
+                        ? (l?.metricDetailOwnHrvOnDevicePage ??
+                            'If your device reports its own HRV, it is on its device page.')
                         : (l?.metricDetailWearBandFix ??
                             'Wear your device overnight to start the series'))
                 : '',
@@ -1041,8 +1042,10 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         // cannot: never offer the editor with a made-up default.
         if (widget.metricKey == 'steps' && win == 1) ...[
           const SizedBox(height: S.x5),
-          _StepGoalGauge(
-              steps: null, goal: d.stepGoal, color: spec.color, onSaved: _load),
+          OwnLoading(child: _StepGoalGauge(
+              section: model.key,
+              ring: _goalRing(value?.data, spec.color),
+              steps: null, goal: d.stepGoal, color: spec.color, onSaved: _load)),
         ],
         const SizedBox(height: S.x5),
         investigateRow(c, () => go(c, Investigate(widget.metricKey))),
@@ -1053,11 +1056,13 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         // this stays win == 1 only, same gate as the Breakdown link below.
         if (widget.metricKey == 'steps' && win == 1) ...[
           const SizedBox(height: S.x5),
-          _StepGoalGauge(
+          OwnLoading(child: _StepGoalGauge(
+              section: model.key,
+              ring: _goalRing(value?.data, spec.color),
               steps: vals.last,
               goal: d.stepGoal,
               color: spec.color,
-              onSaved: _load),
+              onSaved: _load)),
         ],
         // Today is one value: nothing to spread.
         if (vals.length > 1)
@@ -1134,8 +1139,9 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
   // a bare figure looked like a bug.
   /// The label of one winning device, or the placeholder while nothing has
   /// resolved yet.
-  String _labelOf(MetricData d, String? id) =>
+  String _labelOf(AppLocalizations? l, MetricData d, String? id) =>
       d.sources.firstWhereOrNull((o) => o.deviceId == id)?.label ??
+      l?.metricDetailDefaultSource ??
       'the default source';
 
   /// What is feeding this metric, in as many lines as the truth needs: ONE
@@ -1155,14 +1161,14 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     if (!_split) {
       return [
         line(
-          _labelOf(d, _preferredId),
+          _labelOf(l, d, _preferredId),
           nounInSentence(l, uiText(context, spec.title)),
         ),
       ];
     }
     return [
       for (final e in _winners.entries)
-        line(_labelOf(d, e.value),
+        line(_labelOf(l, d, e.value),
             nounInSentence(l, signalDisplayName(c, e.key))),
     ];
   }
@@ -1412,37 +1418,32 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
             color: spec.color,
           ),
           const SizedBox(height: S.x2),
-          Row(children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final s in _usingLines(c, l, spec, d))
-                    Text(s, style: F.over.copyWith(color: p.ink3)),
-                ],
+          // Stacked: beside the lines, a long device name squeezed them to a
+          // few letters each.
+          for (final s in _usingLines(c, l, spec, d))
+            Text(s, style: F.over.copyWith(color: p.ink3)),
+          // Only offered for a SELECTED, SELECTABLE device that is not
+          // already winning. A button whose effect is already true is a
+          // button that teaches the control does nothing.
+          if (_preferCandidate(d) case final o?)
+            Pressable(
+              onTap: _preferable == null ? null : () => _prefer(o),
+              semanticLabel: _preferLabel(l, o),
+              child: Text(
+                _preferLabel(l, o),
+                style: F.cap.copyWith(
+                    color: p.on(spec.color), fontWeight: FontWeight.w600),
               ),
             ),
-            // Only offered for a SELECTED, SELECTABLE device that is not
-            // already winning. A button whose effect is already true is a
-            // button that teaches the control does nothing.
-            if (_preferCandidate(d) case final o?)
-              Pressable(
-                onTap: _preferable == null ? null : () => _prefer(o),
-                semanticLabel: _preferLabel(l, o),
-                child: Text(
-                  _preferLabel(l, o),
-                  style: F.cap.copyWith(
-                      color: p.on(spec.color), fontWeight: FontWeight.w600),
-                ),
-              ),
-          ]),
-          const SizedBox(height: S.x1),
-          Text(
-            l?.metricDetailHistoryKeepsSource ??
-                'Days already finished keep the source they were calculated '
-                    'with.',
-            style: F.over.copyWith(color: p.ink3),
-          ),
+          if (_preferCandidate(d) != null) ...[
+            const SizedBox(height: S.x1),
+            Text(
+              l?.metricDetailHistoryKeepsSource ??
+                  'Days already finished keep the source they were calculated '
+                      'with.',
+              style: F.over.copyWith(color: p.ink3),
+            ),
+          ],
         ],
         if (trend != null) const SizedBox(height: S.x5),
         if (trend != null)
@@ -1522,17 +1523,26 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
             // `metric_series`, which gets a row only on a day that DERIVED, so
             // a non-null slot is by construction a day this install can open —
             // no membership check, and a null slot offers no door.
-            child: Scrubber(
+            child: ValueListenableBuilder<int?>(
+valueListenable: _pick,
+builder: (c, _, _) => Scrubber(
               // Slot i sits at i/(len-1) — exactly where `minMaxRuns` plots it,
               // so the readout names the day under the finger rather than the
               // bucket the finger is in.
-              value: _pick == null ? null : _slotAt01(_pick!, trend.length),
+              value: _pick.value == null
+                  ? null
+                  : _slotAt01(_pick.value!, trend.length),
                     step: 1 / (trend.length - 1),
                     label: uiText(context, spec.title),
               describe: (v) =>
                   _slotSays(c, spec, trend, _slotAt(v, trend.length), d),
-              onChanged: (v) =>
-                  setState(() => _pick = _slotAt(v, trend.length)),
+              onChanged: (v) {
+                _pick.value = _slotAt(v, trend.length);
+                // Past midnight: rebuild the window, so axis and panel agree.
+                if (dayLabelOf(DateTime.now()) != dayLabelOf(_asOf)) {
+                  setState(() {});
+                }
+              },
               // Fill only when the axis genuinely starts at zero. Shaded to
               // a baseline of 52 bpm, a 52→60 week reads as a mountain — the
               // truncated-axis form with the truncation hidden.
@@ -1545,9 +1555,9 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
                           t: animate(c, 1),
                           dotInk: p.card,
                           axis: axis,
-                          selectedX: _pick == null
+                          selectedX: _pick.value == null
                               ? null
-                              : _slotAt01(_pick!, trend.length)),
+                              : _slotAt01(_pick.value!, trend.length)),
                     )
                   // No painter signature changes: the merged trend drawn
                   // dim UNDER the same trend masked to the contributing
@@ -1576,12 +1586,13 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
                             t: animate(c, 1),
                             dotInk: p.card,
                             axis: axis,
-                            selectedX: _pick == null
+                            selectedX: _pick.value == null
                                 ? null
-                                : _slotAt01(_pick!, trend.length)),
+                                : _slotAt01(_pick.value!, trend.length)),
                       ),
                     ]),
                   ),
+),
                 );
               },
             ),
@@ -1603,7 +1614,11 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
               style: F.over.copyWith(color: p.ink3),
             ),
           ),
-        if (trend != null) _panel(c, spec, trend, d),
+        if (trend != null)
+          ValueListenableBuilder<int?>(
+            valueListenable: _pick,
+            builder: (c, _, _) => _panel(c, spec, trend, d),
+          ),
         // L4 — the coverage denominator, under the curve it belongs to.
         //
         // Deliberately unflattering, and gated to the ranges where it changes
@@ -1620,7 +1635,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         if (win >= 30 && spec.chartKey != 'wear' && wear.isNotEmpty)
           Builder(builder: (c) {
             final hrs = [
-              for (final v in denseDays(wear, win)) v == null ? null : v / 60,
+              for (final v in denseDays(wear, win, asOf: _asOf)) v == null ? null : v / 60,
             ];
             final have = [for (final v in hrs) ?v];
             if (have.isEmpty) return const SizedBox.shrink();
@@ -1664,7 +1679,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
   /// with, walked through [DateTime]'s own calendar so the two days a year that
   /// are 23 or 25 hours long land on the right date.
   String _dayOfSlot(int i, int len) {
-    final n = DateTime.now();
+    final n = _asOf;
     return dayLabelOf(DateTime(n.year, n.month, n.day - (len - 1 - i)));
   }
 
@@ -1706,8 +1721,8 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
       final rec = _labelsFor(day, d.recording, d.sources);
       if (rec.isNotEmpty) {
         return l?.metricDetailSlotNoValueRecording(
-                pretty, _wereRecording(rec)) ??
-            '$pretty, no value · ${_wereRecording(rec)}';
+                pretty, _wereRecording(l, rec)) ??
+            '$pretty, no value · ${_wereRecording(l, rec)}';
       }
       // Empty is two different things (see `_labelsFor`): nothing recorded, or
       // something did and this install can no longer name it. Only the first
@@ -1739,7 +1754,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     while (latest > 0 && series[latest] == null) {
       latest--;
     }
-    final i = (_pick ?? latest).clamp(0, len - 1);
+    final i = (_pick.value ?? latest).clamp(0, len - 1);
     final day = _dayOfSlot(i, len);
     final v = series[i];
     final ub = unitBeside(spec.unit);
@@ -1762,7 +1777,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     final multi = _labelSources(d);
     final who = multi ? _contributors(_labelsFor(day, d.coverage, d.sources)) : '';
     // Same labels for the whole scrub; only len, locale or the day can change them.
-    final spanKey = '$len|${l?.localeName}|${dayLabelOf(DateTime.now())}';
+    final spanKey = '$len|${l?.localeName}|${dayLabelOf(_asOf)}';
     if (spanKey != _spanKey) {
       _spanKey = spanKey;
       _span = [for (var k = 0; k < len; k++) dayNavLabel(_dayOfSlot(k, len), l)];
@@ -1772,11 +1787,11 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
       child: ChartPanel(
         // Scrubbed onto a no-value day the slider names no device, so the
         // panel does not either: the screen shows what the slider says.
-        note: _pick != null && v == null ? '' : who,
+        note: _pick.value != null && v == null ? '' : who,
         reserveNote: multi,
         time: dayNavLabel(day, l),
         timeSpan: _span,
-        scrubbed: _pick != null,
+        scrubbed: _pick.value != null,
         color: p.on(spec.color),
         cells: [
           ChartPanelCell(uiText(c, spec.title),
@@ -1821,7 +1836,10 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
   }
 
   Widget _stat(P p, String v, String l) => Column(children: [
-        Text(v, style: F.n24.copyWith(color: p.ink)),
+        // Scales down rather than breaking "12,345" between digits.
+        FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(v, style: F.n24.copyWith(color: p.ink))),
         const SizedBox(height: 3),
         Text(l, style: F.over.copyWith(color: p.ink3)),
       ]);
@@ -1846,7 +1864,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(rows[i]['tag']?.toString() ?? '',
+                        Text(journalTagText(c, rows[i]['tag']?.toString() ?? ''),
                             style: F.body.copyWith(color: p.ink)),
                         Text(
                             l?.metricDetailDaysWithWithout(
@@ -1857,12 +1875,26 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
                             style: F.over.copyWith(color: p.ink3)),
                       ]),
                 ),
-                Text(
-                  _signed(rows[i]['delta'] as num?, rows[i]['unit']?.toString()),
-                  style: F.body.copyWith(
-                      color: p.on(rows[i]['helped'] == true ? C.green : C.orange),
-                      fontWeight: FontWeight.w600),
-                ),
+                Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        _signed(rows[i]['delta'] as num?,
+                            rows[i]['unit']?.toString()),
+                        style: F.body.copyWith(
+                            color: p.on(rows[i]['helped'] == true
+                                ? C.green
+                                : C.orange),
+                            fontWeight: FontWeight.w600),
+                      ),
+                      // The sign alone does not say good or bad, and the
+                      // colour is not readable by everyone.
+                      Text(
+                          rows[i]['helped'] == true
+                              ? l?.metricDetailMoverBetter ?? 'better'
+                              : l?.metricDetailMoverWorse ?? 'worse',
+                          style: F.over.copyWith(color: p.ink3)),
+                    ]),
               ]),
             ),
           ],
@@ -1909,8 +1941,14 @@ class _StepGoalGauge extends StatefulWidget {
   final Color color;
   final Future<void> Function() onSaved;
 
+  /// The load section this card belongs to, and what its ring shows.
+  final Object section;
+  final RingReading ring;
+
   const _StepGoalGauge(
-      {required this.steps,
+      {required this.section,
+      required this.ring,
+      required this.steps,
       required this.goal,
       required this.color,
       required this.onSaved});
@@ -2005,22 +2043,28 @@ class _StepGoalGaugeState extends State<_StepGoalGauge> {
           width: 56,
           height: 56,
           child: Stack(alignment: Alignment.center, children: [
-            CustomPaint(
-              size: Size.infinite,
-              painter:
-                  Ring(frac ?? 0, widget.color, p.track, stroke: 7, solid: true),
+            RingDial(
+              widget.ring,
+              section: widget.section,
+              placeholder: widget.color,
+              stroke: 7,
+              size: 56,
             ),
             // No steps recorded yet is absent, not zero — the track alone
             // says that; a percentage here would fabricate a reading.
-            if (frac != null)
-              Text('${(frac * 100).clamp(0, 999).round()}%',
-                  style: F.over.copyWith(color: p.ink)),
+            Slow(
+              section: widget.section,
+              child: frac == null
+                  ? const SizedBox.shrink()
+                  : Figure('${(frac * 100).clamp(0, 999).round()}%',
+                      style: F.over.copyWith(color: p.ink)),
+            ),
               ],
             ),
           ),
           const SizedBox(width: S.x3),
           Expanded(
-            child: _editing
+            child: Slow(section: widget.section, child: _editing
                 ? Row(
                     children: [
                       Expanded(
@@ -2054,7 +2098,7 @@ class _StepGoalGaugeState extends State<_StepGoalGauge> {
                             Icon(LucideIcons.pencil, size: 12, color: p.ink3),
                           ],
                         ),
-                        Text(
+                        Figure(
                           AppLocalizations.of(
                                 context,
                               )?.metricDetailStepsGoalValue(
@@ -2067,7 +2111,7 @@ class _StepGoalGaugeState extends State<_StepGoalGauge> {
                       ],
                     ),
                   ),
-          ),
+          )),
         ],
       ),
     );
@@ -2393,7 +2437,7 @@ class MonoTable extends StatelessWidget {
         Text(title, style: F.cap.copyWith(color: p.ink2)),
         const SizedBox(height: S.x3),
         for (final r in present)
-          Padding(
+          MergeSemantics(child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2413,7 +2457,7 @@ class MonoTable extends StatelessWidget {
                             fontWeight: FontWeight.w600)),
                   ),
                 ]),
-          ),
+          )),
       ]),
     );
   }

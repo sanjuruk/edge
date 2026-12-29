@@ -12,7 +12,9 @@ class _HistoryRepo extends LocalRepository { @override Future<Map<String, dynami
   Future<Map<String, dynamic>> getRecords() async => {'workouts_tracked': 1}; @override Future<Map<String, dynamic>> getChart(String metric,
           {int? from, int? to, Set<String> signals = const {}}) async => {'points': []}; @override
   Future<Map<String, dynamic>> getWorkouts({String range = 'month'}) async => { 'workouts': [ { 'id': 'layout-session', 'type': 'running',
-            'start_ts': DateTime(_now.year, _now.month, _now.day - 2, 7).millisecondsSinceEpoch ~/ 1000, 'duration_min': 42, 'strain': 8.1, 'calories': 410, 'max_hr': 171, }, ], }; }
+            'start_ts': DateTime(_now.year, _now.month, _now.day - 2, 7).millisecondsSinceEpoch ~/ 1000,
+            // 15 minutes paused: the end is later than start + duration.
+            'end_ts': DateTime(_now.year, _now.month, _now.day - 2, 7, 57).millisecondsSinceEpoch ~/ 1000, 'duration_min': 42, 'strain': 8.1, 'calories': 410, 'max_hr': 171, }, ], }; }
 
 Widget _app(AppState app, Locale locale, double scale) => MultiProvider(
         providers: [
@@ -83,7 +85,9 @@ void main() { setUpAll(() async { sqfliteFfiInit();
     await t.pumpAndSettle();
     expect(find.byType(ActivitySummary), findsNothing,
         reason: 'the page with the old times closes');
-    expect(find.byType(LogWorkout), findsOneWidget);
+    // On the stored end, pauses included.
+    expect(t.widget<LogWorkout>(find.byType(LogWorkout)).end,
+        DateTime(_now.year, _now.month, _now.day - 2, 7, 57));
     await t.pumpWidget(const SizedBox());
   });
 }

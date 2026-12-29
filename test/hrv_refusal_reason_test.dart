@@ -73,7 +73,7 @@ void main() {
     });
   });
 
-  testWidgets('Today, last night refused: says why, not "not yet"',
+  testWidgets('Today, last night refused: says why',
       (t) async {
     await _pump(
         t,

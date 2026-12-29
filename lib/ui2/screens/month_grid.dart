@@ -25,13 +25,13 @@ import '../../l10n/display_text.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../data/day_label.dart' show calendarDaysBetween;
+import '../../data/day_label.dart' show calendarDaysBetween, dayLabelOf;
 import '../../data/local_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../ui2.dart';
 import '../../state/vitals_only.dart' show isScoreKey;
 import 'home_screen.dart' show ChartPoint, denseDays, pointsOf;
-import 'metric_detail.dart' show MetricSpec, specOf;
+import 'metric_detail.dart' show MetricSpec, dayNavLabel, specOf;
 import 'slot_scrub.dart';
 import '../skeleton/guide_plot.dart';
 
@@ -136,12 +136,14 @@ List<ChartPoint> finishedDays(List<ChartPoint> points, DateTime now) => [
 ///
 /// [scores] false (Settings › Vitals only) leaves out the score rows.
 Future<List<GridRow>> loadGridRows(LocalRepository repo,
-    {DateTime? asOf, bool scores = true}) async {
+    {DateTime? asOf,
+    bool scores = true,
+    Future<Map<String, dynamic>> Function(String)? chart}) async {
   final out = <GridRow>[];
   for (final key in kGridMetrics) {
     if (!scores && isScoreKey(key)) continue;
     try {
-      var points = pointsOf(await repo.getChart(specOf(key).chartKey));
+      var points = pointsOf(await (chart ?? repo.getChart)(specOf(key).chartKey));
       // Strain grows until the day ends. Set against whole days, this morning's
       // is below usual every morning, so the day in progress has no cell yet.
       if (key == 'strain') points = finishedDays(points, DateTime.now());
@@ -231,6 +233,10 @@ class MonthGrid extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final shaded = [for (final r in rows) if (r.shaded) r];
     final waiting = [for (final r in rows) if (!r.shaded) r];
+    // Every row is loaded for the same day, so one axis serves them all.
+    final end = shaded.isEmpty ? DateTime.now() : shaded.first.anchor;
+    final start = DateTime(end.year, end.month, end.day - (kGridDays - 1));
+    final isToday = DateUtils.isSameDay(end, DateTime.now());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -337,18 +343,27 @@ class MonthGrid extends StatelessWidget {
                   children: [
                     Flexible(
                       flex: 2,
-                      child: Text(
-                        l?.monthGridDaysAgo(kGridDays - 1) ??
-                            '${kGridDays - 1} days ago',
-                        style: F.over.copyWith(color: p.ink3)),
+                      child: isToday
+                          ? Text(
+                              l?.monthGridDaysAgo(kGridDays - 1) ??
+                                  '${kGridDays - 1} days ago',
+                              style: F.over.copyWith(color: p.ink3))
+                          : Text(dayNavLabel(dayLabelOf(start), l),
+                              style: F.over.copyWith(color: p.ink3)),
                     ),
                     const SizedBox(width: S.x2),
                     Flexible(
-                      child: Text(
-                        l?.monthGridToday ?? 'Today',
-                        textAlign: TextAlign.end,
-                        style: F.over.copyWith(color: p.ink3),
-                      ),
+                      child: isToday
+                          ? Text(
+                              l?.monthGridToday ?? 'Today',
+                              textAlign: TextAlign.end,
+                              style: F.over.copyWith(color: p.ink3),
+                            )
+                          : Text(
+                              dayNavLabel(dayLabelOf(end), l),
+                              textAlign: TextAlign.end,
+                              style: F.over.copyWith(color: p.ink3),
+                            ),
                     ),
                   ],
                 ),

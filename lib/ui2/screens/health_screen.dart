@@ -21,17 +21,19 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 
+import '../../compute/athlete_type.dart';
 import '../../compute/findings.dart';
 import '../../compute/vo2max_standing_read.dart';
 import '../../data/day_label.dart';
 import '../../data/db.dart';
 import '../../data/lab_catalogue.dart';
-import '../../data/session_load.dart';
 import '../../data/local_repository.dart';
 import '../../import/journal_csv_import.dart' show isValidDayLabel;
 import '../../l10n/app_localizations.dart';
+import '../../l10n/date_text.dart';
 import '../../models/metric.dart';
 import '../../models/payloads.dart' show todayHeadlineOf;
+import '../../notify/athlete_type_watch.dart' show loadAthleteReadings;
 import '../../state/app_state.dart';
 import '../../state/units_controller.dart';
 import '../../state/vitals_only.dart';
@@ -39,12 +41,14 @@ import '../profile/profile.dart' show SetRow, settingsGroup;
 import '../profile/wearable_numbers.dart'
     show WearableCells, kHealthWearableRows;
 import '../skeleton/reading_actions.dart';
+import '../athlete/athlete_emblem.dart';
 import '../ui2.dart';
 import 'against_usual.dart';
 import 'detail_load.dart';
 import '../guides/help_entry.dart';
 import 'advanced.dart';
 import 'air_nights.dart' show AirNightsEntryCard;
+import 'athlete_type.dart';
 import 'blood_pressure.dart' show CuffBpEntryCard;
 import 'ecg.dart' show EcgEntryCard, pairedIsMaverickOf;
 import 'calm_breathing.dart';
@@ -106,11 +110,8 @@ class HealthData {
   /// disqualifies a gap from being the answer.
   final String? nightGap;
 
-  /// The newest derived day's naps — minutes, how many, and whether the day
-  /// produced a nap answer at all. `nap_min` has been written on every judged
-  /// day and read by nothing; the `naps` block behind it had no reader either.
+  /// The newest derived day's nap minutes, and which day that is.
   final int? napMin;
-  final int? napCount;
   final String napDay;
 
   /// EVERYTHING THE APP HAS EVER NOTICED, newest first — see findings.dart.
@@ -124,6 +125,9 @@ class HealthData {
   /// The overnight vitals' usual ranges, from the same night as the rows. Null
   /// when they cannot be read: the screen then makes no comparison.
   final Map<String, dynamic>? baselines;
+  /// What the athlete type is read from; null when the sessions could not be
+  /// read, which leaves its card out rather than claiming nothing is measured.
+  final AthleteReadings? athlete;
 
   const HealthData({
     this.today = const {},
@@ -134,11 +138,11 @@ class HealthData {
     this.insightsStale,
     this.nightGap,
     this.napMin,
-    this.napCount,
     this.napDay = '',
     this.findings = const [],
     this.vo2max,
     this.baselines,
+    this.athlete,
   });
 
   /// The stored points for [key].
@@ -160,7 +164,10 @@ class HealthData {
   Metric get hrv {
     final b = today['hrv'];
     final rmssd = b is Map ? b['rmssd'] as num? : null;
-    if (rmssd == null || b is! Map) return Metric.empty;
+    // A held-over night's refusal is not today's reason, as on Home.
+    if (b is! Map || (rmssd == null && heldOverNightOf(today) != null)) {
+      return Metric.empty;
+    }
     return Metric.parse(
         {...b.cast<String, dynamic>(), 'value': rmssd, 'unit': 'ms'});
   }
@@ -251,18 +258,12 @@ class HealthData {
 
     final heart = await _soft(() => repo.getDayHeart(nightDay));
 
-    final nowSec = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    // A failed read leaves the row out; the rest of the screen is unaffected.
-    var sessions = const <Map<String, dynamic>>[];
+    // A failed read leaves the VO2max row and the athlete type out; the rest of
+    // the screen is unaffected.
+    AthleteReadings? athlete;
     try {
-      await LocalDb.clearPreGuardVo2maxEstimates();
-      sessions = [
-        for (final r in await LocalDb.sessionsInRange(
-            nowSec - kVo2maxStandingWindowSec, nowSec))
-          if (!sessionCarriedLoad(r)) r,
-      ];
+      athlete = await loadAthleteReadings();
     } catch (_) {}
-    final vo2max = readVo2maxStanding(sessions, nowSec: nowSec);
 
     return HealthData(
       today: today,
@@ -273,11 +274,11 @@ class HealthData {
       insightsStale: staleReasonOf(cd),
       nightGap: gap,
       napMin: (naps['nap_min'] as num?)?.round(),
-      napCount: (naps['naps'] as List?)?.length,
       napDay: napDay,
       findings:
           findingsHistory(cd, readiness: ready, irregularDays: irregular),
-      vo2max: vo2max,
+      vo2max: athlete?.vo2max,
+      athlete: athlete,
       baselines: (heart['baselines'] as Map?)?.cast<String, dynamic>(),
     );
   }
@@ -757,7 +758,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         ..._tools(c),
         const SizedBox(height: S.x5),
         BigButton(uiText(c, 'Share a report for your doctor'),
-            icon: LucideIcons.fileText, soft: true, onTap: () => _shareReport(c)),
+            icon: LucideIcons.fileText, soft: true,
+            busy: _sharingReport, onTap: () => _shareReport(c)),
       ],
       const HelpEntry(topic: GuideTopic.health),
     ]));
@@ -782,7 +784,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
   /// phone; it goes wherever the user sends it.
   Future<void> _shareReport(BuildContext c) async {
     if (_sharingReport) return;
-    _sharingReport = true;
+    setState(() => _sharingReport = true);
     final origin = shareOrigin(c);
     final messenger = ScaffoldMessenger.of(c);
     const subject = 'Health summary';
@@ -807,6 +809,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     } finally {
       _sharingReport = false;
+      if (mounted) setState(() {});
     }
   }
 
@@ -830,6 +833,23 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
                 : [today, ...stored],
         onDay: _goVitalsDay,
       ),
+    );
+  }
+
+  Widget _athleteCard(BuildContext c, AthleteResult r) {
+    final l = AppLocalizations.of(c);
+    return ActionCard(
+      l?.atypeTitle ?? 'Athlete type',
+      r.type?.label ??
+          (l?.atypeMeasured(r.measured) ?? '${r.measured} of 3 measured'),
+      l?.wellnessOpen ?? 'Open',
+      LucideIcons.personStanding,
+      C.orange,
+      leading: switch (r.type) {
+        null => null,
+        final t => AthleteEmblem(t, size: S.x10),
+      },
+      onTap: () => go(c, const AthleteTypeScreen()),
     );
   }
 
@@ -866,7 +886,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             // tab's own cards, each saying absent, under the mask.
             detailRegion<HealthData>(c, _day.key,
                 value: d,
-                shape: () => const HealthData(),
+                shape: () => const HealthData(athlete: AthleteReadings()),
                 body: (d) => _overview(c, d, v)),
         // The heart and wear rows have their own read, and it can have worked.
         if (healthFailed != null && vitalsFailed == null) ...[
@@ -938,6 +958,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     } catch (_) {
       on = false;
     }
+    // Armed with no band hears nothing and cannot buzz: say so.
+    final unlinked = on && !c.select<AppState, bool>((a) => a.isConnected);
     return [
       settingsGroup(c, l?.healthTools ?? 'Tools', [
         SetRow(LucideIcons.wind, l?.toolBreathe ?? 'Breathe',
@@ -948,7 +970,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         SetRow(LucideIcons.clock, l?.stopwatchTitle ?? 'Stopwatch',
             sub: l?.stopwatchSub ?? 'Time laps, planks and rests',
             onTap: () => go(c, const StopwatchScreen())),
-        _stayAwake(c, on),
+        _stayAwake(c, on, unlinked: unlinked),
       ]),
     ];
   }
@@ -956,17 +978,20 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
   /// One short line on the row, the whole explanation behind ⓘ, and the whole
   /// explanation again, unasked, the first time it is turned on: this is the
   /// tool someone could trust at the wheel.
-  Widget _stayAwake(BuildContext c, bool on) {
+  Widget _stayAwake(BuildContext c, bool on, {required bool unlinked}) {
     final l = AppLocalizations.of(c);
     final title = l?.wellnessStayAwakeTitle ?? 'Stay awake';
     final about = l?.wellnessStayAwakeMeta ??
-        'Buzzes the band if your heart rate stays at least 8 bpm below your level from the first 10 minutes of readings for 90 seconds, and close to your resting rate when that is known. Heart rate only: it cannot tell if you are actually sleepy. Do not rely on it while driving. Start it while you are awake.';
+        'Start it while you are awake. The band buzzes if your heart rate drops and stays low, close to your resting rate when that is known. It cannot tell if you are actually sleepy, so do not rely on it while driving.';
     return Row(children: [
       Expanded(
         child: SetRow(LucideIcons.eye, title,
-            sub: on
+            sub: unlinked
+                ? (l?.wellnessStayAwakeNoBand ??
+                    'On, but the band is not connected. It cannot buzz until it reconnects.')
+                : on
                 ? (l?.wellnessStayAwakeOnMeta ??
-                    'On. Learning your awake level for 10 minutes, then the band buzzes if your heart rate stays 8 bpm or more below it for 90 seconds.')
+                    'On. Learning your awake level for 10 minutes. After that the band buzzes if your heart rate stays well below it, close to your resting rate when that is known.')
                 : (l?.healthStayAwakeShort ??
                     'Buzzes if your heart rate drops. Not for driving.'),
             toggle: on, onTap: () async {
@@ -1234,6 +1259,11 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         AskCoachRow(l?.coachStarterVitals ??
             'How do my resting HR and HRV compare with my usual?'),
       if (missing != null) ...[const SizedBox(height: S.x3), missing],
+      // A name read off three numbers, not a measurement: Vitals only drops it.
+      if (d.athlete case final a? when !vitalsOnly) ...[
+        const SizedBox(height: S.x3),
+        _athleteCard(c, athleteTypeOf(a, _liveProfile(c) ?? d.profile)),
+      ],
       // Only while the weather integration is on.
       const AirNightsEntryCard(),
       // OBSERVATIONS — the illness watch, wrapped, plus a door to the other
@@ -1598,7 +1628,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       Surface(
         child: Consistency(have, total,
             l?.healthMeasuresWithHistory ??
-                'Measures with stored history on this device',
+                'Measures with history',
             C.domHealth,
             unit: 'measures',
           ),
@@ -1680,8 +1710,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
               // — never why. No `fix:` either; there is no button that makes a
               // derive happen for a night that has already been scored.
               '${none.map((r) => uiText(c, specOf(r.key).title)).join(' · ')}. '
-                '${l?.healthNoDayProduced ?? 'No day on this device has '
-                    'produced one yet.'}',
+                '${l?.healthNoDayProduced ?? 'No readings yet.'}',
               icon: LucideIcons.chartLine,
             ),
           ],
@@ -1734,8 +1763,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         StatusCard(
           loc?.healthNoLabResults ?? 'No lab results',
           loc?.healthNoLabResultsBody ??
-              'Nothing logged. Anything you add here stays on this device, '
-                  'and anything you remove is gone from it.',
+              'Add a result from a blood test report.',
           icon: LucideIcons.testTube,
         )
       else ...[
@@ -1752,8 +1780,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         ),
         const SizedBox(height: S.x3),
         Text(
-            loc?.healthLastPanel(lastDraw?.toString() ?? '') ??
-                'Last panel ${lastDraw ?? ''} · logged by hand',
+            loc?.healthLastPanel(displayDay(lastDraw?.toString(), loc)) ??
+                'Last panel ${displayDay(lastDraw?.toString(), loc)} · logged by hand',
             style: F.over.copyWith(color: p.ink3)),
       ],
       if (mine.isNotEmpty) _myMarkers(p, mine, counts),
@@ -1805,6 +1833,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     final judge = m != null && m.judgesUnit(r['unit']) ? m : null;
     final range = judge?.rangeFor(sex);
     final inRange = v == null ? null : judge?.inRange(v, sex: sex);
+    final drawn = displayDay(r['taken_on'].toString(), l);
 
     // The whole row is the control, with the bin as its affordance — the same
     // shape a logged meal takes, and it costs no width, which at 3x text is
@@ -1814,23 +1843,39 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       semanticLabel:
           l?.healthRemoveMarkerFrom(
             _markerName(m, r['marker'].toString()),
-            r['taken_on'].toString(),
+            drawn,
           ) ??
-          'Remove ${m?.label ?? r['marker']} from ${r['taken_on']}',
+          'Remove ${m?.label ?? r['marker']} from $drawn',
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: S.x3),
         child: Row(children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(
-              // No interval means NO OPINION — a grey dot, never a green one.
-              color: inRange == null
-                  ? p.ink3
-                  : (inRange ? p.on(C.green) : p.on(C.orange)),
-                shape: BoxShape.circle,
-              ),
+          // Out of range changes SHAPE, not only hue: an arrow says which side.
+          SizedBox(
+            width: 12,
+            child: Center(
+              child: inRange == false
+                  ? Icon(
+                      v! > range!.high
+                          ? LucideIcons.arrowUp
+                          : LucideIcons.arrowDown,
+                      size: 12,
+                      color: p.on(C.orange),
+                      semanticLabel: v > range.high
+                          ? l?.healthDirectionAbove ?? 'above'
+                          : l?.healthDirectionBelow ?? 'below',
+                    )
+                  : Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        // No interval means NO OPINION — a grey dot, never a
+                        // green one.
+                        color: inRange == null ? p.ink3 : p.on(C.green),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
             ),
+          ),
             const SizedBox(width: S.x3),
             Expanded(
               child: Column(
@@ -1842,12 +1887,12 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
                   ),
               Text(
                   range == null
-                      ? (l?.healthNoReferenceInterval(r['taken_on'].toString()) ??
-                          'No reference interval · ${r['taken_on']}')
-                      : (l?.healthTypicalRange(_num(range.low), _num(range.high),
-                              r['taken_on'].toString()) ??
+                      ? (l?.healthNoReferenceInterval(drawn) ??
+                          'No reference interval · $drawn')
+                      : (l?.healthTypicalRange(
+                              _num(range.low), _num(range.high), drawn) ??
                           'Typical ${_num(range.low)}–${_num(range.high)} · '
-                              '${r['taken_on']}'),
+                              '$drawn'),
                   style: F.over.copyWith(color: p.ink3)),
             ]),
           ),
@@ -1898,18 +1943,21 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       (o) => o['marker'] == marker && o['taken_on'] != takenOn,
       orElse: () => const <String, dynamic>{},
     )['taken_on'];
+    final drawn = displayDay(takenOn, loc);
+    final olderDrawn =
+        older == null ? '' : displayDay(older.toString(), loc);
 
     final ok = await confirmRemove(
       context,
-      title: loc?.healthRemoveLabelFrom(label, takenOn) ??
-          'Remove $label from $takenOn?',
+      title: loc?.healthRemoveLabelFrom(label, drawn) ??
+          'Remove $label from $drawn?',
       body: (loc?.healthRemoveLabBody(_valueOf(m, r, v), unit) ??
               'The ${_valueOf(m, r, v)} $unit you logged for that draw. '
                   'It leaves this device and there is no undo.') +
           (older == null
               ? ''
-              : (loc?.healthRemoveLabOlderNote(older) ??
-                  ' Your $older draw stays, and shows here instead.')),
+              : (loc?.healthRemoveLabOlderNote(olderDrawn) ??
+                  ' Your $olderDrawn draw stays, and shows here instead.')),
     );
     if (!ok || !mounted) return;
     await LocalDb.deleteLabResult(marker, takenOn);
@@ -1917,10 +1965,10 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(older == null
-          ? (loc?.healthRemovedNoneLeft(label, takenOn) ??
-              'Removed $label from $takenOn. No $label results left.')
-          : (loc?.healthRemovedShowingOlder(label, takenOn, older) ??
-              'Removed $label from $takenOn. Showing your $older draw now.')),
+          ? (loc?.healthRemovedNoneLeft(label, drawn) ??
+              'Removed $label from $drawn. No $label results left.')
+          : (loc?.healthRemovedShowingOlder(label, drawn, olderDrawn) ??
+              'Removed $label from $drawn. Showing your $olderDrawn draw now.')),
     ));
   }
 
@@ -2019,6 +2067,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     var valueText = '';
     var takenOnText = todayLabel();
     String? err;
+    // The marker and date whose replacement has been warned about.
+    String? replacing;
 
     // Checked in the dialog, so a bad entry keeps everything typed.
     // Strict, not DateTime.tryParse: that takes '20250101' and rolls
@@ -2051,6 +2101,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
                   label: loc?.healthMarkerLabel ?? 'Marker',
                   child: DropdownButton<LabMarker>(
                     isExpanded: true,
+                    // a long name wraps at large text instead of being cut
+                    itemHeight: null,
                     value: marker,
                     items: [
                       for (final m in l.markers)
@@ -2091,7 +2143,21 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             FormAction(
                 onPressed: () {
                   final e = check();
-                  if (e == null) {
+                  final date = takenOnText.trim();
+                  final old = l.results.where((r) =>
+                      r['marker'] == marker.key && r['taken_on'] == date);
+                  final key = '${marker.key}|$date';
+                  if (e == null && old.isNotEmpty && replacing != key) {
+                    // The store replaces on (marker, date): ask first.
+                    replacing = key;
+                    final value = _valueOf(marker, old.first,
+                        (old.first['value'] as num).toDouble());
+                    final unit = _unitOf(marker, old.first);
+                    setLocal(() => err = loc?.healthLabReplaceWarning(
+                            value, unit) ??
+                        'You already have $value $unit for that date. Save '
+                            'again to replace it.');
+                  } else if (e == null) {
                     Navigator.of(dc).pop(true);
                   } else {
                     setLocal(() => err = e);

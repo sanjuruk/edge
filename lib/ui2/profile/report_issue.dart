@@ -56,8 +56,18 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   @override
   void initState() {
     super.initState();
+    for (final t in [_title, _body]) {
+      t.addListener(() => setState(() {}));
+    }
     _reload();
   }
+
+  /// Typed or attached and not yet sent. The contact line is not counted: it
+  /// stays filled after a send.
+  bool get _dirty =>
+      _title.text.trim().isNotEmpty ||
+      _body.text.trim().isNotEmpty ||
+      _shot != null;
 
   @override
   void dispose() {
@@ -98,6 +108,9 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     if (_full) return; // the full database is never uploaded
     if (_title.text.trim().isEmpty) {
       setState(() => _error = -1);
+      // The field's own error is off screen from the button.
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_l(context).reportNeedTitle)));
       return;
     }
     final l = _l(context);
@@ -202,9 +215,8 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     final l = _l(context);
     final messenger = ScaffoldMessenger.of(context);
     if (_busy) return;
-    // The row is the whole tap target and its title is the ID people come
-    // here to copy, while the delete drops the ticket on the server and the
-    // only copy of its delete token, so one stray tap had no way back.
+    // The delete drops the ticket on the server and the only copy of its
+    // delete token, so one stray tap had no way back.
     final ok = await confirmRemove(context,
         title: l.reportDeleteConfirmTitle(r.id),
         body: l.reportDeleteConfirmBody,
@@ -219,6 +231,14 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _copyId(BuildContext c, String id) async {
+    final l = _l(c);
+    final messenger = ScaffoldMessenger.of(c);
+    await Clipboard.setData(ClipboardData(text: id));
+    HapticFeedback.selectionClick();
+    messenger.showSnackBar(SnackBar(content: Text(l.reportIdCopied(id))));
   }
 
   static AppLocalizations _l(BuildContext c) =>
@@ -285,7 +305,15 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     final err = _error;
     final sent = _sent;
     final date = MaterialLocalizations.of(c);
-    return Scaffold(
+    return PopScope(
+      canPop: !_dirty,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await confirmDiscard(c, l.reportDiscardTitle) && c.mounted) {
+          Navigator.of(c).pop();
+        }
+      },
+      child: Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
         bottom: false,
@@ -365,13 +393,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                   StatusCard(l.reportSentTitle, l.reportSentBody(sent.id),
                       icon: LucideIcons.check,
                       fix: l.reportCopyId,
-                      onFix: () async {
-                        final messenger = ScaffoldMessenger.of(c);
-                        await Clipboard.setData(ClipboardData(text: sent.id));
-                        HapticFeedback.selectionClick();
-                        messenger.showSnackBar(
-                            SnackBar(content: Text(l.reportIdCopied(sent.id))));
-                      }),
+                      onFix: () => _copyId(c, sent.id)),
                 ],
                 if (err != null && err != -1) ...[
                   const SizedBox(height: S.x5),
@@ -415,11 +437,13 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                   settingsGroup(c, l.reportMyReportsGroup, [
                     for (final r in _reports.reversed)
                       SetRow(LucideIcons.fileText, r.id,
-                          sub: l.reportMyReportsSub(
+                          sub: l.reportMyReportsCopySub(
                               date.formatMediumDate(r.expiresAt.toLocal())),
-                          value: l.reportDelete,
+                          trailing: Pressable(
+                              onTap: _busy ? null : () => _delete(r),
+                              child: Pill(l.reportDelete, C.red)),
                           chevron: false,
-                          onTap: _busy ? null : () => _delete(r)),
+                          onTap: () => _copyId(c, r.id)),
                   ]),
                 ],
               ],
@@ -427,6 +451,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
           ),
         ]),
       ),
+    ),
     );
   }
 }

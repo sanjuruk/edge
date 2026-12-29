@@ -24,6 +24,8 @@ By default, a background read leaves matching values visible. A day change, filt
 
 The separate `AsyncSection` refresh transition applies when it has a matching value and the caller marks it pending. The old content starts a 250 ms exit fade. If the result is ready at that boundary the placeholder never appears. Otherwise the placeholder gets its own minimum hold. A different query drops the old content immediately.
 
+A ring (`RingDial`) runs on the same clock as the text beside it. Through a new read of the same day it keeps its arc, dimmed while the placeholder covers the text, and the arc starts to move on the frame the text starts to fade in.
+
 Visible placeholders share a 2200 ms pulse. Reduced motion disables fades and the pulse while keeping the minimum hold. Variable heights settle over 200 ms without scaling text. `LoadMemory` keeps bounded layout and timing estimates in preferences. Backup and restore exclude those estimates.
 
 ## Testing a screen

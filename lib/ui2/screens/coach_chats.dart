@@ -502,8 +502,8 @@ class _CoachChatsSheetState extends State<CoachChatsSheet> {
               C.n500,
               l?.coachBriefingMenuTitle ?? 'Briefing, and what was sent',
               '',
-              sub: l?.coachBriefingMenuSub ??
-                  'The exact snapshot that left this device',
+              sub: l?.coachBriefingNumbersSub ??
+                  'The numbers each briefing was written from',
               onTap: widget.onBriefing,
             ),
           ),

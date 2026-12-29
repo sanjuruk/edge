@@ -208,6 +208,15 @@ void main() {
           reason: 'Selected is in the series colour');
     });
 
+    testWidgets('a scrub rebuilds the chart and panel, not the screen',
+        (t) async {
+      await _openRhr(t);
+      final tabs = t.widget(find.byType(SubTabs));
+      await _scrubBack(t, _scrubbedBack);
+      expect(_valueOf(t, find.byKey(_panelKey)), contains('53'));
+      expect(identical(t.widget(find.byType(SubTabs)), tabs), isTrue);
+    });
+
     testWidgets('a day with no reading says so: Selected and a dash, never a '
         'neighbour\'s number', (t) async {
       await _openRhr(t);

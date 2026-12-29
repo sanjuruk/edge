@@ -196,7 +196,7 @@ void main() {
   });
 
   group('MoreSettingsView HR broadcast row', () {
-    testWidgets('is a switch and invokes onToggleHrBroadcast when tapped',
+    testWidgets('shows the switch state and invokes onToggleHrBroadcast when tapped',
         (tester) async {
       _tallPhone(tester);
       var taps = 0;

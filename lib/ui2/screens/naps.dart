@@ -340,8 +340,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
             l?.napsNoReadingTitle ?? 'No nap reading for this day',
             whyFromNote(d.note, unit: 'days') ??
                 l?.napsNoReadingBody ??
-                    'Naps are worked out from the same 1 Hz recording the rest of '
-                        'the day is, and this day does not have enough of it.',
+                    'This day has not been checked for naps.',
             icon: LucideIcons.circleHelp,
           )
         else if (d.naps.isEmpty)
@@ -373,8 +372,11 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
               // The number that MOVES, said plainly, because that is why the
               // edit is a recompute: these minutes come off tonight's sleep
               // need and your sleep debt one for one.
-              l?.napsCountsToward(hm(d.napMin)) ??
-                  '${hm(d.napMin)} of nap counts toward tonight’s sleep need.',
+              day == todayLabel()
+                  ? (l?.napsCountsToward(hm(d.napMin)) ??
+                      '${hm(d.napMin)} of nap counts toward tonight’s sleep need.')
+                  : (l?.napsCountedThatDay(hm(d.napMin)) ??
+                      '${hm(d.napMin)} of nap counted toward that day’s sleep need.'),
               style: F.cap.copyWith(color: p.ink3, height: 1.5),
             ),
           ],
@@ -403,13 +405,12 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (final r in d.rejected) ...[
-                    Row(children: [
-                      Expanded(
-                        child: Text(
-                          '${clockOfTs(r['start_ts'] as num)} – '
-                          '${clockOfTs(r['end_ts'] as num)}',
-                          style: F.body.copyWith(color: p.ink2),
-                        ),
+                    _besideOrBelow(
+                      c,
+                      Text(
+                        '${clockOfTs(r['start_ts'] as num)} – '
+                        '${clockOfTs(r['end_ts'] as num)}',
+                        style: F.body.copyWith(color: p.ink2),
                       ),
                       Pressable(
                         onTap: _busy
@@ -423,7 +424,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
                                 color: p.tint,
                                 fontWeight: FontWeight.w600)),
                       ),
-                    ]),
+                    ),
                   ],
                 ],
               ),
@@ -442,21 +443,24 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
     ]);
   }
 
+  /// The action sits beside the text, and under it at big text, where a long
+  /// label would otherwise take the width first.
+  Widget _besideOrBelow(BuildContext c, Widget text, Widget action) =>
+      bigText(c)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [text, action])
+          : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: text),
+              const SizedBox(width: S.x2),
+              action,
+            ]);
+
   Widget _nap(BuildContext c, P p, String day, Map<String, dynamic> nap) {
     final l = AppLocalizations.of(c);
     final mine = nap['source'] == 'manual';
     final mins = nap['duration_min'] as int?;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: S.x1),
-          child: Icon(mine ? LucideIcons.userCheck : LucideIcons.moon,
-              size: 16, color: p.on(mine ? C.green : C.indigo)),
-        ),
-        const SizedBox(width: S.x3),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final about = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
               '${clockOfTs(nap['start'] as num)} – '
               '${clockOfTs(nap['end'] as num)}',
@@ -479,10 +483,8 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
                           '${hm(mins)} asleep · detected')),
               style: F.cap.copyWith(color: p.ink3),
             ),
-          ]),
-        ),
-        const SizedBox(width: S.x2),
-        Pressable(
+          ]);
+    final action = Pressable(
           onTap: _busy
               ? null
               : () async {
@@ -505,7 +507,17 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
                   : (l?.napsNotANapLabel ?? 'Not a nap'),
               style: F.cap
                   .copyWith(color: p.tint, fontWeight: FontWeight.w600)),
+        );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: S.x1),
+          child: Icon(mine ? LucideIcons.userCheck : LucideIcons.moon,
+              size: 16, color: p.on(mine ? C.green : C.indigo)),
         ),
+        const SizedBox(width: S.x3),
+        Expanded(child: _besideOrBelow(c, about, action)),
       ],
     );
   }

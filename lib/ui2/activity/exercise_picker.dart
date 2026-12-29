@@ -87,7 +87,6 @@ class _ExercisePickerState extends State<_ExercisePicker> {
 
   List<ExerciseDef> _search(String languageCode, AppLocalizations? l) {
     final needle = query.trim();
-    final q = searchFold(needle);
     // the category and equipment on screen are translated; search those too
     bool hit(ExerciseDef e) =>
         e.matches(needle, languageCode) ||
@@ -95,7 +94,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
             [
               l.activityExerciseCategory(e.category),
               for (final name in e.equipment) _equipment(l, name),
-            ].any((v) => searchFold(v).contains(q)));
+            ].any((v) => searchHit(v, needle)));
     bool inFilter(ExerciseDef e) => switch (filter) {
       _common || _all => true,
       _bodyweight => e.bodyweight,
@@ -288,7 +287,10 @@ class _ExercisePickerState extends State<_ExercisePicker> {
   }
 
   Widget _filter(P p, String value, String label) {
-    final selected = filter == value;
+    // A search looks past the short list, so it is All that is showing.
+    final shown =
+        filter == _common && query.trim().isNotEmpty ? _all : filter;
+    final selected = shown == value;
     return Padding(
       padding: const EdgeInsets.only(right: S.x2),
       child: Semantics(
@@ -296,8 +298,11 @@ class _ExercisePickerState extends State<_ExercisePicker> {
         child: Pressable(
           onTap: () => setState(() {
             filter = value;
-            query = '';
-            search.clear();
+            // The short list is not searched: picking it ends the search.
+            if (value == _common) {
+              search.clear();
+              query = '';
+            }
           }),
           child: Container(
             padding:
