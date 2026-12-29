@@ -22,8 +22,6 @@ import 'package:openstrap_edge/ui2/pairing/device_picker.dart';
 import 'package:openstrap_edge/ui2/profile/devices.dart';
 import 'package:openstrap_edge/ui2/screens/coach.dart';
 import 'package:openstrap_edge/ui2/screens/coach_text.dart';
-import 'package:openstrap_edge/ui2/screens/metric_detail.dart';
-import 'package:openstrap_edge/ui2/screens/home_screen.dart' show axisDay;
 import 'package:openstrap_edge/ui2/screens/journal_compose.dart'
     show OsTextField;
 import 'package:openstrap_edge/ui2/screens/readiness_detail.dart';
@@ -450,15 +448,6 @@ void main() {
       );
     },
   );
-
-  testWidgets('Russian normal range says how many days it is from', (t) async {
-    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    await t.pumpWidget(page(MetricDetail('resting_hr',
-        data: MetricData(series: [(t: now, v: 60.0)]))));
-    await t.pumpAndSettle();
-    expect(find.text(ru.metricDetailFromDaysCount(1)), findsOneWidget);
-    expect(t.takeException(), isNull);
-  });
 
   for (final scale in [1.0, 2.0]) {
     testWidgets('SubTabs reveal stays horizontal at ${scale}x text', (t) async {

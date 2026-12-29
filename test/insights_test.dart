@@ -64,7 +64,7 @@ void main() {
 
   test('the advice follows the headline and the hour', () {
     final s = {'rhr': _days(52, [57, 57, 57])};
-    InsightAdvice of({int? tier, bool evening = false, bool scores = true}) =>
+    InsightAdvice? of({int? tier, bool evening = false, bool scores = true}) =>
         _find(s, tier: tier, evening: evening, scores: scores).single.advice;
     expect(of(tier: 0), InsightAdvice.easyToday);
     expect(of(tier: 0, evening: true), InsightAdvice.bed);
@@ -104,10 +104,20 @@ void main() {
     expect(_find(s, scores: false), isEmpty);
   });
 
+  test('the same advice is given once, to the stronger line', () {
+    final found = _find({
+      'rhr': _days(52, [60, 60, 60]),
+      'strain': _days(9, [0, 13, 13, 13]),
+    }, tier: 1);
+    expect(found.map((i) => i.kind),
+        [InsightKind.restingHrUp, InsightKind.strainUp]);
+    expect(found.map((i) => i.advice), [InsightAdvice.easyToday, null]);
+  });
+
   test('no walk is asked for on a rest day or in the evening', () {
     final s = {'steps': _days(9000, [0, 4000, 4000, 4000], wobble: 500)};
     expect(_find(s).single.advice, InsightAdvice.walk);
-    expect(_find(s, evening: true).single.advice, InsightAdvice.watch);
+    expect(_find(s, evening: true), isEmpty);
     expect(_find(s, tier: 0), isEmpty);
   });
 

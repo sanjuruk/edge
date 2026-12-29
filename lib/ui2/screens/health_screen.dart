@@ -58,6 +58,7 @@ import 'home_screen.dart';
 import 'investigate.dart';
 import 'journal_compose.dart';
 import 'log_sheet.dart' show showLogSheet;
+import 'day_timeline.dart' show DayTimelineScreen;
 import 'metric_detail.dart';
 import 'nutrition_screen.dart';
 import 'wellness_screen.dart';
@@ -989,7 +990,9 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final rows = <Widget>[];
-    final gaps = <Widget>[];
+    final gaps = <StatusCard>[];
+    // Rows the summary counts besides the vitals.
+    final others = <Vital>[];
 
     // ALL FIVE ROWS ARE READ FROM THE NIGHT, so all five take the same
     // measured gap. `overnight: false` is for a row that is not — a hole at
@@ -1016,12 +1019,22 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       // The same range the metric's own chart draws.
       final range = usualRangeFor(metricKey,
           [for (final x in d.points(metricKey)) x.v], d.baselines);
+      final mark = range == null
+          ? null
+          : UsualMark(m.value!.toDouble(), range, rising: rising);
+      if (mark != null && (metricKey == 'sleep' || metricKey == 'stress')) {
+        others.add((
+          key: metricKey,
+          label: name,
+          value: value,
+          unit: unit,
+          mark: mark,
+        ));
+      }
       rows.add(MetricRow(name, value,
           sub: sub,
           unit: unit,
-          usual: range == null
-              ? null
-              : UsualMark(m.value!.toDouble(), range, rising: rising),
+          usual: mark,
           onTap: () => go(c, MetricDetail(metricKey))));
     }
 
@@ -1106,6 +1119,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         whyAbsent: l?.healthWhySleepNotLongEnough ??
             'No sleep period long enough to score was recorded.',
     );
+    final sleepGap = gaps.lastOrNull;
 
     final vo2 = d.vo2max;
     if (vo2 != null) {
@@ -1153,6 +1167,14 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
                 'Read from the night, and no night was scored.')
             : '');
     }
+
+    // Every row is read from the night. With none scored, that is the one thing
+    // to say, and the sleep card says it.
+    final missing = sleepMin.isEmpty
+        ? sleepGap
+        : StatusCard.together(
+            l?.homeSomeDataMissingTitle ?? 'Some of today\'s data is missing',
+            gaps);
 
     final illness = d.today['illness'];
     final state = illness is Map ? illness['state']?.toString() : null;
@@ -1227,19 +1249,24 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         const SizedBox(height: S.x2),
       ],
       UsualSummary(
-        vitalsAgainstUsual(l,
-            baselines: d.baselines,
-            rhr: rhr,
-            hrv: hrvMetric,
-            resp: respMetric,
-            skinTemp: (d.today['skin_temp'] as Map?)?.cast<String, dynamic>()),
+        [
+          ...vitalsAgainstUsual(l,
+              baselines: d.baselines,
+              rhr: rhr,
+              hrv: hrvMetric,
+              resp: respMetric,
+              skinTemp:
+                  (d.today['skin_temp'] as Map?)?.cast<String, dynamic>()),
+          ...others,
+        ],
+        watching: illnessCard != null,
         night: night == null ? null : prettyDay(night, l),
       ),
       RowGroup([...rows, ...dayRows]),
       if (rows.isNotEmpty)
         AskCoachRow(l?.coachStarterVitals ??
             'How do my resting HR and HRV compare with my usual?'),
-      for (final g in gaps) ...[const SizedBox(height: S.x3), g],
+      if (missing != null) ...[const SizedBox(height: S.x3), missing],
       // Only while the weather integration is on.
       const AirNightsEntryCard(),
       // OBSERVATIONS — the illness watch, wrapped, plus a door to the other
@@ -1421,7 +1448,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       if (lo != null && hi != null)
         MetricRow(l?.healthRowHeartRate ?? 'Heart rate',
             '${lo.round()} – ${hi.round()}',
-            sub: dayWord, unit: 'bpm'),
+            sub: dayWord, unit: 'bpm',
+            onTap: () => go(c, DayTimelineScreen(day: v.day))),
       if (breathing && resp != null)
         MetricRow(l?.healthRowRespRate ?? 'Respiratory rate',
             resp.toStringAsFixed(1),

@@ -257,6 +257,12 @@ String? whyFromNote(String? note, {String unit = 'nights'}) {
   }
   // Stored in the pipeline's own words; shown as one plain sentence.
   if (s.startsWith('no step count:')) return 'Nothing counted steps this day.';
+  // The nap detector's gates, each with its own counts and thresholds.
+  if (s.startsWith('not enough awake daytime HR') ||
+      s.startsWith('too little data for nap detection') ||
+      s.startsWith('accel decoded on ')) {
+    return 'Too little was recorded this day to tell naps from rest.';
+  }
   if (s.startsWith('unknown_device_family')) {
     // `id=none` is an unstamped recording; any other id is a known device
     // this number has no calibration for yet (a wearable with no motion

@@ -2108,10 +2108,6 @@
   "@whatChangedMethodologyNote": {
     "description": "What Changed screen: footnote under the findings list explaining the methodology and its limits."
   },
-  "whatChangedDayLinkTitle": "What happened that day",
-  "@whatChangedDayLinkTitle": {
-    "description": "What Changed screen: link row title to the day's timeline."
-  },
   "whatChangedDayLinkSub": "Sleep, sessions, meals and logs in time order",
   "@whatChangedDayLinkSub": {
     "description": "What Changed screen: link row subtitle describing what the timeline shows."
@@ -3658,9 +3654,9 @@
   "@logFoodClose": {
     "description": "Accessibility label for the close button on the log-food sheet"
   },
-  "logFoodIAte": "I ate {meal}",
+  "logFoodIAte": "Log {meal}",
   "@logFoodIAte": {
-    "description": "Primary button to log a bare eating occasion, e.g. 'I ate breakfast'",
+    "description": "Primary button to log a bare eating occasion, e.g. 'Log breakfast'",
     "placeholders": {
       "meal": {
         "type": "String"
@@ -4120,15 +4116,6 @@
   "journalComposeNotEntered": "Not entered",
   "@journalComposeNotEntered": {
     "description": "Weight row subtitle when no weight has been entered for the day."
-  },
-  "journalComposeEnteredNotMeasured": "{value} · entered, not measured",
-  "@journalComposeEnteredNotMeasured": {
-    "description": "Weight row subtitle showing the entered value with a note that it is self-reported, e.g. '70.0 kg · entered, not measured'.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
   },
   "journalComposeEnterWeight": "Enter weight",
   "@journalComposeEnterWeight": {
@@ -4927,10 +4914,6 @@
   "investigateAlgoVersionLabel": "Algorithm version",
   "@investigateAlgoVersionLabel": {
     "description": "Provenance table row label: algorithm version"
-  },
-  "investigateWhatHappenedTitle": "What happened that day",
-  "@investigateWhatHappenedTitle": {
-    "description": "Link row title to the day timeline screen"
   },
   "investigateWhatHappenedSub": "Sleep, sessions, meals and logs in time order",
   "@investigateWhatHappenedSub": {
@@ -5788,7 +5771,7 @@
   "@metricDetailNoValueYet": {
     "description": "Empty-state body: today has not produced a value and the install has no data at all yet."
   },
-  "metricDetailNoValueYetWiderRanges": "Today has not produced a value yet. The wider ranges above hold the days that did.",
+  "metricDetailNoValueYetWiderRanges": "No value yet today. Earlier days are in the ranges above.",
   "@metricDetailNoValueYetWiderRanges": {
     "description": "Empty-state body: today has not produced a value but wider ranges above have data."
   },
@@ -6033,15 +6016,6 @@
   "@metricDetailHighest": {
     "description": "Label under the highest value in the 'your normal range' 3-stat row."
   },
-  "metricDetailFromDaysCount": "From {n} of your own days.",
-  "@metricDetailFromDaysCount": {
-    "description": "Fallback sentence under the 3-stat row when no percentile rank is available.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailDaysWithWithout": "{withCount} days with · {withoutCount} without",
   "@metricDetailDaysWithWithout": {
     "description": "Row subtitle in the 'what moves it' list: how many logged days had vs. lacked a journal tag.",
@@ -6079,7 +6053,7 @@
       }
     }
   },
-  "metricDetailNormalRangeSection": "Your normal range",
+  "metricDetailNormalRangeSection": "In this period",
   "@metricDetailNormalRangeSection": {
     "description": "Section heading above the lowest/typical/highest 3-stat card."
   },
@@ -7684,42 +7658,6 @@
       }
     }
   },
-  "homeSleepPctCompact": "{pct}% of {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct}% of {target} · default target",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct}% of default {target}",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Recovery is low",
   "@homeWhyRecoveryTitle": {
     "description": "Title of the Home card row that explains a low recovery score."
@@ -7741,13 +7679,10 @@
   "@homeWhySleepBody": {
     "description": "Body of the short-sleep row when the time asleep or the need is not available to quote."
   },
-  "homeWhySleepDetail": "{asleep} asleep, {gap} under your {need} need.",
+  "homeWhySleepDetail": "{gap} under your {need} need",
   "@homeWhySleepDetail": {
-    "description": "Body of the short-sleep row: time asleep and how far under the need it was.",
+    "description": "Body of the short-sleep row: how far under the need the night was.",
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -7760,13 +7695,10 @@
   "@homeWhyStrainTitle": {
     "description": "Title of the Home card row shown when strain is above today's target range."
   },
-  "homeWhyStrainBody": "Strain {strain}, above today’s target of {range}.",
+  "homeWhyStrainBody": "Today’s target: {range}",
   "@homeWhyStrainBody": {
-    "description": "Body of the high-strain row: today's strain and the target range.",
+    "description": "Body of the high-strain row: today's target range.",
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -7932,10 +7864,6 @@
   "homeTodaysPlan": "Today's plan",
   "@homeTodaysPlan": {
     "description": "Section title on Home for the day's remaining plan items."
-  },
-  "homeBreakdownTitle": "Breakdown of your day",
-  "@homeBreakdownTitle": {
-    "description": "Link row title: opens the hour-by-hour breakdown of the day."
   },
   "homeBreakdownSubtitle": "Hour by hour",
   "@homeBreakdownSubtitle": {
@@ -10407,7 +10335,7 @@
   "@activityZonesNoAgeBody": {
     "description": "Explanation shown when zone edges are missing because the user's age is not set"
   },
-  "catalogueZonesWhy": "Zone edges are percentages of a maximum heart rate estimated from your age — not one measured on you.",
+  "catalogueZonesWhy": "Based on a maximum heart rate estimated from your age, not measured.",
   "@catalogueZonesWhy": {
     "description": "Shared footnote under the zone chart on the workout summary and day-strain screens, when the ceiling is a Tanaka age estimate rather than a measured one"
   },
@@ -10620,7 +10548,7 @@
   "@activitySummaryRpeHeadline": {
     "description": "Header of the TS-09 post-session effort rating card"
   },
-  "activitySummaryRpeBody": "Your own rating of the effort. It is a feeling, not a measurement — which is the point, because it can disagree with the numbers above.",
+  "activitySummaryRpeBody": "How it felt to you. It can differ from the numbers above.",
   "@activitySummaryRpeBody": {
     "description": "Explanatory body text under the effort rating card header"
   },
@@ -11286,7 +11214,7 @@
   "@activityLiveBodyweightExcludedNote": {
     "description": "Live strength screen: note shown when the set is logged as bodyweight-only."
   },
-  "activityLiveBodyweightOnly": "bodyweight only",
+  "activityLiveBodyweightOnly": "bodyweight",
   "@activityLiveBodyweightOnly": {
     "description": "Live strength screen: unit label under the volume total when it is bodyweight-only."
   },
@@ -11683,15 +11611,6 @@
   "@activityLiveRouteFootnoteNoDistance": {
     "description": "Live measured session: route-chart footnote before any distance has been computed."
   },
-  "activityLiveRouteFootnoteWithDistance": "{distance} from the fixes recorded so far.",
-  "@activityLiveRouteFootnoteWithDistance": {
-    "description": "Live measured session: route-chart footnote naming the distance recorded so far.",
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
   "activityLiveRouteSoFarTitle": "Route so far",
   "@activityLiveRouteSoFarTitle": {
     "description": "Live measured session: chart title for the in-progress GPS route."
@@ -11699,15 +11618,6 @@
   "activityLiveSetNumber": "Set {n}",
   "@activityLiveSetNumber": {
     "description": "Shared 'Set N' label used for the current set count and past-set rows.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} set} other{{n} sets}}",
-  "@activityLiveSetsCountSubtitle": {
-    "description": "Live strength screen: shell subtitle showing the number of sets logged so far.",
     "placeholders": {
       "n": {
         "type": "int"
@@ -11765,18 +11675,6 @@
   "activityLiveTurnOnLocation": "Turn on location",
   "@activityLiveTurnOnLocation": {
     "description": "Live measured session: fix action when location services are off."
-  },
-  "activityLiveVolumeSetsSubtitle": "{kg} kg · {n, plural, one{{n} set} other{{n} sets}}",
-  "@activityLiveVolumeSetsSubtitle": {
-    "description": "Live strength screen: shell subtitle showing training volume and set count.",
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
   },
   "activityLiveWeightLabel": "Weight",
   "@activityLiveWeightLabel": {
@@ -12603,7 +12501,7 @@
       }
     }
   },
-  "settingsImportBlockOther": "Height and weight, straight out of {store}. It has no birthday and no sex to read — no app can — so set those two above yourself.",
+  "settingsImportBlockOther": "Height and weight from {store}. It has no age or sex, so set those above.",
   "@settingsImportBlockOther": {
     "description": "Import-block explainer text on Health Connect (no birthday support)",
     "placeholders": {
@@ -12627,10 +12525,6 @@
   "settingsSyncFinishesAndroidBody": "The app broadcasts an intent your automation app can react to. Filter on the action below; it says how many records arrived and when.",
   "@settingsSyncFinishesAndroidBody": {
     "description": "Section body on Android explaining the sync-complete broadcast"
-  },
-  "settingsSyncFinishesIosBody": "iOS can’t do this: Shortcuts automations only start on Apple’s own fixed events, and apps can’t add one. This is an iOS limit, not a setting.",
-  "@settingsSyncFinishesIosBody": {
-    "description": "Section body on iOS explaining why the sync-complete trigger cannot work"
   },
   "settingsSyncFinishesExtras": "Extras: records (int), at (unix seconds)",
   "@settingsSyncFinishesExtras": {
@@ -13086,10 +12980,6 @@
   "ecgTitle": "ECG",
   "@ecgTitle": {
     "description": "WHOOP MG ECG: ECG"
-  },
-  "ecgHeartScreener": "Heart Screener",
-  "@ecgHeartScreener": {
-    "description": "WHOOP MG ECG: Heart Screener"
   },
   "ecgEntryMeta": "WHOOP MG · band-reported",
   "@ecgEntryMeta": {
@@ -13923,7 +13813,7 @@
       }
     }
   },
-  "supplementSweepPair": "{first} and {second} — both outside your usual range on the same day, which is worth noticing but is not a measured relationship between them",
+  "supplementSweepPair": "{first} and {second}, both unusual on the same day. One may not explain the other.",
   "@supplementSweepPair": {
     "description": "Presentation-only text; interpolated values remain unchanged.",
     "placeholders": {
@@ -15193,7 +15083,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "no sleep was scored for this day — resting HR is only ever measured over a sleep window, never over waking hours.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Baevsky Stress Index → 0–100; resting autonomic tension (PRV).",
   "presentationNoReadinessInputsPresentNeverImputed": "No overnight readings.",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "MET value × your weight, refined by heart rate — or heart rate alone, for an activity that carries no MET.",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "Based on the activity, your weight and your heart rate.",
   "presentationMood": "Mood",
   "presentationSleepQuality": "Sleep quality",
   "presentationHeightCm": "Height (cm)",
@@ -19585,13 +19475,10 @@
   "@homeWhySleepShortTitle": {
     "description": "Vitals only: title of the Today row shown when last night's sleep was well under the person's average time asleep."
   },
-  "homeWhySleepShortBody": "{asleep} asleep, {gap} under your {avg} average.",
+  "homeWhySleepShortBody": "{gap} under your {avg} average",
   "@homeWhySleepShortBody": {
-    "description": "Vitals only: body of that row: time asleep and how far under the average it was.",
+    "description": "Vitals only: body of that row: how far under the average the night was.",
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -20990,7 +20877,7 @@
       }
     }
   },
-  "healthWithinUsual": "{n} of {total} vitals within your usual",
+  "healthWithinUsual": "{n} of {total} within your usual",
   "@healthWithinUsual": {
     "description": "Health, first line: how many overnight vitals sit in the usual range.",
     "placeholders": {
@@ -21312,9 +21199,9 @@
       }
     }
   },
-  "coachUnread": "The model did not read your data for this answer, so its numbers are not your readings.",
+  "coachUnread": "Some numbers here may not be from your data.",
   "@coachUnread": {
-    "description": "Coach chat: small line under an answer with numbers in it when the model read none of the person's data for it."
+    "description": "Coach chat: small line under an answer with numbers in it when nothing in the chat accounts for them."
   },
   "coachStarterTrain": "Should I train hard today?",
   "@coachStarterTrain": {
@@ -21511,5 +21398,21 @@
         "type": "String"
       }
     }
+  },
+  "napsTooLittleRecorded": "Too little was recorded this day to tell naps from rest.",
+  "@napsTooLittleRecorded": {
+    "description": "Naps page: the detector could not judge the day because too little heart rate or movement was recorded."
+  },
+  "startFailedTitle": "OpenStrap could not start",
+  "@startFailedTitle": {
+    "description": "Title of the screen shown when app start-up failed."
+  },
+  "startFailedBody": "Your data is still on this device. Nothing was deleted.",
+  "@startFailedBody": {
+    "description": "Start-up failure screen: the data is safe."
+  },
+  "startFailedNoError": "No error was recorded.",
+  "@startFailedNoError": {
+    "description": "Start-up failure screen: shown in place of the error text when there is none."
   }
 }

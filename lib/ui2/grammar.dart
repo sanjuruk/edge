@@ -1739,6 +1739,20 @@ class StatusCard extends StatelessWidget {
     this.progress,
   });
 
+  /// One card for everything missing, not one card each: a partial night used
+  /// to stack several and read as broken. Null when nothing is.
+  static StatusCard? together(String title, List<StatusCard> cards) =>
+      cards.length < 2
+          ? cards.firstOrNull
+          : StatusCard(
+              title,
+              [
+                for (final s in cards)
+                  [s.what, s.why, s.fix].where((t) => t.isNotEmpty).join('. '),
+              ].join('\n'),
+              icon: LucideIcons.circleDashed,
+            );
+
   /// Build straight from an abstention — turns the metric's own note into the
   /// honest three-part copy instead of a dash. Returns null when [m] actually
   /// has a value.
@@ -1845,7 +1859,8 @@ class StatusCard extends StatelessWidget {
             const SizedBox(height: S.x3),
             _Cta(
               presentationText(AppLocalizations.of(c), fix),
-              p.tint,
+              // Advice is not a link, so it does not look like one.
+              onFix == null ? p.ink2 : p.tint,
               arrow: onFix != null,
             ),
           ],
@@ -3134,7 +3149,11 @@ class BigButton extends StatelessWidget {
             if (busy) ...[
               SizedBox.square(
                   dimension: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: ink),
+                  child: CircularProgressIndicator.adaptive(
+                      strokeWidth: 2,
+                      // iOS colors its ticks with this one.
+                      backgroundColor: onApple(c) ? ink : null,
+                      valueColor: AlwaysStoppedAnimation(ink)),
               ),
               const SizedBox(width: S.x2),
             ] else if (icon != null) ...[
@@ -3797,7 +3816,10 @@ class NavBar extends StatelessWidget {
                 onTap: onBack ?? () => Navigator.maybePop(c),
                 semanticLabel:
                     AppLocalizations.of(c)?.supplementNavBack ?? 'Back',
-                child: Icon(LucideIcons.chevronLeft, size: 24, color: p.ink),
+                child: Icon(
+                    onApple(c) ? LucideIcons.chevronLeft : LucideIcons.arrowLeft,
+                    size: 24,
+                    color: p.ink),
               ),
             ),
           ),

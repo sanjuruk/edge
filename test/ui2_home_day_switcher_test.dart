@@ -375,6 +375,8 @@ void main() {
     await _settle(t);
     expect(find.text('42'), findsNothing);
     expect(find.text('Try again'), findsOneWidget);
+    // An unread day is not a day without a plan.
+    expect(find.text('No plan for today yet'), findsNothing);
   });
 
   testWidgets('"Back to today" follows today instead of pinning a date',

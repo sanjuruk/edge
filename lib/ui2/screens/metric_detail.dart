@@ -1011,8 +1011,8 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
                     ? (l?.metricDetailNoValueYet ??
                         'Today has not produced a value yet.')
                     : (l?.metricDetailNoValueYetWiderRanges ??
-                        'Today has not produced a value yet. The wider ranges '
-                            'above hold the days that did.'))
+                        'No value yet today. Earlier days are in the ranges '
+                            'above.'))
                 : (l?.metricDetailNoValueInWindow ??
                     'No day in this window produced a value.'),
             // Today opens first now, so this card is what someone with months
@@ -1058,13 +1058,10 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
               color: spec.color,
               onSaved: _load),
         ],
-        // On Today the window holds one value, and its lowest, typical and
-        // highest would all be that same number. The normal range is a
-        // property of your history, not of the window — so on Today it reads
-        // the whole series.
-        Section(
-            l?.metricDetailNormalRangeSection ?? 'Your normal range',
-            _range3(c, spec, win == 1 ? valuesOf(all) : vals)),
+        // Today is one value: nothing to spread.
+        if (vals.length > 1)
+          Section(l?.metricDetailNormalRangeSection ?? 'In this period',
+              _range3(c, spec, vals)),
         if (d.movers.isNotEmpty)
           Section(l?.metricDetailWhatMovesItSection ?? 'What moves it',
               _movers(c, d.movers)),
@@ -1807,8 +1804,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     final mid = sorted[sorted.length ~/ 2];
 
     return Surface(
-      child: Column(children: [
-        Row(children: [
+      child: Row(children: [
           Expanded(
               child: _stat(p, _fmt(spec, lo), l?.metricDetailLowest ?? 'Lowest')),
           Expanded(
@@ -1818,13 +1814,6 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
               child: _stat(
                   p, _fmt(spec, hi), l?.metricDetailHighest ?? 'Highest')),
         ]),
-        const SizedBox(height: S.x4),
-        Text(
-          l?.metricDetailFromDaysCount(win.length) ??
-              'From ${win.length} of your own days.',
-          style: F.cap.copyWith(color: p.ink3, height: 1.5),
-        ),
-      ]),
     );
   }
 
@@ -2108,7 +2097,7 @@ Widget detailScaffold(BuildContext c, String title, List<Widget> body,
         Expanded(
           child: onRefresh == null
               ? list
-              : RefreshIndicator(onRefresh: onRefresh, child: list),
+              : RefreshIndicator.adaptive(onRefresh: onRefresh, child: list),
         ),
       ]),
     ),

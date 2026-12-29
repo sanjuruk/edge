@@ -53,7 +53,7 @@ void main() {
       final handle = t.ensureSemantics();
       await _host(t, card());
       expect(find.text('Above usual'), findsOneWidget);
-      expect(find.text('· +3 bpm from your usual 55 bpm'), findsOneWidget);
+      expect(find.text('+3 bpm from your usual 55 bpm'), findsOneWidget);
       final label = t.getSemantics(find.byType(TrendCard)).label;
       expect(label, contains('Above usual, +3 bpm from your usual 55 bpm'));
       handle.dispose();
@@ -222,7 +222,7 @@ void main() {
             'hrv': {'baseline': 54, 'spread': 2, 'n_valid': 20},
           }));
       expect(find.text('Below usual'), findsOneWidget);
-      expect(find.text('· −6 ms from your usual 54 ms'), findsOneWidget);
+      expect(find.text('−6 ms from your usual 54 ms'), findsOneWidget);
       await t.tap(find.text('30 days'));
       await t.pumpAndSettle();
       expect(find.byType(BandLayer), findsOneWidget);

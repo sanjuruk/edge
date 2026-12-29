@@ -309,6 +309,15 @@ void main() {
     expect(find.byType(DriverBreakdown), findsNothing);
   }, timeout: const Timeout(Duration(seconds: 60)));
 
+  testWidgets('before the first night the need says what to do', (t) async {
+    await _openRecovery(t,
+        dark: false, scale: 1, repo: _Repo(insights: const {}));
+    expect(
+        find.text('Wear your device tonight and open the app in the morning.'),
+        findsOneWidget);
+    expect(find.text('No reason was recorded.'), findsNothing);
+  }, timeout: const Timeout(Duration(seconds: 60)));
+
   testWidgets('withheld rollup: says it is being rebuilt, not cold start',
       (t) async {
     await _openRecovery(

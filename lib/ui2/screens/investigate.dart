@@ -348,7 +348,7 @@ class _InvestigateState extends DetailState<Investigate, InvestigateData> {
           detailLinkRow(
             c,
             LucideIcons.listOrdered,
-            l?.investigateWhatHappenedTitle ?? 'What happened that day',
+            l?.dayTimelineTitle ?? 'Breakdown of your day',
             l?.investigateWhatHappenedSub ??
                 'Sleep, sessions, meals and logs in time order',
             () => go(c, DayTimelineScreen(day: d.day)),

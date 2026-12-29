@@ -915,13 +915,13 @@ class _DeviceUseSwitchState extends State<DeviceUseSwitch> {
               d.busy
                   ? SizedBox.square(
                       dimension: 24,
-                      child: CircularProgressIndicator(
+                      child: CircularProgressIndicator.adaptive(
                           strokeWidth: 2, semanticsLabel: l.deviceUseWorking))
                   : (wearable
                       ? const SizedBox.shrink()
                       : Semantics(
                           label: title,
-                          child: Switch(value: on, onChanged: _set))),
+                          child: Switch.adaptive(value: on, onChanged: _set))),
             ]),
           ),
           if (wearable && on && kRawFamilies.contains(w.adapter)) ...[

@@ -553,7 +553,8 @@ class _HeaderStatus extends StatelessWidget {
     return Row(children: [
       SizedBox.square(
         dimension: 12,
-        child: CircularProgressIndicator(strokeWidth: 2, color: p.ink3),
+        child: CircularProgressIndicator.adaptive(
+            strokeWidth: 2, valueColor: AlwaysStoppedAnimation(p.ink3)),
       ),
       const SizedBox(width: S.x2),
       Flexible(
@@ -1196,6 +1197,9 @@ class RingTrio extends StatelessWidget {
   /// day passes null and the word stays under its ring.
   final String? greeting;
 
+  /// The illness watch is on the page, so nothing here says all is normal.
+  final bool watching;
+
   /// The rows under the rings. Off where a card below says why the day is
   /// empty.
   final bool reasons;
@@ -1207,6 +1211,7 @@ class RingTrio extends StatelessWidget {
       this.onOpen,
       this.noScores = false,
       this.greeting,
+      this.watching = false,
   });
 
   /// The recovery verdict, or null while there is no settled score to give one
@@ -1277,28 +1282,6 @@ class RingTrio extends StatelessWidget {
     // win, in this order: why a ring is low, what changed the recovery number,
     // then an absent ring's reason.
     final rows = !reasons || Shown.waiting(c, HomeSection.core) ? <Widget>[] : <Widget>[
-      // #638: the sleep ring is showing today's own night while its drain is
-      // still arriving. The number is greyed, and this says so in words — the
-      // same words the recovery ring uses for the same wait (#578). FIRST,
-      // because it explains a figure rather than commenting on one, and the
-      // slot holds two rows.
-      if (info.sleepProvisional)
-        _HomeNoteRow(
-            id: 'provisional:sleep',
-            showChevron: onOpen != null,
-            title: l?.homeRingSleep ?? 'Sleep',
-            // The SAME word the recovery ring is showing for this night. At
-            // 03:00 that is "Sleeping…" (the user is still asleep), not
-            // "Finishing up" — one night, one sentence (#739).
-            // Vitals only has no recovery ring to agree with, and the vitals
-            // beside this say "Syncing" for the same wait.
-            text: noScores
-                ? _nightWord(info, l, noScores: true)
-                : (recoveryStateWord(info.recoveryState, l) ??
-                    l?.homeRecoveryFinishingUp ??
-                    'Finishing up'),
-            onTap: _open(c, HomeRingKind.sleep),
-        ),
       // No-scores mode shows no score's "why", and no recovery update.
       for (final k in pressingRings(info, noScores: noScores))
         // The headline already gives a low recovery its word, over the ring
@@ -1309,13 +1292,16 @@ class RingTrio extends StatelessWidget {
               kind: k, data: info, noScores: noScores, onTap: _open(c, k)),
       if (!noScores)
         if (recoveryUpdatedLine(info.readinessUpdate, l) case final note?)
-          _HomeUpdateNote(line: note, onTap: _open(c, HomeRingKind.recovery)),
+          _HomeInfoRow('update-note',
+              icon: LucideIcons.refreshCw,
+              title: note,
+              onTap: _open(c, HomeRingKind.recovery)),
       // Rings missing for the same reason share one row.
       for (final (i, r) in gaps.indexed)
         if (!gaps.take(i).any((e) => e.why == r.why))
-          _HomeNoteRow(
-            id: 'gap:${r.kind.name}',
-            showChevron: onOpen != null,
+          _HomeInfoRow('note',
+            ring: 'gap:${r.kind.name}',
+            icon: LucideIcons.info,
             title: [
               for (final e in gaps)
                 if (e.why == r.why) e.label,
@@ -1339,7 +1325,8 @@ class RingTrio extends StatelessWidget {
               verdict: said,
               reasons: said == null
                   ? const []
-                  : verdictReasons(l, d, overnightAgainstUsual(d, l)),
+                  : verdictReasons(l, d, overnightAgainstUsual(d, l),
+                      watching: watching),
               plain: noScores,
               // Held at its loaded height while the score is read.
               waiting: waiting && !noScores),
@@ -1514,48 +1501,55 @@ class _HomeWhyPanel extends StatelessWidget {
     };
     // One tappable node (Pressable merges the texts): the title names the
     // ring, the body gives the reason, each announced once.
-    return _HomeWhyRow(
-        id: kind.name,
+    return _HomeInfoRow('why',
+        ring: kind.name,
         title: title,
-        body: body,
+        text: body,
         color: state.color,
         icon: state.icon,
-        onTap: onTap,
-    );
+        onTap: onTap);
   }
 }
 
-class _HomeWhyRow extends StatelessWidget {
-  final String id, title, body;
-  final Color color;
+/// One line under the rings: an icon, a title, a reason under it when there is
+/// one, and a chevron when it opens something. [color] is the ring's own, or
+/// null for a neutral note. Large text wraps instead of being cut.
+class _HomeInfoRow extends StatelessWidget {
+  /// The key is `home-<name>`, with [ring] behind it when it is about one.
+  final String name, title, text;
+  final String? ring;
   final IconData icon;
+  final Color? color;
   final VoidCallback? onTap;
-  const _HomeWhyRow(
-      {required this.id,
-      required this.title,
-      required this.body,
-      required this.color,
+  const _HomeInfoRow(this.name,
+      {this.ring,
       required this.icon,
-      this.onTap,
-  });
+      this.color,
+      required this.title,
+      this.text = '',
+      this.onTap});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    return _HomeInsetRow(
-        key: ValueKey('home-why:$id'),
-        onTap: onTap,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+    final big = bigText(c);
+    Key key(String part) =>
+        ValueKey('home-$name$part${ring == null ? '' : ':$ring'}');
+    final ink = color == null ? p.ink2 : p.on(color!);
+    final panel = Container(
+        padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+        decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
+        child: Row(children: [
           Container(
-              key: ValueKey('home-why-icon:$id'),
+              key: key('-icon'),
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                  color: p.on(color).withValues(alpha: .14),
-                  shape: BoxShape.circle,
-            ),
-              child: Icon(icon, size: 17, color: p.on(color)),
-          ),
+                  color: color == null
+                      ? p.ink3.withValues(alpha: .16)
+                      : ink.withValues(alpha: .14),
+                  shape: BoxShape.circle),
+              child: Icon(icon, size: 17, color: ink)),
           const SizedBox(width: S.x2),
           Expanded(
               child: Column(
@@ -1563,28 +1557,28 @@ class _HomeWhyRow extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                 Text(title,
-                    key: ValueKey('home-why-title:$id'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    key: key('-title'),
+                    maxLines: big ? null : 2,
+                    overflow: big ? null : TextOverflow.ellipsis,
                     style: F.body
-                        .copyWith(fontWeight: FontWeight.w600, color: p.ink,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(body,
-                    key: ValueKey('home-why-body:$id'),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: F.cap.copyWith(color: p.ink2),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: S.x1),
-          Icon(LucideIcons.chevronRight, size: 17, color: p.ink3),
-        ],
-      ),
-    );
+                        .copyWith(fontWeight: FontWeight.w600, color: p.ink)),
+                if (text.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(text,
+                      key: key('-body'),
+                      maxLines: big ? null : 2,
+                      overflow: big ? null : TextOverflow.ellipsis,
+                      style: F.cap.copyWith(color: p.ink2)),
+                ],
+              ])),
+          if (onTap != null) ...[
+            const SizedBox(width: S.x1),
+            Icon(LucideIcons.chevronRight, size: 17, color: p.ink3),
+          ],
+        ]));
+    return KeyedSubtree(
+        key: key(''),
+        child: onTap == null ? panel : Pressable(onTap: onTap, child: panel));
   }
 }
 
@@ -1625,10 +1619,11 @@ String _strainWhy(HomeData d, AppLocalizations? l) {
   final low = t?['low'], high = t?['high'];
   final range =
       low is num && high is num ? '${n(low)}–${n(high)}' : n(high as num);
-  final s = displayFixed(d.strain.value ?? 0, 1);
-  return l?.homeWhyStrainBody(s, range) ??
-      'Strain $s, above today’s target of $range.';
+  return l?.homeWhyStrainBody(range) ?? 'Today’s target: $range';
 }
+
+/// "8h" and "2h 40m": whole hours without their zero minutes.
+String _shortHm(num minutes) => hm(minutes).replaceFirst(' 00m', '');
 
 String _sleepWhy(HomeData d, AppLocalizations? l) {
   final asleep = d.sleepMin.value, need = d.sleepNeedMin.value;
@@ -1636,8 +1631,8 @@ String _sleepWhy(HomeData d, AppLocalizations? l) {
     return l?.homeWhySleepBody ?? 'Your scored sleep was below your need.';
   }
   final gap = (need - asleep).clamp(0, need);
-  return l?.homeWhySleepDetail(hm(asleep), hm(gap), hm(need)) ??
-      '${hm(asleep)} asleep, ${hm(gap)} under your ${hm(need)} need.';
+  final (short, of) = (_shortHm(gap), _shortHm(need));
+  return l?.homeWhySleepDetail(short, of) ?? '$short under your $of need';
 }
 
 /// Vitals only's sleep row: the night against your average time asleep.
@@ -1645,125 +1640,9 @@ String _sleepShortWhy(HomeData d, AppLocalizations? l) {
   final asleep = d.sleepMin.value, avg = d.sleepAvgMin;
   if (asleep == null || avg == null) return '';
   final gap = (avg - asleep).clamp(0, avg);
-  return l?.homeWhySleepShortBody(hm(asleep), hm(gap), hm(avg)) ??
-      '${hm(asleep)} asleep, ${hm(gap)} under your ${hm(avg)} average.';
-}
-
-/// An absent ring's reason in the pressing rows' style: a neutral icon, [title]
-/// over [text], and a chevron when it opens something.
-class _HomeNoteRow extends StatelessWidget {
-  final String id, text;
-  final String? title;
-  final VoidCallback? onTap;
-  final bool showChevron;
-  const _HomeNoteRow(
-      {required this.id, required this.text, this.title, this.onTap, this.showChevron = false,
-  });
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    return _HomeInsetRow(
-        key: ValueKey('home-note:$id'),
-        onTap: onTap,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Container(
-              key: ValueKey('home-note-icon:$id'),
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                  color: p.ink3.withValues(alpha: .16),
-                  shape: BoxShape.circle,
-            ),
-              child: Icon(LucideIcons.info, size: 17, color: p.ink2),
-          ),
-          const SizedBox(width: S.x2),
-          Expanded(
-              child: title == null
-                  ? Text(text,
-                      style: F.body
-                          .copyWith(color: p.ink, fontWeight: FontWeight.w600,
-                    ),
-                      maxLines: bigText(c) ? null : 3,
-                      overflow: TextOverflow.ellipsis,
-                  )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                          Text(title!,
-                              style: F.body.copyWith(
-                                  color: p.ink, fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                          const SizedBox(height: 2),
-                          Text(text,
-                              style: F.cap.copyWith(color: p.ink2),
-                              maxLines: bigText(c) ? null : 2,
-                              overflow: TextOverflow.ellipsis,
-                      ),
-                        ],
-                  ),
-          ),
-          if (onTap != null || showChevron)
-            Icon(LucideIcons.chevronRight, size: 17, color: p.ink3),
-        ],
-      ),
-    );
-  }
-}
-
-/// The recovery update note as a neutral row in the pressing style.
-class _HomeUpdateNote extends StatelessWidget {
-  final String line;
-  final VoidCallback? onTap;
-  const _HomeUpdateNote({required this.line, this.onTap});
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    return _HomeInsetRow(
-        key: const ValueKey('home-update-note'),
-        onTap: onTap,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Container(
-              key: const ValueKey('home-update-note-icon'),
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                  color: p.ink3.withValues(alpha: .16),
-                  shape: BoxShape.circle,
-            ),
-              child: Icon(LucideIcons.refreshCw, size: 17, color: p.ink2),
-          ),
-          const SizedBox(width: S.x2),
-          Expanded(
-              child: Text(line,
-                  style:
-                      F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
-                  maxLines: bigText(c) ? null : 2,
-                  overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Icon(LucideIcons.chevronRight, size: 17, color: p.ink3),
-        ],
-      ),
-    );
-  }
-}
-
-class _HomeInsetRow extends StatelessWidget {
-  final Widget child;
-  final VoidCallback? onTap;
-  const _HomeInsetRow({super.key, required this.child, this.onTap});
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    final panel = Container(
-        padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-        decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
-        child: child,
-    );
-    return onTap == null ? panel : Pressable(onTap: onTap, child: panel);
-  }
+  final (short, of) = (_shortHm(gap), _shortHm(avg));
+  return l?.homeWhySleepShortBody(short, of) ??
+      '$short under your $of average';
 }
 
 String _fixed1OrEmpty(Object? v) => v is num ? displayFixed(v, 1) : '';
@@ -2074,6 +1953,9 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
         );
       }
       if (noScores) return _sleepVsAverage(k, label, v, d, l);
+      // Today's own night while its records still arrive: greyed, and the
+      // caption is the word the recovery ring uses for the same wait.
+      final open = d.sleepProvisional ? _nightWord(d, l) : null;
       final m = sleepRingModel(
         durationMin: v,
         stages: d.sleepStages,
@@ -2085,29 +1967,12 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
           value: hm(m.asleepMin),
           // The target is the learned need, or the 8 h default — and the
           // default says so. It is never passed off as this user's need.
-          sub: m.targetIsDefault
+          sub: open ?? (m.targetIsDefault
               ? (l?.homeSleepPctOfDefault(m.pct, target) ??
                   '${m.pct}% of $target (default)')
-              : (l?.homeSleepPctOf(m.pct, target) ?? '${m.pct}% of $target'),
-          alts: m.targetIsDefault
-              ? [
-                  l?.homeSleepPctDefaultCompact(
-                          m.pct, _compactHm(m.targetMin, l),
-                    ) ??
-                      '${m.pct}% of ${_compactHm(m.targetMin, l)} · default target',
-                  l?.homeSleepPctDefaultTight(
-                          m.pct, _compactHm(m.targetMin, l),
-                    ) ??
-                      '${m.pct}% of default ${_compactHm(m.targetMin, l)}',
-                ]
-              : [
-                  l?.homeSleepPctCompact(m.pct, _compactHm(m.targetMin, l)) ??
-                      '${m.pct}% of ${_compactHm(m.targetMin, l)}',
-                ],
+              : (l?.homeSleepPctOf(m.pct, target) ?? '${m.pct}% of $target')),
           frac: m.sweep,
           arcs: m.arcs,
-          // Today's own night while the drain is still arriving: a real figure
-          // that can still move, drawn greyed like the provisional recovery.
           provisional: d.sleepProvisional,
       );
     case HomeRingKind.restingHr:
@@ -2136,13 +2001,14 @@ _RingState _sleepVsAverage(HomeRingKind k, String label, num asleep, HomeData d,
     AppLocalizations? l,
 ) {
   final avg = d.sleepAvgMin;
+  final open = d.sleepProvisional ? _nightWord(d, l, noScores: true) : null;
   if (d.sleepAvgFailed) {
     // The nights could not be read: the reading is real, the count is not 0.
     return _RingState(k, label, LucideIcons.moon, C.blue,
         value: hm(asleep),
-        sub: l?.homeComparisonUnavailable ?? 'Comparison unavailable',
+        sub: open ?? l?.homeComparisonUnavailable ?? 'Comparison unavailable',
         reading: true,
-        provisional: d.sleepProvisional,
+        provisional: open != null,
     );
   }
   if (avg == null || avg <= 0) {
@@ -2151,8 +2017,9 @@ _RingState _sleepVsAverage(HomeRingKind k, String label, num asleep, HomeData d,
         '$have of $kUsualMinDays nights';
     return _RingState(k, label, LucideIcons.moon, C.blue,
         value: hm(asleep),
-        sub: '${l?.homeCalibrating ?? 'Learning your usual'} · $nights',
-        alts: [nights],
+        sub: open ??
+            '${l?.homeCalibrating ?? 'Learning your usual'} · $nights',
+        alts: [if (open == null) nights],
         reading: true,
         frac: have / kUsualMinDays,
         calibrating: true,
@@ -2166,11 +2033,12 @@ _RingState _sleepVsAverage(HomeRingKind k, String label, num asleep, HomeData d,
   );
   return _RingState(k, label, LucideIcons.moon, C.blue,
       value: hm(m.asleepMin),
-      sub: l?.homeSleepPctOfAverage(m.pct, hm(m.targetMin)) ??
+      sub: open ?? l?.homeSleepPctOfAverage(m.pct, hm(m.targetMin)) ??
           '${m.pct}% of your ${hm(m.targetMin)} average',
       alts: [
-        l?.homeSleepPctOfAverageCompact(m.pct, _compactHm(m.targetMin, l)) ??
-            '${m.pct}% of ${_compactHm(m.targetMin, l)} avg',
+        if (open == null)
+          l?.homeSleepPctOfAverageCompact(m.pct, _compactHm(m.targetMin, l)) ??
+              '${m.pct}% of ${_compactHm(m.targetMin, l)} avg',
       ],
       frac: m.sweep,
       arcs: m.arcs,
@@ -2625,9 +2493,13 @@ class _RingText extends StatelessWidget {
         ? CrossAxisAlignment.center
         : CrossAxisAlignment.start;
     return Column(crossAxisAlignment: cross, children: [
-      Text(r.label,
-          style: F.cap.copyWith(color: p.ink2, fontWeight: FontWeight.w500),
-          textAlign: align),
+      // One long word ("Восстановление") is wider than a column on a narrow
+      // phone, and would break in the middle.
+      FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(r.label,
+              style: F.cap.copyWith(color: p.ink2, fontWeight: FontWeight.w500),
+              textAlign: align)),
         Slow(section: r.kind, child: Column(crossAxisAlignment: cross, children: [
         // Absent reads as words, never as a dash and never as a zero, so it
         // takes the sentence weight rather than the numeral one.
@@ -3567,7 +3439,8 @@ class _HomeScreenState extends State<HomeScreen>
     final spinner = SizedBox(
       width: 16,
       height: 16,
-      child: CircularProgressIndicator(strokeWidth: 2, color: P.of(c).ink3),
+      child: CircularProgressIndicator.adaptive(
+          strokeWidth: 2, valueColor: AlwaysStoppedAnimation(P.of(c).ink3)),
     );
 
     if (syncing) {
@@ -3845,6 +3718,7 @@ class _HomeScreenState extends State<HomeScreen>
           key: const ValueKey('home-rings'),
           d: d,
           greeting: hello,
+          watching: watch.isNotEmpty,
           noScores: VitalsOnlyMode.instance.on,
           // The card under them says why.
           reasons: false,
@@ -3891,6 +3765,7 @@ class _HomeScreenState extends State<HomeScreen>
             key: const ValueKey('home-rings'),
             d: d,
             greeting: hello,
+            watching: watch.isNotEmpty,
             noScores: VitalsOnlyMode.instance.on,
             onOpen: open,
           )
@@ -3990,7 +3865,8 @@ class _HomeScreenState extends State<HomeScreen>
                   label: l?.homeTodaysPlan ?? "Today's plan",
                   child: Builder(builder: (c) {
                     final plan = Shown.data<HomeData>(c, HomeSection.plan) ?? d;
-                    return failed && plan.planPending
+                    return failed &&
+                            (plan.planPending || plan.failedRings.isNotEmpty)
                         ? const Text('?')
                         : _plan(c, p, plan);
                   }),
@@ -4142,7 +4018,7 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _refreshable(Widget list) => LoadingStatus(pending: _model.loading,
       failed: _model.failed, query: _day ?? todayLabel(widget.now),
       userInitiated: _model.cause.requested, label: 'Today',
-      child: RefreshIndicator(onRefresh: _pullToSync, child: list));
+      child: RefreshIndicator.adaptive(onRefresh: _pullToSync, child: list));
 
   Future<void> _pullToSync() async {
     AppState? app;
@@ -4449,27 +4325,17 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: S.x3),
           StreakHomeCard(streak, onTap: () => openStreak(c, streak)),
         ],
-        // One card for everything missing, not one card each: a partial
-        // night used to stack two or three absence cards and read as broken.
-        if (absent.length == 1) ...[const SizedBox(height: S.x3), Slow(section: HomeSection.core, child: absent.single)]
-        else if (absent.length > 1) ...[
-          const SizedBox(height: S.x3),
-          Slow(section: HomeSection.core, child: StatusCard(
-            // The glance also renders for a day the switcher stepped back
-            // onto, where "today's" names the wrong day.
+        // The glance also renders for a day the switcher stepped back onto,
+        // where "today's" names the wrong day.
+        if (StatusCard.together(
             isToday
                 ? (l?.homeSomeDataMissingTitle ??
                     'Some of today\'s data is missing')
                 : (l?.homeSomeDayDataMissingTitle ??
                     'Some of this day\'s data is missing'),
-            [
-              for (final s in absent)
-                [s.what, s.why, s.fix].where((t) => t.isNotEmpty).join('. '),
-            ].join('\n'),
-            icon: LucideIcons.circleDashed,
-          ),
-          ),
-
+            absent) case final missing?) ...[
+          const SizedBox(height: S.x3),
+          Slow(section: HomeSection.core, child: missing),
         ],
       ],
     );
@@ -4520,7 +4386,10 @@ class _HomeScreenState extends State<HomeScreen>
     final high = target?['high'], now = d.strain.value;
     // Past the top of the range the row says so, as the card under the rings
     // does: a tick for "met" beside "above target" reads as two answers.
-    if (high is num && now != null && now > high) {
+    if (pressingRings(d).contains(HomeRingKind.strain) &&
+        (stepsLeft != null || d.sleepNeedMin.value != null)) {
+      // The row under the rings says it, with the target.
+    } else if (high is num && now != null && now > high) {
       strain.add(PlanRow(
         LucideIcons.zap,
         C.purple,
@@ -4601,7 +4470,7 @@ class _HomeScreenState extends State<HomeScreen>
           !RingTrio.has(d, noScores: VitalsOnlyMode.instance.on))
         _sleepDoor(c, isToday: isToday),
       SetRow(LucideIcons.chartGantt,
-          l?.homeBreakdownTitle ?? 'Breakdown of your day',
+          l?.dayTimelineTitle ?? 'Breakdown of your day',
           sub: l?.homeBreakdownSubtitle ?? 'Hour by hour',
           onTap: () => go(c, DayTimelineScreen(day: _day))),
     ];

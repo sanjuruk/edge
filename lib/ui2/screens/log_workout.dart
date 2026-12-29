@@ -254,8 +254,8 @@ class _LogWorkoutState extends State<LogWorkout> {
 
   Future<void> _pickTime({required bool isStart}) async {
     final at = isStart ? _start : _end;
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await pickTime(
+      context,
       initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
     );
     if (picked == null || !mounted) return;

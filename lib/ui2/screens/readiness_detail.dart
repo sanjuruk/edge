@@ -339,7 +339,15 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                       l?.readinessDetailNotScoredTitle ??
                           'Recovery is not scored',
                       d.readiness,
-                      why: diagReason ?? '',
+                      why: diagReason ??
+                          // Before the first night there is nothing to
+                          // diagnose, only something to do.
+                          (d.day == null &&
+                                  !d.measuredLately &&
+                                  !d.series.any((v) => v != null)
+                              ? l?.homeNothingDerivedBody ??
+                                  'Wear your device tonight and open the app in the morning.'
+                              : ''),
                       // Where the data stops, appended to whatever the
                       // pipeline said. Not a substitute for the reason and
                       // not a reading — "the last one was Saturday" is a
@@ -458,8 +466,11 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                   l?.readinessDetailNoHistoryBody ?? '0 days scored.',
                   // Not said to someone who did wear it: their nights are
                   // counted above, and there is nothing to do but wait.
-                  // A past night can no longer be worn.
-                  fix: d.measuredLately || d.day != null
+                  // A past night can no longer be worn, and before the first
+                  // night the card at the top has said it.
+                  fix: d.measuredLately ||
+                          d.day != null ||
+                          d.readiness.note == null && d.absentDiag == null
                       ? ''
                       : l?.readinessDetailWearOvernight ??
                           'Wear your device overnight',

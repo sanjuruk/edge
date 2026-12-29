@@ -356,7 +356,7 @@ String localizedText(AppLocalizations? l, String text) {
     "Energy" => l.logFoodEnergyLabel,
     "Sleep quality" => l.presentationSleepQuality,
     "Mood" => l.presentationMood,
-    "MET value × your weight, refined by heart rate — or heart rate alone, for an activity that carries no MET." =>
+    "Based on the activity, your weight and your heart rate." =>
       l.presentationMETValueYourWeightRefinedByHeartRateOr,
     // whyFromNote turns the analytics note into this sentence; the note's own
     // wording stays mapped for any caller that shows the note as it is.
@@ -640,6 +640,8 @@ String localizedText(AppLocalizations? l, String text) {
     "There is no resting heart rate from a scored night to measure against." =>
       l.supplementThereIsNoRestingHeart36a9ca,
     "Nothing counted steps this day." => l.supplementNothingCountedSteps,
+    "Too little was recorded this day to tell naps from rest." =>
+      l.napsTooLittleRecorded,
     "There is no scored night to read this from." =>
       l.supplementThereIsNoScoredNight5d353d,
     "We can't tell which band made these recordings." =>

@@ -1790,10 +1790,6 @@
   "@whatChangedMethodologyNote": {
     "description": "What Changed screen: footnote under the findings list explaining the methodology and its limits."
   },
-  "whatChangedDayLinkTitle": "วันนั้นเกิดอะไรขึ้น",
-  "@whatChangedDayLinkTitle": {
-    "description": "What Changed screen: link row title to the day's timeline."
-  },
   "whatChangedDayLinkSub": "การนอน การออกกำลังกาย มื้ออาหาร และบันทึกตามลำดับเวลา",
   "@whatChangedDayLinkSub": {
     "description": "What Changed screen: link row subtitle describing what the timeline shows."
@@ -3326,7 +3322,7 @@
   "@logFoodClose": {
     "description": "Accessibility label for the close button on the log-food sheet"
   },
-  "logFoodIAte": "ฉันกิน{meal}",
+  "logFoodIAte": "บันทึก{meal}",
   "@logFoodIAte": {
     "description": "Primary button to log a bare eating occasion, e.g. 'I ate breakfast'",
     "placeholders": {
@@ -3788,15 +3784,6 @@
   "journalComposeNotEntered": "ยังไม่ได้กรอก",
   "@journalComposeNotEntered": {
     "description": "Weight row subtitle when no weight has been entered for the day."
-  },
-  "journalComposeEnteredNotMeasured": "{value} · กรอกเอง ไม่ได้วัด",
-  "@journalComposeEnteredNotMeasured": {
-    "description": "Weight row subtitle showing the entered value with a note that it is self-reported, e.g. '70.0 kg · entered, not measured'.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
   },
   "journalComposeEnterWeight": "กรอกน้ำหนัก",
   "@journalComposeEnterWeight": {
@@ -4595,10 +4582,6 @@
   "investigateAlgoVersionLabel": "เวอร์ชันอัลกอริทึม",
   "@investigateAlgoVersionLabel": {
     "description": "Provenance table row label: algorithm version"
-  },
-  "investigateWhatHappenedTitle": "วันนั้นเกิดอะไรขึ้น",
-  "@investigateWhatHappenedTitle": {
-    "description": "Link row title to the day timeline screen"
   },
   "investigateWhatHappenedSub": "การนอน การออกกำลังกาย มื้ออาหาร และบันทึกตามลำดับเวลา",
   "@investigateWhatHappenedSub": {
@@ -5453,7 +5436,7 @@
   "@metricDetailNoValueYet": {
     "description": "Empty-state body: today has not produced a value and the install has no data at all yet."
   },
-  "metricDetailNoValueYetWiderRanges": "วันนี้ยังคำนวณค่าไม่ได้ ช่วงเวลาที่กว้างกว่าด้านบนมีวันที่คำนวณได้",
+  "metricDetailNoValueYetWiderRanges": "วันนี้ยังไม่มีค่า ดูวันก่อนหน้าได้ในช่วงเวลาด้านบน",
   "@metricDetailNoValueYetWiderRanges": {
     "description": "Empty-state body: today has not produced a value but wider ranges above have data."
   },
@@ -5662,15 +5645,6 @@
   "@metricDetailHighest": {
     "description": "Label under the highest value in the 'your normal range' 3-stat row."
   },
-  "metricDetailFromDaysCount": "จากข้อมูลของคุณเอง {n} วัน",
-  "@metricDetailFromDaysCount": {
-    "description": "Fallback sentence under the 3-stat row when no percentile rank is available.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailDaysWithWithout": "{withCount} วันที่มี · {withoutCount} วันที่ไม่มี",
   "@metricDetailDaysWithWithout": {
     "description": "Row subtitle in the 'what moves it' list: how many logged days had vs. lacked a journal tag.",
@@ -5708,7 +5682,7 @@
       }
     }
   },
-  "metricDetailNormalRangeSection": "ช่วงปกติของคุณ",
+  "metricDetailNormalRangeSection": "ในช่วงเวลานี้",
   "@metricDetailNormalRangeSection": {
     "description": "Section heading above the lowest/typical/highest 3-stat card."
   },
@@ -7263,42 +7237,6 @@
       }
     }
   },
-  "homeSleepPctCompact": "{pct}% ของ {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct}% ของ {target} · เป้าหมายเริ่มต้น",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct}% ของ {target} เริ่มต้น",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Recovery ต่ำ",
   "@homeWhyRecoveryTitle": {
     "description": "Title of the Home card row that explains a low recovery score."
@@ -7320,13 +7258,10 @@
   "@homeWhySleepBody": {
     "description": "Body of the short-sleep row when the time asleep or the need is not available to quote."
   },
-  "homeWhySleepDetail": "นอนหลับ {asleep} น้อยกว่าที่คุณต้องการ {need} อยู่ {gap}",
+  "homeWhySleepDetail": "น้อยกว่าที่คุณต้องการ {need} อยู่ {gap}",
   "@homeWhySleepDetail": {
-    "description": "Body of the short-sleep row: time asleep and how far under the need it was.",
+    "description": "Body of the short-sleep row: how far under the need the night was.",
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -7339,13 +7274,10 @@
   "@homeWhyStrainTitle": {
     "description": "Title of the Home card row shown when strain is above today's target range."
   },
-  "homeWhyStrainBody": "Strain {strain} เกินเป้าหมายของวันนี้ที่ {range}",
+  "homeWhyStrainBody": "เป้าหมายวันนี้: {range}",
   "@homeWhyStrainBody": {
-    "description": "Body of the high-strain row: today's strain and the target range.",
+    "description": "Body of the high-strain row: today's target range.",
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -7499,10 +7431,6 @@
   "homeTodaysPlan": "แผนวันนี้",
   "@homeTodaysPlan": {
     "description": "Section title on Home for the day's remaining plan items."
-  },
-  "homeBreakdownTitle": "รายละเอียดวันของคุณ",
-  "@homeBreakdownTitle": {
-    "description": "Link row title: opens the hour-by-hour breakdown of the day."
   },
   "homeBreakdownSubtitle": "รายชั่วโมง",
   "@homeBreakdownSubtitle": {
@@ -9754,7 +9682,7 @@
   "@activityZonesNoAgeBody": {
     "description": "Explanation shown when zone edges are missing because the user's age is not set"
   },
-  "catalogueZonesWhy": "ขอบเขต Zone เป็นเปอร์เซ็นต์ของอัตราการเต้นหัวใจสูงสุดที่ประมาณจากอายุ ไม่ใช่ค่าสูงสุดที่วัดจากคุณ",
+  "catalogueZonesWhy": "อิงจากอัตราการเต้นหัวใจสูงสุดที่ประมาณจากอายุ ไม่ใช่ค่าที่วัด",
   "@catalogueZonesWhy": {
     "description": "Shared footnote under the zone chart on the workout summary and day-strain screens, when the ceiling is a Tanaka age estimate rather than a measured one"
   },
@@ -9964,7 +9892,7 @@
   "@activitySummaryRpeHeadline": {
     "description": "Header of the TS-09 post-session effort rating card"
   },
-  "activitySummaryRpeBody": "คะแนนความหนักจากความรู้สึกของคุณ ไม่ใช่ค่าที่วัด จุดประสงค์คือสะท้อนความรู้สึกซึ่งอาจไม่ตรงกับตัวเลขด้านบน",
+  "activitySummaryRpeBody": "ความรู้สึกของคุณ ซึ่งอาจไม่ตรงกับตัวเลขด้านบน",
   "@activitySummaryRpeBody": {
     "description": "Explanatory body text under the effort rating card header"
   },
@@ -10627,7 +10555,7 @@
   "@activityLiveBodyweightExcludedNote": {
     "description": "Live strength screen: note shown when the set is logged as bodyweight-only."
   },
-  "activityLiveBodyweightOnly": "น้ำหนักตัวเท่านั้น",
+  "activityLiveBodyweightOnly": "น้ำหนักตัว",
   "@activityLiveBodyweightOnly": {
     "description": "Live strength screen: unit label under the volume total when it is bodyweight-only."
   },
@@ -11018,15 +10946,6 @@
   "@activityLiveRouteFootnoteNoDistance": {
     "description": "Live measured session: route-chart footnote before any distance has been computed."
   },
-  "activityLiveRouteFootnoteWithDistance": "{distance} จากพิกัดที่บันทึกถึงตอนนี้",
-  "@activityLiveRouteFootnoteWithDistance": {
-    "description": "Live measured session: route-chart footnote naming the distance recorded so far.",
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
   "activityLiveRouteSoFarTitle": "เส้นทางถึงตอนนี้",
   "@activityLiveRouteSoFarTitle": {
     "description": "Live measured session: chart title for the in-progress GPS route."
@@ -11034,15 +10953,6 @@
   "activityLiveSetNumber": "เซ็ต {n}",
   "@activityLiveSetNumber": {
     "description": "Shared 'Set N' label used for the current set count and past-set rows.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "activityLiveSetsCountSubtitle": "{n, plural, other{{n} เซ็ต}}",
-  "@activityLiveSetsCountSubtitle": {
-    "description": "Live strength screen: shell subtitle showing the number of sets logged so far.",
     "placeholders": {
       "n": {
         "type": "int"
@@ -11100,18 +11010,6 @@
   "activityLiveTurnOnLocation": "เปิดตำแหน่ง",
   "@activityLiveTurnOnLocation": {
     "description": "Live measured session: fix action when location services are off."
-  },
-  "activityLiveVolumeSetsSubtitle": "{kg} กก. · {n, plural, other{{n} เซ็ต}}",
-  "@activityLiveVolumeSetsSubtitle": {
-    "description": "Live strength screen: shell subtitle showing training volume and set count.",
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
   },
   "activityLiveWeightLabel": "น้ำหนัก",
   "@activityLiveWeightLabel": {
@@ -11870,7 +11768,7 @@
       }
     }
   },
-  "settingsImportBlockOther": "ส่วนสูงและน้ำหนักจาก {store} โดยตรง ไม่มีวันเกิดหรือเพศให้อ่าน ไม่ว่าแอปใดก็อ่านไม่ได้ โปรดกรอกสองอย่างนั้นด้านบนเอง",
+  "settingsImportBlockOther": "ส่วนสูงและน้ำหนักจาก {store} ไม่มีอายุและเพศ โปรดกรอกด้านบน",
   "@settingsImportBlockOther": {
     "description": "Import-block explainer text on Health Connect (no birthday support)",
     "placeholders": {
@@ -11894,10 +11792,6 @@
   "settingsSyncFinishesAndroidBody": "แอปส่ง broadcast intent ที่แอปอัตโนมัติของคุณตอบสนองได้ กรองด้วย action ด้านล่าง ซึ่งระบุจำนวนระเบียนที่ได้รับและเวลา",
   "@settingsSyncFinishesAndroidBody": {
     "description": "Section body on Android explaining the sync-complete broadcast"
-  },
-  "settingsSyncFinishesIosBody": "iOS ทำเช่นนี้ไม่ได้ ระบบอัตโนมัติของ Shortcuts เริ่มได้เฉพาะเหตุการณ์ที่ Apple กำหนด แอปเพิ่มเหตุการณ์ไม่ได้ เป็นข้อจำกัดของ iOS ไม่ใช่การตั้งค่า",
-  "@settingsSyncFinishesIosBody": {
-    "description": "Section body on iOS explaining why the sync-complete trigger cannot work"
   },
   "settingsSyncFinishesExtras": "Extras: records (int), at (วินาที Unix)",
   "@settingsSyncFinishesExtras": {
@@ -12352,10 +12246,6 @@
   "ecgTitle": "ECG",
   "@ecgTitle": {
     "description": "WHOOP MG ECG: ECG"
-  },
-  "ecgHeartScreener": "ตรวจคัดกรองหัวใจ",
-  "@ecgHeartScreener": {
-    "description": "WHOOP MG ECG: Heart Screener"
   },
   "ecgEntryMeta": "WHOOP MG · สายรัดรายงาน",
   "@ecgEntryMeta": {
@@ -13142,7 +13032,7 @@
       }
     }
   },
-  "supplementSweepPair": "{first} และ {second} ต่างอยู่นอกช่วงปกติในวันเดียวกัน ควรสังเกต แต่ไม่ได้เป็นการวัดความสัมพันธ์ระหว่างสองค่านี้",
+  "supplementSweepPair": "{first} และ {second} ต่างจากปกติในวันเดียวกัน อย่างหนึ่งอาจไม่ได้เป็นสาเหตุของอีกอย่าง",
   "@supplementSweepPair": {
     "description": "Presentation-only text; interpolated values remain unchanged.",
     "placeholders": {
@@ -14401,7 +14291,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "วันนี้ไม่มีการนอนที่คำนวณคะแนนแล้ว HR ขณะพักวัดจากช่วงนอนเท่านั้น ไม่ใช้ชั่วโมงที่ตื่น",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "ดัชนีความเครียด Baevsky → 0–100; ความตึงตัวของระบบประสาทอัตโนมัติขณะพัก (PRV)",
   "presentationNoReadinessInputsPresentNeverImputed": "ไม่มีค่าที่วัดได้ตอนกลางคืน",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "ค่า MET × น้ำหนักของคุณ ปรับด้วยอัตราการเต้นหัวใจ หรือใช้อัตราการเต้นหัวใจเพียงอย่างเดียวสำหรับกิจกรรมที่ไม่มีค่า MET",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "อิงจากกิจกรรม น้ำหนัก และอัตราการเต้นหัวใจของคุณ",
   "presentationMood": "อารมณ์",
   "presentationSleepQuality": "คุณภาพการนอน",
   "presentationHeightCm": "ส่วนสูง (ซม.)",
@@ -17681,12 +17571,9 @@
     }
   },
   "homeWhySleepShortTitle": "สั้นกว่าค่าเฉลี่ยของคุณ",
-  "homeWhySleepShortBody": "หลับ {asleep} น้อยกว่าค่าเฉลี่ย {avg} ของคุณ {gap}",
+  "homeWhySleepShortBody": "น้อยกว่าค่าเฉลี่ย {avg} ของคุณ {gap}",
   "@homeWhySleepShortBody": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -18314,7 +18201,7 @@
   "coachFaultBusy": "ผู้ให้บริการ AI ของคุณไม่ว่าง หรือคุณใช้ถึงขีดจำกัดแล้ว รอสักครู่แล้วลองอีกครั้ง\n\n{detail}",
   "coachFaultDown": "ผู้ให้บริการ AI ของคุณมีปัญหา ลองอีกครั้งในอีกไม่กี่นาที\n\n{detail}",
   "coachFaultKey": "ผู้ให้บริการ AI ของคุณไม่ยอมรับคีย์ ตรวจสอบได้ในการตั้งค่า\n\n{detail}",
-  "coachUnread": "โมเดลไม่ได้อ่านข้อมูลของคุณสำหรับคำตอบนี้ ตัวเลขจึงไม่ใช่ค่าที่วัดได้ของคุณ",
+  "coachUnread": "ตัวเลขบางส่วนอาจไม่ได้มาจากข้อมูลของคุณ",
   "coachStarterTrain": "วันนี้ฉันควรฝึกหนักไหม",
   "insightsTitle": "น่ารู้",
   "insightRestingHrUp": "อัตราการเต้นหัวใจขณะพักสูงขึ้น {change} bpm มา {days} คืน",
@@ -18379,5 +18266,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "napsTooLittleRecorded": "วันนี้บันทึกข้อมูลไว้น้อยเกินไปที่จะแยกการงีบออกจากการพัก",
+  "startFailedTitle": "เปิด OpenStrap ไม่สำเร็จ",
+  "startFailedBody": "ข้อมูลของคุณยังอยู่ในอุปกรณ์นี้ ไม่มีอะไรถูกลบ",
+  "startFailedNoError": "ไม่มีการบันทึกข้อผิดพลาด"
 }

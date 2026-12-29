@@ -33,9 +33,6 @@ import 'package:openstrap_edge/ui2/screens/screens.dart';
 const _newKeys = [
   'homeSleepPctOf',
   'homeSleepPctOfDefault',
-  'homeSleepPctCompact',
-  'homeSleepPctDefaultCompact',
-  'homeSleepPctDefaultTight',
   'homeWhyRecoveryTitle',
   'homeWhyRecoveryPlain',
   'homeWhySleepTitle',

@@ -56,6 +56,8 @@ class _Repo extends LocalRepository {
   }) async => {};
   @override
   Future<Map<String, dynamic>> getToday() async => {};
+  @override
+  Future<List<String>> availableDays() async => [];
 }
 
 Future<void> _show(WidgetTester t, Widget screen, _Repo repo) async {
@@ -208,6 +210,10 @@ void main() {
     final composers = find.byType(TextField).evaluate().length;
     docs.path.complete(root.path);
     await _until(t, find.byType(TextField));
+    // No day is scored: nothing to ask about yet, but logging works.
+    expect(find.text('No data to read yet'), findsOneWidget);
+    expect(find.text('How recovered am I today, and why?'), findsNothing);
+    expect(find.text('Log 500 ml of water for today'), findsOneWidget);
     docs.path = Completer<String>();
     await t.tap(
       find.byWidgetPredicate(

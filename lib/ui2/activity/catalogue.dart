@@ -302,8 +302,7 @@ const activityLibrary = <ActGroup>[
 /// What the app has to say about a calorie figure, in one place because it was
 /// said in four and drifted: one site kept quoting a "±15%" error bar that no
 /// estimator computes, long after the others dropped it.
-const kCalorieWhy = 'MET value × your weight, refined by heart rate — or '
-    'heart rate alone, for an activity that carries no MET.';
+const kCalorieWhy = 'Based on the activity, your weight and your heart rate.';
 
 /// TS-03 — what every zone chart in the app has to admit about its own edges.
 ///
@@ -325,8 +324,8 @@ const kCalorieWhy = 'MET value × your weight, refined by heart rate — or '
 /// DELIBERATELY IGNORES IT (hr_max.dart) — Tanaka is a population regression on
 /// age alone, and swapping the strap does not move it by one bpm. The sentence
 /// named an input that provably has no effect on the number it describes.
-const kZonesWhy = 'Zone edges are percentages of a maximum heart rate '
-    'estimated from your age — not one measured on you.';
+const kZonesWhy = 'Based on a maximum heart rate estimated from your age, '
+    'not measured.';
 
 /// English, non-localized fallback/test seam — see [zonesWhyFootnote] and
 /// [zonesWhy] for the localized callers actually used by the UI.

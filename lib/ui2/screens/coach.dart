@@ -226,6 +226,9 @@ class _CoachScreenState extends State<CoachScreen> {
   /// The last chat, offered on the opening page when it is too old to resume.
   CoachSessionMeta? _last;
 
+  /// Nothing is scored on this phone yet: a question about it has no answer.
+  bool _noDays = false;
+
   /// Questions to start from, the ones that read before the ones that write.
   static (List<(IconData, Color, String)>, List<(IconData, Color, String)>)
       _starters(BuildContext c) {
@@ -317,6 +320,11 @@ class _CoachScreenState extends State<CoachScreen> {
           return null;
         }
         if (widget.startNewSession) engine.newSession();
+        try {
+          _noDays = (await repo.availableDays()).isEmpty;
+        } catch (_) {
+          // Unknown is not empty: the questions stay.
+        }
         return engine;
       } catch (_) {
         engine.dispose();
@@ -721,12 +729,7 @@ class _CoachScreenState extends State<CoachScreen> {
         padding: pad,
         children: [
           const SizedBox(height: S.x4),
-          StatusCard(
-            l?.coachNoDataTitle ?? 'No data to read yet',
-            l?.coachNoDataBody ??
-                'The coach answers from your scored days, and there are none on this phone yet. Wear the band overnight and sync in the morning.',
-            icon: LucideIcons.database,
-          ),
+          _noData(l),
         ],
       );
     }
@@ -762,6 +765,13 @@ class _CoachScreenState extends State<CoachScreen> {
       },
     );
   }
+
+  Widget _noData(AppLocalizations? l) => StatusCard(
+        l?.coachNoDataTitle ?? 'No data to read yet',
+        l?.coachNoDataBody ??
+            'The coach answers from your scored days, and there are none on this phone yet. Wear the band overnight and sync in the morning.',
+        icon: LucideIcons.database,
+      );
 
   Widget _opening(BuildContext c, P p, AppLocalizations? l) {
     final (ask, log) = _starters(c);
@@ -800,7 +810,7 @@ class _CoachScreenState extends State<CoachScreen> {
           ]),
           const SizedBox(height: S.x3),
         ],
-        group(ask),
+        if (_noDays) _noData(l) else group(ask),
         if (log.isNotEmpty) ...[
           const SizedBox(height: S.x3),
           group(log),
@@ -1004,8 +1014,7 @@ class _Bubble extends StatelessWidget {
                 const SizedBox(height: S.x2),
                 Text(
                   AppLocalizations.of(c)?.coachUnread ??
-                      'The model did not read your data for this answer, so '
-                          'its numbers are not your readings.',
+                      'Some numbers here may not be from your data.',
                   style: F.cap.copyWith(color: p.on(C.orange)),
                 ),
               ],

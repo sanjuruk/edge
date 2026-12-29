@@ -38,7 +38,7 @@ void main() {
     )));
     await t.pump();
     expect(find.text('plan below the night'), findsOneWidget);
-    expect(find.byIcon(LucideIcons.chevronLeft), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
     expect(find.byType(ProfileButton), findsNothing);
   });
 

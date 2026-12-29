@@ -414,7 +414,6 @@
   "whatChangedNothingTitle": "没有异常",
   "whatChangedNothingBody": "所有有足够历史数据的指标都落在你自己各天所设定的范围之内。这是正常的结果，也是一个完整的结果。",
   "whatChangedMethodologyNote": "以你自己此前的天数、你自己的单位来衡量，并附带时间窗口——方便你自行判断是否可信。这里的内容既不是原因，也不是诊断。",
-  "whatChangedDayLinkTitle": "那天发生了什么",
   "whatChangedDayLinkSub": "按时间顺序排列的睡眠、训练、饮食和记录",
   "whatChangedMonthSection": "背后的这个月",
   "journalFieldErrorNoName": "给它起个名字",
@@ -724,7 +723,7 @@
   "logWorkoutNoActivityByName": "没有该名称的活动",
   "logFoodTitle": "记录饮食",
   "logFoodClose": "关闭",
-  "logFoodIAte": "我吃了{meal}",
+  "logFoodIAte": "记录{meal}",
   "logFoodAgain": "再次记录",
   "logFoodAddNumbers": "添加数值",
   "logFoodScanBarcode": "扫描条形码",
@@ -786,7 +785,7 @@
   "dayTimelineTakenAt": "于 {time} 服用",
   "dayTimelineLastAt": "最近一次于 {time}",
   "dayTimelineTaggedTitle": "已标记",
-  "dayTimelineTitle": "今日概览",
+  "dayTimelineTitle": "当日概览",
   "dayTimelineHeartRateTitle": "心率",
   "dayTimelineMidnight": "午夜",
   "dayTimelineNoon": "正午",
@@ -824,7 +823,6 @@
   "journalComposeDecrease": "减少",
   "journalComposeWeightLabel": "体重",
   "journalComposeNotEntered": "未输入",
-  "journalComposeEnteredNotMeasured": "{value} · 手动输入，非测量值",
   "journalComposeEnterWeight": "输入体重",
   "journalComposeEnter": "输入",
   "journalComposeChange": "修改",
@@ -985,7 +983,6 @@
   "investigateSourceOnDevice": "腕带记录 · 由本机计算",
   "investigateSourceImported": "已导入 · {source}",
   "investigateAlgoVersionLabel": "算法版本",
-  "investigateWhatHappenedTitle": "当天发生了什么",
   "investigateWhatHappenedSub": "按时间顺序排列的睡眠、训练、饮食与记录",
   "investigateWhichSensorCounted": "哪个传感器计数",
   "investigateStrapPedometer": "腕带 · 100 Hz 计步器",
@@ -1174,7 +1171,7 @@
   "metricDetailNothingRecordedToday": "今天没有记录",
   "metricDetailNoHistoryYet": "{metric}暂无历史记录",
   "metricDetailNoValueYet": "今天还没有产生数值。",
-  "metricDetailNoValueYetWiderRanges": "今天还没有产生数值。上方更宽的时间范围里有已产生数值的日子。",
+  "metricDetailNoValueYetWiderRanges": "今天还没有数值。之前的日子在上方的时间范围里。",
   "metricDetailNoValueInWindow": "此时间范围内没有一天产生数值。",
   "metricDetailWearBandFix": "整夜佩戴设备以开始记录",
   "metricDetailHrvNeedsBeatsFix": "此图表需要夜间记录的逐搏间期，只有记录心跳的设备才能提供。胸带只在锻炼时记录，许多手表、戒指和腕带则报告它们自己的 HRV：它显示在设备页面",
@@ -1207,14 +1204,13 @@
   "metricDetailLowest": "最低",
   "metricDetailTypical": "典型",
   "metricDetailHighest": "最高",
-  "metricDetailFromDaysCount": "来自你自己的 {n} 天。",
   "metricDetailDaysWithWithout": "{withCount} 天有 · {withoutCount} 天无",
   "metricDetailPatternsNotCauses": "这是你自己日志中的模式，不是因果关系。",
   "metricDetailChooseDayHelp": "选择日期",
   "metricDetailPreviousDay": "前一天",
   "metricDetailNextDay": "后一天",
   "metricDetailChooseDayShowing": "选择日期。当前显示 {day}",
-  "metricDetailNormalRangeSection": "你的正常范围",
+  "metricDetailNormalRangeSection": "这段时间内",
   "metricDetailWhatMovesItSection": "影响它的因素",
   "cycleRemoveLogTitle": "删除 {date}？",
   "cycleRemoveLogBody": "周期天数、阶段和预测的下次日期都是根据你记录的日期计算的。只能记录今天，所以这条记录一旦删除就无法恢复。",
@@ -1517,42 +1513,6 @@
   "homeSleepGapFallback": "没有记录到时长足以评分的夜晚。",
   "homeSleepPctOf": "{target} 的 {pct}%",
   "homeSleepPctOfDefault": "{target} 的 {pct}%（默认）",
-  "homeSleepPctCompact": "{target} 的 {pct}%",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{target} 的 {pct}% · 默认目标",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "默认 {target} 的 {pct}%",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "恢复状态偏低",
   "homeWhyRecoveryPlain": "恢复 {score}/100",
   "@homeWhyRecoveryPlain": {
@@ -1564,12 +1524,9 @@
   },
   "homeWhySleepTitle": "睡眠不足",
   "homeWhySleepBody": "已评分的睡眠时长低于你的需求。",
-  "homeWhySleepDetail": "睡了 {asleep}，比所需的 {need} 少 {gap}。",
+  "homeWhySleepDetail": "比所需的 {need} 少 {gap}",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -1579,12 +1536,9 @@
     }
   },
   "homeWhyStrainTitle": "负荷超过目标",
-  "homeWhyStrainBody": "消耗 {strain}，高于今天的目标 {range}。",
+  "homeWhyStrainBody": "今天的目标：{range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -1616,7 +1570,6 @@
   "homeSeeWhatWasMissing": "查看缺失的内容",
   "homeAtAGlance": "概览",
   "homeTodaysPlan": "今日计划",
-  "homeBreakdownTitle": "今日详情",
   "homeBreakdownSubtitle": "逐小时查看",
   "homeIllnessRedTitle": "最近几晚累计显示静息心率偏高",
   "homeIllnessAmberSameNight": "昨晚超出了你的正常范围",
@@ -2078,7 +2031,7 @@
   "activityZonesCeilingDuringSession": "在 {session} 期间",
   "activityZonesHighestSeenFootnote": "这是我们测得的最高值,而非上限——随着设备观测到更高强度的运动,它会逐渐上升。请不要刻意去挑战它。",
   "activityZonesNoZonesTitle": "尚无区间",
-  "catalogueZonesWhy": "区间边界是根据你的年龄估算的最大心率的百分比——并非在你身上实测得出。",
+  "catalogueZonesWhy": "基于按年龄估算的最大心率，并非实测。",
   "activityZonesNoAgeBody": "区间边界是最大心率的百分比,如果没有你的年龄,就无法计算出这个百分比。",
   "activityZonesNoZonesDefaultBody": "没有任何记录说明为什么还没有区间边界。",
   "activityZonesAddAgeFix": "在个人资料中添加你的年龄",
@@ -2113,7 +2066,7 @@
   "activityPosterFormatPost": "帖子",
   "activityPosterFormatStory": "快拍",
   "activitySummaryRpeHeadline": "这次感觉有多累？",
-  "activitySummaryRpeBody": "这是你自己对运动强度的评价。它是一种感受，而不是测量值——这正是它的意义所在，因为它可能与上面的数据不一致。",
+  "activitySummaryRpeBody": "你自己的感受，可能与上面的数据不同。",
   "activitySummaryRateEffort": "将这次强度评为 10 分中的 {n} 分",
   "activitySummaryRpeVeryEasy": "1 · 非常轻松",
   "activitySummaryRpeMaximal": "10 · 极限",
@@ -2236,7 +2189,7 @@
   "activityLiveAllowLocation": "允许定位",
   "activityLiveBestLabel": "最佳",
   "activityLiveBodyweightExcludedNote": "自重 — 不计入训练量",
-  "activityLiveBodyweightOnly": "仅自重",
+  "activityLiveBodyweightOnly": "自重",
   "activityLiveBpmUnit": "次/分",
   "activityLiveBwAbbrev": "自重",
   "activityLiveChangeStroke": "切换泳姿",
@@ -2309,10 +2262,8 @@
   "activityLiveResumeLabel": "继续",
   "activityLiveRoundLabel": "第 {n} 轮",
   "activityLiveRouteFootnoteNoDistance": "起点已标记；定位稳定后将显示距离。",
-  "activityLiveRouteFootnoteWithDistance": "根据目前记录的定位，已行进 {distance}。",
   "activityLiveRouteSoFarTitle": "目前路线",
   "activityLiveSetNumber": "第 {n} 组",
-  "activityLiveSetsCountSubtitle": "{n} 组",
   "activityLiveSetsListHeader": "各组记录",
   "activityLiveSetsUnit": "组",
   "activityLiveStepsUnit": "步数",
@@ -2326,7 +2277,6 @@
   "activityLiveTimeUnit": "用时",
   "activityLiveTryAgain": "重试",
   "activityLiveTurnOnLocation": "开启定位",
-  "activityLiveVolumeSetsSubtitle": "{kg} 千克 · {n} 组",
   "activityLiveWeightLabel": "重量",
   "activityLiveWeightRepsLogged": "已记录 {kg} 千克 × {n}",
   "activityLiveWorkWord": "训练",
@@ -2490,13 +2440,12 @@
   "settingsAgeYearsFieldLabel": "年龄（岁）",
   "settingsFourFieldsTitle": "这四项会影响你的数值",
   "settingsFourFieldsBody": "它们会用于心率区间、卡路里估算和训练负荷。清空其中一项，只有依赖它的指标会变为不可用。",
-  "settingsImportBlockAppleHealth": "身高、体重、生日和性别，直接来自 {store}。身高和体重每次都会读取；你的年龄和性别只会在缺失时才会填入，因为两者都不会随时间漂移，而已有的值是你自己设置的。",
-  "settingsImportBlockOther": "身高和体重，直接来自 {store}。它没有生日和性别信息可读——任何应用都读不到——所以请自行在上方设置这两项。",
+  "settingsImportBlockAppleHealth": "身高、体重、生日和性别来自 {store}。身高和体重每次更新；年龄和性别只填入空白项。",
+  "settingsImportBlockOther": "身高和体重来自 {store}。其中没有年龄和性别，请在上方填写。",
   "settingsNotSetHint": "未设置",
   "settingsAutomationNavTitle": "自动化",
   "settingsSyncFinishesSectionTitle": "同步完成时",
   "settingsSyncFinishesAndroidBody": "应用会广播一个 intent，你的自动化应用可以据此启动配置。请按下方的 action 进行过滤；它携带了到达的记录数量和时间，最多每分钟一次。",
-  "settingsSyncFinishesIosBody": "iOS 无法做到这一点。个人快捷指令自动化只能由苹果自己固定的事件列表触发，任何应用都无法添加新的事件——因此这里的任何设置都无法为你启动快捷指令。Android 具备该功能；这是平台限制，不是可调设置。",
   "settingsSyncFinishesExtras": "附加数据：records（整数），at（Unix 秒数）",
   "settingsNeverSendSectionTitle": "它绝不会发送的内容",
   "settingsNeverSendBody": "无论哪个平台，都不会发送 readiness、strain 或睡眠分数。本应用原本会标注为“缺失并附带原因”的数字，一旦离开设备就会变成一个毫无说明的零。发送出去的只是关于同步本身的事实，而不是测量数据。",
@@ -2567,7 +2516,6 @@
   "deviceActionBroadcastToTaskerLabel": "广播给 Tasker",
   "deviceActionBroadcastToTaskerBlurb": "发送一条广播 intent，让 Tasker 可以触发任意自动化流程。",
   "ecgTitle": "心电图",
-  "ecgHeartScreener": "心脏筛查",
   "ecgEntryMeta": "WHOOP MG · 手环报告",
   "ecgOpen": "打开",
   "ecgTakeEcg": "测量心电图",
@@ -3419,7 +3367,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "当天没有评分的睡眠——静息心率只在睡眠时段内测量，从不在清醒时段测量。",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Baevsky 压力指数 → 0–100；静息自主神经紧张度（PRV）。",
   "presentationNoReadinessInputsPresentNeverImputed": "无夜间读数。",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "MET 值 × 你的体重，并以心率修正——对于没有 MET 的活动，则仅使用心率。",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "基于活动、体重和心率。",
   "presentationMood": "情绪",
   "presentationSleepQuality": "睡眠质量",
   "presentationS": "s",
@@ -3646,7 +3594,7 @@
   "supplementSweepHighest": "{count} 天来最高",
   "supplementSweepLowest": "{count} 天来最低",
   "supplementSweepFinding": "{value}：{direction}（通常为 {range}）",
-  "supplementSweepPair": "{first} 和 {second}：同一天都超出了你的常规范围。值得留意，但这并不是两者之间经过测量的关系",
+  "supplementSweepPair": "{first} 和 {second}：同一天都不同寻常，但两者未必有因果关系。",
   "supplementProteinShort": "蛋",
   "supplementCarbsShort": "碳",
   "supplementFatShort": "脂",
@@ -4338,7 +4286,7 @@
   "homeSleepPctOfAverage": "你平均 {avg} 的 {pct}%",
   "homeSleepPctOfAverageCompact": "平均 {avg} 的 {pct}%",
   "homeWhySleepShortTitle": "比你的平均短",
-  "homeWhySleepShortBody": "睡了 {asleep}，比你平均 {avg} 少 {gap}。",
+  "homeWhySleepShortBody": "比你平均的 {avg} 少 {gap}",
   "wellnessHrvLastNight": "昨晚的 HRV",
   "wellnessOvernightHrv": "夜间 HRV",
   "wellnessNoHrvTitle": "昨晚没有 HRV 读数",
@@ -4860,7 +4808,7 @@
   "homeAskBelow": "{metric}低于我的平常水平：为什么？",
   "coachOpening": "你想了解什么？",
   "infoAbout": "说明：{title}",
-  "healthWithinUsual": "{total}项体征中有{n}项处于平常范围",
+  "healthWithinUsual": "{total}项中有{n}项处于平常范围",
   "healthStayAwakeShort": "心率下降时震动。不适用于驾驶。",
   "healthTurnOn": "开启",
   "dayStrainHistory": "应力历史",
@@ -4913,7 +4861,7 @@
   "coachFaultBusy": "你的 AI 服务商繁忙，或你已达到其上限。请稍等一分钟再试。\n\n{detail}",
   "coachFaultDown": "你的 AI 服务商出现问题。请过几分钟再试。\n\n{detail}",
   "coachFaultKey": "你的 AI 服务商不接受你的密钥。请在设置中检查。\n\n{detail}",
-  "coachUnread": "模型回答时没有读取你的数据，因此其中的数字不是你的测量值。",
+  "coachUnread": "这里的部分数字可能不是来自你的数据。",
   "coachStarterTrain": "我今天该进行高强度训练吗？",
   "insightsTitle": "值得留意",
   "insightRestingHrUp": "静息心率连续 {days} 晚高出 {change} bpm",
@@ -4939,5 +4887,9 @@
   "settingsGroupDetected": "自动识别",
   "homeStrainOf21Target": "满分 21，目标 {aim}",
   "homeWhySleptOnly": "睡了 {sleep}。",
-  "alarmInTime": "{time}后"
+  "alarmInTime": "{time}后",
+  "napsTooLittleRecorded": "当天记录的数据太少，无法区分小睡和休息。",
+  "startFailedTitle": "OpenStrap 无法启动",
+  "startFailedBody": "您的数据仍在本设备上，没有删除任何内容。",
+  "startFailedNoError": "未记录任何错误。"
 }

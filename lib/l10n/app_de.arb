@@ -446,7 +446,6 @@
   "whatChangedNothingTitle": "Nichts ist aufgefallen",
   "whatChangedNothingBody": "Alle Werte mit ausreichender Datenhistorie lagen innerhalb deiner persönlichen üblichen Spanne. Es wurden keine Auffälligkeiten festgestellt.",
   "whatChangedMethodologyNote": "Gemessen an deinen eigenen vorherigen Tagen, in deinen eigenen Einheiten und mit Angabe des Zeitraums – damit du es hinterfragen kannst. Nichts hier ist eine Ursache und nichts eine Diagnose.",
-  "whatChangedDayLinkTitle": "Was an diesem Tag passiert ist",
   "whatChangedDayLinkSub": "Schlaf, Trainings, Mahlzeiten und Einträge in zeitlicher Reihenfolge",
   "whatChangedMonthSection": "Der Monat im Überblick",
   "journalFieldErrorNoName": "Gib ihm einen Namen",
@@ -761,7 +760,7 @@
   "logWorkoutNoActivityByName": "Keine Aktivität mit diesem Namen",
   "logFoodTitle": "Essen eintragen",
   "logFoodClose": "Schließen",
-  "logFoodIAte": "Ich habe {meal} gegessen",
+  "logFoodIAte": "{meal} eintragen",
   "logFoodAgain": "Nochmal",
   "logFoodAddNumbers": "Nährwerte hinzufügen",
   "logFoodScanBarcode": "Barcode scannen",
@@ -861,7 +860,6 @@
   "journalComposeDecrease": "Verringern",
   "journalComposeWeightLabel": "Gewicht",
   "journalComposeNotEntered": "Nicht eingetragen",
-  "journalComposeEnteredNotMeasured": "{value} · eingegeben, nicht gemessen",
   "journalComposeEnterWeight": "Gewicht eingeben",
   "journalComposeEnter": "Eingeben",
   "journalComposeChange": "Ändern",
@@ -1022,7 +1020,6 @@
   "investigateSourceOnDevice": "Band-Aufzeichnungen · auf diesem Smartphone berechnet",
   "investigateSourceImported": "Importiert · {source}",
   "investigateAlgoVersionLabel": "Algorithmusversion",
-  "investigateWhatHappenedTitle": "Was an diesem Tag passiert ist",
   "investigateWhatHappenedSub": "Schlaf, Trainings, Mahlzeiten und Einträge in zeitlicher Reihenfolge",
   "investigateWhichSensorCounted": "Welcher Sensor gezählt hat",
   "investigateStrapPedometer": "Band · 100-Hz-Schrittzähler",
@@ -1211,7 +1208,7 @@
   "metricDetailNothingRecordedToday": "Heute nichts aufgezeichnet",
   "metricDetailNoHistoryYet": "Noch kein Verlauf für {metric}",
   "metricDetailNoValueYet": "Für heute liegt noch kein Wert vor.",
-  "metricDetailNoValueYetWiderRanges": "Für heute liegt noch kein Wert vor. In den längeren Zeiträumen oben findest du die Tage mit Werten.",
+  "metricDetailNoValueYetWiderRanges": "Heute noch kein Wert. Frühere Tage findest du in den Zeiträumen oben.",
   "metricDetailNoValueInWindow": "Für keinen Tag in diesem Zeitraum gibt es einen Wert.",
   "metricDetailWearBandFix": "Trag dein Gerät über Nacht, damit die Aufzeichnung beginnt",
   "metricDetailHrvNeedsBeatsFix": "Dieses Diagramm braucht nachts aufgezeichnete Schlag-zu-Schlag-Intervalle, die nur ein Gerät liefert, das Herzschläge aufzeichnet. Ein Brustgurt zeichnet nur beim Training auf, und viele Uhren, Ringe und Bänder melden stattdessen ihre eigene HRV: Sie steht auf ihrer Geräteseite",
@@ -1250,14 +1247,13 @@
   "metricDetailLowest": "Niedrigster",
   "metricDetailTypical": "Typisch",
   "metricDetailHighest": "Höchster",
-  "metricDetailFromDaysCount": "Aus {n} deiner Tage.",
   "metricDetailDaysWithWithout": "{withCount} Tage mit · {withoutCount} ohne",
   "metricDetailPatternsNotCauses": "Muster in deinen eigenen Einträgen, keine Ursachen.",
   "metricDetailChooseDayHelp": "Tag auswählen",
   "metricDetailPreviousDay": "Vorheriger Tag",
   "metricDetailNextDay": "Nächster Tag",
   "metricDetailChooseDayShowing": "Tag auswählen. Angezeigt: {day}",
-  "metricDetailNormalRangeSection": "Dein Normalbereich",
+  "metricDetailNormalRangeSection": "In diesem Zeitraum",
   "metricDetailWhatMovesItSection": "Was den Wert beeinflusst",
   "cycleRemoveLogTitle": "{date} entfernen?",
   "cycleRemoveLogBody": "Zyklustag, Phase und die nächste Periode werden aus den Tagen berechnet, die du einträgst. Da sich nur der heutige Tag eintragen lässt, kann dieser Eintrag nicht wiederhergestellt werden.",
@@ -1559,42 +1555,6 @@
   "homeSleepGapFallback": "Es wurde keine Nacht aufgezeichnet, die lang genug für eine Auswertung war.",
   "homeSleepPctOf": "{pct} % von {target}",
   "homeSleepPctOfDefault": "{pct} % von {target} (Standard)",
-  "homeSleepPctCompact": "{pct} % von {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct} % von {target} · Standardziel",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct} % von {target} (Standard)",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Erholung ist niedrig",
   "homeWhyRecoveryPlain": "Erholung {score} von 100",
   "@homeWhyRecoveryPlain": {
@@ -1606,12 +1566,9 @@
   },
   "homeWhySleepTitle": "Schlaf reicht nicht aus",
   "homeWhySleepBody": "Dein bewerteter Schlaf lag unter deinem Bedarf.",
-  "homeWhySleepDetail": "{asleep} geschlafen, {gap} unter deinem Bedarf von {need}.",
+  "homeWhySleepDetail": "{gap} unter deinem Bedarf von {need}",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -1620,13 +1577,10 @@
       }
     }
   },
-  "homeWhyStrainTitle": "Belastung über dem Ziel",
-  "homeWhyStrainBody": "Strain {strain}, über dem heutigen Ziel von {range}.",
+  "homeWhyStrainTitle": "Strain über dem Ziel",
+  "homeWhyStrainBody": "Heutiges Ziel: {range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -1667,7 +1621,6 @@
   "homeSeeWhatWasMissing": "Anzeigen, was gefehlt hat",
   "homeAtAGlance": "Auf einen Blick",
   "homeTodaysPlan": "Plan für heute",
-  "homeBreakdownTitle": "Dein Tag im Überblick",
   "homeBreakdownSubtitle": "Stunde für Stunde",
   "homeBriefingTitle": "Briefing",
   "homeBriefingSubtitleEmpty": "Tippen, um die heutige Zusammenfassung zu erstellen",
@@ -2144,7 +2097,7 @@
   "activityZonesHighestSeenFootnote": "Der höchste bisher gemessene Wert, keine Obergrenze – er steigt, sobald das Band härtere Belastungen misst. Bitte nicht absichtlich austesten.",
   "activityZonesNoZonesTitle": "Noch keine Zonen",
   "activityZonesNoAgeBody": "Die Zonengrenzen sind Prozentwerte des Maximalpulses, und ohne dein Alter gibt es keinen Ausgangswert dafür.",
-  "catalogueZonesWhy": "Die Zonengrenzen sind Prozentwerte eines aus deinem Alter geschätzten Maximalpulses – nicht bei dir gemessen.",
+  "catalogueZonesWhy": "Aus einem nach Alter geschätzten, nicht gemessenen Maximalpuls.",
   "activityZonesNoZonesDefaultBody": "Aus den gespeicherten Daten geht nicht hervor, warum es noch keine Zonen gibt.",
   "activityZonesAddAgeFix": "Alter im Profil eintragen",
   "activityZonesAnchorKarvonen": "Berechnet aus zwei Werten, die das Band bei dir gemessen hat: deinem Ruhepuls ({restingHr}, Median deiner letzten {restingDays} Nächte) und dem höchsten bisher gemessenen Puls ({maxHr}). Ein niedriger Ruhepuls macht Zone 1 breit. Das sind die üblichen Zonen, nicht deine individuell gemessenen Schwellen.",
@@ -2187,7 +2140,7 @@
   "activityPosterFormatPost": "Beitrag",
   "activityPosterFormatStory": "Story",
   "activitySummaryRpeHeadline": "Wie anstrengend war das?",
-  "activitySummaryRpeBody": "Deine eigene Einschätzung der Anstrengung. Ein Gefühl, keine Messung – und genau darum geht es, denn sie kann von den Zahlen oben abweichen.",
+  "activitySummaryRpeBody": "Dein eigenes Gefühl. Es kann von den Zahlen oben abweichen.",
   "activitySummaryRateEffort": "Diese Anstrengung mit {n} von 10 bewerten",
   "activitySummaryRpeVeryEasy": "1 · sehr leicht",
   "activitySummaryRpeMaximal": "10 · maximal",
@@ -2313,7 +2266,7 @@
   "activityLiveAllowLocation": "Standort erlauben",
   "activityLiveBestLabel": "Bestwert",
   "activityLiveBodyweightExcludedNote": "Körpergewicht – nicht im Volumen enthalten",
-  "activityLiveBodyweightOnly": "nur Körpergewicht",
+  "activityLiveBodyweightOnly": "Körpergewicht",
   "activityLiveBpmUnit": "bpm",
   "activityLiveBwAbbrev": "KG",
   "activityLiveChangeStroke": "Schwimmstil wechseln",
@@ -2386,10 +2339,8 @@
   "activityLiveResumeLabel": "Fortsetzen",
   "activityLiveRoundLabel": "Runde {n}",
   "activityLiveRouteFootnoteNoDistance": "Startpunkt gesetzt; die Distanz erscheint, sobald die Positionsdaten stabil sind.",
-  "activityLiveRouteFootnoteWithDistance": "{distance} laut den bisherigen Positionsdaten.",
   "activityLiveRouteSoFarTitle": "Route bisher",
   "activityLiveSetNumber": "Satz {n}",
-  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} Satz} other{{n} Sätze}}",
   "activityLiveSetsListHeader": "Sätze",
   "activityLiveSetsUnit": "Sätze",
   "activityLiveStepsUnit": "Schritte",
@@ -2403,7 +2354,6 @@
   "activityLiveTimeUnit": "Zeit",
   "activityLiveTryAgain": "Erneut versuchen",
   "activityLiveTurnOnLocation": "Standort aktivieren",
-  "activityLiveVolumeSetsSubtitle": "{kg} kg · {n, plural, one{{n} Satz} other{{n} Sätze}}",
   "activityLiveWeightLabel": "Gewicht",
   "activityLiveWeightRepsLogged": "{kg} kg × {n} erfasst",
   "activityLiveWorkWord": "Arbeit",
@@ -2577,13 +2527,12 @@
   "settingsAgeYearsFieldLabel": "Alter (Jahre)",
   "settingsFourFieldsTitle": "Diese vier Angaben beeinflussen deine Werte",
   "settingsFourFieldsBody": "Sie fließen in Herzfrequenzzonen, Kalorienschätzungen und Trainingsbelastung ein. Lässt du eine leer, fehlen nur die Werte, die sie benötigen.",
-  "settingsImportBlockAppleHealth": "Größe, Gewicht, Geburtstag und Geschlecht direkt aus {store}. Größe und Gewicht werden jedes Mal übernommen; Alter und Geschlecht nur, wenn sie hier noch fehlen – beides ändert sich nicht, und ein vorhandener Wert war deine eigene Entscheidung.",
-  "settingsImportBlockOther": "Größe und Gewicht direkt aus {store}. Geburtstag und Geschlecht lassen sich dort nicht auslesen – von keiner App –, trag diese beiden also oben selbst ein.",
+  "settingsImportBlockAppleHealth": "Größe, Gewicht, Geburtstag und Geschlecht aus {store}. Größe und Gewicht werden jedes Mal aktualisiert; Alter und Geschlecht füllen nur ein leeres Feld.",
+  "settingsImportBlockOther": "Größe und Gewicht aus {store}. Alter und Geschlecht fehlen dort, trag sie oben ein.",
   "settingsNotSetHint": "Nicht festgelegt",
   "settingsAutomationNavTitle": "Automatisierung",
   "settingsSyncFinishesSectionTitle": "Wenn eine Synchronisierung abgeschlossen ist",
   "settingsSyncFinishesAndroidBody": "Die App sendet einen Intent, auf den deine Automatisierungs-App ein Profil starten kann. Filtere nach der Aktion unten; sie enthält, wie viele Datensätze wann angekommen sind – höchstens einmal pro Minute.",
-  "settingsSyncFinishesIosBody": "Unter iOS geht das nicht. Eine persönliche Automation in Kurzbefehle lässt sich nur durch Apples feste Liste von Ereignissen auslösen, und keine App kann eigene hinzufügen – hier kann also nichts einen Kurzbefehl für dich starten. Unter Android klappt es; das ist eine Grenze der Plattform, keine Einstellung.",
   "settingsSyncFinishesExtras": "Extras: records (int), at (Unix-Sekunden)",
   "settingsNeverSendSectionTitle": "Was niemals gesendet wird",
   "settingsNeverSendBody": "Keine Tagesform, kein Strain, kein Schlafwert – auf keiner Plattform. Eine Zahl, die diese App als fehlend (mit Begründung) anzeigen würde, wäre draußen nur noch eine nackte Null. Gesendet werden Infos zur Synchronisierung, keine Messwerte.",
@@ -2701,7 +2650,6 @@
   "devicesOrderNotSaved": "Die Reihenfolge konnte nicht gespeichert werden. Es wurde nichts geändert.",
   "devicesRequestNotSaved": "Die Anfrage konnte nicht gespeichert werden. Bitte versuch es erneut.",
   "ecgTitle": "EKG",
-  "ecgHeartScreener": "Herz-Screener",
   "ecgEntryMeta": "WHOOP MG · vom Band gemeldet",
   "ecgOpen": "Öffnen",
   "ecgTakeEcg": "EKG aufnehmen",
@@ -2897,7 +2845,7 @@
   "supplementSweepHighest": "der höchste Wert seit {count} Tagen",
   "supplementSweepLowest": "der niedrigste Wert seit {count} Tagen",
   "supplementSweepFinding": "{value} – {direction} (üblich: {range})",
-  "supplementSweepPair": "{first} und {second} – beide am selben Tag außerhalb deines üblichen Bereichs. Das ist bemerkenswert, aber kein gemessener Zusammenhang zwischen ihnen",
+  "supplementSweepPair": "{first} und {second}, beides ungewöhnlich am selben Tag. Das eine muss das andere nicht erklären.",
   "supplementProteinShort": "E",
   "supplementCarbsShort": "K",
   "supplementFatShort": "F",
@@ -3198,7 +3146,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "für diesen Tag wurde kein Schlaf bewertet – der Ruhepuls wird nur über ein Schlaffenster gemessen, nie über die Wachzeit.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Baevsky-Stressindex → 0–100; vegetative Anspannung in Ruhe (PRV).",
   "presentationNoReadinessInputsPresentNeverImputed": "Keine Messwerte über Nacht.",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "MET-Wert × dein Gewicht, verfeinert durch die Herzfrequenz – oder nur die Herzfrequenz bei Aktivitäten ohne MET-Wert.",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "Aus Aktivität, Gewicht und Herzfrequenz.",
   "presentationMood": "Stimmung",
   "presentationSleepQuality": "Schlafqualität",
   "presentationHeightCm": "Größe (cm)",
@@ -4331,7 +4279,7 @@
   "homeSleepPctOfAverage": "{pct} % deines Durchschnitts von {avg}",
   "homeSleepPctOfAverageCompact": "{pct} % von Ø {avg}",
   "homeWhySleepShortTitle": "Kürzer als dein Durchschnitt",
-  "homeWhySleepShortBody": "{asleep} geschlafen, {gap} unter deinem Durchschnitt von {avg}.",
+  "homeWhySleepShortBody": "{gap} unter deinem Durchschnitt von {avg}",
   "wellnessHrvLastNight": "HRV letzte Nacht",
   "wellnessOvernightHrv": "Nächtliche HRV",
   "wellnessNoHrvTitle": "Letzte Nacht kein HRV-Wert",
@@ -4913,7 +4861,7 @@
   "coachFaultBusy": "Dein KI-Anbieter ist ausgelastet oder dein Limit ist erreicht. Warte eine Minute und versuche es erneut.\n\n{detail}",
   "coachFaultDown": "Dein KI-Anbieter hat gerade Probleme. Versuche es in ein paar Minuten erneut.\n\n{detail}",
   "coachFaultKey": "Dein KI-Anbieter hat deinen Schlüssel nicht akzeptiert. Prüfe ihn in den Einstellungen.\n\n{detail}",
-  "coachUnread": "Das Modell hat für diese Antwort deine Daten nicht gelesen. Die Zahlen sind nicht deine Messwerte.",
+  "coachUnread": "Manche Zahlen hier stammen vielleicht nicht aus deinen Daten.",
   "coachStarterTrain": "Soll ich heute hart trainieren?",
   "insightsTitle": "Gut zu wissen",
   "insightRestingHrUp": "Ruhepuls seit {days} Nächten {change} bpm höher",
@@ -4939,5 +4887,9 @@
   "settingsGroupDetected": "Für dich erkannt",
   "homeStrainOf21Target": "von 21, Ziel {aim}",
   "homeWhySleptOnly": "Nach {sleep} Schlaf.",
-  "alarmInTime": "in {time}"
+  "alarmInTime": "in {time}",
+  "napsTooLittleRecorded": "An diesem Tag wurde zu wenig aufgezeichnet, um Nickerchen von Ruhe zu unterscheiden.",
+  "startFailedTitle": "OpenStrap konnte nicht starten",
+  "startFailedBody": "Deine Daten sind noch auf diesem Gerät. Es wurde nichts gelöscht.",
+  "startFailedNoError": "Es wurde kein Fehler aufgezeichnet."
 }

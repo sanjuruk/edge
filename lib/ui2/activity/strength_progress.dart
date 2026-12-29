@@ -198,7 +198,7 @@ abstract class _ProgressState<W extends StatefulWidget> extends State<W>
     if (d == null) {
       return const [
         SizedBox(height: S.x8),
-        Center(child: CircularProgressIndicator()),
+        Center(child: CircularProgressIndicator.adaptive()),
       ];
     }
     if (d.isNotEmpty) return null;

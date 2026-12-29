@@ -32,7 +32,10 @@ const _legacy = {
 
 // Unresolved Dart parses Foo() and const Foo() differently.
 String? _widget(ArgumentList args) => switch (args.parent) {
-  InstanceCreationExpression n => n.constructorName.type.name.lexeme,
+  // `const Foo.adaptive()` parses as the type `adaptive` with prefix `Foo`.
+  InstanceCreationExpression n =>
+    (n.constructorName.type.importPrefix?.name ?? n.constructorName.type.name)
+        .lexeme,
   MethodInvocation n
       when const {'adaptive', 'new', 'noSpinner'}.contains(n.methodName.name) =>
     n.target?.toSource().split('.').last,

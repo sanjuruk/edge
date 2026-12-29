@@ -135,6 +135,21 @@ void main() {
     expect(find.text('Your vitals are where they normally sit'), findsOneWidget);
   });
 
+  testWidgets('the illness watch takes "all normal" off the page', (t) async {
+    final d = _d(recovery: 80, slept: 439);
+    final vitals = overnightAgainstUsual(d);
+    await _show(t, UsualSummary(vitals, watching: true));
+    expect(find.byType(Text), findsNothing);
+    expect(verdictReasons(null, d, vitals, watching: true),
+        ['After 7h 19m of sleep.']);
+
+    // One that did leave its range is still named, without "everything else".
+    await _show(
+        t, UsualSummary(overnightAgainstUsual(_d(hrv: 40)), watching: true));
+    expect(find.text('HRV is below your usual'), findsOneWidget);
+    expect(find.byType(Text), findsOneWidget);
+  });
+
   testWidgets('Health says nothing without enough nights', (t) async {
     await _show(t, UsualSummary(overnightAgainstUsual(_d(nights: 13))));
     expect(find.byType(Text), findsNothing);

@@ -863,7 +863,6 @@
   "whatChangedNothingTitle": "Отклонений не обнаружено",
   "whatChangedNothingBody": "Все показатели с достаточной историей находятся в диапазоне ваших предыдущих дней. Это полноценный результат проверки.",
   "whatChangedMethodologyNote": "Сравнение с вашими недавними днями, в ваших единицах, с указанным периодом. Здесь нет причин и диагнозов.",
-  "whatChangedDayLinkTitle": "Что было в этот день",
   "whatChangedDayLinkSub": "Сон, тренировки, питание и записи по времени",
   "whatChangedMonthSection": "Предшествующий месяц",
   "journalFieldErrorNoName": "Введите название",
@@ -1566,7 +1565,7 @@
   "logWorkoutNoActivityByName": "Активность с таким названием не найдена",
   "logFoodTitle": "Записать еду",
   "logFoodClose": "Закрыть",
-  "logFoodIAte": "Приём пищи: {meal}",
+  "logFoodIAte": "Записать: {meal}",
   "@logFoodIAte": {
     "placeholders": {
       "meal": {
@@ -1753,14 +1752,6 @@
   "journalComposeDecrease": "Уменьшить",
   "journalComposeWeightLabel": "Вес",
   "journalComposeNotEntered": "Не указано",
-  "journalComposeEnteredNotMeasured": "{value} · введено вручную, не измерено",
-  "@journalComposeEnteredNotMeasured": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "journalComposeEnterWeight": "Указать вес",
   "journalComposeEnter": "Ввести",
   "journalComposeChange": "Изменить",
@@ -2133,7 +2124,6 @@
     }
   },
   "investigateAlgoVersionLabel": "Версия алгоритма",
-  "investigateWhatHappenedTitle": "Что было в этот день",
   "investigateWhatHappenedSub": "Сон, тренировки, питание и записи по времени",
   "investigateWhichSensorCounted": "Какой датчик подсчитал",
   "investigateStrapPedometer": "браслет · шагомер 100 Гц",
@@ -2461,7 +2451,7 @@
     }
   },
   "metricDetailNoValueYet": "За сегодня значения пока нет.",
-  "metricDetailNoValueYetWiderRanges": "За сегодня значения ещё нет. В более широких периодах выше есть дни с рассчитанными значениями.",
+  "metricDetailNoValueYetWiderRanges": "За сегодня значения ещё нет. Прошлые дни — в периодах выше.",
   "metricDetailNoValueInWindow": "За этот период значений нет.",
   "metricDetailWearBandFix": "Носите устройство ночью для начала ряда",
   "metricDetailHrvNeedsBeatsFix": "Для этого графика нужны интервалы между ударами, записанные ночью; их даёт только устройство, которое записывает удары. Нагрудный датчик записывает только во время тренировок, а многие часы, кольца и браслеты вместо этого сообщают собственную ВСР: она на странице устройства",
@@ -2615,14 +2605,6 @@
   "metricDetailLowest": "Наименьшее",
   "metricDetailTypical": "Обычное",
   "metricDetailHighest": "Наибольшее",
-  "metricDetailFromDaysCount": "По {n} вашим дням.",
-  "@metricDetailFromDaysCount": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailDaysWithWithout": "{withCount, plural, one{{withCount} день} few{{withCount} дня} many{{withCount} дней} other{{withCount} дня}} с записью · {withoutCount} без",
   "@metricDetailDaysWithWithout": {
     "placeholders": {
@@ -2646,7 +2628,7 @@
       }
     }
   },
-  "metricDetailNormalRangeSection": "Ваш обычный диапазон",
+  "metricDetailNormalRangeSection": "За этот период",
   "metricDetailWhatMovesItSection": "Что связано с изменениями",
   "cycleRemoveLogTitle": "Удалить {date}?",
   "@cycleRemoveLogTitle": {
@@ -3417,42 +3399,6 @@
       }
     }
   },
-  "homeSleepPctCompact": "{pct}% от {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct}% от {target} · цель по умолчанию",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct}% от {target} по умолч.",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Низкое восстановление",
   "homeWhyRecoveryPlain": "Восстановление {score} из 100",
   "@homeWhyRecoveryPlain": {
@@ -3464,12 +3410,9 @@
   },
   "homeWhySleepTitle": "Недостаточно сна",
   "homeWhySleepBody": "Оценённый сон был короче вашей потребности.",
-  "homeWhySleepDetail": "Сон {asleep}, на {gap} меньше вашей потребности {need}.",
+  "homeWhySleepDetail": "На {gap} меньше вашей потребности {need}",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -3479,12 +3422,9 @@
     }
   },
   "homeWhyStrainTitle": "Нагрузка выше цели",
-  "homeWhyStrainBody": "Нагрузка {strain}, выше сегодняшней цели {range}.",
+  "homeWhyStrainBody": "Цель на сегодня: {range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -3556,7 +3496,6 @@
   "homeSeeWhatWasMissing": "Посмотреть, чего не хватило",
   "homeAtAGlance": "Краткий обзор",
   "homeTodaysPlan": "План на сегодня",
-  "homeBreakdownTitle": "Ваш день подробно",
   "homeBreakdownSubtitle": "По часам",
   "homeBriefingTitle": "Сводка",
   "homeBriefingSubtitleEmpty": "Нажмите, чтобы составить сводку за сегодня",
@@ -4771,7 +4710,7 @@
   "activityZonesHighestSeenFootnote": "Это наибольшее измеренное значение, а не предел. Оно растёт, когда браслет регистрирует более интенсивную нагрузку. Не пытайтесь специально его проверить.",
   "activityZonesNoZonesTitle": "Зоны пока не определены",
   "activityZonesNoAgeBody": "Границы зон — доли максимального пульса. Без возраста нельзя определить значение, от которого их рассчитывать.",
-  "catalogueZonesWhy": "Границы зон — доли максимального пульса, оценённого по возрасту, а не измеренного у вас.",
+  "catalogueZonesWhy": "По максимальному пульсу, оценённому по возрасту, а не измеренному.",
   "activityZonesNoZonesDefaultBody": "Причина отсутствия границ зон не записана.",
   "activityZonesAddAgeFix": "Укажите возраст в профиле",
   "activityZonesAnchorKarvonen": "По пульсу в покое ({restingHr}, середина последних {restingDays} ночей) и максимальному замеченному ({maxHr}). Стандартные зоны, а не измеренные пороги.",
@@ -4863,7 +4802,7 @@
   "activityPosterFormatPost": "Публикация",
   "activityPosterFormatStory": "История",
   "activitySummaryRpeHeadline": "Насколько тяжело было?",
-  "activitySummaryRpeBody": "Ваша собственная оценка усилия. Это ощущение, а не измерение: оно может отличаться от показателей выше.",
+  "activitySummaryRpeBody": "Ваши ощущения. Они могут отличаться от показателей выше.",
   "activitySummaryRateEffort": "Оценить усилие: {n} из 10",
   "@activitySummaryRateEffort": {
     "placeholders": {
@@ -5211,7 +5150,7 @@
   "activityLiveAllowLocation": "Разрешить геолокацию",
   "activityLiveBestLabel": "Лучшее",
   "activityLiveBodyweightExcludedNote": "Собственный вес — не включён в объём",
-  "activityLiveBodyweightOnly": "только собственный вес",
+  "activityLiveBodyweightOnly": "свой вес",
   "activityLiveBpmUnit": "уд/мин",
   "activityLiveBwAbbrev": "СВ",
   "activityLiveChangeStroke": "Изменить стиль плавания",
@@ -5425,25 +5364,9 @@
     }
   },
   "activityLiveRouteFootnoteNoDistance": "Старт отмечен. Расстояние появится после уточнения координат.",
-  "activityLiveRouteFootnoteWithDistance": "{distance} по записанным координатам.",
-  "@activityLiveRouteFootnoteWithDistance": {
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
   "activityLiveRouteSoFarTitle": "Текущий маршрут",
   "activityLiveSetNumber": "Подход {n}",
   "@activityLiveSetNumber": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
-  "@activityLiveSetsCountSubtitle": {
     "placeholders": {
       "n": {
         "type": "int"
@@ -5463,17 +5386,6 @@
   "activityLiveTimeUnit": "время",
   "activityLiveTryAgain": "Повторить",
   "activityLiveTurnOnLocation": "Включить геолокацию",
-  "activityLiveVolumeSetsSubtitle": "{kg} кг · {n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
-  "@activityLiveVolumeSetsSubtitle": {
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "activityLiveWeightLabel": "Вес",
   "activityLiveWeightRepsLogged": "Записано {kg} кг × {n}",
   "@activityLiveWeightRepsLogged": {
@@ -5770,7 +5682,7 @@
       }
     }
   },
-  "settingsImportBlockOther": "Рост и вес из {store}. Дату рождения и пол прочитать нельзя — они недоступны любому приложению. Укажите их выше вручную.",
+  "settingsImportBlockOther": "Рост и вес из {store}. Возраста и пола там нет, укажите их выше.",
   "@settingsImportBlockOther": {
     "placeholders": {
       "store": {
@@ -5782,7 +5694,6 @@
   "settingsAutomationNavTitle": "Автоматизация",
   "settingsSyncFinishesSectionTitle": "После синхронизации",
   "settingsSyncFinishesAndroidBody": "Приложение отправляет intent, на который может реагировать приложение автоматизации. Используйте действие ниже: оно сообщает, сколько записей пришло и когда.",
-  "settingsSyncFinishesIosBody": "iOS так не умеет: автоматизации «Команд» запускаются только по фиксированным событиям Apple, и приложения не могут их добавить. Это ограничение iOS, а не настройка.",
   "settingsSyncFinishesExtras": "Дополнительные поля: records (int), at (секунды Unix)",
   "settingsNeverSendSectionTitle": "Что никогда не передаётся",
   "settingsNeverSendBody": "Восстановление, нагрузка и оценка сна не передаются ни на одной платформе: отсутствующее значение пришло бы как ноль. Передаются факты о синхронизации, но не измерения.",
@@ -5914,7 +5825,6 @@
   "devicesOrderNotSaved": "Не удалось сохранить порядок. Ничего не изменено.",
   "devicesRequestNotSaved": "Не удалось сохранить запрос. Попробуйте снова.",
   "ecgTitle": "ЭКГ",
-  "ecgHeartScreener": "Проверка ритма сердца",
   "ecgEntryMeta": "WHOOP MG · результат браслета",
   "ecgOpen": "Открыть",
   "ecgTakeEcg": "Снять ЭКГ",
@@ -6445,7 +6355,7 @@
       }
     }
   },
-  "supplementSweepPair": "{first} и {second} — оба показателя вышли за ваш обычный диапазон в один день. Это заслуживает внимания, но связь между ними не измерялась.",
+  "supplementSweepPair": "{first} и {second}: оба необычны в один день, но связь между ними не измерялась.",
   "@supplementSweepPair": {
     "placeholders": {
       "first": {
@@ -6924,7 +6834,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "За этот день сон не рассчитан: пульс в покое измеряется только во время сна, а не в часы бодрствования.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Индекс стресса Баевского → 0–100; напряжение вегетативной нервной системы в покое (PRV).",
   "presentationNoReadinessInputsPresentNeverImputed": "Ночных измерений нет.",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "MET × ваш вес, с уточнением по пульсу; для занятий без значения MET — только по пульсу.",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "По занятию, вашему весу и пульсу.",
   "presentationMood": "Настроение",
   "presentationSleepQuality": "Качество сна",
   "presentationHeightCm": "Рост (см)",
@@ -9807,12 +9717,9 @@
     }
   },
   "homeWhySleepShortTitle": "Меньше вашего среднего",
-  "homeWhySleepShortBody": "{asleep} сна, на {gap} меньше вашего среднего {avg}.",
+  "homeWhySleepShortBody": "На {gap} меньше вашего среднего {avg}",
   "@homeWhySleepShortBody": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -10849,7 +10756,7 @@
       }
     }
   },
-  "coachUnread": "Для этого ответа модель не читала ваши данные, поэтому числа в нём не ваши показатели.",
+  "coachUnread": "Некоторые числа здесь могут быть не из ваших данных.",
   "coachStarterTrain": "Стоит ли мне сегодня тренироваться интенсивно?",
   "insightsTitle": "Стоит знать",
   "insightRestingHrUp": "Пульс в покое выше на {change} уд/мин: {days} {days, plural, few{ночи} other{ночей}} подряд",
@@ -10993,5 +10900,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "napsTooLittleRecorded": "За этот день записано слишком мало, чтобы отличить дневной сон от отдыха.",
+  "startFailedTitle": "Не удалось запустить OpenStrap",
+  "startFailedBody": "Ваши данные остались на этом устройстве. Ничего не удалено.",
+  "startFailedNoError": "Ошибка не записана."
 }
