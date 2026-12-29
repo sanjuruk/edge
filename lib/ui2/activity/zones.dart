@@ -556,7 +556,7 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
             'From the highest heart rate we’ve seen ($max). After ${d.restingMinDays} nights of resting rate (you have ${d.restingDays}), that joins in too.';
       case 'tanaka':
         return l?.activityZonesAnchorTanaka(max ?? 0) ??
-            'From $max bpm, estimated from your age, so it can be 20 bpm out. The zones move once the band sees a hard enough session.';
+            'From $max bpm, estimated from your age. It can be 20 bpm out until the band sees a hard session.';
       case 'manual':
         return l?.activityZonesAnchorManual ??
             'Set by you, not computed — these five thresholds override '

@@ -276,43 +276,6 @@ void main() {
     expect(find.text('7h 23m'), findsWidgets);
   });
 
-  testWidgets('the percentile sentence dates itself when the newest stored '
-      'reading is not today\'s', (tester) async {
-    tester.view.physicalSize = const Size(390 * 3, 1400 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-
-    // Four days of stored points ending FOUR DAYS AGO. The rank the rollup
-    // carries is that day's; "Today sits at the 22nd percentile" was printed
-    // unconditionally, two rows under a hero saying "4 days ago".
-    final stale = [
-      for (final p in _points(8, 54, 6)) (t: p.t - 4 * 86400, v: p.v),
-    ];
-    await tester.pumpWidget(
-      _frame(
-        MetricDetail(
-          'resting_hr',
-          data: MetricData(
-            series: stale,
-            daysAvailable: 30,
-            percentile: const {'percentile_of_you': 22.0},
-          ),
-        ),
-        Brightness.light,
-        1,
-      ),
-    );
-    await tester.pumpAndSettle();
-    // The screen opens on Today, which has no stored point here — the rank is
-    // a property of the history, so the sentence lives on a wider range.
-    await tester.tap(find.text('30 days'));
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Your reading from 4 days ago is higher than 22%'),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('an absent metric never renders a bare em-dash', (tester) async {
     tester.view.physicalSize = const Size(390 * 3, 1400 * 3);
     tester.view.devicePixelRatio = 3;

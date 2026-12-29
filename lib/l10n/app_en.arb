@@ -2331,7 +2331,7 @@
   "@napsEmptyTitle": {
     "description": "Status card title when a judged day detected zero naps."
   },
-  "napsEmptyBody": "Nothing on this day was still enough, for long enough, with the heart-rate dip that goes with sleeping through it.",
+  "napsEmptyBody": "No daytime stretch looked like sleep.",
   "@napsEmptyBody": {
     "description": "Status card body explaining why no naps were detected that day."
   },
@@ -2438,18 +2438,6 @@
   "readinessDetailWhatWentIntoIt": "What went into it",
   "@readinessDetailWhatWentIntoIt": {
     "description": "Section header for the readiness input breakdown (scored or empty-state)."
-  },
-  "readinessDetailInputsFooter": "{used}/{total} inputs. Each one is ranked against your own history — a parallel view of the same inputs, not slices of the number above.",
-  "@readinessDetailInputsFooter": {
-    "description": "Footnote below the breakdown stating how many inputs were used out of the total.",
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
   },
   "readinessDetailBreakdownNoScoreNote": "A looser view of the same four inputs. They don’t add up to today’s score, which is missing for the reason above.",
   "@readinessDetailBreakdownNoScoreNote": {
@@ -2563,11 +2551,11 @@
   "@readinessDetailFromDeviceReadings": {
     "description": "Breakdown row tag on the HRV input when it was the wearable's own RMSSD readings, not beat-derived."
   },
-  "readinessDetailWithinSpread": "yes, within your usual range",
+  "readinessDetailWithinSpread": "in your usual range",
   "@readinessDetailWithinSpread": {
     "description": "Breakdown row tag: the input's change was within the user's usual spread (below the smallest-worthwhile-change threshold)."
   },
-  "readinessDetailOutsideRange": "no, outside your usual range",
+  "readinessDetailOutsideRange": "outside your usual range",
   "@readinessDetailOutsideRange": {
     "description": "Recovery breakdown row answer: the input moved past the smallest change that counts."
   },
@@ -2587,22 +2575,6 @@
         "type": "int"
       }
     }
-  },
-  "readinessDetailAskHrv": "Is your HRV in its usual range?",
-  "@readinessDetailAskHrv": {
-    "description": "Recovery breakdown row, phrased as a plain question: the HRV input."
-  },
-  "readinessDetailAskRhr": "Is your resting heart rate in its usual range?",
-  "@readinessDetailAskRhr": {
-    "description": "Recovery breakdown row, phrased as a plain question: the resting heart rate input."
-  },
-  "readinessDetailAskResp": "Is your breathing rate in its usual range?",
-  "@readinessDetailAskResp": {
-    "description": "Recovery breakdown row, phrased as a plain question: the breathing rate input."
-  },
-  "readinessDetailAskTemp": "Is your skin temperature in its usual range?",
-  "@readinessDetailAskTemp": {
-    "description": "Recovery breakdown row, phrased as a plain question: the skin temperature input."
   },
   "dayStepsTitle": "Steps",
   "@dayStepsTitle": {
@@ -3678,7 +3650,7 @@
   "@logWorkoutNoActivityByName": {
     "description": "Empty-state message when the activity search finds no matches"
   },
-  "logFoodTitle": "Log an eating occasion",
+  "logFoodTitle": "Log food",
   "@logFoodTitle": {
     "description": "Heading of the log-food bottom sheet"
   },
@@ -4028,7 +4000,7 @@
   "@dayTimelineNoTimeNote": {
     "description": "Footnote explaining why untimed notes are not placed on the timeline."
   },
-  "dayTimelinePatternsNote": "Patterns in your own logs, not causes. Two things next to each other here happened near each other, which is all this page claims.",
+  "dayTimelinePatternsNote": "Things that happened near each other, not causes.",
   "@dayTimelinePatternsNote": {
     "description": "Footnote reminding the user the timeline shows adjacency, not causation."
   },
@@ -4243,11 +4215,7 @@
   "@nutritionEmptyTodayTitle": {
     "description": "Nutrition Today tab: title when nothing has been logged today"
   },
-  "nutritionEmptyTodayBody": "One tap is a complete log.",
-  "@nutritionEmptyTodayBody": {
-    "description": "Nutrition Today tab: body text under the empty-today title"
-  },
-  "nutritionLogOccasionFix": "Log an eating occasion",
+  "nutritionLogOccasionFix": "Log food",
   "@nutritionLogOccasionFix": {
     "description": "Nutrition screen: call-to-action button text to log an eating occasion (used in two empty/low-data states)"
   },
@@ -5799,21 +5767,6 @@
   "@metricDetailRangeYear": {
     "description": "Range picker chip: 1-year window, on the metric detail screen."
   },
-  "metricDetailLockedNote": "{label} needs {needed} days of history. You have {have}.",
-  "@metricDetailLockedNote": {
-    "description": "Note under the range picker explaining why a wider range is not yet unlocked.",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "needed": {
-        "type": "int"
-      },
-      "have": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailNotShownTitle": "Not shown as a trend",
   "@metricDetailNotShownTitle": {
     "description": "StatusCard title for a metric that cannot be charted as a trend (e.g. skin temperature)."
@@ -6086,54 +6039,6 @@
     "placeholders": {
       "n": {
         "type": "int"
-      }
-    }
-  },
-  "metricDetailRankToday": "Today is higher than {pct}% of your own days.",
-  "@metricDetailRankToday": {
-    "description": "Where today sits in the user's own history, as the share of their days it is higher than.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankTodayBand": "Today is higher than {pct}% of your own days — {band}.",
-  "@metricDetailRankTodayBand": {
-    "description": "As metricDetailRankToday, plus a qualitative band label.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
-  "metricDetailRankFrom": "Your reading from {date} is higher than {pct}% of your own days.",
-  "@metricDetailRankFrom": {
-    "description": "As metricDetailRankToday, for an older reading on a given date.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankFromBand": "Your reading from {date} is higher than {pct}% of your own days — {band}.",
-  "@metricDetailRankFromBand": {
-    "description": "As metricDetailRankFrom, plus a qualitative band label.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
       }
     }
   },
@@ -10351,7 +10256,7 @@
   "@dayStrainChartTitle": {
     "description": "Chart title above the day's strain-over-time curve"
   },
-  "dayStrainChartFootnote": "Effort above your usual waking pace. It can ease later if you slow back toward that pace. From {drawn} recorded waking minutes.",
+  "dayStrainChartFootnote": "Effort above your usual waking pace, over {drawn} recorded minutes.",
   "@dayStrainChartFootnote": {
     "description": "Footnote under the strain curve chart explaining it tracks effort above baseline pace, not a raw accumulator, so it can dip",
     "placeholders": {
@@ -10398,7 +10303,7 @@
       }
     }
   },
-  "dayStrainZoneFootnoteObserved": "Zone edges are percentages of the highest heart rate we have seen ({maxHr} bpm) — measured, not estimated.",
+  "dayStrainZoneFootnoteObserved": "Based on the highest heart rate we have seen, {maxHr} bpm.",
   "@dayStrainZoneFootnoteObserved": {
     "description": "Footnote under the day's zone bar when only the ceiling is measured",
     "placeholders": {
@@ -10415,7 +10320,7 @@
   "@dayStrainInputsSection": {
     "description": "Section header above the paragraph explaining what the strain score is built from"
   },
-  "dayStrainInputsBase": "How hard your heart worked while awake, by minutes in each heart-rate zone, on a 0–21 scale.",
+  "dayStrainInputsBase": "How hard your heart worked while awake, from 0 to 21.",
   "@dayStrainInputsBase": {
     "description": "First sentence of the day strain 'what this is made of' explanation"
   },
@@ -10544,7 +10449,7 @@
       }
     }
   },
-  "activityZonesAnchorTanaka": "From {maxHr} bpm, estimated from your age, so it can be 20 bpm out. The zones move once the band sees a hard enough session.",
+  "activityZonesAnchorTanaka": "From {maxHr} bpm, estimated from your age. It can be 20 bpm out until the band sees a hard session.",
   "@activityZonesAnchorTanaka": {
     "description": "Explanation of how zone edges were built from an age-estimated maximum heart rate",
     "placeholders": {
@@ -14884,7 +14789,7 @@
   "@supplementThereIsNoScoredNight5d353d": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementTheseRecordingsAreNotStamped66b52f": "These recordings are not stamped with which strap made them, and this number has to be calibrated per strap, so it is withheld rather than guessed.",
+  "supplementTheseRecordingsAreNotStamped66b52f": "We can't tell which band made these recordings.",
   "supplementNoCalibrationForThisDevice": "This number has to be calibrated per device, and there is no calibration for this one yet, so it is withheld rather than guessed.",
   "@supplementTheseRecordingsAreNotStamped66b52f": {
     "description": "Presentation-only text for existing interface, exports or notifications."
@@ -16081,7 +15986,7 @@
   "@dayTimelineZoomNoHr": {
     "description": "Shown in place of the zoomed day chart when the chosen window has no heart rate."
   },
-  "dayTimelineZoomPerMinute": "1-minute averages. Drag the handles to zoom; two hours or less shows every second while it is still kept.",
+  "dayTimelineZoomPerMinute": "Drag the handles to zoom in.",
   "@dayTimelineZoomPerMinute": {
     "description": "Footnote under the day heart-rate chart at per-minute resolution."
   },
@@ -17859,7 +17764,7 @@
     "description": "Steps screen: appended when the paired band is a WHOOP 4.0 and it counted nothing that day, because it has no on-chip step counter"
   },
   "napAutoLogTitle": "Log clear naps automatically",
-  "napAutoLogSub": "A detected nap with strong evidence is added without asking. You can still edit or remove it",
+  "napAutoLogSub": "You can still edit or remove them",
   "napAutoLogSaveFailed": "That setting could not be saved. Try again.",
   "pairSearchDevices": "Search for devices",
   "pairPrimaryCannotBeSensor": "This is already your main band. It cannot also be paired as a workout sensor.",
@@ -21576,5 +21481,17 @@
   "insightWatch": "See if it settles over the next nights",
   "@insightWatch": {
     "description": "Today, insights: the one thing to do about it."
+  },
+  "readinessDetailWeights": "Weights",
+  "@readinessDetailWeights": {
+    "description": "Link beside 'What went into it' on Recovery, and the title of the sheet it opens: how much each input counted."
+  },
+  "readinessDetailWeightsBody": "Each one is set against your own history. They do not add up to the score.",
+  "@readinessDetailWeightsBody": {
+    "description": "Under the list of weights on Recovery."
+  },
+  "supplementNothingCountedSteps": "Nothing counted steps this day.",
+  "@supplementNothingCountedSteps": {
+    "description": "Why a day has no step count."
   }
 }

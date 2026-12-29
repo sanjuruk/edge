@@ -639,9 +639,10 @@ String localizedText(AppLocalizations? l, String text) {
       l.supplementTheRatioOfLowTo817781,
     "There is no resting heart rate from a scored night to measure against." =>
       l.supplementThereIsNoRestingHeart36a9ca,
+    "Nothing counted steps this day." => l.supplementNothingCountedSteps,
     "There is no scored night to read this from." =>
       l.supplementThereIsNoScoredNight5d353d,
-    "These recordings are not stamped with which strap made them, and this number has to be calibrated per strap, so it is withheld rather than guessed." =>
+    "We can't tell which band made these recordings." =>
       l.supplementTheseRecordingsAreNotStamped66b52f,
     "This number has to be calibrated per device, and there is no calibration for this one yet, so it is withheld rather than guessed." =>
       l.supplementNoCalibrationForThisDevice,

@@ -363,8 +363,8 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
         else if (!day.logged)
           StatusCard(
             l?.nutritionEmptyTodayTitle ?? 'Nothing logged today',
-            l?.nutritionEmptyTodayBody ?? 'One tap is a complete log.',
-            fix: l?.nutritionLogOccasionFix ?? 'Log an eating occasion',
+            '',
+            fix: l?.nutritionLogOccasionFix ?? 'Log food',
             icon: LucideIcons.utensils,
             onFix: _logFood,
           )
@@ -827,7 +827,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                         '${data.week.span} days has.'),
         fix: (m?.floorDays ?? 0) > 0 || data.week.counted.isNotEmpty
             ? (l?.nutritionAddNumbersFix ?? 'Add the numbers to an occasion')
-            : (l?.nutritionLogOccasionFix ?? 'Log an eating occasion'),
+            : (l?.nutritionLogOccasionFix ?? 'Log food'),
         icon: LucideIcons.target,
         onFix: _logFood,
       );

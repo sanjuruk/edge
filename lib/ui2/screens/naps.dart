@@ -329,7 +329,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
     }
     return detailScaffold(c, l?.napsTitle ?? 'Naps', [
       const DetectedActivitiesScreen.inline(ActivityKind.nap),
-      ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
+      ...dayNavRow(requestedDay, model.last?.days, showDay),
       detailBody(c, (d) {
         final day = d.day;
         return [
@@ -349,8 +349,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
           StatusCard(
             l?.napsEmptyTitle ?? 'No naps on this day',
             l?.napsEmptyBody ??
-                'Nothing on this day was still enough, for long enough, with the '
-                    'heart-rate dip that goes with sleeping through it.',
+                'No daytime stretch looked like sleep.',
             icon: LucideIcons.sun,
           )
         else ...[

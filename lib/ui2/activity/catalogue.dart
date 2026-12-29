@@ -365,8 +365,8 @@ String zonesWhy(String? source, num? maxHr, [AppLocalizations? l]) => source ==
                   'measured on you.',
         'observed' =>
           l?.dayStrainZoneFootnoteObserved(maxHr.round()) ??
-              'Zone edges are percentages of the highest heart rate we have seen '
-                  '(${maxHr.round()} bpm) — measured, not estimated.',
+              'Based on the highest heart rate we have seen, '
+                  '${maxHr.round()} bpm.',
         _ => zonesWhyFootnote(l),
       };
 

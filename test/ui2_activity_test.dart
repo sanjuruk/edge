@@ -1329,7 +1329,7 @@ void main() {
           wornMin: 1274,
           coveragePct: 89,
           note: 'unknown_device_family:id=none'));
-      expect(find.textContaining('which strap'), findsOneWidget);
+      expect(find.textContaining('which band'), findsOneWidget);
       expect(find.textContaining('Nothing recorded says why'), findsNothing);
 
       // A day the band genuinely never saw is the ONE state where "wear the
@@ -1387,7 +1387,7 @@ void main() {
       expect(find.textContaining('HELD'), findsNothing);
       expect(find.textContaining('Wear your device for your normal hard sessions'),
           findsNothing);
-      expect(find.textContaining('which strap'), findsWidgets);
+      expect(find.textContaining('which band'), findsWidgets);
 
       // Sessions store the activity key; the ceiling names the activity.
       await show(const ZonesData(
