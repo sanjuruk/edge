@@ -214,6 +214,19 @@ class P {
     );
   }
 
+  /// [glass] waiting for something: the same hue without the sheen or the lift,
+  /// so it is plainly there and plainly not ready.
+  BoxDecoration glassOff(Color accent, {bool strong = false}) {
+    final g = glass(accent);
+    return BoxDecoration(
+      color: Color.lerp(g.fill[dark ? 1 : 0], card, .35),
+      border: strong
+          ? Border.all(color: g.ink, width: 1.5)
+          : Border.all(color: g.rim),
+      borderRadius: R.rPill,
+    );
+  }
+
   /// The surface of [glass]: every pressable that stands for a page's action
   /// wears this one. [strong] draws the full outline of Increase Contrast.
   BoxDecoration glassBox(Color accent, {bool strong = false, Color? outline}) {

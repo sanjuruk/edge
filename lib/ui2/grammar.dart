@@ -3129,11 +3129,12 @@ class BigButton extends StatelessWidget {
         : danger
             ? C.red
             : C.green;
-    final ink = off
-        ? p.ink3
-        : soft
-            ? p.glass(hue, label: danger ? C.red : p.ink).ink
-            : p.glass(hue).ink;
+    // A button that waits keeps its hue and a readable label.
+    final ink = soft
+        ? off
+            ? p.ink2
+            : p.glass(hue, label: danger ? C.red : p.ink).ink
+        : p.glass(hue).ink;
     final strong = MediaQuery.highContrastOf(c);
     return Align(
       // As tall as the pill; as wide as the page, so the pill sits centered.
@@ -3147,10 +3148,7 @@ class BigButton extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 168, minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
           decoration: off
-              ? BoxDecoration(
-                  color: p.card2,
-                  border: Border.all(color: strong ? ink : p.line),
-                  borderRadius: R.rPill)
+              ? p.glassOff(hue, strong: strong)
               : p.glassBox(hue, strong: strong, outline: ink),
           child: Row(
             mainAxisSize: MainAxisSize.min,

@@ -56,8 +56,10 @@ void main() {
     expect(pill(t).gradient!.colors, p.glass(C.n400).fill);
     expect(ink(t, 'Go'), p.ink);
     await pump(t, const BigButton('Go'));
+    // Waiting: no sheen, but still green, outlined and readable.
     expect(pill(t).gradient, isNull);
-    expect(ink(t, 'Go'), p.ink3);
+    expect(ink(t, 'Go'), p.glass(C.green).ink);
+    expect((pill(t).border! as Border).top.color, p.glass(C.green).rim);
     // Work in progress is not the same as switched off.
     await pump(t, const BigButton('Go', busy: true));
     expect(pill(t).gradient, isNotNull);
