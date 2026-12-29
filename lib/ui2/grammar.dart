@@ -3145,6 +3145,10 @@ class ChartFrame extends StatelessWidget {
   /// What [child] itself keeps beside its plot, such as a column of lane
   /// names: [xLabels] stay under the plot.
   final EdgeInsets xInsets;
+
+  /// One label per bar: each sits under the middle of its slot. A line's end
+  /// points are on the edges, and so are its end labels.
+  final bool xSlots;
   final List<(String, Color)> legend;
   final String? footnote;
 
@@ -3193,6 +3197,7 @@ class ChartFrame extends StatelessWidget {
     this.yAxis,
     this.xLabels = const [],
     this.xInsets = EdgeInsets.zero,
+    this.xSlots = false,
     this.legend = const [],
     this.footnote,
     this.empty,
@@ -3492,7 +3497,9 @@ class ChartFrame extends StatelessWidget {
                         child: Text(
                           xLabels[i],
                           style: tick,
-                          textAlign: i == 0
+                          textAlign: xSlots
+                              ? TextAlign.center
+                              : i == 0
                               ? TextAlign.start
                               : i == xLabels.length - 1
                               ? TextAlign.end

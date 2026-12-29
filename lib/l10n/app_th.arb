@@ -9213,7 +9213,7 @@
   "@workoutTrimpUnit": {
     "description": "Chart unit label, training-impulse acronym"
   },
-  "workoutDailyLoadFootnoteIntro": "คะแนนหัวใจไม่จำกัดเพดาน คำนวณจากนาทีในแต่ละ HR Zone โดย Zone ที่หนักกว่ามีน้ำหนักมากกว่า ส่วน Strain ใช้อัตราการเต้นหัวใจเดียวกันแสดงในช่วง 0–21 ",
+  "workoutDailyLoadFootnoteIntro": "คะแนนหัวใจไม่จำกัดเพดาน คำนวณจากนาทีในแต่ละ HR Zone โดย Zone ที่หนักกว่ามีน้ำหนักมากกว่า ส่วน Strain ใช้อัตราการเต้นหัวใจเดียวกันแสดงในช่วง 0–21 โดยนับเฉพาะส่วนที่สูงกว่าระดับปกติของคุณตอนตื่น จึงอาจเป็น 0 ในวันที่มีคะแนนตรงนี้ ",
   "@workoutDailyLoadFootnoteIntro": {
     "description": "First sentence of the daily load chart footnote"
   },
@@ -9335,7 +9335,7 @@
   "@workoutStartWorkoutFix": {
     "description": "Fix action label on the empty History state"
   },
-  "workoutTrackedLabel": "ติดตามแล้ว",
+  "workoutTrackedLabel": "บันทึกที่นี่",
   "@workoutTrackedLabel": {
     "description": "Summary stat tile label, total sessions tracked"
   },
@@ -18513,5 +18513,6 @@
   "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ",
   "homeKeepStrainUnder": "รักษา Strain ให้ต่ำกว่า {high}",
   "homeStrainNow": "ตอนนี้ {value}",
-  "homeOptionalToday": "วันนี้ไม่บังคับ"
+  "homeOptionalToday": "วันนี้ไม่บังคับ",
+  "workoutLoadInfo": "สมรรถภาพคือค่าเฉลี่ยการทำงานของหัวใจใน 42 วัน ส่วนความล้าคือค่าเดียวกันใน 7 วัน ความพร้อมคือสมรรถภาพลบความล้า สูงกว่า +5: สดชื่น, +5 ถึง −10: คงที่, −10 ถึง −30: กำลังพัฒนา, ต่ำกว่า −30: ฝึกเกินการฟื้นตัว"
 }

@@ -1943,7 +1943,7 @@
   "workoutFitnessLabel": "फिटनेस",
   "workoutDailyLoadTitle": "दैनिक लोड",
   "workoutTrimpUnit": "TRIMP",
-  "workoutDailyLoadFootnoteIntro": "बिना सीमा वाले हार्ट पॉइंट: हर हार्ट-रेट ज़ोन में बिताए मिनट, जिनमें कठिन ज़ोन ज़्यादा गिने जाते हैं। स्ट्रेन इसी हार्ट रेट को 0–21 के पैमाने पर पढ़ता है। ",
+  "workoutDailyLoadFootnoteIntro": "बिना सीमा वाले हार्ट पॉइंट: हर हार्ट-रेट ज़ोन में बिताए मिनट, जिनमें कठिन ज़ोन ज़्यादा गिने जाते हैं। स्ट्रेन इसी हार्ट रेट को 0–21 के पैमाने पर पढ़ता है। यह केवल आपके जागने के सामान्य स्तर से ऊपर का हिस्सा गिनता है, इसलिए यहाँ पॉइंट होने पर भी यह 0 हो सकता है। ",
   "workoutDailyLoadAllDays": "पिछले सात दिन।",
   "workoutDailyLoadPartialDays": "पिछले सात दिनों में से {days} दिनों का आँकड़ा मिला।",
   "workoutFatigueLabel": "थकान",
@@ -1970,7 +1970,7 @@
   "workoutNoSessionsTitle": "अभी तक कोई सेशन दर्ज नहीं",
   "workoutNoSessionsBody": "जैसे ही आप कोई सेशन शुरू करेंगे, वह यहाँ दिखेगा।",
   "workoutStartWorkoutFix": "वर्कआउट शुरू करें",
-  "workoutTrackedLabel": "ट्रैक किए गए",
+  "workoutTrackedLabel": "यहाँ रिकॉर्ड किए गए",
   "workoutWeeklyLoadLabel": "साप्ताहिक लोड",
   "workoutNoneLabel": "कोई नहीं",
   "workoutImportedThisWeekNote": "इस सप्ताह के {count} सेशन {storeName} से आए। ये यहाँ गिने जाते हैं, पर साप्ताहिक लोड में शामिल नहीं होते—इम्पोर्ट किए गए वर्कआउट में हार्ट-रेट ट्रेस नहीं होता, और उसके बिना लोड का आँकड़ा गढ़ा हुआ होगा।",
@@ -4912,5 +4912,6 @@
   "sleepDetailBarExplainNights": "यह पट्टी आपकी पिछली {n} रातों के बीच के आधे हिस्से को दर्शाती है।",
   "homeKeepStrainUnder": "स्ट्रेन {high} से नीचे रखें",
   "homeStrainNow": "अभी {value}",
-  "homeOptionalToday": "आज वैकल्पिक"
+  "homeOptionalToday": "आज वैकल्पिक",
+  "workoutLoadInfo": "फिटनेस 42 दिनों का आपका औसत हार्ट एफ़र्ट है, और थकान वही 7 दिनों का। फ़ॉर्म यानी फिटनेस में से थकान घटाकर। +5 से ऊपर: तरोताज़ा। +5 से −10: स्थिर। −10 से −30: बढ़ रहा है। −30 से नीचे: ओवररीचिंग।"
 }

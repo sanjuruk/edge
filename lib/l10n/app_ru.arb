@@ -3783,10 +3783,10 @@
   "wellnessNoStressTitle": "Нет показателя стресса за прошлую ночь",
   "wellnessNoStressBody": "Стресс оценивается по межударным интервалам во время ночного отдыха. Прошлой ночью оценка не получена.",
   "wellnessAutonomicTension": "Уровень стресса",
-  "wellnessStressLevelLow": "низкий",
-  "wellnessStressLevelNormal": "обычный",
-  "wellnessStressLevelElevated": "повышенный",
-  "wellnessStressLevelHigh": "высокий",
+  "wellnessStressLevelLow": "Низкий",
+  "wellnessStressLevelNormal": "Обычный",
+  "wellnessStressLevelElevated": "Повышенный",
+  "wellnessStressLevelHigh": "Высокий",
   "wellnessJournalDefaultSubtitle": "Всё, что хотите запомнить о сегодняшнем дне",
   "wellnessJournalSubtitleShort": "{fields} и заметка",
   "@wellnessJournalSubtitleShort": {
@@ -4505,7 +4505,7 @@
   "workoutFitnessLabel": "тренированность",
   "workoutDailyLoadTitle": "Нагрузка на сердце по дням",
   "workoutTrimpUnit": "баллы",
-  "workoutDailyLoadFootnoteIntro": "Очки нагрузки на сердце без верхнего предела: минуты в каждой зоне пульса, более высокие зоны весят больше. Нагрузка за день показывает тот же пульс по шкале 0–21. ",
+  "workoutDailyLoadFootnoteIntro": "Очки нагрузки на сердце без верхнего предела: минуты в каждой зоне пульса, более высокие зоны весят больше. Нагрузка за день показывает тот же пульс по шкале 0–21. Она учитывает только то, что выше вашего обычного уровня при бодрствовании, поэтому может быть 0 в день, когда здесь есть баллы. ",
   "workoutDailyLoadAllDays": "Последние семь дней.",
   "workoutDailyLoadPartialDays": "Значение получено за {days} из последних семи дней.",
   "@workoutDailyLoadPartialDays": {
@@ -4560,7 +4560,7 @@
   "workoutNoSessionsTitle": "Тренировок пока нет",
   "workoutNoSessionsBody": "Тренировки появятся здесь после запуска.",
   "workoutStartWorkoutFix": "Начать тренировку",
-  "workoutTrackedLabel": "Отслеживаемые",
+  "workoutTrackedLabel": "Записано здесь",
   "workoutWeeklyLoadLabel": "Недельная нагрузка",
   "workoutNoneLabel": "Нет",
   "workoutImportedThisWeekNote": "Тренировок из {storeName} за неделю: {count}. Здесь они учтены, но не в недельной нагрузке: они пришли без пульса.",
@@ -10847,5 +10847,6 @@
       }
     }
   },
-  "homeOptionalToday": "Сегодня по желанию"
+  "homeOptionalToday": "Сегодня по желанию",
+  "workoutLoadInfo": "Тренированность — это средняя нагрузка на сердце за 42 дня, усталость — то же за 7 дней. Форма — это тренированность минус усталость. Выше +5: свежесть. От +5 до −10: стабильно. От −10 до −30: наращивание. Ниже −30: перенапряжение."
 }

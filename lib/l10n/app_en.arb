@@ -8368,19 +8368,19 @@
   "@wellnessAutonomicTension": {
     "description": "Label on the stress signal card"
   },
-  "wellnessStressLevelLow": "low",
+  "wellnessStressLevelLow": "Low",
   "@wellnessStressLevelLow": {
     "description": "Stress card sub-label: the 'low' band (shown uppercased)"
   },
-  "wellnessStressLevelNormal": "normal",
+  "wellnessStressLevelNormal": "Normal",
   "@wellnessStressLevelNormal": {
     "description": "Stress card sub-label: the 'normal' band (shown uppercased)"
   },
-  "wellnessStressLevelElevated": "elevated",
+  "wellnessStressLevelElevated": "Elevated",
   "@wellnessStressLevelElevated": {
     "description": "Stress card sub-label: the 'elevated' band (shown uppercased)"
   },
-  "wellnessStressLevelHigh": "high",
+  "wellnessStressLevelHigh": "High",
   "@wellnessStressLevelHigh": {
     "description": "Stress card sub-label: the 'high' band (shown uppercased)"
   },
@@ -9792,7 +9792,7 @@
   "@workoutTrimpUnit": {
     "description": "Chart unit label, training-impulse acronym"
   },
-  "workoutDailyLoadFootnoteIntro": "Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. ",
+  "workoutDailyLoadFootnoteIntro": "Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. It counts only what is above your usual waking level, so it can be 0 on a day with points here. ",
   "@workoutDailyLoadFootnoteIntro": {
     "description": "First sentence of the daily load chart footnote"
   },
@@ -9920,7 +9920,7 @@
   "@workoutStartWorkoutFix": {
     "description": "Fix action label on the empty History state"
   },
-  "workoutTrackedLabel": "Tracked",
+  "workoutTrackedLabel": "Recorded here",
   "@workoutTrackedLabel": {
     "description": "Summary stat tile label, total sessions tracked"
   },
@@ -21315,5 +21315,9 @@
   "homeOptionalToday": "Optional today",
   "@homeOptionalToday": {
     "description": "Beside the step goal on a day Recovery says to rest."
+  },
+  "workoutLoadInfo": "Fitness is your average heart effort over 42 days, and fatigue the same over 7 days. Form is fitness minus fatigue. Above +5 is fresh, +5 to −10 steady, −10 to −30 building, and below −30 overreaching.",
+  "@workoutLoadInfo": {
+    "description": "Info sheet on the Training load card: what fitness, fatigue and form are, and what each level of form is called. The level names match workoutFormFresh, Steady, Building and Overreaching."
   }
 }

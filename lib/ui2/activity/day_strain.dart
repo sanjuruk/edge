@@ -477,7 +477,6 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
           child: ZoneRows(
             [for (final v in z) v.toDouble()],
             lowerBpm: d.zoneLowerBpm,
-            title: l?.dayStrainZonesChartTitle ?? 'Time in zones',
             // TS-03/TS-04 — the edges, and where THIS day's came from. Stated
             // per day, not as a standing hedge: the same screen tomorrow can be
             // banded on a measured ceiling, and a footnote that still said

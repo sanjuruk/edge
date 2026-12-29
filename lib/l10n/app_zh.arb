@@ -1943,7 +1943,7 @@
   "workoutFitnessLabel": "体能",
   "workoutDailyLoadTitle": "每日心率负荷",
   "workoutTrimpUnit": "积分",
-  "workoutDailyLoadFootnoteIntro": "不设上限的心率积分：在各心率区间的分钟数，区间越高计分越多。消耗读取同样的心率，但以 0–21 计分。",
+  "workoutDailyLoadFootnoteIntro": "不设上限的心率积分：在各心率区间的分钟数，区间越高计分越多。消耗读取同样的心率，但以 0–21 计分。它只计算高于你平时清醒水平的部分，所以这里有积分的日子它也可能是 0。",
   "workoutDailyLoadAllDays": "过去七天。",
   "workoutDailyLoadPartialDays": "过去七天中有 {days} 天产生了数据。",
   "workoutFatigueLabel": "疲劳",
@@ -1970,7 +1970,7 @@
   "workoutNoSessionsTitle": "还没有训练记录",
   "workoutNoSessionsBody": "开始一次训练后，记录会显示在这里。",
   "workoutStartWorkoutFix": "开始训练",
-  "workoutTrackedLabel": "已记录",
+  "workoutTrackedLabel": "本应用记录",
   "workoutWeeklyLoadLabel": "本周负荷",
   "workoutNoneLabel": "无",
   "workoutImportedThisWeekNote": "本周有 {count} 次训练来自 {storeName}。它们计入这里，但不计入每周负荷——导入的训练没有心率轨迹，若据此编造负荷数值并不真实。",
@@ -4912,5 +4912,6 @@
   "sleepDetailBarExplainNights": "此条形表示你最近 {n} 晚数据的中间一半范围。",
   "homeKeepStrainUnder": "将消耗值保持在 {high} 以下",
   "homeStrainNow": "当前 {value}",
-  "homeOptionalToday": "今天可选"
+  "homeOptionalToday": "今天可选",
+  "workoutLoadInfo": "体能是 42 天的平均心脏负荷，疲劳是 7 天的平均值。状态等于体能减去疲劳。高于 +5：充沛；+5 至 −10：稳定；−10 至 −30：上升中；低于 −30：过度训练。"
 }
