@@ -10685,7 +10685,6 @@
   "planStrainUnder": "Держать нагрузку ниже",
   "planBedBy": "Лечь до",
   "planSleepNeed": "Нужно сна",
-  "askAboutDay": "Спросите о своём дне",
   "activityStrainToGo": "До цели {aim} осталось {left}",
   "@activityStrainToGo": {
     "placeholders": {
@@ -10904,5 +10903,7 @@
   "napsTooLittleRecorded": "За этот день записано слишком мало, чтобы отличить дневной сон от отдыха.",
   "startFailedTitle": "Не удалось запустить OpenStrap",
   "startFailedBody": "Ваши данные остались на этом устройстве. Ничего не удалено.",
-  "startFailedNoError": "Ошибка не записана."
+  "startFailedNoError": "Ошибка не записана.",
+  "coachStarterTraining": "Как прошли мои тренировки на этой неделе?",
+  "askCoachMetric": "{metric}: как это по сравнению с обычным?"
 }

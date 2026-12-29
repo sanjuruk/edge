@@ -82,7 +82,7 @@ Guide _setupGuide() {
           target: setup,
           anchor: setup,
           action: GuideAction.tap,
-          caption: fnText((_) => 'Tap **Set up the coach** on Today.'),
+          caption: fnText((_) => 'Tap the coach button beside the tabs.'),
         ),
         GuideStep(
           id: 'choose-provider',
@@ -213,7 +213,8 @@ void main() {
       expect(started, isA<GuideStarted>());
       final run = (started as GuideStarted).run;
       await capture.frames(18);
-      await capture.tap(find.text('Set up the coach'), scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.bySemanticsLabel('Set up the coach'));
+      await capture.frames(12);
 
       final screen = find.byType(CoachSetup);
       expect(screen, findsOneWidget);

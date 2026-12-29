@@ -1032,7 +1032,6 @@ Map<String, Widget> extraCases() => {
         Insight(InsightKind.restingHrUp, 6, 3, InsightAdvice.easyToday),
         Insight(InsightKind.sleepLate, 68, 4, InsightAdvice.bed),
       ], bedtime: 1365),
-      'ask_bar': const AskBar(),
       'ask_chip': AskChip('How has my sleep been this week?', onTap: () {}),
       'info_button': const InfoButton(
           'Stages', 'Each stage is a range, narrower the better we saw it.'),

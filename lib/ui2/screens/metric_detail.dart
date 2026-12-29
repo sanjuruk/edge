@@ -28,6 +28,7 @@ import '../../state/locale_controller.dart';
 import '../../state/app_state.dart';
 import '../ui2.dart';
 import 'advanced.dart';
+import 'coach.dart' show AskCoachRow;
 import 'day_steps.dart';
 import 'detail_load.dart';
 import 'home_screen.dart';
@@ -1065,6 +1066,8 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         if (d.movers.isNotEmpty)
           Section(l?.metricDetailWhatMovesItSection ?? 'What moves it',
               _movers(c, d.movers)),
+        AskCoachRow(l?.askCoachMetric(uiText(c, spec.title)) ??
+            '${spec.title}: how does this compare with my usual?'),
         const SizedBox(height: S.x5),
         // Steps are the one metric assembled from SPANS of the day, each
         // counted by a different sensor. That breakdown is a day's worth of

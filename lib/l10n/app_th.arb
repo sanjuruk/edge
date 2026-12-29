@@ -18175,7 +18175,6 @@
   "planStrainUnder": "รักษา Strain ให้ต่ำกว่า",
   "planBedBy": "เข้านอนก่อน",
   "planSleepNeed": "การนอนที่ต้องการ",
-  "askAboutDay": "ถามเกี่ยวกับวันของคุณ",
   "activityStrainToGo": "อีก {left} ถึงเป้าหมาย {aim}",
   "activityStrainPast": "ถึงเป้าหมาย {aim} แล้ว",
   "activitySessions": "เซสชัน",
@@ -18270,5 +18269,7 @@
   "napsTooLittleRecorded": "วันนี้บันทึกข้อมูลไว้น้อยเกินไปที่จะแยกการงีบออกจากการพัก",
   "startFailedTitle": "เปิด OpenStrap ไม่สำเร็จ",
   "startFailedBody": "ข้อมูลของคุณยังอยู่ในอุปกรณ์นี้ ไม่มีอะไรถูกลบ",
-  "startFailedNoError": "ไม่มีการบันทึกข้อผิดพลาด"
+  "startFailedNoError": "ไม่มีการบันทึกข้อผิดพลาด",
+  "coachStarterTraining": "สัปดาห์นี้การฝึกของฉันเป็นอย่างไรบ้าง",
+  "askCoachMetric": "{metric}: เทียบกับปกติของฉันแล้วเป็นอย่างไร"
 }

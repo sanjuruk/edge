@@ -4835,7 +4835,6 @@
   "planStrainUnder": "Strain unter",
   "planBedBy": "Ins Bett bis",
   "planSleepNeed": "Schlafbedarf",
-  "askAboutDay": "Frag etwas zu deinem Tag",
   "activityStrainToGo": "Noch {left} bis zu deinem Ziel von {aim}",
   "activityStrainPast": "Ziel von {aim} erreicht",
   "activitySessions": "Einheiten",
@@ -4891,5 +4890,7 @@
   "napsTooLittleRecorded": "An diesem Tag wurde zu wenig aufgezeichnet, um Nickerchen von Ruhe zu unterscheiden.",
   "startFailedTitle": "OpenStrap konnte nicht starten",
   "startFailedBody": "Deine Daten sind noch auf diesem Gerät. Es wurde nichts gelöscht.",
-  "startFailedNoError": "Es wurde kein Fehler aufgezeichnet."
+  "startFailedNoError": "Es wurde kein Fehler aufgezeichnet.",
+  "coachStarterTraining": "Wie war mein Training diese Woche?",
+  "askCoachMetric": "{metric}: Wie ist das im Vergleich zu sonst?"
 }
