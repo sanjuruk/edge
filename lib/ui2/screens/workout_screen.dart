@@ -52,7 +52,7 @@ import '../activity/summary.dart';
 import '../activity/zones.dart' show ZonesDetail;
 import 'slot_scrub.dart';
 import '../charts.dart';
-import '../profile/profile.dart' show ProfileAvatar, SetRow;
+import '../profile/profile.dart' show ProfileAvatar, SetRow, goto, settingsGroup;
 import '../grammar.dart';
 import '../guides/help_entry.dart';
 import '../revision.dart';
@@ -401,26 +401,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
       ),
       // Steps and food, which used to be a Home tile and a tab of their own.
       // Doors, not cards: the numbers live one tap down.
-      Section(
-        loc?.activityStepsFoodTitle ?? 'Steps and food',
-        Column(children: [
-          detailLinkRow(
-              c,
-              LucideIcons.footprints,
-              loc?.homeSteps ?? 'Steps',
-              loc?.activityStepsSub ?? 'Today and every day before it',
-              () => Navigator.of(c).push(MaterialPageRoute<void>(
-                  builder: (_) => const MetricDetail('steps')))),
-          const SizedBox(height: S.x3),
-          detailLinkRow(
-              c,
-              LucideIcons.utensils,
-              loc?.nutritionTitle ?? 'Nutrition',
-              loc?.activityNutritionSub ?? 'Log food and see today\'s protein',
-              () => Navigator.of(c).push(MaterialPageRoute<void>(
-                  builder: (_) => const NutritionScreen(page: true)))),
-        ]),
-      ),
+      settingsGroup(c, loc?.activityStepsFoodTitle ?? 'Steps and food', [
+        SetRow(LucideIcons.footprints, C.green, loc?.homeSteps ?? 'Steps',
+            sub: loc?.activityStepsSub ?? 'Today and every day before it',
+            onTap: () => goto(c, const MetricDetail('steps'))),
+        SetRow(LucideIcons.utensils, C.orange,
+            loc?.nutritionTitle ?? 'Nutrition',
+            sub: loc?.activityNutritionSub ??
+                'Log food and see today\'s protein',
+            onTap: () => goto(c, const NutritionScreen(page: true))),
+      ]),
     ];
   }
 
@@ -444,6 +434,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         label: title,
         color: p.on(C.orange),
         format: (v) => '${v.round()} $unit',
+        cell: (unit, (v) => '${v.round()}'),
         builder: (c, pick, scrub, panel) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -451,6 +442,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               title: title,
               unit: unit,
               height: 88,
+              xSlots: true,
+              section: _model.key,
               yAxis: axis,
               xLabels: [
                 for (var i = 6; i >= 0; i--)
@@ -609,6 +602,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                 title: title,
                 unit: 'min',
                 height: 88,
+                xSlots: true,
+                section: _model.key,
                 yAxis: axis,
                 xLabels: [
                   for (var i = 6; i >= 0; i--)
@@ -720,6 +715,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                   child: Pill(
                       _form(c, ld.tsb!), ld.tsb! >= 0 ? C.green : C.orange),
                 ),
+              const SizedBox(width: S.x2),
+              InfoButton(
+                  loc?.workoutTrainingLoad ?? 'Training load',
+                  loc?.workoutLoadInfo ??
+                      'Fitness is your average heart effort over 42 days, and '
+                          'fatigue the same over 7 days. Form is fitness minus '
+                          'fatigue. Above +5 is fresh, +5 to −10 steady, −10 to '
+                          '−30 building, and below −30 overreaching.'),
             ]),
         if (d.trimp7.any((v) => v != null)) ...[
           const SizedBox(height: S.x4),
@@ -736,6 +739,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               label: title,
               color: p.on(C.purple),
               format: (v) => '${v.round()} $unit',
+              cell: (unit, (v) => '${v.round()}'),
               builder: (c, pick, scrub, panel) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -743,6 +747,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                     title: title,
                     unit: unit,
                     height: 88,
+                    xSlots: true,
+                    section: _model.key,
                     yAxis: axis,
                     // Seven slots, seven real dates. A day with nothing keeps
                     // its place and its letter, and draws as the gap it is.
@@ -751,14 +757,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                         _weekdayLetter(
                             c, DateTime(end.year, end.month, end.day - i)),
                     ],
-                    footnote: (loc?.workoutDailyLoadFootnoteIntro ??
-                            'Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. ') +
-                        (days == 7
-                            ? (loc?.workoutDailyLoadAllDays ??
-                                'Last seven days.')
-                            : (loc?.workoutDailyLoadPartialDays(days) ??
-                                '$days of the last '
-                                    'seven days produced a figure.')),
                     series: d.trimp7,
                     child: scrub(CustomPaint(
                       size: Size.infinite,
@@ -771,7 +769,24 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                           t: animate(c, 1)),
                     )),
                   ),
-                  const SizedBox(height: S.x3),
+                  Row(children: [
+                    Expanded(
+                      child: Text(
+                          days == 7
+                              ? (loc?.workoutDailyLoadAllDays ??
+                                  'Last seven days.')
+                              : (loc?.workoutDailyLoadPartialDays(days) ??
+                                  '$days of the last '
+                                      'seven days produced a figure.'),
+                          style: F.cap.copyWith(color: p.ink3)),
+                    ),
+                    InfoButton(
+                        title,
+                        (loc?.workoutDailyLoadFootnoteIntro ??
+                                'Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. It counts only what is above your usual waking level, so it can be 0 on a day with points here. ')
+                            .trim()),
+                  ]),
+                  const SizedBox(height: S.x2),
                   panel,
                 ],
               ),
@@ -886,7 +901,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     final loc = AppLocalizations.of(c);
     return Row(children: [
         Expanded(child: _sum(p, '${d.workoutsTracked ?? d.workouts.length}',
-            loc?.workoutTrackedLabel ?? 'Tracked')),
+            loc?.workoutTrackedLabel ?? 'Recorded here')),
         const SizedBox(width: S.x3),
         Expanded(child: _sum(p, '${d.weekCount}',
             loc?.workoutThisWeek ?? 'This week')),

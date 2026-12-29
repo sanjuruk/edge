@@ -108,6 +108,6 @@ void main() {
     bars: true,
     scrubbed: 6 - _scrubbedBack,
     gap: 6 - _gapBack,
-    valueAt: (slot) => '^${20 + 10 * slot}points',
+    valueAt: (slot) => '^${20 + 10 * slot}',
   ));
 }

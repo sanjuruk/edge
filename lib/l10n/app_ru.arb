@@ -1230,8 +1230,8 @@
   "driverBreakdownContributionNotReported": "вклад не указан",
   "driverBreakdownRelativeUncalibrated": "относительное, без калибровки",
   "driverBreakdownWithinUsualSpread": "в пределах обычного разброса",
-  "driverBreakdownBiggerThanNoise": "больше погрешности измерений",
-  "driverBreakdownSmallerThanNoise": "за пределами обычного разброса, но может объясняться погрешностью измерений",
+  "driverBreakdownBiggerThanNoise": "заметно вне вашей нормы",
+  "driverBreakdownSmallerThanNoise": "немного вне вашей нормы",
   "driverBreakdownWhatHelped": "Что помогло",
   "driverBreakdownWhatHeldYouBack": "Что мешало",
   "driverBreakdownNeither": "Без заметного влияния",
@@ -2073,7 +2073,7 @@
   },
   "coachErrorTitle": "Не удалось выполнить запрос",
   "coachInputHint": "Спросите о своём здоровье…",
-  "coachIntroBody": "Спрашивайте обо всём, что измеряет приложение. Помощник может записывать питание, воду, тренировки, дозы и самочувствие — всегда после вашего подтверждения.",
+  "coachIntroBody": "Спросите о своих показателях или запишите что-нибудь. Перед сохранением всегда будет вопрос.",
   "coachKeychainRefused": "Хранилище ключей отклонило ключ: {error}",
   "@coachKeychainRefused": {
     "placeholders": {
@@ -3024,7 +3024,6 @@
   "healthRowStress": "Стресс",
   "healthRowRespRate": "Частота дыхания",
   "healthSubOvernight": "Ночью",
-  "healthSubRmssdAsleep": "ВСР во сне",
   "healthSubLastNight": "Прошлая ночь",
   "healthSubAsleep": "Сон",
   "healthNoMetric": "Нет данных: {name}",
@@ -3162,25 +3161,6 @@
   "healthDeepDivesTitle": "Подробный разбор",
   "healthHeartRateVariability": "Вариабельность сердечного ритма",
   "healthTimeFrequencyNonLinear": "Временные, частотные и нелинейные показатели",
-  "healthRmssdOfLastNights": "ВСР, {have} из последних {days} ночей",
-  "@healthRmssdOfLastNights": {
-    "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "healthNightsAgo": "{n} ночей назад",
-  "@healthNightsAgo": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "healthOneNightNotTrend": "Одной ночи недостаточно для динамики",
   "healthMeasuresWithHistory": "Показатели с историей на этом устройстве",
   "healthEachOneOpens": "Каждый показатель открывает график, ваш диапазон и объяснение расчёта.",
@@ -3803,10 +3783,10 @@
   "wellnessNoStressTitle": "Нет показателя стресса за прошлую ночь",
   "wellnessNoStressBody": "Стресс оценивается по межударным интервалам во время ночного отдыха. Прошлой ночью оценка не получена.",
   "wellnessAutonomicTension": "Уровень стресса",
-  "wellnessStressLevelLow": "низкий",
-  "wellnessStressLevelNormal": "обычный",
-  "wellnessStressLevelElevated": "повышенный",
-  "wellnessStressLevelHigh": "высокий",
+  "wellnessStressLevelLow": "Низкий",
+  "wellnessStressLevelNormal": "Обычный",
+  "wellnessStressLevelElevated": "Повышенный",
+  "wellnessStressLevelHigh": "Высокий",
   "wellnessJournalDefaultSubtitle": "Всё, что хотите запомнить о сегодняшнем дне",
   "wellnessJournalSubtitleShort": "{fields} и заметка",
   "@wellnessJournalSubtitleShort": {
@@ -3847,9 +3827,7 @@
     }
   },
   "wellnessSeeWhatLastNightCost": "Посмотреть влияние прошлой ночи",
-  "wellnessWhatChargedAndDrained": "Что помогло восстановиться и что мешало",
-  "wellnessNoDriversTitle": "Разбор восстановления пока недоступен",
-  "wellnessNoDriversBody": "Нужно достаточно ночей, чтобы определить ваш обычный уровень.",
+  "wellnessWhatChargedAndDrained": "Что повлияло на восстановление",
   "wellnessSleepNeedTonight": "Потребность во сне на эту ночь",
   "wellnessNoSleepNeedTitle": "Потребность во сне ещё не определена",
   "wellnessNoSleepNeedBody": "В записях нет объяснения, почему отсутствует потребность на эту ночь.",
@@ -4333,7 +4311,6 @@
   "sleepDetailHrv": "ВСР",
   "sleepDetailBreathing": "Дыхание",
   "sleepDetailTemp": "Температура",
-  "sleepDetailTempRelative": "Темп. (отн.)",
   "sleepDetailNotMeasuredCap": "Не измерено",
   "sleepDetailNoSignalAtMoment": "В этот момент сигнал не записан.",
   "sleepDetailStageAwake": "Бодрствование",
@@ -4380,7 +4357,6 @@
       }
     }
   },
-  "sleepDetailBarExplain": "Полоса охватывает среднюю половину ваших ночей.",
   "sleepDetailLessThanAny": "{noun}: {value} — меньше, чем в любой из последних {count} ночей; минимум был {lowest}.",
   "@sleepDetailLessThanAny": {
     "placeholders": {
@@ -4427,12 +4403,10 @@
       }
     }
   },
-  "sleepDetailNothingStoodOut": "Отклонений не обнаружено.",
   "sleepDetailSleepingHr": "ПУЛЬС ВО СНЕ",
   "sleepDetailLowest": "МИНИМУМ",
   "sleepDetailBreathingCaps": "ДЫХАНИЕ",
   "sleepDetailSkinTemp": "Температура кожи",
-  "sleepDetailSleepNeedNotEstablished": "Потребность во сне не определена",
   "sleepDetailYourNeedIs": "Ваша потребность — {need}",
   "@sleepDetailYourNeedIs": {
     "placeholders": {
@@ -4531,7 +4505,7 @@
   "workoutFitnessLabel": "тренированность",
   "workoutDailyLoadTitle": "Нагрузка на сердце по дням",
   "workoutTrimpUnit": "баллы",
-  "workoutDailyLoadFootnoteIntro": "Очки нагрузки на сердце без верхнего предела: минуты в каждой зоне пульса, более высокие зоны весят больше. Нагрузка за день показывает тот же пульс по шкале 0–21. ",
+  "workoutDailyLoadFootnoteIntro": "Очки нагрузки на сердце без верхнего предела: минуты в каждой зоне пульса, более высокие зоны весят больше. Нагрузка за день показывает тот же пульс по шкале 0–21. Она учитывает только то, что выше вашего обычного уровня при бодрствовании, поэтому может быть 0 в день, когда здесь есть баллы. ",
   "workoutDailyLoadAllDays": "Последние семь дней.",
   "workoutDailyLoadPartialDays": "Значение получено за {days} из последних семи дней.",
   "@workoutDailyLoadPartialDays": {
@@ -4586,7 +4560,7 @@
   "workoutNoSessionsTitle": "Тренировок пока нет",
   "workoutNoSessionsBody": "Тренировки появятся здесь после запуска.",
   "workoutStartWorkoutFix": "Начать тренировку",
-  "workoutTrackedLabel": "Отслеживаемые",
+  "workoutTrackedLabel": "Записано здесь",
   "workoutWeeklyLoadLabel": "Недельная нагрузка",
   "workoutNoneLabel": "Нет",
   "workoutImportedThisWeekNote": "Тренировок из {storeName} за неделю: {count}. Здесь они учтены, но не в недельной нагрузке: они пришли без пульса.",
@@ -4855,14 +4829,6 @@
   "dayStrainNoTraceTitle": "Нет графика нагрузки за этот день",
   "dayStrainNoMinuteTraceTitle": "Нет поминутного графика за этот день",
   "dayStrainNoReasonBody": "В записях нет объяснения, почему за этот день не получена нагрузка.",
-  "dayStrainScoredNoTraceBody": "Нагрузка за день — {strain}. Минуты бодрствования, по которым она рассчитана, за этот день не сохранены.",
-  "@dayStrainScoredNoTraceBody": {
-    "placeholders": {
-      "strain": {
-        "type": "String"
-      }
-    }
-  },
   "dayStrainWearBandFix": "Носите устройство в течение дня",
   "dayStrainChartTitle": "Нагрузка в течение дня",
   "dayStrainChartFootnote": "Усилие выше вашего обычного темпа бодрствования. Позже может снизиться, если вы вернётесь к этому темпу. По {drawn} записанным минутам бодрствования.",
@@ -7100,7 +7066,7 @@
   "presentationColmiRing": "Кольцо Colmi",
   "presentationNoSleepWasScoredForThisDayRestingHR": "За этот день сон не рассчитан: пульс в покое измеряется только во время сна, а не в часы бодрствования.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Индекс стресса Баевского → 0–100; напряжение вегетативной нервной системы в покое (PRV).",
-  "presentationNoReadinessInputsPresentNeverImputed": "Нет входных данных для расчёта восстановления — «—» (значения не подставляются искусственно).",
+  "presentationNoReadinessInputsPresentNeverImputed": "Ночных измерений нет.",
   "presentationMETValueYourWeightRefinedByHeartRateOr": "MET × ваш вес, с уточнением по пульсу; для занятий без значения MET — только по пульсу.",
   "presentationMood": "Настроение",
   "presentationSleepQuality": "Качество сна",
@@ -7882,7 +7848,6 @@
   "settingsGroupData": "Данные",
   "settingsGroupAdvanced": "Дополнительно",
   "settingsCycleTrackingRowSubHealth": "Добавляет цикл в раздел «Здоровье». Если выключить, раздел скроется, а всё записанное сохранится",
-  "sleepTabPlanTitle": "Ваш план сна",
   "sleepTabMoreTitle": "Будильник и биологические часы",
   "healthWellbeingTitle": "Настроение, привычки и лекарства",
   "healthWellbeingMindSub": "Дыхание, настроение и дневник",
@@ -10843,5 +10808,45 @@
   "healthStayAwakeShort": "Вибрирует, если пульс падает. Не для вождения.",
   "healthTurnOn": "Включить",
   "dayStrainHistory": "История нагрузки",
-  "dayStrainHistorySub": "Ваши дни в сравнении с обычными"
+  "dayStrainHistorySub": "Ваши дни в сравнении с обычными",
+  "sleepDetailVerdictUsual": "{verdict} · обычно {lo}–{hi}",
+  "@sleepDetailVerdictUsual": {
+    "placeholders": {
+      "verdict": {
+        "type": "String"
+      },
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailBarExplainNights": "Полоса охватывает среднюю половину по {n} ночам.",
+  "@sleepDetailBarExplainNights": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeKeepStrainUnder": "Держите нагрузку ниже {high}",
+  "@homeKeepStrainUnder": {
+    "placeholders": {
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStrainNow": "Сейчас {value}",
+  "@homeStrainNow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOptionalToday": "Сегодня по желанию",
+  "workoutLoadInfo": "Тренированность — это средняя нагрузка на сердце за 42 дня, усталость — то же за 7 дней. Форма — это тренированность минус усталость. Выше +5: свежесть. От +5 до −10: стабильно. От −10 до −30: наращивание. Ниже −30: перенапряжение."
 }

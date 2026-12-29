@@ -33,10 +33,7 @@ class SleepTab extends StatelessWidget {
       embedded: true,
       todayFooter: [
         if (!VitalsOnlyMode.instance.on)
-        Section(
-          l?.sleepTabPlanTitle ?? 'Your sleep plan',
           const WellnessScreen(sleepPlanOnly: true),
-        ),
       ],
       footer: [
         const SizedBox(height: S.x5),

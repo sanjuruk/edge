@@ -108,7 +108,7 @@ void main() {
     await t.pump();
     expect(find.bySemanticsLabel('Loading'), findsOneWidget);
     expect(await _settle(t), isTrue);
-    expect(find.text('No recovery breakdown yet'), findsOneWidget);
+    expect(find.text('No sleep need yet'), findsOneWidget);
     expect(find.text('This could not be read'), findsNothing);
   }, timeout: const Timeout(Duration(seconds: 60)));
 }

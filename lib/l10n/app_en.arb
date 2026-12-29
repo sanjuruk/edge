@@ -2874,11 +2874,11 @@
   "@driverBreakdownWithinUsualSpread": {
     "description": "Driver qualifier: change did not clear the smallest-worthwhile-change gate."
   },
-  "driverBreakdownBiggerThanNoise": "bigger than measurement noise",
+  "driverBreakdownBiggerThanNoise": "clearly outside your usual",
   "@driverBreakdownBiggerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread and bigger than measurement noise."
   },
-  "driverBreakdownSmallerThanNoise": "outside your usual spread, but small enough to be measurement noise",
+  "driverBreakdownSmallerThanNoise": "a little outside your usual",
   "@driverBreakdownSmallerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread but still within measurement noise."
   },
@@ -4771,7 +4771,7 @@
   "@coachInputHint": {
     "description": "Coach screen: placeholder text in the empty chat input field"
   },
-  "coachIntroBody": "Ask about anything the app measures, and it can log food, water, workouts, doses and how you felt — always asking first.",
+  "coachIntroBody": "Ask about your numbers, or log something. It asks before it saves.",
   "@coachIntroBody": {
     "description": "Coach screen: intro paragraph shown in the empty-chat welcome card"
   },
@@ -6808,10 +6808,6 @@
   "@healthSubOvernight": {
     "description": "Overview row sub-label: overnight reading"
   },
-  "healthSubRmssdAsleep": "HRV, asleep",
-  "@healthSubRmssdAsleep": {
-    "description": "Overview HRV row sub-label"
-  },
   "healthSubLastNight": "Last night",
   "@healthSubLastNight": {
     "description": "Sub-label / chart axis label meaning last night"
@@ -7135,27 +7131,6 @@
   "healthTimeFrequencyNonLinear": "Time, frequency and non-linear",
   "@healthTimeFrequencyNonLinear": {
     "description": "Deep-dive card subtitle"
-  },
-  "healthRmssdOfLastNights": "HRV, {have} of the last {days} nights",
-  "@healthRmssdOfLastNights": {
-    "description": "HRV preview chart title: RMSSD, N of the last M nights",
-    "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "healthNightsAgo": "{n} nights ago",
-  "@healthNightsAgo": {
-    "description": "HRV preview chart x-axis label: N nights ago",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
   },
   "healthOneNightNotTrend": "One night is not a trend yet",
   "@healthOneNightNotTrend": {
@@ -8393,19 +8368,19 @@
   "@wellnessAutonomicTension": {
     "description": "Label on the stress signal card"
   },
-  "wellnessStressLevelLow": "low",
+  "wellnessStressLevelLow": "Low",
   "@wellnessStressLevelLow": {
     "description": "Stress card sub-label: the 'low' band (shown uppercased)"
   },
-  "wellnessStressLevelNormal": "normal",
+  "wellnessStressLevelNormal": "Normal",
   "@wellnessStressLevelNormal": {
     "description": "Stress card sub-label: the 'normal' band (shown uppercased)"
   },
-  "wellnessStressLevelElevated": "elevated",
+  "wellnessStressLevelElevated": "Elevated",
   "@wellnessStressLevelElevated": {
     "description": "Stress card sub-label: the 'elevated' band (shown uppercased)"
   },
-  "wellnessStressLevelHigh": "high",
+  "wellnessStressLevelHigh": "High",
   "@wellnessStressLevelHigh": {
     "description": "Stress card sub-label: the 'high' band (shown uppercased)"
   },
@@ -8459,17 +8434,9 @@
   "@wellnessSeeWhatLastNightCost": {
     "description": "Sleep recommendation call-to-action text"
   },
-  "wellnessWhatChargedAndDrained": "What charged and drained you",
+  "wellnessWhatChargedAndDrained": "What moved your Recovery",
   "@wellnessWhatChargedAndDrained": {
     "description": "Section title for readiness drivers"
-  },
-  "wellnessNoDriversTitle": "No recovery breakdown yet",
-  "@wellnessNoDriversTitle": {
-    "description": "Status card title when no readiness drivers are available yet"
-  },
-  "wellnessNoDriversBody": "Needs enough nights to know what normal looks like for you.",
-  "@wellnessNoDriversBody": {
-    "description": "Status card body explaining readiness drivers need more nights of data"
   },
   "wellnessSleepNeedTonight": "Sleep need tonight",
   "@wellnessSleepNeedTonight": {
@@ -9428,10 +9395,6 @@
   "@sleepDetailTemp": {
     "description": "Short label for skin temperature in the scrub readout card."
   },
-  "sleepDetailTempRelative": "Temp (rel.)",
-  "@sleepDetailTempRelative": {
-    "description": "Short label for the scrub readout card's skin-temperature value, which is a relative sensor deviation from that day's median, not degrees. Keep the 'relative' meaning."
-  },
   "sleepDetailNotMeasuredCap": "Not measured",
   "@sleepDetailNotMeasuredCap": {
     "description": "Capitalized, standalone label shown in place of a stage pill when the instant was not recorded."
@@ -9561,10 +9524,6 @@
       }
     }
   },
-  "sleepDetailBarExplain": "The bar is the middle half of your own nights.",
-  "@sleepDetailBarExplain": {
-    "description": "Footnote explaining that the comparison bar is the user's own middle-50% range."
-  },
   "sleepDetailLessThanAny": "{noun} {value} — less than any of your last {count} nights, the lowest of which was {lowest}.",
   "@sleepDetailLessThanAny": {
     "description": "Insight card body: a measure was the lowest across the recent-night history.",
@@ -9626,10 +9585,6 @@
       }
     }
   },
-  "sleepDetailNothingStoodOut": "Nothing stood out.",
-  "@sleepDetailNothingStoodOut": {
-    "description": "Reassurance line shown when nothing unusual was found in the night."
-  },
   "sleepDetailSleepingHr": "SLEEPING HR",
   "@sleepDetailSleepingHr": {
     "description": "All-caps inline metric label: average sleeping heart rate."
@@ -9645,10 +9600,6 @@
   "sleepDetailSkinTemp": "Skin temp",
   "@sleepDetailSkinTemp": {
     "description": "Chart lane legend label for skin temperature."
-  },
-  "sleepDetailSleepNeedNotEstablished": "Sleep need not established",
-  "@sleepDetailSleepNeedNotEstablished": {
-    "description": "Status card title when sleep need has not yet been established."
   },
   "sleepDetailYourNeedIs": "Your need is {need}",
   "@sleepDetailYourNeedIs": {
@@ -9841,7 +9792,7 @@
   "@workoutTrimpUnit": {
     "description": "Chart unit label, training-impulse acronym"
   },
-  "workoutDailyLoadFootnoteIntro": "Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. ",
+  "workoutDailyLoadFootnoteIntro": "Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. It counts only what is above your usual waking level, so it can be 0 on a day with points here. ",
   "@workoutDailyLoadFootnoteIntro": {
     "description": "First sentence of the daily load chart footnote"
   },
@@ -9969,7 +9920,7 @@
   "@workoutStartWorkoutFix": {
     "description": "Fix action label on the empty History state"
   },
-  "workoutTrackedLabel": "Tracked",
+  "workoutTrackedLabel": "Recorded here",
   "@workoutTrackedLabel": {
     "description": "Summary stat tile label, total sessions tracked"
   },
@@ -10519,15 +10470,6 @@
   "dayStrainNoReasonBody": "Nothing recorded says why this day produced no strain.",
   "@dayStrainNoReasonBody": {
     "description": "Fallback body text when no strain trace exists and no reason was given by the backend"
-  },
-  "dayStrainScoredNoTraceBody": "The day strain is {strain}. The waking minutes it was built from are not stored for this day.",
-  "@dayStrainScoredNoTraceBody": {
-    "description": "Body text when a day has a strain score but no per-minute curve stored",
-    "placeholders": {
-      "strain": {
-        "type": "String"
-      }
-    }
   },
   "dayStrainWearBandFix": "Wear your device through the day",
   "@dayStrainWearBandFix": {
@@ -15490,7 +15432,7 @@
   "presentationColmiRing": "Colmi ring",
   "presentationNoSleepWasScoredForThisDayRestingHR": "no sleep was scored for this day — resting HR is only ever measured over a sleep window, never over waking hours.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Baevsky Stress Index → 0–100; resting autonomic tension (PRV).",
-  "presentationNoReadinessInputsPresentNeverImputed": "no readiness inputs present — \"—\" (never imputed).",
+  "presentationNoReadinessInputsPresentNeverImputed": "No overnight readings.",
   "presentationMETValueYourWeightRefinedByHeartRateOr": "MET value × your weight, refined by heart rate — or heart rate alone, for an activity that carries no MET.",
   "presentationMood": "Mood",
   "presentationSleepQuality": "Sleep quality",
@@ -16532,10 +16474,6 @@
   "settingsCycleTrackingRowSubHealth": "Adds Cycle to Health. Off hides it and keeps everything already logged",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
-  },
-  "sleepTabPlanTitle": "Your sleep plan",
-  "@sleepTabPlanTitle": {
-    "description": "Sleep tab section: sleep need, debt and target bedtime."
   },
   "sleepTabMoreTitle": "Alarm and body clock",
   "@sleepTabMoreTitle": {
@@ -21331,5 +21269,55 @@
   "dayStrainHistorySub": "Your days against your usual",
   "@dayStrainHistorySub": {
     "description": "Sub line of the strain history row."
+  },
+  "sleepDetailVerdictUsual": "{verdict} · usual {lo}–{hi}",
+  "@sleepDetailVerdictUsual": {
+    "description": "Under a sleep comparison: the verdict and the usual range, without the number of nights",
+    "placeholders": {
+      "verdict": {
+        "type": "String"
+      },
+      "lo": {
+        "type": "String"
+      },
+      "hi": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailBarExplainNights": "The bar is the middle half of your last {n} nights.",
+  "@sleepDetailBarExplainNights": {
+    "description": "Under the sleep comparisons: what the coloured bar is, and over how many nights (always 7 or more)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "homeKeepStrainUnder": "Keep strain under {high}",
+  "@homeKeepStrainUnder": {
+    "description": "Today's plan on a day Recovery says to rest: the upper end of the strain range, as a limit.",
+    "placeholders": {
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStrainNow": "Now {value}",
+  "@homeStrainNow": {
+    "description": "Beside the strain limit on a rest day: the day's strain so far.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOptionalToday": "Optional today",
+  "@homeOptionalToday": {
+    "description": "Beside the step goal on a day Recovery says to rest."
+  },
+  "workoutLoadInfo": "Fitness is your average heart effort over 42 days, and fatigue the same over 7 days. Form is fitness minus fatigue. Above +5 is fresh, +5 to −10 steady, −10 to −30 building, and below −30 overreaching.",
+  "@workoutLoadInfo": {
+    "description": "Info sheet on the Training load card: what fitness, fatigue and form are, and what each level of form is called. The level names match workoutFormFresh, Steady, Building and Overreaching."
   }
 }

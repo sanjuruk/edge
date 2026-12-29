@@ -265,7 +265,9 @@ String? driverValueLine(BuildContext c, DriverFacts f) {
 ///   2. inside your usual spread — the smallest-worthwhile-change gate, the
 ///      same gate that decides whether the glass box names a driver,
 ///   3. outside it, and bigger than measurement noise (|delta| ≥ MDC),
-///   4. outside it, but still inside measurement noise,
+///   4. outside it, but still inside measurement noise. Said as "a little
+///      outside": calling the largest causes of a low score "noise" read as if
+///      the score had no cause,
 ///   5. outside it, with no honest noise estimate — which says nothing rather
 ///      than rounding a missing MDC up into a claim.
 List<String> driverQualifiers(BuildContext c, DriverFacts f) {
@@ -286,10 +288,9 @@ List<String> driverQualifiers(BuildContext c, DriverFacts f) {
       l?.driverBreakdownWithinUsualSpread ?? 'within your usual spread'
     else if (f.used && m != null)
       m.abs() >= 1
-          ? (l?.driverBreakdownBiggerThanNoise ?? 'bigger than measurement noise')
+          ? (l?.driverBreakdownBiggerThanNoise ?? 'clearly outside your usual')
           : (l?.driverBreakdownSmallerThanNoise ??
-              'outside your usual spread, but small enough to be measurement '
-                  'noise'),
+              'a little outside your usual'),
   ];
 }
 

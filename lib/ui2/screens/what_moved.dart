@@ -6,7 +6,7 @@ import '../../l10n/decimal_text.dart';
 import '../../models/metric.dart';
 import '../profile/profile.dart' show SetRow;
 import '../ui2.dart';
-import 'home_screen.dart' show HomeData;
+import 'home_screen.dart' show ChartPoint, HomeData, denseDays;
 
 /// One overnight vital set against its stored usual range.
 typedef Moved = ({
@@ -19,6 +19,7 @@ typedef Moved = ({
   Side side,
   String lo,
   String hi,
+  UsualRange range,
 });
 
 /// Last night's vitals that have both a settled reading and a usual range.
@@ -59,6 +60,7 @@ List<Moved> vitalsAgainstUsual(
       side: range.side(v.toDouble()),
       lo: text(range.lo),
       hi: text(range.hi),
+      range: range,
     );
   }
 
@@ -76,7 +78,15 @@ List<Moved> vitalsAgainstUsual(
 class WhatMovedCard extends StatelessWidget {
   final List<Moved> vitals;
   final ValueChanged<String>? onOpen;
-  const WhatMovedCard(this.vitals, {super.key, this.onOpen});
+
+  /// The stored days of one vital, for the small line in its row. Null draws
+  /// no line.
+  final Future<List<ChartPoint>> Function(String key)? history;
+
+  /// The day the card is about; the line ends there. Null is today.
+  final DateTime? asOf;
+  const WhatMovedCard(this.vitals,
+      {super.key, this.onOpen, this.history, this.asOf});
 
   @override
   Widget build(BuildContext c) {
@@ -113,9 +123,75 @@ class WhatMovedCard extends StatelessWidget {
           SetRow(m.icon, m.color, '${m.label} · ${m.value} ${m.unit}',
               sub: '${usualWord(l, m.side)} · '
                   '${usualRangeText(l, m.lo, m.hi, '')}',
+              trailing: history == null || bigText(c)
+                  ? null
+                  : _RecentLine(m, history!, asOf,
+                      key: ValueKey('recent-${m.key}-$asOf')),
               onTap: onOpen == null ? null : () => onOpen!(m.key)),
         ],
       ]),
+    );
+  }
+}
+
+/// The last two weeks of one vital over its usual range. Its room is held from
+/// the start, so the row does not move when the days arrive, and it stays
+/// empty when they cannot be read: the words beside it already say the news.
+class _RecentLine extends StatefulWidget {
+  final Moved vital;
+  final Future<List<ChartPoint>> Function(String key) history;
+  final DateTime? asOf;
+  const _RecentLine(this.vital, this.history, this.asOf, {super.key});
+
+  @override
+  State<_RecentLine> createState() => _RecentLineState();
+}
+
+class _RecentLineState extends State<_RecentLine> {
+  static const _days = 14;
+  List<double?> _d = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  Future<void> _read() async {
+    try {
+      final d = denseDays(await widget.history(widget.vital.key), _days,
+          asOf: widget.asOf);
+      if (mounted) setState(() => _d = d);
+    } catch (_) {
+      // No line. The metric's own page reports a failed read.
+    }
+  }
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final range = widget.vital.range;
+    final known = [for (final v in _d) ?v];
+    final axis = known.length < 3 ? null : range.axis(known);
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: 72,
+        height: 32,
+        child: axis == null
+            ? null
+            : Stack(fit: StackFit.expand, children: [
+                BandLayer(range, axis, p.wash(C.green)),
+                // Room for the dots at both ends, which are drawn around
+                // their point.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: S.x1),
+                  child: CustomPaint(
+                    painter: LineChart(_d, p.on(widget.vital.color),
+                        fill: false, dots: true, dotInk: p.card, axis: axis),
+                  ),
+                ),
+              ]),
+      ),
     );
   }
 }

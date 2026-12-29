@@ -267,7 +267,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
   // which the mask keeps, and a placeholder length would read as a reading.
   @override
   DayStrainData shape(DayStrainData? last) =>
-      DayStrainData(day: DateTime.now(), curve: const [0, 0]);
+      DayStrainData(day: DateTime.now(), curve: const [0, 0], strain: 0);
 
   @override
   Widget detail(BuildContext c, DayStrainData? value) {
@@ -300,6 +300,10 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
           )
         else
           detailBody(c, (d) => [
+            if (d.strain != null) ...[
+              _score(p, l, d.strain!),
+              const SizedBox(height: S.x3),
+            ],
             ..._trace(p, l, d),
             ..._zones(p, l, d),
             const SizedBox(height: S.x3),
@@ -328,13 +332,41 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
       return AskCoachRow(
           l?.askCoachStrain ?? 'How much more should I do today?');
     }
-    final on = displayDay(day, l);
+    final on = displayDay(day, l, weekday: true);
     return AskCoachRow(
         l?.askCoachStrainDay(on) ??
             'How was my strain on $on against my usual?');
   }
 
-  // ── the curve, and only then the number ────────────────────────────────────
+  /// The day's score, in the ring Recovery leads with.
+  Widget _score(P p, AppLocalizations? l, double strain) => Surface(
+        child: Center(
+          child: SizedBox.square(
+            dimension: 150,
+            child: Stack(alignment: Alignment.center, children: [
+              CustomPaint(
+                size: const Size.square(150),
+                painter: Ring((strain / 21).clamp(0, 1), p.mark(C.purple),
+                    p.track, stroke: 14, t: animate(context, 1)),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(S.x6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Figure(displayFixed(strain, 1),
+                        style: F.n48.copyWith(color: p.ink)),
+                    Text(l?.homeStrainOf21 ?? 'of 21',
+                        style: F.cap.copyWith(color: p.ink3)),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+
+  // ── the curve ────────────────────────────────────
   List<Widget> _trace(P p, AppLocalizations? l, DayStrainData d) {
     if (!d.hasCurve) {
       // THE BUNDLE'S REASON, or none. This card used to state one — "it needs a
@@ -365,9 +397,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
               ? why ??
                   (l?.dayStrainNoReasonBody ??
                       'Nothing recorded says why this day produced no strain.')
-              : (l?.dayStrainScoredNoTraceBody(displayFixed(s, 1)) ??
-                  'The day strain is ${displayFixed(s, 1)}. The waking minutes '
-                      'it was built from are not stored for this day.'),
+              : '',
           fix: (s == null && !saw)
               ? (l?.dayStrainWearBandFix ?? 'Wear your device through the day')
               : '',
@@ -397,12 +427,9 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
                   axis: axis, t: animate(context, 1)),
             ),
           ),
-          if (d.strain != null || d.peakHr != null || d.wornMin != null) ...[
+          if (d.peakHr != null || d.wornMin != null) ...[
             const SizedBox(height: S.x4),
             InlineMetrics([
-              if (d.strain != null)
-                (l?.dayStrainTitle ?? 'Day strain', displayFixed(d.strain!, 1),
-                    C.purple),
               if (d.peakHr != null)
                 (l?.dayStrainPeakHr ?? 'Peak HR', '${d.peakHr} ${l?.activityZonesBpmUnit ?? 'bpm'}', C.red),
               if (d.wornMin != null)
@@ -450,7 +477,6 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
           child: ZoneRows(
             [for (final v in z) v.toDouble()],
             lowerBpm: d.zoneLowerBpm,
-            title: l?.dayStrainZonesChartTitle ?? 'Time in zones',
             // TS-03/TS-04 — the edges, and where THIS day's came from. Stated
             // per day, not as a standing hedge: the same screen tomorrow can be
             // banded on a measured ceiling, and a footnote that still said

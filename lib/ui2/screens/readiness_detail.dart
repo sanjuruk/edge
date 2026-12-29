@@ -17,7 +17,6 @@ import '../../data/db.dart';
 import '../../data/local_repository.dart';
 import '../../l10n/decimal_text.dart';
 import '../../l10n/app_localizations.dart';
-import '../../l10n/date_text.dart' show displayDay;
 import '../../models/metric.dart';
 import '../../models/payloads.dart' show todayHeadlineOf;
 import '../ui2.dart';
@@ -71,6 +70,11 @@ class ReadinessData {
   /// and "takes about two weeks of nights" is the wrong reason to give then.
   final Map<String, dynamic>? insightsStale;
 
+  /// Whether any of the last [readinessCompositeMinBaseline] nights was
+  /// measured. Read only while [series] is empty: an unscored history is then
+  /// a baseline still filling, not a band left off.
+  final bool measuredLately;
+
   bool get provisional => head['recovery_state'] == 'provisional';
 
   /// The past day this was read for, or null for today. Set only by
@@ -88,7 +92,17 @@ class ReadinessData {
     this.anchor,
     this.absentDiag,
     this.insightsStale,
+    this.measuredLately = false,
   });
+
+  /// Off resting heart rate, the input any worn night yields. [series] scored
+  /// anywhere means the empty-history card is not drawn, so nothing is read.
+  static Future<bool> _measuredLately(
+      LocalRepository repo, List<double?> series) async {
+    if (series.any((v) => v != null)) return false;
+    final rhr = pointsOf(await repo.getChart('resting_hr'));
+    return denseDays(rhr, readinessCompositeMinBaseline).any((v) => v != null);
+  }
 
   /// A past day, as Home's day switcher shows it: the stored score for
   /// [date] and that day's own absence diagnostic. No breakdown — the
@@ -99,11 +113,15 @@ class ReadinessData {
     final overview = await repo.getDayOverview(date);
     final chart = await repo.getChart('recovery');
     final readiness = metricOf(overview['readiness']);
-    final anchor = DateTime.now();
+    // The chart ends on the day the page is for, so its newest bar and the
+    // panel under it are the score in the ring.
+    final anchor = DateTime.tryParse(date) ?? DateTime.now();
+    final series = denseDays(pointsOf(chart), 90, asOf: anchor);
     return ReadinessData(
       day: date,
       readiness: readiness,
-      series: denseDays(pointsOf(chart), 90),
+      series: series,
+      measuredLately: await _measuredLately(repo, series),
       anchor: anchor,
       absentDiag: readiness.value != null
           ? null
@@ -128,6 +146,7 @@ class ReadinessData {
         : overnightMetric(
             today, daily is Map ? daily['readiness'] : null);
 
+    final series = denseDays(pointsOf(chart), 90);
     return ReadinessData(
       head: head,
       readiness: readiness,
@@ -145,7 +164,8 @@ class ReadinessData {
       inputsUsed: (v['inputs_used'] as num?)?.toInt() ?? 0,
       insightsStale: staleReasonOf(cd),
       heldOverNight: heldOverNightOf(today),
-      series: denseDays(pointsOf(chart), 90),
+      series: series,
+      measuredLately: await _measuredLately(repo, series),
       anchor: DateTime.now(),
       // Only read when there is nothing to explain away — a scored day has no
       // diag in its bundle anyway, and this is one more day_result decode.
@@ -253,7 +273,7 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
         return [
         if (v == null) ...[
           // No `why:`. The pipeline records why readiness abstained on every
-          // day it does, and the "What was missing" section directly below
+          // day it does, and the per-input section directly below
           // shows the same record in more detail. `why:` below reuses the
           // EXACT SAME computed reason as that section (readinessInputShortfallNote
           // off d.absentDiag) rather than a second, independently-guessed one
@@ -299,15 +319,12 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                                   '${prettyDay(d.heldOverNight, l)}.')) ??
                   const SizedBox.shrink(),
               if (d.absentDiag != null)
-                Section(
-                    l?.readinessDetailWhatWasMissing ?? 'What was missing',
-                    _absence(
-                      c,
-                      p,
-                      d.absentDiag!,
-                      fallbackReason:
-                          bannerShowsDiag ? null : diagReason,
-                    )),
+                _absence(
+                  c,
+                  p,
+                  d.absentDiag!,
+                  fallbackReason: bannerShowsDiag ? null : diagReason,
+                ),
             ]);
           }),
         ] else
@@ -408,7 +425,13 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
               ? StatusCard(
                   l?.readinessDetailNoHistoryTitle ?? 'No recovery history',
                   l?.readinessDetailNoHistoryBody ?? '0 days scored.',
-                  fix: l?.readinessDetailWearOvernight ?? 'Wear your device overnight',
+                  // Not said to someone who did wear it: their nights are
+                  // counted above, and there is nothing to do but wait.
+                  // A past night can no longer be worn.
+                  fix: d.measuredLately || d.day != null
+                      ? ''
+                      : l?.readinessDetailWearOvernight ??
+                          'Wear your device overnight',
                   icon: LucideIcons.chartLine,
                 )
               : Surface(child: _history(c, d)),
@@ -416,10 +439,10 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
         const SizedBox(height: S.x2),
         AskCoachRow(d.day != null
             ? v == null
-                ? (l?.askCoachNoRecoveryDay(displayDay(d.day, l)) ??
-                    'Why was my recovery not scored on ${displayDay(d.day, l)}?')
-                : (l?.askCoachRecoveryDay(v.round(), displayDay(d.day, l)) ??
-                    'Why was my recovery ${v.round()} on ${displayDay(d.day, l)}?')
+                ? (l?.askCoachNoRecoveryDay(prettyDay(d.day, l)) ??
+                    'Why was my recovery not scored on ${prettyDay(d.day, l)}?')
+                : (l?.askCoachRecoveryDay(v.round(), prettyDay(d.day, l)) ??
+                    'Why was my recovery ${v.round()} on ${prettyDay(d.day, l)}?')
             : v == null
                 ? (l?.askCoachNoRecovery ?? 'Why is my recovery not scored?')
                 : (l?.askCoachRecovery(v.round()) ??
@@ -445,7 +468,7 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
   String _historyTitle(BuildContext c, ReadinessData d) {
     final l = AppLocalizations.of(c);
     final n = d.series.any((v) => v != null) ? _window(d).length : 0;
-    return n == 0
+    return n == 0 || d.day != null
         ? (l?.readinessDetailHistoryTitle ?? 'History')
         : (l?.readinessDetailLastNDays(n) ??
             'Last $n day${n == 1 ? '' : 's'}');
@@ -482,6 +505,7 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     int slot(double v) => (v * win.length).floor().clamp(0, win.length - 1);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ChartFrame(
+        section: model.key,
         title: l?.readinessDetailTitle ?? 'Recovery',
         unit: l?.readinessDetailUnit ?? '/100',
         height: 120,
@@ -492,9 +516,11 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
         // already counts it this way; the two screens dated one chart
         // differently.
         xLabels: [
-          l?.readinessDetailDaysAgo(win.length - 1 + behindToday) ??
-              '${win.length - 1 + behindToday} day'
-                  '${win.length - 1 + behindToday == 1 ? '' : 's'} ago',
+          d.day != null
+              ? dayOf(0)
+              : l?.readinessDetailDaysAgo(win.length - 1 + behindToday) ??
+                  '${win.length - 1 + behindToday} day'
+                      '${win.length - 1 + behindToday == 1 ? '' : 's'} ago',
           behindToday <= 0
               ? (l?.readinessDetailToday ?? 'Today')
               : dayOf(win.length - 1),
@@ -536,14 +562,15 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                 ),
               ),
       ),
-      // Always there: the newest scored day at rest, the touched one while a
-      // finger is on the chart. The slider speaks the selection; the panel is
+      // Always there: the newest scored day at rest, or the day the page is for
+      // when it is a past one, and the touched one while a finger is on the
+      // chart. The slider speaks the selection; the panel is
       // the same reading in print.
       if (win.length >= 2) ...[
         const SizedBox(height: S.x3),
         Builder(builder: (c) {
           var latest = win.length - 1;
-          while (latest > 0 && win[latest] == null) {
+          while (d.day == null && latest > 0 && win[latest] == null) {
             latest--;
           }
           final i = pick ?? latest;
@@ -556,7 +583,9 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
           }
 
           return ChartPanel(
-            time: pick == null && v == null ? null : dayName(i),
+            time: pick == null && v == null && d.day == null
+                ? null
+                : dayName(i),
             timeSpan: [for (var k = 0; k < win.length; k++) dayName(k)],
             scrubbed: pick != null,
             color: p.on(C.green),
@@ -576,6 +605,13 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
   /// The pipeline's own absence diagnostic, one row per input: did last night
   /// produce this input, and how many of your own nights are behind it
   /// against the floor every input needs ([readinessCompositeMinBaseline]).
+  ///
+  /// The heading follows the rows. "What was missing" is only true when an
+  /// input was not measured; with all of them measured the wait is for more
+  /// nights, and with enough nights too (an `unstable_baseline:` withhold)
+  /// there is nothing to list. A count that met its floor is not printed:
+  /// "30 of 14 nights" answers nothing.
+  ///
   /// The genuine "why" sentence lives ONLY in the banner above this section
   /// now (built from the same [readinessInputShortfallNote] off the same
   /// [diag]) — this used to repeat a second copy of it here, which read as
@@ -593,19 +629,59 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     String? fallbackReason,
   }) {
     final l = AppLocalizations.of(c);
-    final rows = <(String, String)>[];
-    for (final k in const ['hrv', 'rhr', 'resp', 'temp']) {
-      final e = diag[k];
-      if (e is! Map) continue;
-      final n = (e['baseline_n'] as num?)?.toInt() ?? 0;
-      rows.add((
-        driverLabel(k, l),
-        '${e['value'] == true ? (l?.readinessDetailMeasured ?? 'Measured') : (l?.readinessDetailNotMeasured ?? 'Not measured')} · '
-            '${l?.readinessDetailNightsOfTarget(n, readinessCompositeMinBaseline) ?? '$n of $readinessCompositeMinBaseline nights'}',
-      ));
-    }
+    final inputs = [
+      for (final k in const ['hrv', 'rhr', 'resp', 'temp'])
+        if (diag[k] case final Map e)
+          (
+            label: driverLabel(k, l),
+            measured: e['value'] == true,
+            nights: (e['baseline_n'] as num?)?.toInt() ?? 0,
+          ),
+    ];
+    bool short(int n) => n < readinessCompositeMinBaseline;
+    final missing = inputs.any((e) => !e.measured);
+    final rows = [
+      if (missing || inputs.any((e) => short(e.nights)))
+        for (final e in inputs)
+          (
+            e.label,
+            [
+              if (missing || !short(e.nights))
+                e.measured
+                    ? (l?.readinessDetailMeasured ?? 'Measured')
+                    : (l?.readinessDetailNotMeasured ?? 'Not measured'),
+              if (short(e.nights))
+                l?.readinessDetailNightsOfTarget(
+                        e.nights, readinessCompositeMinBaseline) ??
+                    '${e.nights} of $readinessCompositeMinBaseline nights',
+            ].join(' · '),
+          ),
+    ];
 
-    if (rows.isEmpty) return const SizedBox.shrink();
+    final reason = fallbackReason == null
+        ? null
+        : Text(
+            presentationText(l, fallbackReason),
+            style: F.cap.copyWith(color: p.ink3, height: 1.5),
+          );
+    if (rows.isEmpty) {
+      return reason == null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(top: S.x3),
+              child: Align(
+                  alignment: AlignmentDirectional.centerStart, child: reason),
+            );
+    }
+    return Section(
+      missing
+          ? (l?.readinessDetailWhatWasMissing ?? 'What was missing')
+          : (l?.homeCalibrating ?? 'Learning your usual'),
+      _inputRows(p, rows, reason),
+    );
+  }
+
+  Widget _inputRows(P p, List<(String, String)> rows, Widget? reason) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -634,12 +710,9 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
           ],
           ),
         ),
-        if (fallbackReason != null) ...[
+        if (reason != null) ...[
           const SizedBox(height: S.x3),
-          Text(
-            presentationText(l, fallbackReason),
-            style: F.cap.copyWith(color: p.ink3, height: 1.5),
-          ),
+          reason,
         ],
       ],
     );

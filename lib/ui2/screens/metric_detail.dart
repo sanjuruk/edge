@@ -2208,15 +2208,16 @@ class DayNav extends StatelessWidget {
   final List<String> days;
   final ValueChanged<String> onDay;
 
-  /// Name today by its date, under a header that already says "Today".
-  final bool dated;
+  /// Under a header that names the day: today is told by its date, and a past
+  /// day, dated by the header, by how long ago it was.
+  final bool underTitle;
 
   const DayNav({
     super.key,
     required this.day,
     required this.days,
     required this.onDay,
-    this.dated = false,
+    this.underTitle = false,
   });
 
   @override
@@ -2229,7 +2230,13 @@ class DayNav extends StatelessWidget {
     final older = i < 0 ? days.first : (i + 1 < days.length ? days[i + 1] : null);
     final newer = i > 0 ? days[i - 1] : null;
     final label = dayNavLabel(day, l);
-    final shown = dated ? prettyDay(day ?? todayLabel(), l) : label;
+    final behind = _dayBehind(day) ?? 0;
+    final shown = !underTitle
+        ? label
+        : behind <= 0
+            ? prettyDay(day ?? todayLabel(), l)
+            : (l?.readinessDetailDaysAgo(behind) ??
+                '$behind day${behind == 1 ? '' : 's'} ago');
 
     Widget arrow(IconData icon, String label, String? to) => Opacity(
           opacity: to == null ? .35 : 1,
@@ -2257,7 +2264,8 @@ class DayNav extends StatelessWidget {
               child: Text(
                 shown,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                // The date is the point of the control: wrap it, never cut it.
+                maxLines: bigText(c) ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
               style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
               ),
@@ -2273,11 +2281,11 @@ class DayNav extends StatelessWidget {
 /// nothing at all when there is only one day to look at.
 List<Widget> dayNavRow(
         String? day, List<String> days, ValueChanged<String> onDay,
-        {bool dated = false}) =>
+        {bool underTitle = false}) =>
     days.length < 2
         ? const []
         : [
-            DayNav(day: day, days: days, onDay: onDay, dated: dated),
+            DayNav(day: day, days: days, onDay: onDay, underTitle: underTitle),
             const SizedBox(height: S.x3),
           ];
 

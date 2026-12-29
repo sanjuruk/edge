@@ -25,7 +25,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../state/locale_controller.dart';
-import '../screens/coach.dart' show CoachButton, CoachSetup, coachSubtitle;
+import '../screens/coach.dart' show CoachButton, CoachSetup, coachReady, coachSubtitle;
 import '../screens/detail_load.dart';
 import '../skeleton/guide_plot.dart' show GuideDecoration;
 import '../ui2.dart';
@@ -269,7 +269,7 @@ class ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext c) => Row(mainAxisSize: MainAxisSize.min, children: [
         const Flexible(child: CoachButton()),
-        const SizedBox(width: S.x2),
+        if (coachReady(c)) const SizedBox(width: S.x2),
         ProfileButton(accent: accent),
       ]);
 }

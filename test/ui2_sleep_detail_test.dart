@@ -146,7 +146,6 @@ void main() {
     // Detection against the user's own baseline is never a diagnosis, and the
     // card has to say so on the card.
     expect(find.textContaining('not a diagnosis'), findsOneWidget);
-    expect(find.textContaining('Nothing stood out'), findsNothing);
   });
 
   testWidgets('a tie with the record is not an extreme', (t) async {
@@ -164,7 +163,7 @@ void main() {
       ),
     );
     expect(find.text('Least deep sleep lately'), findsNothing);
-    expect(find.textContaining('Nothing stood out'), findsOneWidget);
+    expect(find.textContaining('Unusual'), findsNothing);
   });
 
   // ── SLP-13: stage minutes are intervals, and the width is this night's ──
@@ -272,7 +271,7 @@ void main() {
     });
   });
 
-  testWidgets('an ordinary night says so rather than manufacturing a finding',
+  testWidgets('an ordinary night has no section about what was unusual',
       (t) async {
     await _pump(
       t,
@@ -284,7 +283,7 @@ void main() {
         effHistory: _flat(20, 91),
       ),
     );
-    expect(find.textContaining('Nothing stood out'), findsOneWidget);
+    expect(find.textContaining('Unusual'), findsNothing);
   });
 
   testWidgets('with no history the screen compares nothing and claims nothing',
@@ -636,47 +635,6 @@ void main() {
     });
   });
 
-  group('sleepScrubTempDelta', () {
-    test('a relative sensor delta is signed and keeps its one decimal', () {
-      expect(sleepScrubTempDelta(-12.4), '−12.4');
-      expect(sleepScrubTempDelta(3.1), '+3.1');
-    });
-
-    test('zero carries no sign it does not have', () {
-      expect(sleepScrubTempDelta(0), '±0.0');
-      expect(sleepScrubTempDelta(-0.04), '±0.0');
-    });
-  });
-
-  group('sleepScrubTempSmoothed', () {
-    List<Map<String, num>> series(List<(int, num)> pts) =>
-        [for (final (t, v) in pts) {'t': t, 'v': v}];
-
-    test('medians the window, so a lone spike does not jump the reading', () {
-      // Five 5-min samples; the one at t=600 is a spike. The median ignores it.
-      final s = series([(0, 1), (300, 2), (600, 20), (900, 3), (1200, 2)]);
-      expect(sleepScrubTempSmoothed(s, 600), 2);
-    });
-
-    test('an even count averages the two middle samples', () {
-      // Around t=0 the 900 s window takes t=0,300,600,900 -> [1,2,20,3].
-      final s = series([(0, 1), (300, 2), (600, 20), (900, 3), (1200, 2)]);
-      expect(sleepScrubTempSmoothed(s, 0), 2.5);
-    });
-
-    test('a lone sample in range returns itself, out of range is null', () {
-      final s = series([(0, 7)]);
-      expect(sleepScrubTempSmoothed(s, 0), 7);
-      expect(sleepScrubTempSmoothed(s, 950), isNull);
-    });
-
-    test('no samples and a non-list are null, never imputed', () {
-      expect(sleepScrubTempSmoothed(series([(0, 1)]), 100000), isNull);
-      expect(sleepScrubTempSmoothed(null, 0), isNull);
-      expect(sleepScrubTempSmoothed('nope', 0), isNull);
-    });
-  });
-
   group('sleepStepperDay', () {
     test('stepping onto the newest night follows it rather than pinning it',
         () {
@@ -898,6 +856,8 @@ void main() {
     expect(find.text('No night to show'), findsOneWidget);
     final b = find.widgetWithText(TextButton, 'I was asleep');
     expect(b, findsOneWidget);
+    // One absence, said once.
+    expect(find.text('Tonight'), findsNothing);
     expect(t.getSize(b).height, greaterThanOrEqualTo(44));
     await t.tap(b);
     await t.pumpAndSettle();

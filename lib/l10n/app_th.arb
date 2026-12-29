@@ -2542,11 +2542,11 @@
   "@driverBreakdownWithinUsualSpread": {
     "description": "Driver qualifier: change did not clear the smallest-worthwhile-change gate."
   },
-  "driverBreakdownBiggerThanNoise": "มากกว่าความคลาดเคลื่อนจากการวัด",
+  "driverBreakdownBiggerThanNoise": "อยู่นอกช่วงปกติของคุณอย่างชัดเจน",
   "@driverBreakdownBiggerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread and bigger than measurement noise."
   },
-  "driverBreakdownSmallerThanNoise": "อยู่นอกช่วงการกระจายปกติ แต่ยังน้อยพอที่จะเป็นความคลาดเคลื่อนจากการวัด",
+  "driverBreakdownSmallerThanNoise": "อยู่นอกช่วงปกติของคุณเล็กน้อย",
   "@driverBreakdownSmallerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread but still within measurement noise."
   },
@@ -4439,7 +4439,7 @@
   "@coachInputHint": {
     "description": "Coach screen: placeholder text in the empty chat input field"
   },
-  "coachIntroBody": "ถามเกี่ยวกับสิ่งที่แอปวัดได้ และให้ช่วยบันทึกอาหาร น้ำ การออกกำลังกาย ยาที่ใช้ และความรู้สึก โดยจะถามก่อนเสมอ",
+  "coachIntroBody": "ถามเกี่ยวกับข้อมูลของคุณ หรือบันทึกบางอย่าง ระบบจะถามก่อนบันทึกเสมอ",
   "@coachIntroBody": {
     "description": "Coach screen: intro paragraph shown in the empty-chat welcome card"
   },
@@ -6437,10 +6437,6 @@
   "@healthSubOvernight": {
     "description": "Overview row sub-label: overnight reading"
   },
-  "healthSubRmssdAsleep": "HRV ขณะหลับ",
-  "@healthSubRmssdAsleep": {
-    "description": "Overview HRV row sub-label"
-  },
   "healthSubLastNight": "เมื่อคืน",
   "@healthSubLastNight": {
     "description": "Sub-label / chart axis label meaning last night"
@@ -6717,27 +6713,6 @@
   "healthTimeFrequencyNonLinear": "เวลา ความถี่ และไม่เชิงเส้น",
   "@healthTimeFrequencyNonLinear": {
     "description": "Deep-dive card subtitle"
-  },
-  "healthRmssdOfLastNights": "HRV จาก {have} ใน {days} คืนล่าสุด",
-  "@healthRmssdOfLastNights": {
-    "description": "HRV preview chart title: RMSSD, N of the last M nights",
-    "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "healthNightsAgo": "{n} คืนที่แล้ว",
-  "@healthNightsAgo": {
-    "description": "HRV preview chart x-axis label: N nights ago",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
   },
   "healthOneNightNotTrend": "คืนเดียวยังไม่เป็นแนวโน้ม",
   "@healthOneNightNotTrend": {
@@ -8004,17 +7979,9 @@
   "@wellnessSeeWhatLastNightCost": {
     "description": "Sleep recommendation call-to-action text"
   },
-  "wellnessWhatChargedAndDrained": "สิ่งที่ช่วยเติมและลดพลังของคุณ",
+  "wellnessWhatChargedAndDrained": "สิ่งที่ทำให้ Recovery ของคุณเปลี่ยน",
   "@wellnessWhatChargedAndDrained": {
     "description": "Section title for readiness drivers"
-  },
-  "wellnessNoDriversTitle": "ยังไม่มีรายละเอียด Recovery",
-  "@wellnessNoDriversTitle": {
-    "description": "Status card title when no readiness drivers are available yet"
-  },
-  "wellnessNoDriversBody": "ต้องมีจำนวนคืนเพียงพอเพื่อเรียนรู้ค่าปกติของคุณ",
-  "@wellnessNoDriversBody": {
-    "description": "Status card body explaining readiness drivers need more nights of data"
   },
   "wellnessSleepNeedTonight": "ความต้องการนอนคืนนี้",
   "@wellnessSleepNeedTonight": {
@@ -8849,10 +8816,6 @@
   "@sleepDetailTemp": {
     "description": "Short label for skin temperature in the scrub readout card."
   },
-  "sleepDetailTempRelative": "อุณหภูมิ (สัมพัทธ์)",
-  "@sleepDetailTempRelative": {
-    "description": "Short label for the scrub readout card's skin-temperature value, which is a relative sensor deviation from that day's median, not degrees. Keep the 'relative' meaning."
-  },
   "sleepDetailNotMeasuredCap": "ยังไม่ได้วัด",
   "@sleepDetailNotMeasuredCap": {
     "description": "Capitalized, standalone label shown in place of a stage pill when the instant was not recorded."
@@ -8982,10 +8945,6 @@
       }
     }
   },
-  "sleepDetailBarExplain": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของคืนก่อน ๆ ของคุณ",
-  "@sleepDetailBarExplain": {
-    "description": "Footnote explaining that the comparison bar is the user's own middle-50% range."
-  },
   "sleepDetailLessThanAny": "{noun} {value} — น้อยกว่าทุกคืนใน {count} คืนล่าสุด ซึ่งต่ำสุดคือ {lowest}",
   "@sleepDetailLessThanAny": {
     "description": "Insight card body: a measure was the lowest across the recent-night history.",
@@ -9047,10 +9006,6 @@
       }
     }
   },
-  "sleepDetailNothingStoodOut": "ไม่พบสิ่งที่โดดเด่น",
-  "@sleepDetailNothingStoodOut": {
-    "description": "Reassurance line shown when nothing unusual was found in the night."
-  },
   "sleepDetailSleepingHr": "HR ขณะนอน",
   "@sleepDetailSleepingHr": {
     "description": "All-caps inline metric label: average sleeping heart rate."
@@ -9066,10 +9021,6 @@
   "sleepDetailSkinTemp": "อุณหภูมิผิว",
   "@sleepDetailSkinTemp": {
     "description": "Chart lane legend label for skin temperature."
-  },
-  "sleepDetailSleepNeedNotEstablished": "ยังระบุความต้องการนอนไม่ได้",
-  "@sleepDetailSleepNeedNotEstablished": {
-    "description": "Status card title when sleep need has not yet been established."
   },
   "sleepDetailYourNeedIs": "คุณต้องการนอน {need}",
   "@sleepDetailYourNeedIs": {
@@ -9262,7 +9213,7 @@
   "@workoutTrimpUnit": {
     "description": "Chart unit label, training-impulse acronym"
   },
-  "workoutDailyLoadFootnoteIntro": "คะแนนหัวใจไม่จำกัดเพดาน คำนวณจากนาทีในแต่ละ HR Zone โดย Zone ที่หนักกว่ามีน้ำหนักมากกว่า ส่วน Strain ใช้อัตราการเต้นหัวใจเดียวกันแสดงในช่วง 0–21 ",
+  "workoutDailyLoadFootnoteIntro": "คะแนนหัวใจไม่จำกัดเพดาน คำนวณจากนาทีในแต่ละ HR Zone โดย Zone ที่หนักกว่ามีน้ำหนักมากกว่า ส่วน Strain ใช้อัตราการเต้นหัวใจเดียวกันแสดงในช่วง 0–21 โดยนับเฉพาะส่วนที่สูงกว่าระดับปกติของคุณตอนตื่น จึงอาจเป็น 0 ในวันที่มีคะแนนตรงนี้ ",
   "@workoutDailyLoadFootnoteIntro": {
     "description": "First sentence of the daily load chart footnote"
   },
@@ -9384,7 +9335,7 @@
   "@workoutStartWorkoutFix": {
     "description": "Fix action label on the empty History state"
   },
-  "workoutTrackedLabel": "ติดตามแล้ว",
+  "workoutTrackedLabel": "บันทึกที่นี่",
   "@workoutTrackedLabel": {
     "description": "Summary stat tile label, total sessions tracked"
   },
@@ -9866,15 +9817,6 @@
   "dayStrainNoReasonBody": "ไม่มีข้อมูลระบุว่าเหตุใดวันนี้จึงไม่มีค่า Strain",
   "@dayStrainNoReasonBody": {
     "description": "Fallback body text when no strain trace exists and no reason was given by the backend"
-  },
-  "dayStrainScoredNoTraceBody": "Strain วันนี้คือ {strain} แต่ไม่ได้เก็บข้อมูลนาทีขณะตื่นที่ใช้คำนวณของวันนี้ไว้",
-  "@dayStrainScoredNoTraceBody": {
-    "description": "Body text when a day has a strain score but no per-minute curve stored",
-    "placeholders": {
-      "strain": {
-        "type": "String"
-      }
-    }
   },
   "dayStrainWearBandFix": "สวมอุปกรณ์ตลอดวัน",
   "@dayStrainWearBandFix": {
@@ -14695,7 +14637,7 @@
   "presentationColmiRing": "แหวน Colmi",
   "presentationNoSleepWasScoredForThisDayRestingHR": "วันนี้ไม่มีการนอนที่คำนวณคะแนนแล้ว HR ขณะพักวัดจากช่วงนอนเท่านั้น ไม่ใช้ชั่วโมงที่ตื่น",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "ดัชนีความเครียด Baevsky → 0–100; ความตึงตัวของระบบประสาทอัตโนมัติขณะพัก (PRV)",
-  "presentationNoReadinessInputsPresentNeverImputed": "ไม่มีข้อมูลสำหรับคำนวณ Recovery — “—” (ไม่เติมค่าแทน)",
+  "presentationNoReadinessInputsPresentNeverImputed": "ไม่มีค่าที่วัดได้ตอนกลางคืน",
   "presentationMETValueYourWeightRefinedByHeartRateOr": "ค่า MET × น้ำหนักของคุณ ปรับด้วยอัตราการเต้นหัวใจ หรือใช้อัตราการเต้นหัวใจเพียงอย่างเดียวสำหรับกิจกรรมที่ไม่มีค่า MET",
   "presentationMood": "อารมณ์",
   "presentationSleepQuality": "คุณภาพการนอน",
@@ -15719,10 +15661,6 @@
   "settingsCycleTrackingRowSubHealth": "เพิ่มรอบเดือนในสุขภาพ เมื่อปิดจะซ่อนและเก็บข้อมูลที่บันทึกไว้",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
-  },
-  "sleepTabPlanTitle": "แผนการนอนของคุณ",
-  "@sleepTabPlanTitle": {
-    "description": "Sleep tab section: sleep need, debt and target bedtime."
   },
   "sleepTabMoreTitle": "นาฬิกาปลุกและนาฬิกาชีวภาพ",
   "@sleepTabMoreTitle": {
@@ -18570,5 +18508,11 @@
   "healthStayAwakeShort": "สั่นเมื่ออัตราการเต้นของหัวใจลดลง ห้ามใช้ขณะขับรถ",
   "healthTurnOn": "เปิดใช้",
   "dayStrainHistory": "ประวัติ Strain",
-  "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ"
+  "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ",
+  "sleepDetailVerdictUsual": "{verdict} · ปกติ {lo}–{hi}",
+  "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ",
+  "homeKeepStrainUnder": "รักษา Strain ให้ต่ำกว่า {high}",
+  "homeStrainNow": "ตอนนี้ {value}",
+  "homeOptionalToday": "วันนี้ไม่บังคับ",
+  "workoutLoadInfo": "สมรรถภาพคือค่าเฉลี่ยการทำงานของหัวใจใน 42 วัน ส่วนความล้าคือค่าเดียวกันใน 7 วัน ความพร้อมคือสมรรถภาพลบความล้า สูงกว่า +5: สดชื่น, +5 ถึง −10: คงที่, −10 ถึง −30: กำลังพัฒนา, ต่ำกว่า −30: ฝึกเกินการฟื้นตัว"
 }

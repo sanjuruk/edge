@@ -51,6 +51,7 @@ void main() {
       // an empty row is indistinguishable from a rendering bug.
       expect(importedWorkoutTitle(null), 'Workout');
       expect(importedWorkoutTitle('  '), 'Workout');
+      expect(importedWorkoutTitle('OTHER'), 'Workout');
       expect(importedWorkoutTitle(42), 'Workout');
     });
   });

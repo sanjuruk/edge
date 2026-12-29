@@ -78,6 +78,25 @@ Future<_Repo> _open(WidgetTester t, {String? day}) async {
 }
 
 void main() {
+  testWidgets('the score leads, with or without a stored trace', (t) async {
+    for (final curve in [const <double?>[1, 4, 9.4], const <double?>[]]) {
+      await t.pumpWidget(MaterialApp(
+        key: UniqueKey(),
+        theme: buildTheme(Brightness.light),
+        home: DayStrainDetail(data: DayStrainData(
+            day: DateTime(2026, 11, 14), curve: curve, strain: 9.4)),
+      ));
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text('9.4'), findsOneWidget, reason: 'said once');
+      expect(find.text('of 21'), findsOneWidget);
+      final next = find.text(curve.isEmpty
+          ? 'No minute-by-minute trace for this day'
+          : 'Strain through the day');
+      expect(t.getTopLeft(find.text('9.4')).dy,
+          lessThan(t.getTopLeft(next).dy));
+    }
+  });
+
   // why: a day step must keep navigation usable while retiring the old curve.
   // catches: keeping yesterday's number under the new date.
   testWidgets('a held day masks the curve and keeps the stepper', (t) async {

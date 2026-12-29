@@ -24,6 +24,7 @@ class SlotScrub extends StatefulWidget {
     required this.format,
     required this.builder,
     this.dayWord,
+    this.cell,
   });
 
   /// One slot per calendar day, oldest first, the last slot on [anchor].
@@ -46,6 +47,10 @@ class SlotScrub extends StatefulWidget {
 
   /// A recorded value as the panel and the slider say it.
   final String Function(double v) format;
+
+  /// The panel cell's own label and value, for a chart whose title is already
+  /// printed above the plot. Null uses [label] and [format].
+  final (String label, String Function(double v) format)? cell;
 
   /// The caller's own word for a slot (HRV calls its last slot "Last night"),
   /// or null to use the day name. The panel and the slider both use it.
@@ -99,8 +104,10 @@ class _SlotScrubState extends State<SlotScrub> {
       scrubbed: _pick != null,
       color: widget.color,
       cells: [
-        ChartPanelCell(widget.label,
-            color: widget.color, value: v == null ? null : widget.format(v)),
+        ChartPanelCell(widget.cell?.$1 ?? widget.label,
+            color: widget.color,
+            value:
+                v == null ? null : (widget.cell?.$2 ?? widget.format)(v)),
       ],
     );
     Widget scrub(Widget plot) => _n < 2
