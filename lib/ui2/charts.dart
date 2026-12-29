@@ -43,7 +43,7 @@ import 'skeleton/guide_plot.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/decimal_text.dart';
 import '../state/locale_controller.dart';
-import 'spiral_ring.dart';
+import 'ring_bar.dart';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' show PointMode;
@@ -697,13 +697,13 @@ class Ring extends CustomPainter implements GuideRing {
   /// calibrating" and "this is missing" into one look.
   final bool solid;
 
-  /// The surface the ring sits on: the 1.5 px separator between laps.
+  /// The surface the ring sits on: the border before a bar that is nearly full.
   final Color? background;
 
   /// The day's target, drawn on top of the arc. Null draws none.
   final RingTarget? target;
 
-  /// The colour runs from light to deep along the arc, over a sunken track.
+  /// The colour runs from a neighbouring hue to its own along the arc, over a sunken track.
   final bool glass;
 
   Ring(this.v, this.color, this.track,
@@ -717,7 +717,7 @@ class Ring extends CustomPainter implements GuideRing {
 
   @override
   void paint(Canvas cv, Size s) {
-    paintSpiral(cv, s, stroke: stroke, track: track, colors: [color],
+    paintRingBar(cv, s, stroke: stroke, track: track, colors: [color],
         fractions: [v], t: t, solid: solid, glass: glass,
         background: background);
     final g = target;
@@ -829,7 +829,7 @@ class RingArc {
   int get hashCode => Object.hash(color, fraction);
 }
 
-/// The sleep dial once a night is scored, with one shared spiral geometry.
+/// The sleep dial once a night is scored: [Ring]'s bar, split into stages.
 class StageRing extends CustomPainter implements GuideRing {
   @override
   Color get guideLineColor => arcs.isEmpty ? track : arcs.first.color;
@@ -848,7 +848,7 @@ class StageRing extends CustomPainter implements GuideRing {
 
   @override
   void paint(Canvas cv, Size s) {
-    paintSpiral(cv, s,
+    paintRingBar(cv, s,
         stroke: stroke,
         track: track,
         colors: arcs.map((a) => a.color).toList(),
@@ -920,7 +920,7 @@ class DashedRing extends CustomPainter implements GuideRing {
               ? track
               : glass
                   ? ringShade(color, filled < 2 ? .5 : i / (filled - 1),
-                      depth: .5)
+                      depth: .5, run: false)
                   : color,
       );
     }
@@ -954,7 +954,7 @@ class MacroRing extends CustomPainter implements GuideRing {
     // One px inside the box, so the round ends are never cut.
     cv.save();
     cv.translate(1, 1);
-    paintSpiral(cv, Size(s.width - 2, s.height - 2), stroke: 6, track: track,
+    paintRingBar(cv, Size(s.width - 2, s.height - 2), stroke: 6, track: track,
         colors: [color], fractions: [v.clamp(0, 1)], t: 1, glass: glass);
     cv.restore();
   }

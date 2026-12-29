@@ -17,7 +17,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'skeleton/guide_plot.dart';
-import 'spiral_ring.dart' show flatRings, ringShade;
+import 'ring_bar.dart' show flatRings, ringShade;
 import 'trend.dart' show kUsualMinDays;
 
 /// Half the arc's sweep: 300 degrees in all, leaving a 60 degree gap at the
@@ -139,8 +139,8 @@ class BaselineGauge extends CustomPainter implements GuideRing {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  ringShade(color, 0, depth: .5),
-                  ringShade(color, 1, depth: .5),
+                  ringShade(color, 0, depth: .5, run: false),
+                  ringShade(color, 1, depth: .5, run: false),
                 ],
               ).createShader(rect)
             : null;
