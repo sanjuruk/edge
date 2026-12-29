@@ -601,7 +601,7 @@ void main() {
         final d = await raster(StageRing(const [
           RingArc(a, 1.5),
           RingArc(b, .5),
-        ], none, stroke: w, background: bg));
+        ], none, stroke: w, background: bg, glass: false));
         // B's centre-line just clockwise of A's end (inside A's old halo).
         for (final u in [.5228, .53, .56, .6, .8]) {
           final c = polar(d, u, g.radiusAt(1 + u, ringR0));
@@ -747,7 +747,9 @@ void main() {
       await tester.runAsync(() async {
         const g = SpiralGeometry(20);
         final d = await raster(
-            Ring(1.3, green, none, stroke: 20, solid: true, background: bg),
+            // Flat colour: the red channel measures the separator alone.
+            Ring(1.3, green, none,
+                stroke: 20, solid: true, background: bg, glass: false),
             200);
         for (final u in [.15, .2, .25]) {
           final edge = 90 - g.inset(1 + u) + 10;

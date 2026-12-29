@@ -185,6 +185,7 @@ struct WatchGlanceView: View {
             .trim(from: 0, to: min(frac, 1))
             .stroke(arc, style: StrokeStyle(lineWidth: 11, lineCap: .round))
             .rotationEffect(.degrees(-90))
+          GlassArc(to: min(frac, 1), line: 11)
         }
         VStack(spacing: -2) {
           if m.readiness >= 0 {
@@ -243,6 +244,37 @@ struct WatchGlanceView: View {
 
 // MARK: - Components
 
+/// The phone's ring light (`paintGlassArc`, lib/ui2/spiral_ring.dart) over an
+/// arc from 12 o'clock: a soft streak near the outer edge, strongest at the
+/// top, and a shade along the inner one. Off with Increase Contrast.
+private struct GlassArc: View {
+  let to: Double
+  let line: CGFloat
+  @Environment(\.colorSchemeContrast) private var contrast
+
+  private func streak(_ out: CGFloat, _ width: CGFloat, _ c: Color,
+                      _ top: Double, _ bottom: Double) -> some View {
+    Circle()
+      .inset(by: -out * line)
+      .trim(from: 0, to: to)
+      .rotation(.degrees(-90))
+      .stroke(LinearGradient(colors: [c.opacity(top), c.opacity(bottom)],
+                             startPoint: .top, endPoint: .bottom),
+              style: StrokeStyle(lineWidth: width * line, lineCap: .round))
+  }
+
+  var body: some View {
+    if contrast != .increased {
+      ZStack {
+        streak(-0.36, 0.16, .black, 0.06, 0.16)
+        streak(0.2, 0.42, .white, 0.22, 0.08)
+        streak(0.2, 0.26, .white, 0.22, 0.08)
+        streak(0.2, 0.12, .white, 0.22, 0.08)
+      }
+    }
+  }
+}
+
 /// An absent metric is an empty slot — no number, no arc, the card dimmed.
 /// A 54pt circle cannot carry the phone's what/why/fix, but a dash over a ring
 /// drawn at zero is a measurement we do not have, which is worse than silence.
@@ -263,6 +295,7 @@ private struct MetricCard: View {
             .trim(from: 0, to: fraction)
             .stroke(accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
             .rotationEffect(.degrees(-90))
+          GlassArc(to: min(fraction, 1), line: 6)
         }
         Text(value)
           .font(.system(size: 15, weight: .bold, design: .rounded))
