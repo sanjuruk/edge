@@ -738,7 +738,6 @@ class DevicePickerView extends StatelessWidget {
                             for (var i = 0; i < categories.length; i++) ...[
                               SetRow(
                                 categories[i].icon,
-                                C.blue,
                                 uiText(c, categories[i].entry.label),
                                 sub: uiText(c, categories[i].blurb),
                             onTap: busy
@@ -755,8 +754,7 @@ class DevicePickerView extends StatelessWidget {
                     ),
                 if (onSkip != null) ...[
                   const SizedBox(height: S.x5),
-                  BigButton(l?.pairingSkipForNow ?? 'Skip for now',
-                      color: C.blue, soft: true, onTap: onSkip),
+                  BigButton(l?.pairingSkipForNow ?? 'Skip for now', soft: true, onTap: onSkip),
                   const SizedBox(height: S.x2),
                   Text(
                     l?.pairingSkipNote ??
@@ -797,7 +795,7 @@ class _SearchField extends StatelessWidget {
             child: TextField(
               controller: controller,
               style: F.body.copyWith(color: p.ink),
-              cursorColor: p.on(C.blue),
+              cursorColor: p.tint,
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
@@ -849,7 +847,7 @@ class _NearbySection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: S.x3),
               child: Row(children: [
-                Icon(LucideIcons.bluetoothSearching, size: 18, color: p.on(C.blue)),
+                Icon(LucideIcons.bluetoothSearching, size: 18, color: p.tint),
                 const SizedBox(width: S.x3),
                 Expanded(
                   child: Text(
@@ -885,7 +883,6 @@ class _NearbySection extends StatelessWidget {
     // itself off as a heart-rate sensor.
     final row = SetRow(
       sensorIcon(cand.entryId),
-      C.green,
       _foundTitle(c, cand),
       sub: busyRemoteId == id
           // A Mi Band 2/3 may wait up to 30 s for a tap on the band, and this

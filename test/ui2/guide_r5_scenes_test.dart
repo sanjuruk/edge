@@ -6,8 +6,7 @@
 //   7. on a step, the previous and the next step's targets are never placeholders: they stay      real controls (dim at most) and take taps.
 //   3. off path with a chrome route back (a tab), every content unit dims, the route's      neighbouring card too.
 import 'package:flutter/material.dart'; import 'package:flutter/rendering.dart'; import 'package:flutter_test/flutter_test.dart';
-import 'package:openstrap_edge/data/db.dart'; import 'package:openstrap_edge/ui2/app_shell.dart' show ShellDomain;
-import 'package:openstrap_edge/ui2/grammar.dart' show NavBar, Pressable;
+import 'package:openstrap_edge/data/db.dart'; import 'package:openstrap_edge/ui2/grammar.dart' show NavBar, Pressable;
 import 'package:openstrap_edge/ui2/guides/guide.dart';
 import 'package:openstrap_edge/ui2/guides/guide_content.dart' show PressableRows; import 'package:openstrap_edge/ui2/guides/guide_dim.dart';
 import 'package:openstrap_edge/ui2/guides/guide_run.dart' show GuideOffPath, GuideRun;
@@ -58,7 +57,7 @@ GuideUnitLook? _look(Element e) => GuideDimScope.controllerOf(e)?.looks?.lookOf(
     for (final scene in _pageScenes) { testWidgets('R5-4c ${scene.id}: the back arrow is usable in every frame of the page\'s arrival', (t) async {
         final repo = GuideFakeRepo(singlePending: false); final app = await pumpLiveGuideApp(t, size: r2Size, repo: repo, coachConfig: r2CoachConfig(scene.guide)); final guide = r2Guide(scene.guide);
         final run = GuideRun(guide: guide, variant: (guide.variantFor(null) as GuideVariantFound).variant); try {
-          await t.tap(r2Tab(ShellDomain.values.byName(guide.start.name).index)); await settleLiveGuide(t); final entry = OverlayEntry(builder: (_) => LiveGuideOverlay(run: run,
+          await r2GoToStart(t, app, guide.start); final entry = OverlayEntry(builder: (_) => LiveGuideOverlay(run: run,
             navigatorKey: app.navigatorKey, routes: app.runner.routes, onExit: run.exit, onBackToGuide: () {}));
           app.navigator.overlay!.insert(entry); addTearDown(() { if (entry.mounted) entry.remove(); }); await t.pump();
           final page = scene.page!(); app.navigator.push(MaterialPageRoute<void>(builder: (_) => page)); final bad = <String>[]; var sampled = 0;
@@ -133,7 +132,7 @@ GuideUnitLook? _look(Element e) => GuideDimScope.controllerOf(e)?.looks?.lookOf(
     // catches: the neighbour exemption applied when the route back is a tab in the bottom bar.
     testWidgets('R5-3: every content unit on Health is dimmed, with Today as the route back', (t) async { final app = await pumpLiveGuideApp(t, size: r2Size); try {
         final started = await app.runner.start(r2Guide('heart-rate-zones'), band: null) as GuideStarted;
-        await settleLiveGuide(t, frames: 18); await t.tapAt(t.getRect(r2Tab(3)).center); await settleLiveGuide(t, frames: 12);
+        await settleLiveGuide(t, frames: 18); await t.tapAt(t.getRect(r2Tab(2)).center); await settleLiveGuide(t, frames: 12);
         expect(started.run.state, isA<GuideOffPath>()); final overlay = t.state<LiveGuideOverlayState>(find.byType(LiveGuideOverlay));
         final page = app.runner.routes.page!; final back = t.getRect(r2Tab(0)); final lit = <String>[]; for (final unit in r2Units(page)) { if (unit.rect.overlaps(back)) continue;
           if (!overlay.paintedShapes.any((s) => s.kind.name == 'dim' && r2Contains(s.rect, unit.rect))) {

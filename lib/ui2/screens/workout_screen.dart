@@ -46,13 +46,12 @@ import '../activity/ghost.dart' show GhostCandidate;
 import '../activity/live.dart';
 import '../activity/picker.dart';
 import '../activity/poster.dart' show PosterStatRow;
-import '../activity/setup.dart';
 import '../activity/strength_progress.dart';
 import '../activity/summary.dart';
 import '../activity/zones.dart' show ZonesDetail;
 import 'slot_scrub.dart';
 import '../charts.dart';
-import '../profile/profile.dart' show ProfileAvatar, SetRow, goto, settingsGroup;
+import '../profile/profile.dart' show SetRow, goto;
 import '../grammar.dart';
 import '../guides/help_entry.dart';
 import '../revision.dart';
@@ -65,29 +64,24 @@ import '../streak/streak_sheet.dart';
 import '../streak/streak_tile.dart';
 import '../streak/streak_unlock.dart';
 import '../../models/activity_suggestion.dart' show ActivityKind;
+import '../trend.dart';
 import 'detail_load.dart';
 import 'detected_activities.dart' show PendingReview, reviewText;
-import 'home_screen.dart' show unitsOf;
+import 'home_screen.dart' show hm, metricOf, tabPad, thousands, unitsOf;
 import 'history_filter.dart';
 import 'log_workout.dart';
-import 'metric_detail.dart' show MetricDetail, detailLinkRow;
-import 'nutrition_screen.dart';
-import 'start_card.dart';
+import 'metric_detail.dart' show DayNav, MetricDetail, detailLinkRow, detailScaffold;
 
 class WorkoutScreen extends StatefulWidget {
-  const WorkoutScreen({super.key});
+  /// Every session, as a page of its own: opened from the Sessions list.
+  final bool history;
+  const WorkoutScreen({super.key, this.history = false});
 
   @override
   State<WorkoutScreen> createState() => _WorkoutScreenState();
 }
 
 class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
-  int tab = 0;
-  List<String> _tabs(AppLocalizations? loc) => [
-        loc?.workoutTabForYou ?? 'For you',
-        loc?.workoutTabHistory ?? 'History',
-      ];
-
   final _model = DetailLoad<_WorkoutData>('workout');
   String _units = 'metric';
 
@@ -162,6 +156,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   /// Reads the streak, then offers the unlock sheet when a new tier was
   /// reached. A reload (a workout just saved) comes through here too.
   void _loadStreak() {
+    if (widget.history) return; // the tab behind it has the streak
     loadStreak(context.read<AppState>().repo).then((d) {
       if (!mounted || d == null) return;
       setState(() => _streak = d);
@@ -181,87 +176,70 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         _read, (_) => about);
   }
 
-  Widget _items(List<Widget> body) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final item in body)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: S.x4),
-              child: item,
-            ),
-        ],
-      );
-
   @override
   Widget build(BuildContext c) {
     return GuideLocation(
-      node: [
-        GuideNode.activityOverview,
-        GuideNode.activityHistory,
-      ][tab],
+      node: widget.history
+          ? GuideNode.activityHistory
+          : GuideNode.activityOverview,
       child: ShownScope(
-      source: _model,
-      builder: (c) {
-        final loc = AppLocalizations.of(c);
-        final d = Shown.data<_WorkoutData>(c, _model.key);
-        List<Widget> tabBody(_WorkoutData d) => switch (tab) {
-          0 => _forYou(c, d),
-          _ => _history(c, d),
-        };
-        return ListView(
-          padding: const EdgeInsets.only(bottom: S.x16),
-          children: [
-            for (final w in <Widget>[
-              TabHeader(loc?.tabActivity ?? 'Activity',
-                  actions: const ProfileAvatar(accent: C.domMove)),
-              SubTabs(_tabs(loc), tab, (i) => setState(() => tab = i),
-                  color: C.domMove),
-              const SizedBox(height: S.x5),
-              // Guide navigation must leave preferences untouched, including
-              // layout samples saved when the tab first opens.
-              if (Shown.failed(c, _model.key))
-                Slow(
+        source: _model,
+        builder: (c) {
+          final loc = AppLocalizations.of(c);
+          final d = Shown.data<_WorkoutData>(c, _model.key);
+          final body = Shown.failed(c, _model.key)
+              ? Slow(
                   section: _model.key,
-                  child: _items([
-                    // The period is remembered, so a 12-month read that keeps
-                    // failing must leave the way back to the month read.
-                    if (tab == 1) ...[
-                      _periodChips(c),
-                      const SizedBox(height: S.x3),
-                    ],
-                    StatusCard(
-                      loc?.workoutLoadFailedTitle ??
-                          'Activity could not be read',
-                      loc?.workoutLoadFailedBody ??
-                          'Your sessions failed to load. Nothing was deleted '
-                              '— this is a read that went wrong, not missing '
-                              'data.',
-                      icon: LucideIcons.triangleAlert,
-                      fix: loc?.homeTryAgain ?? 'Try again',
-                      onFix: () => _load(LoadCause.retry),
-                    ),
-                  ]),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // The period is remembered, so a 12-month read that
+                        // keeps failing must leave the way back to the month.
+                        if (widget.history) ...[
+                          _periodChips(c),
+                          const SizedBox(height: S.x3),
+                        ],
+                        StatusCard(
+                          loc?.workoutLoadFailedTitle ??
+                              'Activity could not be read',
+                          loc?.workoutLoadFailedBody ??
+                              'Your sessions failed to load. Nothing was deleted '
+                                  '— this is a read that went wrong, not missing '
+                                  'data.',
+                          icon: LucideIcons.triangleAlert,
+                          fix: loc?.homeTryAgain ?? 'Try again',
+                          onFix: () => _load(LoadCause.retry),
+                        ),
+                      ]),
                 )
-              else
-                // Held, the tab's own cards with nothing read are the
-                // placeholder.
-                detailRegion<_WorkoutData>(c, _model.key,
-                    value: Shown.waiting(c, _model.key) ? null : d,
-                    shape: () => const _WorkoutData(),
-                    body: (d) => _items(tabBody(d)),
-                    rememberSize: false),
+              // Held, the page's own cards with nothing read are the
+              // placeholder.
+              : detailRegion<_WorkoutData>(c, _model.key,
+                  value: Shown.waiting(c, _model.key) ? null : d,
+                  shape: () => const _WorkoutData(),
+                  body: (d) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children:
+                          widget.history ? _history(c, d) : _forYou(c, d)),
+                  rememberSize: false);
+          if (widget.history) {
+            return detailScaffold(
+                c, loc?.workoutTabHistory ?? 'History', [body]);
+          }
+          return ListView(
+            padding: tabPad(c),
+            children: [
+              DayNav(
+                  title: loc?.tabActivity ?? 'Activity',
+                  day: todayLabel(),
+                  days: const [],
+                  onDay: (_) {}),
+              body,
               const HelpEntry(topic: GuideTopic.activity),
-            ])
-              if (w is Slow)
-                w
-              else
-                Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: S.x4),
-                    child: w),
-          ],
-        );
-      },
-    ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -278,79 +256,18 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     final p = P.of(c);
     final loc = AppLocalizations.of(c);
     return [
-      StartCard(
-        label: loc?.workoutStartSessionLabel ?? 'Start a session',
-        count: allActivities.length,
-        noun: loc?.workoutActivitiesNoun ?? 'activities',
-        asset: 'mascot_workout.png',
-        accent: C.purple,
-        onTap: () => _openPicker(c, d),
-        quick: [
-          for (final a
-              in forYouQuickActivities(FavoriteActivities.instance.activities))
-            WorkoutQuickTile(
-              a,
-              () => Navigator.of(c).push(MaterialPageRoute(
-                  builder: (_) => ActivitySetup(a,
-                      weightKg: d.weightKg, host: _host(d)))),
-            ),
-        ],
-      ),
-      const SizedBox(height: S.x3),
-      _logPastRow(c),
+      if (!VitalsOnlyMode.instance.on) ...[
+        _strainCard(c, d),
+        const SizedBox(height: S.x3),
+      ],
+      BigButton(loc?.workoutStartSessionLabel ?? 'Start a session',
+          color: C.purple, onTap: () => _openPicker(c, d)),
+      _againstUsual(c, d),
+      _sessions(c, d),
       if (_streak != null) ...[
         const SizedBox(height: S.x3),
         StreakTile(_streak!, onTap: () => openStreak(c, _streak!)),
       ],
-      Section(
-        loc?.workoutThisWeek ?? 'This week',
-        Surface(
-          child: Row(
-            children: List.generate(7, (i) {
-              final days = [
-                loc?.workoutWeekdayLetterMon ?? 'M',
-                loc?.workoutWeekdayLetterTue ?? 'T',
-                loc?.workoutWeekdayLetterWed ?? 'W',
-                loc?.workoutWeekdayLetterThu ?? 'T',
-                loc?.workoutWeekdayLetterFri ?? 'F',
-                loc?.workoutWeekdayLetterSat ?? 'S',
-                loc?.workoutWeekdayLetterSun ?? 'S',
-              ];
-              final today = DateTime.now().weekday - 1;
-              final done = d.weekDays.contains(i);
-              final start = i == today && !done;
-              final day = Column(children: [
-                  Text(days[i], style: F.over.copyWith(color: p.ink3)),
-                  const SizedBox(height: S.x2),
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: done
-                            ? p.wash(C.green, strength: 1.5)
-                            : (i == today ? p.fill(C.purple) : p.card2)),
-                    child: Icon(
-                        done
-                            ? LucideIcons.check
-                            : (i == today ? LucideIcons.play : null),
-                        size: 14,
-                        color: done ? p.on(C.green) : p.inkOnFill),
-                  ),
-                ]);
-              return Expanded(
-                child: start
-                    ? Pressable(
-                        semanticLabel:
-                            loc?.workoutStartWorkoutFix ?? 'Start a workout',
-                        onTap: () => _openPicker(c, d),
-                        child: day)
-                    : day,
-              );
-            }),
-          ),
-        ),
-      ),
       if (VitalsOnlyMode.instance.on)
         Section(
           loc?.workoutTimeInZonesTitle ?? 'Time in zones',
@@ -391,30 +308,137 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
             _tonnageCard(c, p, d),
           ],
         ]),
-        // TS-02 — the door onto the day's own strain trace. `getDayStrain` and
-        // `series.strain_curve` were both fully implemented and read by no
-        // screen. A link, not a card: this tab is about the fortnight, and the
-        // shape of one day belongs behind a tap.
-        action: loc?.workoutTodaysStrainAction ?? "Today's strain",
-        onAction: () => Navigator.of(c)
-            .push(MaterialPageRoute(builder: (_) => const DayStrainDetail())),
       ),
-      // Steps and food, which used to be a Home tile and a tab of their own.
-      // Doors, not cards: the numbers live one tap down.
-      settingsGroup(c, loc?.activityStepsFoodTitle ?? 'Steps and food', [
-        SetRow(LucideIcons.footprints, C.green, loc?.homeSteps ?? 'Steps',
-            sub: loc?.activityStepsSub ?? 'Today and every day before it',
-            onTap: () => goto(c, const MetricDetail('steps'))),
-        SetRow(LucideIcons.utensils, C.orange,
-            loc?.nutritionTitle ?? 'Nutrition',
-            sub: loc?.activityNutritionSub ??
-                'Log food and see today\'s protein',
-            onTap: () => goto(c, const NutritionScreen(page: true))),
-      ]),
     ];
   }
 
-  /// Kilos moved per day over the same seven slots the TRIMP chart uses.
+  /// The day's strain, what it was planned for, and the week it sits in. The
+  /// card opens the day's own trace, which also says why a day has none.
+  Widget _strainCard(BuildContext c, _WorkoutData d) {
+    final p = P.of(c);
+    final loc = AppLocalizations.of(c);
+    final now = d.strain7.isEmpty ? null : d.strain7.last;
+    final aim = (d.strainTarget?['value'] as num?)?.toDouble();
+    final end = d.weekEnd ?? DateTime.now();
+    final title = loc?.dayStrainTitle ?? 'Day strain';
+    final aimed = aim == null
+        ? null
+        : now != null && now >= aim
+            ? loc?.activityStrainPast(displayFixed(aim, 1)) ??
+                'Past your aim of ${displayFixed(aim, 1)}'
+            : loc?.activityStrainToGo(displayFixed(aim - (now ?? 0), 1),
+                    displayFixed(aim, 1)) ??
+                '${displayFixed(aim - (now ?? 0), 1)} to go to your aim of '
+                    '${displayFixed(aim, 1)}';
+    return Surface(
+      onTap: () => _push(c, const DayStrainDetail()),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Slow(
+          section: _model.key,
+          child: Figure(now == null ? Figure.absent : displayFixed(now, 1),
+              style: F.n48.copyWith(color: p.ink)),
+        ),
+        Text([title, ?aimed].join(' · '),
+            style: F.body.copyWith(color: p.ink2)),
+        if (d.strain7.any((v) => v != null)) ...[
+          const SizedBox(height: S.x5),
+          ChartFrame(
+            title: title,
+            unit: '0–21',
+            header: false,
+            height: 96,
+            xSlots: true,
+            xToday: true,
+            section: _model.key,
+            xLabels: [
+              for (var i = 6; i >= 0; i--)
+                _weekdayLetter(c, DateTime(end.year, end.month, end.day - i)),
+            ],
+            series: d.strain7,
+            child: DrawIn((c, t) => CustomPaint(
+                  size: Size.infinite,
+                  painter:
+                      Bars(d.strain7, p.mark(C.purple), highlight: 6, t: t),
+                )),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  /// The day's totals on their own ranges, each a door to its history.
+  Widget _againstUsual(BuildContext c, _WorkoutData d) {
+    final loc = AppLocalizations.of(c);
+    // Today is not over: a total under the range is not "below usual" yet, so
+    // only passing it is said.
+    UsualMark? mark(double? v, UsualRange? r) => v == null || r == null
+        ? null
+        : UsualMark(v, r,
+            rising: Rising.good,
+            called: r.side(v) == Side.above ? Side.above : Side.inside,
+            word: r.side(v) == Side.below
+                ? loc?.usualSoFar ?? 'So far today'
+                : null);
+    return Section(
+      loc?.sleepDetailVersusUsualSection ?? 'Against your usual',
+      Slow(
+        section: _model.key,
+        child: RowGroup([
+          MetricRow(loc?.homeSteps ?? 'Steps',
+              d.steps == null ? Figure.absent : thousands(d.steps),
+              usual: mark(d.steps, d.stepsUsual),
+              onTap: () => goto(c, const MetricDetail('steps'))),
+          if (d.zoneMin != null)
+            MetricRow(loc?.activityZoneMinutes ?? 'Zone minutes',
+                '${d.zoneMin}',
+                unit: 'min', onTap: () => _push(c, const ZonesDetail())),
+          MetricRow(loc?.homeActiveEnergy ?? 'Active energy',
+              d.kcal == null ? Figure.absent : thousands(d.kcal),
+              unit: d.kcal == null ? '' : 'kcal',
+              sub: d.kcalTotal == null
+                  ? ''
+                  : loc?.homeCaloriesTotal(thousands(d.kcalTotal)) ??
+                      '${thousands(d.kcalTotal)} total',
+              usual: mark(d.kcal, d.kcalUsual),
+              onTap: () => goto(c, const MetricDetail('calories'))),
+        ]),
+      ),
+    );
+  }
+
+  /// The last few sessions; all of them are one tap away.
+  Widget _sessions(BuildContext c, _WorkoutData d) {
+    final loc = AppLocalizations.of(c);
+    return Section(
+      loc?.activitySessions ?? 'Sessions',
+      RowGroup([
+        for (final w in d.workouts.take(3))
+          PlanRow(w.activity.icon, w.activity.color,
+              w.importedTitle ?? w.activity.displayName(c),
+              hm(w.duration.inMinutes),
+              sub: w.importedFrom == null
+                  ? w.when(loc)
+                  : '${w.importedFrom} · ${w.when(loc)}',
+              onTap: () => w.importedFrom == null
+                  ? _openSession(c, w, d.weightKg)
+                  : _openHistory(c)),
+        _logPast(c),
+      ]),
+      action: loc?.workoutTabHistory ?? 'History',
+      onAction: () => _openHistory(c),
+    );
+  }
+
+  void _openHistory(BuildContext c) =>
+      _push(c, const WorkoutScreen(history: true));
+
+  Future<void> _openSession(
+      BuildContext c, _PastWorkout w, double? weightKg) async {
+    final r = await _detailOf(c.read<AppState>(), w);
+    if (c.mounted) await _push(c, ActivitySummary(r, weightKg: weightKg));
+  }
+
+  /// Kilos moved per day over the same seven slots the strain bars use.
   ///
   /// INCOMPLETE BY DESIGN, and the footnote says so: `load_kg` is deliberately
   /// nullable so a bodyweight set is not a zero-kilo set, which means a week of
@@ -422,7 +446,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   /// No records, no bests, no comparison with last week.
   Widget _tonnageCard(BuildContext c, P p, _WorkoutData d) {
     final loc = AppLocalizations.of(c);
-    final end = d.trimpEnd ?? DateTime.now();
+    final end = d.weekEnd ?? DateTime.now();
     final axis = AxisSpec.of([for (final v in d.tonnage7) ?v], floor: 0);
     final title = loc?.workoutMechanicalLoadTitle ?? 'Mechanical load';
     final unit = loc?.workoutKgLiftedUnit ?? 'kg lifted';
@@ -567,7 +591,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     // the split under it start on that same day.
     final rest = split.lastIndexWhere((m) => m != null);
     final ink = ZoneRows.cols(p);
-    final end = d.trimpEnd ?? DateTime.now();
+    final end = d.weekEnd ?? DateTime.now();
     final axis = AxisSpec.of([for (final v in totals) ?v], floor: 0);
     final title = loc?.workoutZonesByDayTitle ?? 'Zone minutes by day';
     String minutes(num v) =>
@@ -692,7 +716,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     }
     final ld = d.load!;
     final notYet = loc?.workoutNotYet ?? 'Not yet';
+    // Three figures and a word. The heart effort they are averages of has its
+    // own history behind the card.
     return Surface(
+      onTap: () => _push(c, const MetricDetail('trimp')),
       child: Column(children: [
         Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -701,13 +728,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               Text(ld.ctl.round().toString(),
                   style: F.n34.copyWith(color: p.ink)),
               const SizedBox(width: S.x2),
-              Flexible(
+              Expanded(
                 child: Text(loc?.workoutFitnessLabel ?? 'fitness',
                     style: F.cap.copyWith(color: p.ink3)),
               ),
-              const Spacer(),
               if (ld.estimated) ...[
-                Pill(loc?.wearableEstimated ?? 'Estimated', C.purple),
+                Pill(loc?.wearableEstimated ?? 'Estimated', C.n500),
                 const SizedBox(width: S.x2),
               ],
               if (ld.tsb != null)
@@ -724,95 +750,21 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                           'fatigue. Above +5 is fresh, +5 to −10 steady, −10 to '
                           '−30 building, and below −30 overreaching.'),
             ]),
-        if (d.trimp7.any((v) => v != null)) ...[
-          const SizedBox(height: S.x4),
-          Builder(builder: (_) {
-            final end = d.trimpEnd ?? DateTime.now();
-            final axis = AxisSpec.of([for (final v in d.trimp7) ?v], floor: 0);
-            final days = d.trimp7.where((v) => v != null).length;
-            final title = loc?.workoutDailyLoadTitle ?? 'Heart effort by day';
-            final unit = loc?.workoutTrimpUnit ?? 'points';
-            return SlotScrub(
-              series: d.trimp7,
-              anchor: end,
-              bars: true,
-              label: title,
-              color: p.on(C.purple),
-              format: (v) => '${v.round()} $unit',
-              cell: (unit, (v) => '${v.round()}'),
-              builder: (c, pick, scrub, panel) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ChartFrame(
-                    title: title,
-                    unit: unit,
-                    height: 88,
-                    xSlots: true,
-                    section: _model.key,
-                    yAxis: axis,
-                    // Seven slots, seven real dates. A day with nothing keeps
-                    // its place and its letter, and draws as the gap it is.
-                    xLabels: [
-                      for (var i = 6; i >= 0; i--)
-                        _weekdayLetter(
-                            c, DateTime(end.year, end.month, end.day - i)),
-                    ],
-                    series: d.trimp7,
-                    child: scrub(CustomPaint(
-                      size: Size.infinite,
-                      // Today is the last slot at rest — not "the newest
-                      // value"; a touch moves the highlight.
-                      painter: Bars(d.trimp7, p.on(C.purple),
-                          highlight:
-                              pick ?? (d.trimp7.last == null ? -1 : 6),
-                          axis: axis,
-                          t: animate(c, 1)),
-                    )),
-                  ),
-                  Row(children: [
-                    Expanded(
-                      child: Text(
-                          days == 7
-                              ? (loc?.workoutDailyLoadAllDays ??
-                                  'Last seven days.')
-                              : (loc?.workoutDailyLoadPartialDays(days) ??
-                                  '$days of the last '
-                                      'seven days produced a figure.'),
-                          style: F.cap.copyWith(color: p.ink3)),
-                    ),
-                    InfoButton(
-                        title,
-                        (loc?.workoutDailyLoadFootnoteIntro ??
-                                'Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. It counts only what is above your usual waking level, so it can be 0 on a day with points here. ')
-                            .trim()),
-                  ]),
-                  const SizedBox(height: S.x2),
-                  panel,
-                ],
-              ),
-            );
-              },
-            ),
-          ],
-          const SizedBox(height: S.x4),
-          // Absent is absent. `?? 0` used to render "Fatigue 0" — a rest week —
-          // for a pipeline that had simply not produced the number.
-          //
-          // No 'Fitness' entry: it is `ld.ctl`, which the headline two rows up is
-          // already printing at 34 pt under the word "fitness". One number, once.
+        const SizedBox(height: S.x4),
+        // Absent is absent. `?? 0` used to render "Fatigue 0", a rest week,
+        // for a pipeline that had simply not produced the number.
         InlineMetrics([
           (loc?.workoutFatigueLabel ?? 'Fatigue',
-              ld.atl?.round().toString() ?? notYet, C.orange),
+              ld.atl?.round().toString() ?? notYet, null),
           (
             loc?.workoutFormLabel ?? 'Form',
             ld.tsb == null
                 ? notYet
                 : '${ld.tsb! >= 0 ? '+' : '−'}${ld.tsb!.abs().round()}',
-            C.purple
+            null
           ),
         ]),
-        ],
-      ),
+      ]),
     );
   }
 
@@ -861,21 +813,20 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   /// full card it sat below a month of sessions (#1340), and on For you. The
   /// band's own finds wait on the screen behind it, so it says when there are
   /// any.
-  Widget _logPastRow(BuildContext c) => PendingReview(
+  Widget _logPastRow(BuildContext c) => RowGroup([_logPast(c)]);
+
+  Widget _logPast(BuildContext c) => PendingReview(
         ActivityKind.workout,
         (c, n) {
           final loc = AppLocalizations.of(c);
-          return Surface(
-            pad: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: SetRow(LucideIcons.calendarPlus, C.domMove,
-                loc?.workoutLogPastFix ?? 'Log a past workout',
-                sub: n > 0
-                    ? reviewText(c, n)
-                    : (loc?.workoutLogPastRowLine ??
-                        'For a session the band missed'),
-                trailing: n > 0 ? const ReviewDot() : null,
-                onTap: () => _push(c, const LogWorkout())),
-          );
+          return SetRow(LucideIcons.calendarPlus,
+              loc?.workoutLogPastFix ?? 'Log a past workout',
+              sub: n > 0
+                  ? reviewText(c, n)
+                  : (loc?.workoutLogPastRowLine ??
+                      'For a session the band missed'),
+              trailing: n > 0 ? const ReviewDot() : null,
+              onTap: () => _push(c, const LogWorkout()));
         },
       );
 
@@ -1097,8 +1048,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           for (final a in types) a.displayName(c),
         ],
         type == null ? 0 : 1 + types.indexWhere((a) => a.name == type.name),
-        (i) => setState(() => _type = i == 0 ? null : types[i - 1]),
-        color: C.domMove);
+        (i) => setState(() => _type = i == 0 ? null : types[i - 1]));
   }
 
   String _emptyLine(BuildContext c) {
@@ -1132,8 +1082,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           loc?.historyPeriod12m ?? '12 months',
         ],
         _period.index,
-        (i) => _setPeriod(HistoryPeriod.values[i]),
-        color: C.domMove);
+        (i) => _setPeriod(HistoryPeriod.values[i]));
   }
 
   /// Delete one session — recorded or imported. For an IMPORTED session the
@@ -1386,8 +1335,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     // printing the number anyway would dress noise as an effect.
     final sign = e.delta >= 0 ? '+' : '−';
     return MetricRow(
-      a?.icon ?? LucideIcons.activity,
-      a?.color ?? C.purple,
       loc?.workoutAfterActivity(a?.displayName(c) ?? e.type) ??
           'After ${a?.name ?? e.type}',
       e.exceedsMdc
@@ -1419,41 +1366,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               textAlign: TextAlign.center),
         ]),
       );
-}
-
-class WorkoutQuickTile extends StatelessWidget {
-  final Activity a;
-  final VoidCallback onTap;
-  const WorkoutQuickTile(this.a, this.onTap, {super.key});
-
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    return Surface(
-      elevation: 0,
-      color: p.card2,
-      pad: const EdgeInsets.symmetric(vertical: S.x3, horizontal: S.x2),
-      onTap: onTap,
-      semanticLabel: a.displayName(c),
-      child: Column(
-        children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration:
-              BoxDecoration(color: p.wash(a.color), borderRadius: R.rMd),
-          child: Icon(a.icon, size: 19, color: p.on(a.color)),
-        ),
-          const SizedBox(height: S.x2),
-          Text(
-            a.displayName(c),
-            style: F.over.copyWith(color: p.ink2),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// One past session. Taps through to the same summary a live session lands
@@ -1602,13 +1514,13 @@ class _HistoryRow extends StatelessWidget {
             semanticLabel: loc?.workoutFixTimesOnSessionLabel ??
                 'Fix the times on this session',
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(LucideIcons.clock, size: 14, color: p.on(C.blue)),
+              Icon(LucideIcons.clock, size: 14, color: p.tint),
               const SizedBox(width: S.x2),
               Flexible(
                 child: Text(loc?.workoutFixTimes ?? 'Fix the times',
                     textAlign: TextAlign.center,
                     style: F.cap.copyWith(
-                        color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                        color: p.tint, fontWeight: FontWeight.w600)),
               ),
             ]),
           ),
@@ -2545,25 +2457,36 @@ class _PastWorkout {
 
 class _WorkoutData {
   final double? weightKg;
+
+  /// Day strain for the seven days ending [weekEnd], today last. Null is a
+  /// day with none.
+  final List<double?> strain7;
+
+  /// Today's planned range (`low`, `high`), when there is a plan.
+  final Map<String, dynamic>? strainTarget;
+
+  /// Today's own totals so far.
+  final double? steps, kcal, kcalTotal;
+
+  /// The days before today, as a range. Null while there are too few.
+  final UsualRange? stepsUsual, kcalUsual;
+
+  /// Today's minutes in heart-rate zones 1–5. Null when nothing split them.
+  final int? zoneMin;
   final _Load? load;
   final String? loadNote;
 
-  /// Daily TRIMP, one slot per calendar day for the seven ending [trimpEnd].
-  /// Null is a day that derived nothing — a hole the painter draws as a hole,
-  /// rather than a value that silently shifts the whole week along.
-  final List<double?> trimp7;
-
   /// The day slot 6 belongs to. Carried so the x labels are read off the same
   /// anchor the buckets were built with, not off a second `DateTime.now()`.
-  final DateTime? trimpEnd;
+  final DateTime? weekEnd;
 
-  /// Kilos moved per day over the SAME seven slots as [trimp7]. Null is a day
+  /// Kilos moved per day over the SAME seven slots as [strain7]. Null is a day
   /// with nothing logged; a bodyweight-only day is also null, because a set
   /// with no `load_kg` has a volume nobody measured — not a volume of zero.
   final List<double?> tonnage7;
 
   /// Vitals only: waking minutes in zones 1–5 per day over the SAME seven
-  /// slots as [trimp7]; null is a day with no zone block. Empty when the
+  /// slots as [strain7]; null is a day with no zone block. Empty when the
   /// setting is off, because nothing else reads it.
   final List<List<int>?> zones7;
 
@@ -2591,7 +2514,6 @@ class _WorkoutData {
 
   /// History's list: [workouts], or the year read when 12 months is chosen.
   final List<_PastWorkout> history;
-  final Set<int> weekDays; // 0 = Monday
   final int weekCount;
 
   /// How many of [weekCount] came from the phone's health store. Carried so
@@ -2629,10 +2551,17 @@ class _WorkoutData {
 
   const _WorkoutData({
     this.weightKg,
+    this.strain7 = const [],
+    this.strainTarget,
+    this.steps,
+    this.kcal,
+    this.kcalTotal,
+    this.stepsUsual,
+    this.kcalUsual,
+    this.zoneMin,
     this.load,
     this.loadNote,
-    this.trimp7 = const [],
-    this.trimpEnd,
+    this.weekEnd,
     this.tonnage7 = const [],
     this.zones7 = const [],
     this.zonesConfigured,
@@ -2641,7 +2570,6 @@ class _WorkoutData {
     this.tonnagePartial = false,
     this.workouts = const [],
     this.history = const [],
-    this.weekDays = const {},
     this.weekCount = 0,
     this.weekImported = 0,
     this.weekLoad,
@@ -2758,12 +2686,61 @@ Future<_WorkoutData> _loadWorkoutData(AppState app,
     // as "today" could be a week old.
     final now = DateTime.now();
     final end = DateTime(now.year, now.month, now.day);
-    var trimp = List<double?>.filled(7, null);
+    // The day itself: strain and its plan, and the totals so far. Today's
+    // strain comes from the same place Today's ring reads it, not from the
+    // stored series, which gains today only when the day derives.
+    var strain7 = List<double?>.filled(7, null);
+    Map<String, dynamic>? strainTarget;
+    double? steps, kcal, kcalTotal;
+    int? zoneMin;
     try {
-      trimp = lastSevenDays((await repo.getChart('trimp'))['points'], end);
-    } catch (_) {
-      trimp = List<double?>.filled(7, null);
+      strain7 = lastSevenDays((await repo.getChart('strain'))['points'], end);
+    } catch (_) {/* no week: the day still draws */}
+    try {
+      final today = await repo.getToday();
+      final daily = today['daily'];
+      double? of(String k) =>
+          daily is Map ? metricOf(daily[k]).value?.toDouble() : null;
+      strain7[6] = of('strain');
+      steps = of('steps');
+      kcal = of('calories');
+      kcalTotal = of('calories_total');
+      final coach = today['coach'];
+      if (coach is Map && coach['strain_target'] is Map) {
+        strainTarget = (coach['strain_target'] as Map).cast<String, dynamic>();
+      }
+    } catch (_) {/* absent is absent */}
+
+    try {
+      zoneMin = (await repo.getDayZoneMinutes(dayLabelOf(end)))
+          ?.fold<int>(0, (a, b) => a + b);
+    } catch (_) {/* absent is absent */}
+    // The days before today only: today is set against them, not in them.
+    Future<UsualRange?> usual(String key, double? now) async {
+      if (now == null) return null;
+      try {
+        final from = end.millisecondsSinceEpoch ~/ 1000;
+        final pts = (await repo.getChart(key))['points'];
+        return usualRangeFor(
+            key,
+            [
+              if (pts is List)
+                for (final e in pts)
+                  if (e is Map &&
+                      e['t'] is num &&
+                      e['v'] is num &&
+                      (e['t'] as num) < from)
+                    (e['v'] as num).toDouble(),
+              now,
+            ],
+            null);
+      } catch (_) {
+        return null;
+      }
     }
+
+    final stepsUsual = await usual('steps', steps);
+    final kcalUsual = await usual('calories', kcal);
 
     // Vitals only: the zone split for the same seven calendar days, each read
     // for exactly its own day. A failed read draws as a hole, like a missing
@@ -2906,7 +2883,7 @@ Future<_WorkoutData> _loadWorkoutData(AppState app,
           ]
         : past;
 
-    // TS-08 — mechanical load, on the same seven slots the TRIMP chart uses.
+    // TS-08 — mechanical load, on the same seven slots the strain bars use.
     // One indexed read per session in the window, in parallel, and only for the
     // window: `strength_set` has no per-week aggregate and this is a handful of
     // rows either way.
@@ -2968,10 +2945,17 @@ Future<_WorkoutData> _loadWorkoutData(AppState app,
 
     return _WorkoutData(
       weightKg: weight,
+      strain7: strain7,
+      strainTarget: strainTarget,
+      steps: steps,
+      kcal: kcal,
+      kcalTotal: kcalTotal,
+      stepsUsual: stepsUsual,
+      kcalUsual: kcalUsual,
+      zoneMin: zoneMin,
       load: load,
       loadNote: note,
-      trimp7: trimp,
-      trimpEnd: end,
+      weekEnd: end,
       tonnage7: tonnage7,
       zones7: zones7,
       zonesConfigured: zonesConfigured,
@@ -2983,7 +2967,6 @@ Future<_WorkoutData> _loadWorkoutData(AppState app,
       // Imported days light a dot too. This strip says "you trained", not
       // "this band measured you", and a Sunday run left dark because the watch
       // recorded it instead of the band is wrong in a way the user can see.
-      weekDays: {for (final w in thisWeek) w.start.weekday - 1},
       weekCount: thisWeek.length,
       weekImported: thisWeek.where((w) => w.importedFrom != null).length,
       weekLoad: weekLoad,

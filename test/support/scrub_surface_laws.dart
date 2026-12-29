@@ -3,8 +3,8 @@
 // and the month grid cannot drift apart. The contract is the one phases 2-3
 // pinned on metric detail and sleep (graphs_scrub_panel_test.dart,
 // graphs_scroll_first_scrub_test.dart):
-//   * a `chart-panel` is present at rest, LATEST, on the newest reading;
-//   * a tap or a horizontal-dominant drag selects: SELECTED, that day's value;
+//   * a `chart-panel` is present at rest, Latest, on the newest reading;
+//   * a tap or a horizontal-dominant drag selects: Selected, that day's value;
 //   * a day with no reading reads a dash, never a neighbour;
 //   * the panel keeps its rect across rest / selected / gap;
 //   * the slider speaks the selection ONCE; the caption is not announced;
@@ -169,7 +169,7 @@ void defineSurfaceLaws(SurfaceRig r) {
     tearDown(ClockFormatController.debugReset);
 
     for (final scale in [1.0, 1.3]) {
-      testWidgets('at rest the panel is there: LATEST, today, the newest '
+      testWidgets('at rest the panel is there: Latest, today, the newest '
           'reading (x$scale)', (t) async {
         await _ready(t, r, scale);
         final cap = _caption(t);
@@ -180,7 +180,7 @@ void defineSurfaceLaws(SurfaceRig r) {
             reason: 'nothing is selected before a touch');
       });
 
-      testWidgets('a tap selects: SELECTED, that day, its value; the panel '
+      testWidgets('a tap selects: Selected, that day, its value; the panel '
           'keeps its rect (x$scale)', (t) async {
         await _ready(t, r, scale);
         await t.ensureVisible(r.plot());
@@ -260,12 +260,12 @@ void defineSurfaceLaws(SurfaceRig r) {
     });
 
     testWidgets('spoken once at rest: with nothing selected the panel speaks '
-        'the LATEST day and value, and the slider repeats neither', (t) async {
+        'the Latest day and value, and the slider repeats neither', (t) async {
       final h = t.ensureSemantics();
       await _ready(t, r, 1);
       await t.ensureVisible(r.plot());
       await t.pumpAndSettle();
-      final latest = find.semantics.byLabel(RegExp(r'^LATEST'));
+      final latest = find.semantics.byLabel(RegExp(r'^Latest'));
       expect(latest.evaluate(), hasLength(1),
           reason: '${r.name}: the resting reading has no owner (or two)');
       final said = latest.evaluate().single.label;
@@ -292,7 +292,7 @@ void defineSurfaceLaws(SurfaceRig r) {
           reason: 'the selection is voiced once across slider and panel');
       expect(
           find.bySemanticsLabel(
-              RegExp(r'^(LATEST|SELECTED)', caseSensitive: false)),
+              RegExp(r'^(Latest|Selected)', caseSensitive: false)),
           findsNothing,
           reason: 'the visual caption is not a second announcement');
       h.dispose();

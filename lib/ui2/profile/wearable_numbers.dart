@@ -805,14 +805,14 @@ Widget wearableSettingsGroup(BuildContext c) => ListenableBuilder(
         final l = _l(c);
         final d = WearableDisplay.instance;
         return settingsGroup(c, l.wearableSettingsGroup, [
-          SetRow(LucideIcons.columns2, C.indigo, l.wearablePresentationRowTitle,
+          SetRow(LucideIcons.columns2, l.wearablePresentationRowTitle,
               sub: l.wearablePresentationRowSub,
               value: d.sideBySide
                   ? l.wearablePresentationSideBySide
                   : l.wearablePresentationOneNumber,
               chevron: false,
               onTap: () => d.setSideBySide(!d.sideBySide)),
-          SetRow(LucideIcons.sparkles, C.orange, l.wearableEstimatesRowTitle,
+          SetRow(LucideIcons.sparkles, l.wearableEstimatesRowTitle,
               sub: l.wearableEstimatesRowSub,
               value: d.showEstimates ? l.stateOn : l.stateOff,
               chevron: false,
@@ -820,7 +820,7 @@ Widget wearableSettingsGroup(BuildContext c) => ListenableBuilder(
           // Developer only: flip a paired device's rule-R6 flag. On a
           // wearable this also makes it the active one.
           for (final w in d.devices)
-            SetRow(LucideIcons.watch, C.green, w.label,
+            SetRow(LucideIcons.watch, w.label,
                 sub: l.wearableFlagRowSub,
                 value: w.active && w.on
                     ? l.wearableFlagActive
@@ -986,7 +986,7 @@ class _DetailedRecordingRowState extends State<_DetailedRecordingRow> {
     final l = _l(c);
     return Surface(
       pad: const EdgeInsets.symmetric(horizontal: S.x4),
-      child: SetRow(LucideIcons.activity, C.teal, l.deviceDetailedTitle,
+      child: SetRow(LucideIcons.activity, l.deviceDetailedTitle,
           sub: widget.adapterId == kPolarLoopFamily
               ? l.deviceDetailedDeviceSub
               : l.deviceDetailedNightSub,

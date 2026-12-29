@@ -95,7 +95,7 @@ Widget alarmDoor(BuildContext c, DateTime? at, AlarmArmState state,
       final title = l?.alarmNavTitle ?? 'Alarm';
       void open() => go(c, const AlarmScreen());
       return inCard
-          ? SetRow(LucideIcons.alarmClock, C.domSleep, title,
+          ? SetRow(LucideIcons.alarmClock, title,
               sub: sub, onTap: open)
           : detailLinkRow(c, LucideIcons.alarmClock, title, sub, open);
     });
@@ -369,7 +369,7 @@ class AlarmScreenView extends StatelessWidget {
                 child: Icon(
                   LucideIcons.plus,
                   size: 22,
-                  color: p.on(C.domSleep),
+                  color: p.tint,
                 ),
               ),
             ),
@@ -450,7 +450,6 @@ class AlarmScreenView extends StatelessWidget {
                               BigButton(
                                 l?.alarmAdd ?? 'Add alarm',
                                 icon: LucideIcons.plus,
-                                color: C.domSleep,
                                 onTap: () => _openEditor(c, null, currentNow),
                               ),
                             ],
@@ -510,7 +509,6 @@ class AlarmScreenView extends StatelessWidget {
                     pad: const EdgeInsets.symmetric(horizontal: S.x4),
                     child: SetRow(
                       LucideIcons.bellRing,
-                      C.orange,
                       l?.alarmBackToSleepTitle ??
                           'Buzz again if my heart rate drops back to sleep level',
                       sub: l?.alarmBackToSleepSub ??
@@ -526,7 +524,6 @@ class AlarmScreenView extends StatelessWidget {
                   BigButton(
                     l?.alarmTestTheBuzz ?? 'Test the buzz',
                     icon: LucideIcons.vibrate,
-                    color: C.blue,
                     soft: true,
                     onTap: () => _run(
                       c,
@@ -540,7 +537,7 @@ class AlarmScreenView extends StatelessWidget {
                   BigButton(
                     l?.alarmTurnOffAll ?? 'Turn off all alarms',
                     icon: LucideIcons.bellOff,
-                    color: C.red,
+                    danger: true,
                     soft: true,
                     onTap: () => _run(
                       c,
@@ -1415,7 +1412,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
               BigButton(
                 l?.napsDeleteLabel ?? 'Delete',
                 icon: LucideIcons.trash2,
-                color: C.red,
+                danger: true,
                 soft: true,
                 onTap: _delete,
               ),

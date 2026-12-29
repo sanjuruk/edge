@@ -74,7 +74,7 @@ void main() {
   // the cleared night. A clear that worked was reported as not applied.
   testWidgets('a successful Back to automatic reports no failure', (t) async {
     final repo = _NightRepo();
-    await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
+    await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday),
         providedApp: _ClearingApp(repo));
     await loadingFrames(t);
     expect(find.text('Back to automatic'), findsOneWidget);
@@ -93,7 +93,7 @@ void main() {
   testWidgets('clear status does not follow a switch to an unread night', (t) async {
     final repo = _NightRepo();
     final app = _ClearingApp(repo)..clearGate = Completer<void>();
-    await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
+    await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday),
         providedApp: app);
     expect(find.text('Back to automatic'), findsOneWidget);
     await t.ensureVisible(find.text('Back to automatic'));
@@ -122,7 +122,7 @@ void main() {
     const waiting = 'If your band has this night stored, it scores after the next sync.';
     final repo = _NightRepo()..source = 'auto_fallback';
     final app = _ClearingApp(repo);
-    await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
+    await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday),
         providedApp: app);
     await t.ensureVisible(find.text('These times are right'));
     await t.tap(find.text('These times are right'));
@@ -166,7 +166,7 @@ void main() {
   testWidgets('a refused correction that moves its date is still reported', (t) async {
     final repo = _NightRepo();
     final app = _ClearingApp(repo);
-    await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
+    await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday),
         providedApp: app);
     await loadingFrames(t);
     await t.ensureVisible(find.text('Change the times'));
@@ -189,7 +189,7 @@ void main() {
   testWidgets('times confirmed during a background read are written once it lands', (t) async {
     final repo = _NightRepo();
     final app = _ClearingApp(repo);
-    await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
+    await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday),
         providedApp: app);
     await loadingFrames(t);
     await t.ensureVisible(find.text('Change the times'));
@@ -218,7 +218,7 @@ void main() {
   testWidgets('a reload overtaken by a newer load does not judge the correction', (t) async {
     final repo = _NightRepo();
     final app = _ClearingApp(repo)..clearGate = Completer<void>();
-    await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
+    await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday),
         providedApp: app);
     await loadingFrames(t);
     await t.ensureVisible(find.text('Back to automatic'));
@@ -250,7 +250,7 @@ void main() {
     final app = _ClearingApp(repo)
       ..clearGate = Completer<void>()
       ..clearTakes = false;
-    await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
+    await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday),
         providedApp: app);
     await loadingFrames(t);
     await t.ensureVisible(find.text('Back to automatic'));
@@ -276,7 +276,7 @@ void main() {
   testWidgets('a correction notice stays with its night when a newer night arrives', (t) async {
     final repo = _NightRepo()..days = [loadingYesterday, loadingOlder];
     final app = _ClearingApp(repo)..clearTakes = false;
-    await mountLoadingTab(t, repo, const SleepDetail(embedded: true), providedApp: app);
+    await mountLoadingTab(t, repo, const SleepDetail(), providedApp: app);
     await loadingFrames(t);
     await t.ensureVisible(find.text('Back to automatic'));
     await t.tap(find.text('Back to automatic'));
@@ -298,7 +298,7 @@ void main() {
     const waiting = 'If your band has this night stored, it scores after the next sync.';
     final repo = _NightRepo();
     final app = _ClearingApp(repo)..clearGate = Completer<void>();
-    await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
+    await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday),
         providedApp: app);
     await loadingFrames(t);
     await t.ensureVisible(find.text('Back to automatic'));

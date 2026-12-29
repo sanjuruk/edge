@@ -84,7 +84,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
               padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
               children: [
                 settingsGroup(c, l?.settingsGroupWrite ?? 'Write', [
-                  SetRow(LucideIcons.heartPulse, C.red,
+                  SetRow(LucideIcons.heartPulse,
                       l?.settingsWriteToHealthStoreRowTitle(store) ??
                           'Write to $store',
                       sub: healthSyncSub(
@@ -116,7 +116,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
                   else
                     settingsGroup(
                         c, l?.settingsGroupPermissions ?? 'Permissions', [
-                      SetRow(LucideIcons.externalLink, C.blue,
+                      SetRow(LucideIcons.externalLink,
                           l?.settingsHealthManageStoreRowTitle(store) ??
                               'Manage in $store',
                           sub: l?.settingsHealthManageStoreRowSub(store) ??
@@ -130,7 +130,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
                       // never re-prompted, so this row is a request, not
                       // "manage"; existing choices change in the system
                       // settings (path in the sub-line and the row below).
-                      SetRow(LucideIcons.sliders, C.blue,
+                      SetRow(LucideIcons.sliders,
                           l?.settingsHealthRequestPermsTitle ??
                               'Request permissions',
                           sub: l?.settingsHealthRequestPermsSub(store) ??
@@ -140,7 +140,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
                         if (!c.mounted) return;
                         await app.refreshHealthPermissions();
                       }),
-                      SetRow(LucideIcons.settings, C.blue,
+                      SetRow(LucideIcons.settings,
                           l?.settingsHealthOpenSystemTitle ?? 'Open Health app',
                           sub: l?.settingsHealthOpenSystemSub(store) ??
                               'Existing choices change in iOS Settings under Health → Data Access & Devices → this app',
@@ -201,7 +201,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
     final sdnn = t == HealthPermType.hrv &&
         c.read<AppState>().healthPermTypes.contains(HealthPermType.hrvRmssd);
     final name = _typeLabel(l, t);
-    return SetRow(_typeIcon(t), _typeColor(t), sdnn ? '$name (SDNN)' : name,
+    return SetRow(_typeIcon(t), sdnn ? '$name (SDNN)' : name,
         trailing: Container(
           padding:
               const EdgeInsets.symmetric(horizontal: S.x2, vertical: S.x1 / 2),
@@ -229,19 +229,6 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
         HealthPermType.steps => LucideIcons.footprints,
         HealthPermType.workout => LucideIcons.medal,
         HealthPermType.weight => LucideIcons.scale,
-      };
-
-  static Color _typeColor(HealthPermType t) => switch (t) {
-        HealthPermType.sleep => C.indigo,
-        HealthPermType.restingHr => C.red,
-        HealthPermType.hrv || HealthPermType.hrvRmssd => C.blue,
-        HealthPermType.respRate => C.teal,
-        HealthPermType.heartRate => C.red,
-        HealthPermType.activeEnergy => C.orange,
-        HealthPermType.basalEnergy => C.yellow,
-        HealthPermType.steps => C.teal,
-        HealthPermType.workout => C.purple,
-        HealthPermType.weight => C.sky,
       };
 
   static String _typeLabel(AppLocalizations? l, HealthPermType t) =>

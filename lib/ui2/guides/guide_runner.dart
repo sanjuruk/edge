@@ -49,6 +49,9 @@ abstract interface class GuideShellLink {
   /// Selects [tab] the way a deep link does (the notifier AppShell follows).
   void selectTab(ShellDomain tab);
 
+  /// Pushes Sleep on the root Navigator, over Today.
+  Future<void> openSleep();
+
   /// Pushes Settings on the root Navigator.
   Future<void> openSettings();
 }
@@ -165,7 +168,10 @@ class GuideRunner extends ChangeNotifier {
   void _selectStart(GuideStart start) {
     switch (start) {
       case GuideStart.today: _shell?.selectTab(ShellDomain.today);
-      case GuideStart.sleep: _shell?.selectTab(ShellDomain.sleep);
+      case GuideStart.sleep:
+        _shell?.selectTab(ShellDomain.today);
+        final future = _shell?.openSleep();
+        if (future != null) unawaited(future);
       case GuideStart.activity: _shell?.selectTab(ShellDomain.activity);
       case GuideStart.health: _shell?.selectTab(ShellDomain.health);
       case GuideStart.settings:

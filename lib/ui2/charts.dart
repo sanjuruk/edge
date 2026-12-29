@@ -38,6 +38,7 @@
 //    the drawn envelope is pixel-identical to the full series and every spike
 //    survives. Naive stride decimation would drop them.
 
+import 'skeleton/async_section.dart' show PendingContent;
 import 'skeleton/guide_plot.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/decimal_text.dart';
@@ -699,70 +700,16 @@ class Ring extends CustomPainter implements GuideRing {
   /// The surface the ring sits on: the 1.5 px separator between laps.
   final Color? background;
 
-  /// The day's target, drawn on top of the arc. Null draws none.
-  final RingTarget? target;
-
   Ring(this.v, this.color, this.track,
       {this.stroke = 10,
       this.t = 1,
       this.solid = false,
-      this.background,
-      this.target});
+      this.background});
 
   @override
-  void paint(Canvas cv, Size s) {
-    paintSpiral(cv, s, stroke: stroke, track: track, colors: [color],
-        fractions: [v], t: t, solid: solid, background: background);
-    final g = target;
-    if (g != null) _paintTarget(cv, s, g);
-  }
-
-  void _paintTarget(Canvas cv, Size s, RingTarget g) {
-    final c = Offset(s.width / 2, s.height / 2);
-    final r = min(s.width, s.height) / 2 - stroke / 2;
-    if (r <= 0 || !g.at.isFinite) return;
-    double angle(double f) => -pi / 2 + 2 * pi * f.clamp(0.0, 1.0);
-    // The zone: only the part the arc has not reached yet. It keeps a short
-    // gap from the arc's round caps, past its end and before its start at 12
-    // o'clock, so it never reads as the arc itself.
-    final low = g.low, high = g.high;
-    if (low != null && high != null && low.isFinite && high.isFinite) {
-      final fill = v.isFinite && v > 0 ? v * t.clamp(0.0, 1.0) : 0.0;
-      final gap = fill <= 0 ? 0.0 : .8 * stroke / (2 * pi * r);
-      final from = max(low, fill + gap);
-      final to = min(high, 1.0 - gap);
-      if (to > from) {
-        cv.drawArc(
-          Rect.fromCircle(center: c, radius: r),
-          angle(from),
-          2 * pi * (to - from),
-          false,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = .4 * stroke
-            ..color = g.zone,
-        );
-      }
-    }
-    // The tick, across the stroke, with the card on both sides of it. Body
-    // ink on the strain arc is 2.5–3.2:1; the card against it is 5.6:1 or more.
-    final d = Offset(cos(angle(g.at)), sin(angle(g.at)));
-    final a = c + d * (r - stroke / 2), b = c + d * (r + stroke / 2);
-    cv.drawLine(
-      a,
-      b,
-      Paint()
-        ..strokeWidth = .6 * stroke
-        ..color = background ?? track,
-    );
-    cv.drawLine(
-      a,
-      b,
-      Paint()
-        ..strokeWidth = .3 * stroke
-        ..color = g.tick,
-    );
-  }
+  void paint(Canvas cv, Size s) => paintSpiral(cv, s, stroke: stroke,
+      track: track, colors: [color], fractions: [v], t: t, solid: solid,
+      background: background);
 
   @override
   bool shouldRepaint(covariant Ring o) =>
@@ -772,39 +719,7 @@ class Ring extends CustomPainter implements GuideRing {
       o.color != color ||
       o.track != track ||
       o.stroke != stroke ||
-      o.background != background ||
-      o.target != target;
-}
-
-/// A target on a [Ring], as fractions of one lap: a tick at [at], and a zone
-/// from [low] to [high] when both are set.
-///
-/// The zone is a thin line along the track, not a second arc. A grey arc on
-/// these rings already means a reading that is not finished ([Ring.solid]),
-/// and a target is not a reading. The arc covers the zone as it passes, so
-/// what stays visible is the distance still to go. The tick stays on top.
-class RingTarget {
-  final double at;
-  final double? low, high;
-  final Color tick, zone;
-
-  /// The tick in body ink, the zone in muted ink: both clear AA on every card
-  /// (test/ui2_contrast_test.dart).
-  RingTarget.of(P p, this.at, {this.low, this.high})
-    : tick = p.ink,
-      zone = p.ink3;
-
-  @override
-  bool operator ==(Object other) =>
-      other is RingTarget &&
-      other.at == at &&
-      other.low == low &&
-      other.high == high &&
-      other.tick == tick &&
-      other.zone == zone;
-
-  @override
-  int get hashCode => Object.hash(at, low, high, tick, zone);
+      o.background != background;
 }
 
 /// One coloured arc of a [StageRing]: [fraction] of the FULL circle.
@@ -964,6 +879,41 @@ extension SleepStageX on SleepStage {
         SleepStage.light => l?.sleepDetailLight ?? 'Light',
         SleepStage.deep => l?.sleepDetailDeep ?? 'Deep',
       };
+}
+
+/// Draws a mark in once, when it first shows: [builder] gets 0…1.
+///
+/// Nothing runs under a loading placeholder, so the drawing starts when the
+/// reading is there to see. A rebuild with new numbers does not replay it.
+/// Reduced motion gives 1 at once.
+class DrawIn extends StatelessWidget {
+  final Widget Function(BuildContext c, double t) builder;
+  const DrawIn(this.builder, {super.key});
+
+  @override
+  Widget build(BuildContext c) {
+    if (!Motion.enabled(c)) return builder(c, 1);
+    final covered = PendingContent.covers(c);
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(covered),
+      tween: Tween(begin: 0, end: covered ? 0 : 1),
+      duration: Motion.reveal,
+      curve: Curves.easeOutCubic,
+      builder: (c, t, _) => builder(c, t),
+    );
+  }
+}
+
+/// Shows the leading [t] of its child: how a night draws itself in.
+class SweepClip extends CustomClipper<Rect> {
+  final double t;
+  const SweepClip(this.t);
+
+  @override
+  Rect getClip(Size s) => Rect.fromLTWH(0, 0, s.width * t, s.height);
+
+  @override
+  bool shouldReclip(SweepClip o) => o.t != t;
 }
 
 /// Hypnogram — conventional lanes, minimum 2pt wide so a 30 s arousal in an

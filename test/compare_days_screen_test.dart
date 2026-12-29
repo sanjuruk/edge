@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/state/app_state.dart';
@@ -92,12 +93,16 @@ Future<void> pump(WidgetTester t, CompareDaysSource src) async {
 
 String lbl(String day) => prettyDay(day, lookupAppLocalizations(const Locale('en')));
 
-/// Opens the left or right dropdown and taps the item for [label].
-Future<void> choose(WidgetTester t, int picker, String label) async {
-  await t.tap(find.byType(DropdownButton<String>).at(picker));
+/// Opens the left or right column's calendar and picks [day].
+Future<void> choose(WidgetTester t, int picker, String day) async {
+  await t.tap(find.byIcon(LucideIcons.chevronDown).at(picker));
   await t.pump();
   await t.pump(const Duration(milliseconds: 400));
-  await t.tap(find.text(label).last);
+  await t.tap(find.descendant(
+      of: find.byType(CalendarDatePicker),
+      matching: find.text('${DateTime.parse(day).day}')));
+  await t.pump();
+  await t.tap(find.text('OK'));
   await t.pump(); // a held read keeps animating until the test releases it
   await t.pump(const Duration(milliseconds: 400));
 }
@@ -134,7 +139,7 @@ void main() {
     expect(find.text('52'), findsOneWidget);
     final gate = Completer<Map<String, num?>>();
     src.onFigures = (d) => d == '2026-05-18' ? gate.future : Future.value(full);
-    await choose(t, 0, lbl('2026-05-18'));
+    await choose(t, 0, '2026-05-18');
     expect(find.bySemanticsLabel('Loading'), findsOneWidget);
     // The rows card stays as the placeholder: its labels are mounted under
     // the mask, so none is announced, and no old figure is mounted at all.
@@ -158,8 +163,8 @@ void main() {
       if (d == '2026-05-19') return fast.future;
       return Future.value(full);
     };
-    await choose(t, 0, lbl('2026-05-18')); // left = 18 (slow)
-    await choose(t, 0, lbl('2026-05-19')); // left = 19 (newest)
+    await choose(t, 0, '2026-05-18'); // left = 18 (slow)
+    await choose(t, 0, '2026-05-19'); // left = 19 (newest)
     fast.complete({...full, 'rhr': 40});
     await t.pumpAndSettle();
     expect(find.text('40'), findsOneWidget);
@@ -236,7 +241,7 @@ void main() {
     await pump(t, src);
     await t.pumpAndSettle();
     expect(find.text('\u22123'), findsOneWidget);
-    await choose(t, 0, lbl('2026-05-20')); // left takes the right's day
+    await choose(t, 0, '2026-05-20'); // left takes the right's day
     expect(find.text('+3'), findsOneWidget);
     expect(find.text('0'), findsNothing); // never a day against itself
     expect(src.calls.sublist(src.calls.length - 2), ['2026-05-20', '2026-05-19']);
@@ -295,10 +300,8 @@ void main() {
     newer.complete();
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
-    await choose(t, 0, lbl('2026-05-18'));
-    final left = find.descendant(
-        of: find.byType(DropdownButton<String>).at(0),
-        matching: find.text(lbl('2026-05-18')));
+    await choose(t, 0, '2026-05-18');
+    final left = find.textContaining('18 May', findRichText: true);
     expect(left, findsOneWidget);
 
     older.complete();

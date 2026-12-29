@@ -61,7 +61,7 @@ class TextLinkButton extends StatelessWidget {
             child: Text(text,
                 textAlign: TextAlign.center,
                 style: F.body.copyWith(
-                    color: P.of(c).on(C.blue), fontWeight: FontWeight.w600)),
+                    color: P.of(c).tint, fontWeight: FontWeight.w600)),
           ),
         ),
       );

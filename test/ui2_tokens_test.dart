@@ -195,6 +195,8 @@ void main() {
 /// this list fails the test above, so the choice has to be made rather than
 /// drifted into.
 const _notComponents = {
+  // Draws whatever it is given, once; draw_in_test.dart pumps it.
+  'DrawIn',
   // Ghost run: live panel and summary cards read old routes through a loader
   // and own a race (GhostPanel is pumped by test/ghost_live_test.dart).
   'GhostLive', 'GhostPanel', 'GhostSummary', 'GhostSummaryCard',
@@ -206,8 +208,9 @@ const _notComponents = {
   // Compare two days: a pushed screen that loads two stored days through the
   // repository, so a gallery case would need a database.
   'CompareDays',
-  // shell and routing
-  'AppShell', 'Domain', 'GalleryScreen',
+  // shell and routing. The glass bar is the phone's own tab bar, which a test
+  // can't draw; app_shell_glass_test.dart checks what is sent to it.
+  'AppShell', 'GlassTabBar', 'Domain', 'GalleryScreen',
   // The streak screen: a pushed page around StreakSheetBody, which the
   // gallery holds (streak_gallery_screens.dart); pumped by
   // test/ui2/streak_screen_test.dart.
@@ -254,10 +257,10 @@ const _notComponents = {
   // the weather integration on, asks the network. conditions_test.dart pumps
   // it against a fake repository.
   'ConditionsNote',
-  // The coach's three ways in and the tab header they sit in: each reads
+  // The coach's question about the screen it sits on: it reads
   // CoachConfig and opens a route. ui2_wiring_r2_test.dart and
-  // ui2/coach_flow_test.dart pump them.
-  'CoachButton', 'AskCoachRow', 'ProfileAvatar',
+  // ui2/coach_flow_test.dart pump it.
+  'AskCoachRow',
   // A loader with no look of its own; layout_access_test.dart pumps it.
   'PendingReview',
   // profile routes
@@ -362,7 +365,7 @@ const _notComponents = {
   // tabs and drill-downs
   'HomeScreen', 'HealthScreen', 'WorkoutScreen', 'NutritionScreen',
   'WellnessScreen', 'CycleTab', 'MetricDetail', 'ReadinessDetail',
-  'SleepDetail', 'SleepTab', 'CircadianDetail', 'DayStrainDetail',
+  'SleepDetail', 'SleepScreen', 'CircadianDetail', 'DayStrainDetail',
   'DayStepsDetail',
   'ZonesDetail',
   // Reads the day bundle AND the raw beat store to draw one night's Poincaré

@@ -295,7 +295,7 @@ class _DayStepsDetailState extends DetailState<DayStepsDetail, DayStepsData> {
     // Same rule as Sleep: the stepper names the day, so the nav bar only does
     // when there is no stepper.
     return detailScaffold(c, l?.dayStepsTitle ?? 'Steps',
-        sub: value != null && d.days.length < 2 ? dayNavLabel(d.day, l).toUpperCase() : '', [
+        sub: value != null && d.days.length < 2 ? dayNavLabel(d.day, l) : '', [
       ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
       if (Shown.failed(c, model.key)) ...[
         const SizedBox(height: S.x2),
@@ -480,10 +480,6 @@ class _DayStepsDetailState extends DetailState<DayStepsDetail, DayStepsData> {
         children: [
           for (final s in mergeAdjacent(d.spans))
             MetricRow(
-              // The device is the icon and the colour, and it is said in words
-              // on the line below — the same three channels the chart uses.
-              s.fromBand ? LucideIcons.watch : LucideIcons.smartphone,
-              s.fromBand ? C.green : C.teal,
               '${clockOfTs(s.startTs)} – ${clockOfTs(s.endTs)}',
               // No `steps` unit on the row. A clock range is already a long
               // name, and at 3× text the unit pushed the measurement out of

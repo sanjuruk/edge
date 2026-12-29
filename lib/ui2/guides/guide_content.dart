@@ -131,16 +131,20 @@ class PickerChips implements GuideContent {
   }
 }
 
-/// Every Pressable under [root] that has an onstage descendant (or itself) matching [test], found in one
+/// Every Pressable under [root] that can be pressed (a card is one too, with no tap) and has an onstage descendant (or itself) matching [test], found in one
 /// pass over the tree by walking up from each match.
 Set<Element> _pressablesOver(Element root, bool Function(Element) test) {
+  bool pressable(Element e) => switch (e.widget) {
+    Pressable(:final onTap) => onTap != null,
+    _ => false,
+  };
   final out = <Element>{};
   for (final c in onstageElements(root)) {
     if (!test(c)) continue;
-    if (c.widget is Pressable) out.add(c);
+    if (pressable(c)) out.add(c);
     if (identical(c, root)) continue;
     c.visitAncestorElements((a) {
-      if (a.widget is Pressable) out.add(a);
+      if (pressable(a)) out.add(a);
       return !identical(a, root);
     });
   }

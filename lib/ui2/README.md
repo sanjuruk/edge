@@ -7,7 +7,7 @@ import 'package:openstrap_edge/ui2/ui2.dart';
 ```
 
 Five files: `theme.dart` (tokens), `grammar.dart` (components), `charts.dart`
-and `paint_activity.dart` (painters), `app_shell.dart` (the four tabs).
+and `paint_activity.dart` (painters), `app_shell.dart` (the three tabs).
 
 ---
 
@@ -456,13 +456,14 @@ AppShell({required Widget Function(BuildContext, ShellDomain) builder,
           ShellDomain initial = ShellDomain.today,
           void Function(ShellDomain)? onSelect})
 
-enum ShellDomain { today, sleep, activity, health }
+enum ShellDomain { today, activity, health }
   // .label · .icon · .accent
 ```
 
-Tabs build lazily and are kept alive after first visit. **There is no fifth
+Tabs build lazily and are kept alive after first visit. **There is no fourth
 tab.** Anything that feels like one is a section or a pushed screen inside
-the domain that owns it: Nutrition is pushed from Activity; habits,
+the domain that owns it: Sleep opens from its ring on Today;
+Nutrition is pushed from Activity; habits,
 medication and cycle each from their own row on Health. Profile is `ProfileAvatar` in every
 tab's header.
 

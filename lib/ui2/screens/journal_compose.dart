@@ -341,21 +341,11 @@ class _JournalComposeState extends State<_JournalEditor> {
       canPop: !_dirty || _saving,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final discard = await showDialog<bool>(
-          context: c,
-          builder: (dc) => AlertDialog(
-            title: Text(l?.journalComposeDiscardTitle ?? 'Discard this entry?'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dc, false),
-                child: Text(l?.actionCancel ?? 'Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(dc, true),
-                child: Text(l?.activityDiscard ?? 'Discard'),
-              ),
-            ],
-          ),
+        final discard = await askFirst(
+          c,
+          title: l?.journalComposeDiscardTitle ?? 'Discard this entry?',
+          yes: l?.activityDiscard ?? 'Discard',
+          destructive: true,
         );
         if (discard == true && c.mounted) Navigator.of(c).pop();
       },
@@ -368,27 +358,18 @@ class _JournalComposeState extends State<_JournalEditor> {
                 sub: displayDay(_date, l), onBack: () => Navigator.of(c).maybePop()),
             Expanded(
               child: Shown.failed(c, _model.key)
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(S.x6),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              l?.journalComposeLoadFailed ??
-                                  "Could not open this day's journal.",
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: S.x4),
-                            BigButton(
-                              l?.journalComposeTryAgain ?? 'Try again',
-                              icon: LucideIcons.refreshCw,
-                              color: C.domMind,
-                              onTap: () => _load(LoadCause.retry),
-                            ),
-                          ],
+                  ? ListView(
+                      padding: const EdgeInsets.symmetric(vertical: S.x4),
+                      children: [
+                        StatusCard(
+                          l?.journalComposeLoadFailed ??
+                              "Could not open this day's journal.",
+                          '',
+                          fix: l?.journalComposeTryAgain ?? 'Try again',
+                          icon: LucideIcons.databaseZap,
+                          onFix: () => _load(LoadCause.retry),
                         ),
-                      ),
+                      ],
                     )
                   // The form is this editor's own state, filled only by this
                   // day's read, so while that read is held the placeholder
@@ -550,14 +531,13 @@ class _JournalComposeState extends State<_JournalEditor> {
                         // overwrite it with this blank form.
                         if (!read)
                           BigButton('',
-                              icon: LucideIcons.check, color: C.domMind)
+                              icon: LucideIcons.check)
                         else
                           BigButton(
                             _saving
                                 ? (l?.journalComposeSavingLabel ?? 'Saving')
                                 : (l?.actionSave ?? 'Save'),
                             icon: LucideIcons.check,
-                            color: C.domMind,
                             onTap: _saving ? null : _save,
                           ),
                       ],
@@ -727,7 +707,7 @@ class FieldStepper extends StatelessWidget {
                               'Add the time of the last one')
                           : (l?.journalComposeLastAt(formatMinuteOfDay(atMin!)) ??
                               'Last at ${formatMinuteOfDay(atMin!)}'),
-                      style: F.over.copyWith(color: p.on(C.blue)),
+                      style: F.over.copyWith(color: p.tint),
                     ),
                   ),
               ],
@@ -962,7 +942,7 @@ class _WeightRow extends StatelessWidget {
             ),
             child: Text(
               l?.journalComposeSeeTheTrend ?? 'See the trend',
-              style: F.over.copyWith(color: p.on(C.blue)),
+              style: F.over.copyWith(color: p.tint),
             ),
           ),
         ],
@@ -1053,7 +1033,7 @@ class _WeightRow extends StatelessWidget {
             },
             child: Text(
               l?.actionSave ?? 'Save',
-              style: F.body.copyWith(color: P.of(dc).on(C.blue)),
+              style: F.body.copyWith(color: P.of(dc).tint),
             ),
           ),
         ],
@@ -1513,7 +1493,6 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                   AppLocalizations.of(c)?.journalComposeAddToJournal ??
                       'Add to journal',
                   icon: LucideIcons.check,
-                  color: C.domMind,
                   onTap: last == null
                       ? null
                       : () => Navigator.of(c)

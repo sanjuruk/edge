@@ -4,7 +4,7 @@
 // Used by the Health HRV line, the two Workout bar charts and the month-grid
 // strips, which all share the same shape: `series` has one slot per calendar
 // day, the last slot is the caller's anchor day, a null slot is a day with nothing recorded. The
-// panel reads LATEST on the newest recorded day and SELECTED on the touched
+// panel reads Latest on the newest recorded day and Selected on the touched
 // one; a null day reads a dash, never a neighbour.
 import 'package:flutter/material.dart';
 
@@ -96,7 +96,7 @@ class _SlotScrubState extends State<SlotScrub> {
     // No slots at all: nothing to read, so an empty reading.
     final shown = _n == 0 ? null : (_pick ?? latest).clamp(0, _n - 1);
     final v = shown == null ? null : s[shown];
-    // No slot has a value: LATEST would name a day with no reading.
+    // No slot has a value: Latest would name a day with no reading.
     final none = _pick == null && v == null;
     final panel = ChartPanel(
       time: none || shown == null ? null : _day(c, shown),

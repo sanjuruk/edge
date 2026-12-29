@@ -682,7 +682,6 @@ class PairSensorView extends StatelessWidget {
                         ? (l?.pairSensorSearching ?? 'Searching…')
                         : (l?.pairSensorSearchForSensors ?? 'Search for sensors'),
                     icon: LucideIcons.bluetooth,
-                    color: C.blue,
                     onTap: scanning || busy ? null : onScan,
                   ),
                 ],
@@ -801,7 +800,6 @@ class PairSensorView extends StatelessWidget {
           child: Column(children: [
             SetRow(
               LucideIcons.heartPulse,
-              C.green,
               // A sensor that advertised no name is shown as what it is, not
               // as an invented one.
               s.label ?? entryLabel,
@@ -822,7 +820,6 @@ class PairSensorView extends StatelessWidget {
             ),
             SetRow(
               LucideIcons.trash2,
-              C.red,
               l?.pairSensorForgetThisSensor ?? 'Forget this sensor',
               sub: l?.pairSensorForgetThisSensorSub ??
                   'Removes the source. The readings it already took stay.',
@@ -846,23 +843,14 @@ class PairSensorView extends StatelessWidget {
   Future<void> _confirmForget(BuildContext c, PairedSensor s) async {
     final l = AppLocalizations.of(c);
     final name = s.label ?? entryLabel;
-    final ok = await showDialog<bool>(
-      context: c,
-      builder: (d) => AlertDialog(
-        title: Text(l?.devicesForgetSensor(name) ?? 'Forget $name?'),
-        content: Text(
-          withIosUninstallWarning(c, l?.devicesForgetSensorBody ??
-              'It stops being used in workouts and has to be paired again. Everything already saved on this phone stays.'),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(d).pop(false),
-              child: Text(l?.devicesKeepItPaired ?? 'Keep it paired')),
-          TextButton(
-              onPressed: () => Navigator.of(d).pop(true),
-              child: Text(l?.devicesForgetIt ?? 'Forget it')),
-        ],
-      ),
+    final ok = await askFirst(
+      c,
+      title: l?.devicesForgetSensor(name) ?? 'Forget $name?',
+      body: withIosUninstallWarning(c, l?.devicesForgetSensorBody ??
+          'It stops being used in workouts and has to be paired again. Everything already saved on this phone stays.'),
+      yes: l?.devicesForgetIt ?? 'Forget it',
+      no: l?.devicesKeepItPaired ?? 'Keep it paired',
+      destructive: true,
     );
     if (ok == true) onForget?.call(s.id);
   }
@@ -883,7 +871,6 @@ class PairSensorView extends StatelessWidget {
         : '${cand.rssi} dBm';
     return SetRow(
       LucideIcons.heartPulse,
-      C.blue,
       cand.label ?? entryLabel,
       sub: busyRemoteId == id
           ? (l?.pairSensorPairing ?? 'Pairing…')

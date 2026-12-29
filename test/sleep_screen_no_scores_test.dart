@@ -11,7 +11,7 @@ import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/state/vitals_only.dart';
-import 'package:openstrap_edge/ui2/screens/sleep_tab.dart';
+import 'package:openstrap_edge/ui2/screens/sleep_screen.dart';
 import 'package:openstrap_edge/ui2/screens/wellness_screen.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
@@ -27,7 +27,7 @@ Future<void> _pump(WidgetTester t) async {
     supportedLocales: AppLocalizations.supportedLocales,
     home: ChangeNotifierProvider<AppState>.value(
       value: app,
-      child: const Scaffold(body: SleepTab()),
+      child: const Scaffold(body: SleepScreen()),
     ),
   ));
   for (var i = 0; i < 10; i++) {

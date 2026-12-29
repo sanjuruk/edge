@@ -1,4 +1,4 @@
-// One header on all four tabs: the coach and the profile stay put when the tab
+// One header on every tab: the coach and the profile stay put when the tab
 // changes, and a sync starting or ending moves nothing under it.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,13 +25,13 @@ class _BusyApp extends LoadingTabsApp {
 void main() {
   setUpAll(() => r2OpenDb('tab_header_test.db'));
 
-  testWidgets('the profile button has one place on all four tabs', (t) async {
+  testWidgets('the profile button has one place on every tab', (t) async {
     tolerateKnownNextOverflows();
     final app = await pumpLiveGuideApp(t);
     await settleLiveGuide(t);
     final button = find.byType(ProfileButton).hitTestable();
     final home = t.getRect(button);
-    for (final tab in ['Sleep', 'Activity', 'Health']) {
+    for (final tab in ['Activity', 'Health']) {
       await t.tap(find.text(tab).last);
       await settleLiveGuide(t);
       expect(t.getRect(button), home, reason: tab);

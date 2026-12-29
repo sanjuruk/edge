@@ -61,6 +61,7 @@ import '../screens/detail_load.dart'
 import '../screens/home_screen.dart' show unitsOf;
 import '../screens/log_workout.dart' show appOf, bumpInsights;
 import '../theme.dart';
+import '../confirm.dart';
 import 'catalogue.dart';
 import '../../gps/route_models.dart' show WorkoutRoute;
 import 'conditions.dart';
@@ -617,38 +618,11 @@ Future<EditSetResult?> showEditSetDialog(
               children: [
                 Pressable(
                   onTap: () async {
-                    final confirm = await showDialog<bool>(
-                      context: ctx,
-                      builder: (confCtx) => AlertDialog(
-                        backgroundColor: p.card,
-                        title: Text(
-                          uiText(context, 'Delete set'),
-                          style: F.head.copyWith(color: p.ink),
-                        ),
-                        content: Text(
-                          uiText(context, 'Delete this set?'),
-                          style: F.body.copyWith(color: p.ink2),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(confCtx).pop(false),
-                            child: Text(
-                              l?.actionCancel ?? 'Cancel',
-                              style: F.body.copyWith(color: p.ink2),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(confCtx).pop(true),
-                            child: Text(
-                              uiText(context, 'Delete'),
-                              style: F.body.copyWith(
-                                color: p.on(C.red),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    final confirm = await askFirst(
+                      ctx,
+                      title: uiText(context, 'Delete this set?'),
+                      yes: uiText(context, 'Delete'),
+                      destructive: true,
                     );
                     if (confirm == true && dc.mounted) {
                       Navigator.of(dc).pop(const EditSetResult.delete());
@@ -2174,8 +2148,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                     },
                 ],
                 tab,
-                (i) => setState(() => tab = i),
-                color: a.color),
+                (i) => setState(() => tab = i)),
           ),
           Expanded(
             child: ListView(
@@ -2300,15 +2273,15 @@ class _ActivitySummaryState extends State<ActivitySummary> {
       settingsGroup(c, l?.activityShareTitle ?? 'Share', [
         // Strava: save the file, then open the web uploader.
         if (canPost)
-          SetRow(LucideIcons.upload, C.orange,
+          SetRow(LucideIcons.upload,
               l?.activitySummaryUploadStrava ?? 'Upload to Strava',
               chevron: false, onTap: () => _saveFile(c, strava: true)),
         if (canExportGpx)
-          SetRow(LucideIcons.footprints, C.green,
+          SetRow(LucideIcons.footprints,
               l?.activitySummaryExportGpx ?? 'Export GPX',
               chevron: false, onTap: () => _saveFile(c, strava: false)),
         Builder(
-          builder: (rc) => SetRow(LucideIcons.share2, C.blue,
+          builder: (rc) => SetRow(LucideIcons.share2,
               l?.activityShareTitle ?? 'Share',
               chevron: false, onTap: () => _shareCard(rc)),
         ),
@@ -2463,7 +2436,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
             onTap: () => setState(() {
               _routeByEffort = effort;
             }),
-            child: Pill(t, on ? C.blue : C.n500),
+            child: Pill(t, on ? C.green : C.n500),
           ),
         );
     final byEffort = _useEffort(r);

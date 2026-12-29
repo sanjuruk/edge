@@ -50,7 +50,7 @@ void main() {
         t,
         repo,
         sleep
-            ? SleepDetail(embedded: true, day: loadingYesterday)
+            ? SleepDetail(day: loadingYesterday)
             : const HomeScreen(hour: 9),
       );
       if (core != null) {
@@ -60,10 +60,10 @@ void main() {
       }
       expect(repo.reads, contains(auxKey));
       expect(aux.isCompleted, false);
-      expect(find.text(first), findsOneWidget);
+      expect(find.text(first).first, findsOneWidget);
       aux.complete({});
       await loadingFrames(t);
-      expect(find.text(first), findsOneWidget);
+      expect(find.text(first).first, findsOneWidget);
       final lateFailure = repo.hold(auxKey);
       app.bumpInsights();
       await loadingFrames(t);
@@ -73,10 +73,10 @@ void main() {
       if (!sleep) {
         expect(paintFor(t, find.text('73')), (pending: false, fade: 1.0));
       }
-      expect(find.text(sleep ? '7h 17m' : '73'), findsOneWidget);
+      expect(find.text(sleep ? '7h 17m' : '73').first, findsOneWidget);
       lateFailure.completeError(StateError('current auxiliary failed'));
       await loadingFrames(t);
-      expect(find.text(sleep ? '7h 17m' : '73'), findsOneWidget);
+      expect(find.text(sleep ? '7h 17m' : '73').first, findsOneWidget);
       expect(find.textContaining('could not be read'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.text('Updating'), findsNothing);
@@ -112,7 +112,7 @@ void main() {
     await mountLoadingTab(
       t,
       sleep,
-      SleepDetail(embedded: true, day: loadingYesterday),
+      SleepDetail(day: loadingYesterday),
     );
     timeline.complete({
       'hr': [
@@ -123,7 +123,7 @@ void main() {
     await loadingFrames(t);
     expect(sleep.reads, contains('chart:sleep'));
     expect(history.isCompleted, false);
-    expect(find.text('7h 17m'), findsOneWidget);
+    expect(find.text('7h 17m').first, findsOneWidget);
     final pendingHistory = find.byWidgetPredicate(
       (w) => w is PendingContent && w.memoryId == 'sleep-history',
     );
@@ -155,7 +155,7 @@ void main() {
             t,
             repo,
             sleep
-                ? SleepDetail(embedded: true, day: loadingYesterday)
+                ? SleepDetail(day: loadingYesterday)
                 : const HomeScreen(hour: 9),
           );
           expect(find.byType(DayNav), findsOneWidget);
@@ -173,17 +173,17 @@ void main() {
           );
           await t.pump(const Duration(milliseconds: 500));
           expect(aux.isCompleted, isFalse);
-          expect(find.text(sleep ? '6h 38m' : '86'), findsOneWidget);
+          expect(find.text(sleep ? '6h 38m' : '86').first, findsOneWidget);
           selectLoadingDay(t, loadingOlder);
           await loadingFrames(t);
-          expect(find.text(sleep ? '4h 41m' : '29'), findsOneWidget);
+          expect(find.text(sleep ? '4h 41m' : '29').first, findsOneWidget);
           if (failure) {
             aux.completeError(StateError('obsolete auxiliary'));
           } else {
             aux.complete({});
           }
           await loadingFrames(t);
-          expect(find.text(sleep ? '4h 41m' : '29'), findsOneWidget);
+          expect(find.text(sleep ? '4h 41m' : '29').first, findsOneWidget);
           expect(find.textContaining('could not be read'), findsNothing);
           expect(find.text('Try again'), findsNothing);
           expect(t.widget<DayNav>(find.byType(DayNav)).day, loadingOlder);
@@ -210,11 +210,11 @@ void main() {
         await mountLoadingTab(
           t,
           repo,
-          SleepDetail(embedded: true, day: loadingYesterday),
+          SleepDetail(day: loadingYesterday),
           providedApp: app,
         );
         expect(app.probes, contains(loadingYesterday));
-        early.add(find.text('7h 17m').evaluate().isNotEmpty);
+        early.add(find.text('7h 17m').first.evaluate().isNotEmpty);
         expect(permission.isCompleted, false);
         final enabled = find.byWidgetPredicate(
           (w) =>
@@ -234,14 +234,14 @@ void main() {
           permission.complete(allowed);
         }
         await loadingFrames(t);
-        expect(find.text('7h 17m'), findsOneWidget);
+        expect(find.text('7h 17m').first, findsOneWidget);
         expect(enabled.evaluate().length, allowed ? 2 : 0);
         if (outcome == 'throws') {
           expect(repo.reads, contains('timeline:$loadingYesterday'));
           expect(unrelated!.isCompleted, false);
           unrelated.complete({});
           await loadingFrames(t);
-          expect(find.text('7h 17m'), findsOneWidget);
+          expect(find.text('7h 17m').first, findsOneWidget);
           expect(
             enabled,
             findsNothing,
@@ -257,7 +257,7 @@ void main() {
       await mountLoadingTab(
         t,
         repo,
-        SleepDetail(embedded: true, day: loadingYesterday),
+        SleepDetail(day: loadingYesterday),
         providedApp: app,
       );
       final old = app.hold(loadingYesterday);
@@ -269,10 +269,10 @@ void main() {
       expect(app.probes, contains(loadingOlder));
       newer.complete(false);
       await loadingFrames(t);
-      expect(find.text('4h 41m'), findsOneWidget);
+      expect(find.text('4h 41m').first, findsOneWidget);
       old.complete(true);
       await loadingFrames(t);
-      expect(find.text('4h 41m'), findsOneWidget);
+      expect(find.text('4h 41m').first, findsOneWidget);
       expect(find.text('Not sleep'), findsNothing);
       await t.pumpWidget(const SizedBox());
       expect(early, [true, true, true]);

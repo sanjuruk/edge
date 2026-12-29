@@ -641,7 +641,7 @@ class _DataScreenState extends State<DataScreen> {
 
   Widget _breakdownGroup(BuildContext c, AppLocalizations? l, int? disk) {
     final title = l?.storageBreakdownGroup ?? "What's using space";
-    final onDisk = SetRow(LucideIcons.hardDrive, C.n500,
+    final onDisk = SetRow(LucideIcons.hardDrive,
         l?.storageOnDisk ?? 'Database on disk',
         valueSection: _storage.disk.key,
         value: disk == null ? Figure.absent : formatBytes(disk),
@@ -649,7 +649,7 @@ class _DataScreenState extends State<DataScreen> {
     if (Shown.failed(c, _storage.tables.key)) {
       return settingsGroup(c, title, [
         onDisk,
-        SetRow(LucideIcons.triangleAlert, C.orange,
+        SetRow(LucideIcons.triangleAlert,
             l?.storageBreakdownFailed ??
                 "Couldn't measure this. Open the page again to retry",
             chevron: false),
@@ -669,24 +669,24 @@ class _DataScreenState extends State<DataScreen> {
     String size(int bytes) =>
         b!.approximate ? '≈ ${formatBytes(bytes)}' : formatBytes(bytes);
     final parts = [
-      (LucideIcons.activity, C.red, l?.storageCatReadings ?? 'Second-by-second readings', sum(_readingTables)),
-      (LucideIcons.archive, C.teal, l?.storageCatArchive ?? 'Archived raw readings', sum(_archiveTables)),
-      (LucideIcons.route, C.blue, l?.storageCatRecordings ?? 'ECG and workout routes', sum(_recordingTables)),
-      (LucideIcons.chartLine, C.green, l?.storageCatScores ?? 'Scores and summaries', sum(_scoreTables)),
-      (LucideIcons.layers, C.purple, l?.storageCatOther ?? 'Everything else', other),
+      (LucideIcons.activity, l?.storageCatReadings ?? 'Second-by-second readings', sum(_readingTables)),
+      (LucideIcons.archive, l?.storageCatArchive ?? 'Archived raw readings', sum(_archiveTables)),
+      (LucideIcons.route, l?.storageCatRecordings ?? 'ECG and workout routes', sum(_recordingTables)),
+      (LucideIcons.chartLine, l?.storageCatScores ?? 'Scores and summaries', sum(_scoreTables)),
+      (LucideIcons.layers, l?.storageCatOther ?? 'Everything else', other),
     ];
-    if (b != null) parts.sort((a, b) => b.$4!.compareTo(a.$4!));
+    if (b != null) parts.sort((a, b) => b.$3!.compareTo(a.$3!));
     final p = P.of(c);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       settingsGroup(c, title, [
         onDisk,
-        for (final (icon, color, name, bytes) in parts)
+        for (final (icon, name, bytes) in parts)
           if (bytes == null || bytes > 0)
-            SetRow(icon, color, name, key: ValueKey(icon), chevron: false,
+            SetRow(icon, name, key: ValueKey(icon), chevron: false,
                 valueSection: _storage.tables.key,
                 value: bytes == null ? Figure.absent : size(bytes)),
         if (b != null && b.freeBytes > 0)
-          SetRow(LucideIcons.minimize2, C.n500,
+          SetRow(LucideIcons.minimize2,
               l?.storageCatFree ?? 'Unused space',
               sub: l?.storageCatFreeSub ??
                   'Compact database gives this back to the phone',
@@ -694,7 +694,7 @@ class _DataScreenState extends State<DataScreen> {
               chevron: false),
         // A part that could not be read is left out, not drawn as 0; say so.
         if (b != null && b.incomplete)
-          SetRow(LucideIcons.triangleAlert, C.orange,
+          SetRow(LucideIcons.triangleAlert,
               l?.storageBreakdownIncomplete ??
                   "Some parts couldn't be measured and are left out. Open "
                       'the page again to retry',
@@ -745,7 +745,7 @@ class _DataScreenState extends State<DataScreen> {
             ? LucideIcons.check
             : (radio ? LucideIcons.circle : LucideIcons.square),
         size: 17,
-        color: on ? p.on(C.blue) : p.line);
+        color: on ? p.tint : p.line);
 
     // SetRow's label is title + sub only; the tick is a picture. Merged so a
     // screen reader hears "Full database, checked" as one control.
@@ -753,11 +753,11 @@ class _DataScreenState extends State<DataScreen> {
         child: Semantics(
             checked: on, inMutuallyExclusiveGroup: radio, child: row));
 
-    Widget scopeRow(ExportScope s, IconData icon, Color color, String title,
+    Widget scopeRow(ExportScope s, IconData icon, String title,
             String sub) =>
         choice(
             _scope == s,
-            SetRow(icon, color, title,
+            SetRow(icon, title,
                 sub: sub,
                 trailing: mark(_scope == s),
                 onTap: _busy
@@ -770,10 +770,10 @@ class _DataScreenState extends State<DataScreen> {
                           }
                         })));
 
-    Widget formatRow(ExportFormat f, IconData icon, Color color, String title,
+    Widget formatRow(ExportFormat f, IconData icon, String title,
         String sub) {
       final ok = exportFormatSupported(_scope, f);
-      final row = SetRow(icon, ok ? color : C.n500, title,
+      final row = SetRow(icon, title,
           sub: ok
               ? sub
               : (l?.dataExportMetricsCsvOnly ??
@@ -788,7 +788,7 @@ class _DataScreenState extends State<DataScreen> {
       final (icon, color, title) = _metricLook(key, l);
       return choice(
           on,
-          SetRow(icon, color, title,
+          SetRow(icon, title,
               trailing: mark(on, radio: false),
               onTap: _busy
                   ? null
@@ -804,7 +804,6 @@ class _DataScreenState extends State<DataScreen> {
         scopeRow(
             ExportScope.full,
             LucideIcons.database,
-            C.blue,
             l?.dataExportScopeFull ?? 'Full database',
             // As a spreadsheet it is neither one file nor a backup: no
             // settings, no minute heart rate, one sheet per table.
@@ -813,19 +812,15 @@ class _DataScreenState extends State<DataScreen> {
                     'Every data sheet, to open in a spreadsheet. Not a backup: '
                         'settings and minute-by-minute heart rate are left out')
                 : (l?.dataExportScopeFullSub ??
-                    'All your data and settings in one file, to move to a new '
-                        'phone or reinstall. Passwords, pairing keys, app lock, '
-                        'coach chats and a few other settings stay here')),
+                    'Everything in one file, to move to a new phone. Passwords, pairing keys and coach chats stay here')),
         scopeRow(
             ExportScope.metrics,
             LucideIcons.chartLine,
-            C.green,
             l?.dataExportScopeMetrics ?? 'Specific metrics',
             l?.dataExportScopeMetricsSub ?? 'Pick which ones below'),
         scopeRow(
             ExportScope.settings,
             LucideIcons.slidersHorizontal,
-            C.orange,
             l?.dataExportScopeSettings ?? 'Settings',
             l?.dataExportScopeSettingsSub ??
                 'Your preferences, to set up a new phone. Passwords, '
@@ -844,26 +839,18 @@ class _DataScreenState extends State<DataScreen> {
         formatRow(
             ExportFormat.db,
             LucideIcons.database,
-            C.blue,
             l?.dataExportFormatDb ?? 'Database (.db)',
             l?.dataExportFormatDbSub ??
-                'A copy of what you chose to export, except the cycle setting you declared, '
-                    'app lock, voice cues, the weather and calendar switches, some '
-                    'connected-service settings and coach chats: they stay out of the '
-                    'export, so set '
-                    'them again on a new phone. Any SQLite reader can open it, so keep it safe'),
+                'Any SQLite reader can open it, so keep it safe. A few settings stay on this phone'),
         formatRow(
             ExportFormat.csv,
             LucideIcons.fileSpreadsheet,
-            C.green,
             l?.dataExportFormatCsv ?? 'Spreadsheet (CSV)',
             l?.dataExportFormatCsvSub ??
-                'Opens in Excel or Sheets. Settings, journal, lab, nutrition, '
-                    'breathing and cycle sheets can be imported back'),
+                'Opens in Excel or Sheets. Settings and most logs can be imported back'),
         formatRow(
             ExportFormat.encrypted,
             LucideIcons.lock,
-            C.purple,
             l?.dataExportFormatEncrypted ?? 'Encrypted',
             l?.dataExportFormatEncryptedSub ??
                 'The .db locked with a passphrase. Forget the passphrase '
@@ -872,14 +859,14 @@ class _DataScreenState extends State<DataScreen> {
       if (_format == ExportFormat.csv && _scope != ExportScope.settings) ...[
         const SizedBox(height: S.x5),
         settingsGroup(c, l?.dataExportDatesGroup ?? 'Dates', [
-          SetRow(LucideIcons.calendarRange, C.teal,
+          SetRow(LucideIcons.calendarRange,
               l?.dataExportDates ?? 'Date range',
               value: _range == null
                   ? (l?.dataExportAllData ?? 'All data')
                   : '${dayLabelOf(_range!.start)} – ${dayLabelOf(_range!.end)}',
               onTap: _busy ? null : _pickRange),
           if (_range != null)
-            SetRow(LucideIcons.calendar, C.n500,
+            SetRow(LucideIcons.calendar,
                 l?.dataExportUseAllData ?? 'Use all data',
                 chevron: false,
                 onTap: _busy ? null : () => setState(() => _range = null)),
@@ -889,7 +876,6 @@ class _DataScreenState extends State<DataScreen> {
       if (canSaveExportAs) ...[
         BigButton(l?.dataExportSaveTo ?? 'Save to…',
             icon: LucideIcons.save,
-            color: C.blue,
             onTap: _busy || !ready
                 ? null
                 : () => _run(() => _export(saveAs: true))),
@@ -897,7 +883,6 @@ class _DataScreenState extends State<DataScreen> {
       ],
       BigButton(l?.dataExportShare ?? 'Share',
           icon: LucideIcons.share2,
-          color: C.blue,
           soft: canSaveExportAs,
           onTap:
               _busy || !ready ? null : () => _run(() => _export(saveAs: false))),
@@ -960,7 +945,7 @@ class _DataScreenState extends State<DataScreen> {
                   const SizedBox(height: S.x5),
                 ],
                 if (_busy) ...[
-                  Center(child: CircularProgressIndicator(color: p.on(C.blue))),
+                  Center(child: CircularProgressIndicator(color: p.tint)),
                   if (_progress != null) ...[
                     const SizedBox(height: S.x3),
                     Center(
@@ -1007,7 +992,7 @@ class _DataScreenState extends State<DataScreen> {
                 ],
                 if (show(DataSection.backup)) ...[
                 settingsGroup(c, l?.dataAutoBackupGroup ?? 'Automatic backup', [
-                  SetRow(LucideIcons.calendarClock, C.purple,
+                  SetRow(LucideIcons.calendarClock,
                       l?.dataHowOften ?? 'How often',
                       // Unencrypted, and it says so. The encrypted format is
                       // new and its restore path has not yet run green against
@@ -1033,28 +1018,28 @@ class _DataScreenState extends State<DataScreen> {
                               return ('', false);
                             })),
                   if (defaultTargetPlatform == TargetPlatform.android)
-                    SetRow(LucideIcons.folder, C.purple,
+                    SetRow(LucideIcons.folder,
                         l?.dataBackupFolder ?? 'Backup folder',
                         sub: '$folderLabel\n${l?.dataBackupFolderSub ?? 'Choose where new backups are saved. Existing backups stay where they are'}',
                         onTap: _busy ? null : () => _run(() => _chooseBackupFolder(app))),
                   if (defaultTargetPlatform == TargetPlatform.android && folder != null)
-                    SetRow(LucideIcons.folderClosed, C.n500,
+                    SetRow(LucideIcons.folderClosed,
                         l?.dataBackupFolderUseDefault ?? 'Use default folder',
                         onTap: _busy ? null : () => _run(() => _useDefaultBackupFolder(app))),
-                  SetRow(LucideIcons.clock, C.n500,
+                  SetRow(LucideIcons.clock,
                       l?.dataLastBackup ?? 'Last backup',
                       value: last == null
                           ? (l?.dataNever ?? 'Never')
                           : _stamp(c, last),
                       chevron: false),
                   if (backupError != null)
-                    SetRow(LucideIcons.triangleAlert, C.orange,
+                    SetRow(LucideIcons.triangleAlert,
                         l?.dataBackupFailed(backupError) ?? 'Backup failed: $backupError',
                         sub: defaultTargetPlatform == TargetPlatform.android
                             ? (l?.dataBackupFolderRetry ?? 'Retry with Back up now, or choose another folder')
                             : '',
                         chevron: false),
-                  SetRow(LucideIcons.hardDriveDownload, C.teal,
+                  SetRow(LucideIcons.hardDriveDownload,
                       l?.dataBackUpNow ?? 'Back up now',
                       onTap: _busy ? null : () => _run(() => _backupNow(app))),
                 ]),
@@ -1062,14 +1047,14 @@ class _DataScreenState extends State<DataScreen> {
                 ],
                 if (show(DataSection.import)) ...[
                 settingsGroup(c, l?.dataBringDataInGroup ?? 'Bring data in', [
-                  SetRow(LucideIcons.upload, C.orange,
+                  SetRow(LucideIcons.upload,
                       l?.dataImportFile ?? 'Import a file',
                       sub: l?.dataImportFileSub ??
                           'An OpenStrap backup, a journal CSV, a raw sensor export or a vendor CSV. Days the band already measured are never overwritten',
                       onTap: _busy ? null : () => _run(() => _import(app))),
                   // Another tracker's food log (MyNetDiary, MyFitnessPal…)
                   // as a CSV; those apps have no open API to read live.
-                  SetRow(LucideIcons.utensilsCrossed, C.domFood,
+                  SetRow(LucideIcons.utensilsCrossed,
                       l?.settingsImportFoodCsvRowTitle ?? 'Import a food log (CSV)',
                       sub: l?.settingsImportFoodCsvRowSub ??
                           'From MyNetDiary, MyFitnessPal and the like',
@@ -1077,7 +1062,7 @@ class _DataScreenState extends State<DataScreen> {
                   // Progressive disclosure: two health-store reads, each with
                   // its own consent and its own ceiling, behind one row rather
                   // than two more rows on this screen.
-                  SetRow(LucideIcons.smartphone, C.blue,
+                  SetRow(LucideIcons.smartphone,
                       l?.dataFromYourPhone ?? 'From your phone',
                       sub: l?.dataFromYourPhoneSub ??
                           'Resting heart rate, blood pressure, glucose and '
@@ -1092,7 +1077,7 @@ class _DataScreenState extends State<DataScreen> {
                   const SizedBox(height: S.x5),
                 ],
                 settingsGroup(c, l?.dataStorageGroup ?? 'Storage', [
-                  SetRow(LucideIcons.archive, C.teal,
+                  SetRow(LucideIcons.archive,
                       l?.dataKeepHistory ?? 'Keep raw readings',
                       sub: l?.dataKeepHistorySub ??
                           "A compressed copy of each day's second-by-second "
@@ -1104,7 +1089,7 @@ class _DataScreenState extends State<DataScreen> {
                           ? Figure.absent
                           : _windowLabel(l, policy.keepDays),
                       onTap: _busy ? null : () => _run(() => _stepArchiveWindow(app))),
-                  SetRow(LucideIcons.minimize2, C.blue,
+                  SetRow(LucideIcons.minimize2,
                       l?.dataCompact ?? 'Compact database',
                       sub: l?.dataCompactSub ??
                           'Clears what the settings above no longer keep, then '
@@ -1126,7 +1111,7 @@ class _DataScreenState extends State<DataScreen> {
                   // "until Re-analyze data runs" — and nothing in the app ran
                   // it. A flight abroad quietly stopped days updating with no
                   // control anywhere to release them.
-                  SetRow(LucideIcons.refreshCcw, C.blue,
+                  SetRow(LucideIcons.refreshCcw,
                       l?.dataReanalyzeEverything ?? 'Re-analyze everything',
                       sub: l?.dataReanalyzeEverythingSub ??
                           'Scores every day again from what is stored. Needed '

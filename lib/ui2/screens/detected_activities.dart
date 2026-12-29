@@ -351,7 +351,6 @@ class _DetectedActivitiesScreenState extends State<DetectedActivitiesScreen>
           l?.activityMergeCount(joined.$2 - joined.$1 + 1) ??
               'Merge ${joined.$2 - joined.$1 + 1} workouts',
           icon: LucideIcons.merge,
-          color: C.domMove,
           onTap: _busy ? null : () => _merge(_slice(items, joined)),
         );
     final rows = <Widget>[
@@ -508,12 +507,11 @@ class _NapAutoLogRowState extends State<NapAutoLogRow> {
     return Surface(
       child: SetRow(
         LucideIcons.moon,
-        C.domHealth,
         l?.napAutoLogTitle ?? 'Log clear naps automatically',
         sub: l?.napAutoLogSub ??
             'A detected nap with strong evidence is added without asking. '
                 'You can still edit or remove it',
-        value: on ? (l?.stateOn ?? 'On') : (l?.stateOff ?? 'Off'),
+        toggle: on,
         chevron: false,
         onTap: () => _toggle(c, on),
       ),

@@ -1,16 +1,16 @@
 // THE ALWAYS-PRESENT SCRUB PANEL (Graphs PR, red tests).
 //
 // WHY: when you stop on a time, an inset panel under the chart reads every
-// series at that instant. Idle it says LATEST (the newest reading, or the
-// stage at wake on a night); touched it says SELECTED. Upstream shows a
+// series at that instant. Idle it says Latest (the newest reading, or the
+// stage at wake on a night); touched it says Selected. Upstream shows a
 // pop-in row only WHILE a finger is down (`MetricDetail._picked`,
 // `SleepDetail._scrubCard`), so the chart jumps in height under the thumb and
 // nothing is readable at rest. The panel contract (owner decision 2026-10-22,
 // ported from the fork's support/scrub_panel_laws.dart) uses ValueKeys:
-//   chart-panel          the inset box: card2 fill, rMd radius, no shadow,
-//                        no visible border at rest, a border in the series
-//                        colour while scrubbing. Fixed rect.
-//   chart-panel-caption  Text 'LATEST · <day|time>' / 'SELECTED · <day|time>',
+//   chart-panel          the caption under the chart: no fill, no shadow, a
+//                        quiet line on top at rest, in the series colour while
+//                        scrubbing. Fixed rect.
+//   chart-panel-caption  Text 'Latest · <day|time>' / 'Selected · <day|time>',
 //                        in the series colour while scrubbing.
 //   chart-panel-value    the big value + unit; '—' where nothing was recorded.
 //   chart-panel-stat:<id> a secondary stat of the one series.
@@ -154,7 +154,7 @@ void main() {
   tearDown(ClockFormatController.debugReset);
 
   group('metric detail panel', () {
-    testWidgets('at rest: one panel, LATEST, today, the value and unit, the '
+    testWidgets('at rest: one panel, Latest, today, the value and unit, the '
         'stats', (t) async {
       await _openRhr(t);
       final panel = find.byKey(_panelKey);
@@ -181,15 +181,14 @@ void main() {
           reason: 'vs avg for the latest day (50 against 53.17)');
     });
 
-    testWidgets('scrubbing: SELECTED, the scrubbed day, its value, a border in '
+    testWidgets('scrubbing: Selected, the scrubbed day, its value, a line in '
         'the series colour', (t) async {
       await _openRhr(t);
       final panel = find.byKey(_panelKey);
       expect(panel, findsOneWidget, reason: 'no panel at rest');
-      final rest = _decoration(t, panel).border;
-      expect(rest == null || rest.top.width == 0 || rest.top.color.a == 0,
-          isTrue,
-          reason: 'no visible border at rest');
+      expect(_decoration(t, panel).border!.top.color,
+          P.of(t.element(panel)).line,
+          reason: 'a quiet line at rest');
       await _scrubBack(t, _scrubbedBack);
       expect(panel, findsOneWidget);
       final cap = _captionOf(t, panel);
@@ -200,16 +199,16 @@ void main() {
       final colour = _rgb(
           P.of(t.element(panel)).on(specOf('resting_hr').color));
       final b = _decoration(t, panel).border;
-      expect(b, isNotNull, reason: 'scrubbing draws a border');
+      expect(b, isNotNull, reason: 'scrubbing colours the line');
       expect(b!.top.width, greaterThan(0));
       expect(_rgb(b.top.color), colour);
       final capText = t.widget<Text>(
           find.descendant(of: panel, matching: find.byKey(_captionKey)));
       expect(_rgb(capText.style!.color!), colour,
-          reason: 'SELECTED is in the series colour');
+          reason: 'Selected is in the series colour');
     });
 
-    testWidgets('a day with no reading says so: SELECTED and a dash, never a '
+    testWidgets('a day with no reading says so: Selected and a dash, never a '
         'neighbour\'s number', (t) async {
       await _openRhr(t);
       final panel = find.byKey(_panelKey);
@@ -240,15 +239,16 @@ void main() {
       }
     });
 
-    testWidgets('inset style: card2 fill, rMd radius, no shadow, under the '
-        'plot and inside the card', (t) async {
+    testWidgets('a caption, not a box: no fill, no sides, no shadow, under the '
+        'plot', (t) async {
       await _openRhr(t);
       final panel = find.byKey(_panelKey);
       expect(panel, findsOneWidget, reason: 'no panel at rest');
-      final p = P.of(t.element(panel));
       final d = _decoration(t, panel);
-      expect(d.color, p.card2);
-      expect(d.borderRadius, R.rMd);
+      expect(d.color, isNull);
+      final sides = d.border! as Border;
+      expect([sides.left, sides.right, sides.bottom],
+          everyElement(BorderSide.none));
       expect(d.boxShadow, anyOf(isNull, isEmpty));
       expect(t.getRect(panel).top, greaterThanOrEqualTo(t.getRect(_plot).bottom));
     });
@@ -285,7 +285,7 @@ void main() {
       expect(said, contains('53 bpm'));
       expect(_times(t, said), 1,
           reason: 'the selection is voiced once across slider and panel');
-      expect(find.bySemanticsLabel(RegExp(r'^(LATEST|SELECTED)', caseSensitive: false)),
+      expect(find.bySemanticsLabel(RegExp(r'^(Latest|Selected)', caseSensitive: false)),
           findsNothing,
           reason: 'the visual caption is not a second announcement');
       expect(_spoken(t).where((s) => RegExp(r'7-day avg.*53 bpm').hasMatch(s)),
@@ -294,13 +294,13 @@ void main() {
       h.dispose();
     });
 
-    testWidgets('at rest the panel speaks the LATEST day and value once; '
+    testWidgets('at rest the panel speaks the Latest day and value once; '
         'selecting hands the reading to the slider', (t) async {
       final h = t.ensureSemantics();
       await _openRhr(t);
-      final latest = find.semantics.byLabel(RegExp(r'^LATEST'));
+      final latest = find.semantics.byLabel(RegExp(r'^Latest'));
       final said = latest.evaluate().single.label;
-      expect(said, startsWith('LATEST · Today, '));
+      expect(said, startsWith('Latest · Today, '));
       expect(said, contains('50 bpm'));
       expect(
           t.getSemantics(find.byWidgetPredicate(
@@ -308,7 +308,7 @@ void main() {
           'Nothing selected');
       await _scrubBack(t, _scrubbedBack);
       expect(latest, findsNothing);
-      expect(find.semantics.byLabel(RegExp(r'^SELECTED')), findsNothing);
+      expect(find.semantics.byLabel(RegExp(r'^Selected')), findsNothing);
       expect(
           t.getSemantics(find.byWidgetPredicate(
               (w) => w is Scrubber && w.label == 'Resting heart rate')).value,
@@ -505,25 +505,24 @@ void main() {
       expect(t.takeException(), isNull);
     }
 
+    /// The line under the stages: the moment under the finger and its stage.
+    final stageAt = find.byKey(const ValueKey('sleep-stage-at'));
+    String stageLine(WidgetTester t) => t.widget<Text>(stageAt).data!;
+
     for (final scale in [1.0, 1.3, 3.1]) {
-      testWidgets('both night panels are there at rest (LATEST at wake) and '
-          'keep their size and place at ${scale}x text', (t) async {
+      testWidgets('the signals panel is there at rest (Latest at wake) and '
+          'keeps its size and place at ${scale}x text', (t) async {
         await pump(t, scale: scale);
-        final panels = find.byKey(_panelKey);
-        expect(panels, findsNWidgets(2),
-            reason: 'one under the hypnogram, one under the night signals');
-        final rects = [for (var i = 0; i < 2; i++) t.getRect(panels.at(i))];
-        for (var i = 0; i < 2; i++) {
-          expect(inPanel(panels.at(i), 'LATEST · 07:00'), findsOneWidget);
-          expect(inPanel(panels.at(i), 'Awake'), findsOneWidget);
-          expect(inPanel(panels.at(i), '66 bpm'), findsOneWidget);
-          expect(find.descendant(of: panels.at(i), matching: find.text('—')),
-              findsAtLeastNWidgets(2),
-              reason: 'HRV and breathing were not recorded at wake: a dash, '
-                  'never a neighbour\'s reading');
-          final box = t.widget<Container>(panels.at(i)).decoration as BoxDecoration;
-          expect(box.border, isNull, reason: 'no border at rest');
-        }
+        final panel = find.byKey(_panelKey);
+        expect(panel, findsOneWidget, reason: 'under the night signals');
+        expect(stageAt, findsNothing, reason: 'the hint holds its place');
+        final rect = t.getRect(panel);
+        expect(inPanel(panel, 'Latest · 07:00'), findsOneWidget);
+        expect(inPanel(panel, '66 bpm'), findsOneWidget);
+        expect(find.descendant(of: panel, matching: find.text('—')),
+            findsAtLeastNWidgets(2),
+            reason: 'HRV and breathing were not recorded at wake: a dash, '
+                'never a neighbour\'s reading');
         final surfaces = find.byType(Surface).evaluate().length;
         for (final (label, at, time) in [
           ('Hypnogram', .25, '01:00'),
@@ -531,16 +530,12 @@ void main() {
           ('Hypnogram', .75, '05:00'),
         ]) {
           await scrub(t, label, at);
-          expect(panels, findsNWidgets(2));
+          expect(panel, findsOneWidget);
           expect(find.byType(Surface).evaluate().length, surfaces,
               reason: 'the old readout added a Surface on every scrub');
-          for (var i = 0; i < 2; i++) {
-            expect(inPanel(panels.at(i), 'SELECTED · $time'), findsOneWidget);
-            expect(t.getRect(panels.at(i)), rects[i], reason: 'no shift at $time');
-            final box =
-                t.widget<Container>(panels.at(i)).decoration as BoxDecoration;
-            expect(box.border, isNotNull);
-          }
+          expect(inPanel(panel, 'Selected · $time'), findsOneWidget);
+          expect(stageLine(t), startsWith(time));
+          expect(t.getRect(panel), rect, reason: 'no shift at $time');
         }
       });
     }
@@ -558,49 +553,44 @@ void main() {
       expect(time('07:00').right, moreOrLessEquals(bars.right));
     });
 
-    testWidgets('SELECTED shows the stage and EVERY signal at that instant, '
+    testWidgets('Selected shows the stage and EVERY signal at that instant, '
         'and a dash where one was not recorded', (t) async {
       await pump(t);
-      final panels = find.byKey(_panelKey);
-      expect(panels, findsNWidgets(2), reason: 'no panels under the charts');
+      final panel = find.byKey(_panelKey);
+      expect(panel, findsOneWidget, reason: 'no panel under the signals');
       expect(find.textContaining('237'), findsNothing,
           reason: 'a raw sensor delta is a line, never a figure');
       // 01:00: deep sleep; heart rate and HRV were both recorded here.
       await scrub(t, 'Hypnogram', .25);
-      for (var i = 0; i < 2; i++) {
-        expect(inPanel(panels.at(i), 'Deep sleep'), findsOneWidget);
-        expect(inPanel(panels.at(i), '54 bpm'), findsOneWidget);
-        expect(inPanel(panels.at(i), '42 ms'), findsOneWidget);
-      }
+      // The stage under the stages, the signals under the signals: one moment.
+      expect(stageLine(t), '01:00 · Deep sleep');
+      expect(inPanel(panel, '54 bpm'), findsOneWidget);
+      expect(inPanel(panel, '42 ms'), findsOneWidget);
       // 03:00: an unobserved stretch; heart rate and breathing, no HRV.
       await scrub(t, 'Through the night', .5);
-      for (var i = 0; i < 2; i++) {
-        expect(inPanel(panels.at(i), 'Not measured'), findsOneWidget,
-            reason: 'a hole in the record is not a stage');
-        expect(inPanel(panels.at(i), '58 bpm'), findsOneWidget);
-        expect(find.descendant(of: panels.at(i), matching: find.textContaining('17.5')),
-            findsOneWidget);
-        expect(find.descendant(of: panels.at(i), matching: find.textContaining(' ms')),
-            findsNothing,
-            reason: 'no HRV was recorded near 03:00');
-      }
+      expect(stageLine(t), '03:00 · Not measured',
+          reason: 'a hole in the record is not a stage');
+      expect(inPanel(panel, '58 bpm'), findsOneWidget);
+      expect(find.descendant(of: panel, matching: find.textContaining('17.5')),
+          findsOneWidget);
+      expect(find.descendant(of: panel, matching: find.textContaining(' ms')),
+          findsNothing,
+          reason: 'no HRV was recorded near 03:00');
       // 05:00: REM, but no signal within reach: nothing is invented.
       await scrub(t, 'Hypnogram', .75);
-      for (var i = 0; i < 2; i++) {
-        expect(inPanel(panels.at(i), 'REM'), findsOneWidget);
-        for (final unit in [' bpm', ' ms', 'br/min']) {
-          expect(find.descendant(of: panels.at(i), matching: find.textContaining(unit)),
-              findsNothing,
-              reason: 'no signal near 05:00, so no $unit value');
-        }
+      expect(stageLine(t), '05:00 · REM');
+      for (final unit in [' bpm', ' ms', 'br/min']) {
+        expect(find.descendant(of: panel, matching: find.textContaining(unit)),
+            findsNothing,
+            reason: 'no signal near 05:00, so no $unit value');
       }
     });
 
     testWidgets('the stage comes from the timestamped boundaries, even '
         'between display samples; the slider agrees', (t) async {
       await pump(t);
-      final panels = find.byKey(_panelKey);
-      expect(panels, findsNWidgets(2), reason: 'no panels under the charts');
+      final panel = find.byKey(_panelKey);
+      expect(panel, findsOneWidget, reason: 'no panel under the signals');
       for (final (seconds, time, stage) in [
         (3599, '23:59', 'Light sleep'),
         (3600, '00:00', 'Deep sleep'),
@@ -612,12 +602,9 @@ void main() {
         (28740, '06:59', 'Awake'),
       ]) {
         await scrub(t, 'Hypnogram', seconds / 28800);
-        for (var i = 0; i < 2; i++) {
-          expect(inPanel(panels.at(i), 'SELECTED · $time'), findsOneWidget,
-              reason: 'panel $i at $seconds s');
-          expect(inPanel(panels.at(i), stage), findsOneWidget,
-              reason: 'panel $i at $seconds s');
-        }
+        expect(inPanel(panel, 'Selected · $time'), findsOneWidget,
+            reason: 'at $seconds s');
+        expect(stageLine(t), '$time · $stage', reason: 'at $seconds s');
         final s = t.widget<Scrubber>(plot('Hypnogram'));
         final spoken = stage == 'Not measured' ? 'not measured' : stage;
         // The slider speaks the whole reading the panel is showing: the stage
@@ -629,11 +616,11 @@ void main() {
     });
 
     for (final b in Brightness.values) {
-      testWidgets('the stage caption and value clear 4.5:1 on the panel in $b',
+      testWidgets('the stage line and the caption clear 4.5:1 in $b',
           (t) async {
         await pump(t, b: b);
-        expect(find.byKey(_panelKey), findsNWidgets(2));
-        final panel = find.byKey(_panelKey).first;
+        final panel = find.byKey(_panelKey);
+        expect(panel, findsOneWidget);
         final p = P.of(t.element(panel));
         for (final (at, stage, pigment) in [
           (0.0, 'Light sleep', C.sky),
@@ -644,25 +631,24 @@ void main() {
           await scrub(t, 'Hypnogram', at == 1 ? .9999 : at);
           final caption = find.descendant(
               of: panel, matching: find.byKey(_captionKey));
-          for (final text in [inPanel(panel, stage), caption]) {
+          expect(stageLine(t), endsWith(stage));
+          for (final text in [stageAt, caption]) {
             final color = t.widget<Text>(text).style!.color!;
             expect(color, p.on(pigment));
-            expect(P.contrast(color, p.card2), greaterThanOrEqualTo(4.5));
+            expect(P.contrast(color, p.card), greaterThanOrEqualTo(4.5));
           }
         }
       });
     }
 
-    testWidgets('a night with no recorded signals keeps one panel for the '
-        'hypnogram and fabricates no values', (t) async {
+    testWidgets('a night with no recorded signals has no panel, still says '
+        'its stages, and fabricates no values', (t) async {
       await pump(t, signals: false);
-      final panels = find.byKey(_panelKey);
-      expect(panels, findsOneWidget);
-      expect(inPanel(panels, 'LATEST · 07:00'), findsOneWidget);
-      expect(inPanel(panels, 'Awake'), findsOneWidget);
+      expect(find.byKey(_panelKey), findsNothing);
+      await scrub(t, 'Hypnogram', .25);
+      expect(stageLine(t), '01:00 · Deep sleep');
       for (final unit in [' bpm', ' ms', 'br/min']) {
-        expect(find.descendant(of: panels, matching: find.textContaining(unit)),
-            findsNothing);
+        expect(find.textContaining(unit), findsNothing);
       }
     });
 
@@ -689,22 +675,19 @@ void main() {
         .map((s) => what.allMatches(s).length)
         .fold(0, (a, b) => a + b);
 
-    // Two charts, two panels, each showing the same instant: each chart's
-    // reading is spoken by exactly one owner, so every displayed value is
-    // spoken twice on the page and never twice for one chart.
-    testWidgets('at rest the panel speaks LATEST once per chart: the stage '
-        'and every signal, a missing one as No record', (t) async {
+    // Two charts, two panels, the same instant. At rest the stages show how to
+    // read them and the signals speak their newest reading, once. While a
+    // finger is down each slider speaks the whole moment, once.
+    testWidgets('at rest the signals speak Latest once, a missing one as No '
+        'record', (t) async {
       final h = t.ensureSemantics();
       await pump(t);
-      final readings = find.semantics.byLabel(RegExp(r'^LATEST'));
-      expect(readings.evaluate(), hasLength(2), reason: 'one per panel');
-      for (final n in readings.evaluate()) {
-        expect(n.label,
-            'LATEST · 07:00, Stage Awake, Heart rate 66 bpm, '
-            'HRV No record, Breathing No record');
-      }
-      for (final value in ['Stage Awake', '66 bpm', 'HRV No record', 'Breathing No record']) {
-        expect(times(t, value), 2, reason: '$value: once per panel');
+      final readings = find.semantics.byLabel(RegExp(r'^Latest'));
+      expect(readings.evaluate().single.label,
+          'Latest · 07:00, Heart rate 66 bpm, HRV No record, '
+          'Breathing No record');
+      for (final value in ['66 bpm', 'HRV No record', 'Breathing No record']) {
+        expect(times(t, value), 1, reason: value);
       }
       h.dispose();
     });
@@ -720,10 +703,11 @@ void main() {
         final node = find.semantics.byLabel(label).evaluate().single;
         expect(node.value, full, reason: '$label slider');
       }
-      for (final value in ['Deep sleep', '54 bpm', '42 ms', 'Breathing No record']) {
+      // 'Deep sleep' also names a row of the page, so the signals are counted.
+      for (final value in ['54 bpm', '42 ms', 'Breathing No record']) {
         expect(times(t, value), 2, reason: '$value: once per slider');
       }
-      expect(find.bySemanticsLabel(RegExp(r'^(LATEST|SELECTED)', caseSensitive: false)),
+      expect(find.bySemanticsLabel(RegExp(r'^(Latest|Selected)', caseSensitive: false)),
           findsNothing,
           reason: 'the panel caption and cells are not a second announcement');
       // Letting go is not possible here (a tap selects), but a second

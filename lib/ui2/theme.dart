@@ -27,6 +27,7 @@
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 
 /// ── COLOUR ────────────────────────────────────────────────────────────────
 ///
@@ -108,7 +109,7 @@ class C {
   static const white = Color(0xFFFFFFFF);
 
   /// Each domain owns an accent — the mental map is colour-coded, and the map
-  /// is the point. Today, Sleep, Activity and Health are the four tabs; food
+  /// is the point. Today, Activity and Health are the three tabs; food
   /// and mind keep their accents as sections inside Activity and Health.
   static const domHome = green;
   static const domSleep = indigo;
@@ -179,6 +180,10 @@ class P {
   /// themes. On a white card it can fall below 3:1, so the number under the
   /// ring carries the reading.
   Color mark(Color accent) => const P(true).on(accent);
+
+  /// Text and marks you can press, and the choice that is picked. One color
+  /// for all of them, so the others stay free to mean data.
+  Color get tint => on(C.green);
 
   /// [accent] rendered as a FILLED surface under [inkOnFill], darkened until
   /// white text on it clears [_aa]. Buttons, chips, CTA badges.
@@ -258,57 +263,53 @@ class P {
   }
 }
 
-/// ── TYPE ── 7 steps, 3 weights, tabular figures on anything that changes ──
+/// ── TYPE ── 7 steps, 5 weights, tabular figures on anything that changes ──
 ///
-/// The family is the platform's own text face where it exists, falling back to
-/// the bundled Manrope (assets/fonts/Manrope) everywhere else — so Android and
-/// the golden tests render the same shapes the design was drawn in rather than
-/// silently landing on Roboto.
+/// The bundled Manrope (assets/fonts/Manrope) on every platform, so iOS,
+/// Android and the golden tests draw the same shapes. A phone draws it about one
+/// weight thinner than a Mac does, so running text is 500 and headings 700–800.
 class F {
-  static const _f = '.SF Pro Text';
-  static const _fb = ['Manrope'];
+  static const _f = 'Manrope';
   static const _tab = [FontFeature.tabularFigures()];
 
   // The 7 steps.
   static const display = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 34,
       height: 40 / 34,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -.8);
   static const t1 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 28,
       height: 34 / 28,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -.5);
   static const t2 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 22,
       height: 28 / 22,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w800,
       letterSpacing: -.4);
   static const head = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 17,
       height: 24 / 17,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
       letterSpacing: -.2);
   static const body = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 15,
       height: 22 / 15,
+      fontWeight: FontWeight.w500,
       letterSpacing: -.1);
   static const cap = TextStyle(
-      fontFamily: _f, fontFamilyFallback: _fb, fontSize: 13, height: 18 / 13);
+      fontFamily: _f,
+      fontSize: 13,
+      height: 18 / 13,
+      fontWeight: FontWeight.w500);
   static const over = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 11,
       height: 14 / 11,
       fontWeight: FontWeight.w600,
@@ -318,31 +319,27 @@ class F {
   // its own layout as digits change.
   static const n48 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 48,
       height: 1,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -1.8,
       fontFeatures: _tab);
   static const n34 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 34,
       height: 1,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -1.2,
       fontFeatures: _tab);
   static const n24 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 24,
       height: 1,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -.7,
       fontFeatures: _tab);
   static const n17 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 17,
       height: 1,
       fontWeight: FontWeight.w600,
@@ -672,6 +669,10 @@ Duration motion(BuildContext c, Duration d) =>
 /// motion is off, so a chart that draws itself in still ends up fully drawn.
 double animate(BuildContext c, double t) => Motion.enabled(c) ? t : 1;
 
+/// The light tap felt when a choice moves: a tab, a segment, a stage under the
+/// finger. The system's own haptics setting decides whether it is felt.
+void tick() => HapticFeedback.selectionClick();
+
 /// The motion gate for `showModalBottomSheet`, which takes an [AnimationStyle]
 /// rather than reading [ThemeData.pageTransitionsTheme] like a route does.
 /// Null keeps the platform default; [AnimationStyle.noAnimation] cuts straight
@@ -710,14 +711,13 @@ class _Gated extends PageTransitionsBuilder {
 
 ThemeData buildTheme(Brightness b) {
   final p = P(b == Brightness.dark);
-  final primary = p.fill(C.blue);
+  final primary = p.fill(C.green);
   return ThemeData(
     brightness: b,
     scaffoldBackgroundColor: p.bg,
     colorScheme:
         ColorScheme.fromSeed(seedColor: C.green, brightness: b, surface: p.card),
-    fontFamily: '.SF Pro Text',
-    fontFamilyFallback: const ['Manrope'],
+    fontFamily: 'Manrope',
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),
     timePickerTheme: TimePickerThemeData(
@@ -728,20 +728,20 @@ ThemeData buildTheme(Brightness b) {
       dialTextColor: WidgetStateColor.resolveWith((states) =>
           states.contains(WidgetState.selected) ? p.inkOnFill : p.ink),
       hourMinuteColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.wash(C.blue) : p.card2),
+          states.contains(WidgetState.selected) ? p.wash(C.green) : p.card2),
       hourMinuteTextColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.on(C.blue) : p.ink),
+          states.contains(WidgetState.selected) ? p.tint : p.ink),
       hourMinuteShape: const RoundedRectangleBorder(borderRadius: R.rMd),
       dayPeriodColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.wash(C.blue) : p.card2),
+          states.contains(WidgetState.selected) ? p.wash(C.green) : p.card2),
       dayPeriodTextColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.on(C.blue) : p.ink2),
+          states.contains(WidgetState.selected) ? p.tint : p.ink2),
       dayPeriodBorderSide: BorderSide(color: p.line),
       dayPeriodShape: const RoundedRectangleBorder(borderRadius: R.rMd),
       entryModeIconColor: p.ink2,
       helpTextStyle: F.over.copyWith(color: p.ink3),
       cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.ink2),
-      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.on(C.blue)),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.tint),
     ),
     datePickerTheme: DatePickerThemeData(
       backgroundColor: p.card,
@@ -758,11 +758,15 @@ ThemeData buildTheme(Brightness b) {
       dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>((states) =>
           states.contains(WidgetState.selected) ? primary : null),
       todayForegroundColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.inkOnFill : p.on(C.blue)),
-      todayBorder: BorderSide(color: p.on(C.blue)),
+          states.contains(WidgetState.selected) ? p.inkOnFill : p.tint),
+      todayBorder: BorderSide(color: p.tint),
       cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.ink2),
-      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.on(C.blue)),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.tint),
     ),
+    // The seeded scheme's handle is a dark olive bar on every sheet.
+    bottomSheetTheme: BottomSheetThemeData(
+        dragHandleColor: p.ink3.withValues(alpha: .45),
+        dragHandleSize: const Size(36, 5)),
     pageTransitionsTheme: PageTransitionsTheme(builders: {
       for (final e in const PageTransitionsTheme().builders.entries)
         e.key: _Gated(e.value),

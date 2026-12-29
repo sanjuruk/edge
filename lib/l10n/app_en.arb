@@ -2072,10 +2072,6 @@
   "@whatChangedTitle": {
     "description": "What Changed screen: nav bar title."
   },
-  "whatChangedSub": "AGAINST YOUR OWN HISTORY",
-  "@whatChangedSub": {
-    "description": "What Changed screen: nav bar subtitle, all caps."
-  },
   "whatChangedNoDataTitle": "Nothing has landed for this day yet",
   "@whatChangedNoDataTitle": {
     "description": "What Changed screen: status card title when the selected day has no data at all."
@@ -3602,14 +3598,6 @@
   "@logWorkoutDefaultTitle": {
     "description": "Default screen title for the manual workout log form when no title is supplied"
   },
-  "logWorkoutWindowRescoredSub": "THE WINDOW, RE-SCORED",
-  "@logWorkoutWindowRescoredSub": {
-    "description": "Nav bar subtitle (all caps) when retiming an existing logged workout"
-  },
-  "logWorkoutYourOwnTimesSub": "YOUR OWN TIMES",
-  "@logWorkoutYourOwnTimesSub": {
-    "description": "Nav bar subtitle (all caps) when logging a brand-new manual workout"
-  },
   "logWorkoutWhenGroup": "When",
   "@logWorkoutWhenGroup": {
     "description": "Settings group heading over the date/start/end/length rows on the workout form"
@@ -3991,10 +3979,6 @@
   "dayTimelineTitle": "Breakdown of your day",
   "@dayTimelineTitle": {
     "description": "Day timeline screen title."
-  },
-  "dayTimelineSub": "MIDNIGHT TO MIDNIGHT",
-  "@dayTimelineSub": {
-    "description": "Day timeline screen subtitle, all-caps."
   },
   "dayTimelineHeartRateTitle": "Heart rate",
   "@dayTimelineHeartRateTitle": {
@@ -4946,10 +4930,6 @@
   "coachYourDataYourModel": "YOUR DATA, YOUR MODEL",
   "@coachYourDataYourModel": {
     "description": "Coach screen: all-caps headline in the empty-chat welcome card"
-  },
-  "investigateNerdStatsLabel": "NERD STATS",
-  "@investigateNerdStatsLabel": {
-    "description": "Subtitle on the Investigate (nerd stats) screen header"
   },
   "investigateProvenanceLabel": "Provenance",
   "@investigateProvenanceLabel": {
@@ -6076,11 +6056,11 @@
       }
     }
   },
-  "chartPanelLatest": "LATEST",
+  "chartPanelLatest": "Latest",
   "@chartPanelLatest": {
     "description": "Caption prefix on the panel under a chart when nothing is selected: the newest reading. Shown upper-case where the script has case. It is not a judgement such as best."
   },
-  "chartPanelSelected": "SELECTED",
+  "chartPanelSelected": "Selected",
   "@chartPanelSelected": {
     "description": "Caption prefix on the panel under a chart while a finger is on the chart: the reading the finger is on."
   },
@@ -6807,10 +6787,6 @@
   "healthSubOvernight": "Overnight",
   "@healthSubOvernight": {
     "description": "Overview row sub-label: overnight reading"
-  },
-  "healthSubLastNight": "Last night",
-  "@healthSubLastNight": {
-    "description": "Sub-label / chart axis label meaning last night"
   },
   "healthSubAsleep": "Asleep",
   "@healthSubAsleep": {
@@ -9154,10 +9130,6 @@
   "@sleepDetailWatched": {
     "description": "Inline metric label: time the band actually recorded."
   },
-  "sleepDetailAsleepOfThat": "ASLEEP OF THAT",
-  "@sleepDetailAsleepOfThat": {
-    "description": "Inline metric label for asleep percentage when a 'watched' window is also shown."
-  },
   "sleepDetailAsleep": "ASLEEP",
   "@sleepDetailAsleep": {
     "description": "Inline metric label for asleep percentage (efficiency)."
@@ -9185,10 +9157,6 @@
   "sleepDetailStagedByRing": "Staged by your device",
   "@sleepDetailStagedByRing": {
     "description": "Chip on a night whose window and stages came from the user's ring rather than our own detection."
-  },
-  "sleepDetailWindowAuto": "This window was staged from the signals",
-  "@sleepDetailWindowAuto": {
-    "description": "Label when the sleep window was auto-staged from the signals."
   },
   "sleepDetailWindowFallbackBody": "Staging could not find the edges, so the times are a best guess.",
   "@sleepDetailWindowFallbackBody": {
@@ -9303,28 +9271,7 @@
   "@sleepDetailUnitStage": {
     "description": "Unit label on the hypnogram chart frame."
   },
-  "sleepDetailTapDragCycles": "{n, plural, one{Tap or drag the chart for any moment. {n} cycle.} other{Tap or drag the chart for any moment. {n} cycles.}}",
-  "@sleepDetailTapDragCycles": {
-    "description": "Hint sentence under the hypnogram, stating the sleep-cycle count with no average available.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "sleepDetailTapDragCyclesAvg": "{n, plural, one{Tap or drag the chart for any moment. {n} cycle, {avg} on average.} other{Tap or drag the chart for any moment. {n} cycles, {avg} on average.}}",
-  "@sleepDetailTapDragCyclesAvg": {
-    "description": "Hint sentence under the hypnogram, stating the sleep-cycle count and its average length.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "avg": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailTapDragNone": "Tap or drag the chart for any moment of the night.",
+  "sleepDetailTapDragNone": "Tap or drag for any moment",
   "@sleepDetailTapDragNone": {
     "description": "Hint sentence under the hypnogram when there were no complete sleep cycles."
   },
@@ -9338,15 +9285,6 @@
     "placeholders": {
       "n": {
         "type": "int"
-      }
-    }
-  },
-  "sleepDetailLongestStretch": "Longest unbroken stretch {longest}.",
-  "@sleepDetailLongestStretch": {
-    "description": "Sentence stating the longest unbroken sleep stretch of the night.",
-    "placeholders": {
-      "longest": {
-        "type": "String"
       }
     }
   },
@@ -9443,22 +9381,6 @@
   "@sleepDetailTimeAsleep": {
     "description": "Row label in the 'against your usual' comparison: total time asleep."
   },
-  "sleepDetailAskEnough": "Did you sleep enough?",
-  "@sleepDetailAskEnough": {
-    "description": "Against-your-usual row for time asleep, phrased as a plain question."
-  },
-  "sleepDetailAskDeep": "Did you get your usual deep sleep?",
-  "@sleepDetailAskDeep": {
-    "description": "Against-your-usual row for deep sleep, phrased as a plain question."
-  },
-  "sleepDetailAskSleptThrough": "Did you sleep through your time in bed?",
-  "@sleepDetailAskSleptThrough": {
-    "description": "Against-your-usual row for sleep efficiency (asleep while in bed), phrased as a plain question."
-  },
-  "sleepDetailAskOnTime": "Did you fall asleep at your usual time?",
-  "@sleepDetailAskOnTime": {
-    "description": "Against-your-usual row for sleep onset time, phrased as a plain question."
-  },
   "sleepDetailShorterThanUsual": "shorter than usual",
   "@sleepDetailShorterThanUsual": {
     "description": "Verdict phrase: this night's sleep duration was shorter than usual."
@@ -9507,10 +9429,6 @@
   "sleepDetailLaterThanUsual": "later than usual",
   "@sleepDetailLaterThanUsual": {
     "description": "Verdict phrase: fell asleep later than usual."
-  },
-  "sleepDetailNotEnoughNightsTitle": "Not enough nights to compare",
-  "@sleepDetailNotEnoughNightsTitle": {
-    "description": "Status card title when there is not yet enough history to compare against."
   },
   "sleepDetailNightsSoFar": "{have} of {min} nights so far",
   "@sleepDetailNightsSoFar": {
@@ -9639,32 +9557,6 @@
       }
     }
   },
-  "sleepDetailNotFarEnoughToCall": "Not far enough from usual to call",
-  "@sleepDetailNotFarEnoughToCall": {
-    "description": "Verdict phrase when a fuzzy measurement's interval overlaps the usual band."
-  },
-  "sleepDetailTypicalForYou": "Typical for you",
-  "@sleepDetailTypicalForYou": {
-    "description": "Verdict phrase when a measured value falls within the user's usual range."
-  },
-  "sleepDetailVerdictSummary": "{verdict} · usual {lo}–{hi} over {n} nights",
-  "@sleepDetailVerdictSummary": {
-    "description": "Footnote combining the verdict phrase with the usual range and night count.",
-    "placeholders": {
-      "verdict": {
-        "type": "String"
-      },
-      "lo": {
-        "type": "String"
-      },
-      "hi": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "sleepDetailNoOvernightTitle": "No overnight signal lines",
   "@sleepDetailNoOvernightTitle": {
     "description": "Status card title when no overnight signal lines were recorded."
@@ -9783,18 +9675,6 @@
   "workoutFitnessLabel": "fitness",
   "@workoutFitnessLabel": {
     "description": "Small caption under the CTL number on the load card"
-  },
-  "workoutDailyLoadTitle": "Heart effort by day",
-  "@workoutDailyLoadTitle": {
-    "description": "Chart title for daily TRIMP"
-  },
-  "workoutTrimpUnit": "points",
-  "@workoutTrimpUnit": {
-    "description": "Chart unit label, training-impulse acronym"
-  },
-  "workoutDailyLoadFootnoteIntro": "Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. It counts only what is above your usual waking level, so it can be 0 on a day with points here. ",
-  "@workoutDailyLoadFootnoteIntro": {
-    "description": "First sentence of the daily load chart footnote"
   },
   "workoutDailyLoadAllDays": "Last seven days.",
   "@workoutDailyLoadAllDays": {
@@ -12237,7 +12117,7 @@
   "@settingsBedtimeGuardRowTitle": {
     "description": "Settings row, The band group (title). Buzzes when heart rate stays raised after the usual bedtime."
   },
-  "settingsBedtimeGuardRowSub": "Buzzes if your heart rate stays 15 to 44 bpm over resting for 10 minutes, any time in the 3 hours after your usual bedtime. Not during workouts. Heart rate only. Needs the app running and the band connected. At most two alerts a night.",
+  "settingsBedtimeGuardRowSub": "Buzzes if your heart rate stays 15 to 44 bpm over resting for 10 minutes after your usual bedtime. Needs the app running",
   "@settingsBedtimeGuardRowSub": {
     "description": "Settings row, The band group (sub). Buzzes when heart rate stays raised after the usual bedtime."
   },
@@ -12644,7 +12524,7 @@
   "@settingsMovementNudgeRowTitle": {
     "description": "Notification row title for the sedentary-movement nudge"
   },
-  "settingsMovementNudgeRowSub": "After two hours without moving, or 90 minutes at a desk. A phone notification plus a buzz on the band when it’s connected",
+  "settingsMovementNudgeRowSub": "After two hours without moving, or 90 minutes at a desk. On your phone and band",
   "@settingsMovementNudgeRowSub": {
     "description": "Notification row subtitle for the sedentary-movement nudge"
   },
@@ -12652,7 +12532,7 @@
   "@settingsWindDownRowTitle": {
     "description": "Notification row title for the bedtime wind-down nudge"
   },
-  "settingsWindDownRowSub": "A heads-up about 45 minutes before the bedtime learned from your own nights, kept clear of your quiet hours. Appears after about a week of wear",
+  "settingsWindDownRowSub": "About 45 minutes before your usual bedtime. Starts after about a week of wear",
   "@settingsWindDownRowSub": {
     "description": "Notification row subtitle for the bedtime wind-down nudge"
   },
@@ -12668,7 +12548,7 @@
   "@settingsMedicationRemindersRowTitle": {
     "description": "Notification row title for medication-dose reminders"
   },
-  "settingsMedicationRemindersRowSub": "One notification per scheduled dose, plus a buzz on the band when it’s connected. Skipped for doses already marked",
+  "settingsMedicationRemindersRowSub": "One reminder per dose, on your phone and band. Skipped once marked",
   "@settingsMedicationRemindersRowSub": {
     "description": "Notification row subtitle for medication-dose reminders"
   },
@@ -12676,7 +12556,7 @@
   "@settingsDailyCheckInRowTitle": {
     "description": "Notification row title for the evening journal check-in prompt"
   },
-  "settingsDailyCheckInRowSub": "One prompt in the evening to write the day — mood, energy, stress. Skipped once the day already has a rating in it",
+  "settingsDailyCheckInRowSub": "An evening prompt to rate your day. Skipped if you already have",
   "@settingsDailyCheckInRowSub": {
     "description": "Notification row subtitle for the evening journal check-in prompt"
   },
@@ -12684,7 +12564,7 @@
   "@settingsWaterReminderRowTitle": {
     "description": "Notification row title for the water-logging reminder"
   },
-  "settingsWaterReminderRowSub": "A buzz on the strap and a notification on your phone through your waking hours, to remind you to log a drink. Nothing is measured either way",
+  "settingsWaterReminderRowSub": "Reminds you to log a drink while you are awake, on your phone and band",
   "@settingsWaterReminderRowSub": {
     "description": "Notification row subtitle for the water-logging reminder"
   },
@@ -16477,7 +16357,7 @@
   },
   "sleepTabMoreTitle": "Alarm and body clock",
   "@sleepTabMoreTitle": {
-    "description": "Sleep tab section with links to the alarm and the body clock."
+    "description": "Sleep screen section with links to the alarm and the body clock."
   },
   "healthWellbeingTitle": "Mind, habits and medication",
   "@healthWellbeingTitle": {
@@ -18237,13 +18117,13 @@
   "@guideAlarmTitle": {
     "description": "Title of the navigation guide for the weekly alarm schedule."
   },
-  "guideAlarmStep1": "On the **{tab}** tab, scroll down to **{section}** and tap **{row}**.",
+  "guideAlarmStep1": "On the **{tab}** screen, scroll down to **{section}** and tap **{row}**.",
   "@guideAlarmStep1": {
-    "description": "Step 1 caption. Words between ** ** are bold and must be the in-app labels, passed in: {tab} is the Sleep tab name, {section} the \"Alarm and body clock\" heading, {row} the Alarm row.",
+    "description": "Step 1 caption. Words between ** ** are bold and must be the in-app labels, passed in: {tab} is the Sleep screen name, {section} the \"Alarm and body clock\" heading, {row} the Alarm row.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "section": {
         "type": "String",
@@ -18325,13 +18205,13 @@
   "@guideAddNapTitle": {
     "description": "Title of the navigation guide for adding a nap by hand."
   },
-  "guideAddNapStep1": "On the **{tab}** tab, tap **{naps}** under your last night.",
+  "guideAddNapStep1": "On the **{tab}** screen, tap **{naps}** under your last night.",
   "@guideAddNapStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep tab name, {naps} the Naps button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep screen name, {naps} the Naps button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -18423,13 +18303,13 @@
   "@guideRemoveSavedTitle": {
     "description": "Footer card title: the nap or workout was already accepted earlier."
   },
-  "guideRemoveSavedBody": "Open the **{sleep}** tab and tap **{naps}**. Tap **{notNap}** on a nap the band found, or **{delete}** on one you logged yourself.",
+  "guideRemoveSavedBody": "Open the **{sleep}** screen and tap **{naps}**. Tap **{notNap}** on a nap the band found, or **{delete}** on one you logged yourself.",
   "@guideRemoveSavedBody": {
     "description": "Footer card body. Bold words are in-app labels.",
     "placeholders": {
       "sleep": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -18461,7 +18341,7 @@
     "placeholders": {
       "sleep": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -18481,13 +18361,13 @@
   "@guideFixTimesTitle": {
     "description": "Title of the navigation guide for correcting when a night started and ended."
   },
-  "guideFixTimesStep1": "On the **{tab}** tab, tap **{change}** under your last night. It reads **{set}** until you have set the times yourself. You are asked when you went to bed, then when you got up.",
+  "guideFixTimesStep1": "On the **{tab}** screen, tap **{change}** under your last night. It reads **{set}** until you have set the times yourself. You are asked when you went to bed, then when you got up.",
   "@guideFixTimesStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep tab, {change} and {set} the two texts of the same button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep screen, {change} and {set} the two texts of the same button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "change": {
         "type": "String",
@@ -19543,7 +19423,7 @@
   "@settingsLogDayRowTitle": {
     "description": "Settings row title: when the habits/journal day rolls over"
   },
-  "settingsLogDayRowSub": "Habits, journal entries and your daily check-in count as the previous day until this time. Strain, sleep and recovery still follow the calendar day. Water, caffeine and alcohol follow the calendar day",
+  "settingsLogDayRowSub": "Habits, journal and check-in before this time count for the day before",
   "@settingsLogDayRowSub": {
     "description": "Settings row subtitle explaining the logging-day rollover"
   },
@@ -19571,7 +19451,7 @@
   "@settingsHrAlertRowTitle": {
     "description": "Settings row title for the out-of-workout heart rate target alert"
   },
-  "settingsHrAlertRowSub": "Notify when your heart rate is at or above a target while you are not in a workout. Only works while a heart rate sensor is connected and the app is running. A reminder you set, not a medical alert.",
+  "settingsHrAlertRowSub": "Notifies you at a heart rate you set, outside workouts, while the app is running. Not a medical alert",
   "@settingsHrAlertRowSub": {
     "description": "Settings row subtitle: what the heart rate alert does and its limits"
   },
@@ -19654,7 +19534,7 @@
   "@settingsLiveMapRowTitle": {
     "description": "Settings row: show a street map under the route on the live workout screen"
   },
-  "settingsLiveMapRowSub": "Street map under your route during a workout with GPS. Asks CARTO for the tiles covering the map view. Off, the route draws on its own",
+  "settingsLiveMapRowSub": "Street map under your route. Asks CARTO for the area on screen",
   "@settingsLiveMapRowSub": {
     "description": "Subtitle under the Live map settings row; says the tiles are requested from CARTO around the user's position"
   },
@@ -19695,10 +19575,6 @@
   "homeRingRestingHr": "Resting HR",
   "@homeRingRestingHr": {
     "description": "Today ring label in no-scores mode: resting heart rate, short enough for a 96 pt ring column"
-  },
-  "sleepDetailAskUsualDuration": "Did you get your usual sleep duration?",
-  "@sleepDetailAskUsualDuration": {
-    "description": "No-scores mode: the sleep-duration row's question, comparing last night with the user's usual rather than a sleep need"
   },
   "workoutNoZonesTitle": "No zone minutes yet",
   "@workoutNoZonesTitle": {
@@ -20712,7 +20588,7 @@
   "@dataExportScopeFull": {
     "description": "Data > Export screen."
   },
-  "dataExportScopeFullSub": "All your data and settings in one file, to move to a new phone or reinstall. Passwords, pairing keys, app lock, coach chats and a few other settings stay here",
+  "dataExportScopeFullSub": "Everything in one file, to move to a new phone. Passwords, pairing keys and coach chats stay here",
   "@dataExportScopeFullSub": {
     "description": "Data > Export screen."
   },
@@ -20748,7 +20624,7 @@
   "@dataExportFormatDb": {
     "description": "Data > Export screen."
   },
-  "dataExportFormatDbSub": "A copy of what you chose to export, except the cycle setting you declared, app lock, voice cues, the weather and calendar switches and some connected-service settings: they stay out of the export, so set them again on a new phone. Any SQLite reader can open it, so keep it safe",
+  "dataExportFormatDbSub": "Any SQLite reader can open it, so keep it safe. A few settings stay on this phone",
   "@dataExportFormatDbSub": {
     "description": "Data > Export screen."
   },
@@ -20756,7 +20632,7 @@
   "@dataExportFormatCsv": {
     "description": "Data > Export screen."
   },
-  "dataExportFormatCsvSub": "Opens in Excel or Sheets. Settings, journal, lab, nutrition, breathing and cycle sheets can be imported back. Custom lab markers must already exist on the phone that imports them",
+  "dataExportFormatCsvSub": "Opens in Excel or Sheets. Settings and most logs can be imported back",
   "@dataExportFormatCsvSub": {
     "description": "Data > Export screen."
   },
@@ -21203,14 +21079,6 @@
   "@homeRecoveryOf100": {
     "description": "Under the recovery ring: the scale the score is on, beside \"of 21\" for strain."
   },
-  "homeWhatMoved": "What moved",
-  "@homeWhatMoved": {
-    "description": "Title of the Home card listing overnight vitals outside the usual range."
-  },
-  "homeNothingMoved": "Overnight vitals in your usual range",
-  "@homeNothingMoved": {
-    "description": "Home, one line: every overnight vital with a usual range is inside it."
-  },
   "homeAskAbove": "{metric} above my usual: why?",
   "@homeAskAbove": {
     "description": "A question the user can tap to send to the coach. metric is a vital, e.g. Resting heart rate.",
@@ -21270,21 +21138,6 @@
   "@dayStrainHistorySub": {
     "description": "Sub line of the strain history row."
   },
-  "sleepDetailVerdictUsual": "{verdict} · usual {lo}–{hi}",
-  "@sleepDetailVerdictUsual": {
-    "description": "Under a sleep comparison: the verdict and the usual range, without the number of nights",
-    "placeholders": {
-      "verdict": {
-        "type": "String"
-      },
-      "lo": {
-        "type": "String"
-      },
-      "hi": {
-        "type": "String"
-      }
-    }
-  },
   "sleepDetailBarExplainNights": "The bar is the middle half of your last {n} nights.",
   "@sleepDetailBarExplainNights": {
     "description": "Under the sleep comparisons: what the coloured bar is, and over how many nights (always 7 or more)",
@@ -21319,5 +21172,180 @@
   "workoutLoadInfo": "Fitness is your average heart effort over 42 days, and fatigue the same over 7 days. Form is fitness minus fatigue. Above +5 is fresh, +5 to −10 steady, −10 to −30 building, and below −30 overreaching.",
   "@workoutLoadInfo": {
     "description": "Info sheet on the Training load card: what fitness, fatigue and form are, and what each level of form is called. The level names match workoutFormFresh, Steady, Building and Overreaching."
+  },
+  "sleepDetailPctOfNeed": "{pct}% of the {need} you need",
+  "@sleepDetailPctOfNeed": {
+    "description": "Sleep hero, under the time asleep: how much of the computed sleep need it covered.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailTimeInBed": "{time} in bed",
+  "@sleepDetailTimeInBed": {
+    "description": "Sleep hero: the whole time in bed, beside the from and to times.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailNightCycles": "{n, plural, one{{n} cycle} other{{n} cycles}}",
+  "@sleepDetailNightCycles": {
+    "description": "Sleep, one short line under the night chart: how many sleep cycles.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDetailNightWakeups": "{n, plural, one{{n} wake-up of 5 min or more} other{{n} wake-ups of 5 min or more}}",
+  "@sleepDetailNightWakeups": {
+    "description": "Same line: wake-ups of five minutes or more.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDetailNightNoWakeups": "no wake-ups of 5 min or more",
+  "@sleepDetailNightNoWakeups": {
+    "description": "Same line, when there were none."
+  },
+  "sleepDetailNightLongest": "longest stretch {longest}",
+  "@sleepDetailNightLongest": {
+    "description": "Same line: the longest unbroken stretch of sleep.",
+    "placeholders": {
+      "longest": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStrainTarget": "Today’s target {low}–{high}",
+  "@activityStrainTarget": {
+    "description": "Activity tab, under the day strain: the range today is planned for.",
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "usualAboveYours": "{name} is above your usual",
+  "@usualAboveYours": {
+    "description": "One reading is above the user's own range. A heading, no full stop. {name} is a vital, such as HRV.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualBelowYours": "{name} is below your usual",
+  "@usualBelowYours": {
+    "description": "One reading is below the user's own range. A heading, no full stop. {name} is a vital, such as HRV.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualAllYours": "Your vitals are where they normally sit",
+  "@usualAllYours": {
+    "description": "Every reading is inside the user's own range. A heading, no full stop."
+  },
+  "usualRestNormal": "Everything else is where it normally sits.",
+  "@usualRestNormal": {
+    "description": "Under a heading that names the one reading outside the usual range."
+  },
+  "homeWhyAfterSleep": "{line}, after {sleep} of sleep.",
+  "@homeWhyAfterSleep": {
+    "description": "One line under the verdict on Today. {line} is a whole phrase such as \"HRV is above your usual\"; {sleep} is a duration such as 7h 19m.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "sleep": {
+        "type": "String"
+      }
+    }
+  },
+  "planStepsToGo": "Steps to go",
+  "@planStepsToGo": {
+    "description": "Row in Today's plan. The number of steps left stands beside it."
+  },
+  "planStrainAim": "Strain to aim for",
+  "@planStrainAim": {
+    "description": "Row in Today's plan. The strain target stands beside it."
+  },
+  "planStrainUnder": "Keep strain under",
+  "@planStrainUnder": {
+    "description": "Row in Today's plan on a rest day. The strain limit stands beside it."
+  },
+  "planBedBy": "Bed by",
+  "@planBedBy": {
+    "description": "Row for tonight. The time to go to bed stands beside it."
+  },
+  "planSleepNeed": "Sleep need",
+  "@planSleepNeed": {
+    "description": "Row for tonight. The hours of sleep needed stand beside it."
+  },
+  "askAboutDay": "Ask about your day",
+  "@askAboutDay": {
+    "description": "The field-shaped button on Today that opens the coach."
+  },
+  "activityStrainToGo": "{left} to go to your aim of {aim}",
+  "@activityStrainToGo": {
+    "description": "Under the day's strain. {left} is how much strain is left to today's aim, {aim} the aim.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStrainPast": "Past your aim of {aim}",
+  "@activityStrainPast": {
+    "description": "Under the day's strain once it has reached today's aim.",
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activitySessions": "Sessions",
+  "@activitySessions": {
+    "description": "Heading over the most recent workouts on Activity."
+  },
+  "activityZoneMinutes": "Zone minutes",
+  "@activityZoneMinutes": {
+    "description": "Row on Activity: the minutes the heart spent in training zones today."
+  },
+  "usualSoFar": "So far today",
+  "@usualSoFar": {
+    "description": "Spoken for a daily total that is still growing, in place of \"below usual\"."
+  },
+  "healthTrack": "Track",
+  "@healthTrack": {
+    "description": "Heading on Health over the things the user logs."
+  },
+  "healthLogRow": "Log food, water or medication",
+  "@healthLogRow": {
+    "description": "Row under Track that opens the log sheet."
+  },
+  "shellSessionRunning": "Session running",
+  "@shellSessionRunning": {
+    "description": "Under the activity name on the bar that leads back to a workout in progress."
+  },
+  "shellSessionFinish": "Session running. Tap to finish",
+  "@shellSessionFinish": {
+    "description": "The bar for a workout in progress that this version cannot draw. A tap ends it."
   }
 }

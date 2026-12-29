@@ -51,7 +51,7 @@ import '../../state/app_state.dart' show AppState;
 import '../../models/activity_suggestion.dart';
 import '../screens/detected_activities.dart';
 import '../screens/log_sheet.dart' show LogSheet;
-import '../screens/what_moved.dart';
+import '../screens/against_usual.dart';
 import '../guides/help_entry.dart';
 import '../pairing/pair_help.dart';
 import '../screens/slot_scrub.dart';
@@ -89,15 +89,23 @@ import '../streak/streak_gallery_screens.dart';
 final _series =
     List<double>.generate(24, (i) => 52 + (i * 37 % 23) - (i % 5) * 2.0);
 
-/// The four answers [trendOf] can give: a move clear of its own noise in
-/// either direction, a move inside it, and a series too short to compare at
-/// all. [_falling] is [_rising] backwards — without it no fixture in this
-/// gallery ever produced `Trend.falling`, so the down arrow was the one glyph
-/// in the trailing slot nobody could look at.
-const _rising = <double?>[50, 51, 50, 52, 51, 53, 58, 59, 60];
-const _falling = <double?>[60, 59, 58, 53, 51, 52, 50, 51, 50];
-const _flat = <double?>[50, 51, 50, 51, 50, 51, 50, 51, 50];
-const _tooShort = <double?>[50, 51, 50];
+/// Two vitals on their usual range: one above it, one inside.
+const _vitals = <Vital>[
+  (
+    key: 'hrv',
+    label: 'HRV',
+    value: '68',
+    unit: 'ms',
+    mark: UsualMark(68, UsualRange(52, 64), rising: Rising.good),
+  ),
+  (
+    key: 'resting_hr',
+    label: 'Resting heart rate',
+    value: '52',
+    unit: 'bpm',
+    mark: UsualMark(52, UsualRange(49, 55), rising: Rising.bad),
+  ),
+];
 
 // ── the three rings, in the four states a ring has ──
 //
@@ -331,27 +339,24 @@ Map<String, Widget> componentCases() => {
                 size: Size.infinite, painter: LineChart(_series, C.purple)),
           )),
       'metric_row': const Column(children: [
-        // The trailing states, in order: good news up, bad news up, bad news
-        // DOWN (the arrow that no fixture used to reach), a move inside its
-        // own noise, and a series with no basis for a direction (which draws
-        // nothing rather than a flat arrow that would read as a measured "no
-        // change").
-        MetricRow(LucideIcons.activity, C.green, 'HRV', '64',
-            unit: 'ms', series: _rising, rising: Rising.good),
-        MetricRow(LucideIcons.heart, C.red, 'Resting heart rate', '58',
-            unit: 'bpm', series: _rising, rising: Rising.bad),
-        MetricRow(LucideIcons.moon, C.indigo, 'Sleep efficiency', '84',
-            unit: '%', series: _falling, rising: Rising.good),
-        MetricRow(LucideIcons.thermometer, C.orange, 'Skin temperature', '+0.3',
-            sub: 'RELATIVE TO BASELINE', unit: '°', series: _rising),
-        MetricRow(LucideIcons.brain, C.purple, 'Stress', '31',
-            unit: '/100', series: _flat, rising: Rising.bad),
-        MetricRow(LucideIcons.wind, C.teal, 'Respiratory rate', '14.2',
-            unit: 'br/min', series: _tooShort),
+        // Better than usual, worse than usual, inside it, outside it with no
+        // better side, and no range yet (which draws no track).
+        MetricRow('HRV', '68',
+            unit: 'ms',
+            usual: UsualMark(68, UsualRange(52, 64), rising: Rising.good)),
+        MetricRow('Resting heart rate', '58',
+            unit: 'bpm',
+            usual: UsualMark(58, UsualRange(49, 55), rising: Rising.bad)),
+        MetricRow('Stress', '31',
+            unit: '/100',
+            usual: UsualMark(31, UsualRange(22, 40), rising: Rising.bad)),
+        MetricRow('Skin temperature', '+1.3',
+            unit: 'SD', usual: UsualMark(1.3, UsualRange(-1, 1))),
+        MetricRow('Respiratory rate', '14.2', sub: 'Mon, Dec 28', unit: 'br/min'),
         // A long name, a thousands-separated value and a word in the trailing
         // slot — 'ON TRACK' needs 92 pt at 1.0x and was clipped inside a fixed
         // 52 pt box before any scaling at all.
-        MetricRow(LucideIcons.flame, C.orange, 'Active energy burned', '2,310',
+        MetricRow('Active energy burned', '2,310',
             unit: 'kcal', status: 'ON TRACK'),
       ]),
       'inline_metrics': const InlineMetrics([
@@ -379,13 +384,12 @@ Map<String, Widget> componentCases() => {
         Pill('Relative', C.purple),
       ]),
       'big_button': const Column(children: [
-        BigButton('Start workout', icon: LucideIcons.play, color: C.domMove),
+        BigButton('Start workout', icon: LucideIcons.play),
         SizedBox(height: S.x3),
-        BigButton('Not now', color: C.domMove, soft: true),
+        BigButton('Not now', soft: true),
       ]),
       'sub_tabs': SubTabs(
-          const ['Today', 'Sleep', 'Recovery', 'Strain'], 1, (_) {},
-          color: C.domHealth),
+          const ['Today', 'Sleep', 'Recovery', 'Strain'], 1, (_) {}),
       // The three states a metric screen's per-device filter draws: a
       // selectable pill with real coverage, a selectable pill with no data in
       // the visible range, and a non-selectable pill with a physical reason —
@@ -439,6 +443,8 @@ Map<String, Widget> componentCases() => {
       // this one, and saying so beats a live arrow that does nothing.
       'day_nav_today': DayNav(
           day: _navDays.first, days: _navDays, onDay: (_) {}),
+      'day_nav_tab': DayNav(
+          title: 'Sleep', day: _navDays[2], days: _navDays, onDay: (_) {}),
       'section': const Section('Recovery', StatusCard('Nothing yet today',
           'The first sync of the day has not landed.'),
           action: 'History'),
@@ -952,11 +958,10 @@ Map<String, Widget> extraCases() => {
       ], onSplit: (_) {}),
       // Inert here: a tap on the real row changes the real setting.
       'nap_auto_log_row': const IgnorePointer(child: NapAutoLogRow()),
-      'nap_row': const MetricRow(LucideIcons.sun, C.indigo, 'Daytime sleep',
+      'nap_row': const MetricRow('Daytime sleep',
           '1h 12m',
           sub: '2 naps · Sunday, 16 August'),
-      'nap_row_none': const MetricRow(
-          LucideIcons.sun, C.indigo, 'Daytime sleep', 'None',
+      'nap_row_none': const MetricRow('Daytime sleep', 'None',
           sub: 'None detected · Sunday, 16 August'),
       'nap_unjudged': const StatusCard(
         'No nap reading for Sunday, 16 August',
@@ -997,45 +1002,24 @@ Map<String, Widget> extraCases() => {
               style: F.body.copyWith(color: P.of(c).on(C.green))),
         ),
       ),
-      'what_moved': Column(children: [
-        for (final side in [Side.above, Side.inside]) ...[
-          WhatMovedCard([
-            (
-              key: 'hrv',
-              icon: LucideIcons.activity,
-              color: C.green,
-              label: 'HRV',
-              value: side == Side.above ? '68' : '58',
-              unit: 'ms',
-              side: side,
-              lo: '52',
-              hi: '64',
-              range: const UsualRange(52, 64),
-            ),
-          ]),
-          const SizedBox(height: S.x3),
-        ],
+      'usual_track': const UsualTrack(
+          UsualMark(68, UsualRange(52, 64), rising: Rising.good)),
+      'plan_row': const PlanRow(
+          LucideIcons.footprints, C.green, 'Steps to go', '3,158'),
+      'row_group': const RowGroup([
+        MetricRow('Steps', '6,842'),
+        MetricRow('Active energy', '486', unit: 'kcal'),
       ]),
-      'ask_bar': const AskBar(['How has my sleep been this week?']),
+      'against_usual': const AgainstUsualCard(_vitals),
+      'ask_bar': const AskBar(),
       'ask_chip': AskChip('How has my sleep been this week?', onTap: () {}),
       'info_button': const InfoButton(
           'Stages', 'Each stage is a range, narrower the better we saw it.'),
-      'usual_summary': const UsualSummary([
-        (
-          key: 'hrv',
-          icon: LucideIcons.activity,
-          color: C.green,
-          label: 'HRV',
-          value: '40',
-          unit: 'ms',
-          side: Side.below,
-          lo: '52',
-          hi: '64',
-          range: UsualRange(52, 64),
-        ),
-      ]),
+      'usual_summary': const UsualSummary(_vitals),
       'tab_header': TabHeader('Today',
-          actions: const ProfileAvatar(accent: C.domHome),
+          sub: 'Mon, Dec 28',
+          onTap: () {},
+          actions: const ProfileButton(),
           status: Builder(
               builder: (c) => Text('Synced through 8:12',
                   style: F.cap.copyWith(color: P.of(c).ink3)))),
@@ -1063,8 +1047,8 @@ Map<String, Widget> extraCases() => {
           ),
         );
       }),
-      // The panel under a chart: at rest (LATEST), then while a finger is on
-      // the chart (SELECTED), the second with a day that has no reading.
+      // The panel under a chart: at rest (Latest), then while a finger is on
+      // the chart (Selected), the second with a day that has no reading.
       'chart_panel': Builder(builder: (c) {
         final p = P.of(c);
         return Surface(
@@ -1103,7 +1087,7 @@ Map<String, Widget> extraCases() => {
         );
       }),
       // A day-per-slot chart with its scroll-first scrubber and panel: bars,
-      // one empty day (a dash when touched), LATEST at rest.
+      // one empty day (a dash when touched), Latest at rest.
       'slot_scrub': Builder(builder: (c) {
         final p = P.of(c);
         final series = <double?>[30, 55, null, 70, 40, 65, 80];
@@ -1673,10 +1657,9 @@ Map<String, Widget> _stateCases() => {
         Pill('Needs attention', C.orange),
         Pill('Not scored', C.red),
       ]),
-      'big_button_no_icon': const BigButton('Save the night', color: C.domHealth),
+      'big_button_no_icon': const BigButton('Save the night'),
       'sub_tabs_five': SubTabs(
-          const ['Today', '7 days', '30 days', '6 months', 'Year'], 0, (_) {},
-          color: C.domHealth),
+          const ['Today', '7 days', '30 days', '6 months', 'Year'], 0, (_) {}),
       'nav_bar_no_sub': const NavBar('Component gallery'),
       // The oldest day on disk — back is dead, forward is live.
       'day_nav_oldest': DayNav(
@@ -1687,8 +1670,7 @@ Map<String, Widget> _stateCases() => {
         ('VOLUME', '1,578 kg', C.purple),
         ('SETS', '4', C.n500),
       ]),
-      'metric_row_absent': const MetricRow(
-          LucideIcons.wind, C.teal, 'Respiratory rate', '—',
+      'metric_row_absent': const MetricRow('Respiratory rate', '—',
           sub: 'NEED 4 MORE NIGHTS'),
     };
 
@@ -1862,16 +1844,16 @@ Map<String, Widget> _liveCases() => {
 Map<String, Widget> _listCases() => {
       'set_row': Builder(
         builder: (c) => settingsGroup(c, 'Settings row', [
-          SetRow(LucideIcons.bell, C.purple, 'Manage notifications',
+          SetRow(LucideIcons.bell, 'Manage notifications',
               sub: 'Bedtime, recovery, and the ones the band raises itself',
               onTap: () {}),
-          SetRow(LucideIcons.ruler, C.blue, 'Units',
+          SetRow(LucideIcons.ruler, 'Units',
               value: 'Metric', onTap: () {}),
-          const SetRow(LucideIcons.clock, C.n500, 'Last backup',
+          const SetRow(LucideIcons.clock, 'Last backup',
               value: '2026-08-16 04:12', chevron: false),
-          SetRow(LucideIcons.trash2, C.red, 'Delete everything on this device',
+          SetRow(LucideIcons.trash2, 'Delete everything on this device',
               danger: true, onTap: () {}),
-          SetRow(LucideIcons.map, C.green, 'Map on workouts',
+          SetRow(LucideIcons.map, 'Map on workouts',
               sub: 'Off shows only where the workout started',
               toggle: true, chevron: false, onTap: () {}),
         ]),
@@ -1907,11 +1889,6 @@ Map<String, Widget> _listCases() => {
         SizedBox(height: S.x3),
         TierRow(SourceTier.beatToBeat),
       ]),
-      'workout_quick_tile': WorkoutQuickTile(
-        const Activity('Weight training', LucideIcons.dumbbell,
-            C.purple, Track.sets, 6.0),
-        () {},
-      ),
       'activity_row': Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4),
         child: Column(children: [
@@ -2425,22 +2402,22 @@ class _PosterPreviewState extends State<_PosterPreview> {
       Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4),
         child: Column(children: [
-          SetRow(LucideIcons.map, C.green,
+          SetRow(LucideIcons.map,
               _mosaic == null ? 'Load the map' : 'Reload the map',
               sub: 'A real lap of Cubbon Park — fetches CARTO map tiles',
               value: _loading ? 'Loading' : '',
               onTap: _loading ? null : _load),
           Divider(color: p.line, height: 1),
-          SetRow(LucideIcons.imagePlus, C.purple,
+          SetRow(LucideIcons.imagePlus,
               _photo == null ? 'Add a photo' : 'Change photo',
               sub: 'From this phone. Nothing is uploaded', onTap: _pick),
           if (_photo != null) ...[
             Divider(color: p.line, height: 1),
-            SetRow(LucideIcons.trash2, C.red, 'Remove the photo',
+            SetRow(LucideIcons.trash2, 'Remove the photo',
                 chevron: false, onTap: () => setState(() => _photo = null)),
           ],
           Divider(color: p.line, height: 1),
-          SetRow(LucideIcons.share2, C.blue, 'Share this card',
+          SetRow(LucideIcons.share2, 'Share this card',
               sub: 'The real export — the boundary above, at 3×',
               chevron: false, onTap: _share),
         ]),
@@ -2681,7 +2658,7 @@ class _Flows extends StatelessWidget {
             pad: const EdgeInsets.symmetric(horizontal: S.x4),
             child: Column(children: [
               for (final (i, a) in g.items.indexed) ...[
-                SetRow(a.icon, a.color, a.name,
+                SetRow(a.icon, a.name,
                     sub: archLabel(archOf(a)),
                     onTap: () => Navigator.of(c).push(MaterialPageRoute<void>(
                         builder: (_) => _FlowScreen(a)))),
@@ -2748,7 +2725,7 @@ class _FlowScreen extends StatelessWidget {
                   pad: const EdgeInsets.symmetric(horizontal: S.x4),
                   child: Column(children: [
                     for (final (i, s) in stages.indexed) ...[
-                      SetRow(s.$2, a.color, s.$1,
+                      SetRow(s.$2, s.$1,
                           sub: s.$3,
                           onTap: () => Navigator.of(c).push(
                               MaterialPageRoute<void>(builder: (_) => s.$4))),
@@ -2853,16 +2830,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
             padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x3),
             child: Column(children: [
               SubTabs(const ['Flows', 'Components'], _mode,
-                  (i) => setState(() => _mode = i),
-                  color: C.domMove),
+                  (i) => setState(() => _mode = i)),
               const SizedBox(height: S.x2),
               SubTabs(const ['1.0×', '1.4×', '2.0×', '3.1×'], _scale,
-                  (i) => setState(() => _scale = i),
-                  color: C.domHealth),
+                  (i) => setState(() => _scale = i)),
               const SizedBox(height: S.x2),
               SubTabs(const ['System', 'Light', 'Dark'], _theme,
-                  (i) => setState(() => _theme = i),
-                  color: C.domHealth),
+                  (i) => setState(() => _theme = i)),
             ]),
           ),
           // The controls stay at the app's own scale and theme; only what is

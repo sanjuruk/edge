@@ -1,11 +1,11 @@
-// The four-tab shell.
+// The three-tab shell.
 //
-// Today · Sleep · Activity · Health. Stable: the contents personalise, the
-// mental map does not. Each domain owns an accent, so colour tells you where
-// you are before the label does. Profile is not a tab; every tab's header
-// carries the avatar into it.
+// Today · Activity · Health. Sleep is a ring on Today, and opens from it.
+// Stable: the contents personalise, the mental map does not. The bar has no
+// color of its own: color belongs to the data. On iOS 26 and later it is the
+// system's glass bar with the page scrolling under it, elsewhere a solid one. Profile is not a tab; every tab's header carries the avatar into it.
 //
-// There is no fifth tab, and the type system is what says so — [ShellDomain]
+// There is no fourth tab, and the type system is what says so — [ShellDomain]
 // is a closed enum and [AppShell] takes a builder keyed by it, so "just add a
 // tab for X" is a change to this file with a reviewer attached, not something
 // a screen can do on its own. Anything that feels like another destination is
@@ -15,20 +15,23 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../l10n/app_localizations.dart';
+import 'glass_bar.dart';
 import 'grammar.dart';
 import 'theme.dart';
 
-/// The four primary destinations, in bar order.
+/// The three primary destinations, in bar order.
 enum ShellDomain {
-  today('Today', LucideIcons.house, C.domHome),
-  sleep('Sleep', LucideIcons.moon, C.domSleep),
-  activity('Activity', LucideIcons.dumbbell, C.domMove),
-  health('Health', LucideIcons.heartPulse, C.domHealth);
+  today('Today', LucideIcons.house, 'house'),
+  activity('Activity', LucideIcons.dumbbell, 'dumbbell'),
+  health('Health', LucideIcons.heart, 'heart');
 
-  const ShellDomain(this.label, this.icon, this.accent);
+  const ShellDomain(this.label, this.icon, this.symbol);
 
   final String label;
   final IconData icon;
+
+  /// The same picture from the system's own set, for the glass bar.
+  final String symbol;
 
   /// [label] in the user's language. Own keys rather than the screen titles,
   /// so two tabs can never end up with the same translated word.
@@ -36,23 +39,12 @@ enum ShellDomain {
     final l = AppLocalizations.of(c);
     return switch (this) {
           ShellDomain.today => l?.tabToday,
-          ShellDomain.sleep => l?.tabSleep,
           ShellDomain.activity => l?.tabActivity,
           ShellDomain.health => l?.tabHealth,
         } ??
         label;
   }
-
-  /// The domain's pigment. Use `P.of(context).on(accent)` for text and
-  /// `.fill(accent)` for a filled surface — the raw value is not AA-safe.
-  final Color accent;
 }
-
-// There is no `Domain` InheritedWidget. There was one, promising that a screen
-// "and anything it pushes" could pick up its accent without threading it — but
-// nothing ever read it, and a pushed route could not have: `MaterialApp.home`
-// is the gate, so `Navigator.of` pushes above the shell entirely. Screens take
-// their accent as a parameter, which is honest about where it comes from.
 
 class AppShell extends StatefulWidget {
   /// Builds the body of one domain. Called lazily — a tab is not built until
@@ -81,6 +73,10 @@ class AppShell extends StatefulWidget {
   /// reader says for it.
   final Map<ShellDomain, String> waiting;
 
+  /// Draw the system's glass bar over the page ([GlassBar.available]). Off for
+  /// a guide, whose dimming and highlight the system's bar cannot take part in.
+  final bool glass;
+
   const AppShell({
     super.key,
     required this.builder,
@@ -89,6 +85,7 @@ class AppShell extends StatefulWidget {
     this.banner,
     this.selection,
     this.waiting = const {},
+    this.glass = false,
   });
 
   @override
@@ -170,6 +167,11 @@ class _AppShellState extends State<AppShell> {
     if (notify) widget.onSelect?.call(d);
   }
 
+  void _tap(ShellDomain d) {
+    if (d != _current) tick();
+    _select(d);
+  }
+
   void _back() {
     if (_history.isEmpty) return;
     setState(() {
@@ -189,6 +191,9 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         backgroundColor: p.bg,
+        // The glass needs the page under it. The body's bottom padding is then
+        // the bar's height, which [tabPad] adds to each tab's list.
+        extendBody: widget.glass,
         body: SafeArea(
           bottom: false,
           child: Column(
@@ -207,12 +212,33 @@ class _AppShellState extends State<AppShell> {
                   ],
                 ),
               ),
-              if (widget.banner != null) widget.banner!,
             ],
           ),
         ),
-        bottomNavigationBar: _TabBar(
-            current: _current, onTap: _select, waiting: widget.waiting),
+        bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (widget.banner case final banner?)
+            widget.glass
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x2),
+                    // Floating over the page, so it needs an edge of its own.
+                    child: DecoratedBox(
+                        decoration: BoxDecoration(
+                            borderRadius: R.rXl, boxShadow: p.el(5)),
+                        child: ClipRRect(borderRadius: R.rXl, child: banner)))
+                : banner,
+          if (widget.glass)
+            GlassTabBar(
+              tabs: [
+                for (final d in ShellDomain.values)
+                  GlassTab(d.symbol, d.title(c), waiting: widget.waiting[d]),
+              ],
+              selected: _current.index,
+              onTap: (i) => _tap(ShellDomain.values[i]),
+            )
+          else
+            _TabBar(
+                current: _current, onTap: _tap, waiting: widget.waiting),
+        ]),
       ),
     );
   }
@@ -270,7 +296,7 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final ink = on ? p.on(domain.accent) : p.ink3;
+    final ink = on ? p.ink : p.ink3;
     final label = domain.title(c);
     return Semantics(
       selected: on,
@@ -289,7 +315,7 @@ class _Tab extends StatelessWidget {
                 vertical: S.x1,
               ),
               decoration: BoxDecoration(
-                color: on ? p.wash(domain.accent) : const Color(0x00000000),
+                color: on ? p.card2 : const Color(0x00000000),
                 borderRadius: R.rPill,
               ),
               child: Stack(clipBehavior: Clip.none, children: [
@@ -300,13 +326,18 @@ class _Tab extends StatelessWidget {
               ]),
             ),
               const SizedBox(height: 3),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-              style: F.over.copyWith(
-                color: ink,
-                fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-              ),
+              // A third of the bar is all a name has: at the largest text
+              // sizes it shrinks to fit rather than breaking mid-word.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: F.over.copyWith(
+                    color: ink,
+                    fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
               ),
             ],
           ),

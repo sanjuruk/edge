@@ -76,9 +76,7 @@ void main() { setUpAll(() async { TestWidgetsFlutterBinding.ensureInitialized();
             expect(steps[j].isActive(root, l), i == j, reason: 'step ${j + 1} active on screen ${i + 1}'); }
           for (final x in steps[i].alsoKeep) { _foundRect(x.resolve(root, l), 'step ${i + 1} alsoKeep'); } if (i == 0) {
             final trio = skLocalRect(t, find.byType(RingTrio), find.byKey(_root)); expect(skContains(trio, rect), isTrue, reason: 'ring target inside the ring card');
-            // Home prints the ring label UPPER-CASED (home_screen.dart:1215 `r.label.toUpperCase()`), so the Text on screen is not the arb
-            // string; the red version of this line looked for the arb string and could never find it.
-            final label = skLocalRect(t, find.text(l.homeRingStrain.toUpperCase()).first, find.byKey(_root));
+            final label = skLocalRect(t, find.text(l.homeRingStrain).first, find.byKey(_root));
             expect(rect.height, greaterThan(label.height * 2), reason: 'outline wraps ring + label'); } roots.add(root); } expect(t.takeException(), isNull);
         // WHY: CLAIM(guide-zone-button-copy). The caption must name the button
         // actually mounted, including after a manual set has been saved.
@@ -145,7 +143,7 @@ void main() { setUpAll(() async { TestWidgetsFlutterBinding.ensureInitialized();
       // why: the mock-up's step 1 has the bottom tabs. The screen must be the real AppShell around the real Home, and the overlay must not cover it.
       final l = lookupAppLocalizations(const Locale('en')); final step = _steps()[0];
       final root = await _pumpScreen(t, step, w: 390, h: 780); expect(find.byType(AppShell), findsOneWidget); expect(find.byType(HomeScreen), findsOneWidget);
-      final tabs = [for (final n in ['Today', 'Sleep', 'Activity', 'Health']) skLocalRect(t, find.text(n).last, find.byKey(_root))];
+      final tabs = [for (final n in ['Today', 'Activity', 'Health']) skLocalRect(t, find.text(n).last, find.byKey(_root))];
       final plan = _plan(t, step, root, l); for (final r in tabs) { _expectUntouched(plan, r, 'tab label'); }
       final chrome = defaultSkeletonChrome(root); expect(chrome.any((c) => tabs.every((r) => skContains(c, r))), isTrue); expect(t.takeException(), isNull); }); });
   group('real frames: 390x780, app fonts, text scale 1.3 (item 8)', () { for (final locale in const [Locale('en'), Locale('de'), Locale('ru')]) {
@@ -154,7 +152,7 @@ void main() { setUpAll(() async { TestWidgetsFlutterBinding.ensureInitialized();
         t.platformDispatcher.textScaleFactorTestValue = 1.3; addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         skTallView(t, w: 800, h: 3000); final l = lookupAppLocalizations(locale); final steps = _steps();
         // The texts as the screens PRINT them: Home upper-cases the ring label (home_screen.dart:1215); the other two are printed as in the arb.
-        final labels = [l.homeRingStrain.toUpperCase(), l.dayStrainHowSet, l.activityZonesSetYourOwnLink]; for (var i = 0; i < steps.length; i++) { await t.pumpWidget(skHost(
+        final labels = [l.homeRingStrain, l.dayStrainHowSet, l.activityZonesSetYourOwnLink]; for (var i = 0; i < steps.length; i++) { await t.pumpWidget(skHost(
             Scaffold(body: SingleChildScrollView(child: Center(child: GuideStepView(number: i + 1, step: steps[i])))), locale: locale, ));
           await t.pumpAndSettle(); expect(t.takeException(), isNull, reason: 'step ${i + 1} ${locale.languageCode}');
           final frame = t.getRect(find.byKey(GuideStepView.frameKey)); expect(frame.width, closeTo(280, 0.6)); final target = t.getRect(find.text(labels[i]).first);
@@ -173,7 +171,7 @@ void main() { setUpAll(() async { TestWidgetsFlutterBinding.ensureInitialized();
         // proves: CLAIM(pill-legible), CLAIM(pill-order)
         t.platformDispatcher.textScaleFactorTestValue = scale; addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         skTallView(t, w: 800, h: 3000); final l = lookupAppLocalizations(locale); final steps = _steps();
-        final labels = [l.homeRingStrain.toUpperCase(), l.dayStrainHowSet, l.activityZonesSetYourOwnLink]; for (var i = 0; i < steps.length; i++) { await t.pumpWidget(skHost(
+        final labels = [l.homeRingStrain, l.dayStrainHowSet, l.activityZonesSetYourOwnLink]; for (var i = 0; i < steps.length; i++) { await t.pumpWidget(skHost(
             Scaffold(body: SingleChildScrollView(child: Center(child: GuideStepView(number: i + 1, step: steps[i])))), locale: locale, ));
           await t.pumpAndSettle(); final skeleton = find.byType(Skeletonize); final toGlobal = t.renderObject<RenderBox>(skeleton).getTransformTo(null); final shapes = [
             for (final s in t.state<SkeletonizeState>(skeleton).paintedShapes) MatrixUtils.transformRect(toGlobal, s.rect), ];

@@ -795,18 +795,29 @@ void main() {
   });
 
   // ── the coach is findable before it is set up ──
-  group('the coach in the header', () {
+  group('the coach on Today', () {
     Widget frame(bool configured) => MaterialApp(
         theme: buildTheme(Brightness.light),
         home: ChangeNotifierProvider<CoachConfig>.value(
           value: _Coach(configured),
           child: const Scaffold(
-              body: HomeScreen(data: HomeData(dayId: '2026-05-20'), hour: 20)),
+              body: HomeScreen(
+                  data: HomeData(dayId: '2026-05-20', steps: Metric(value: 6842, unit: 'steps', confidence: .9, tier: MetricTier.high)),
+                  hour: 20)),
         ));
 
-    testWidgets('a coach to ask sits beside the avatar', (t) async {
+    testWidgets('a coach to ask has its field on the page, not in the header',
+        (t) async {
+      t.view.physicalSize = const Size(390 * 3, 3000 * 3);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
       await t.pumpWidget(frame(true));
-      expect(find.bySemanticsLabel('Ask the coach'), findsOneWidget);
+      expect(find.byType(AskBar), findsOneWidget);
+      expect(
+          find.descendant(
+              of: find.byType(TabHeader),
+              matching: find.bySemanticsLabel('Ask the coach')),
+          findsNothing);
       expect(find.byType(ProfileButton), findsOneWidget);
       expect(find.byIcon(LucideIcons.settings), findsNothing);
     });
@@ -877,7 +888,7 @@ void main() {
         home: Investigate('hrv', data: InvestigateData(day: _day(0))),
       ));
       await t.pumpAndSettle();
-      expect(find.text('NERD STATS'), findsOneWidget);
+      expect(find.text('Nerd stats'), findsOneWidget);
       expect(find.textContaining('INVESTIGATE'), findsNothing);
 
       await t.pumpWidget(MaterialApp(

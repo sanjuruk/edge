@@ -846,7 +846,6 @@
   },
   "monthGridToday": "Сегодня",
   "whatChangedTitle": "Что изменилось",
-  "whatChangedSub": "В СРАВНЕНИИ С ВАШЕЙ ИСТОРИЕЙ",
   "whatChangedNoDataTitle": "За этот день пока нет данных",
   "whatChangedNoDataBody": "За этот день нет значений для сравнения с предыдущими, поэтому выделить нечего.",
   "whatChangedLearningTitle": "Обычный диапазон ещё определяется",
@@ -1560,8 +1559,6 @@
   "logWorkoutToday": "Сегодня",
   "logWorkoutYesterday": "Вчера",
   "logWorkoutDefaultTitle": "Записать прошедшую тренировку",
-  "logWorkoutWindowRescoredSub": "ПЕРЕСЧЁТ ЗА ПЕРИОД",
-  "logWorkoutYourOwnTimesSub": "ВРЕМЯ, УКАЗАННОЕ ВАМИ",
   "logWorkoutWhenGroup": "Когда",
   "logWorkoutActivityLabel": "Активность",
   "logWorkoutDateLabel": "Дата",
@@ -1700,7 +1697,6 @@
     }
   },
   "dayTimelineTitle": "Ваш день подробно",
-  "dayTimelineSub": "ОТ ПОЛУНОЧИ ДО ПОЛУНОЧИ",
   "dayTimelineHeartRateTitle": "Пульс",
   "dayTimelineMidnight": "Полночь",
   "dayTimelineNoon": "Полдень",
@@ -2140,7 +2136,6 @@
   "coachUntitledChat": "Чат без названия",
   "coachWhereModelRuns": "Где работает модель",
   "coachYourDataYourModel": "ВАШИ ДАННЫЕ, ВАША МОДЕЛЬ",
-  "investigateNerdStatsLabel": "ПОДРОБНАЯ СТАТИСТИКА",
   "investigateProvenanceLabel": "Происхождение данных",
   "investigateDayLabel": "День",
   "investigateCoverageLabel": "Покрытие",
@@ -2644,8 +2639,8 @@
       }
     }
   },
-  "chartPanelLatest": "ПОСЛЕДНЕЕ",
-  "chartPanelSelected": "ВЫБРАНО",
+  "chartPanelLatest": "Последнее",
+  "chartPanelSelected": "Выбрано",
   "chartPanelSevenDayAvg": "Среднее за 7 дн.",
   "chartPanelVsAvg": "от среднего",
   "metricDetailNoRecordLabel": "Нет записи",
@@ -3024,7 +3019,6 @@
   "healthRowStress": "Стресс",
   "healthRowRespRate": "Частота дыхания",
   "healthSubOvernight": "Ночью",
-  "healthSubLastNight": "Прошлая ночь",
   "healthSubAsleep": "Сон",
   "healthNoMetric": "Нет данных: {name}",
   "@healthNoMetric": {
@@ -4187,7 +4181,6 @@
   "sleepDetailTotalSleep": "Общий сон",
   "sleepDetailInBed": "В ПОСТЕЛИ",
   "sleepDetailWatched": "НАБЛЮДАЛОСЬ",
-  "sleepDetailAsleepOfThat": "ИЗ НИХ ВО СНЕ",
   "sleepDetailAsleep": "СОН",
   "sleepDetailWatchedExplain": "Наблюдалось {watched} из {inBed} в постели; остальное не измерено. Длительность сна и доли стадий ниже рассчитаны только по наблюдавшемуся времени.",
   "@sleepDetailWatchedExplain": {
@@ -4214,7 +4207,6 @@
   "sleepDetailWindowMine": "Вы задали этот период",
   "sleepDetailWindowFallback": "Период определён по пульсу",
   "sleepDetailStagedByRing": "Стадии определены вашим устройством",
-  "sleepDetailWindowAuto": "Стадии этого периода определены по сигналам",
   "sleepDetailWindowFallbackBody": "Не удалось определить границы по стадиям сна, поэтому время указано приблизительно.",
   "sleepDetailWindowSol": "От начала периода до засыпания: {band}.",
   "@sleepDetailWindowSol": {
@@ -4249,40 +4241,13 @@
   "sleepDetailNoHypnogramBody": "Для определения стадий нужны движение и межударные интервалы. Одного из источников не было.",
   "sleepDetailThroughTheNight": "В течение ночи",
   "sleepDetailUnitStage": "стадия",
-  "sleepDetailTapDragCycles": "Нажмите или проведите по графику, чтобы выбрать момент. {n, plural, one{{n} цикл.} few{{n} цикла.} many{{n} циклов.} other{{n} цикла.}}",
-  "@sleepDetailTapDragCycles": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "sleepDetailTapDragCyclesAvg": "Нажмите или проведите по графику, чтобы выбрать момент. {n, plural, one{{n} цикл} few{{n} цикла} many{{n} циклов} other{{n} цикла}}, в среднем {avg}.",
-  "@sleepDetailTapDragCyclesAvg": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "avg": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailTapDragNone": "Нажмите или проведите по графику, чтобы выбрать любой момент ночи.",
+  "sleepDetailTapDragNone": "Нажмите или проведите, чтобы выбрать момент",
   "sleepDetailNoWakeups": "Нет пробуждений длительностью 5 минут и более; более короткие не видны по запястью.",
   "sleepDetailAtLeastWakeups": "{n, plural, one{Не менее {n} пробуждения} few{Не менее {n} пробуждений} many{Не менее {n} пробуждений} other{Не менее {n} пробуждения}} длительностью 5 минут и более; более короткие не видны по запястью.",
   "@sleepDetailAtLeastWakeups": {
     "placeholders": {
       "n": {
         "type": "int"
-      }
-    }
-  },
-  "sleepDetailLongestStretch": "Самый длинный непрерывный отрезок: {longest}.",
-  "@sleepDetailLongestStretch": {
-    "placeholders": {
-      "longest": {
-        "type": "String"
       }
     }
   },
@@ -4323,10 +4288,6 @@
   "sleepDetailNoStageSplitBody": "Нет интервалов ударов на всём протяжении периода.",
   "sleepDetailStageRangeExplain": "Каждая стадия — диапазон: чем лучше видна ночь, тем он уже. Глубокий сон — самый широкий, бодрствование — одно значение. Точные данные — в подробной статистике.",
   "sleepDetailTimeAsleep": "Время сна",
-  "sleepDetailAskEnough": "Вы спали достаточно?",
-  "sleepDetailAskDeep": "Глубокого сна было как обычно?",
-  "sleepDetailAskSleptThrough": "Вы спали всё время в постели?",
-  "sleepDetailAskOnTime": "Вы заснули в обычное время?",
   "sleepDetailShorterThanUsual": "короче обычного",
   "sleepDetailLongerThanUsual": "дольше обычного",
   "sleepDetailLessThanUsual": "меньше обычного",
@@ -4345,7 +4306,6 @@
   "sleepDetailFellAsleep": "Засыпание",
   "sleepDetailEarlierThanUsual": "раньше обычного",
   "sleepDetailLaterThanUsual": "позже обычного",
-  "sleepDetailNotEnoughNightsTitle": "Недостаточно ночей для сравнения",
   "sleepDetailNightsSoFar": "Пока {have} из {min} ночей",
   "@sleepDetailNightsSoFar": {
     "placeholders": {
@@ -4436,25 +4396,6 @@
       }
     }
   },
-  "sleepDetailNotFarEnoughToCall": "Отклонение слишком мало для вывода",
-  "sleepDetailTypicalForYou": "Обычно для вас",
-  "sleepDetailVerdictSummary": "{verdict} · обычно {lo}–{hi} по {n} ночам",
-  "@sleepDetailVerdictSummary": {
-    "placeholders": {
-      "verdict": {
-        "type": "String"
-      },
-      "lo": {
-        "type": "String"
-      },
-      "hi": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "sleepDetailNoOvernightTitle": "Нет графиков ночных сигналов",
   "sleepDetailNoOvernightBody": "Ночные записи за этот день не поступили.",
   "sleepDetailSolUnder15": "менее 15 минут",
@@ -4503,9 +4444,6 @@
   "workoutNoLoadTitle": "Тренировочная нагрузка пока не рассчитана",
   "workoutNoLoadBody": "Форма и усталость — средние за 42 и 7 дней. Нужны примерно две недели тренировок.",
   "workoutFitnessLabel": "тренированность",
-  "workoutDailyLoadTitle": "Нагрузка на сердце по дням",
-  "workoutTrimpUnit": "баллы",
-  "workoutDailyLoadFootnoteIntro": "Очки нагрузки на сердце без верхнего предела: минуты в каждой зоне пульса, более высокие зоны весят больше. Нагрузка за день показывает тот же пульс по шкале 0–21. Она учитывает только то, что выше вашего обычного уровня при бодрствовании, поэтому может быть 0 в день, когда здесь есть баллы. ",
   "workoutDailyLoadAllDays": "Последние семь дней.",
   "workoutDailyLoadPartialDays": "Значение получено за {days} из последних семи дней.",
   "@workoutDailyLoadPartialDays": {
@@ -5722,7 +5660,7 @@
   "settingsAlarmRowTitle": "Будильник",
   "settingsAlarmRowSub": "Вибрация на запястье по часам самого браслета",
   "settingsBedtimeGuardRowTitle": "Страж отхода ко сну",
-  "settingsBedtimeGuardRowSub": "Вибрирует, если пульс 10 минут держится на 15–44 уд/мин выше пульса покоя в течение 3 часов после обычного времени сна. Не во время тренировок. Только пульс. Нужно, чтобы приложение работало, а браслет был подключён. Не более двух сигналов за ночь.",
+  "settingsBedtimeGuardRowSub": "Вибрирует, если после обычного времени сна пульс 10 минут держится на 15–44 уд/мин выше пульса покоя. Приложение должно работать",
   "settingsZoneAlertRowTitle": "Сигнал зоны пульса",
   "settingsZoneAlertRowSub": "Вибрация при входе в целевую зону пульса или выходе из неё во время тренировки",
   "settingsZoneAlertTargetRowTitle": "Целевая зона",
@@ -5820,17 +5758,17 @@
   "settingsDetectedWorkoutsRowTitle": "Обнаруженные тренировки",
   "settingsDetectedWorkoutsRowSub": "Спрашивать о нагрузке, которую браслет заметил без вашего запуска. Отключение скрывает запрос и карточки проверки; измерения продолжаются",
   "settingsMovementNudgeRowTitle": "Напоминание подвигаться",
-  "settingsMovementNudgeRowSub": "После двух часов без движения или 90 минут за столом. Уведомление на телефоне и вибрация подключённого браслета",
+  "settingsMovementNudgeRowSub": "После двух часов без движения или 90 минут за столом. На телефоне и браслете",
   "settingsWindDownRowTitle": "Подготовка ко сну",
-  "settingsWindDownRowSub": "Примерно за 45 минут до времени сна, определённого по вашим ночам, вне тихих часов. Появляется примерно после недели ношения",
+  "settingsWindDownRowSub": "Примерно за 45 минут до обычного времени сна. Начинает работать после недели ношения",
   "settingsStepGoalAlertsRowTitle": "Цель по шагам",
   "settingsStepGoalAlertsRowSub": "Одно уведомление при достижении сегодняшней цели",
   "settingsMedicationRemindersRowTitle": "Приём лекарств",
-  "settingsMedicationRemindersRowSub": "Одно уведомление на запланированную дозу и вибрация подключённого браслета. Не приходит для уже отмеченных доз",
+  "settingsMedicationRemindersRowSub": "Одно напоминание на приём, на телефоне и браслете. Пропускается, если приём отмечен",
   "settingsDailyCheckInRowTitle": "Ежедневная запись",
-  "settingsDailyCheckInRowSub": "Вечером предлагает записать настроение, энергию и стресс. Не появляется, если за день уже есть оценка",
+  "settingsDailyCheckInRowSub": "Вечернее напоминание оценить день. Пропускается, если оценка уже есть",
   "settingsWaterReminderRowTitle": "Напоминание о воде",
-  "settingsWaterReminderRowSub": "Вибрация браслета и уведомление в часы бодрствования напоминают записать напиток. Количество выпитого не измеряется",
+  "settingsWaterReminderRowSub": "Напоминает записать напиток в течение дня, на телефоне и браслете",
   "settingsRemindMeEveryRowTitle": "Интервал напоминаний",
   "settingsGroupTheStrap": "Браслет",
   "settingsBuzzOnAppNotificationsRowTitle": "Вибрация при уведомлениях",
@@ -8819,14 +8757,14 @@
   "helpEmpty": "Для вашего браслета пока нет инструкций.",
   "guideAnotherWayInTitle": "Другой путь",
   "guideAlarmTitle": "Где поставить будильник или задать своё время на каждый день",
-  "guideAlarmStep1": "На вкладке **{tab}** прокрутите вниз до **{section}** и нажмите **{row}**.",
+  "guideAlarmStep1": "На экране **{tab}** прокрутите вниз до **{section}** и нажмите **{row}**.",
   "guideAlarmStep2": "В разделе **{group}** нажмите на выключенный день, чтобы включить его, например **{day}**. Если нажать на уже включённый день, он выключится.",
   "guideAlarmStep3": "Затем нажмите **{wake}** под этим днём и выберите время. У каждого дня может быть своё время.",
   "guideAlarmAltBody": "Откройте **{profile}**, затем **{settings}**, затем **{band}**, затем **{alarm}**.",
   "guideAlarmMissingTitle": "Не видите «{group}»?",
   "guideAlarmMissingBody": "**{group}** показывается, только пока браслет подключён. Держите браслет рядом с телефоном, дождитесь подключения и посмотрите снова.",
   "guideAddNapTitle": "Где самому записать дневной сон",
-  "guideAddNapStep1": "На вкладке **{tab}** нажмите **{naps}** под последней ночью.",
+  "guideAddNapStep1": "На экране **{tab}** нажмите **{naps}** под последней ночью.",
   "guideAddNapStep2": "Нажмите **{log}**. Вас спросят о двух вещах: **{fell}**, затем **{woke}**. Выберите оба времени.",
   "guideAddNapFoundTitle": "Дневной сон, найденный браслетом",
   "guideAddNapFoundBody": "Дневной сон, который заметил браслет, показан на том же экране. Если что-то определено неверно, нажмите рядом **{notNap}**.",
@@ -8847,11 +8785,11 @@
   "guideRemoveStep1": "На вкладке **{tab}** нажмите на карточку **{card}**. Она есть, только пока что-то ждёт вашего ответа.",
   "guideRemoveStep2": "У каждого пункта своя кнопка **{notNap}** / **{notWorkout}**. Нажмите её у дневного сна или тренировки, которых не было; подсветка показывает варианты.",
   "guideRemoveSavedTitle": "Уже сохранено?",
-  "guideRemoveSavedBody": "Откройте вкладку **{sleep}** и нажмите **{naps}**. Нажмите **{notNap}** у сна, найденного браслетом, или **{delete}** у записанного вами.",
+  "guideRemoveSavedBody": "Откройте экран **{sleep}** и нажмите **{naps}**. Нажмите **{notNap}** у сна, найденного браслетом, или **{delete}** у записанного вами.",
   "guideRemoveMissingTitle": "Не видите «{card}»?",
   "guideRemoveMissingBody": "Здесь ждут только тренировки, и только пока вы не ответите. Дневной сон, найденный или сохранённый, находится в **{sleep}** > **{naps}**. Сохранённые тренировки находятся в **{activity}** > **{history}**.",
   "guideFixTimesTitle": "Где исправить время сна",
-  "guideFixTimesStep1": "На вкладке **{tab}** нажмите **{change}** под последней ночью. Там написано **{set}**, пока вы сами не задали время. Вас спросят, когда вы легли, а затем когда встали.",
+  "guideFixTimesStep1": "На экране **{tab}** нажмите **{change}** под последней ночью. Там написано **{set}**, пока вы сами не задали время. Вас спросят, когда вы легли, а затем когда встали.",
   "guideFixTimesStep2": "Чтобы отменить изменения, нажмите **{back}**. Ночь вернётся ко времени, которое определило приложение.",
   "guideFixTimesBackTitle": "Не видите «{back}»?",
   "guideFixTimesBackBody": "**{back}** появляется только после того, как вы сами задали или подтвердили время, и пока записи за всю ночь ещё сохранены.",
@@ -8885,7 +8823,7 @@
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "section": {
         "type": "String",
@@ -8954,11 +8892,11 @@
     }
   },
   "@guideAddNapStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep tab name, {naps} the Naps button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep screen name, {naps} the Naps button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -9023,7 +8961,7 @@
     "placeholders": {
       "sleep": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -9053,7 +8991,7 @@
     "placeholders": {
       "sleep": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -9070,11 +9008,11 @@
     }
   },
   "@guideFixTimesStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep tab, {change} and {set} the two texts of the same button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep screen, {change} and {set} the two texts of the same button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "change": {
         "type": "String",
@@ -9790,14 +9728,14 @@
   "storageBreakdownIncomplete": "Некоторые части не удалось измерить, они не показаны. Откройте страницу снова, чтобы повторить",
   "rowOpensOutsideApp": "Открывается вне приложения",
   "settingsLogDayRowTitle": "День переключается в",
-  "settingsLogDayRowSub": "До этого времени привычки, записи дневника и ежедневный чек-ин засчитываются за предыдущий день. Нагрузка, сон и восстановление по-прежнему считаются по календарному дню. Вода, кофеин и алкоголь считаются по календарному дню",
+  "settingsLogDayRowSub": "Привычки, дневник и отметки до этого времени относятся к предыдущему дню",
   "settingsLogDayMidnight": "Полночь",
   "wellnessDayChanged": "Пока экран был открыт, день сменился. Данные обновлены; примените правку ещё раз.",
   "aiBriefingJournalReasonsTitle": "Учитывать дневник в объяснении",
   "aiBriefingJournalReasonsBody": "Сводка сможет упомянуть то, что вы записали вчера, например алкоголь, объясняя восстановление. Эта запись отправляется на настроенный хост модели. Выключено: в новые сводки она не добавляется.",
   "aiBriefingJournalReasonsSaveFailed": "Не удалось сохранить настройку. Попробуйте ещё раз.",
   "settingsHrAlertRowTitle": "Оповещение о пульсе",
-  "settingsHrAlertRowSub": "Уведомляет, когда пульс вне тренировки достигает заданного значения или превышает его. Работает только пока подключён датчик пульса и приложение запущено. Это напоминание, которое задаёте вы, а не медицинское оповещение.",
+  "settingsHrAlertRowSub": "Сообщает, когда пульс достигает заданного значения, вне тренировок и пока приложение работает. Это не медицинское предупреждение",
   "settingsHrAlertRowValue": "{bpm} уд/мин",
   "@settingsHrAlertRowValue": {
     "placeholders": {
@@ -9843,7 +9781,7 @@
     }
   },
   "settingsLiveMapRowTitle": "Карта в реальном времени",
-  "settingsLiveMapRowSub": "Карта улиц под маршрутом во время тренировки с GPS. Запрашивает у CARTO участки карты, покрывающие видимую область. При отключении показан только маршрут",
+  "settingsLiveMapRowSub": "Карта улиц под маршрутом. Запрашивает у CARTO видимую область",
   "activityLiveMapRecentre": "Показать весь маршрут",
   "sleepDetailWindowWaitingSync": "Если браслет записал эту ночь, она будет оценена после следующей синхронизации.",
   "sleepDetailWindowWaitingTitle": "Сохранено",
@@ -9887,7 +9825,6 @@
   "settingsFoodCsvBadColumns": "В этом CSV нужны столбец с датой (например, Date) и столбец с названием еды (например, Name, Food или Food Name), разделённые запятыми.",
   "settingsFoodCsvTooBig": "Этот файл слишком большой для импорта (не более 8 МБ).",
   "homeRingRestingHr": "Пульс покоя",
-  "sleepDetailAskUsualDuration": "Вы проспали столько же, сколько обычно?",
   "workoutNoZonesTitle": "Пока нет минут в зонах",
   "workoutNoZonesBody": "Носите браслет во время бодрствования, и здесь появятся минуты в каждой зоне пульса, по столбцу на день.",
   "workoutZonesByDayTitle": "Минуты в зонах по дням",
@@ -10469,7 +10406,7 @@
   "findingPossibleIllnessDetail": "Две независимые проверки совпадают: в последние ночи пульс в покое выше обычного, и температура кожи тоже поднялась выше обычного. Это может быть ранним признаком болезни, но жара, алкоголь или тяжёлый день могут дать то же самое. Температура кожи здесь относительная, это не измерение жара. Это не диагноз: если вы чувствуете себя плохо, точнее покажет термометр.",
   "dataExportWhatGroup": "Что экспортировать",
   "dataExportScopeFull": "Вся база данных",
-  "dataExportScopeFullSub": "Все данные и настройки в одном файле — для переезда на новый телефон или переустановки. Пароли, ключи сопряжения, блокировка приложения, чаты с тренером и ещё несколько настроек остаются здесь",
+  "dataExportScopeFullSub": "Всё в одном файле для переноса на новый телефон. Пароли, ключи сопряжения и чаты с тренером остаются здесь",
   "dataExportScopeFullCsvSub": "Все таблицы данных, чтобы открыть в редакторе таблиц. Это не резервная копия: настроек, GPS-маршрутов, сырых данных датчиков и поминутного пульса в ней нет",
   "dataExportScopeMetrics": "Отдельные показатели",
   "dataExportScopeMetricsSub": "Выберите ниже",
@@ -10478,9 +10415,9 @@
   "dataExportMetricsGroup": "Показатели",
   "dataExportFormatGroup": "Формат",
   "dataExportFormatDb": "База данных (.db)",
-  "dataExportFormatDbSub": "Копия того, что вы экспортируете, кроме указанной вами настройки цикла, блокировки приложения, голосовых подсказок, переключателей погоды и календаря и некоторых настроек подключённых сервисов: они не попадают в экспорт, поэтому на новом телефоне их нужно задать заново. Любая программа для SQLite откроет её, поэтому храните надёжно",
+  "dataExportFormatDbSub": "Файл откроет любая программа SQLite, поэтому храните его надёжно. Часть настроек остаётся на этом телефоне",
   "dataExportFormatCsv": "Таблица (CSV)",
-  "dataExportFormatCsvSub": "Открывается в Excel или Таблицах. Обратно импортируются настройки, дневник, анализы, питание, дыхание и цикл. Собственные показатели анализов должны уже существовать на телефоне, куда идёт импорт",
+  "dataExportFormatCsvSub": "Открывается в Excel или Sheets. Настройки и большинство записей можно импортировать обратно",
   "dataExportFormatEncrypted": "Зашифровано",
   "dataExportFormatEncryptedSub": ".db, защищённая парольной фразой. Забудете её — файл не откроет никто",
   "dataExportMetricsCsvOnly": "Выбранные показатели экспортируются только как таблица",
@@ -10767,8 +10704,6 @@
   "healthLogsAndNumbers": "Ваши записи и ваши цифры",
   "healthWhatChangedSub": "Любой день по сравнению с вашим обычным",
   "homeRecoveryOf100": "из 100",
-  "homeWhatMoved": "Что изменилось",
-  "homeNothingMoved": "Ночные показатели в вашем обычном диапазоне",
   "homeAskAbove": "{metric} выше обычного: почему?",
   "@homeAskAbove": {
     "placeholders": {
@@ -10809,20 +10744,6 @@
   "healthTurnOn": "Включить",
   "dayStrainHistory": "История нагрузки",
   "dayStrainHistorySub": "Ваши дни в сравнении с обычными",
-  "sleepDetailVerdictUsual": "{verdict} · обычно {lo}–{hi}",
-  "@sleepDetailVerdictUsual": {
-    "placeholders": {
-      "verdict": {
-        "type": "String"
-      },
-      "lo": {
-        "type": "String"
-      },
-      "hi": {
-        "type": "String"
-      }
-    }
-  },
   "sleepDetailBarExplainNights": "Полоса охватывает среднюю половину по {n} ночам.",
   "@sleepDetailBarExplainNights": {
     "placeholders": {
@@ -10848,5 +10769,121 @@
     }
   },
   "homeOptionalToday": "Сегодня по желанию",
-  "workoutLoadInfo": "Тренированность — это средняя нагрузка на сердце за 42 дня, усталость — то же за 7 дней. Форма — это тренированность минус усталость. Выше +5: свежесть. От +5 до −10: стабильно. От −10 до −30: наращивание. Ниже −30: перенапряжение."
+  "workoutLoadInfo": "Тренированность — это средняя нагрузка на сердце за 42 дня, усталость — то же за 7 дней. Форма — это тренированность минус усталость. Выше +5: свежесть. От +5 до −10: стабильно. От −10 до −30: наращивание. Ниже −30: перенапряжение.",
+  "sleepDetailPctOfNeed": "{pct}% от нужных вам {need}",
+  "@sleepDetailPctOfNeed": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailTimeInBed": "{time} в кровати",
+  "@sleepDetailTimeInBed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailNightCycles": "{n, plural, one{{n} цикл} few{{n} цикла} many{{n} циклов} other{{n} цикла}}",
+  "@sleepDetailNightCycles": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDetailNightWakeups": "{n, plural, one{{n} пробуждение от 5 мин} few{{n} пробуждения от 5 мин} many{{n} пробуждений от 5 мин} other{{n} пробуждения от 5 мин}}",
+  "@sleepDetailNightWakeups": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDetailNightNoWakeups": "нет пробуждений от 5 мин",
+  "sleepDetailNightLongest": "самый длинный отрезок {longest}",
+  "@sleepDetailNightLongest": {
+    "placeholders": {
+      "longest": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStrainTarget": "Цель на сегодня {low}–{high}",
+  "@activityStrainTarget": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "usualAboveYours": "{name}: выше обычного",
+  "@usualAboveYours": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualBelowYours": "{name}: ниже обычного",
+  "@usualBelowYours": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualAllYours": "Ваши показатели в обычном диапазоне",
+  "usualRestNormal": "Остальное в обычном диапазоне.",
+  "homeWhyAfterSleep": "{line}. Сон: {sleep}.",
+  "@homeWhyAfterSleep": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "sleep": {
+        "type": "String"
+      }
+    }
+  },
+  "planStepsToGo": "Осталось шагов",
+  "planStrainAim": "Целевая нагрузка",
+  "planStrainUnder": "Держать нагрузку ниже",
+  "planBedBy": "Лечь до",
+  "planSleepNeed": "Нужно сна",
+  "askAboutDay": "Спросите о своём дне",
+  "activityStrainToGo": "До цели {aim} осталось {left}",
+  "@activityStrainToGo": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStrainPast": "Цель {aim} достигнута",
+  "@activityStrainPast": {
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activitySessions": "Тренировки",
+  "activityZoneMinutes": "Минуты в зонах",
+  "usualSoFar": "Сегодня на данный момент",
+  "healthTrack": "Записи",
+  "healthLogRow": "Записать еду, воду или лекарства",
+  "shellSessionRunning": "Тренировка идёт",
+  "shellSessionFinish": "Тренировка идёт. Нажмите, чтобы завершить"
 }

@@ -874,8 +874,7 @@ class _DayTimelineScreenState extends DetailState<DayTimelineScreen, TimelineDat
         ? _anyHrCandidates(c, c.read<AppState>())
         : const <DeviceOption>[];
     final l = AppLocalizations.of(c);
-    return detailScaffold(c, l?.dayTimelineTitle ?? 'Breakdown of your day',
-        sub: l?.dayTimelineSub ?? 'MIDNIGHT TO MIDNIGHT', [
+    return detailScaffold(c, l?.dayTimelineTitle ?? 'Breakdown of your day', [
       ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
       if (Shown.failed(c, model.key)) ...[
         const SizedBox(height: S.x2),

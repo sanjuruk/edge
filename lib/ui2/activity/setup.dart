@@ -550,7 +550,6 @@ class _ActivitySetupState extends State<ActivitySetup> {
               padding: const EdgeInsets.fromLTRB(S.x4, S.x2, S.x4, S.x4),
               child: BigButton(_startLabel(l),
                   icon: LucideIcons.play,
-                  color: a.color,
                   onTap: _starting ? null : _start),
             ),
           ],

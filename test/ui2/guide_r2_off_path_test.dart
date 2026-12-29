@@ -10,13 +10,13 @@ void main() { setUpAll(() => r2OpenDb('guide_r2_off_path.db')); tearDownAll(Loca
   // or turning off all painting when currentStep is null.
   testWidgets('r2 off-path shell dims every component except the route-back tab', (t) async { final app = await pumpLiveGuideApp(t, size: r2Size); try {
       final started = await app.runner.start(r2Guide('heart-rate-zones'), band: null) as GuideStarted; await settleLiveGuide(t, frames: 18);
-      await t.tapAt(t.getRect(r2Tab(3)).center); await settleLiveGuide(t, frames: 12); expect(started.run.state, isA<GuideOffPath>());
-      expect(_selected(t, 3), isTrue); final overlay = t.state<LiveGuideOverlayState>(find.byType(LiveGuideOverlay));
+      await t.tapAt(t.getRect(r2Tab(2)).center); await settleLiveGuide(t, frames: 12); expect(started.run.state, isA<GuideOffPath>());
+      expect(_selected(t, 2), isTrue); final overlay = t.state<LiveGuideOverlayState>(find.byType(LiveGuideOverlay));
       final back = t.getRect(r2Tab(0)); expect(overlay.paintedShapes.where((s) => s.rect.overlaps(back)), isEmpty, reason: 'Today is the one route back');
       // WHY: a tab is how the user leaves; the card must not sit over the tab bar (found while
       // testing owner review R2: the off-path card covered most of the bar and sank the tap).
       // # catches: an off-path plan with no chrome, so the card's bounds run under the bar.
-      expect(t.getRect(find.byKey(GuideStepCard.cardKey)).bottom, lessThanOrEqualTo(t.getRect(r2Tabs()).top + .5)); for (var i = 1; i < 4; i++) { final rect = t.getRect(r2Tab(i));
+      expect(t.getRect(find.byKey(GuideStepCard.cardKey)).bottom, lessThanOrEqualTo(t.getRect(r2Tabs()).top + .5)); for (var i = 1; i < 3; i++) { final rect = t.getRect(r2Tab(i));
         expect(overlay.paintedShapes.any((s) => s.kind.name == 'dim' && r2Contains(s.rect, rect)), isTrue, reason: 'tab $i: whole box, including selected Health pigment');
         // WHY: CLAIM(off-path-one-dim): the tab paints its own foreground.
         // # catches: publishing a tab look and painting its section again in the overlay.
@@ -37,11 +37,11 @@ void main() { setUpAll(() => r2OpenDb('guide_r2_off_path.db')); tearDownAll(Loca
   // # catches: absorbing dimmed off-path tabs or blocking the return tab.
   testWidgets('r2 off-path shell keeps dimmed tabs and return tab interactive', (t) async { final app = await pumpLiveGuideApp(t, size: r2Size); try {
       final started = await app.runner.start(r2Guide('heart-rate-zones'), band: null) as GuideStarted; await settleLiveGuide(t, frames: 18);
-      await t.tapAt(t.getRect(r2Tab(3)).center); await settleLiveGuide(t, frames: 12); expect(started.run.state, isA<GuideOffPath>());
-      await t.tapAt(t.getRect(r2Tab(2)).center); await settleLiveGuide(t); expect(_selected(t, 2), isTrue, reason: 'dimmed Activity tab performs its normal navigation');
+      await t.tapAt(t.getRect(r2Tab(2)).center); await settleLiveGuide(t, frames: 12); expect(started.run.state, isA<GuideOffPath>());
+      await t.tapAt(t.getRect(r2Tab(1)).center); await settleLiveGuide(t); expect(_selected(t, 1), isTrue, reason: 'dimmed Activity tab performs its normal navigation');
       await t.tapAt(t.getRect(r2Tab(0)).center); await settleLiveGuide(t, frames: 12); expect(_selected(t, 0), isTrue);
       expect(started.run.currentStep?.id, 'open-strain'); expect(find.byKey(GuideStepCard.offPathKey), findsNothing); } finally {
-      app.runner.exit(); await t.pumpWidget(const SizedBox()); app.dispose(); await t.pump(); } }); for (var tab = 0; tab < 4; tab++) {
+      app.runner.exit(); await t.pumpWidget(const SizedBox()); app.dispose(); await t.pump(); } }); for (var tab = 0; tab < 3; tab++) {
     // WHY: T3/D-S5 recovery must use the shipped runner, including the root re-tap case where there is nothing for Navigator to pop.
     // # catches: W4 sticky off-path state which observe/backToGuide never clears.
     testWidgets('r2 runner returns after tab $tab including current-tab re-tap', (t) async { final app = await pumpLiveGuideApp(t, size: r2Size); try {

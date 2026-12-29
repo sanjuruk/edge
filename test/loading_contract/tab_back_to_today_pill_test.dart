@@ -19,7 +19,7 @@ final tabs = <Tab>[
   (name: 'Home', accent: C.domHome, screen: const HomeScreen(hour: 9),
       key: (d) => 'home:$d'),
   (name: 'Sleep', accent: C.domSleep,
-      screen: SleepDetail(embedded: true, day: loadingYesterday),
+      screen: SleepDetail(day: loadingYesterday),
       key: (d) => 'sleep:$d'),
 ];
 

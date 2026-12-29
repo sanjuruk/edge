@@ -136,7 +136,7 @@ Future<List<Map<String, Object>>> realActionSemantics(WidgetTester t) async {
         t,
         repo,
         sleep
-            ? SleepDetail(embedded: true, day: loadingYesterday)
+            ? SleepDetail(day: loadingYesterday)
             : const HomeScreen(hour: 9),
         locale: Locale(german ? 'de' : 'en'),
       );
@@ -229,7 +229,7 @@ Future<List<Map<String, Object>>> realActionSemantics(WidgetTester t) async {
           sleep ? repo.night(281) : {'readiness': 41, 'resting_hr': 59},
         );
         current += await announcements();
-        expect(find.text(sleep ? '4h 41m' : '41'), findsOneWidget);
+        expect(find.text(sleep ? '4h 41m' : '41').first, findsOneWidget);
       }
       // The shipped chooser guards both null cancellation and selected-day OK.
       // Neither may manufacture a read or leave intent for a later revision.

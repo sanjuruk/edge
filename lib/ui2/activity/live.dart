@@ -2006,14 +2006,12 @@ class _LiveStrengthState extends State<LiveStrength> {
               AppLocalizations.of(ctx)?.activityExercisePickerChooseTitle ??
                   'Choose exercise',
               icon: LucideIcons.search,
-              color: C.purple,
               onTap: addExercise,
             )
           : restLeft.value > 0
           ? Row(children: [
               Expanded(
                 child: BigButton('+30s',
-                    color: C.teal,
                     soft: true,
                     // No `setState`: nothing on the shell changes shape while
                     // the countdown stays above zero, and the ring listens.
@@ -2029,7 +2027,6 @@ class _LiveStrengthState extends State<LiveStrength> {
                     AppLocalizations.of(ctx)?.activityLiveSkipRest ??
                         'Skip rest',
                     icon: LucideIcons.skipForward,
-                    color: C.teal,
                     onTap: () {
                       _clearRest();
                       setState(() {});
@@ -2037,7 +2034,7 @@ class _LiveStrengthState extends State<LiveStrength> {
               ),
             ])
           : BigButton(AppLocalizations.of(ctx)?.activityLiveLogSet ?? 'Log set',
-              icon: LucideIcons.plus, color: C.purple, onTap: logSet),
+              icon: LucideIcons.plus, onTap: logSet),
       // Nothing here is measured: the sets, reps and load are typed, and the
       // only things that follow the clock are the duration readout and the
       // heart-rate block, which each ask for the tick through [LiveTick].
@@ -2417,7 +2414,8 @@ class _LiveStrengthState extends State<LiveStrength> {
             CustomPaint(
                 size: const Size(170, 170),
                 painter:
-                    Ring(restLeft.value / _restTotal, p.on(C.teal), p.track)),
+                    Ring(restLeft.value / _restTotal, p.on(C.teal), p.track,
+                        solid: true)),
             Column(mainAxisSize: MainAxisSize.min, children: [
               Text(clock(restLeft.value), style: F.n34.copyWith(color: p.ink)),
               if (logged.isNotEmpty)
@@ -3102,7 +3100,6 @@ class _LiveFlowState extends State<LiveFlow>
             Expanded(
               child: BigButton(l?.activityLivePreviousLabel ?? 'Previous',
                   icon: LucideIcons.chevronLeft,
-                  color: C.teal,
                   soft: true,
                   onTap: pose == 0 ? null : () => _go(pose - 1)),
             ),
@@ -3110,7 +3107,6 @@ class _LiveFlowState extends State<LiveFlow>
             Expanded(
               child: BigButton(l?.activityLiveNextPose ?? 'Next pose',
                   icon: LucideIcons.chevronRight,
-                  color: C.teal,
                   onTap: pose == poses.length - 1 ? null : () => _go(pose + 1)),
             ),
           ]),
@@ -3230,7 +3226,6 @@ class _LiveMatchState extends State<LiveMatch> {
           ]),
           const SizedBox(height: S.x5),
           BigButton(l?.activityLiveEndSet ?? 'End set',
-              color: widget.a.color,
               soft: true,
               onTap: () => _score(() {
                     sets.add((me, them));

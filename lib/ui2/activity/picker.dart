@@ -241,7 +241,7 @@ class _ActivityPickerState extends State<ActivityPicker> {
                         Text(heading, style: F.over.copyWith(color: p.ink3)),
                         const SizedBox(height: S.x3),
                         SizedBox(
-                          height: 96,
+                          height: 104,
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: row.length,
@@ -255,7 +255,11 @@ class _ActivityPickerState extends State<ActivityPicker> {
                     );
                   }),
                   const SizedBox(height: S.x5),
+                  Surface(
+                    pad: const EdgeInsets.symmetric(horizontal: S.x4),
+                    child: Column(children: [
                   for (var gi = 0; gi < activityLibrary.length; gi++) ...[
+                    if (gi > 0) Divider(color: p.line, height: 1),
                     GuideNavigationHeader(child: Semantics(expanded: group == gi, child: Pressable(
                       onTap: () => setState(() {
                         closing = group;
@@ -293,9 +297,8 @@ class _ActivityPickerState extends State<ActivityPicker> {
                           ? CrossFadeState.showFirst
                           : CrossFadeState.showSecond,
                       firstChild: group == gi || closing == gi
-                          ? Surface(
-                              pad: const EdgeInsets.symmetric(
-                                  horizontal: S.x4),
+                          ? Padding(
+                              padding: const EdgeInsets.only(bottom: S.x2),
                               child: Column(children: [
                                 for (var i = 0;
                                     i < activityLibrary[gi].items.length;
@@ -321,8 +324,9 @@ class _ActivityPickerState extends State<ActivityPicker> {
                           : const SizedBox(width: double.infinity),
                       secondChild: const SizedBox(width: double.infinity),
                     ),
-                    Divider(color: p.line, height: 1),
                   ],
+                    ]),
+                  ),
                   // Without a weight there is no calorie estimate at all, and
                   // this is the only place that says so and offers the fix.
                   if (_weightKg == null && widget.host.onStart != null) ...[
@@ -479,7 +483,8 @@ class _Quick extends StatelessWidget {
               child: Text(
                 a.displayName(c),
                 style: F.over.copyWith(color: p.ink2),
-                maxLines: 1,
+                textAlign: TextAlign.center,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis),
           ),
         ]),

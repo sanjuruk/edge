@@ -2,7 +2,7 @@
 //
 // Health tells you what your body did. Wellness is where you tell it back.
 // It is no longer a tab: Health pushes it (Mind, Habits, Medication, Cycle),
-// and the Sleep tab shows its sleep plan on its own ([sleepPlanOnly]). The
+// and the Sleep screen shows its sleep plan on its own ([sleepPlanOnly]). The
 // sub-tab indices stay logical (Mind 0, sleep plan 1, Habits 2, Medication 3,
 // Cycle 4) so a deep link to [medsTab] means the same thing it always did.
 //
@@ -57,7 +57,7 @@ import 'quit_tracker.dart';
 
 class WellnessScreen extends StatefulWidget {
   /// Only the sleep plan (need, debt, bedtime, what charged and drained you),
-  /// as a block inside the Sleep tab rather than a page.
+  /// as a block inside the Sleep screen rather than a page.
   final bool sleepPlanOnly;
 
   /// Which section this page is: [habitsTab], [medsTab] or [cycleTab]. Each is
@@ -347,7 +347,8 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
     final data = Shown.data<_WellnessData>(c, _model.key);
     final failed = Shown.failed(c, _model.key);
     if (widget.sleepPlanOnly) {
-      return failed ? _loadFailed(l) : detailRegion<_WellnessData>(c,
+      return failed ? Padding(
+          padding: const EdgeInsets.only(top: S.x5), child: _loadFailed(l)) : detailRegion<_WellnessData>(c,
           _model.key, value: data, shape: _shape,
           body: (data) => _recovery(c, data));
     }
@@ -476,8 +477,6 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                   child: Column(
                     children: [
                       MetricRow(
-                        LucideIcons.bedDouble,
-                        C.blue,
                         l?.wellnessTonightsNeed ?? 'Tonight\'s need',
                         _hm(needSec / 60),
                       ),
@@ -485,31 +484,23 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                       // missing row rather than "+0 min".
                       if (debtH != null)
                         MetricRow(
-                          LucideIcons.trendingDown,
-                          C.orange,
                           l?.wellnessSleepDebt ?? 'Sleep debt',
                           _hm(debtH * 60),
                         ),
                       if (strainMin != null)
                         MetricRow(
-                          LucideIcons.flame,
-                          C.purple,
                           l?.wellnessAddedForStrain ?? 'Added for strain',
                           '${strainMin.round()}',
                           unit: 'min',
                         ),
                       if (napMin != null)
                         MetricRow(
-                          LucideIcons.sun,
-                          C.yellow,
                           l?.wellnessCreditedFromNaps ?? 'Credited from naps',
                           '${napMin.round()}',
                           unit: 'min',
                         ),
                       if (wakeMin != null)
                         MetricRow(
-                          LucideIcons.sunrise,
-                          C.orange,
                           l?.wellnessTargetWake ?? 'Target wake',
                           formatMinuteOfDay(wakeMin.round()),
                         ),
@@ -664,7 +655,6 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
         BigButton(
           l?.wellnessAddAHabit ?? 'Add a habit',
           icon: LucideIcons.plus,
-          color: C.domMind,
           soft: true,
           onTap: () => _addHabit(c),
         ),
@@ -920,7 +910,6 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
           BigButton(
             l?.wellnessAddAMedication ?? 'Add a medication',
             icon: LucideIcons.plus,
-            color: C.domMind,
             soft: true,
             onTap: () => _addMed(c),
           ),
@@ -1447,7 +1436,6 @@ Future<List<int>?> pickHabitDays(
                 const SizedBox(height: S.x5),
                 BigButton(
                   l?.actionSave ?? 'Save',
-                  color: C.domMind,
                   // Nothing selected can't be saved: an empty result is stored
                   // as "every day", which is the opposite of what the cleared
                   // chips show. Clear stays available to pick a new subset.
@@ -1628,7 +1616,6 @@ Future<MedSchedule?> pickMedSchedule(
               const SizedBox(height: S.x4),
               BigButton(
                 l?.actionSave ?? 'Save',
-                color: C.domMind,
                 onTap: picked.isEmpty
                     ? null
                     : () => Navigator.of(sheet).pop(
@@ -2370,7 +2357,6 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
                   child: Column(children: [
                     SetRow(
                       LucideIcons.clock,
-                      C.blue,
                       l?.wellnessChangeTheTime ?? 'Change the time',
                       value: formatMinuteOfDay(minute),
                       chevron: false,
@@ -2391,7 +2377,6 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
                       Divider(color: p.line, height: 1),
                       SetRow(
                         LucideIcons.bellRing,
-                        C.orange,
                         l?.wellnessRemindMe ?? 'Remind me',
                         toggle: remindMe,
                         onTap: () => setSheet(() => remindMe = !remindMe),
@@ -2402,7 +2387,6 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
                 const SizedBox(height: S.x4),
                 BigButton(
                   l?.actionSave ?? 'Save',
-                  color: C.domMind,
                   onTap: () => Navigator.of(sheet)
                       .pop((on: remindMe, minuteOfDay: minute)),
                 ),

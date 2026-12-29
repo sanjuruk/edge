@@ -175,7 +175,6 @@ class _AskCard extends StatelessWidget {
           const SizedBox(height: S.x3),
           BigButton(cta,
               icon: LucideIcons.externalLink,
-              color: color,
               soft: true,
               onTap: () async {
                 // Only silence permanently once the link actually opened —
@@ -261,7 +260,7 @@ class _TelemetryNoticeState extends State<TelemetryNotice> {
                 style: F.over.copyWith(color: p.ink)),
           ],
           const SizedBox(height: S.x3),
-          BigButton(l?.nudgeTelemetryGotIt ?? 'Got it', color: C.indigo, onTap: _done),
+          BigButton(l?.nudgeTelemetryGotIt ?? 'Got it', onTap: _done),
           const SizedBox(height: S.x2),
           Center(
             child: Pressable(

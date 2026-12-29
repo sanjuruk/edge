@@ -296,7 +296,7 @@ class _InvestigateState extends DetailState<Investigate, InvestigateData> {
     return detailScaffold(
       c,
       uiText(context, spec.title),
-      sub: l?.investigateNerdStatsLabel ?? 'NERD STATS',
+      sub: l?.metricDetailNerdStatsTitle ?? 'Nerd stats',
       [
         ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
       if (Shown.failed(c, model.key)) ...[

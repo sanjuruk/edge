@@ -8,6 +8,7 @@
 // An import that silently drops rows is worse than one that refuses them, so
 // [ImportOutcome] carries what the source cost us and [WelcomeView] renders it.
 
+import 'dart:math' as math;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -1174,9 +1175,18 @@ class WelcomeView extends StatelessWidget {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
-        child: ListView(
+        // The promise on top, the way on under the thumb. Taller than the
+        // screen (a report, large text), it is a plain scrolling page.
+        child: LayoutBuilder(builder: (c, box) => SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(S.x4, S.x8, S.x4, S.x8),
-          children: [
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+                minHeight: math.max(0, box.maxHeight - 2 * S.x8)),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(LucideIcons.activity, size: 40, color: p.on(C.green)),
             const SizedBox(height: S.x5),
             Text(l?.welcomeHeadline ?? 'Your band, decoded here',
@@ -1187,13 +1197,14 @@ class WelcomeView extends StatelessWidget {
                   'Every number is computed on this phone from the raw signal.',
               style: F.body.copyWith(color: p.ink2),
             ),
+          ]),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const SizedBox(height: S.x6),
             // With a report to read, the only way on is Continue below it, so
             // nobody leaves before seeing what was rejected.
             if (onContinue == null) ...[
               BigButton(l?.welcomeSetUpMyBand ?? 'Set up my band',
                   icon: LucideIcons.bluetooth,
-                  color: C.green,
                   onTap: busy ? null : onNew),
               const SizedBox(height: S.x3),
             ],
@@ -1224,7 +1235,7 @@ class WelcomeView extends StatelessWidget {
             ),
             if (busy) ...[
               const SizedBox(height: S.x6),
-              Center(child: CircularProgressIndicator(color: p.on(C.blue))),
+              Center(child: CircularProgressIndicator(color: p.tint)),
               if (progress != null) ...[
                 const SizedBox(height: S.x3),
                 Center(
@@ -1240,12 +1251,14 @@ class WelcomeView extends StatelessWidget {
                 const SizedBox(height: S.x4),
                 BigButton(l?.actionContinue ?? 'Continue',
                     icon: LucideIcons.arrowRight,
-                    color: C.green,
                     onTap: busy ? null : onContinue),
               ],
             ],
-          ],
-        ),
+          ]),
+              ],
+            ),
+          ),
+        )),
       ),
     );
   }

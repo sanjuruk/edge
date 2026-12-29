@@ -52,6 +52,9 @@ import 'package:openstrap_edge/ui2/ui2.dart';
 
 Metric _m(num v) => Metric(value: v, confidence: .8, tier: MetricTier.high);
 
+/// An absent figure with a reason. Without one the empty ring says it all.
+const _noStrain = Metric(note: 'unknown_device_family: id=none');
+
 const _target = {'value': 10, 'low': 8, 'high': 12};
 
 HomeData _data({
@@ -69,7 +72,7 @@ HomeData _data({
       readiness: recovery == null ? Metric.empty : _m(recovery),
       sleepMin: sleep == null ? Metric.empty : _m(sleep),
       sleepNeedMin: need == null ? Metric.empty : _m(need),
-      strain: strain == null ? Metric.empty : _m(strain),
+      strain: strain == null ? _noStrain : _m(strain),
       strainTarget: target,
       readinessUpdate: update,
     );
@@ -147,7 +150,7 @@ List<String> _whyOrder(WidgetTester t) {
 /// The top-left of each ring's label. The rings must not move when rows come
 /// and go in the bottom slot (no layout shift above the slot).
 Map<String, Offset> _ringPos(WidgetTester t) => {
-      for (final l in ['RECOVERY', 'STRAIN', 'SLEEP'])
+      for (final l in ['Recovery', 'Strain', 'Sleep'])
         l: t.getTopLeft(find.text(l).first),
     };
 
@@ -606,13 +609,15 @@ void main() {
     });
     tearDownAll(() => _thaiFamily = null);
 
-    // A scored night against the 8 h default: 442 of 480 min is 92%.
+    // The caption is printed while the night can still move. A night against
+    // the 8 h default: 442 of 480 min is 92%.
     HomeData slept() => HomeData(
           dayId: '2026-10-04',
           readiness: _m(80),
           strain: _m(5),
           sleepMin: _m(442),
           sleepStages: const SleepStageMin(deep: 70, rem: 95, light: 277, awake: 30),
+          sleepProvisional: true,
         );
 
     for (final lang in ['de', 'en', 'es', 'fr', 'hi', 'it', 'pt', 'ru', 'th', 'zh']) {

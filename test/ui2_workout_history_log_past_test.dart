@@ -15,7 +15,6 @@ import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/state/units_controller.dart';
-import 'package:openstrap_edge/ui2/guides/help_entry.dart';
 import 'package:openstrap_edge/ui2/screens/log_workout.dart';
 import 'package:openstrap_edge/ui2/screens/workout_screen.dart';
 import 'package:openstrap_edge/ui2/theme.dart';
@@ -100,21 +99,12 @@ Future<AppLocalizations> _history(
           ).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
-        home: const Scaffold(body: WorkoutScreen()),
+        home: const Scaffold(body: WorkoutScreen(history: true)),
       ),
     ),
   );
   await t.pumpAndSettle();
   final l = lookupAppLocalizations(const Locale('en'));
-  // At large text the History tab can sit past the right edge. Bring it into
-  // view, open it, then put the page back at its top: what a user sees on
-  // opening History.
-  await t.ensureVisible(find.text(l.workoutTabHistory));
-  await t.pumpAndSettle();
-  await t.tap(find.text(l.workoutTabHistory));
-  await t.pumpAndSettle();
-  t.state<ScrollableState>(_list).position.jumpTo(0);
-  await t.pumpAndSettle();
   expect(
     find.text(sessions > 0 ? l.workoutTrackedLabel : l.workoutNoSessionsTitle),
     findsOneWidget,
@@ -173,12 +163,8 @@ void main() {
       expect(t.getRect(row).bottom, lessThanOrEqualTo(_screen.height));
 
       // The row replaces the bottom card; it does not add a second entry.
-      // The help link is the list's last child: the old card sat just above it.
-      await t.scrollUntilVisible(
-        find.byType(HelpEntry),
-        600,
-        scrollable: _list,
-      );
+      final position = t.state<ScrollableState>(_list).position;
+      position.jumpTo(position.maxScrollExtent);
       await t.pumpAndSettle();
       expect(find.text(l.workoutLogPastTitle), findsNothing);
       // The row is still built up there: History builds its whole list.

@@ -42,7 +42,8 @@ void main() {
     await _show(t, _d(), greeting: 'Good morning');
     expect(word, findsOneWidget);
     expect(find.text('Good to go'), findsOneWidget);
-    expect(find.text('of 100'), findsOneWidget);
+    // The arc draws the scale, so it is not printed under the ring.
+    expect(find.text('of 100'), findsNothing);
     expect(t.getTopLeft(word).dy, lessThan(t.getTopLeft(find.text('72')).dy));
   });
 

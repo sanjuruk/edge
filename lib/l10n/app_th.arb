@@ -1754,10 +1754,6 @@
   "@whatChangedTitle": {
     "description": "What Changed screen: nav bar title."
   },
-  "whatChangedSub": "เทียบกับประวัติของคุณเอง",
-  "@whatChangedSub": {
-    "description": "What Changed screen: nav bar subtitle, all caps."
-  },
   "whatChangedNoDataTitle": "ยังไม่มีข้อมูลของวันนี้",
   "@whatChangedNoDataTitle": {
     "description": "What Changed screen: status card title when the selected day has no data at all."
@@ -3270,14 +3266,6 @@
   "@logWorkoutDefaultTitle": {
     "description": "Default screen title for the manual workout log form when no title is supplied"
   },
-  "logWorkoutWindowRescoredSub": "คำนวณคะแนนช่วงเวลานี้ใหม่",
-  "@logWorkoutWindowRescoredSub": {
-    "description": "Nav bar subtitle (all caps) when retiming an existing logged workout"
-  },
-  "logWorkoutYourOwnTimesSub": "เวลาที่คุณระบุ",
-  "@logWorkoutYourOwnTimesSub": {
-    "description": "Nav bar subtitle (all caps) when logging a brand-new manual workout"
-  },
   "logWorkoutWhenGroup": "เวลา",
   "@logWorkoutWhenGroup": {
     "description": "Settings group heading over the date/start/end/length rows on the workout form"
@@ -3659,10 +3647,6 @@
   "dayTimelineTitle": "รายละเอียดวันของคุณ",
   "@dayTimelineTitle": {
     "description": "Day timeline screen title."
-  },
-  "dayTimelineSub": "เที่ยงคืนถึงเที่ยงคืน",
-  "@dayTimelineSub": {
-    "description": "Day timeline screen subtitle, all-caps."
   },
   "dayTimelineHeartRateTitle": "อัตราการเต้นหัวใจ",
   "@dayTimelineHeartRateTitle": {
@@ -4614,10 +4598,6 @@
   "coachYourDataYourModel": "ข้อมูลของคุณ โมเดลของคุณ",
   "@coachYourDataYourModel": {
     "description": "Coach screen: all-caps headline in the empty-chat welcome card"
-  },
-  "investigateNerdStatsLabel": "สถิติเชิงลึก",
-  "@investigateNerdStatsLabel": {
-    "description": "Subtitle on the Investigate (nerd stats) screen header"
   },
   "investigateProvenanceLabel": "ที่มาของข้อมูล",
   "@investigateProvenanceLabel": {
@@ -6436,10 +6416,6 @@
   "healthSubOvernight": "ระหว่างคืน",
   "@healthSubOvernight": {
     "description": "Overview row sub-label: overnight reading"
-  },
-  "healthSubLastNight": "เมื่อคืน",
-  "@healthSubLastNight": {
-    "description": "Sub-label / chart axis label meaning last night"
   },
   "healthSubAsleep": "หลับ",
   "@healthSubAsleep": {
@@ -8577,10 +8553,6 @@
   "@sleepDetailWatched": {
     "description": "Inline metric label: time the band actually recorded."
   },
-  "sleepDetailAsleepOfThat": "หลับในช่วงนั้น",
-  "@sleepDetailAsleepOfThat": {
-    "description": "Inline metric label for asleep percentage when a 'watched' window is also shown."
-  },
   "sleepDetailAsleep": "หลับ",
   "@sleepDetailAsleep": {
     "description": "Inline metric label for asleep percentage (efficiency)."
@@ -8609,10 +8581,6 @@
   "sleepDetailStagedByRing": "อุปกรณ์ของคุณแบ่งระยะการนอน",
   "@sleepDetailStagedByRing": {
     "description": "Chip on a night whose window and stages came from the user's ring rather than our own detection."
-  },
-  "sleepDetailWindowAuto": "แบ่งระยะช่วงนี้จากสัญญาณ",
-  "@sleepDetailWindowAuto": {
-    "description": "Label when the sleep window was auto-staged from the signals."
   },
   "sleepDetailWindowFallbackBody": "การแบ่งระยะหาขอบเขตไม่ได้ เวลานี้จึงเป็นการประมาณที่ดีที่สุด",
   "@sleepDetailWindowFallbackBody": {
@@ -8724,28 +8692,7 @@
   "@sleepDetailUnitStage": {
     "description": "Unit label on the hypnogram chart frame."
   },
-  "sleepDetailTapDragCycles": "{n, plural, other{แตะหรือลากกราฟเพื่อดูแต่ละช่วงเวลา {n} รอบ}}",
-  "@sleepDetailTapDragCycles": {
-    "description": "Hint sentence under the hypnogram, stating the sleep-cycle count with no average available.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "sleepDetailTapDragCyclesAvg": "{n, plural, other{แตะหรือลากกราฟเพื่อดูแต่ละช่วงเวลา {n} รอบ เฉลี่ย {avg}}}",
-  "@sleepDetailTapDragCyclesAvg": {
-    "description": "Hint sentence under the hypnogram, stating the sleep-cycle count and its average length.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "avg": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailTapDragNone": "แตะหรือลากกราฟเพื่อดูแต่ละช่วงเวลาของคืน",
+  "sleepDetailTapDragNone": "แตะหรือลากเพื่อดูแต่ละช่วง",
   "@sleepDetailTapDragNone": {
     "description": "Hint sentence under the hypnogram when there were no complete sleep cycles."
   },
@@ -8759,15 +8706,6 @@
     "placeholders": {
       "n": {
         "type": "int"
-      }
-    }
-  },
-  "sleepDetailLongestStretch": "ช่วงต่อเนื่องยาวที่สุด {longest}",
-  "@sleepDetailLongestStretch": {
-    "description": "Sentence stating the longest unbroken sleep stretch of the night.",
-    "placeholders": {
-      "longest": {
-        "type": "String"
       }
     }
   },
@@ -8864,22 +8802,6 @@
   "@sleepDetailTimeAsleep": {
     "description": "Row label in the 'against your usual' comparison: total time asleep."
   },
-  "sleepDetailAskEnough": "คุณนอนพอหรือไม่?",
-  "@sleepDetailAskEnough": {
-    "description": "Against-your-usual row for time asleep, phrased as a plain question."
-  },
-  "sleepDetailAskDeep": "คุณหลับลึกเท่าปกติหรือไม่?",
-  "@sleepDetailAskDeep": {
-    "description": "Against-your-usual row for deep sleep, phrased as a plain question."
-  },
-  "sleepDetailAskSleptThrough": "คุณหลับตลอดเวลาบนเตียงหรือไม่?",
-  "@sleepDetailAskSleptThrough": {
-    "description": "Against-your-usual row for sleep efficiency (asleep while in bed), phrased as a plain question."
-  },
-  "sleepDetailAskOnTime": "คุณหลับตรงเวลาปกติหรือไม่?",
-  "@sleepDetailAskOnTime": {
-    "description": "Against-your-usual row for sleep onset time, phrased as a plain question."
-  },
   "sleepDetailShorterThanUsual": "สั้นกว่าปกติ",
   "@sleepDetailShorterThanUsual": {
     "description": "Verdict phrase: this night's sleep duration was shorter than usual."
@@ -8928,10 +8850,6 @@
   "sleepDetailLaterThanUsual": "ช้ากว่าปกติ",
   "@sleepDetailLaterThanUsual": {
     "description": "Verdict phrase: fell asleep later than usual."
-  },
-  "sleepDetailNotEnoughNightsTitle": "จำนวนคืนยังไม่พอเปรียบเทียบ",
-  "@sleepDetailNotEnoughNightsTitle": {
-    "description": "Status card title when there is not yet enough history to compare against."
   },
   "sleepDetailNightsSoFar": "ขณะนี้ {have} จาก {min} คืน",
   "@sleepDetailNightsSoFar": {
@@ -9060,32 +8978,6 @@
       }
     }
   },
-  "sleepDetailNotFarEnoughToCall": "ต่างจากปกติไม่มากพอจะสรุป",
-  "@sleepDetailNotFarEnoughToCall": {
-    "description": "Verdict phrase when a fuzzy measurement's interval overlaps the usual band."
-  },
-  "sleepDetailTypicalForYou": "เป็นปกติสำหรับคุณ",
-  "@sleepDetailTypicalForYou": {
-    "description": "Verdict phrase when a measured value falls within the user's usual range."
-  },
-  "sleepDetailVerdictSummary": "{verdict} · ปกติ {lo}–{hi} จาก {n} คืน",
-  "@sleepDetailVerdictSummary": {
-    "description": "Footnote combining the verdict phrase with the usual range and night count.",
-    "placeholders": {
-      "verdict": {
-        "type": "String"
-      },
-      "lo": {
-        "type": "String"
-      },
-      "hi": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "sleepDetailNoOvernightTitle": "ไม่มีเส้นสัญญาณระหว่างคืน",
   "@sleepDetailNoOvernightTitle": {
     "description": "Status card title when no overnight signal lines were recorded."
@@ -9204,18 +9096,6 @@
   "workoutFitnessLabel": "สมรรถภาพ",
   "@workoutFitnessLabel": {
     "description": "Small caption under the CTL number on the load card"
-  },
-  "workoutDailyLoadTitle": "ภาระหัวใจแต่ละวัน",
-  "@workoutDailyLoadTitle": {
-    "description": "Chart title for daily TRIMP"
-  },
-  "workoutTrimpUnit": "คะแนน",
-  "@workoutTrimpUnit": {
-    "description": "Chart unit label, training-impulse acronym"
-  },
-  "workoutDailyLoadFootnoteIntro": "คะแนนหัวใจไม่จำกัดเพดาน คำนวณจากนาทีในแต่ละ HR Zone โดย Zone ที่หนักกว่ามีน้ำหนักมากกว่า ส่วน Strain ใช้อัตราการเต้นหัวใจเดียวกันแสดงในช่วง 0–21 โดยนับเฉพาะส่วนที่สูงกว่าระดับปกติของคุณตอนตื่น จึงอาจเป็น 0 ในวันที่มีคะแนนตรงนี้ ",
-  "@workoutDailyLoadFootnoteIntro": {
-    "description": "First sentence of the daily load chart footnote"
   },
   "workoutDailyLoadAllDays": "เจ็ดวันล่าสุด",
   "@workoutDailyLoadAllDays": {
@@ -11569,7 +11449,7 @@
     "description": "Settings row subtitle describing the band alarm"
   },
   "settingsBedtimeGuardRowTitle": "เฝ้าระวังเวลานอน",
-  "settingsBedtimeGuardRowSub": "สั่นเมื่ออัตราการเต้นของหัวใจสูงกว่าตอนพัก 15 ถึง 44 ครั้งต่อนาทีนาน 10 นาที ในช่วง 3 ชั่วโมงหลังเวลานอนปกติ ไม่ทำงานขณะออกกำลังกาย ใช้เฉพาะอัตราการเต้นของหัวใจ ต้องเปิดแอปไว้และเชื่อมต่อสายรัดอยู่ แจ้งเตือนสูงสุดสองครั้งต่อคืน",
+  "settingsBedtimeGuardRowSub": "สั่นเมื่อชีพจรสูงกว่าขณะพัก 15 ถึง 44 bpm นาน 10 นาทีหลังเวลานอนปกติของคุณ แอปต้องเปิดอยู่",
   "settingsZoneAlertRowTitle": "แจ้งเตือน HR Zone",
   "@settingsZoneAlertRowTitle": {
     "description": "Settings row title for the live-workout HR zone crossing haptic"
@@ -11908,7 +11788,7 @@
   "@settingsMovementNudgeRowTitle": {
     "description": "Notification row title for the sedentary-movement nudge"
   },
-  "settingsMovementNudgeRowSub": "หลังไม่เคลื่อนไหวสองชั่วโมง หรือนั่งโต๊ะ 90 นาที แจ้งบนโทรศัพท์และสั่นบนสายรัดเมื่อเชื่อมต่อ",
+  "settingsMovementNudgeRowSub": "เมื่อไม่ขยับสองชั่วโมง หรือนั่งโต๊ะ 90 นาที ทั้งบนโทรศัพท์และสายรัด",
   "@settingsMovementNudgeRowSub": {
     "description": "Notification row subtitle for the sedentary-movement nudge"
   },
@@ -11916,7 +11796,7 @@
   "@settingsWindDownRowTitle": {
     "description": "Notification row title for the bedtime wind-down nudge"
   },
-  "settingsWindDownRowSub": "แจ้งก่อนเวลาเข้านอนที่เรียนรู้จากคืนของคุณประมาณ 45 นาที โดยหลีกเลี่ยงช่วงเงียบ เริ่มแสดงหลังสวมประมาณหนึ่งสัปดาห์",
+  "settingsWindDownRowSub": "ก่อนเวลานอนปกติของคุณราว 45 นาที เริ่มหลังสวมใส่ราวหนึ่งสัปดาห์",
   "@settingsWindDownRowSub": {
     "description": "Notification row subtitle for the bedtime wind-down nudge"
   },
@@ -11932,7 +11812,7 @@
   "@settingsMedicationRemindersRowTitle": {
     "description": "Notification row title for medication-dose reminders"
   },
-  "settingsMedicationRemindersRowSub": "แจ้งหนึ่งครั้งต่อมื้อยาตามกำหนด พร้อมสั่นบนสายรัดเมื่อเชื่อมต่อ ข้ามรายการที่ทำเครื่องหมายแล้ว",
+  "settingsMedicationRemindersRowSub": "เตือนหนึ่งครั้งต่อหนึ่งมื้อยา ทั้งบนโทรศัพท์และสายรัด ข้ามเมื่อทำเครื่องหมายแล้ว",
   "@settingsMedicationRemindersRowSub": {
     "description": "Notification row subtitle for medication-dose reminders"
   },
@@ -11940,7 +11820,7 @@
   "@settingsDailyCheckInRowTitle": {
     "description": "Notification row title for the evening journal check-in prompt"
   },
-  "settingsDailyCheckInRowSub": "เตือนตอนเย็นให้บันทึกอารมณ์ พลังงาน และความเครียด ข้ามเมื่อวันนี้มีคะแนนความรู้สึกแล้ว",
+  "settingsDailyCheckInRowSub": "ชวนให้คะแนนวันของคุณตอนเย็น ข้ามถ้าทำแล้ว",
   "@settingsDailyCheckInRowSub": {
     "description": "Notification row subtitle for the evening journal check-in prompt"
   },
@@ -11948,7 +11828,7 @@
   "@settingsWaterReminderRowTitle": {
     "description": "Notification row title for the water-logging reminder"
   },
-  "settingsWaterReminderRowSub": "สั่นบนสายรัดและแจ้งบนโทรศัพท์ในช่วงตื่น เพื่อเตือนให้บันทึกการดื่ม ไม่มีการวัดปริมาณไม่ว่าคุณจะบันทึกหรือไม่",
+  "settingsWaterReminderRowSub": "เตือนให้บันทึกเครื่องดื่มระหว่างวัน ทั้งบนโทรศัพท์และสายรัด",
   "@settingsWaterReminderRowSub": {
     "description": "Notification row subtitle for the water-logging reminder"
   },
@@ -15664,7 +15544,7 @@
   },
   "sleepTabMoreTitle": "นาฬิกาปลุกและนาฬิกาชีวภาพ",
   "@sleepTabMoreTitle": {
-    "description": "Sleep tab section with links to the alarm and the body clock."
+    "description": "Sleep screen section with links to the alarm and the body clock."
   },
   "healthWellbeingTitle": "จิตใจ นิสัย และยา",
   "@healthWellbeingTitle": {
@@ -17201,14 +17081,14 @@
   "helpEmpty": "ยังไม่มีคู่มือสำหรับสายรัดของคุณ",
   "guideAnotherWayInTitle": "อีกเส้นทางหนึ่ง",
   "guideAlarmTitle": "ตั้งปลุกหรือกำหนดเวลาต่างกันในแต่ละวันได้ที่ไหน",
-  "guideAlarmStep1": "ที่แท็บ **{tab}** เลื่อนลงไปที่ **{section}** แล้วแตะ **{row}**",
+  "guideAlarmStep1": "ที่หน้า **{tab}** เลื่อนลงไปที่ **{section}** แล้วแตะ **{row}**",
   "guideAlarmStep2": "ใต้ **{group}** แตะที่วันที่ปิดอยู่เพื่อเปิดใช้ เช่น **{day}** การแตะวันที่เปิดอยู่แล้วจะเป็นการปิดวันนั้น",
   "guideAlarmStep3": "จากนั้นแตะ **{wake}** ใต้วันนั้นแล้วเลือกเวลา แต่ละวันตั้งเวลาต่างกันได้",
   "guideAlarmAltBody": "เปิด **{profile}** แล้วไปที่ **{settings}** จากนั้น **{band}** และ **{alarm}**",
   "guideAlarmMissingTitle": "ไม่เห็น \"{group}\" ใช่ไหม",
   "guideAlarmMissingBody": "**{group}** จะแสดงเฉพาะเมื่อสายรัดเชื่อมต่ออยู่ วางสายรัดไว้ใกล้โทรศัพท์ รอให้เชื่อมต่อ แล้วลองดูอีกครั้ง",
   "guideAddNapTitle": "บันทึกการงีบด้วยตัวเองได้ที่ไหน",
-  "guideAddNapStep1": "ที่แท็บ **{tab}** แตะ **{naps}** ใต้คืนล่าสุดของคุณ",
+  "guideAddNapStep1": "ที่หน้า **{tab}** แตะ **{naps}** ใต้คืนล่าสุดของคุณ",
   "guideAddNapStep2": "แตะ **{log}** แอปจะถามสองอย่างคือ **{fell}** แล้วตามด้วย **{woke}** เลือกเวลาทั้งสอง",
   "guideAddNapFoundTitle": "การงีบที่สายรัดตรวจพบ",
   "guideAddNapFoundBody": "การงีบที่สายรัดตรวจพบจะอยู่ในหน้าจอเดียวกัน หากรายการไหนไม่ถูกต้อง ให้แตะ **{notNap}** ข้างรายการนั้น",
@@ -17229,11 +17109,11 @@
   "guideRemoveStep1": "ที่แท็บ **{tab}** แตะการ์ด **{card}** การ์ดนี้จะแสดงเฉพาะเมื่อมีรายการรอคำตอบจากคุณ",
   "guideRemoveStep2": "แตะ **{notNap}** หรือ **{notWorkout}** สำหรับรายการที่ไม่เกิดขึ้นจริง ส่วนที่ไฮไลต์แสดงตัวเลือก",
   "guideRemoveSavedTitle": "บันทึกไปแล้วหรือ",
-  "guideRemoveSavedBody": "เปิดแท็บ **{sleep}** แล้วแตะ **{naps}** แตะ **{notNap}** ที่การงีบที่สายรัดพบ หรือ **{delete}** ที่การงีบที่คุณบันทึกเอง",
+  "guideRemoveSavedBody": "เปิดหน้า **{sleep}** แล้วแตะ **{naps}** แตะ **{notNap}** ที่การงีบที่สายรัดพบ หรือ **{delete}** ที่การงีบที่คุณบันทึกเอง",
   "guideRemoveMissingTitle": "ไม่เห็น \"{card}\" ใช่ไหม",
   "guideRemoveMissingBody": "ที่นี่มีเฉพาะการออกกำลังกายที่รอคำตอบจากคุณ การงีบทั้งที่ตรวจพบและที่บันทึกแล้วอยู่ที่ **{sleep}** > **{naps}** ส่วนการออกกำลังกายที่บันทึกแล้วอยู่ที่ **{activity}** > **{history}**",
   "guideFixTimesTitle": "แก้เวลานอนของคุณได้ที่ไหน",
-  "guideFixTimesStep1": "ที่แท็บ **{tab}** แตะ **{change}** ใต้คืนล่าสุดของคุณ ปุ่มจะเขียนว่า **{set}** จนกว่าคุณจะตั้งเวลาเอง แอปจะถามว่าคุณเข้านอนกี่โมง แล้วลุกจากเตียงกี่โมง",
+  "guideFixTimesStep1": "ที่หน้า **{tab}** แตะ **{change}** ใต้คืนล่าสุดของคุณ ปุ่มจะเขียนว่า **{set}** จนกว่าคุณจะตั้งเวลาเอง แอปจะถามว่าคุณเข้านอนกี่โมง แล้วลุกจากเตียงกี่โมง",
   "guideFixTimesStep2": "หากต้องการยกเลิกการเปลี่ยนแปลง ให้แตะ **{back}** คืนนั้นจะกลับไปเป็นเวลาที่แอปตรวจพบ",
   "guideFixTimesBackTitle": "ไม่เห็น \"{back}\" ใช่ไหม",
   "guideFixTimesBackBody": "**{back}** จะแสดงหลังจากคุณตั้งหรือยืนยันเวลาเอง และเมื่อยังเก็บข้อมูลบันทึกของคืนนั้นไว้ครบทั้งคืนเท่านั้น",
@@ -17775,14 +17655,14 @@
   "storageBreakdownIncomplete": "บางส่วนวัดไม่ได้และไม่ได้แสดง เปิดหน้านี้อีกครั้งเพื่อลองใหม่",
   "rowOpensOutsideApp": "เปิดนอกแอป",
   "settingsLogDayRowTitle": "วันใหม่เริ่มเวลา",
-  "settingsLogDayRowSub": "นิสัย บันทึกประจำวัน และเช็กอินประจำวันจะนับเป็นของวันก่อนหน้าจนถึงเวลานี้ ส่วน Strain การนอน และ Recovery ยังนับตามวันปฏิทิน น้ำ คาเฟอีน และแอลกอฮอล์นับตามวันปฏิทิน",
+  "settingsLogDayRowSub": "นิสัย บันทึก และเช็กอินก่อนเวลานี้นับเป็นของวันก่อนหน้า",
   "settingsLogDayMidnight": "เที่ยงคืน",
   "wellnessDayChanged": "วันเปลี่ยนระหว่างที่หน้านี้เปิดอยู่ โหลดใหม่แล้ว โปรดแก้ไขอีกครั้ง",
   "aiBriefingJournalReasonsTitle": "ใช้บันทึกประจำวันประกอบคำอธิบาย",
   "aiBriefingJournalReasonsBody": "ให้สรุปประจำวันกล่าวถึงสิ่งที่คุณบันทึกเมื่อวาน เช่น แอลกอฮอล์ เมื่ออธิบาย Recovery รายการนั้นจะถูกส่งไปยังโฮสต์โมเดลที่คุณตั้งค่าไว้ ปิด: จะไม่ถูกเพิ่มในสรุปใหม่",
   "aiBriefingJournalReasonsSaveFailed": "บันทึกการตั้งค่านี้ไม่ได้ ลองอีกครั้ง",
   "settingsHrAlertRowTitle": "แจ้งเตือนอัตราการเต้นของหัวใจ",
-  "settingsHrAlertRowSub": "แจ้งเตือนเมื่ออัตราการเต้นของหัวใจถึงหรือสูงกว่าเป้าหมายที่ตั้งไว้ขณะไม่ได้ออกกำลังกาย ใช้ได้เฉพาะเมื่อเซ็นเซอร์วัดชีพจรเชื่อมต่ออยู่และแอปกำลังทำงาน เป็นการเตือนที่คุณตั้งเอง ไม่ใช่การแจ้งเตือนทางการแพทย์",
+  "settingsHrAlertRowSub": "แจ้งเตือนเมื่อชีพจรถึงค่าที่คุณตั้ง นอกเวลาออกกำลังกายและขณะแอปทำงาน ไม่ใช่การแจ้งเตือนทางการแพทย์",
   "settingsHrAlertRowValue": "{bpm} ครั้ง/นาที",
   "settingsHrAlertDialogHint": "เป้าหมาย (ครั้ง/นาที)",
   "settingsHrAlertNotifBlocked": "การแจ้งเตือนถูกปิดกั้น จึงไม่สามารถแสดงการเตือนได้ โปรดอนุญาตในการตั้งค่าระบบ",
@@ -17797,7 +17677,7 @@
   "activityLiveSplitsTitle": "SPLITS",
   "activityLiveCurrentSplit": "Split ปัจจุบัน: {distance} ใน {time}",
   "settingsLiveMapRowTitle": "แผนที่สด",
-  "settingsLiveMapRowSub": "แผนที่ถนนใต้เส้นทางของคุณระหว่างออกกำลังกายที่มี GPS ขอแผ่นภาพแผนที่ที่ครอบคลุมมุมมองแผนที่จาก CARTO เมื่อปิดจะแสดงเฉพาะเส้นทาง",
+  "settingsLiveMapRowSub": "แผนที่ถนนใต้เส้นทางของคุณ ขอข้อมูลพื้นที่บนหน้าจอจาก CARTO",
   "activityLiveMapRecentre": "แสดงเส้นทางทั้งหมด",
   "sleepDetailWindowWaitingSync": "หากสายรัดของคุณเก็บคืนนี้ไว้ จะให้คะแนนหลังซิงค์ครั้งถัดไป",
   "sleepDetailWindowWaitingTitle": "บันทึกแล้ว",
@@ -17815,10 +17695,6 @@
   "homeRingRestingHr": "HR ขณะพัก",
   "@homeRingRestingHr": {
     "description": "Today ring label in no-scores mode: resting heart rate, short enough for a 96 pt ring column"
-  },
-  "sleepDetailAskUsualDuration": "คุณนอนได้นานเท่าปกติไหม",
-  "@sleepDetailAskUsualDuration": {
-    "description": "No-scores mode: the sleep-duration row's question, comparing last night with the user's usual rather than a sleep need"
   },
   "workoutNoZonesTitle": "ยังไม่มีนาทีใน Zone",
   "@workoutNoZonesTitle": {
@@ -18253,7 +18129,7 @@
   "findingPossibleIllnessDetail": "การตรวจสองอย่างที่แยกกันให้ผลตรงกัน: หลายคืนล่าสุดอัตราการเต้นหัวใจขณะพักของคุณสูงกว่าปกติ และอุณหภูมิผิวของคุณก็สูงขึ้นกว่าปกติด้วย นี่อาจเป็นสัญญาณเริ่มเจ็บป่วย แต่ความร้อน แอลกอฮอล์ หรือวันที่หนักก็ทำให้เกิดแบบเดียวกันได้ อุณหภูมิผิวในที่นี้เป็นค่าสัมพัทธ์ ไม่ใช่การวัดไข้ นี่ไม่ใช่การวินิจฉัย หากรู้สึกไม่สบาย เทอร์โมมิเตอร์จะบอกได้มากกว่า",
   "dataExportWhatGroup": "สิ่งที่จะส่งออก",
   "dataExportScopeFull": "ฐานข้อมูลทั้งหมด",
-  "dataExportScopeFullSub": "ข้อมูลและการตั้งค่าทั้งหมดในไฟล์เดียว สำหรับย้ายไปโทรศัพท์เครื่องใหม่หรือติดตั้งใหม่ รหัสผ่าน คีย์จับคู่ ล็อกแอป แชตกับโค้ช และการตั้งค่าอื่นอีกเล็กน้อยจะอยู่ที่นี่",
+  "dataExportScopeFullSub": "ทุกอย่างในไฟล์เดียว สำหรับย้ายไปโทรศัพท์เครื่องใหม่ รหัสผ่าน คีย์จับคู่ และแชตกับโค้ชจะอยู่ที่นี่",
   "dataExportScopeFullCsvSub": "ชีตข้อมูลทั้งหมด สำหรับเปิดในสเปรดชีต ไม่ใช่ข้อมูลสำรอง: ไม่มีการตั้งค่า เส้นทาง GPS ข้อมูลเซ็นเซอร์ดิบ และอัตราการเต้นของหัวใจรายนาที",
   "dataExportScopeMetrics": "ตัวชี้วัดที่เลือก",
   "dataExportScopeMetricsSub": "เลือกด้านล่าง",
@@ -18262,9 +18138,9 @@
   "dataExportMetricsGroup": "ตัวชี้วัด",
   "dataExportFormatGroup": "รูปแบบ",
   "dataExportFormatDb": "ฐานข้อมูล (.db)",
-  "dataExportFormatDbSub": "สำเนาสิ่งที่คุณเลือกส่งออก ยกเว้นการตั้งค่ารอบเดือนที่คุณระบุไว้ การล็อกแอป เสียงพูดแนะนำ ปุ่มสลับสภาพอากาศและปฏิทิน และการตั้งค่าบางส่วนของบริการที่เชื่อมต่อ ซึ่งไม่รวมอยู่ในการส่งออก จึงต้องตั้งใหม่บนโทรศัพท์เครื่องใหม่ โปรแกรมอ่าน SQLite ใดก็เปิดได้ จึงควรเก็บให้ปลอดภัย",
+  "dataExportFormatDbSub": "โปรแกรมอ่าน SQLite ใดก็เปิดได้ จึงควรเก็บให้ปลอดภัย การตั้งค่าบางอย่างจะอยู่ในโทรศัพท์นี้",
   "dataExportFormatCsv": "สเปรดชีต (CSV)",
-  "dataExportFormatCsvSub": "เปิดใน Excel หรือ Sheets ได้ นำเข้ากลับได้ทั้งชีตการตั้งค่า บันทึก ผลแล็บ โภชนาการ การหายใจ และรอบเดือน ตัวชี้วัดผลแล็บที่สร้างเองต้องมีอยู่ในโทรศัพท์ที่นำเข้าอยู่แล้ว",
+  "dataExportFormatCsvSub": "เปิดได้ใน Excel หรือ Sheets นำเข้าการตั้งค่าและบันทึกส่วนใหญ่กลับมาได้",
   "dataExportFormatEncrypted": "เข้ารหัส",
   "dataExportFormatEncryptedSub": ".db ที่ล็อกด้วยวลีรหัสผ่าน หากลืมวลีรหัสผ่าน จะไม่มีใครเปิดไฟล์ได้",
   "dataExportMetricsCsvOnly": "ตัวชี้วัดที่เลือกส่งออกเป็นสเปรดชีตเท่านั้น",
@@ -18498,8 +18374,6 @@
   "healthLogsAndNumbers": "บันทึกของคุณและตัวเลขของคุณ",
   "healthWhatChangedSub": "วันใดก็ได้เทียบกับปกติของคุณ",
   "homeRecoveryOf100": "จาก 100",
-  "homeWhatMoved": "สิ่งที่เปลี่ยนไป",
-  "homeNothingMoved": "ค่าช่วงกลางคืนอยู่ในช่วงปกติของคุณ",
   "homeAskAbove": "{metric} สูงกว่าปกติของฉัน: เพราะอะไร?",
   "homeAskBelow": "{metric} ต่ำกว่าปกติของฉัน: เพราะอะไร?",
   "coachOpening": "คุณอยากรู้อะไร?",
@@ -18509,10 +18383,36 @@
   "healthTurnOn": "เปิดใช้",
   "dayStrainHistory": "ประวัติ Strain",
   "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ",
-  "sleepDetailVerdictUsual": "{verdict} · ปกติ {lo}–{hi}",
   "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ",
   "homeKeepStrainUnder": "รักษา Strain ให้ต่ำกว่า {high}",
   "homeStrainNow": "ตอนนี้ {value}",
   "homeOptionalToday": "วันนี้ไม่บังคับ",
-  "workoutLoadInfo": "สมรรถภาพคือค่าเฉลี่ยการทำงานของหัวใจใน 42 วัน ส่วนความล้าคือค่าเดียวกันใน 7 วัน ความพร้อมคือสมรรถภาพลบความล้า สูงกว่า +5: สดชื่น, +5 ถึง −10: คงที่, −10 ถึง −30: กำลังพัฒนา, ต่ำกว่า −30: ฝึกเกินการฟื้นตัว"
+  "workoutLoadInfo": "สมรรถภาพคือค่าเฉลี่ยการทำงานของหัวใจใน 42 วัน ส่วนความล้าคือค่าเดียวกันใน 7 วัน ความพร้อมคือสมรรถภาพลบความล้า สูงกว่า +5: สดชื่น, +5 ถึง −10: คงที่, −10 ถึง −30: กำลังพัฒนา, ต่ำกว่า −30: ฝึกเกินการฟื้นตัว",
+  "sleepDetailPctOfNeed": "{pct}% ของ {need} ที่คุณต้องการ",
+  "sleepDetailTimeInBed": "อยู่บนเตียง {time}",
+  "sleepDetailNightCycles": "{n, plural, other{{n} รอบ}}",
+  "sleepDetailNightWakeups": "{n, plural, other{ตื่นนานตั้งแต่ 5 นาที {n} ครั้ง}}",
+  "sleepDetailNightNoWakeups": "ไม่มีการตื่นนานตั้งแต่ 5 นาที",
+  "sleepDetailNightLongest": "ช่วงยาวที่สุด {longest}",
+  "activityStrainTarget": "เป้าหมายวันนี้ {low}–{high}",
+  "usualAboveYours": "{name} สูงกว่าปกติของคุณ",
+  "usualBelowYours": "{name} ต่ำกว่าปกติของคุณ",
+  "usualAllYours": "ค่าต่าง ๆ ของคุณอยู่ในช่วงปกติ",
+  "usualRestNormal": "ค่าอื่น ๆ อยู่ในช่วงปกติ",
+  "homeWhyAfterSleep": "{line} หลังนอน {sleep}",
+  "planStepsToGo": "ก้าวที่เหลือ",
+  "planStrainAim": "เป้าหมาย Strain",
+  "planStrainUnder": "รักษา Strain ให้ต่ำกว่า",
+  "planBedBy": "เข้านอนก่อน",
+  "planSleepNeed": "การนอนที่ต้องการ",
+  "askAboutDay": "ถามเกี่ยวกับวันของคุณ",
+  "activityStrainToGo": "อีก {left} ถึงเป้าหมาย {aim}",
+  "activityStrainPast": "ถึงเป้าหมาย {aim} แล้ว",
+  "activitySessions": "เซสชัน",
+  "activityZoneMinutes": "เวลาใน Zone (นาที)",
+  "usualSoFar": "วันนี้จนถึงตอนนี้",
+  "healthTrack": "บันทึก",
+  "healthLogRow": "บันทึกอาหาร น้ำ หรือยา",
+  "shellSessionRunning": "กำลังออกกำลังกาย",
+  "shellSessionFinish": "กำลังออกกำลังกาย แตะเพื่อจบ"
 }

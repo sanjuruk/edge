@@ -64,23 +64,6 @@ List<Activity> resolveFavoriteActivities(List<String> keys) {
   return out;
 }
 
-/// The three quick tiles on the Activity › For you tab: user favorites first
-/// (in order), padded with non-duplicate defaults from [quickStart] up to 3.
-List<Activity> forYouQuickActivities(List<Activity> favorites) {
-  const count = 3;
-  final seen = <String>{};
-  final out = <Activity>[];
-  for (final a in favorites) {
-    if (out.length >= count) break;
-    if (seen.add(a.typeKey)) out.add(a);
-  }
-  for (final a in quickStart) {
-    if (out.length >= count) break;
-    if (seen.add(a.typeKey)) out.add(a);
-  }
-  return out;
-}
-
 class FavoriteActivities extends ChangeNotifier {
   FavoriteActivities._();
   static final FavoriteActivities instance = FavoriteActivities._();

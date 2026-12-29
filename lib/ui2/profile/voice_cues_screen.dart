@@ -194,7 +194,7 @@ class _VoiceCuesScreenState extends State<VoiceCuesScreen> {
         [
           Surface(
             pad: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: SetRow(LucideIcons.volume2, C.blue,
+            child: SetRow(LucideIcons.volume2,
                 l?.voiceCuesSwitchTitle ?? 'Voice cues',
                 sub: l?.voiceCuesRowSub ??
                     'Spoken rest and finish prompts in workouts',
@@ -362,7 +362,7 @@ class _VoiceCuesScreenState extends State<VoiceCuesScreen> {
             onTap: () => _install(v),
             child: Text(l?.voiceCuesDownload ?? 'Download',
                 style: F.cap
-                    .copyWith(color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                    .copyWith(color: p.tint, fontWeight: FontWeight.w600)),
           )
         else ...[
           if (outdated)
@@ -370,7 +370,7 @@ class _VoiceCuesScreenState extends State<VoiceCuesScreen> {
               onTap: () => _install(v),
               child: Text(l?.voiceCuesUpdate ?? 'Update',
                   style: F.cap.copyWith(
-                      color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                      color: p.tint, fontWeight: FontWeight.w600)),
             ),
           if (active)
             Text(l?.voiceCuesInUse ?? 'In use',

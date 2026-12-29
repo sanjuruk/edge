@@ -339,7 +339,10 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                     painter: Ring(d.readiness.normalized(100),
                         d.provisional ? p.ink3 : p.mark(band.color),
                         p.track,
-                        stroke: 14, t: animate(c, 1)),
+                        stroke: 14,
+                        t: animate(c, 1),
+                        solid: !d.provisional,
+                        background: p.card),
                   ),
                   // The ring is a fixed 150 pt; at large text the score and
                   // its band label were 260 pt taller than its inside and ran
@@ -353,13 +356,19 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                         Figure('${v.round()}',
                             style: F.n48.copyWith(
                                 color: d.provisional ? p.ink3 : p.ink)),
-                        Text(band.label,
-                            style: F.cap.copyWith(color: p.ink3)),
+                        if (!bigText(c))
+                          Text(band.label,
+                              style: F.cap.copyWith(color: p.ink3)),
                       ]),
                     ),
                   ),
                 ]),
               ),
+              // Large text gets the ring for the number alone.
+              if (bigText(c)) ...[
+                const SizedBox(height: S.x2),
+                Text(band.label, style: F.cap.copyWith(color: p.ink3)),
+              ],
               if (recoveryStateLine(d.head, l) case final note?) ...[
                 const SizedBox(height: S.x2),
                 Text(note, style: F.cap.copyWith(color: p.ink3)),

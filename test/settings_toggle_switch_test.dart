@@ -25,7 +25,7 @@ void main() {
       (t) async {
     await _pump(
       t,
-      SetRow(LucideIcons.map, Colors.green, 'Map on workouts',
+      SetRow(LucideIcons.map, 'Map on workouts',
           toggle: true, onTap: () {}),
     );
     expect(find.byType(OnOffSwitch), findsOneWidget);
@@ -38,7 +38,7 @@ void main() {
   testWidgets('toggle:false renders an off switch', (t) async {
     await _pump(
       t,
-      SetRow(LucideIcons.map, Colors.green, 'Map on workouts',
+      SetRow(LucideIcons.map, 'Map on workouts',
           toggle: false, onTap: () {}),
     );
     expect(t.widget<OnOffSwitch>(find.byType(OnOffSwitch)).on, isFalse);
@@ -48,7 +48,7 @@ void main() {
       (t) async {
     await _pump(
       t,
-      SetRow(LucideIcons.ruler, Colors.blue, 'Units',
+      SetRow(LucideIcons.ruler, 'Units',
           value: 'Metric', onTap: () {}),
     );
     expect(find.byType(OnOffSwitch), findsNothing);
@@ -61,7 +61,7 @@ void main() {
     final h = t.ensureSemantics();
     await _pump(
       t,
-      SetRow(LucideIcons.map, Colors.green, 'Map on workouts',
+      SetRow(LucideIcons.map, 'Map on workouts',
           toggle: true, onTap: () {}),
     );
     final n = t.getSemantics(find.byType(Pressable));

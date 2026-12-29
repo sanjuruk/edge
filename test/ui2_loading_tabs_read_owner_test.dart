@@ -6,11 +6,15 @@ import 'package:openstrap_edge/ui2/skeleton/async_section.dart';
 import 'loading_rework_test.dart' show paintFor;
 import 'support/loading_tabs_repo.dart';
 
+/// Sleep gives the time asleep twice: the headline, and its row against your
+/// usual. Both must show the same night.
+final _headlineAndRow = findsNWidgets(2);
+
 void main() {
   for (final sleep in [false, true]) {
     final name = sleep ? 'Sleep' : 'Home';
     Widget screen() => sleep
-        ? SleepDetail(embedded: true, day: loadingYesterday)
+        ? SleepDetail(day: loadingYesterday)
         : const HomeScreen(hour: 9);
     final firstKey = sleep ? 'sleep:$loadingYesterday' : 'today';
     final oldText = sleep ? '7h 17m' : '73';
@@ -37,7 +41,7 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
       gate.complete(sleep ? repo.night() : repo.today());
       await loadingFrames(t);
-      expect(find.text(oldText), findsOneWidget);
+      expect(find.text(oldText), sleep ? _headlineAndRow : findsOneWidget);
     });
 
     // why: changing day must retain structure while hiding unsupported measurements.
@@ -65,7 +69,7 @@ void main() {
         );
         final changedDay = loadingOlder;
         final changedKey = sleep ? nextKey : 'home:$loadingOlder';
-        expect(find.text(displayedText), findsOneWidget);
+        expect(find.text(displayedText), sleep ? _headlineAndRow : findsOneWidget);
         expect(find.bySemanticsLabel(readingLabel), findsWidgets);
         final structure = sleep
             ? find.text('Total sleep')
@@ -90,7 +94,8 @@ void main() {
           sleep ? nextResult(repo) : {'readiness': 29, 'resting_hr': 59},
         );
         await loadingFrames(t);
-        expect(find.text(sleep ? newText : '29'), findsOneWidget);
+        expect(find.text(sleep ? newText : '29'),
+            sleep ? _headlineAndRow : findsOneWidget);
       } finally {
         semantics.dispose();
       }
@@ -102,7 +107,7 @@ void main() {
       (t) async {
         final repo = LoadingTabsRepo();
         final app = await mountLoadingTab(t, repo, screen());
-        expect(find.text(oldText), findsOneWidget);
+        expect(find.text(oldText), sleep ? _headlineAndRow : findsOneWidget);
         final state = t.state(
           find.byWidgetPredicate(
             (w) => sleep ? w is SleepDetail : w is HomeScreen,
@@ -121,13 +126,13 @@ void main() {
         expect(paint.fade, 1.0);
         expect(repo.reads.where((k) => k == firstKey).length, reads + 1);
         expect(gate.isCompleted, isFalse);
-        expect(find.text(oldText), findsOneWidget);
+        expect(find.text(oldText), sleep ? _headlineAndRow : findsOneWidget);
         expect(find.text('Updating'), findsNothing);
         expect(find.byType(LoadingStatus), findsWidgets);
         gate.complete(sleep ? repo.night(281) : repo.today(86));
         await loadingFrames(t);
         await t.pump(const Duration(milliseconds: 500));
-        expect(find.text(sleep ? '4h 41m' : '86'), findsOneWidget);
+        expect(find.text(sleep ? '4h 41m' : '86'), sleep ? _headlineAndRow : findsOneWidget);
         expect(find.text('Updating'), findsNothing);
         expect(
           identical(
@@ -151,7 +156,7 @@ void main() {
         (t) async {
           final repo = LoadingTabsRepo();
           await mountLoadingTab(t, repo, screen());
-          expect(find.text(oldText), findsOneWidget);
+          expect(find.text(oldText), sleep ? _headlineAndRow : findsOneWidget);
           final oldGate = repo.hold(nextKey);
           selectLoadingDay(t, nextDay);
           await loadingFrames(t);
@@ -166,7 +171,8 @@ void main() {
             sleep ? repo.night(398) : {'readiness': 88, 'resting_hr': 53},
           );
           await loadingFrames(t);
-          expect(find.text(sleep ? '6h 38m' : '88'), findsOneWidget);
+          expect(find.text(sleep ? '6h 38m' : '88'),
+              sleep ? _headlineAndRow : findsOneWidget);
           if (lateFailure) {
             oldGate.completeError(StateError('obsolete database read'));
           } else {
@@ -174,7 +180,8 @@ void main() {
           }
           await loadingFrames(t);
           expect(t.widget<DayNav>(find.byType(DayNav)).day, newerDay);
-          expect(find.text(sleep ? '6h 38m' : '88'), findsOneWidget);
+          expect(find.text(sleep ? '6h 38m' : '88'),
+              sleep ? _headlineAndRow : findsOneWidget);
           expect(find.textContaining('could not be read'), findsNothing);
           expect(find.text(newText), findsNothing);
         },
@@ -188,7 +195,7 @@ void main() {
     ) async {
       final repo = LoadingTabsRepo();
       await mountLoadingTab(t, repo, screen());
-      expect(find.text(oldText), findsOneWidget);
+      expect(find.text(oldText), sleep ? _headlineAndRow : findsOneWidget);
       final failed = repo.hold(nextKey);
       selectLoadingDay(t, nextDay);
       await loadingFrames(t);
@@ -209,7 +216,7 @@ void main() {
       expect(repo.reads.where((k) => k == nextKey).length, count + 1);
       retry.complete(nextResult(repo));
       await loadingFrames(t);
-      expect(find.text(newText), findsOneWidget);
+      expect(find.text(newText), sleep ? _headlineAndRow : findsOneWidget);
       expect(find.textContaining('could not be read'), findsNothing);
     });
 

@@ -287,7 +287,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
       child: Icon(
         LucideIcons.circlePlus,
         size: 22,
-        color: P.of(c).on(C.domFood),
+        color: P.of(c).tint,
       ),
     );
     final list = ListView(
@@ -295,7 +295,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
       children: [
         if (!widget.page)
           ScreenTitle(l?.nutritionTitle ?? 'Nutrition', trailing: logFood),
-        SubTabs(_tabs(c), _tab, (i) => setState(() => _tab = i), color: C.domFood),
+        SubTabs(_tabs(c), _tab, (i) => setState(() => _tab = i)),
         const SizedBox(height: S.x5),
         if (Shown.failed(c, _model.key))
           StatusCard(
@@ -664,8 +664,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                 const SizedBox(height: S.x2),
               ],
               const SizedBox(height: S.x2),
-              BigButton(l?.actionSave ?? 'Save',
-                  color: C.domFood, onTap: () {
+              BigButton(l?.actionSave ?? 'Save', onTap: () {
                     final bad = [
                       for (final g in specs)
                         if (Typed.of(ctrls[g.$1]!.text).bad) g.$2
@@ -771,8 +770,6 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
               ),
               const SizedBox(height: S.x4),
               MetricRow(
-                LucideIcons.flame,
-                C.purple,
                 l?.nutritionEstimatedExpenditure ?? 'Estimated expenditure',
                 held
                     ? ''
@@ -1082,8 +1079,6 @@ class _Mean extends StatelessWidget {
     final n = mean.days;
     final floors = mean.floorDays;
     return MetricRow(
-      LucideIcons.chartNoAxesColumn,
-      color,
       label,
       mean.value == null
           ? (floors > 0

@@ -1,6 +1,6 @@
 // GUIDE #5: fix your sleep times.
 //
-// All on the Sleep tab, in the night's window card (sleep_detail.dart:977):
+// All on the Sleep screen, in the night's window card (sleep_detail.dart:977):
 //   "Change the times" (once the times are yours; "Set the times myself" on an
 //   automatic night) opens two time pickers, bed then wake; "Back to automatic"
 //   appears only after the user set times.
