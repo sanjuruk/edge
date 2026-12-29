@@ -259,7 +259,7 @@ class FormDialog extends StatelessWidget {
       // The fields are Material's and need one above them.
       content: Theme(
         data: t.copyWith(
-          inputDecorationTheme: InputDecorationThemeData(
+          inputDecorationTheme: t.inputDecorationTheme.copyWith(
             isDense: true,
             filled: true,
             fillColor: p.ink.withValues(alpha: 0.07),

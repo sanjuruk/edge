@@ -786,6 +786,9 @@ ThemeData buildTheme(Brightness b) {
     fontFamily: 'Manrope',
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),
+    // A field's error or hint wraps at large text instead of being cut off.
+    inputDecorationTheme: const InputDecorationThemeData(
+        errorMaxLines: 4, helperMaxLines: 4),
     // Android's switch; iPhone's draws itself.
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateColor.resolveWith((states) =>
