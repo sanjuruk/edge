@@ -240,7 +240,7 @@ void main() {
     testWidgets('Unpair band is tinted red, soft, not a filled button', (t) async {
       await pumpPair(t, view([_band()], onUnpair: () {}), size: const Size(412, 1400));
       final button = t.widget<BigButton>(find.byType(BigButton));
-      expect(button.color, C.red);
+      expect(button.danger, isTrue);
       expect(button.soft, isTrue);
       expect(find.text('Unpair band'), findsOneWidget);
     });

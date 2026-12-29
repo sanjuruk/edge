@@ -263,7 +263,6 @@ class DeviceFilter extends StatelessWidget {
         labels,
         index < 0 ? 0 : index,
         (i) => onSelect(i == 0 ? null : options[i - 1].deviceId),
-        color: color,
         disabled: disabled,
       ),
       // THE REASON, for the selected pill and for any disabled one. Never an
@@ -513,7 +512,7 @@ class _SignalPriorityScreenState extends State<SignalPriorityScreen> {
                     child: Text(
                       l?.devicesResetToDefault ??
                           'Back to the default order',
-                      style: F.cap.copyWith(color: p.on(C.blue)),
+                      style: F.cap.copyWith(color: p.tint),
                     ),
                   ),
                 ),
@@ -1740,7 +1739,7 @@ class MyDevicesView extends StatelessWidget {
                   const SizedBox(height: S.x3),
                   Surface(
                     pad: const EdgeInsets.symmetric(horizontal: S.x4),
-                    child: SetRow(LucideIcons.arrowUpDown, C.blue,
+                    child: SetRow(LucideIcons.arrowUpDown,
                         l?.devicesWhichSourceWins ?? 'Which source wins',
                         sub: l?.devicesWhichSourceWinsSub ??
                             'When two of your devices measure the same thing',
@@ -1827,7 +1826,7 @@ extension _PairSection on MyDevicesView {
       if (onAddSensor != null)
         Surface(
           pad: const EdgeInsets.symmetric(horizontal: S.x4),
-          child: SetRow(LucideIcons.plus, C.green, l.pairAddDevice,
+          child: SetRow(LucideIcons.plus, l.pairAddDevice,
               sub: l.pairAddDeviceSub, onTap: onAddSensor),
         ),
     ];
@@ -1925,7 +1924,7 @@ class _YourBandCard extends StatelessWidget {
           paired
               ? BigButton(l.pairUnpairBand,
                   icon: LucideIcons.unlink,
-                  color: C.red,
+                  danger: true,
                   soft: true,
                   onTap: onUnpair)
               : BigButton(l.pairBandTitle,
@@ -2691,7 +2690,6 @@ class DeviceDetailView extends StatelessWidget {
 
   Widget _firmwareRow(AppLocalizations? l, String? version) => SetRow(
         LucideIcons.cpu,
-        C.blue,
         s.isBand
             ? (l?.bandFirmwareLabel ?? 'Band firmware')
             : (l?.deviceFirmwareLabel ?? 'Firmware version'),
@@ -2776,7 +2774,7 @@ class DeviceDetailView extends StatelessWidget {
                     pad: const EdgeInsets.symmetric(horizontal: S.x4),
                     child: Column(children: [
                       if (slotDeviceOf(s) == null) ...[
-                        SetRow(LucideIcons.flaskConical, C.orange,
+                        SetRow(LucideIcons.flaskConical,
                             l?.devicesSupport ?? 'Support',
                             value: l?.devicesExperimental ?? 'Experimental',
                             sub: l?.devicesSensorExperimentalSub ??
@@ -2787,7 +2785,7 @@ class DeviceDetailView extends StatelessWidget {
                       ],
                       // The every-day card above already describes wearables.
                       if (slotDeviceOf(s)?.slot != DeviceSlot.everyDay) ...[
-                        SetRow(LucideIcons.database, C.teal,
+                        SetRow(LucideIcons.database,
                             l?.devicesWhatItDoes ?? 'What it does',
                             sub: s.tier == null
                                 ? (l?.devicesWhatItDoesStored ??
@@ -2806,7 +2804,7 @@ class DeviceDetailView extends StatelessWidget {
                       else
                         _firmwareRow(l, null),
                       Divider(color: p.line, height: 1),
-                      SetRow(LucideIcons.refreshCw, C.purple,
+                      SetRow(LucideIcons.refreshCw,
                           l?.devicesLastData ?? 'Last data',
                           value: last == null ? '' : formatDayTime(last, l),
                           sub: last == null
@@ -2819,7 +2817,7 @@ class DeviceDetailView extends StatelessWidget {
                       if (columnFor(s.family) != null &&
                           Prefs.getBool(Prefs.devMode, false)) ...[
                         Divider(color: p.line, height: 1),
-                        SetRow(LucideIcons.chartColumn, C.green,
+                        SetRow(LucideIcons.chartColumn,
                             l?.wearableDayTitle ?? "Today's numbers",
                             sub: l?.wearableDayRowSub ??
                                 'What we measure from it, beside its own '
@@ -2837,7 +2835,7 @@ class DeviceDetailView extends StatelessWidget {
                       // for no reason a user asked for.
                       if (onSync != null) ...[
                         Divider(color: p.line, height: 1),
-                        SetRow(LucideIcons.downloadCloud, C.blue,
+                        SetRow(LucideIcons.downloadCloud,
                             l?.devicesSyncNow ?? 'Sync now',
                             // Only Oura genuinely fetches held history off a
                             // cursor; every other `onSync` wired today is a
@@ -2879,7 +2877,6 @@ class DeviceDetailView extends StatelessWidget {
                           // than opening an editor whose save cannot land.
                           SetRow(
                             LucideIcons.tag,
-                            C.blue,
                             l?.devicesName ?? 'Name',
                             value: s.displayName(c),
                           sub: onRename == null
@@ -2890,7 +2887,7 @@ class DeviceDetailView extends StatelessWidget {
                           onTap: onRename),
                       Divider(color: p.line, height: 1),
                       if (onWearing != null) ...[
-                        SetRow(LucideIcons.personStanding, C.teal,
+                        SetRow(LucideIcons.personStanding,
                             l?.devicesWornOn ?? 'Worn on',
                             value: wornOnUnknown
                                 ? (l?.devicesWornUnknown ?? 'Unknown')
@@ -2901,7 +2898,7 @@ class DeviceDetailView extends StatelessWidget {
                             onTap: onWearing),
                         Divider(color: p.line, height: 1),
                       ],
-                      SetRow(LucideIcons.batteryMedium, C.green,
+                      SetRow(LucideIcons.batteryMedium,
                           l?.devicesBattery ?? 'Battery',
                           value: battery == null ? '' : '${battery.round()}%',
                           // L11 — the band's own charge history, on the row
@@ -2929,7 +2926,7 @@ class DeviceDetailView extends StatelessWidget {
                       _firmwareRow(l, s.bandFirmware),
                       Divider(color: p.line, height: 1),
                       if (s.batteryPackPct case final pack?) ...[
-                        SetRow(LucideIcons.batteryCharging, C.green,
+                        SetRow(LucideIcons.batteryCharging,
                             l?.devicesBatteryPack ?? 'Battery pack',
                             value: '${pack.round()}%',
                             sub: l?.devicesBatteryPackSub ??
@@ -2941,14 +2938,14 @@ class DeviceDetailView extends StatelessWidget {
                       // band is actually streaming, and gone the moment it
                       // stops.
                       if (liveHr != null) ...[
-                        SetRow(LucideIcons.heartPulse, C.red,
+                        SetRow(LucideIcons.heartPulse,
                             l?.devicesHeartRate ?? 'Heart rate',
                             value: '$liveHr ${l?.wearableUnitBpm ?? 'bpm'}',
                             sub: l?.devicesRightNow ?? 'Right now',
                             chevron: false),
                         Divider(color: p.line, height: 1),
                       ],
-                      SetRow(LucideIcons.refreshCw, C.purple,
+                      SetRow(LucideIcons.refreshCw,
                           l?.devicesLastData ?? 'Last data',
                           value: last != null
                               ? formatDayTime(last, l)
@@ -2965,7 +2962,7 @@ class DeviceDetailView extends StatelessWidget {
                           chevron: false),
                       if (calibration != null) ...[
                         Divider(color: p.line, height: 1),
-                        SetRow(LucideIcons.sliders, C.teal,
+                        SetRow(LucideIcons.sliders,
                             l?.devicesCalibration ?? 'Calibration',
                             value: calibration.$1,
                             sub: calibration.$2,
@@ -2977,7 +2974,7 @@ class DeviceDetailView extends StatelessWidget {
                       // disclaimer instead of a fact about this band.
                       if (s.experimental) ...[
                         Divider(color: p.line, height: 1),
-                        SetRow(LucideIcons.flaskConical, C.orange,
+                        SetRow(LucideIcons.flaskConical,
                             l?.devicesSupport ?? 'Support',
                             value: l?.devicesExperimental ?? 'Experimental',
                             sub: l?.devicesBandExperimentalSub ??
@@ -2988,7 +2985,7 @@ class DeviceDetailView extends StatelessWidget {
                       ],
                       if (onFind != null) ...[
                         Divider(color: p.line, height: 1),
-                        SetRow(LucideIcons.bellRing, C.orange,
+                        SetRow(LucideIcons.bellRing,
                             l?.devicesBuzzTheBand ?? 'Buzz the band',
                             sub: l?.devicesFindItByFeel ?? 'Find it by feel',
                             chevron: false,
@@ -2998,7 +2995,6 @@ class DeviceDetailView extends StatelessWidget {
                         Divider(color: p.line, height: 1),
                         SetRow(
                             LucideIcons.upload,
-                            C.red,
                             l?.devicesInstallImage ?? 'Install an image',
                             sub: l?.devicesInstallImageSub ??
                                 'Use at your own risk',
@@ -3010,7 +3006,7 @@ class DeviceDetailView extends StatelessWidget {
                 if (onForget != null)
                   Surface(
                     pad: const EdgeInsets.symmetric(horizontal: S.x4),
-                    child: SetRow(LucideIcons.trash2, C.red,
+                    child: SetRow(LucideIcons.trash2,
                         s.isBand
                             ? (l?.devicesForgetThisBand ?? 'Forget this band')
                             : (l?.pairSensorForgetThisSensor ??
@@ -3110,7 +3106,7 @@ Future<int?> _pickWearing(BuildContext c) async {
               padding: const EdgeInsets.only(bottom: S.x2),
               child: Surface(
                 onTap: () => Navigator.of(sheet).pop(code),
-                child: SetRow(LucideIcons.personStanding, C.teal, title,
+                child: SetRow(LucideIcons.personStanding, title,
                     sub: sub, chevron: false),
               ),
             ),

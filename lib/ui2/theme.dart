@@ -180,6 +180,10 @@ class P {
   /// ring carries the reading.
   Color mark(Color accent) => const P(true).on(accent);
 
+  /// Text and marks you can press, and the choice that is picked. One color
+  /// for all of them, so the others stay free to mean data.
+  Color get tint => on(C.green);
+
   /// [accent] rendered as a FILLED surface under [inkOnFill], darkened until
   /// white text on it clears [_aa]. Buttons, chips, CTA badges.
   Color fill(Color accent) => _solve(accent, const Color(0xFF000000), C.white, false);
@@ -710,7 +714,7 @@ class _Gated extends PageTransitionsBuilder {
 
 ThemeData buildTheme(Brightness b) {
   final p = P(b == Brightness.dark);
-  final primary = p.fill(C.blue);
+  final primary = p.fill(C.green);
   return ThemeData(
     brightness: b,
     scaffoldBackgroundColor: p.bg,
@@ -728,20 +732,20 @@ ThemeData buildTheme(Brightness b) {
       dialTextColor: WidgetStateColor.resolveWith((states) =>
           states.contains(WidgetState.selected) ? p.inkOnFill : p.ink),
       hourMinuteColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.wash(C.blue) : p.card2),
+          states.contains(WidgetState.selected) ? p.wash(C.green) : p.card2),
       hourMinuteTextColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.on(C.blue) : p.ink),
+          states.contains(WidgetState.selected) ? p.tint : p.ink),
       hourMinuteShape: const RoundedRectangleBorder(borderRadius: R.rMd),
       dayPeriodColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.wash(C.blue) : p.card2),
+          states.contains(WidgetState.selected) ? p.wash(C.green) : p.card2),
       dayPeriodTextColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.on(C.blue) : p.ink2),
+          states.contains(WidgetState.selected) ? p.tint : p.ink2),
       dayPeriodBorderSide: BorderSide(color: p.line),
       dayPeriodShape: const RoundedRectangleBorder(borderRadius: R.rMd),
       entryModeIconColor: p.ink2,
       helpTextStyle: F.over.copyWith(color: p.ink3),
       cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.ink2),
-      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.on(C.blue)),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.tint),
     ),
     datePickerTheme: DatePickerThemeData(
       backgroundColor: p.card,
@@ -758,10 +762,10 @@ ThemeData buildTheme(Brightness b) {
       dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>((states) =>
           states.contains(WidgetState.selected) ? primary : null),
       todayForegroundColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.inkOnFill : p.on(C.blue)),
-      todayBorder: BorderSide(color: p.on(C.blue)),
+          states.contains(WidgetState.selected) ? p.inkOnFill : p.tint),
+      todayBorder: BorderSide(color: p.tint),
       cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.ink2),
-      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.on(C.blue)),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.tint),
     ),
     pageTransitionsTheme: PageTransitionsTheme(builders: {
       for (final e in const PageTransitionsTheme().builders.entries)

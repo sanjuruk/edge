@@ -72,8 +72,8 @@ Finder _rangeText(String plain) => find.byWidgetPredicate((w) =>
     (w.data ?? '').replaceAll('\u2060', '').replaceAll('\u00A0', ' ') == plain);
 
 void main() {
-  // No-scores mode words the duration row against your usual, not a need.
-  testWidgets('no-scores asks about your usual sleep duration', (t) async {
+  // No-scores mode sets the duration against your usual, never a need.
+  testWidgets('no-scores sets the time asleep against your usual', (t) async {
     SharedPreferences.setMockInitialValues({'ui.vitals_only': true});
     await Prefs.reload();
     addTearDown(() async {
@@ -90,8 +90,8 @@ void main() {
         effHistory: _flat(20, 91),
       ),
     );
-    expect(find.text('Did you get your usual sleep duration?'), findsOneWidget);
-    expect(find.text('Did you sleep enough?'), findsNothing);
+    expect(find.text('Time asleep'), findsOneWidget);
+    expect(find.textContaining('you need'), findsNothing);
   });
 
   testWidgets('a measure inside the middle half of your nights is typical',
@@ -106,8 +106,9 @@ void main() {
         effHistory: _flat(20, 91),
       ),
     );
-    expect(find.text('Did you sleep enough?'), findsOneWidget);
-    expect(find.textContaining('Typical for you'), findsWidgets);
+    // The mark says it: nothing is called out in words.
+    expect(find.text('Time asleep'), findsOneWidget);
+    expect(find.textContaining('than usual'), findsNothing);
   });
 
   testWidgets('a short night is measured against the median, not the band edge',
@@ -266,8 +267,9 @@ void main() {
         ),
       );
       expect(find.textContaining('more than usual'), findsNothing);
-      expect(find.textContaining('Not far enough from usual to call'),
-          findsOneWidget);
+      expect(find.textContaining('More than usual'), findsNothing);
+      // The row is still there, with the range and no verdict.
+      expect(find.text('Deep sleep'), findsOneWidget);
     });
   });
 
@@ -410,7 +412,7 @@ void main() {
   testWidgets('a fully observed night says nothing about watching', (t) async {
     await _pump(t, SleepData(day: '2026-05-20', night: _night()));
     expect(find.text('WATCHED'), findsNothing);
-    expect(find.text('ASLEEP OF THAT'), findsOneWidget);
+    expect(find.textContaining('is not a measurement'), findsNothing);
   });
 
   Map<String, dynamic> withPeriods(int mainMin, List<int> others, int total) =>
@@ -504,11 +506,16 @@ void main() {
         longestSleepMin: 162,
       ),
     );
+    expect(find.textContaining('3 wake-ups of 5 min or more'), findsOneWidget);
+    expect(find.textContaining('longest stretch 2h 42m'), findsOneWidget);
+    // Why the count is a floor is one tap away.
+    await t.ensureVisible(find.byType(InfoButton));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(InfoButton));
+    await t.pumpAndSettle();
     expect(find.textContaining('At least 3 wake-ups of 5 minutes or more'),
         findsOneWidget);
     expect(find.textContaining('invisible to a wrist'), findsOneWidget);
-    expect(
-        find.textContaining('Longest unbroken stretch 2h 42m'), findsOneWidget);
   });
 
   SleepData planned(String day, {String? latest}) => SleepData(
@@ -535,7 +542,7 @@ void main() {
   // Whatever the hour: in the evening Tonight moves up, never over the night.
   testWidgets('nothing sits above the main sleep card', (t) async {
     await _pump(t, planned(todayLabel()));
-    expect(t.getTopLeft(find.text('Total sleep')).dy,
+    expect(t.getTopLeft(find.textContaining('you need').first).dy,
         lessThan(t.getTopLeft(find.text('Turn in by')).dy));
   });
 

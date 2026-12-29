@@ -43,7 +43,7 @@ void main() {
     );
     expect(find.text('STRESS INDEX'), findsOneWidget);
     expect(find.text('12.50'), findsOneWidget, reason: 'the index, to the 2 dp it is stored at');
-    expect(find.text('low'), findsOneWidget, reason: 'the level');
+    expect(find.text('Low'), findsOneWidget, reason: 'the level');
     expect(find.text('0.0'), findsOneWidget, reason: 'the clamped score');
   });
 
@@ -93,7 +93,7 @@ void main() {
       locale: const Locale('de'),
     );
     expect(find.text('STRESSINDEX'), findsOneWidget);
-    expect(find.text('niedrig'), findsOneWidget);
+    expect(find.text('Niedrig'), findsOneWidget);
     expect(find.text('Stress index'), findsNothing);
   });
 

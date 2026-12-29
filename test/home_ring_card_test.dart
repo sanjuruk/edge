@@ -52,6 +52,9 @@ import 'package:openstrap_edge/ui2/ui2.dart';
 
 Metric _m(num v) => Metric(value: v, confidence: .8, tier: MetricTier.high);
 
+/// An absent figure with a reason. Without one the empty ring says it all.
+const _noStrain = Metric(note: 'unknown_device_family: id=none');
+
 const _target = {'value': 10, 'low': 8, 'high': 12};
 
 HomeData _data({
@@ -69,7 +72,7 @@ HomeData _data({
       readiness: recovery == null ? Metric.empty : _m(recovery),
       sleepMin: sleep == null ? Metric.empty : _m(sleep),
       sleepNeedMin: need == null ? Metric.empty : _m(need),
-      strain: strain == null ? Metric.empty : _m(strain),
+      strain: strain == null ? _noStrain : _m(strain),
       strainTarget: target,
       readinessUpdate: update,
     );

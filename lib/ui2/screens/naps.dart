@@ -393,7 +393,6 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
               ? (l?.napsWorking ?? 'Working…')
               : (l?.napsLogANap ?? 'Log a nap'),
           icon: LucideIcons.plus,
-          color: C.domHealth,
           onTap: _busy || day == null ? null : () => _log(day),
         ),
         const SizedBox(height: S.x3),
@@ -423,7 +422,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
                             l?.napsPutBackSemantic ?? 'Put this nap back',
                         child: Text(l?.napsPutBackLabel ?? 'Put it back',
                             style: F.cap.copyWith(
-                                color: p.on(C.blue),
+                                color: p.tint,
                                 fontWeight: FontWeight.w600)),
                       ),
                     ]),
@@ -507,7 +506,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
                   ? (l?.napsDeleteLabel ?? 'Delete')
                   : (l?.napsNotANapLabel ?? 'Not a nap'),
               style: F.cap
-                  .copyWith(color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                  .copyWith(color: p.tint, fontWeight: FontWeight.w600)),
         ),
       ],
     );

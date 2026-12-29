@@ -89,6 +89,7 @@ import '../profile/profile.dart';
 import '../profile/wearable_numbers.dart'
     show WearableCellsCard, WearableReading, kHomeWearableRows;
 import '../ui2.dart';
+import 'against_usual.dart';
 import '../skeleton/async_section.dart';
 import '../guides/help_entry.dart';
 import 'ai_briefing.dart' show AiBriefingScreen;
@@ -99,7 +100,6 @@ import 'metric_detail.dart';
 import 'readiness_detail.dart';
 import 'sleep_detail.dart';
 import 'coach.dart' show AskBar;
-import 'what_moved.dart';
 
 // ═══════════════════ shared plumbing ═══════════════════
 
@@ -3563,14 +3563,14 @@ class _HomeScreenState extends State<HomeScreen>
       return _refreshable(ListView(padding: pad, children: [
         // The header is there on a first run, a failed read and a sync in
         // flight too: that is when "how far are we?" is worth answering.
-        TabHeader(
-            _day == null || _day == todayLabel()
-                ? l?.tabToday ?? 'Today'
-                : prettyDay(_day, l),
-            actions: const ProfileAvatar(accent: C.domHome),
-            status: const _HeaderStatus(null)),
         // Stepping to a neighbouring day keeps the stepper on screen.
-        ...dayNavRow(_day, _days, _goDay, underTitle: true),
+        DayNav(
+            title: l?.tabToday ?? 'Today',
+            titleIsDay: true,
+            day: _day,
+            days: _days,
+            onDay: _goDay,
+            status: const _HeaderStatus(null)),
         const _RecoveryStallCard(),
         if (_day == null || _day == todayLabel()) ..._logging(c),
         const TelemetryNotice(),
@@ -3655,8 +3655,8 @@ class _HomeScreenState extends State<HomeScreen>
             recoveryNightsLeft != null);
 
     final vitals = mask || VitalsOnlyMode.instance.on
-        ? const <Moved>[]
-        : overnightAgainstUsual(d, l);
+        ? const <Vital>[]
+        : overnightAgainstUsual(d, l, unitsOf(c));
     final word = _greeting(widget.hour ?? DateTime.now().hour, l);
     final hello = !isToday
         ? null
@@ -3668,9 +3668,12 @@ class _HomeScreenState extends State<HomeScreen>
     final rebuilt = dbRebuiltCard(dbRebuildOf(c), l);
 
     return _refreshable(ListView(padding: pad, children: [
-      TabHeader(
-        isToday ? l?.tabToday ?? 'Today' : prettyDay(_day, l),
-        actions: const ProfileAvatar(accent: C.domHome),
+      DayNav(
+        title: l?.tabToday ?? 'Today',
+        titleIsDay: true,
+        day: _day ?? (mask ? todayLabel() : d.dayId),
+        days: _days,
+        onDay: _goDay,
         // A bare day has the full card for the running phase.
         // How far the sync got is about now, not about a day gone by.
         status: isToday
@@ -3696,7 +3699,6 @@ class _HomeScreenState extends State<HomeScreen>
       if (bare) ...[
         const _RecoveryStallCard(),
       ],
-      ...dayNavRow(_day ?? (mask ? todayLabel() : d.dayId), _days, _goDay, underTitle: true),
       _readActions(c),
       // The active wearable's day, cell by cell. Nothing on a WHOOP-only
       // install, nor when the screen is handed its data.
@@ -3827,17 +3829,17 @@ class _HomeScreenState extends State<HomeScreen>
               ),
 
         const SizedBox(height: S.x3),
-        // Vitals only draws these same vitals, against the same ranges, as
-        // its rings.
+        // Vitals only has no rows here: its rings are these same vitals.
         if (vitals.isNotEmpty) ...[
-          Slow(
-            section: HomeSection.core,
-            child: WhatMovedCard(vitals,
-                asOf: isToday || _day == null ? null : DateTime.tryParse(_day!),
-                history: (k) async => pointsOf(
-                    await c.read<AppState>().repo?.getChart(k)),
-                onOpen: (k) => go(c,
-                    isToday ? MetricDetail(k) : metricDayScreen(k, _day!))),
+          Section(
+            l?.sleepDetailVersusUsualSection ?? 'Against your usual',
+            Slow(
+              section: HomeSection.core,
+              child: AgainstUsualCard(vitals,
+                  onOpen: (k) => go(c,
+                      isToday ? MetricDetail(k) : metricDayScreen(k, _day!))),
+            ),
+            key: const ValueKey('home-usual'),
           ),
           const SizedBox(height: S.x3),
         ],
@@ -3867,8 +3869,7 @@ class _HomeScreenState extends State<HomeScreen>
             _glance(c, d,
                 isToday: isToday,
                 pending: mask,
-                rhrMoved: vitals.any(
-                    (m) => m.key == 'resting_hr' && m.side != Side.inside)),
+                rhrShown: vitals.any((v) => v.key == 'resting_hr')),
             key: const ValueKey('home-glance'),
             ),
         if (firstWeeks) ...[
@@ -4031,7 +4032,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _glance(BuildContext c, HomeData d, {required bool isToday, bool pending = false,
-      bool rhrMoved = false,
+      bool rhrShown = false,
   }) {
     final l = AppLocalizations.of(c);
     // Each ring's tiles draw from that ring's own section.
@@ -4069,8 +4070,8 @@ class _HomeScreenState extends State<HomeScreen>
     // Sleep is a RING now, duration and all — the card here was the same
     // number twice on one screen, and the ring is the one that says what the
     // duration was measured against.
-    // Nor when "What moved" just above already carries it.
-    if (!noScores && !rhrMoved) {
+    // Nor when the rows just above already carry it.
+    if (!noScores && !rhrShown) {
       add(
         resting.rhr,
         () => SignalCard(LucideIcons.heart, C.red, l?.homeHeartRate ?? 'Heart rate',
@@ -4456,7 +4457,7 @@ class _HomeScreenState extends State<HomeScreen>
         Fast(child: alarmDoor(c, a.$1, a.$2, inCard: true)),
       if (isToday)
         Slow(section: HomeSection.core, child: _briefingDoor(c, d)),
-      SetRow(LucideIcons.chartGantt, C.domHome,
+      SetRow(LucideIcons.chartGantt,
           l?.homeBreakdownTitle ?? 'Breakdown of your day',
           sub: l?.homeBreakdownSubtitle ?? 'Hour by hour',
           onTap: () => go(c, DayTimelineScreen(day: _day))),
@@ -4474,13 +4475,13 @@ class _HomeScreenState extends State<HomeScreen>
 
   /// Up to two things worth asking, from what this screen already shows. No
   /// question names a number the screen does not.
-  List<String> _questions(HomeData d, List<Moved> vitals, AppLocalizations? l) {
+  List<String> _questions(HomeData d, List<Vital> vitals, AppLocalizations? l) {
     final verdict = RingTrio.verdict(d, l);
     final moved =
-        vitals.where((m) => m.side != Side.inside).firstOrNull;
+        vitals.where((m) => m.mark.side != Side.inside).firstOrNull;
     return [
       if (moved != null)
-        moved.side == Side.above
+        moved.mark.side == Side.above
             ? l?.homeAskAbove(moved.label) ??
                 '${moved.label} above my usual: why?'
             : l?.homeAskBelow(moved.label) ??
@@ -4523,7 +4524,6 @@ class _HomeScreenState extends State<HomeScreen>
     final cached = _resolveBriefingNow(d).briefing;
     return SetRow(
       LucideIcons.sunrise,
-      C.orange,
       l?.homeBriefingTitle ?? 'Briefing',
       sub: cached?.oneLiner == 'Nothing stood out tonight.'
           ? uiText(c, cached!.oneLiner)
@@ -4570,20 +4570,13 @@ class _HomeScreenState extends State<HomeScreen>
         child: Padding(
         padding: const EdgeInsets.symmetric(vertical: S.x3),
         child: Row(children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration:
-                BoxDecoration(color: p.wash(col), borderRadius: R.rSm),
-            child: Icon(i, size: 16, color: p.on(col)),
-          ),
+          SizedBox(width: 24, child: Icon(i, size: 20, color: p.ink2)),
           const SizedBox(width: S.x3),
           Expanded(
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(kind, style: F.over.copyWith(color: p.ink3)),
-                  const SizedBox(height: 2),
+                  Text(kind, style: F.cap.copyWith(color: p.ink3)),
                   Text(title, style: F.body.copyWith(color: p.ink)),
                   if (below && meta.isNotEmpty) Text(meta, style: metaStyle),
                 ],

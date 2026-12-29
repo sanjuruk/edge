@@ -141,7 +141,7 @@ void main() {
       // The panel under the chart replaced the pop-in line: the touched day
       // (the last bar is today) and its score and band.
       final panel = find.byKey(const ValueKey('chart-panel'));
-      expect(find.descendant(of: panel, matching: find.text('SELECTED · Today')),
+      expect(find.descendant(of: panel, matching: find.text('Selected · Today')),
           findsOneWidget);
       expect(
           find.descendant(of: panel, matching: find.text('20 · Rest today')),
@@ -170,16 +170,16 @@ void main() {
         return n;
       }
 
-      final latest = find.semantics.byLabel(RegExp(r'^LATEST'));
+      final latest = find.semantics.byLabel(RegExp(r'^Latest'));
       expect(latest.evaluate().single.label,
-          'LATEST · Today, Recovery 20 · Rest today');
+          'Latest · Today, Recovery 20 · Rest today');
       expect(times('20 · Rest today'), 1, reason: 'at rest: the panel only');
       final strip = find.byWidgetPredicate(
           (w) => w is Scrubber && w.label == 'Recovery');
       await t.tapAt(t.getBottomRight(strip) - const Offset(1, 1));
       await t.pumpAndSettle();
       expect(latest, findsNothing);
-      expect(find.semantics.byLabel(RegExp(r'^SELECTED')), findsNothing);
+      expect(find.semantics.byLabel(RegExp(r'^Selected')), findsNothing);
       expect(times('20 · Rest today'), 1, reason: 'selected: the slider only');
       handle.dispose();
     });

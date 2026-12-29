@@ -26,7 +26,7 @@ import '../../data/day_label.dart';
 import '../../coach/coach_engine.dart' show CoachException;
 import '../../l10n/app_localizations.dart';
 import '../ui2.dart';
-import 'coach.dart' show CoachSetup, kCoachAccent;
+import 'coach.dart' show CoachSetup;
 import 'home_screen.dart' show go, pad, repoOf;
 
 class AiBriefingScreen extends StatefulWidget {
@@ -232,7 +232,6 @@ class _AiBriefingScreenState extends State<AiBriefingScreen> {
                           ? (l?.aiBriefingWriting ?? 'Writing…')
                           : (l?.aiBriefingWriteAgain ?? 'Write it again'),
                       icon: LucideIcons.refreshCw,
-                      color: kCoachAccent,
                       soft: true,
                       onTap: _busy ? null : _generate,
                     ),

@@ -42,7 +42,7 @@ void main() {
     final yesterday = DateTime(n.year, n.month, n.day - 1);
     await t.pumpWidget(_chart(yesterday));
     await t.pumpAndSettle();
-    expect(_caption(t), startsWith('LATEST · '));
+    expect(_caption(t), startsWith('Latest · '));
     expect(_caption(t), isNot(contains('Today')),
         reason: 'the clock says today; the series says yesterday');
     expect(namesDay(_caption(t), 1), isTrue, reason: _caption(t));
@@ -51,7 +51,7 @@ void main() {
     // The last of three bars, then the first.
     await t.tapAt(Offset(box.left + box.width * 5 / 6, box.center.dy));
     await t.pumpAndSettle();
-    expect(_caption(t), startsWith('SELECTED · '));
+    expect(_caption(t), startsWith('Selected · '));
     expect(namesDay(_caption(t), 1), isTrue, reason: _caption(t));
     await t.tapAt(Offset(box.left + box.width * 1 / 6, box.center.dy));
     await t.pumpAndSettle();
@@ -64,7 +64,7 @@ void main() {
     final n = DateTime.now();
     await t.pumpWidget(_chart(DateTime(n.year, n.month, n.day)));
     await t.pumpAndSettle();
-    expect(_caption(t), 'LATEST · Today');
+    expect(_caption(t), 'Latest · Today');
   });
 
   testWidgets('no slot has a value: the caption names no day', (t) async {
@@ -73,7 +73,7 @@ void main() {
         series: const [null, null, null]));
     await t.pumpAndSettle();
     expect(_caption(t), isNot(contains(RegExp('Today|Yesterday|[0-9]'))),
-        reason: 'LATEST must not name a day with no reading: "${_caption(t)}"');
+        reason: 'Latest must not name a day with no reading: "${_caption(t)}"');
   });
 
   testWidgets('a day word replaces the day name in the panel and the slider',
@@ -82,7 +82,7 @@ void main() {
     await t.pumpWidget(_chart(DateTime(n.year, n.month, n.day),
         dayWord: (i) => i == 2 ? 'Last night' : null));
     await t.pumpAndSettle();
-    expect(_caption(t), 'LATEST · Last night');
+    expect(_caption(t), 'Latest · Last night');
     expect(t.widget<Scrubber>(find.byType(Scrubber)).describe(0.95),
         'Last night, 30 points');
   });

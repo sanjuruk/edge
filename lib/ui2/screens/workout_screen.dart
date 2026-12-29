@@ -52,7 +52,7 @@ import '../activity/summary.dart';
 import '../activity/zones.dart' show ZonesDetail;
 import 'slot_scrub.dart';
 import '../charts.dart';
-import '../profile/profile.dart' show ProfileAvatar, SetRow, goto, settingsGroup;
+import '../profile/profile.dart' show SetRow, goto, settingsGroup;
 import '../grammar.dart';
 import '../guides/help_entry.dart';
 import '../revision.dart';
@@ -67,10 +67,12 @@ import '../streak/streak_unlock.dart';
 import '../../models/activity_suggestion.dart' show ActivityKind;
 import 'detail_load.dart';
 import 'detected_activities.dart' show PendingReview, reviewText;
-import 'home_screen.dart' show unitsOf;
+import 'home_screen.dart' show metricOf, thousands, unitsOf;
+import 'coach.dart' show AskCoachRow;
+import '../../data/local_repository.dart' show kDefaultStepGoal;
 import 'history_filter.dart';
 import 'log_workout.dart';
-import 'metric_detail.dart' show MetricDetail, detailLinkRow;
+import 'metric_detail.dart' show DayNav, MetricDetail, detailLinkRow;
 import 'nutrition_screen.dart';
 import 'start_card.dart';
 
@@ -212,10 +214,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           padding: const EdgeInsets.only(bottom: S.x16),
           children: [
             for (final w in <Widget>[
-              TabHeader(loc?.tabActivity ?? 'Activity',
-                  actions: const ProfileAvatar(accent: C.domMove)),
-              SubTabs(_tabs(loc), tab, (i) => setState(() => tab = i),
-                  color: C.domMove),
+              DayNav(
+                  title: loc?.tabActivity ?? 'Activity',
+                  day: todayLabel(),
+                  days: const [],
+                  onDay: (_) {}),
+              SubTabs(_tabs(loc), tab, (i) => setState(() => tab = i)),
               const SizedBox(height: S.x5),
               // Guide navigation must leave preferences untouched, including
               // layout samples saved when the tab first opens.
@@ -278,6 +282,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     final p = P.of(c);
     final loc = AppLocalizations.of(c);
     return [
+      if (!VitalsOnlyMode.instance.on) ...[
+        _strainCard(c, d),
+        AskCoachRow(
+            loc?.askCoachStrain ?? 'How much more should I do today?'),
+        const SizedBox(height: S.x3),
+      ],
       StartCard(
         label: loc?.workoutStartSessionLabel ?? 'Start a session',
         count: allActivities.length,
@@ -296,16 +306,39 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
             ),
         ],
       ),
-      const SizedBox(height: S.x3),
-      _logPastRow(c),
-      if (_streak != null) ...[
-        const SizedBox(height: S.x3),
-        StreakTile(_streak!, onTap: () => openStreak(c, _streak!)),
-      ],
+      // The day's totals, each a door to its own history.
+      settingsGroup(c, loc?.activityStepsFoodTitle ?? 'Steps and food', [
+        SetRow(LucideIcons.footprints, loc?.homeSteps ?? 'Steps',
+            sub: d.steps == null || d.stepGoal <= 0
+                ? (loc?.activityStepsSub ?? 'Today and every day before it')
+                : loc?.homeStepsPercentGoal(
+                        (d.steps! / d.stepGoal * 100).clamp(0, 999).round()) ??
+                    '${(d.steps! / d.stepGoal * 100).clamp(0, 999).round()}% of goal',
+            value: d.steps == null ? '' : thousands(d.steps),
+            valueSection: _model.key,
+            onTap: () => goto(c, const MetricDetail('steps'))),
+        if (d.kcal != null)
+          SetRow(LucideIcons.flame, loc?.homeActiveEnergy ?? 'Active energy',
+              sub: d.kcalTotal == null
+                  ? (loc?.homeCaloriesEstimated ?? 'Estimated')
+                  : loc?.homeCaloriesTotal(thousands(d.kcalTotal)) ??
+                      '${thousands(d.kcalTotal)} total',
+              value: '${thousands(d.kcal)} kcal',
+              valueSection: _model.key,
+              onTap: () => goto(c, const MetricDetail('calories'))),
+        SetRow(LucideIcons.utensils, loc?.nutritionTitle ?? 'Nutrition',
+            sub: loc?.activityNutritionSub ??
+                'Log food and see today\'s protein',
+            onTap: () => goto(c, const NutritionScreen(page: true))),
+      ]),
       Section(
         loc?.workoutThisWeek ?? 'This week',
         Surface(
-          child: Row(
+          pad: const EdgeInsets.symmetric(horizontal: S.x4),
+          child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: S.x4),
+            child: Row(
             children: List.generate(7, (i) {
               final days = [
                 loc?.workoutWeekdayLetterMon ?? 'M',
@@ -349,8 +382,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               );
             }),
           ),
+          ),
+          Divider(color: p.line, height: 1),
+          _logPast(c),
+          ]),
         ),
       ),
+      if (_streak != null) ...[
+        const SizedBox(height: S.x3),
+        StreakTile(_streak!, onTap: () => openStreak(c, _streak!)),
+      ],
       if (VitalsOnlyMode.instance.on)
         Section(
           loc?.workoutTimeInZonesTitle ?? 'Time in zones',
@@ -391,30 +432,71 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
             _tonnageCard(c, p, d),
           ],
         ]),
-        // TS-02 — the door onto the day's own strain trace. `getDayStrain` and
-        // `series.strain_curve` were both fully implemented and read by no
-        // screen. A link, not a card: this tab is about the fortnight, and the
-        // shape of one day belongs behind a tap.
-        action: loc?.workoutTodaysStrainAction ?? "Today's strain",
-        onAction: () => Navigator.of(c)
-            .push(MaterialPageRoute(builder: (_) => const DayStrainDetail())),
       ),
-      // Steps and food, which used to be a Home tile and a tab of their own.
-      // Doors, not cards: the numbers live one tap down.
-      settingsGroup(c, loc?.activityStepsFoodTitle ?? 'Steps and food', [
-        SetRow(LucideIcons.footprints, C.green, loc?.homeSteps ?? 'Steps',
-            sub: loc?.activityStepsSub ?? 'Today and every day before it',
-            onTap: () => goto(c, const MetricDetail('steps'))),
-        SetRow(LucideIcons.utensils, C.orange,
-            loc?.nutritionTitle ?? 'Nutrition',
-            sub: loc?.activityNutritionSub ??
-                'Log food and see today\'s protein',
-            onTap: () => goto(c, const NutritionScreen(page: true))),
-      ]),
     ];
   }
 
-  /// Kilos moved per day over the same seven slots the TRIMP chart uses.
+  /// The day's strain, what it was planned for, and the week it sits in. The
+  /// card opens the day's own trace, which also says why a day has none.
+  Widget _strainCard(BuildContext c, _WorkoutData d) {
+    final p = P.of(c);
+    final loc = AppLocalizations.of(c);
+    final now = d.strain7.isEmpty ? null : d.strain7.last;
+    final low = d.strainTarget?['low'], high = d.strainTarget?['high'];
+    final end = d.weekEnd ?? DateTime.now();
+    final title = loc?.homeRingStrain ?? 'Strain';
+    return Surface(
+      onTap: () => _push(c, const DayStrainDetail()),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(title, style: F.cap.copyWith(color: p.ink3)),
+        Slow(
+          section: _model.key,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Figure(now == null ? Figure.absent : displayFixed(now, 1),
+                  style: F.n48.copyWith(color: p.ink)),
+              const SizedBox(width: S.x2),
+              Flexible(
+                child: Text(loc?.homeStrainOf21 ?? 'of 21',
+                    style: F.body.copyWith(color: p.ink3)),
+              ),
+            ],
+          ),
+        ),
+        if (low is num && high is num)
+          Text(
+              loc?.activityStrainTarget(
+                      displayFixed(low, 1), displayFixed(high, 1)) ??
+                  'Today’s target ${displayFixed(low, 1)}–${displayFixed(high, 1)}',
+              style: F.body.copyWith(color: p.ink2)),
+        if (d.strain7.any((v) => v != null)) ...[
+          const SizedBox(height: S.x5),
+          ChartFrame(
+            title: title,
+            unit: '0–21',
+            header: false,
+            height: 72,
+            xSlots: true,
+            section: _model.key,
+            xLabels: [
+              for (var i = 6; i >= 0; i--)
+                _weekdayLetter(c, DateTime(end.year, end.month, end.day - i)),
+            ],
+            series: d.strain7,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: Bars(d.strain7, p.mark(C.purple),
+                  highlight: 6, t: animate(c, 1)),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  /// Kilos moved per day over the same seven slots the strain bars use.
   ///
   /// INCOMPLETE BY DESIGN, and the footnote says so: `load_kg` is deliberately
   /// nullable so a bodyweight set is not a zero-kilo set, which means a week of
@@ -422,7 +504,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   /// No records, no bests, no comparison with last week.
   Widget _tonnageCard(BuildContext c, P p, _WorkoutData d) {
     final loc = AppLocalizations.of(c);
-    final end = d.trimpEnd ?? DateTime.now();
+    final end = d.weekEnd ?? DateTime.now();
     final axis = AxisSpec.of([for (final v in d.tonnage7) ?v], floor: 0);
     final title = loc?.workoutMechanicalLoadTitle ?? 'Mechanical load';
     final unit = loc?.workoutKgLiftedUnit ?? 'kg lifted';
@@ -567,7 +649,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     // the split under it start on that same day.
     final rest = split.lastIndexWhere((m) => m != null);
     final ink = ZoneRows.cols(p);
-    final end = d.trimpEnd ?? DateTime.now();
+    final end = d.weekEnd ?? DateTime.now();
     final axis = AxisSpec.of([for (final v in totals) ?v], floor: 0);
     final title = loc?.workoutZonesByDayTitle ?? 'Zone minutes by day';
     String minutes(num v) =>
@@ -692,7 +774,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     }
     final ld = d.load!;
     final notYet = loc?.workoutNotYet ?? 'Not yet';
+    // Three figures and a word. The heart effort they are averages of has its
+    // own history behind the card.
     return Surface(
+      onTap: () => _push(c, const MetricDetail('trimp')),
       child: Column(children: [
         Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -701,13 +786,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               Text(ld.ctl.round().toString(),
                   style: F.n34.copyWith(color: p.ink)),
               const SizedBox(width: S.x2),
-              Flexible(
+              Expanded(
                 child: Text(loc?.workoutFitnessLabel ?? 'fitness',
                     style: F.cap.copyWith(color: p.ink3)),
               ),
-              const Spacer(),
               if (ld.estimated) ...[
-                Pill(loc?.wearableEstimated ?? 'Estimated', C.purple),
+                Pill(loc?.wearableEstimated ?? 'Estimated', C.n500),
                 const SizedBox(width: S.x2),
               ],
               if (ld.tsb != null)
@@ -724,95 +808,21 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                           'fatigue. Above +5 is fresh, +5 to −10 steady, −10 to '
                           '−30 building, and below −30 overreaching.'),
             ]),
-        if (d.trimp7.any((v) => v != null)) ...[
-          const SizedBox(height: S.x4),
-          Builder(builder: (_) {
-            final end = d.trimpEnd ?? DateTime.now();
-            final axis = AxisSpec.of([for (final v in d.trimp7) ?v], floor: 0);
-            final days = d.trimp7.where((v) => v != null).length;
-            final title = loc?.workoutDailyLoadTitle ?? 'Heart effort by day';
-            final unit = loc?.workoutTrimpUnit ?? 'points';
-            return SlotScrub(
-              series: d.trimp7,
-              anchor: end,
-              bars: true,
-              label: title,
-              color: p.on(C.purple),
-              format: (v) => '${v.round()} $unit',
-              cell: (unit, (v) => '${v.round()}'),
-              builder: (c, pick, scrub, panel) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ChartFrame(
-                    title: title,
-                    unit: unit,
-                    height: 88,
-                    xSlots: true,
-                    section: _model.key,
-                    yAxis: axis,
-                    // Seven slots, seven real dates. A day with nothing keeps
-                    // its place and its letter, and draws as the gap it is.
-                    xLabels: [
-                      for (var i = 6; i >= 0; i--)
-                        _weekdayLetter(
-                            c, DateTime(end.year, end.month, end.day - i)),
-                    ],
-                    series: d.trimp7,
-                    child: scrub(CustomPaint(
-                      size: Size.infinite,
-                      // Today is the last slot at rest — not "the newest
-                      // value"; a touch moves the highlight.
-                      painter: Bars(d.trimp7, p.on(C.purple),
-                          highlight:
-                              pick ?? (d.trimp7.last == null ? -1 : 6),
-                          axis: axis,
-                          t: animate(c, 1)),
-                    )),
-                  ),
-                  Row(children: [
-                    Expanded(
-                      child: Text(
-                          days == 7
-                              ? (loc?.workoutDailyLoadAllDays ??
-                                  'Last seven days.')
-                              : (loc?.workoutDailyLoadPartialDays(days) ??
-                                  '$days of the last '
-                                      'seven days produced a figure.'),
-                          style: F.cap.copyWith(color: p.ink3)),
-                    ),
-                    InfoButton(
-                        title,
-                        (loc?.workoutDailyLoadFootnoteIntro ??
-                                'Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. It counts only what is above your usual waking level, so it can be 0 on a day with points here. ')
-                            .trim()),
-                  ]),
-                  const SizedBox(height: S.x2),
-                  panel,
-                ],
-              ),
-            );
-              },
-            ),
-          ],
-          const SizedBox(height: S.x4),
-          // Absent is absent. `?? 0` used to render "Fatigue 0" — a rest week —
-          // for a pipeline that had simply not produced the number.
-          //
-          // No 'Fitness' entry: it is `ld.ctl`, which the headline two rows up is
-          // already printing at 34 pt under the word "fitness". One number, once.
+        const SizedBox(height: S.x4),
+        // Absent is absent. `?? 0` used to render "Fatigue 0", a rest week,
+        // for a pipeline that had simply not produced the number.
         InlineMetrics([
           (loc?.workoutFatigueLabel ?? 'Fatigue',
-              ld.atl?.round().toString() ?? notYet, C.orange),
+              ld.atl?.round().toString() ?? notYet, null),
           (
             loc?.workoutFormLabel ?? 'Form',
             ld.tsb == null
                 ? notYet
                 : '${ld.tsb! >= 0 ? '+' : '−'}${ld.tsb!.abs().round()}',
-            C.purple
+            null
           ),
         ]),
-        ],
-      ),
+      ]),
     );
   }
 
@@ -861,21 +871,20 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   /// full card it sat below a month of sessions (#1340), and on For you. The
   /// band's own finds wait on the screen behind it, so it says when there are
   /// any.
-  Widget _logPastRow(BuildContext c) => PendingReview(
+  Widget _logPastRow(BuildContext c) => RowGroup([_logPast(c)]);
+
+  Widget _logPast(BuildContext c) => PendingReview(
         ActivityKind.workout,
         (c, n) {
           final loc = AppLocalizations.of(c);
-          return Surface(
-            pad: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: SetRow(LucideIcons.calendarPlus, C.domMove,
-                loc?.workoutLogPastFix ?? 'Log a past workout',
-                sub: n > 0
-                    ? reviewText(c, n)
-                    : (loc?.workoutLogPastRowLine ??
-                        'For a session the band missed'),
-                trailing: n > 0 ? const ReviewDot() : null,
-                onTap: () => _push(c, const LogWorkout())),
-          );
+          return SetRow(LucideIcons.calendarPlus,
+              loc?.workoutLogPastFix ?? 'Log a past workout',
+              sub: n > 0
+                  ? reviewText(c, n)
+                  : (loc?.workoutLogPastRowLine ??
+                      'For a session the band missed'),
+              trailing: n > 0 ? const ReviewDot() : null,
+              onTap: () => _push(c, const LogWorkout()));
         },
       );
 
@@ -1097,8 +1106,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           for (final a in types) a.displayName(c),
         ],
         type == null ? 0 : 1 + types.indexWhere((a) => a.name == type.name),
-        (i) => setState(() => _type = i == 0 ? null : types[i - 1]),
-        color: C.domMove);
+        (i) => setState(() => _type = i == 0 ? null : types[i - 1]));
   }
 
   String _emptyLine(BuildContext c) {
@@ -1132,8 +1140,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           loc?.historyPeriod12m ?? '12 months',
         ],
         _period.index,
-        (i) => _setPeriod(HistoryPeriod.values[i]),
-        color: C.domMove);
+        (i) => _setPeriod(HistoryPeriod.values[i]));
   }
 
   /// Delete one session — recorded or imported. For an IMPORTED session the
@@ -1386,8 +1393,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     // printing the number anyway would dress noise as an effect.
     final sign = e.delta >= 0 ? '+' : '−';
     return MetricRow(
-      a?.icon ?? LucideIcons.activity,
-      a?.color ?? C.purple,
       loc?.workoutAfterActivity(a?.displayName(c) ?? e.type) ??
           'After ${a?.name ?? e.type}',
       e.exceedsMdc
@@ -1602,13 +1607,13 @@ class _HistoryRow extends StatelessWidget {
             semanticLabel: loc?.workoutFixTimesOnSessionLabel ??
                 'Fix the times on this session',
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(LucideIcons.clock, size: 14, color: p.on(C.blue)),
+              Icon(LucideIcons.clock, size: 14, color: p.tint),
               const SizedBox(width: S.x2),
               Flexible(
                 child: Text(loc?.workoutFixTimes ?? 'Fix the times',
                     textAlign: TextAlign.center,
                     style: F.cap.copyWith(
-                        color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                        color: p.tint, fontWeight: FontWeight.w600)),
               ),
             ]),
           ),
@@ -2545,25 +2550,31 @@ class _PastWorkout {
 
 class _WorkoutData {
   final double? weightKg;
+
+  /// Day strain for the seven days ending [weekEnd], today last. Null is a
+  /// day with none.
+  final List<double?> strain7;
+
+  /// Today's planned range (`low`, `high`), when there is a plan.
+  final Map<String, dynamic>? strainTarget;
+
+  /// Today's own totals so far.
+  final double? steps, kcal, kcalTotal;
+  final int stepGoal;
   final _Load? load;
   final String? loadNote;
 
-  /// Daily TRIMP, one slot per calendar day for the seven ending [trimpEnd].
-  /// Null is a day that derived nothing — a hole the painter draws as a hole,
-  /// rather than a value that silently shifts the whole week along.
-  final List<double?> trimp7;
-
   /// The day slot 6 belongs to. Carried so the x labels are read off the same
   /// anchor the buckets were built with, not off a second `DateTime.now()`.
-  final DateTime? trimpEnd;
+  final DateTime? weekEnd;
 
-  /// Kilos moved per day over the SAME seven slots as [trimp7]. Null is a day
+  /// Kilos moved per day over the SAME seven slots as [strain7]. Null is a day
   /// with nothing logged; a bodyweight-only day is also null, because a set
   /// with no `load_kg` has a volume nobody measured — not a volume of zero.
   final List<double?> tonnage7;
 
   /// Vitals only: waking minutes in zones 1–5 per day over the SAME seven
-  /// slots as [trimp7]; null is a day with no zone block. Empty when the
+  /// slots as [strain7]; null is a day with no zone block. Empty when the
   /// setting is off, because nothing else reads it.
   final List<List<int>?> zones7;
 
@@ -2629,10 +2640,15 @@ class _WorkoutData {
 
   const _WorkoutData({
     this.weightKg,
+    this.strain7 = const [],
+    this.strainTarget,
+    this.steps,
+    this.kcal,
+    this.kcalTotal,
+    this.stepGoal = 0,
     this.load,
     this.loadNote,
-    this.trimp7 = const [],
-    this.trimpEnd,
+    this.weekEnd,
     this.tonnage7 = const [],
     this.zones7 = const [],
     this.zonesConfigured,
@@ -2758,12 +2774,31 @@ Future<_WorkoutData> _loadWorkoutData(AppState app,
     // as "today" could be a week old.
     final now = DateTime.now();
     final end = DateTime(now.year, now.month, now.day);
-    var trimp = List<double?>.filled(7, null);
+    // The day itself: strain and its plan, and the totals so far. Today's
+    // strain comes from the same place Today's ring reads it, not from the
+    // stored series, which gains today only when the day derives.
+    var strain7 = List<double?>.filled(7, null);
+    Map<String, dynamic>? strainTarget;
+    double? steps, kcal, kcalTotal;
+    var stepGoal = 0;
     try {
-      trimp = lastSevenDays((await repo.getChart('trimp'))['points'], end);
-    } catch (_) {
-      trimp = List<double?>.filled(7, null);
-    }
+      strain7 = lastSevenDays((await repo.getChart('strain'))['points'], end);
+    } catch (_) {/* no week: the day still draws */}
+    try {
+      final today = await repo.getToday();
+      final daily = today['daily'];
+      double? of(String k) =>
+          daily is Map ? metricOf(daily[k]).value?.toDouble() : null;
+      strain7[6] = of('strain');
+      steps = of('steps');
+      kcal = of('calories');
+      kcalTotal = of('calories_total');
+      stepGoal = (today['step_goal'] as num?)?.toInt() ?? kDefaultStepGoal;
+      final coach = today['coach'];
+      if (coach is Map && coach['strain_target'] is Map) {
+        strainTarget = (coach['strain_target'] as Map).cast<String, dynamic>();
+      }
+    } catch (_) {/* absent is absent */}
 
     // Vitals only: the zone split for the same seven calendar days, each read
     // for exactly its own day. A failed read draws as a hole, like a missing
@@ -2906,7 +2941,7 @@ Future<_WorkoutData> _loadWorkoutData(AppState app,
           ]
         : past;
 
-    // TS-08 — mechanical load, on the same seven slots the TRIMP chart uses.
+    // TS-08 — mechanical load, on the same seven slots the strain bars use.
     // One indexed read per session in the window, in parallel, and only for the
     // window: `strength_set` has no per-week aggregate and this is a handful of
     // rows either way.
@@ -2968,10 +3003,15 @@ Future<_WorkoutData> _loadWorkoutData(AppState app,
 
     return _WorkoutData(
       weightKg: weight,
+      strain7: strain7,
+      strainTarget: strainTarget,
+      steps: steps,
+      kcal: kcal,
+      kcalTotal: kcalTotal,
+      stepGoal: stepGoal,
       load: load,
       loadNote: note,
-      trimp7: trimp,
-      trimpEnd: end,
+      weekEnd: end,
       tonnage7: tonnage7,
       zones7: zones7,
       zonesConfigured: zonesConfigured,

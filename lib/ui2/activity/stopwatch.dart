@@ -221,7 +221,6 @@ class _StopwatchScreenState extends State<StopwatchScreen>
                           ? (l?.stopwatchLap ?? 'Lap')
                           : (l?.stopwatchReset ?? 'Reset'),
                       icon: _running ? LucideIcons.flag : LucideIcons.rotateCcw,
-                      color: C.domMove,
                       soft: true,
                       // Reset only once there is something to clear.
                       onTap: _running ? _lap : (idle ? null : _reset),
@@ -234,7 +233,6 @@ class _StopwatchScreenState extends State<StopwatchScreen>
                           ? (l?.stopwatchStop ?? 'Stop')
                           : (l?.stopwatchStart ?? 'Start'),
                       icon: _running ? LucideIcons.pause : LucideIcons.play,
-                      color: C.domMove,
                       onTap: _toggle,
                     ),
                   ),

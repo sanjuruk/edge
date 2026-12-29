@@ -9,6 +9,10 @@ import 'package:openstrap_edge/ui2/ui2.dart';
 
 import 'support/loading_tabs_repo.dart';
 
+/// Sleep gives the time asleep twice: the headline, and its row against your
+/// usual. Both must show the same night.
+final _headlineAndRow = findsNWidgets(2);
+
 void main() {
   // why: the CI locator mounts both shipped read owners directly, with repository reads held.
   // Extra launch case: the AST inventory needs one named executable proof for both migrations.
@@ -41,7 +45,7 @@ void main() {
       gate.complete(sleep ? {...repo.night(), 'in_bed_min': 500, 'efficiency': .84} : repo.today(),
       );
       await loadingFrames(t);
-      expect(find.text(sleep ? '7h 17m' : '73'), findsOneWidget);
+      expect(find.text(sleep ? '7h 17m' : '73'), sleep ? _headlineAndRow : findsOneWidget);
       final nextKey = sleep ? 'sleep:$loadingOlder' : 'home:$loadingYesterday';
       final next = repo.hold(nextKey);
       selectLoadingDay(t, sleep ? loadingOlder : loadingYesterday);
@@ -50,10 +54,10 @@ void main() {
       expect(next.isCompleted, isFalse);
       expect(find.byWidgetPredicate((w) => w is PendingContent && w.pending), findsWidgets,
       );
-      expect(find.text(sleep ? 'IN BED' : 'Heart rate'), findsOneWidget);
+      expect(find.text(sleep ? 'Time asleep' : 'Heart rate'), findsOneWidget);
       next.complete(sleep ? repo.night(281) : {'readiness': 41});
       await loadingFrames(t);
-      expect(find.text(sleep ? '4h 41m' : '41'), findsOneWidget);
+      expect(find.text(sleep ? '4h 41m' : '41'), sleep ? _headlineAndRow : findsOneWidget);
       await t.pumpWidget(const SizedBox());
     }
   });
@@ -115,7 +119,7 @@ void main() {
         expect(next.isCompleted, isFalse);
         next.complete(repo.night(281));
         await loadingFrames(t);
-        expect(find.text('4h 41m'), findsOneWidget);
+        expect(find.text('4h 41m'), _headlineAndRow);
         await t.pumpWidget(const SizedBox());
       }
     } finally { semantics.dispose(); }
@@ -135,7 +139,7 @@ void main() {
     ) async {
       final repo = LoadingTabsRepo();
       final app = await mountLoadingTab(t, repo, screen());
-      expect(find.text(sleep ? '7h 17m' : '73'), findsOneWidget);
+      expect(find.text(sleep ? '7h 17m' : '73'), sleep ? _headlineAndRow : findsOneWidget);
       final refresh = repo.hold(firstKey);
       app.bumpInsights();
       await loadingFrames(t);
@@ -196,10 +200,10 @@ void main() {
       await t.tap(next);
       await loadingFrames(t);
       expect(repo.reads.length, greaterThan(reads));
-      expect(find.text(sleep ? '7h 17m' : '73'), findsOneWidget);
+      expect(find.text(sleep ? '7h 17m' : '73'), sleep ? _headlineAndRow : findsOneWidget);
       gate.complete(sleep ? repo.night(281) : {'readiness': 41});
       await loadingFrames(t);
-      expect(find.text(sleep ? '7h 17m' : '73'), findsOneWidget);
+      expect(find.text(sleep ? '7h 17m' : '73'), sleep ? _headlineAndRow : findsOneWidget);
     },
     );
 
@@ -266,7 +270,7 @@ void main() {
       expect(find.byType(DayNav), findsOneWidget);
       gate.complete(sleep ? repo.night(281) : {'readiness': 41});
       await loadingFrames(t);
-      expect(find.text(sleep ? '4h 41m' : '41'), findsOneWidget);
+      expect(find.text(sleep ? '4h 41m' : '41'), sleep ? _headlineAndRow : findsOneWidget);
       // Positive controls use the same production action after the query settles.
       await t.tap(action);
       await t.pump();

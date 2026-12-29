@@ -50,6 +50,9 @@ Widget _app(AppState app) => MaterialApp(
       ),
     );
 
+final _waiting =
+    find.byWidgetPredicate((w) => w is PendingContent && w.pending);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -67,7 +70,7 @@ void main() {
     await t.pumpWidget(_app(app));
     await t.pump();
 
-    expect(t.widget<PendingContent>(find.byType(PendingContent)).pending, isTrue);
+    expect(_waiting, findsWidgets);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     // No start tiles to tap with a weight that has not been read yet.
     expect(find.byType(StartCard).hitTestable(), findsNothing);
@@ -75,7 +78,7 @@ void main() {
     await t.tap(find.text('History'));
     await t.pump();
     expect(find.text('No sessions recorded yet').hitTestable(), findsNothing);
-    expect(t.widget<PendingContent>(find.byType(PendingContent)).pending, isTrue);
+    expect(_waiting, findsWidgets);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
@@ -100,7 +103,7 @@ void main() {
     repo.heldRetry = Completer<Map<String, dynamic>>();
     await t.tap(find.text('Try again'));
     await t.pump();
-    expect(t.widget<PendingContent>(find.byType(PendingContent)).pending, isTrue);
+    expect(_waiting, findsWidgets);
     expect(find.text('Activity could not be read'), findsNothing);
     repo.heldRetry!.complete({});
     await t.pumpAndSettle();

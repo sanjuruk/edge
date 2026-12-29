@@ -463,8 +463,6 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
         Surface(
           pad: const EdgeInsets.symmetric(horizontal: S.x4),
           child: MetricRow(
-            LucideIcons.circleDot,
-            C.pink,
             l?.cycleWhatAppliesToYou ?? 'What applies to you',
             _reproDisplayLabel(l, d.reproState),
             sub: d.reproState == null
@@ -480,7 +478,6 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
           BigButton(
             l?.cycleLogPeriodButton ?? 'Log a period start today',
             icon: LucideIcons.calendarPlus,
-            color: C.pink,
             onTap: _logStart,
           ),
           const SizedBox(height: S.x3),

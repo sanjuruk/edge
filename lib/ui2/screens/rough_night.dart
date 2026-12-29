@@ -548,7 +548,6 @@ class _RoughNightCardState extends State<RoughNightCard> {
         BigButton(
           l?.roughNightTellWhatHappened ?? 'Tell it what happened',
           icon: LucideIcons.messageSquarePlus,
-          color: C.indigo,
           soft: true,
           onTap: () => _setAsk('on'),
         )
@@ -601,7 +600,6 @@ class _RoughNightCardState extends State<RoughNightCard> {
           ? (l?.roughNightSaving ?? 'Saving')
           : (l?.roughNightLogIt ?? 'Log it for that night'),
       icon: LucideIcons.check,
-      color: C.domMind,
       onTap: _saving || _picked.isEmpty ? null : _save,
     ),
     const SizedBox(height: S.x3),

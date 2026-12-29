@@ -61,23 +61,22 @@ void main() {
     expect(theme < row && row < workouts, isTrue);
   });
 
-  // The value sits on the same row as the title, so find it within the row.
-  Finder valueOf(String v) => find.descendant(
-      of: find.ancestor(
-          of: find.text('Vitals only'), matching: find.byType(SetRow)),
-      matching: find.text(v));
+  bool? isOn(WidgetTester t) => t
+      .widget<SetRow>(find.ancestor(
+          of: find.text('Vitals only'), matching: find.byType(SetRow)))
+      .toggle;
 
-  testWidgets('shows Off or On with its sub-line, and a tap toggles',
+  testWidgets('is a switch with its sub-line, and a tap toggles',
       (t) async {
     var tapped = false;
     await _pump(t, onTap: () => tapped = true);
-    expect(valueOf('Off'), findsOneWidget);
+    expect(isOn(t), isFalse);
     expect(find.text('Only shows vitals and hides scores. Scores are '
         'still calculated and saved'), findsOneWidget);
     await t.tap(find.text('Vitals only'));
     expect(tapped, isTrue);
 
     await _pump(t, vitalsOnly: true);
-    expect(valueOf('On'), findsOneWidget);
+    expect(isOn(t), isTrue);
   });
 }

@@ -43,10 +43,10 @@ import '../../integrations/oauth_loopback.dart';
 import '../../integrations/openrouter.dart';
 import '../guides/guide_runner.dart' show GuideRunner;
 import '../../state/vitals_only.dart';
+import '../profile/profile.dart' show SetRow;
 import 'coach_figures.dart';
 import 'detail_load.dart';
 import 'home_screen.dart' show go, pad, repoOf;
-import 'metric_detail.dart' show detailLinkRow;
 import 'journal_compose.dart' show OsTextField;
 
 /// The coach's accent. Not a domain colour: the coach reads across all five.
@@ -88,41 +88,6 @@ void openCoach(BuildContext c, {String? ask}) => go(
     coachReadyNow(c)
         ? CoachScreen(initialMessage: ask, startNewSession: ask != null)
         : const CoachSetup());
-
-/// The coach's place in every tab's header, beside the avatar, once there is a
-/// coach to ask. Until then Today's [AskBar] and Profile are the ways to set
-/// one up, and the other tabs do not repeat it.
-class CoachButton extends StatelessWidget {
-  const CoachButton({super.key});
-
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    final l = AppLocalizations.of(c);
-    final ink = p.on(kCoachAccent);
-    if (!coachReady(c)) return const SizedBox.shrink();
-    return Pressable(
-      semanticLabel: l?.homeAskCoach ?? 'Ask the coach',
-      onTap: () => openCoach(c),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
-        decoration: BoxDecoration(color: p.card, borderRadius: R.rPill),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.sparkles, size: 16, color: ink),
-          const SizedBox(width: S.x2),
-          Flexible(
-            // Spoken once, by the label above.
-            child: ExcludeSemantics(
-              child: Text(l?.coachNavTitle ?? 'Coach',
-                  style:
-                      F.cap.copyWith(color: ink, fontWeight: FontWeight.w600)),
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
-}
 
 /// Today's way into the coach: a field-shaped door, and under it questions
 /// built from what the screen shows. A tap on a question sends it; nothing is
@@ -185,27 +150,33 @@ class AskChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
         decoration:
             BoxDecoration(color: p.wash(kCoachAccent), borderRadius: R.rXl),
-        child: Text(question, style: F.cap.copyWith(color: p.ink)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(LucideIcons.sparkles, size: 15, color: p.on(kCoachAccent)),
+          const SizedBox(width: S.x2),
+          Flexible(
+              child: Text(question, style: F.cap.copyWith(color: p.ink))),
+        ]),
       ),
     );
   }
 }
 
-/// A question about the screen it sits on, sent to the coach on tap.
+/// A question about the screen it sits on, sent to the coach on tap. Nothing
+/// until the coach is set up: Today is where setting it up is offered.
 class AskCoachRow extends StatelessWidget {
   final String question;
   const AskCoachRow(this.question, {super.key});
 
   @override
-  Widget build(BuildContext c) => Padding(
-        padding: const EdgeInsets.only(top: S.x3),
-        child: detailLinkRow(
-            c,
-            LucideIcons.sparkles,
-            AppLocalizations.of(c)?.homeAskCoach ?? 'Ask the coach',
-            question,
-            () => openCoach(c, ask: question)),
-      );
+  Widget build(BuildContext c) => coachReady(c)
+      ? Padding(
+          padding: const EdgeInsets.only(top: S.x3),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AskChip(question, onTap: () => openCoach(c, ask: question)),
+          ),
+        )
+      : const SizedBox.shrink();
 }
 
 /// What the Profile row should say under "AI coach", or null when there is no
@@ -1545,7 +1516,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                 const SizedBox(height: S.x5),
                 BigButton(
                   uiText(s, 'Got it'),
-                  color: kCoachAccent,
                   onTap: () => Navigator.of(s).pop(),
                 ),
               ],
@@ -1554,78 +1524,46 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
         ),
       );
 
-  Widget _presetTile(BuildContext c, P p, _Preset preset) {
-    final selected = !_chatgpt && _base.text.trim() == preset.baseUrl;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: S.x2),
-      child: Surface(
-        elevation: 0,
-        color: selected
-            ? p.wash(
-                preset.local ? C.green : kCoachAccent,
-              )
-            : p.card2,
-        onTap: () => setState(() {
-          // BEFORE assigning _base.text: that assignment
-          // fires _onBaseChanged synchronously, which
-          // may set _msg to explain a cleared key —
-          // clearing _msg after it runs would silently
-          // discard that explanation.
-          _msg = null;
-          // A sign-in still out would otherwise land later and switch the
-          // coach back to ChatGPT over this choice.
-          if (_signingIn) _chatgptAuth.cancelSignIn();
-          _chatgpt = false;
-          _base.text = preset.baseUrl;
-          _api = CoachApi.defaultFor(preset.baseUrl);
-          _models = const [];
-          _model = '';
-          _modelPicked = false;
-        }),
-        child: Row(
-          children: [
-            Icon(
-              preset.local
-                  ? LucideIcons.house
-                  : LucideIcons.cloud,
-              size: 17,
-              color: p.on(
-                preset.local ? C.green : kCoachAccent,
-              ),
-            ),
-            const SizedBox(width: S.x3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    preset.label,
-                    style: F.body.copyWith(
-                      color: p.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    preset.sub,
-                    style: F.cap.copyWith(color: p.ink3),
-                  ),
-                ],
-              ),
-            ),
-            if (selected)
-              Icon(
-                LucideIcons.circleCheck,
-                size: 16,
-                color: p.on(preset.local ? C.green : kCoachAccent),
-              ),
-          ],
+  /// One place the model can run. The tick is the choice.
+  Widget _provider(BuildContext c, IconData icon, String title, String sub,
+          bool on, VoidCallback? onTap) =>
+      MergeSemantics(
+        child: Semantics(
+          checked: on,
+          inMutuallyExclusiveGroup: true,
+          child: SetRow(icon, title,
+              sub: sub,
+              trailing: Icon(on ? LucideIcons.check : null,
+                  size: 18, color: P.of(c).tint),
+              onTap: onTap),
         ),
-      ),
-    );
-  }
+      );
 
-  Widget _chatGptCard(BuildContext c, P p) {
+  Widget _presetTile(BuildContext c, _Preset preset) => _provider(
+      c,
+      preset.local ? LucideIcons.house : LucideIcons.cloud,
+      preset.label,
+      preset.sub,
+      !_chatgpt && _base.text.trim() == preset.baseUrl,
+      () => setState(() {
+            // BEFORE assigning _base.text: that assignment
+            // fires _onBaseChanged synchronously, which
+            // may set _msg to explain a cleared key —
+            // clearing _msg after it runs would silently
+            // discard that explanation.
+            _msg = null;
+            // A sign-in still out would otherwise land later and switch the
+            // coach back to ChatGPT over this choice.
+            if (_signingIn) _chatgptAuth.cancelSignIn();
+            _chatgpt = false;
+            _base.text = preset.baseUrl;
+            _api = CoachApi.defaultFor(preset.baseUrl);
+            _models = const [];
+            _model = '';
+            _modelPicked = false;
+          }));
+
+  Widget _chatGptCard(BuildContext c) {
     final chatgpt = c.watch<CoachConfig>().chatgpt;
     final session = chatgpt.session;
     final sub = session == null
@@ -1633,12 +1571,13 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
         : chatgpt.sharing
             ? '${uiText(c, 'Using your ChatGPT plan')} · ${session.email}'
             : '${uiText(c, 'Plan usage not allowed')} · ${session.email}';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: S.x2),
-      child: Surface(
-        elevation: 0,
-        color: _chatgpt ? p.wash(kCoachAccent) : p.card2,
-        onTap: _signingIn
+    return _provider(
+        c,
+        LucideIcons.sparkles,
+        'ChatGPT',
+        sub,
+        _chatgpt,
+        _signingIn
             ? null
             : () {
                 // Selected before a sign-in starts too, so its fields (and the
@@ -1651,27 +1590,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                   _modelPicked = false;
                 });
                 if (!chatgpt.sharing) _signInChatGpt();
-              },
-        child: Row(
-          children: [
-            Icon(LucideIcons.sparkles, size: 17, color: p.on(kCoachAccent)),
-            const SizedBox(width: S.x3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('ChatGPT',
-                      style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600)),
-                  Text(sub, style: F.cap.copyWith(color: p.ink3)),
-                ],
-              ),
-            ),
-            if (_chatgpt)
-              Icon(LucideIcons.circleCheck, size: 16, color: p.on(kCoachAccent)),
-          ],
-        ),
-      ),
-    );
+              });
   }
 
   List<Widget> _chatGptFields(BuildContext c, P p) {
@@ -1691,7 +1610,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
               ? uiText(c, 'Cancel sign-in')
               : uiText(c, 'Continue with ChatGPT'),
           icon: _signingIn ? LucideIcons.x : LucideIcons.logIn,
-          color: kCoachAccent,
           soft: _signingIn,
           onTap: _signingIn ? _chatgptAuth.cancelSignIn : _signInChatGpt,
         ),
@@ -1700,7 +1618,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
         BigButton(
           uiText(c, 'Manage usage'),
           icon: LucideIcons.externalLink,
-          color: kCoachAccent,
           soft: true,
           onTap: () => launchUrl(Uri.parse(kChatGptUsageUrl),
               mode: LaunchMode.externalApplication),
@@ -1852,17 +1769,15 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     ],
                     if (!_apple) Section(
                       l?.coachWhereModelRuns ?? 'Where the model runs',
-                      Column(
-                        children: [
+                      RowGroup([
                           // After the local presets: they are the only option
                           // where the data never leaves the user's control.
                           for (final preset in _presets(c).where((x) => x.local))
-                            _presetTile(c, p, preset),
-                          _chatGptCard(c, p),
+                            _presetTile(c, preset),
+                          _chatGptCard(c),
                           for (final preset in _presets(c).where((x) => !x.local))
-                            _presetTile(c, p, preset),
-                        ],
-                      ),
+                            _presetTile(c, preset),
+                      ]),
                     ),
                     const SizedBox(key: CoachSetup.providerDetailsDivider),
                     if (_apple)
@@ -1870,7 +1785,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     else if (_chatgpt)
                       ..._chatGptFields(c, p)
                     else ...[
-                      const SizedBox(height: S.x2),
+                      const SizedBox(height: S.x4),
                       OsTextField(
                         fieldKey: CoachSetup.baseUrlKey,
                         controller: _base,
@@ -1956,7 +1871,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                         BigButton(
                           uiText(c, 'Sign in with OpenRouter'),
                           icon: LucideIcons.logIn,
-                          color: kCoachAccent,
                           soft: true,
                           onTap: _loading ? null : _signInOpenRouter,
                         ),
@@ -2000,7 +1914,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     BigButton(
                       _loading ? (l?.coachAsking ?? 'Asking…') : (l?.coachListModels ?? 'List models'),
                       icon: LucideIcons.refreshCw,
-                      color: kCoachAccent,
                       soft: true,
                       onTap: _loading ||
                               (_chatgpt &&
@@ -2093,7 +2006,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     BigButton(
                       l?.actionSave ?? 'Save',
                       icon: LucideIcons.check,
-                      color: kCoachAccent,
                       onTap: _save,
                     ),
                     ], // end of the bring-your-own-model fields
@@ -2177,7 +2089,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
             BigButton(
               uiText(s, 'OpenAI Terms of Use'),
               icon: LucideIcons.externalLink,
-              color: kCoachAccent,
               soft: true,
               onTap: () => launchUrl(Uri.parse(kOpenAiTermsUrl),
                   mode: LaunchMode.externalApplication),
@@ -2186,7 +2097,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
             BigButton(
               uiText(s, 'OpenAI Usage Policies'),
               icon: LucideIcons.externalLink,
-              color: kCoachAccent,
               soft: true,
               onTap: () => launchUrl(Uri.parse(kOpenAiUsagePoliciesUrl),
                   mode: LaunchMode.externalApplication),
@@ -2194,7 +2104,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
             const SizedBox(height: S.x5),
             BigButton(
               uiText(s, 'I’ve read them, continue'),
-              color: kCoachAccent,
               onTap: () => Navigator.of(s).pop(true),
             ),
             const SizedBox(height: S.x3),

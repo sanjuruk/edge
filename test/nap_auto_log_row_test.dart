@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openstrap_edge/ui2/profile/profile.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/ui2/screens/detected_activities.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,13 +16,13 @@ void main() {
     await t.pumpWidget(
       const MaterialApp(home: Scaffold(body: NapAutoLogRow())),
     );
-    expect(find.text('Off'), findsOneWidget);
+    expect(t.widget<OnOffSwitch>(find.byType(OnOffSwitch)).on, isFalse);
     expect(Prefs.getInt(Prefs.napAutoLogSinceSec, 0), 0);
 
     final before = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     await t.tap(find.text('Log clear naps automatically'));
     await t.pump();
-    expect(find.text('On'), findsOneWidget);
+    expect(t.widget<OnOffSwitch>(find.byType(OnOffSwitch)).on, isTrue);
     expect(
       Prefs.getInt(Prefs.napAutoLogSinceSec, 0),
       greaterThanOrEqualTo(before),
@@ -29,7 +30,7 @@ void main() {
 
     await t.tap(find.text('Log clear naps automatically'));
     await t.pump();
-    expect(find.text('Off'), findsOneWidget);
+    expect(t.widget<OnOffSwitch>(find.byType(OnOffSwitch)).on, isFalse);
     expect(Prefs.getInt(Prefs.napAutoLogSinceSec, 0), 0);
   });
 }

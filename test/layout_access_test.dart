@@ -174,12 +174,12 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Activity: start, then training load, then steps and food',
+  testWidgets('Activity: start, then steps and food, then training load',
       (t) async {
     await _pump(t, const WorkoutScreen());
     double y(String s) => t.getTopLeft(find.text(s).first).dy;
-    expect(y('Start a session'), lessThan(y('Training load')));
-    expect(y('Training load'), lessThan(y('Steps and food')));
+    expect(y('Start a session'), lessThan(y('Steps and food')));
+    expect(y('Steps and food'), lessThan(y('Training load')));
     await t.pumpWidget(const SizedBox());
   });
 

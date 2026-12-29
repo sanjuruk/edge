@@ -339,15 +339,24 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
   }
 
   /// The day's score, in the ring Recovery leads with.
-  Widget _score(P p, AppLocalizations? l, double strain) => Surface(
-        child: Center(
-          child: SizedBox.square(
+  Widget _score(P p, AppLocalizations? l, double strain) {
+    // Large text gets the ring for the number alone, and the unit under it.
+    final large = bigText(context);
+    final unit = Text(l?.homeStrainOf21 ?? 'of 21',
+        style: F.cap.copyWith(color: p.ink3));
+    return Surface(
+        child: Column(children: [
+          SizedBox.square(
             dimension: 150,
             child: Stack(alignment: Alignment.center, children: [
               CustomPaint(
                 size: const Size.square(150),
                 painter: Ring((strain / 21).clamp(0, 1), p.mark(C.purple),
-                    p.track, stroke: 14, t: animate(context, 1)),
+                    p.track,
+                    stroke: 14,
+                    t: animate(context, 1),
+                    solid: true,
+                    background: p.card),
               ),
               Padding(
                 padding: const EdgeInsets.all(S.x6),
@@ -356,15 +365,16 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Figure(displayFixed(strain, 1),
                         style: F.n48.copyWith(color: p.ink)),
-                    Text(l?.homeStrainOf21 ?? 'of 21',
-                        style: F.cap.copyWith(color: p.ink3)),
+                    if (!large) unit,
                   ]),
                 ),
               ),
             ]),
           ),
-        ),
+          if (large) ...[const SizedBox(height: S.x2), unit],
+        ]),
       );
+  }
 
   // ── the curve ────────────────────────────────────
   List<Widget> _trace(P p, AppLocalizations? l, DayStrainData d) {

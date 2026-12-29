@@ -210,7 +210,7 @@ void main() { group('R5-1a a target under the top chrome is out of view', () {
       } expect(first.dx, lessThanOrEqualTo(S.x4 + 1), reason: 'at the right edge, inside the card\'s padding'); });
     testWidgets('R5-5: Exit is in the accent colour in every state, not grey', (t) async { for (final e in models.entries) {
         final m = await pumpCard(t, e.value.$1, withBack: e.value.$2); final p = P.of(t.element(find.byKey(GuideStepCard.cardKey)));
-        expect(m.ink, p.on(C.blue), reason: '"${e.key}": Exit uses the accent the card\'s other links use'); expect(m.ink, isNot(p.ink2), reason: '"${e.key}": not grey'); } });
+        expect(m.ink, p.tint, reason: '"${e.key}": Exit uses the accent the card\'s other links use'); expect(m.ink, isNot(p.ink2), reason: '"${e.key}": not grey'); } });
     // WHY: CLS. Opening "Don't see it?" grows the card; Exit must not move on the screen.
     // catches: a card that grows downward, or from the top, pushing Exit.
     testWidgets('R5-5: opening "Don\'t see it?" on the overlay does not move Exit', (t) async { await pumpLiveStage(t); await _settle(t);

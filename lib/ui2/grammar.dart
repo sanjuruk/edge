@@ -403,8 +403,8 @@ class ChartPanelCell {
 
 /// ── CHART PANEL ── what a chart reads at one instant, always on screen ────
 ///
-/// An inset box under the chart that is there at rest (`LATEST · <day>`, the
-/// newest reading) and while a finger is on the chart (`SELECTED · <day>`), so
+/// An inset box under the chart that is there at rest (`Latest · <day>`, the
+/// newest reading) and while a finger is on the chart (`Selected · <day>`), so
 /// the chart never changes height under the thumb and nothing is readable only
 /// while it is held. Every series is listed with its value at that instant; a
 /// series with nothing there reads a dash — never a neighbour's value, never an
@@ -413,15 +413,15 @@ class ChartPanelCell {
 /// One semantic owner at a time. While a finger is on the chart the slider
 /// ([Scrubber.describe]) speaks the whole selected reading, so the caption and
 /// the cells are excluded. At rest the slider has nothing selected, so the
-/// panel speaks the LATEST reading itself: the caption and every cell as one
-/// `LATEST · <day>, label value, …` node. Either way each shown value is
+/// panel speaks the Latest reading itself: the caption and every cell as one
+/// `Latest · <day>, label value, …` node. Either way each shown value is
 /// spoken once. What the slider does not say is spoken here always: each of
 /// [stats] as one `label value` node, and [onOpen] as an `Open <day>` button.
 class ChartPanel extends StatelessWidget {
   /// The caption's time: a day or a clock time. Null reads a dash.
   final String? time;
 
-  /// A finger is on the chart: SELECTED, with a border and caption in [color].
+  /// A finger is on the chart: Selected, with a border and caption in [color].
   final bool scrubbed;
 
   /// The series colour for the caption and the border while [scrubbed].
@@ -452,6 +452,10 @@ class ChartPanel extends StatelessWidget {
   /// not change size between days with and without one.
   final bool reserveNote;
 
+  /// Drawn at rest in place of the reading, for a chart whose newest value is
+  /// not worth a line. The reading keeps its space, so a touch moves nothing.
+  final String? hint;
+
   const ChartPanel({
     super.key,
     required this.time,
@@ -464,6 +468,7 @@ class ChartPanel extends StatelessWidget {
     this.openLabel,
     this.note,
     this.reserveNote = false,
+    this.hint,
   });
 
   static const panelKey = ValueKey('chart-panel');
@@ -482,20 +487,23 @@ class ChartPanel extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final big = cells.length == 1;
-    // Container counts the border as padding; take it off so a scrub moves
-    // nothing inside the panel.
-    final inset = scrubbed ? _border : 0.0;
+    // A line under the chart, not a box in the card: the chart is the picture
+    // and this is its caption. The line takes the series' color while a finger
+    // is down, and nothing moves.
     final panel = Container(
       key: panelKey,
       decoration: BoxDecoration(
-        color: p.card2,
-        borderRadius: R.rMd,
-        border: scrubbed ? Border.all(color: color, width: _border) : null,
+        border: Border(
+            top: BorderSide(
+                color: scrubbed
+                    ? color
+                    : hint == null
+                        ? p.line
+                        : p.line.withValues(alpha: 0),
+                width: _border)),
       ),
-      padding: EdgeInsets.symmetric(
-          horizontal: S.x3 - inset, vertical: S.x2 - inset,
-      ),
-      child: Column(
+      padding: const EdgeInsets.symmetric(vertical: S.x2),
+      child: _hinted(p, Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -541,7 +549,7 @@ class ChartPanel extends StatelessWidget {
             ),
           ],
         ],
-      ),
+      )),
     );
     if (onOpen == null) return panel;
     return Semantics(
@@ -559,6 +567,19 @@ class ChartPanel extends StatelessWidget {
     );
   }
 
+  Widget _hinted(P p, Widget reading) => hint == null || scrubbed
+      ? reading
+      : Stack(alignment: AlignmentDirectional.centerStart, children: [
+          Visibility(
+            visible: false,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: reading,
+          ),
+          Text(hint!, style: F.cap.copyWith(color: p.ink3)),
+        ]);
+
   /// What a screen reader says for a value that was not recorded.
   static String _none(BuildContext c) =>
       AppLocalizations.of(c)?.metricDetailNoRecordLabel ?? 'No record';
@@ -568,7 +589,7 @@ class ChartPanel extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final none = _none(c);
     final reading = [
-      '${l?.chartPanelLatest ?? 'LATEST'} · ${time ?? absent}',
+      '${l?.chartPanelLatest ?? 'Latest'} · ${time ?? absent}',
       for (final x in cells) '${x.label} ${x.value ?? none}',
     ].join(', ');
     return (note ?? '').isEmpty ? reading : '$reading · $note';
@@ -576,10 +597,10 @@ class ChartPanel extends StatelessWidget {
 
   Widget _caption(BuildContext c, P p) {
     final l = AppLocalizations.of(c);
-    final latest = l?.chartPanelLatest ?? 'LATEST';
-    final selected = l?.chartPanelSelected ?? 'SELECTED';
-    final measure = F.over.copyWith(fontWeight: FontWeight.w700);
-    final style = measure.copyWith(color: scrubbed ? color : p.ink2);
+    final latest = l?.chartPanelLatest ?? 'Latest';
+    final selected = l?.chartPanelSelected ?? 'Selected';
+    const measure = F.cap;
+    final style = measure.copyWith(color: scrubbed ? color : p.ink3);
     final scaler = MediaQuery.textScalerOf(c);
     final dir = Directionality.of(c);
     final now = time ?? absent;
@@ -635,7 +656,7 @@ class ChartPanel extends StatelessWidget {
     final tp = TextPainter(
       text: TextSpan(
           text: absent,
-          style: (big ? F.n34 : F.cap).copyWith(
+          style: (big ? F.n24 : F.cap).copyWith(
               fontWeight: big ? FontWeight.w700 : FontWeight.w600,
               fontFeatures: const [FontFeature.tabularFigures()],
         ),
@@ -647,7 +668,9 @@ class ChartPanel extends StatelessWidget {
     tp.dispose();
     final rtl = Directionality.of(c) == TextDirection.rtl;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      // One value sits on its label's line; several sit under their labels.
+      crossAxisAlignment:
+          big ? CrossAxisAlignment.center : CrossAxisAlignment.end,
       children: [
         Expanded(child: child),
         const SizedBox(width: S.x2),
@@ -715,7 +738,7 @@ class ChartPanel extends StatelessWidget {
 
   Widget _cell(BuildContext c, P p, ChartPanelCell cell, {bool big = false}) {
     final present = cell.value != null;
-    final style = (big ? F.n34 : F.cap).copyWith(
+    final style = (big ? F.n24 : F.cap).copyWith(
         color: present ? (cell.valueColor ?? p.ink) : p.ink3,
         fontWeight: big ? FontWeight.w700 : FontWeight.w600,
         fontFeatures: const [FontFeature.tabularFigures()],
@@ -728,57 +751,67 @@ class ChartPanel extends StatelessWidget {
     )..layout();
     final height = tp.height;
     tp.dispose();
+    final swatch = cell.color == null && !cell.reserveSwatch
+        ? null
+        : SizedBox(
+            width: 9,
+            height: 9,
+            child: cell.color == null
+                ? null
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: cell.color,
+                      border: Border.all(color: p.line, width: .5),
+                    ),
+                  ),
+          );
+    // A label is a constant, so it wraps rather than clipping.
+    final label = Text(cell.label,
+        style: F.cap.copyWith(color: big ? p.ink2 : p.ink3));
+    final value = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height),
+      child: Row(
+          key: big ? valueKey : null,
+          mainAxisAlignment:
+              big ? MainAxisAlignment.end : MainAxisAlignment.start,
+          children: [
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                // Figures are large. A word ("Above usual") reads as text.
+                child: Text(cell.value ?? absent,
+                    maxLines: 1,
+                    style: big && present && !cell.value!.contains(RegExp(r'\d'))
+                        ? style.merge(F.body.copyWith(
+                            color: style.color, fontWeight: FontWeight.w600))
+                        : style),
+              ),
+            ),
+          ]),
+    );
+    // One value: name on the left, number on the right, like every row.
+    if (big) {
+      return Row(children: [
+        if (swatch != null) ...[swatch, const SizedBox(width: S.x2)],
+        Expanded(child: label),
+        const SizedBox(width: S.x2),
+        Expanded(child: value),
+      ]);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (cell.color != null || cell.reserveSwatch) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 2.5),
-              child: SizedBox(
-                width: 9,
-                height: 9,
-                child: cell.color == null
-                    ? null
-                    : DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: cell.color,
-                          border: Border.all(color: p.line, width: .5),
-                        ),
-                      ),
-              ),
-            ),
+          if (swatch != null) ...[
+            Padding(padding: const EdgeInsets.only(top: 4), child: swatch),
             const SizedBox(width: S.x1),
           ],
-          // A label is a constant, so it wraps rather than clipping.
-          Expanded(
-            child: Text(cell.label,
-                style: F.over.copyWith(
-                    color: p.ink3, fontWeight: FontWeight.w600,
-                ),
-              ),
-          ),
-        ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: height),
-            child: Row(key: big ? valueKey : null, children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(cell.value ?? absent, maxLines: 1, style: style,
-                    ),
-                ),
-              ),
-            ],
-            ),
-          ),
-        ),
+          Expanded(child: label),
+        ]),
+        Padding(padding: const EdgeInsets.only(top: 2), child: value),
       ],
     );
   }
@@ -863,51 +896,52 @@ class Section extends StatelessWidget {
 
   Widget _section(BuildContext c) {
     final p = P.of(c);
+    final large = bigText(c);
+    final heading = Text(
+      title,
+      style: F.head.copyWith(color: p.ink),
+      maxLines: wrapTitle ? null : 2,
+      overflow: wrapTitle ? TextOverflow.visible : TextOverflow.ellipsis,
+    );
+    final link = action == null
+        ? null
+        : Pressable(
+            onTap: onAction,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: large ? 0 : S.x2),
+              child: Text(
+                action!,
+                style: F.cap.copyWith(
+                  color: p.tint,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: large ? 3 : 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(S.x1, S.x5, S.x1, S.x2),
-          child: Row(
-            // spaceBetween owns the gap, so the action sits on the right edge
-            // however short the title is. Previously the title was Expanded
-            // and the action Flexible — both default to flex: 1, so they split
-            // the row 50/50 and the action started at the midpoint instead of
-            // being anchored. Making the action a plain child fixes the anchor
-            // but overflows on a long title, so the TITLE is the half that
-            // gives: Flexible, two lines, ellipsised.
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  title,
-                  style: F.head.copyWith(color: p.ink),
-                  maxLines: wrapTitle ? null : 2,
-                  overflow: wrapTitle
-                      ? TextOverflow.visible
-                      : TextOverflow.ellipsis,
+          // Large text puts the action under the title: side by side, one of
+          // them was cut.
+          child: large
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [heading, ?link],
+                )
+              // spaceBetween owns the gap, so the action sits on the right edge
+              // however short the title is. The TITLE is the half that gives:
+              // Flexible, two lines, ellipsised.
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(child: heading),
+                    if (link != null) Flexible(child: link),
+                  ],
                 ),
-              ),
-              if (action != null)
-                Flexible(
-                  child: Pressable(
-                    onTap: onAction,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: S.x2),
-                      child: Text(
-                        action!,
-                        style: F.cap.copyWith(
-                          color: p.on(C.blue),
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
         ),
         child,
       ],
@@ -1831,7 +1865,7 @@ class StatusCard extends StatelessWidget {
             const SizedBox(height: S.x3),
             _Cta(
               presentationText(AppLocalizations.of(c), fix),
-              p.on(C.blue),
+              p.tint,
               arrow: onFix != null,
             ),
           ],
@@ -1928,107 +1962,24 @@ class DeepDiveCard extends StatelessWidget {
 
 // ══════════════════ ROWS — for lists, not cards ══════════════════
 
-/// Which way is good news for THIS metric.
-///
-/// Resting heart rate falling is good, HRV rising is good, and skin
-/// temperature moving is neither — it is a deviation signal, and calling a
-/// rise "worse" would be a claim this project does not make. Metrics with no
-/// settled direction get [neither] and an arrow with no hue: the direction is
-/// still stated, the judgement is not invented.
-enum Rising { good, bad, neither }
-
-/// Which way a series is going, or null when there is no basis for saying.
-enum Trend { rising, falling, steady }
-
-/// The direction of the newest few days against the ones before them.
-///
-/// THE RULE, so it is one rule and not a feeling: the mean of the newest 3
-/// recorded values against the mean of up to 14 before them, and the move
-/// only counts as a direction if it clears HALF A STANDARD DEVIATION of that
-/// baseline (Cohen's small effect, 1988). Inside that, a day-to-day wobble
-/// and a trend look identical, and an arrow would be pointing at a coin flip
-/// — so it reads [Trend.steady].
-///
-/// Null is a different answer from steady: fewer than 3 + 4 recorded values
-/// is not a weak comparison, it is no comparison, and the row draws nothing
-/// rather than a flat arrow that would read as a measured "no change".
-///
-/// A baseline with zero spread (a quantized series that really did sit still)
-/// does NOT abstain — any move off it is a real move. Abstaining on a zero
-/// spread is the readiness bug this codebase has already paid for once.
-Trend? trendOf(List<double?> series) {
-  final v = [
-    for (final x in series)
-      if (x != null && x.isFinite) x,
-  ];
-  const recentN = 3, baseMax = 14, baseMin = 4;
-  if (v.length < recentN + baseMin) return null;
-  double mean(Iterable<double> l) =>
-      l.fold<double>(0, (a, b) => a + b) / l.length;
-  final recent = v.sublist(v.length - recentN);
-  final base = v.sublist(
-      math.max(0, v.length - recentN - baseMax), v.length - recentN,
-  );
-  final mb = mean(base);
-  final delta = mean(recent) - mb;
-  final sd = math.sqrt(
-      base.map((x) => (x - mb) * (x - mb)).fold<double>(0, (a, b) => a + b) /
-          (base.length - 1),
-  );
-  if (delta.abs() <= 0.5 * sd) return Trend.steady;
-  return delta > 0 ? Trend.rising : Trend.falling;
-}
-
-/// Whether this move is good news — hue only, never direction.
-///
-/// Steady is not good or bad news, and a metric with no settled direction has
-/// no news at all: both draw in ink.
-Color _trendHue(P p, Trend trend, Rising rising) {
-  if (trend == Trend.steady || rising == Rising.neither) return p.ink3;
-  final good = (trend == Trend.rising) == (rising == Rising.good);
-  return good ? p.on(C.green) : p.on(C.orange);
-}
-
-/// What the arrow says, in words, for the screen reader — including the case
-/// where there is no arrow, so an empty slot is not a silent hole.
-String _trendWord(Trend? t) => switch (t) {
-      Trend.rising => 'trending up',
-      Trend.falling => 'trending down',
-      Trend.steady => 'steady',
-      null => 'no trend yet, not enough days recorded',
-    };
-
-/// A metric in a list: name → value → trend.
+/// A metric in a list: name, where it sits against your usual, and the value.
 class MetricRow extends StatelessWidget {
-  final IconData icon;
-  final Color color;
   final String name, sub, value, unit;
 
-  /// DENSE — one slot per calendar day, `null` for a day with no record. A
-  /// compacted list draws a gap as continuity.
-  ///
-  /// Read for a DIRECTION, not drawn: the trailing slot used to hold a 52 pt
-  /// sparkline, which at that size showed a shape nobody could read a number
-  /// off. See [trendOf] for what counts as a direction.
-  final List<double?> series;
-
-  /// Which way is good news here. Defaults to [Rising.neither] — a caller that
-  /// has not said gets a direction and no judgement, never a guess.
-  final Rising rising;
+  /// The reading on its own range. Null draws no track: a row with no usual
+  /// range yet says nothing about one.
+  final UsualMark? usual;
 
   final String? status;
   final VoidCallback? onTap;
 
   const MetricRow(
-    this.icon,
-    this.color,
     this.name,
     this.value, {
     super.key,
     this.sub = '',
     this.unit = '',
-    this.series = const [],
-    this.rising = Rising.neither,
+    this.usual,
     this.status,
     this.onTap,
   });
@@ -2036,23 +1987,33 @@ class MetricRow extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
+    final l = AppLocalizations.of(c);
     final displayUnit = uiText(c, unit);
+    final usual = this.usual;
+    // Inside the range the track says it; the words are for what left it.
+    final out = usual != null && usual.side != Side.inside;
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           name,
           style: F.body.copyWith(color: p.ink),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          maxLines: bigText(c) ? null : 2,
+          overflow: bigText(c) ? null : TextOverflow.ellipsis,
         ),
-        if (sub.isNotEmpty) Text(sub, style: F.over.copyWith(color: p.ink3)),
+        if (out)
+          Text(usual.words(l),
+              style: F.cap.copyWith(
+                  color: usual.rising == Rising.neither
+                      ? p.ink3
+                      : usual.ink(p))),
+        if (sub.isNotEmpty) Text(sub, style: F.cap.copyWith(color: p.ink3)),
       ],
     );
     final big = bigText(c);
     final valueText = Text(
       value,
-      style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
+      style: F.n17.copyWith(color: p.ink, fontWeight: FontWeight.w600),
       // At large text the value has a line of its own (see below), and a
       // value that is a WORD ('What applies to you' → a phrase) can still be
       // wider than that line. It wraps there rather than overflowing the row.
@@ -2061,73 +2022,46 @@ class MetricRow extends StatelessWidget {
     );
     final amount = Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        // NOT Flexible on the one-line row. Sharing the row's flex with the
-        // name gave the value a quarter of the width and no more, so
-        // 'Respiratory rate' shipped reading `1… br/min` — a truncated
-        // measurement, which this row is supposed to never do. It is the name
-        // that gives way there. On the large-text layout the value is alone
-        // on its line, so flexing there only lets a too-long one wrap.
+        // NOT Flexible on the one-line row: a truncated measurement is the one
+        // thing this row must never show, so it is the name that gives way.
         if (big) Flexible(child: valueText) else valueText,
         if (unit.isNotEmpty) ...[
           const SizedBox(width: 2),
-          Text(displayUnit, style: F.over.copyWith(color: p.ink3)),
+          Text(displayUnit, style: F.cap.copyWith(color: p.ink3)),
         ],
       ],
     );
-    // `status` is a word — 'ON TRACK' needs 92 pt at 1.0× and was being
-    // silently clipped inside a 52 pt box before any scaling at all — so it
-    // gets measured space rather than the arrow's fixed slot.
-    final trend = trendOf(series);
-    // NO ARROW AND NO EXPLANATION IN THE ROW: a metric with too little history
-    // has nothing to say here, and a horizontal arrow would say "no change",
-    // which is a measurement it has not made. The reason goes to the screen
-    // reader and the row stays quiet — see [_trendWord].
-    final trailing = status != null
-        ? Text(
+    final said = status == null
+        ? null
+        : Text(
             status!,
-            style: F.over.copyWith(color: p.on(C.green)),
+            style: F.cap
+                .copyWith(color: p.on(C.green), fontWeight: FontWeight.w600),
             textAlign: TextAlign.end,
-          )
-        : trend == null
-        ? const SizedBox.shrink()
-        : Icon(
-            switch (trend) {
-              Trend.rising => LucideIcons.arrowUpRight,
-              Trend.falling => LucideIcons.arrowDownRight,
-              Trend.steady => LucideIcons.arrowRight,
-            },
-            size: 18,
-            // THE GLYPH CARRIES THE DIRECTION and the hue only carries the
-            // judgement, because roughly one man in twelve cannot read the
-            // hue at all. Green/orange is the pair TrendCard already spends on
-            // this judgement — red in this system is the heart's category
-            // colour, not a verdict.
-            color: _trendHue(p, trend, rising),
           );
     return Pressable(
       onTap: onTap,
-      // WHAT THE ROW SHOWS IS WHAT IT SAYS. `status` REPLACES the arrow in the
-      // trailing slot, so announcing the trend under it described a glyph that
-      // is not on screen — a row reading 'ON TRACK' told a screen reader
-      // 'trending up'.
-      semanticLabel:
-          '$name, $value $displayUnit ${status ?? uiText(c, _trendWord(trend))}'
-              .replaceAll(RegExp(r'\s+'), ' ')
-              .trim(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: S.x2),
-        child: big
-            // A dense row cannot stay one line at accessibility sizes without
-            // truncating the measurement, and a truncated measurement is worse
-            // than a taller row.
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, size: 18, color: p.on(color)),
-                  const SizedBox(width: S.x3),
+      // WHAT THE ROW SHOWS IS WHAT IT SAYS, in words where it draws.
+      semanticLabel: [
+        name,
+        '$value $displayUnit'.trim(),
+        ?status,
+        if (usual != null) usual.words(l),
+        if (sub.isNotEmpty) sub,
+      ].join(', '),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: S.x2),
+          child: big
+              // A dense row cannot stay one line at accessibility sizes without
+              // truncating the measurement, and a truncated measurement is
+              // worse than a taller row.
+              ? Row(children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2138,38 +2072,69 @@ class MetricRow extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: S.x3,
                           runSpacing: S.x1,
-                          children: [amount, trailing],
+                          children: [
+                            amount,
+                            if (usual != null) UsualTrack(usual),
+                            ?said,
+                          ],
                         ),
                       ],
                     ),
                   ),
-                ],
-              )
-            // THE ROW RULE, and it holds for every label→value row in the app:
-            // the name is the only flexible part, so the measurement keeps its
-            // natural width and every row in a list ends on one right edge.
-            // Two flex children split the width by ratio instead, which left
-            // each value block starting and ending at its own x — a column of
-            // readings that did not read as a column.
-            : Row(
-                children: [
-                  Icon(icon, size: 18, color: p.on(color)),
-                  const SizedBox(width: S.x3),
+                ])
+              // THE ROW RULE, and it holds for every label→value row in the
+              // app: the name is the only flexible part, so the measurement
+              // keeps its natural width and every row in a list ends on one
+              // right edge. With a track the value has a least width, so the
+              // tracks of a list stand in one column too.
+              : Row(children: [
                   Expanded(child: title),
                   const SizedBox(width: S.x2),
-                  amount,
-                  const SizedBox(width: S.x3),
-                  trailing,
-                ],
-              ),
+                  if (usual != null) ...[
+                    UsualTrack(usual),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 96),
+                      child: Padding(
+                        padding:
+                            const EdgeInsetsDirectional.only(start: S.x3),
+                        child: amount,
+                      ),
+                    ),
+                  ] else
+                    amount,
+                  if (said != null) ...[const SizedBox(width: S.x3), said],
+                ]),
+        ),
       ),
     );
   }
 }
 
+/// Rows that belong together: one card, a hairline between each. THE list of
+/// this app, so no screen draws its own.
+class RowGroup extends StatelessWidget {
+  final List<Widget> rows;
+  const RowGroup(this.rows, {super.key});
+
+  @override
+  Widget build(BuildContext c) => rows.isEmpty
+      ? const SizedBox.shrink()
+      : Surface(
+          pad: const EdgeInsets.symmetric(horizontal: S.x4),
+          child: Column(children: [
+            for (final (i, row) in rows.indexed) ...[
+              if (i > 0) Divider(color: P.of(c).line, height: 1),
+              row,
+            ],
+          ]),
+        );
+}
+
 /// Related numbers that belong on one line, not in four cards.
 class InlineMetrics extends StatelessWidget {
-  final List<(String, String, Color)> items;
+  /// Label, value, and the value's color when it is a series on a chart (null
+  /// is plain ink).
+  final List<(String, String, Color?)> items;
   final Object? section;
   final bool pending;
   final bool refreshing;
@@ -2207,7 +2172,8 @@ class InlineMetrics extends StatelessWidget {
                     query: query,
                     pending: pending, child: Figure(
                     e.$2,
-                    style: F.n17.copyWith(color: p.on(e.$3)),
+                    style: F.n17.copyWith(
+                        color: e.$3 == null ? p.ink : p.on(e.$3!)),
                     maxLines: 1,
                   ),
                   ),
@@ -2648,7 +2614,7 @@ Future<bool> confirmRemove(
             BigButton(
               uiText(s, remove),
               icon: LucideIcons.trash2,
-              color: C.red,
+              danger: true,
               onTap: () => Navigator.of(s).pop(true),
             ),
             const SizedBox(height: S.x3),
@@ -2740,7 +2706,6 @@ class SubTabs extends StatefulWidget {
   final List<String> items;
   final int index;
   final ValueChanged<int> onTap;
-  final Color color;
 
   /// Indices that are shown but not tappable — a device that physically cannot
   /// supply this metric (final-plan §6.3). Drawn, because an option that
@@ -2753,7 +2718,6 @@ class SubTabs extends StatefulWidget {
     this.index,
     this.onTap, {
     super.key,
-    this.color = C.green,
     this.disabled = const {},
   });
 
@@ -2822,7 +2786,6 @@ class _SubTabsState extends State<SubTabs> {
     final items = widget.items;
     final index = widget.index;
     final disabled = widget.disabled;
-    final color = widget.color;
     return SizedBox(
       height: MediaQuery.textScalerOf(c).scale(S.tap),
       // The fifth tab is off the edge on every phone we ship to — at 360 pt
@@ -2871,21 +2834,21 @@ class _SubTabsState extends State<SubTabs> {
                           // `on == false` and render exactly like a selectable-but-
                           // unselected one — transparent, same ink — so the user
                           // tapped it and nothing happened. An inert `card2` slot
-                          // reads as filled-but-dead against both the accent wash of
+                          // reads as filled-but-dead against both the ink fill of
                           // the active pill and the empty ground of a live one, and
                           // `ink3` is solved for 4.5:1 ON `card2` (see theme.dart), so
                           // this cue costs no contrast the way dimming would.
                   color: off
                       ? p.card2
                       : on
-                          ? p.wash(color)
+                          ? p.ink
                           : const Color(0x00000000),
                   borderRadius: R.rPill,
                 ),
                 child: Text(
                   items[i],
                   style: F.cap.copyWith(
-                    color: on ? p.on(color) : p.ink3,
+                    color: on ? p.bg : p.ink3,
                     fontWeight: on ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
@@ -2929,41 +2892,74 @@ class ScreenTitle extends StatelessWidget {
   }
 }
 
-/// The top of every tab: its name on the left, the coach and the profile on
-/// the right. One widget, so the buttons keep one place when the tab changes;
-/// the list under it must add no top padding of its own.
+/// The top of every tab: its name and the day on the left, the controls on the
+/// right. One widget, so they keep one place when the tab changes; the list
+/// under it must add no top padding of its own.
 ///
-/// [status] is one quiet line under the name. Its height is the same whatever
-/// it says, so news about the band never moves the page.
+/// [sub] is the day. With [onTap] the name and the day are one button.
+/// [status] is one quiet line under both. Its height is the same whatever it
+/// says, so news about the band never moves the page.
 class TabHeader extends StatelessWidget {
   final String title;
   final Widget actions;
+  final String? sub;
+  final VoidCallback? onTap;
+
+  /// What a screen reader says for the button.
+  final String? tapLabel;
   final Widget? status;
-  const TabHeader(this.title, {super.key, required this.actions, this.status});
+  const TabHeader(this.title,
+      {super.key,
+      required this.actions,
+      this.sub,
+      this.onTap,
+      this.tapLabel,
+      this.status});
 
   @override
   Widget build(BuildContext c) {
-    final name = Semantics(
-      header: true,
-      child: Text(title,
-          maxLines: bigText(c) ? null : 1,
-          style: F.t1.copyWith(color: P.of(c).ink)),
-    );
+    final p = P.of(c);
+    final big = bigText(c);
+    Widget text = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(title,
+                maxLines: big ? null : 1, style: F.t1.copyWith(color: p.ink)),
+          ),
+          if (sub case final sub?)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(
+                child: Text(sub,
+                    maxLines: big ? null : 1,
+                    style: F.cap.copyWith(color: p.ink3)),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: S.x1),
+                Icon(LucideIcons.chevronDown, size: 14, color: p.ink3),
+              ],
+            ]),
+        ]);
+    if (onTap != null) {
+      text = Pressable(onTap: onTap, semanticLabel: tapLabel, child: text);
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(S.x1, S.x3, 0, S.x3),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Large text gives the name a line of its own. The buttons stay on top.
-        if (bigText(c)) ...[
+        if (big) ...[
           Align(alignment: AlignmentDirectional.centerEnd, child: actions),
           const SizedBox(height: S.x2),
-          name,
+          Align(alignment: AlignmentDirectional.centerStart, child: text),
         ] else
           Row(children: [
             Expanded(
               child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: name),
+                  child: text),
             ),
             const SizedBox(width: S.x3),
             actions,
@@ -3028,8 +3024,12 @@ class Pill extends StatelessWidget {
 class BigButton extends StatelessWidget {
   final String label;
   final IconData? icon;
-  final Color color;
+
+  /// The second choice on a screen: quiet, no color.
   final bool soft;
+
+  /// Removes something the user cannot get back.
+  final bool danger;
 
   /// Shows a small spinner in place of [icon] (work in progress).
   final bool busy;
@@ -3039,8 +3039,8 @@ class BigButton extends StatelessWidget {
     this.label, {
     super.key,
     this.icon,
-    this.color = C.green,
     this.soft = false,
+    this.danger = false,
     this.busy = false,
     this.onTap,
   });
@@ -3048,7 +3048,8 @@ class BigButton extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final ink = soft ? p.on(color) : p.inkOnFill;
+    final ink =
+        soft ? (danger ? p.on(C.red) : p.ink) : p.inkOnFill;
     return Pressable(
       onTap: onTap,
       semanticLabel: label,
@@ -3060,7 +3061,7 @@ class BigButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: soft ? p.wash(color) : p.fill(color),
+          color: soft ? p.card2 : p.fill(danger ? C.red : C.green),
           borderRadius: R.rMd,
           boxShadow: soft ? null : p.el(2),
         ),
@@ -3129,7 +3130,11 @@ class ChartFrame extends StatelessWidget {
   final bool refreshing;
   final Object? query;
 
-  /// `bpm`, `ms`, `min`, `°`. Always rendered.
+  /// False when the card's own headline already names the chart. The title and
+  /// unit are still spoken.
+  final bool header;
+
+  /// `bpm`, `ms`, `min`, `°`. Drawn with the title.
   final String unit;
 
   /// The painter, normally a `CustomPaint(size: Size.infinite, painter: …)`.
@@ -3187,6 +3192,7 @@ class ChartFrame extends StatelessWidget {
   const ChartFrame({
     super.key,
     required this.title,
+    this.header = true,
     this.refreshing = false,
     this.section,
     this.query,
@@ -3395,8 +3401,10 @@ class ChartFrame extends StatelessWidget {
           // Title and unit share a line until the text scale makes that a
           // choice between truncating the title and dropping the unit — at
           // which point the unit moves under it. Neither is ever dropped.
-          ExcludeSemantics(child: _header(c, p, scaler.scale(1) > 1.3)),
-          const SizedBox(height: S.x3),
+          if (header) ...[
+            ExcludeSemantics(child: _header(c, p, scaler.scale(1) > 1.3)),
+            const SizedBox(height: S.x3),
+          ],
 
           Slow(section: section, pending: pending,
             refreshing: refreshing,
@@ -3716,7 +3724,10 @@ class NavBar extends StatelessWidget {
             child: Icon(LucideIcons.chevronLeft, size: 24, color: p.ink),
           ),
           Expanded(
-            child: Column(
+            child: Padding(
+              // Room under a title that outgrows the bar at large text.
+              padding: const EdgeInsets.symmetric(vertical: S.x1),
+              child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
@@ -3733,7 +3744,7 @@ class NavBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
               ],
-            ),
+            )),
           ),
           SizedBox(
             width: trailingWidth,

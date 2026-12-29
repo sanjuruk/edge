@@ -1,9 +1,8 @@
 // The four-tab shell.
 //
 // Today · Sleep · Activity · Health. Stable: the contents personalise, the
-// mental map does not. Each domain owns an accent, so colour tells you where
-// you are before the label does. Profile is not a tab; every tab's header
-// carries the avatar into it.
+// mental map does not. The bar has no color of its own: color belongs to the
+// data. Profile is not a tab; every tab's header carries the avatar into it.
 //
 // There is no fifth tab, and the type system is what says so — [ShellDomain]
 // is a closed enum and [AppShell] takes a builder keyed by it, so "just add a
@@ -20,12 +19,12 @@ import 'theme.dart';
 
 /// The four primary destinations, in bar order.
 enum ShellDomain {
-  today('Today', LucideIcons.house, C.domHome),
-  sleep('Sleep', LucideIcons.moon, C.domSleep),
-  activity('Activity', LucideIcons.dumbbell, C.domMove),
-  health('Health', LucideIcons.heartPulse, C.domHealth);
+  today('Today', LucideIcons.house),
+  sleep('Sleep', LucideIcons.moon),
+  activity('Activity', LucideIcons.dumbbell),
+  health('Health', LucideIcons.heartPulse);
 
-  const ShellDomain(this.label, this.icon, this.accent);
+  const ShellDomain(this.label, this.icon);
 
   final String label;
   final IconData icon;
@@ -42,17 +41,7 @@ enum ShellDomain {
         } ??
         label;
   }
-
-  /// The domain's pigment. Use `P.of(context).on(accent)` for text and
-  /// `.fill(accent)` for a filled surface — the raw value is not AA-safe.
-  final Color accent;
 }
-
-// There is no `Domain` InheritedWidget. There was one, promising that a screen
-// "and anything it pushes" could pick up its accent without threading it — but
-// nothing ever read it, and a pushed route could not have: `MaterialApp.home`
-// is the gate, so `Navigator.of` pushes above the shell entirely. Screens take
-// their accent as a parameter, which is honest about where it comes from.
 
 class AppShell extends StatefulWidget {
   /// Builds the body of one domain. Called lazily — a tab is not built until
@@ -270,7 +259,7 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final ink = on ? p.on(domain.accent) : p.ink3;
+    final ink = on ? p.ink : p.ink3;
     final label = domain.title(c);
     return Semantics(
       selected: on,
@@ -289,7 +278,7 @@ class _Tab extends StatelessWidget {
                 vertical: S.x1,
               ),
               decoration: BoxDecoration(
-                color: on ? p.wash(domain.accent) : const Color(0x00000000),
+                color: on ? p.card2 : const Color(0x00000000),
                 borderRadius: R.rPill,
               ),
               child: Stack(clipBehavior: Clip.none, children: [
@@ -300,13 +289,18 @@ class _Tab extends StatelessWidget {
               ]),
             ),
               const SizedBox(height: 3),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-              style: F.over.copyWith(
-                color: ink,
-                fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-              ),
+              // A quarter of the bar is all a name has: at the largest text
+              // sizes it shrinks to fit rather than breaking mid-word.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: F.over.copyWith(
+                    color: ink,
+                    fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
               ),
             ],
           ),

@@ -254,10 +254,10 @@ const _notComponents = {
   // the weather integration on, asks the network. conditions_test.dart pumps
   // it against a fake repository.
   'ConditionsNote',
-  // The coach's three ways in and the tab header they sit in: each reads
+  // The coach's question about the screen it sits on: it reads
   // CoachConfig and opens a route. ui2_wiring_r2_test.dart and
-  // ui2/coach_flow_test.dart pump them.
-  'CoachButton', 'AskCoachRow', 'ProfileAvatar',
+  // ui2/coach_flow_test.dart pump it.
+  'AskCoachRow',
   // A loader with no look of its own; layout_access_test.dart pumps it.
   'PendingReview',
   // profile routes

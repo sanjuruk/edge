@@ -476,10 +476,7 @@ class _LogWorkoutState extends State<LogWorkout> {
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: NavBar(title,
-                sub: retime
-                    ? (l?.logWorkoutWindowRescoredSub ?? 'THE WINDOW, RE-SCORED')
-                    : (l?.logWorkoutYourOwnTimesSub ?? 'YOUR OWN TIMES')),
+            child: NavBar(title),
           ),
           Expanded(
             child: ListView(
@@ -507,28 +504,28 @@ class _LogWorkoutState extends State<LogWorkout> {
                 ],
                 settingsGroup(c, l?.logWorkoutWhenGroup ?? 'When', [
                   if (!retime)
-                    SetRow(_activity.icon, _activity.color,
+                    SetRow(_activity.icon,
                         l?.logWorkoutActivityLabel ?? 'Activity',
                         value: _activity.displayName(c),
                         onTap: _saving ? null : _pickActivity,
                       ),
-                  SetRow(LucideIcons.calendar, C.blue,
+                  SetRow(LucideIcons.calendar,
                       l?.logWorkoutDateLabel ?? 'Date',
                       value: dayLabel(_start, now: widget.now, l: l),
                       onTap: _saving ? null : _pickDate),
-                  SetRow(LucideIcons.play, C.green,
+                  SetRow(LucideIcons.play,
                       l?.logWorkoutStartedLabel ?? 'Started',
                       value:
                           formatMinuteOfDay(_start.hour * 60 + _start.minute),
                       onTap: _saving ? null : () => _pickTime(isStart: true)),
-                  SetRow(LucideIcons.square, C.orange,
+                  SetRow(LucideIcons.square,
                       l?.logWorkoutEndedLabel ?? 'Ended',
                       value: formatMinuteOfDay(_end.hour * 60 + _end.minute),
                       sub: _end.day != _start.day
                           ? (l?.logWorkoutNextMorningSub ?? 'the next morning')
                           : '',
                       onTap: _saving ? null : () => _pickTime(isStart: false)),
-                  SetRow(LucideIcons.timer, C.purple,
+                  SetRow(LucideIcons.timer,
                       l?.logWorkoutLengthLabel ?? 'Length',
                       value: mins > 0
                           ? (l?.activityLengthMinutes(mins) ?? '$mins min')
@@ -679,7 +676,6 @@ class _TypeSheetState extends State<_TypeSheet> {
                         final a = items[i];
                         return SetRow(
                           a.icon,
-                          a.color,
                           a.displayName(c),
                           chevron: false,
                           onTap: () => Navigator.of(c).pop(a));

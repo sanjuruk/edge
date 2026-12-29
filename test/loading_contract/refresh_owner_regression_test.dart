@@ -11,7 +11,7 @@ import 'package:openstrap_edge/ui2/grammar.dart' show Scrubber;
 
 Future<List<int>> readingPixels(WidgetTester t, String reading) async {
   const key = ValueKey('loading-tab-capture');
-  final rect = t.getRect(find.text(reading)).shift(-t.getTopLeft(find.byKey(key)));
+  final rect = t.getRect(find.text(reading).first).shift(-t.getTopLeft(find.byKey(key)));
   return rgba(t, frameKey: key, rgbCrop: rect);
 }
 
@@ -42,14 +42,14 @@ void main() {
       await t.pump();
       await t.pump();
       final oldReading = sleep ? '7h 17m' : '73';
-      expect(find.text(oldReading), findsOneWidget);
+      expect(find.text(oldReading).first, findsOneWidget);
       final oldBoundary = find.ancestor(
-        of: find.text(oldReading), matching: find.byType(PendingContent),
+        of: find.text(oldReading).first, matching: find.byType(PendingContent),
       ).first;
       final oldState = t.state(oldBoundary);
       await t.pump(Duration(milliseconds: delay));
       expect(gate.isCompleted, isFalse);
-      final held = paintFor(t, find.text(oldReading));
+      final held = paintFor(t, find.text(oldReading).first);
       expect(held.pending, isFalse);
       expect(held.fade, 1.0);
       if (!sleep) {
@@ -62,15 +62,15 @@ void main() {
       await t.pump();
       await t.pump();
       await t.pump(const Duration(milliseconds: 125));
-      expect(paintFor(t, find.text(oldReading)).fade, closeTo(.5, .000001));
+      expect(paintFor(t, find.text(oldReading).first).fade, closeTo(.5, .000001));
       await t.pump(const Duration(milliseconds: 125));
       final incoming = sleep ? '6h 38m' : '86';
-      expect(paintFor(t, find.text(incoming)).pending, isFalse);
+      expect(paintFor(t, find.text(incoming).first).pending, isFalse);
       // A newly mounted ready boundary would incorrectly start at full opacity.
       expect(t.state(find.ancestor(
-        of: find.text(incoming), matching: find.byType(PendingContent),
+        of: find.text(incoming).first, matching: find.byType(PendingContent),
       ).first), same(oldState));
-      expect(paintFor(t, find.text(incoming)).fade, closeTo(0, .000001));
+      expect(paintFor(t, find.text(incoming).first).fade, closeTo(0, .000001));
       if (!sleep) {
         final masks = t.widgetList(find.descendant(
           of: find.byType(RingTrio),
@@ -80,9 +80,9 @@ void main() {
       }
       final startPixels = await readingPixels(t, incoming);
       await t.pump(const Duration(milliseconds: 125));
-      expect(paintFor(t, find.text(incoming)).fade, closeTo(.5, .000001));
+      expect(paintFor(t, find.text(incoming).first).fade, closeTo(.5, .000001));
       final middlePixels = await readingPixels(t, incoming);
-      final values = find.text(incoming);
+      final values = find.text(incoming).first;
       await t.pump(const Duration(milliseconds: 600));
       expect(values, findsOneWidget);
       expect(paintFor(t, values).fade, 1);
@@ -264,7 +264,7 @@ void main() {
       await t.pump(const Duration(seconds: 1));
       expect(enabled, findsNothing);
       await t.scrollUntilVisible(find.text('Total sleep'), -250);
-      expect(find.text('6h 38m'), findsOneWidget);
+      expect(find.text('6h 38m').first, findsOneWidget);
       await t.pumpWidget(const SizedBox());
     } finally {
       semantics.dispose();
@@ -321,7 +321,7 @@ void main() {
     gate.complete(repo.night(301));
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    expect(find.text('5h 01m'), findsOneWidget);
+    expect(find.text('5h 01m').first, findsOneWidget);
     expect(find.text('Try again'), findsNothing);
     expect(t.getRect(action), slot);
     await t.pumpWidget(const SizedBox());

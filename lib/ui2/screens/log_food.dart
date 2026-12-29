@@ -539,12 +539,12 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
               elevation: 0,
               child: Column(
                 children: [
-                  SetRow(LucideIcons.calendar, C.domFood,
+                  SetRow(LucideIcons.calendar,
                       l?.logFoodDateLabel ?? 'Date',
                       value: dayLabel(DateTime.tryParse(_date) ?? DateTime.now(),
                           l: l),
                       onTap: _pickDate),
-                  SetRow(LucideIcons.clock, C.domFood,
+                  SetRow(LucideIcons.clock,
                       l?.logFoodTimeLabel ?? 'Time',
                       value: _time == null
                           ? (l?.nutritionNotRecorded ?? 'Not recorded')
@@ -559,7 +559,6 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
               l?.logFoodIAte(_mealLabel(c, _meal)) ??
                   'I ate ${_mealLabel(c, _meal).toLowerCase()}',
               icon: LucideIcons.check,
-              color: C.domFood,
               onTap: () => _write(_base(label: _mealLabel(c, _meal))),
             ),
             if (_hasHistory)
@@ -647,7 +646,6 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                 elevation: 0,
                 child: SetRow(
                   LucideIcons.scanBarcode,
-                  C.domFood,
                   l?.logFoodScanBarcode ?? 'Scan a barcode',
                   sub: offLookupAllowed
                       ? (l?.logFoodScanSubOn ??
@@ -728,7 +726,6 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
               const SizedBox(height: S.x4),
               BigButton(
                 l?.actionSave ?? 'Save',
-                color: C.domFood,
                 soft: true,
                 onTap: () {
                   final label = _label.text.trim();
@@ -790,7 +787,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                 BigButton(
                   l?.logFoodRemoveEntry ?? 'Remove this entry',
                   icon: LucideIcons.trash2,
-                  color: C.red,
+                  danger: true,
                   soft: true,
                   onTap: () => _remove(_editing!),
                 ),
@@ -874,11 +871,9 @@ Future<bool?> _askLookupConsent(BuildContext c) => showModalBottomSheet<bool>(
                   style: F.cap.copyWith(color: p.ink3, height: 1.45),
                 ),
                 const SizedBox(height: S.x5),
-                BigButton(l?.logFoodAllowLookups ?? 'Allow lookups',
-                    color: C.domFood, onTap: () => Navigator.of(s).pop(true)),
+                BigButton(l?.logFoodAllowLookups ?? 'Allow lookups', onTap: () => Navigator.of(s).pop(true)),
                 const SizedBox(height: S.x3),
                 BigButton(l?.logFoodNotNow ?? 'Not now',
-                    color: C.domFood,
                     soft: true,
                     onTap: () => Navigator.of(s).pop(false)),
               ],

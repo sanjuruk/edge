@@ -39,7 +39,7 @@ void main() { setUp(() => SharedPreferences.setMockInitialValues({}));
       expect(profileRows.map((r) => r.title), [l.profileMyDevices, l.profileEditProfile]);
       final aboutRows = t.widgetList<SetRow>(find.descendant(of: group(l.settingsGroupAbout), matching: find.byType(SetRow))).toList();
       final help = aboutRows.singleWhere((r) => r.title == l.profileHelpRow);
-      expect(help.icon, LucideIcons.circleHelp); expect(help.color, C.blue);
+      expect(help.icon, LucideIcons.circleHelp);
       expect(find.descendant(of: group(l.profileSettingsRow), matching: find.text(l.profileHelpRow)), findsNothing);
       expect(find.text(l.profileHelpRow), findsOneWidget);
     });

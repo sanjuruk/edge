@@ -183,7 +183,9 @@ void paintSpiral(Canvas canvas, Size size,
   }
 
   final sepColour = background ?? track;
-  final once = background == null;
+  // One flat colour can overlap itself, so it needs no layer. The layer's
+  // BlendMode.src shows a hairline round each cap on iOS (Impeller).
+  final once = background == null && !solid;
   final outer = Rect.fromCircle(center: center, radius: r0 + half);
   canvas.save();
   // The outer edge never leaves the lap-0 circle.

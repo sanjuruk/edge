@@ -10,6 +10,7 @@
 // the old UI ended up with forty different opinions about what a chart is.
 
 import '../../l10n/decimal_text.dart';
+import '../../l10n/date_text.dart';
 import '../../l10n/display_text.dart';
 import 'dart:math' as math;
 
@@ -23,6 +24,7 @@ import '../../data/day_label.dart';
 import '../../data/db.dart' show LocalDb;
 import '../../data/local_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/locale_controller.dart';
 import '../../state/app_state.dart';
 import '../ui2.dart';
 import 'advanced.dart';
@@ -31,6 +33,7 @@ import 'detail_load.dart';
 import 'home_screen.dart';
 import 'investigate.dart';
 import 'journal_compose.dart' show OsTextField;
+import '../profile/profile.dart' show ProfileButton, SetRow;
 import '../profile/devices.dart'
     show
         DeviceFilter,
@@ -863,8 +866,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     final note = _lockedNote(c, d);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SubTabs(_labelsOf(c).sublist(0, n), _range.clamp(0, n - 1),
-          (i) => setState(() => (_range = i, _pick = null, _device = null)),
-          color: color),
+          (i) => setState(() => (_range = i, _pick = null, _device = null))),
       if (note != null) ...[
         const SizedBox(height: S.x2),
         Text(note, style: F.over.copyWith(color: p.ink3)),
@@ -1095,18 +1097,16 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         // counted by a different sensor. That breakdown is a day's worth of
         // detail and it belongs behind a tap, not on the tile and not as a
         // fourth card here.
+        RowGroup([
         // HRV's own substrate (the Poincaré cloud, the night's curve,
         // deceleration capacity) is research detail, so this is the same door
         // to the Advanced screen that Health has, not a fourth card here.
         if (widget.metricKey == 'hrv') ...[
-          detailLinkRow(
-              c,
-              LucideIcons.heartPulse,
+          SetRow(LucideIcons.heartPulse,
               l?.healthAdvancedLinkTitle ?? 'Advanced charts',
-              l?.healthAdvancedLinkSub ??
+              sub: l?.healthAdvancedLinkSub ??
                   'Beat-to-beat detail and sleep timing, for the curious',
-              () => go(c, const AdvancedScreen())),
-          const SizedBox(height: S.x3),
+              onTap: () => go(c, const AdvancedScreen())),
         ],
         // TODAY ONLY, and it is called Breakdown.
         //
@@ -1119,16 +1119,14 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         // content, and it read as a phrase rather than a place. A doorway
         // wants the plainest noun that is still true.
         if (widget.metricKey == 'steps' && win == 1) ...[
-          detailLinkRow(
-              c,
-              LucideIcons.footprints,
+          SetRow(LucideIcons.footprints,
               l?.metricDetailBreakdownLinkTitle ?? 'Breakdown',
-              l?.metricDetailBreakdownLinkSub ??
+              sub: l?.metricDetailBreakdownLinkSub ??
                   'Each stretch of today, and what counted it',
-              () => go(c, const DayStepsDetail())),
-          const SizedBox(height: S.x3),
+              onTap: () => go(c, const DayStepsDetail())),
         ],
-        investigateRow(c, () => go(c, Investigate(widget.metricKey))),
+        nerdStatsRow(c, () => go(c, Investigate(widget.metricKey))),
+        ]),
       ],
       ];
       }),
@@ -2197,125 +2195,150 @@ Future<String?> chooseDay(
   return picked == null ? null : dayLabelOf(picked);
 }
 
-/// The day stepper every single-day screen wears under its nav bar.
+/// The day stepper every single-day screen wears: under the nav bar of a pushed
+/// screen, or, with a [title], as the header of a tab.
 ///
 /// [days] is `availableDays()` — NEWEST FIRST, and only days that derived. Both
 /// arrows and the picker walk that list, so there is no way to steer onto a day
 /// this install has no record of. With fewer than two days there is nowhere to
-/// go and the control renders nothing rather than two dead arrows.
+/// go: a pushed screen draws nothing rather than two dead arrows, and a tab
+/// keeps its name and the day.
 class DayNav extends StatelessWidget {
   final String? day;
   final List<String> days;
   final ValueChanged<String> onDay;
 
-  /// Under a header that names the day: today is told by its date, and a past
-  /// day, dated by the header, by how long ago it was.
-  final bool underTitle;
+  /// The tab's name. Null under a nav bar.
+  final String? title;
+
+  /// The title is the day itself: today by name, a past day by its date.
+  final bool titleIsDay;
+  final Widget? status;
 
   const DayNav({
     super.key,
     required this.day,
     required this.days,
     required this.onDay,
-    this.underTitle = false,
+    this.title,
+    this.titleIsDay = false,
+    this.status,
   });
 
   @override
   Widget build(BuildContext c) {
-    if (days.length < 2) return const SizedBox.shrink();
+    final title = this.title;
+    if (days.length < 2 && title == null) return const SizedBox.shrink();
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final i = days.indexOf(day ?? '');
     // days is newest first: the OLDER day is further down the list.
-    final older = i < 0 ? days.first : (i + 1 < days.length ? days[i + 1] : null);
+    final older = days.isEmpty
+        ? null
+        : i < 0
+            ? days.first
+            : (i + 1 < days.length ? days[i + 1] : null);
     final newer = i > 0 ? days[i - 1] : null;
     final label = dayNavLabel(day, l);
-    final behind = _dayBehind(day) ?? 0;
-    final shown = !underTitle
-        ? label
-        : behind <= 0
-            ? prettyDay(day ?? todayLabel(), l)
-            : (l?.readinessDetailDaysAgo(behind) ??
-                '$behind day${behind == 1 ? '' : 's'} ago');
+    final spoken = l?.metricDetailChooseDayShowing(label) ??
+        'Choose a day. Showing $label';
+    Future<void> choose() async {
+      final picked = await chooseDay(c, days, day);
+      if (picked != null && picked != day) onDay(picked);
+    }
 
-    Widget arrow(IconData icon, String label, String? to) => Opacity(
+    // Its own node even with nowhere to go: without an action the name of a
+    // dead arrow merged into the text around it.
+    Widget arrow(IconData icon, String label, String? to) => Semantics(
+        container: true,
+        enabled: to != null,
+        child: Opacity(
           opacity: to == null ? .35 : 1,
           child: Pressable(
             onTap: to == null ? null : () => onDay(to),
             semanticLabel: label,
-            child: Icon(icon, size: 20, color: p.ink),
+            child: title == null
+                ? Icon(icon, size: 20, color: p.ink)
+                : Container(
+                    width: 40,
+                    height: 40,
+                    decoration:
+                        BoxDecoration(color: p.card, shape: BoxShape.circle),
+                    child: Icon(icon, size: 20, color: p.ink),
+                  ),
           ),
-        );
+        ));
+    final previous = arrow(LucideIcons.chevronLeft,
+        l?.metricDetailPreviousDay ?? 'Previous day', older);
+    final next = arrow(
+        LucideIcons.chevronRight, l?.metricDetailNextDay ?? 'Next day', newer);
 
-    return GuideBox(child: Container(
-      decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
+    if (title != null) {
+      final behind = _dayBehind(day) ?? 0;
+      final past = titleIsDay && behind > 0;
+      return TabHeader(
+        past ? headerDay(day, l) : title,
+        sub: past
+            ? l?.readinessDetailDaysAgo(behind) ??
+                '$behind day${behind == 1 ? '' : 's'} ago'
+            : headerDay(day ?? todayLabel(), l),
+        onTap: days.length < 2 ? null : choose,
+        tapLabel: spoken,
+        status: status,
+        actions: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (days.length >= 2) ...[previous, next, const SizedBox(width: S.x1)],
+          const ProfileButton(),
+        ]),
+      );
+    }
+    return GuideBox(
       child: Row(children: [
-        arrow(LucideIcons.chevronLeft, l?.metricDetailPreviousDay ?? 'Previous day',
-            older),
+        previous,
         Expanded(
           child: Pressable(
-            onTap: () async {
-              final picked = await chooseDay(c, days, day);
-              if (picked != null && picked != day) onDay(picked);
-            },
-              semanticLabel:
-                  l?.metricDetailChooseDayShowing(label) ??
-                  'Choose a day. Showing $label',
-              child: Text(
-                shown,
-                textAlign: TextAlign.center,
-                // The date is the point of the control: wrap it, never cut it.
-                maxLines: bigText(c) ? 2 : 1,
-                overflow: TextOverflow.ellipsis,
-              style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
-              ),
+            onTap: choose,
+            semanticLabel: spoken,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              // The date is the point of the control: wrap it, never cut it.
+              maxLines: bigText(c) ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: F.body.copyWith(color: p.ink2, fontWeight: FontWeight.w600),
             ),
           ),
-        arrow(LucideIcons.chevronRight, l?.metricDetailNextDay ?? 'Next day', newer),
+        ),
+        next,
       ]),
-    ));
+    );
   }
+}
+
+/// "Mon, Dec 28": the day where there is no room for [prettyDay].
+String headerDay(String? dayId, [AppLocalizations? l]) {
+  final d = dayId == null ? null : DateTime.tryParse(dayId);
+  return d == null
+      ? ''
+      : localizedDate(d, l?.localeName ?? LocaleController.displayLanguageCode,
+          pattern: 'MMMEd');
 }
 
 /// [DayNav] and the gap under it, spread into a `detailScaffold` body — or
 /// nothing at all when there is only one day to look at.
 List<Widget> dayNavRow(
-        String? day, List<String> days, ValueChanged<String> onDay,
-        {bool underTitle = false}) =>
+        String? day, List<String> days, ValueChanged<String> onDay) =>
     days.length < 2
         ? const []
         : [
-            DayNav(day: day, days: days, onDay: onDay, underTitle: underTitle),
+            DayNav(day: day, days: days, onDay: onDay),
             const SizedBox(height: S.x3),
           ];
 
-/// A plain door onto another screen. Deliberately quiet: a doorway is not a
-/// card, and a metric screen that grows a second loud card stops having a
-/// headline.
+/// A plain door onto another screen: the settings row, in its own card. Doors
+/// that stand together go in one [RowGroup] instead.
 Widget detailLinkRow(BuildContext c, IconData icon, String title, String sub,
-    VoidCallback onTap) {
-  final p = P.of(c);
-  return Pressable(
-    onTap: onTap,
-    semanticLabel: '$title: $sub',
-    child: Container(
-      padding: const EdgeInsets.all(S.x4),
-      decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
-      child: Row(children: [
-        Icon(icon, size: 17, color: p.ink3),
-        const SizedBox(width: S.x3),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title,
-                style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600)),
-            Text(sub, style: F.over.copyWith(color: p.ink3)),
-          ]),
-        ),
-        Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
-      ]),
-    ),
-  );
-}
+        VoidCallback onTap) =>
+    RowGroup([SetRow(icon, title, sub: sub, onTap: onTap)]);
 
 /// The door into density 3 — the screen the user sees as "Nerd stats". Kept
 /// deliberately plain: it is a workbench entrance, not a feature, and it now
@@ -2324,16 +2347,16 @@ Widget detailLinkRow(BuildContext c, IconData icon, String title, String sub,
 ///
 /// The identifier stays `investigateRow` to match `investigate.dart` and the
 /// `investigate_row` gallery key; only the string changed.
-Widget investigateRow(BuildContext c, VoidCallback onTap) => detailLinkRow(
-    c,
+Widget investigateRow(BuildContext c, VoidCallback onTap) =>
+    RowGroup([nerdStatsRow(c, onTap)]);
+
+/// [investigateRow] without its card, for a [RowGroup] of several doors.
+Widget nerdStatsRow(BuildContext c, VoidCallback onTap) => SetRow(
     LucideIcons.cpu,
     AppLocalizations.of(c)?.metricDetailNerdStatsTitle ?? 'Nerd stats',
-    // One line at 1x. A subtitle that wraps makes this row taller than every
-    // other `detailLinkRow` in the app, which is a layout change dressed up as
-    // a copy change — keep it at or under the old string's length.
-    AppLocalizations.of(c)?.metricDetailNerdStatsSub ??
+    sub: AppLocalizations.of(c)?.metricDetailNerdStatsSub ??
         'The figures behind the picture',
-    onTap);
+    onTap: onTap);
 
 /// A two-column legend. Used by the hypnogram and the overnight stack.
 class Legend extends StatelessWidget {

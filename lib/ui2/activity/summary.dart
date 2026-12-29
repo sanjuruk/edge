@@ -2174,8 +2174,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                     },
                 ],
                 tab,
-                (i) => setState(() => tab = i),
-                color: a.color),
+                (i) => setState(() => tab = i)),
           ),
           Expanded(
             child: ListView(
@@ -2300,15 +2299,15 @@ class _ActivitySummaryState extends State<ActivitySummary> {
       settingsGroup(c, l?.activityShareTitle ?? 'Share', [
         // Strava: save the file, then open the web uploader.
         if (canPost)
-          SetRow(LucideIcons.upload, C.orange,
+          SetRow(LucideIcons.upload,
               l?.activitySummaryUploadStrava ?? 'Upload to Strava',
               chevron: false, onTap: () => _saveFile(c, strava: true)),
         if (canExportGpx)
-          SetRow(LucideIcons.footprints, C.green,
+          SetRow(LucideIcons.footprints,
               l?.activitySummaryExportGpx ?? 'Export GPX',
               chevron: false, onTap: () => _saveFile(c, strava: false)),
         Builder(
-          builder: (rc) => SetRow(LucideIcons.share2, C.blue,
+          builder: (rc) => SetRow(LucideIcons.share2,
               l?.activityShareTitle ?? 'Share',
               chevron: false, onTap: () => _shareCard(rc)),
         ),
@@ -2463,7 +2462,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
             onTap: () => setState(() {
               _routeByEffort = effort;
             }),
-            child: Pill(t, on ? C.blue : C.n500),
+            child: Pill(t, on ? C.green : C.n500),
           ),
         );
     final byEffort = _useEffort(r);

@@ -38,6 +38,7 @@ final _sameOnPurpose = <String>{
   'de:supplementVitaminD25OHacb2ca',
   'fr:supplementVO2maxEst25e886',
   // Spelled the same in French.
+  'fr:sleepDetailNightCycles',
   'fr:investigateStressScore',
   'fr:calmBreathingMinutesSemantic',
   'fr:sleepDetailSolRange',
