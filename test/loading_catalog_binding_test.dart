@@ -20,6 +20,7 @@ class _Fields extends RecursiveAstVisitor<void> {
       'Icon',
       'Figure',
       'TextField',
+      'Switch',
       'CustomPaint',
       'DropdownButton',
       'asset',
@@ -41,7 +42,13 @@ class _Fields extends RecursiveAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    _record(node, node.methodName.name, node.argumentList);
+    // Switch.adaptive(...) parses as a method on Switch.
+    final name = node.methodName.name;
+    _record(
+      node,
+      name == 'adaptive' ? '${node.target}' : name,
+      node.argumentList,
+    );
     super.visitMethodInvocation(node);
   }
 
