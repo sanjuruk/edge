@@ -1566,7 +1566,7 @@
   "logWorkoutNoActivityByName": "Активность с таким названием не найдена",
   "logFoodTitle": "Записать еду",
   "logFoodClose": "Закрыть",
-  "logFoodIAte": "Приём пищи: {meal}",
+  "logFoodIAte": "Записать: {meal}",
   "@logFoodIAte": {
     "placeholders": {
       "meal": {
@@ -1753,14 +1753,6 @@
   "journalComposeDecrease": "Уменьшить",
   "journalComposeWeightLabel": "Вес",
   "journalComposeNotEntered": "Не указано",
-  "journalComposeEnteredNotMeasured": "{value} · введено вручную, не измерено",
-  "@journalComposeEnteredNotMeasured": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "journalComposeEnterWeight": "Указать вес",
   "journalComposeEnter": "Ввести",
   "journalComposeChange": "Изменить",
@@ -4721,7 +4713,7 @@
   "activityZonesHighestSeenFootnote": "Это наибольшее измеренное значение, а не предел. Оно растёт, когда браслет регистрирует более интенсивную нагрузку. Не пытайтесь специально его проверить.",
   "activityZonesNoZonesTitle": "Зоны пока не определены",
   "activityZonesNoAgeBody": "Границы зон — доли максимального пульса. Без возраста нельзя определить значение, от которого их рассчитывать.",
-  "catalogueZonesWhy": "Границы зон — доли максимального пульса, оценённого по возрасту, а не измеренного у вас.",
+  "catalogueZonesWhy": "По максимальному пульсу, оценённому по возрасту, а не измеренному.",
   "activityZonesNoZonesDefaultBody": "Причина отсутствия границ зон не записана.",
   "activityZonesAddAgeFix": "Укажите возраст в профиле",
   "activityZonesAnchorKarvonen": "По пульсу в покое ({restingHr}, середина последних {restingDays} ночей) и максимальному замеченному ({maxHr}). Стандартные зоны, а не измеренные пороги.",
@@ -4813,7 +4805,7 @@
   "activityPosterFormatPost": "Публикация",
   "activityPosterFormatStory": "История",
   "activitySummaryRpeHeadline": "Насколько тяжело было?",
-  "activitySummaryRpeBody": "Ваша собственная оценка усилия. Это ощущение, а не измерение: оно может отличаться от показателей выше.",
+  "activitySummaryRpeBody": "Ваши ощущения. Они могут отличаться от показателей выше.",
   "activitySummaryRateEffort": "Оценить усилие: {n} из 10",
   "@activitySummaryRateEffort": {
     "placeholders": {
@@ -5161,7 +5153,7 @@
   "activityLiveAllowLocation": "Разрешить геолокацию",
   "activityLiveBestLabel": "Лучшее",
   "activityLiveBodyweightExcludedNote": "Собственный вес — не включён в объём",
-  "activityLiveBodyweightOnly": "только собственный вес",
+  "activityLiveBodyweightOnly": "свой вес",
   "activityLiveBpmUnit": "уд/мин",
   "activityLiveBwAbbrev": "СВ",
   "activityLiveChangeStroke": "Изменить стиль плавания",
@@ -5375,25 +5367,9 @@
     }
   },
   "activityLiveRouteFootnoteNoDistance": "Старт отмечен. Расстояние появится после уточнения координат.",
-  "activityLiveRouteFootnoteWithDistance": "{distance} по записанным координатам.",
-  "@activityLiveRouteFootnoteWithDistance": {
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
   "activityLiveRouteSoFarTitle": "Текущий маршрут",
   "activityLiveSetNumber": "Подход {n}",
   "@activityLiveSetNumber": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
-  "@activityLiveSetsCountSubtitle": {
     "placeholders": {
       "n": {
         "type": "int"
@@ -5413,17 +5389,6 @@
   "activityLiveTimeUnit": "время",
   "activityLiveTryAgain": "Повторить",
   "activityLiveTurnOnLocation": "Включить геолокацию",
-  "activityLiveVolumeSetsSubtitle": "{kg} кг · {n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
-  "@activityLiveVolumeSetsSubtitle": {
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "activityLiveWeightLabel": "Вес",
   "activityLiveWeightRepsLogged": "Записано {kg} кг × {n}",
   "@activityLiveWeightRepsLogged": {
@@ -6874,7 +6839,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "За этот день сон не рассчитан: пульс в покое измеряется только во время сна, а не в часы бодрствования.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Индекс стресса Баевского → 0–100; напряжение вегетативной нервной системы в покое (PRV).",
   "presentationNoReadinessInputsPresentNeverImputed": "Ночных измерений нет.",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "MET × ваш вес, с уточнением по пульсу; для занятий без значения MET — только по пульсу.",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "По занятию, вашему весу и пульсу.",
   "presentationMood": "Настроение",
   "presentationSleepQuality": "Качество сна",
   "presentationHeightCm": "Рост (см)",

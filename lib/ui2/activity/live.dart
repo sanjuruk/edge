@@ -1340,14 +1340,6 @@ List<Widget> _splitList(BuildContext c, P p, LiveSplitView sp) {
   ];
 }
 
-/// "5.24 km" / "3.25 mi" for a distance already known to exist.
-String _distanceText(BuildContext c, double km) {
-  final u = unitsOf(c);
-  return u == null
-      ? '${displayFixed(km, 2)} km'
-      : '${displayFixed(u.distanceValue(km * 1000), 2)} ${u.distanceUnit}';
-}
-
 String _distanceUnit(BuildContext c) => unitsOf(c)?.distanceUnit ?? 'km';
 
 /// Display text for a swim stroke — [key] stays the canonical English value
@@ -1595,10 +1587,7 @@ class LiveMeasured extends StatelessWidget {
               footnote: f.distanceKm == null
                   ? (l?.activityLiveRouteFootnoteNoDistance ??
                       'Start pinned; distance appears once the fixes settle.')
-                  : (l?.activityLiveRouteFootnoteWithDistance(
-                          _distanceText(ctx, f.distanceKm!)) ??
-                      '${_distanceText(ctx, f.distanceKm!)} from the fixes '
-                          'recorded so far.'),
+                  : null, // the distance is on top of this screen
               child: RepaintBoundary(child: ClipRRect(
                 borderRadius: R.rLg,
                 child: Container(
@@ -1978,22 +1967,8 @@ class _LiveStrengthState extends State<LiveStrength> {
 
   @override
   Widget build(BuildContext c) {
-    final volume = log.volumeKg;
-    final l = AppLocalizations.of(c);
-    final u = unitsOf(c);
-    // Localized template bakes "KG" in — safe for metric (correct unit), but
-    // imperial bypasses it rather than mislabel a pound figure as kilos; see
-    // the same call at [_body] below.
     return LiveShell(
       widget.a,
-      subtitle: volume == null
-          ? (l?.activityLiveSetsCountSubtitle(log.setCount) ??
-              '${log.setCount} sets')
-          : (u?.isImperial == true
-                ? '${grouped(u!.weightValue(volume))} ${uiText(c, u.weightUnit)} · '
-                      '${l?.activityLiveSetsCountSubtitle(log.setCount) ?? '${log.setCount} sets'}'
-                : (l?.activityLiveVolumeSetsSubtitle(grouped(volume), log.setCount) ??
-                  '${grouped(volume)} kg · ${log.setCount} sets')),
       private: widget.private,
       weightKg: widget.weightKg,
       onFinish: widget.onFinish,
@@ -2077,7 +2052,8 @@ class _LiveStrengthState extends State<LiveStrength> {
         LiveTick((_, _) => LiveHeart(widget.feed?.call() ?? LiveFeed.none)),
       ]);
     }
-    final volume = log.volumeKg;
+    // Before the first set there is no volume, and nothing says bodyweight.
+    final volume = log.setCount == 0 ? 0 : log.volumeKg;
     final hist = widget.history[key];
     return Column(children: [
       duration,
@@ -2091,7 +2067,7 @@ class _LiveStrengthState extends State<LiveStrength> {
                     ? (l?.activityLiveBwAbbrev ?? 'BW')
                     : grouped(u?.weightValue(volume) ?? volume),
                 volume == null
-                    ? (l?.activityLiveBodyweightOnly ?? 'bodyweight only')
+                    ? (l?.activityLiveBodyweightOnly ?? 'bodyweight')
                     : (u?.isImperial == true
                           ? (l?.presentationVolumeUnit(
                                   uiText(c, u!.weightUnit),
@@ -2290,10 +2266,12 @@ class _LiveStrengthState extends State<LiveStrength> {
             () => _stepLoad(c, stepKg, u),
             onTapValue: () => _editWeight(c, u)),
         const SizedBox(height: S.x3),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: S.x5,
+          runSpacing: S.x2,
           children: [
-            if (!bodyweight) ...[
+            if (!bodyweight)
               Pressable(
                 onTap: () => _editWeight(c, u),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -2303,10 +2281,6 @@ class _LiveStrengthState extends State<LiveStrength> {
                       style: F.cap.copyWith(color: p.on(C.purple))),
                 ]),
               ),
-              const SizedBox(width: S.x3),
-              Text('·', style: F.cap.copyWith(color: p.ink3)),
-              const SizedBox(width: S.x3),
-            ],
             Pressable(
               onTap: () => setState(() => bodyweight = !bodyweight),
               child: Text(
@@ -2314,6 +2288,7 @@ class _LiveStrengthState extends State<LiveStrength> {
                       ? (l?.activityLiveBodyweightExcludedNote ??
                           'Bodyweight — left out of volume')
                       : (l?.activityLiveLogAsBodyweight ?? 'Log as bodyweight'),
+                  textAlign: TextAlign.center,
                   style: F.cap.copyWith(color: p.on(C.purple))),
             ),
           ],
@@ -2683,9 +2658,10 @@ class _LiveStrengthState extends State<LiveStrength> {
 
   Widget _total(P p, String v, String l) => Column(children: [
         Text(v, style: F.n17.copyWith(color: p.ink)),
-        Text(l,
-            style: F.over.copyWith(color: p.ink3),
-            textAlign: TextAlign.center),
+        // Smaller rather than broken inside a word.
+        FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(l, style: F.over.copyWith(color: p.ink3))),
       ]);
 
   Widget _ref(BuildContext c, P p, String label, LoggedSet? s,

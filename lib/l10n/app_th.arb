@@ -3326,7 +3326,7 @@
   "@logFoodClose": {
     "description": "Accessibility label for the close button on the log-food sheet"
   },
-  "logFoodIAte": "ฉันกิน{meal}",
+  "logFoodIAte": "บันทึก{meal}",
   "@logFoodIAte": {
     "description": "Primary button to log a bare eating occasion, e.g. 'I ate breakfast'",
     "placeholders": {
@@ -3788,15 +3788,6 @@
   "journalComposeNotEntered": "ยังไม่ได้กรอก",
   "@journalComposeNotEntered": {
     "description": "Weight row subtitle when no weight has been entered for the day."
-  },
-  "journalComposeEnteredNotMeasured": "{value} · กรอกเอง ไม่ได้วัด",
-  "@journalComposeEnteredNotMeasured": {
-    "description": "Weight row subtitle showing the entered value with a note that it is self-reported, e.g. '70.0 kg · entered, not measured'.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
   },
   "journalComposeEnterWeight": "กรอกน้ำหนัก",
   "@journalComposeEnterWeight": {
@@ -9703,7 +9694,7 @@
   "@activityZonesNoAgeBody": {
     "description": "Explanation shown when zone edges are missing because the user's age is not set"
   },
-  "catalogueZonesWhy": "ขอบเขต Zone เป็นเปอร์เซ็นต์ของอัตราการเต้นหัวใจสูงสุดที่ประมาณจากอายุ ไม่ใช่ค่าสูงสุดที่วัดจากคุณ",
+  "catalogueZonesWhy": "อิงจากอัตราการเต้นหัวใจสูงสุดที่ประมาณจากอายุ ไม่ใช่ค่าที่วัด",
   "@catalogueZonesWhy": {
     "description": "Shared footnote under the zone chart on the workout summary and day-strain screens, when the ceiling is a Tanaka age estimate rather than a measured one"
   },
@@ -9913,7 +9904,7 @@
   "@activitySummaryRpeHeadline": {
     "description": "Header of the TS-09 post-session effort rating card"
   },
-  "activitySummaryRpeBody": "คะแนนความหนักจากความรู้สึกของคุณ ไม่ใช่ค่าที่วัด จุดประสงค์คือสะท้อนความรู้สึกซึ่งอาจไม่ตรงกับตัวเลขด้านบน",
+  "activitySummaryRpeBody": "ความรู้สึกของคุณ ซึ่งอาจไม่ตรงกับตัวเลขด้านบน",
   "@activitySummaryRpeBody": {
     "description": "Explanatory body text under the effort rating card header"
   },
@@ -10576,7 +10567,7 @@
   "@activityLiveBodyweightExcludedNote": {
     "description": "Live strength screen: note shown when the set is logged as bodyweight-only."
   },
-  "activityLiveBodyweightOnly": "น้ำหนักตัวเท่านั้น",
+  "activityLiveBodyweightOnly": "น้ำหนักตัว",
   "@activityLiveBodyweightOnly": {
     "description": "Live strength screen: unit label under the volume total when it is bodyweight-only."
   },
@@ -10967,15 +10958,6 @@
   "@activityLiveRouteFootnoteNoDistance": {
     "description": "Live measured session: route-chart footnote before any distance has been computed."
   },
-  "activityLiveRouteFootnoteWithDistance": "{distance} จากพิกัดที่บันทึกถึงตอนนี้",
-  "@activityLiveRouteFootnoteWithDistance": {
-    "description": "Live measured session: route-chart footnote naming the distance recorded so far.",
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
   "activityLiveRouteSoFarTitle": "เส้นทางถึงตอนนี้",
   "@activityLiveRouteSoFarTitle": {
     "description": "Live measured session: chart title for the in-progress GPS route."
@@ -10983,15 +10965,6 @@
   "activityLiveSetNumber": "เซ็ต {n}",
   "@activityLiveSetNumber": {
     "description": "Shared 'Set N' label used for the current set count and past-set rows.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "activityLiveSetsCountSubtitle": "{n, plural, other{{n} เซ็ต}}",
-  "@activityLiveSetsCountSubtitle": {
-    "description": "Live strength screen: shell subtitle showing the number of sets logged so far.",
     "placeholders": {
       "n": {
         "type": "int"
@@ -11049,18 +11022,6 @@
   "activityLiveTurnOnLocation": "เปิดตำแหน่ง",
   "@activityLiveTurnOnLocation": {
     "description": "Live measured session: fix action when location services are off."
-  },
-  "activityLiveVolumeSetsSubtitle": "{kg} กก. · {n, plural, other{{n} เซ็ต}}",
-  "@activityLiveVolumeSetsSubtitle": {
-    "description": "Live strength screen: shell subtitle showing training volume and set count.",
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
   },
   "activityLiveWeightLabel": "น้ำหนัก",
   "@activityLiveWeightLabel": {
@@ -14350,7 +14311,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "วันนี้ไม่มีการนอนที่คำนวณคะแนนแล้ว HR ขณะพักวัดจากช่วงนอนเท่านั้น ไม่ใช้ชั่วโมงที่ตื่น",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "ดัชนีความเครียด Baevsky → 0–100; ความตึงตัวของระบบประสาทอัตโนมัติขณะพัก (PRV)",
   "presentationNoReadinessInputsPresentNeverImputed": "ไม่มีค่าที่วัดได้ตอนกลางคืน",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "ค่า MET × น้ำหนักของคุณ ปรับด้วยอัตราการเต้นหัวใจ หรือใช้อัตราการเต้นหัวใจเพียงอย่างเดียวสำหรับกิจกรรมที่ไม่มีค่า MET",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "อิงจากกิจกรรม น้ำหนัก และอัตราการเต้นหัวใจของคุณ",
   "presentationMood": "อารมณ์",
   "presentationSleepQuality": "คุณภาพการนอน",
   "presentationHeightCm": "ส่วนสูง (ซม.)",

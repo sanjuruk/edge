@@ -31,7 +31,7 @@ legacy lib/ui2/skeleton/shown.dart Slow.build PendingContent 9656d982ff5b
 unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._score Figure 760ac0e6fbd6
 unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace ChartFrame 6dec4a6c2f2b
 unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace InlineMetrics dfa305e0f66f
-unkeyed lib/ui2/activity/live.dart LiveMeasured.build ChartFrame ab41d8cf02cc
+unkeyed lib/ui2/activity/live.dart LiveMeasured.build ChartFrame f582167f4de0
 unkeyed lib/ui2/activity/strength_progress.dart _chart ChartFrame 220fec4fee38
 unkeyed lib/ui2/activity/summary.dart _ActivitySummaryState._definingObject ChartFrame 1cc7bfec9662
 unkeyed lib/ui2/activity/summary.dart _ActivitySummaryState._definingObject ChartFrame a85e6eedbcc3

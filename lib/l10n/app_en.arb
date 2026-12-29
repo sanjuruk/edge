@@ -3658,9 +3658,9 @@
   "@logFoodClose": {
     "description": "Accessibility label for the close button on the log-food sheet"
   },
-  "logFoodIAte": "I ate {meal}",
+  "logFoodIAte": "Log {meal}",
   "@logFoodIAte": {
-    "description": "Primary button to log a bare eating occasion, e.g. 'I ate breakfast'",
+    "description": "Primary button to log a bare eating occasion, e.g. 'Log breakfast'",
     "placeholders": {
       "meal": {
         "type": "String"
@@ -4120,15 +4120,6 @@
   "journalComposeNotEntered": "Not entered",
   "@journalComposeNotEntered": {
     "description": "Weight row subtitle when no weight has been entered for the day."
-  },
-  "journalComposeEnteredNotMeasured": "{value} · entered, not measured",
-  "@journalComposeEnteredNotMeasured": {
-    "description": "Weight row subtitle showing the entered value with a note that it is self-reported, e.g. '70.0 kg · entered, not measured'.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
   },
   "journalComposeEnterWeight": "Enter weight",
   "@journalComposeEnterWeight": {
@@ -10356,7 +10347,7 @@
   "@activityZonesNoAgeBody": {
     "description": "Explanation shown when zone edges are missing because the user's age is not set"
   },
-  "catalogueZonesWhy": "Zone edges are percentages of a maximum heart rate estimated from your age — not one measured on you.",
+  "catalogueZonesWhy": "Based on a maximum heart rate estimated from your age, not measured.",
   "@catalogueZonesWhy": {
     "description": "Shared footnote under the zone chart on the workout summary and day-strain screens, when the ceiling is a Tanaka age estimate rather than a measured one"
   },
@@ -10569,7 +10560,7 @@
   "@activitySummaryRpeHeadline": {
     "description": "Header of the TS-09 post-session effort rating card"
   },
-  "activitySummaryRpeBody": "Your own rating of the effort. It is a feeling, not a measurement — which is the point, because it can disagree with the numbers above.",
+  "activitySummaryRpeBody": "How it felt to you. It can differ from the numbers above.",
   "@activitySummaryRpeBody": {
     "description": "Explanatory body text under the effort rating card header"
   },
@@ -11235,7 +11226,7 @@
   "@activityLiveBodyweightExcludedNote": {
     "description": "Live strength screen: note shown when the set is logged as bodyweight-only."
   },
-  "activityLiveBodyweightOnly": "bodyweight only",
+  "activityLiveBodyweightOnly": "bodyweight",
   "@activityLiveBodyweightOnly": {
     "description": "Live strength screen: unit label under the volume total when it is bodyweight-only."
   },
@@ -11632,15 +11623,6 @@
   "@activityLiveRouteFootnoteNoDistance": {
     "description": "Live measured session: route-chart footnote before any distance has been computed."
   },
-  "activityLiveRouteFootnoteWithDistance": "{distance} from the fixes recorded so far.",
-  "@activityLiveRouteFootnoteWithDistance": {
-    "description": "Live measured session: route-chart footnote naming the distance recorded so far.",
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
   "activityLiveRouteSoFarTitle": "Route so far",
   "@activityLiveRouteSoFarTitle": {
     "description": "Live measured session: chart title for the in-progress GPS route."
@@ -11648,15 +11630,6 @@
   "activityLiveSetNumber": "Set {n}",
   "@activityLiveSetNumber": {
     "description": "Shared 'Set N' label used for the current set count and past-set rows.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} set} other{{n} sets}}",
-  "@activityLiveSetsCountSubtitle": {
-    "description": "Live strength screen: shell subtitle showing the number of sets logged so far.",
     "placeholders": {
       "n": {
         "type": "int"
@@ -11714,18 +11687,6 @@
   "activityLiveTurnOnLocation": "Turn on location",
   "@activityLiveTurnOnLocation": {
     "description": "Live measured session: fix action when location services are off."
-  },
-  "activityLiveVolumeSetsSubtitle": "{kg} kg · {n, plural, one{{n} set} other{{n} sets}}",
-  "@activityLiveVolumeSetsSubtitle": {
-    "description": "Live strength screen: shell subtitle showing training volume and set count.",
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
   },
   "activityLiveWeightLabel": "Weight",
   "@activityLiveWeightLabel": {
@@ -15142,7 +15103,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "no sleep was scored for this day — resting HR is only ever measured over a sleep window, never over waking hours.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Baevsky Stress Index → 0–100; resting autonomic tension (PRV).",
   "presentationNoReadinessInputsPresentNeverImputed": "No overnight readings.",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "MET value × your weight, refined by heart rate — or heart rate alone, for an activity that carries no MET.",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "Based on the activity, your weight and your heart rate.",
   "presentationMood": "Mood",
   "presentationSleepQuality": "Sleep quality",
   "presentationHeightCm": "Height (cm)",

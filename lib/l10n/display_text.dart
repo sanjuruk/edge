@@ -356,7 +356,7 @@ String localizedText(AppLocalizations? l, String text) {
     "Energy" => l.logFoodEnergyLabel,
     "Sleep quality" => l.presentationSleepQuality,
     "Mood" => l.presentationMood,
-    "MET value × your weight, refined by heart rate — or heart rate alone, for an activity that carries no MET." =>
+    "Based on the activity, your weight and your heart rate." =>
       l.presentationMETValueYourWeightRefinedByHeartRateOr,
     // whyFromNote turns the analytics note into this sentence; the note's own
     // wording stays mapped for any caller that shows the note as it is.

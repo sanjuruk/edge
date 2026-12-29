@@ -1759,6 +1759,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('strength fits a narrow phone in German and starts at zero',
+        (tester) async {
+      tester.view.physicalSize = const Size(360 * 3, 2400 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      addTearDown(LiveDraft.clear);
+
+      final activity = activityByName('weight_training')!;
+      LiveDraft.begin(activity, weightKg: 72.4);
+      LiveDraft.current!.put('exercise_plan', ['bench_press']);
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildTheme(Brightness.light),
+        home: liveFor(activity, weightKg: 72.4),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('BW'), findsNothing,
+          reason: 'no set yet is not a bodyweight session');
+    });
+
     testWidgets('a swim counts the same laps live and on the summary',
         (tester) async {
       tester.view.physicalSize = const Size(390 * 3, 2400 * 3);

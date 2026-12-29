@@ -706,7 +706,9 @@ class FieldStepper extends StatelessWidget {
                 ),
                 if (v != null)
                   Text(
-                    spec.formatWithUnit(v),
+                    spec.unit == 'units'
+                        ? '${spec.format(v)} ${uiText(c, spec.unit)}'
+                        : spec.formatWithUnit(v),
                     style: F.over.copyWith(color: p.ink3),
                   ),
                 if (v != null && v > 0 && onTime != null)
@@ -922,9 +924,7 @@ class _WeightRow extends StatelessWidget {
                         style: F.body.copyWith(color: p.ink)),
                     if (v != null)
                       Text(
-                        l?.journalComposeEnteredNotMeasured(
-                                u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v)) ??
-                            '${u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v)} · entered, not measured',
+                        u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v),
                         style: F.over.copyWith(color: p.ink3),
                       ),
                   ],

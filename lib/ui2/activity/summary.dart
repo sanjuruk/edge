@@ -1224,7 +1224,7 @@ List<(String, String)> sessionStats(ActivityResult r, UnitsController? u) {
   // session, and until now read by nothing at all. The window is in the value
   // rather than the label because 'HR recovery 24 bpm' is not a claim anybody
   // can check — recovery over WHAT is the whole measurement.
-  add('HR recovery', r.hrr60 == null ? null : '${r.hrr60} bpm in 60 s');
+  add('HR recovery', r.hrr60 == null ? null : '${r.hrr60} bpm / 60 s');
   // ESTIMATE from completed km splits of THIS session's own route + HR —
   // absent on almost every session (indoor, no GPS, no full km) by design.
   // Not for a session that carries weight: the estimate reads the pace as
@@ -1802,9 +1802,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
         const SizedBox(height: S.x2),
         Text(
             l?.activitySummaryRpeBody ??
-                'Your own rating of the effort. It is a feeling, not a '
-                    'measurement — which is the point, because it can '
-                    'disagree with the numbers above.',
+                'How it felt to you. It can differ from the numbers above.',
             style: F.cap.copyWith(color: p.ink2, height: 1.4)),
         const SizedBox(height: S.x4),
         for (var row = 0; row < 2; row++) ...[

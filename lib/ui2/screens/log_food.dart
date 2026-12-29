@@ -516,10 +516,14 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                           borderRadius: R.rSm,
                         ),
                         child: Center(
-                          child: Text(
-                            _mealLabel(c, m),
-                            style: F.cap.copyWith(
-                              color: m == _meal ? p.inkOnFill : p.ink2,
+                          // Smaller rather than broken inside a word.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _mealLabel(c, m),
+                              style: F.cap.copyWith(
+                                color: m == _meal ? p.inkOnFill : p.ink2,
+                              ),
                             ),
                           ),
                         ),
@@ -556,8 +560,11 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
             if (_editing == null) ...[
             const SizedBox(height: S.x5),
             BigButton(
-              l?.logFoodIAte(_mealLabel(c, _meal)) ??
-                  'I ate ${_mealLabel(c, _meal).toLowerCase()}',
+              // German writes its nouns with a capital.
+              l?.logFoodIAte(l.localeName.startsWith('de')
+                      ? _mealLabel(c, _meal)
+                      : _mealLabel(c, _meal).toLowerCase()) ??
+                  'Log ${_mealLabel(c, _meal).toLowerCase()}',
               icon: LucideIcons.check,
               onTap: () => _write(_base(label: _mealLabel(c, _meal))),
             ),
