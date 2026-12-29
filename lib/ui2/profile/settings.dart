@@ -2542,6 +2542,8 @@ class _AutomationSettingsState extends State<AutomationSettings> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
               children: [
+                // An iPhone cannot do this one, so it is not offered there.
+                if (android) ...[
                 Section(
                   l?.settingsSyncFinishesSectionTitle ??
                       'When a sync finishes',
@@ -2550,29 +2552,25 @@ class _AutomationSettingsState extends State<AutomationSettings> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            android
-                                ? (l?.settingsSyncFinishesAndroidBody ??
-                                    'The app broadcasts an intent your automation app can react to. Filter on the action below; it says how many records arrived and when.')
-                                : (l?.settingsSyncFinishesIosBody ??
-                                    'iOS can’t do this: Shortcuts automations only start on Apple’s own fixed events, and apps can’t add one. This is an iOS limit, not a setting.'),
+                            l?.settingsSyncFinishesAndroidBody ??
+                                'The app broadcasts an intent your automation app can react to. Filter on the action below; it says how many records arrived and when.',
                             style: F.body.copyWith(color: p.ink2, height: 1.4),
                           ),
-                          if (android) ...[
-                            const SizedBox(height: S.x3),
-                            SelectableText(
-                              'wtf.openstrap.openstrap_edge.SYNC_COMPLETE',
-                              style: F.cap.copyWith(color: p.ink),
-                            ),
-                            const SizedBox(height: S.x1),
-                            Text(
-                                l?.settingsSyncFinishesExtras ??
-                                    'Extras: records (int), at (unix seconds)',
-                                style: F.over.copyWith(color: p.ink3)),
-                          ],
+                          const SizedBox(height: S.x3),
+                          SelectableText(
+                            'wtf.openstrap.openstrap_edge.SYNC_COMPLETE',
+                            style: F.cap.copyWith(color: p.ink),
+                          ),
+                          const SizedBox(height: S.x1),
+                          Text(
+                              l?.settingsSyncFinishesExtras ??
+                                  'Extras: records (int), at (unix seconds)',
+                              style: F.over.copyWith(color: p.ink3)),
                         ]),
                   ),
                 ),
                 const SizedBox(height: S.x5),
+                ],
                 Section(
                   l?.settingsBuzzFromShortcutSectionTitle ??
                       'Buzzing the band from a shortcut',

@@ -431,6 +431,7 @@ class _InitFailed extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final app = c.watch<AppState>();
+    final l = AppLocalizations.of(c);
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
@@ -441,13 +442,12 @@ class _InitFailed extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('OpenStrap could not start',
+                Text(l?.startFailedTitle ?? 'OpenStrap could not start',
                     style: F.t2.copyWith(color: p.ink)),
                 const SizedBox(height: 8),
                 Text(
-                  'Your data is still on this device — nothing was deleted. '
-                  'This is a start-up step failing, and it will fail the same '
-                  'way each launch until it is fixed.',
+                  l?.startFailedBody ??
+                      'Your data is still on this device. Nothing was deleted.',
                   style: F.body.copyWith(color: p.ink2, height: 1.5),
                 ),
                 const SizedBox(height: 16),
@@ -459,14 +459,16 @@ class _InitFailed extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: SelectableText(
-                    app.initError ?? 'No error was recorded.',
+                    app.initError ??
+                        l?.startFailedNoError ??
+                        'No error was recorded.',
                     style: F.cap.copyWith(color: p.ink2),
                   ),
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
                   onPressed: app.retryInit,
-                  child: const Text('Try again'),
+                  child: Text(l?.homeTryAgain ?? 'Try again'),
                 ),
               ],
             ),

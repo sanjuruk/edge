@@ -640,6 +640,8 @@ String localizedText(AppLocalizations? l, String text) {
     "There is no resting heart rate from a scored night to measure against." =>
       l.supplementThereIsNoRestingHeart36a9ca,
     "Nothing counted steps this day." => l.supplementNothingCountedSteps,
+    "Too little was recorded this day to tell naps from rest." =>
+      l.napsTooLittleRecorded,
     "There is no scored night to read this from." =>
       l.supplementThereIsNoScoredNight5d353d,
     "We can't tell which band made these recordings." =>

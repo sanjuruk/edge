@@ -2108,10 +2108,6 @@
   "@whatChangedMethodologyNote": {
     "description": "What Changed screen: footnote under the findings list explaining the methodology and its limits."
   },
-  "whatChangedDayLinkTitle": "What happened that day",
-  "@whatChangedDayLinkTitle": {
-    "description": "What Changed screen: link row title to the day's timeline."
-  },
   "whatChangedDayLinkSub": "Sleep, sessions, meals and logs in time order",
   "@whatChangedDayLinkSub": {
     "description": "What Changed screen: link row subtitle describing what the timeline shows."
@@ -4918,10 +4914,6 @@
   "investigateAlgoVersionLabel": "Algorithm version",
   "@investigateAlgoVersionLabel": {
     "description": "Provenance table row label: algorithm version"
-  },
-  "investigateWhatHappenedTitle": "What happened that day",
-  "@investigateWhatHappenedTitle": {
-    "description": "Link row title to the day timeline screen"
   },
   "investigateWhatHappenedSub": "Sleep, sessions, meals and logs in time order",
   "@investigateWhatHappenedSub": {
@@ -7872,10 +7864,6 @@
   "homeTodaysPlan": "Today's plan",
   "@homeTodaysPlan": {
     "description": "Section title on Home for the day's remaining plan items."
-  },
-  "homeBreakdownTitle": "Breakdown of your day",
-  "@homeBreakdownTitle": {
-    "description": "Link row title: opens the hour-by-hour breakdown of the day."
   },
   "homeBreakdownSubtitle": "Hour by hour",
   "@homeBreakdownSubtitle": {
@@ -12538,10 +12526,6 @@
   "@settingsSyncFinishesAndroidBody": {
     "description": "Section body on Android explaining the sync-complete broadcast"
   },
-  "settingsSyncFinishesIosBody": "iOS can’t do this: Shortcuts automations only start on Apple’s own fixed events, and apps can’t add one. This is an iOS limit, not a setting.",
-  "@settingsSyncFinishesIosBody": {
-    "description": "Section body on iOS explaining why the sync-complete trigger cannot work"
-  },
   "settingsSyncFinishesExtras": "Extras: records (int), at (unix seconds)",
   "@settingsSyncFinishesExtras": {
     "description": "Technical detail line listing the broadcast intent's extras"
@@ -12996,10 +12980,6 @@
   "ecgTitle": "ECG",
   "@ecgTitle": {
     "description": "WHOOP MG ECG: ECG"
-  },
-  "ecgHeartScreener": "Heart Screener",
-  "@ecgHeartScreener": {
-    "description": "WHOOP MG ECG: Heart Screener"
   },
   "ecgEntryMeta": "WHOOP MG · band-reported",
   "@ecgEntryMeta": {
@@ -20897,7 +20877,7 @@
       }
     }
   },
-  "healthWithinUsual": "{n} of {total} vitals within your usual",
+  "healthWithinUsual": "{n} of {total} within your usual",
   "@healthWithinUsual": {
     "description": "Health, first line: how many overnight vitals sit in the usual range.",
     "placeholders": {
@@ -21418,5 +21398,21 @@
         "type": "String"
       }
     }
+  },
+  "napsTooLittleRecorded": "Too little was recorded this day to tell naps from rest.",
+  "@napsTooLittleRecorded": {
+    "description": "Naps page: the detector could not judge the day because too little heart rate or movement was recorded."
+  },
+  "startFailedTitle": "OpenStrap could not start",
+  "@startFailedTitle": {
+    "description": "Title of the screen shown when app start-up failed."
+  },
+  "startFailedBody": "Your data is still on this device. Nothing was deleted.",
+  "@startFailedBody": {
+    "description": "Start-up failure screen: the data is safe."
+  },
+  "startFailedNoError": "No error was recorded.",
+  "@startFailedNoError": {
+    "description": "Start-up failure screen: shown in place of the error text when there is none."
   }
 }

@@ -1197,6 +1197,9 @@ class RingTrio extends StatelessWidget {
   /// day passes null and the word stays under its ring.
   final String? greeting;
 
+  /// The illness watch is on the page, so nothing here says all is normal.
+  final bool watching;
+
   /// The rows under the rings. Off where a card below says why the day is
   /// empty.
   final bool reasons;
@@ -1208,6 +1211,7 @@ class RingTrio extends StatelessWidget {
       this.onOpen,
       this.noScores = false,
       this.greeting,
+      this.watching = false,
   });
 
   /// The recovery verdict, or null while there is no settled score to give one
@@ -1321,7 +1325,8 @@ class RingTrio extends StatelessWidget {
               verdict: said,
               reasons: said == null
                   ? const []
-                  : verdictReasons(l, d, overnightAgainstUsual(d, l)),
+                  : verdictReasons(l, d, overnightAgainstUsual(d, l),
+                      watching: watching),
               plain: noScores,
               // Held at its loaded height while the score is read.
               waiting: waiting && !noScores),
@@ -3713,6 +3718,7 @@ class _HomeScreenState extends State<HomeScreen>
           key: const ValueKey('home-rings'),
           d: d,
           greeting: hello,
+          watching: watch.isNotEmpty,
           noScores: VitalsOnlyMode.instance.on,
           // The card under them says why.
           reasons: false,
@@ -3759,6 +3765,7 @@ class _HomeScreenState extends State<HomeScreen>
             key: const ValueKey('home-rings'),
             d: d,
             greeting: hello,
+            watching: watch.isNotEmpty,
             noScores: VitalsOnlyMode.instance.on,
             onOpen: open,
           )
@@ -3858,7 +3865,8 @@ class _HomeScreenState extends State<HomeScreen>
                   label: l?.homeTodaysPlan ?? "Today's plan",
                   child: Builder(builder: (c) {
                     final plan = Shown.data<HomeData>(c, HomeSection.plan) ?? d;
-                    return failed && plan.planPending
+                    return failed &&
+                            (plan.planPending || plan.failedRings.isNotEmpty)
                         ? const Text('?')
                         : _plan(c, p, plan);
                   }),
@@ -4462,7 +4470,7 @@ class _HomeScreenState extends State<HomeScreen>
           !RingTrio.has(d, noScores: VitalsOnlyMode.instance.on))
         _sleepDoor(c, isToday: isToday),
       SetRow(LucideIcons.chartGantt,
-          l?.homeBreakdownTitle ?? 'Breakdown of your day',
+          l?.dayTimelineTitle ?? 'Breakdown of your day',
           sub: l?.homeBreakdownSubtitle ?? 'Hour by hour',
           onTap: () => go(c, DayTimelineScreen(day: _day))),
     ];

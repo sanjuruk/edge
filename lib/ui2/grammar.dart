@@ -1859,7 +1859,8 @@ class StatusCard extends StatelessWidget {
             const SizedBox(height: S.x3),
             _Cta(
               presentationText(AppLocalizations.of(c), fix),
-              p.tint,
+              // Advice is not a link, so it does not look like one.
+              onFix == null ? p.ink2 : p.tint,
               arrow: onFix != null,
             ),
           ],

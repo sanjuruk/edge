@@ -466,9 +466,13 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
               // nothing, and was printed for every cause the estimator has.
               ? StatusCard(
                   l?.wellnessNoSleepNeedTitle ?? 'No sleep need yet',
-                  whyFromNote(_noteOf(coachMap?['need'])) ??
-                      (l?.wellnessNoSleepNeedBody ??
-                          'No reason was recorded.'),
+                  // No rollup at all is an install before its first night.
+                  coachMap == null
+                      ? (l?.homeNothingDerivedBody ??
+                          'Wear your device tonight and open the app in the morning.')
+                      : whyFromNote(_noteOf(coachMap['need'])) ??
+                          (l?.wellnessNoSleepNeedBody ??
+                              'No reason was recorded.'),
                   icon: LucideIcons.bedDouble,
                 )
               : Surface(

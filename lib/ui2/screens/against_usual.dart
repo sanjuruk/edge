@@ -112,23 +112,28 @@ class AgainstUsualCard extends StatelessWidget {
 
 /// What the readings say together: the one that left its range by name, or
 /// that none did. With several out it counts, and the rows name them.
-({String title, bool rest}) usualHeadline(
-    AppLocalizations? l, List<Vital> vitals) {
+///
+/// Null while the illness watch is showing ([watching]) and none left its
+/// range: the watch adds up recent nights, so "all normal" beside it would
+/// read as the opposite answer.
+({String title, bool rest})? usualHeadline(
+    AppLocalizations? l, List<Vital> vitals, {bool watching = false}) {
   final out = vitals.where((v) => v.mark.side != Side.inside).toList();
   if (out.length > 1) {
     final n = vitals.length - out.length;
     return (
       title: l?.healthWithinUsual(n, vitals.length) ??
-          '$n of ${vitals.length} vitals within your usual',
+          '$n of ${vitals.length} within your usual',
       rest: false,
     );
   }
+  if (out.isEmpty && watching) return null;
   return out.isEmpty
       ? (
           title: l?.usualAllYours ?? 'Your vitals are where they normally sit',
           rest: false,
         )
-      : (title: usualPhrase(l, out.single), rest: vitals.length > 1);
+      : (title: usualPhrase(l, out.single), rest: vitals.length > 1 && !watching);
 }
 
 /// "HRV is above your usual", for a reading outside its range.
@@ -143,7 +148,8 @@ String usualPhrase(AppLocalizations? l, Vital v) => v.mark.side == Side.above
 /// Only a reading that points the way the verdict does is given as its reason:
 /// "Take it easy" is not because HRV is up. With none, the night stands alone.
 List<String> verdictReasons(
-    AppLocalizations? l, HomeData d, List<Vital> vitals) {
+    AppLocalizations? l, HomeData d, List<Vital> vitals,
+    {bool watching = false}) {
   if (vitals.isEmpty) return const [];
   final slept = d.sleepProvisional ? null : d.sleepMin.value;
   final easy = readinessBand(d.readiness.value).tier < 2;
@@ -152,7 +158,7 @@ List<String> verdictReasons(
       out.where((v) => v.mark.good == null).firstOrNull;
   final line = moved != null
       ? usualPhrase(l, moved)
-      : out.isEmpty && !easy
+      : out.isEmpty && !easy && !watching
           ? l?.usualAllYours ?? 'Your vitals are where they normally sit'
           : null;
   if (line == null) {
@@ -176,14 +182,19 @@ class UsualSummary extends StatelessWidget {
 
   /// The night the readings are from, when it is not last night.
   final String? night;
-  const UsualSummary(this.vitals, {super.key, this.night});
+
+  /// The illness watch is on the same page.
+  final bool watching;
+  const UsualSummary(this.vitals,
+      {super.key, this.night, this.watching = false});
 
   @override
   Widget build(BuildContext c) {
     if (vitals.isEmpty) return const SizedBox.shrink();
     final p = P.of(c);
     final l = AppLocalizations.of(c);
-    final said = usualHeadline(l, vitals);
+    final said = usualHeadline(l, vitals, watching: watching);
+    if (said == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: S.x3),
       child: Surface(

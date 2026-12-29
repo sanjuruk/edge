@@ -138,4 +138,30 @@ void main() {
             'this day.'),
         'Nothing counted steps this day.');
   });
+
+  test('a nap note is one plain sentence, without the thresholds', () {
+    for (final note in [
+      'not enough awake daytime HR to set a baseline (0s, need 600s) — '
+          'cannot corroborate stillness as sleep',
+      'too little data for nap detection (need ≥15 min)',
+      'accel decoded on 10 of 900 s outside the main sleep (need 50%)',
+    ]) {
+      expect(whyFromNote(note),
+          'Too little was recorded this day to tell naps from rest.');
+    }
+  });
+
+  testWidgets('advice on a card does not look like a link', (t) async {
+    Color of(WidgetTester t, String s) =>
+        t.widget<Text>(find.text(s)).style!.color!;
+    await pump(
+        t,
+        Column(children: [
+          const StatusCard('a', 'b', fix: 'Wear it tonight'),
+          StatusCard('c', 'd', fix: 'Try again', onFix: () {}),
+        ]));
+    final p = P.of(t.element(find.text('Try again')));
+    expect(of(t, 'Try again'), p.tint);
+    expect(of(t, 'Wear it tonight'), p.ink2);
+  });
 }

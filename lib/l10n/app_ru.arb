@@ -863,7 +863,6 @@
   "whatChangedNothingTitle": "Отклонений не обнаружено",
   "whatChangedNothingBody": "Все показатели с достаточной историей находятся в диапазоне ваших предыдущих дней. Это полноценный результат проверки.",
   "whatChangedMethodologyNote": "Сравнение с вашими недавними днями, в ваших единицах, с указанным периодом. Здесь нет причин и диагнозов.",
-  "whatChangedDayLinkTitle": "Что было в этот день",
   "whatChangedDayLinkSub": "Сон, тренировки, питание и записи по времени",
   "whatChangedMonthSection": "Предшествующий месяц",
   "journalFieldErrorNoName": "Введите название",
@@ -2125,7 +2124,6 @@
     }
   },
   "investigateAlgoVersionLabel": "Версия алгоритма",
-  "investigateWhatHappenedTitle": "Что было в этот день",
   "investigateWhatHappenedSub": "Сон, тренировки, питание и записи по времени",
   "investigateWhichSensorCounted": "Какой датчик подсчитал",
   "investigateStrapPedometer": "браслет · шагомер 100 Гц",
@@ -3498,7 +3496,6 @@
   "homeSeeWhatWasMissing": "Посмотреть, чего не хватило",
   "homeAtAGlance": "Краткий обзор",
   "homeTodaysPlan": "План на сегодня",
-  "homeBreakdownTitle": "Ваш день подробно",
   "homeBreakdownSubtitle": "По часам",
   "homeBriefingTitle": "Сводка",
   "homeBriefingSubtitleEmpty": "Нажмите, чтобы составить сводку за сегодня",
@@ -5697,7 +5694,6 @@
   "settingsAutomationNavTitle": "Автоматизация",
   "settingsSyncFinishesSectionTitle": "После синхронизации",
   "settingsSyncFinishesAndroidBody": "Приложение отправляет intent, на который может реагировать приложение автоматизации. Используйте действие ниже: оно сообщает, сколько записей пришло и когда.",
-  "settingsSyncFinishesIosBody": "iOS так не умеет: автоматизации «Команд» запускаются только по фиксированным событиям Apple, и приложения не могут их добавить. Это ограничение iOS, а не настройка.",
   "settingsSyncFinishesExtras": "Дополнительные поля: records (int), at (секунды Unix)",
   "settingsNeverSendSectionTitle": "Что никогда не передаётся",
   "settingsNeverSendBody": "Восстановление, нагрузка и оценка сна не передаются ни на одной платформе: отсутствующее значение пришло бы как ноль. Передаются факты о синхронизации, но не измерения.",
@@ -5829,7 +5825,6 @@
   "devicesOrderNotSaved": "Не удалось сохранить порядок. Ничего не изменено.",
   "devicesRequestNotSaved": "Не удалось сохранить запрос. Попробуйте снова.",
   "ecgTitle": "ЭКГ",
-  "ecgHeartScreener": "Проверка ритма сердца",
   "ecgEntryMeta": "WHOOP MG · результат браслета",
   "ecgOpen": "Открыть",
   "ecgTakeEcg": "Снять ЭКГ",
@@ -10905,5 +10900,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "napsTooLittleRecorded": "За этот день записано слишком мало, чтобы отличить дневной сон от отдыха.",
+  "startFailedTitle": "Не удалось запустить OpenStrap",
+  "startFailedBody": "Ваши данные остались на этом устройстве. Ничего не удалено.",
+  "startFailedNoError": "Ошибка не записана."
 }

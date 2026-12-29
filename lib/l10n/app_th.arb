@@ -1790,10 +1790,6 @@
   "@whatChangedMethodologyNote": {
     "description": "What Changed screen: footnote under the findings list explaining the methodology and its limits."
   },
-  "whatChangedDayLinkTitle": "วันนั้นเกิดอะไรขึ้น",
-  "@whatChangedDayLinkTitle": {
-    "description": "What Changed screen: link row title to the day's timeline."
-  },
   "whatChangedDayLinkSub": "การนอน การออกกำลังกาย มื้ออาหาร และบันทึกตามลำดับเวลา",
   "@whatChangedDayLinkSub": {
     "description": "What Changed screen: link row subtitle describing what the timeline shows."
@@ -4586,10 +4582,6 @@
   "investigateAlgoVersionLabel": "เวอร์ชันอัลกอริทึม",
   "@investigateAlgoVersionLabel": {
     "description": "Provenance table row label: algorithm version"
-  },
-  "investigateWhatHappenedTitle": "วันนั้นเกิดอะไรขึ้น",
-  "@investigateWhatHappenedTitle": {
-    "description": "Link row title to the day timeline screen"
   },
   "investigateWhatHappenedSub": "การนอน การออกกำลังกาย มื้ออาหาร และบันทึกตามลำดับเวลา",
   "@investigateWhatHappenedSub": {
@@ -7439,10 +7431,6 @@
   "homeTodaysPlan": "แผนวันนี้",
   "@homeTodaysPlan": {
     "description": "Section title on Home for the day's remaining plan items."
-  },
-  "homeBreakdownTitle": "รายละเอียดวันของคุณ",
-  "@homeBreakdownTitle": {
-    "description": "Link row title: opens the hour-by-hour breakdown of the day."
   },
   "homeBreakdownSubtitle": "รายชั่วโมง",
   "@homeBreakdownSubtitle": {
@@ -11805,10 +11793,6 @@
   "@settingsSyncFinishesAndroidBody": {
     "description": "Section body on Android explaining the sync-complete broadcast"
   },
-  "settingsSyncFinishesIosBody": "iOS ทำเช่นนี้ไม่ได้ ระบบอัตโนมัติของ Shortcuts เริ่มได้เฉพาะเหตุการณ์ที่ Apple กำหนด แอปเพิ่มเหตุการณ์ไม่ได้ เป็นข้อจำกัดของ iOS ไม่ใช่การตั้งค่า",
-  "@settingsSyncFinishesIosBody": {
-    "description": "Section body on iOS explaining why the sync-complete trigger cannot work"
-  },
   "settingsSyncFinishesExtras": "Extras: records (int), at (วินาที Unix)",
   "@settingsSyncFinishesExtras": {
     "description": "Technical detail line listing the broadcast intent's extras"
@@ -12262,10 +12246,6 @@
   "ecgTitle": "ECG",
   "@ecgTitle": {
     "description": "WHOOP MG ECG: ECG"
-  },
-  "ecgHeartScreener": "ตรวจคัดกรองหัวใจ",
-  "@ecgHeartScreener": {
-    "description": "WHOOP MG ECG: Heart Screener"
   },
   "ecgEntryMeta": "WHOOP MG · สายรัดรายงาน",
   "@ecgEntryMeta": {
@@ -18286,5 +18266,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "napsTooLittleRecorded": "วันนี้บันทึกข้อมูลไว้น้อยเกินไปที่จะแยกการงีบออกจากการพัก",
+  "startFailedTitle": "เปิด OpenStrap ไม่สำเร็จ",
+  "startFailedBody": "ข้อมูลของคุณยังอยู่ในอุปกรณ์นี้ ไม่มีอะไรถูกลบ",
+  "startFailedNoError": "ไม่มีการบันทึกข้อผิดพลาด"
 }
