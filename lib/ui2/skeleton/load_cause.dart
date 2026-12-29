@@ -17,8 +17,11 @@ abstract final class LoadingPolicy {
   static const quietAfterFirstLoad = bool.fromEnvironment('quietAfterFirstLoad');
 
   /// The single masking rule. A read may draw placeholders only when nothing
-  /// about the same thing is on screen, or the wearer asked for it.
+  /// about the same thing is on screen, or the wearer asked for something
+  /// else. A sync or a pull asks for the same thing again: the last numbers
+  /// stay until new ones replace them.
   static bool mask({required LoadCause cause, required bool shown,
       bool quiet = false}) =>
-    !quiet && (!shown || cause.requested);
+    !quiet && (!shown || (cause.requested &&
+        cause != LoadCause.sync && cause != LoadCause.pullToRefresh));
 }

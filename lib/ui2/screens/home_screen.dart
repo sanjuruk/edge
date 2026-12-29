@@ -524,13 +524,25 @@ class _HeaderStatus extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final running = phase?.call(c);
     final style = F.cap.copyWith(color: p.ink3);
-    if (running == null) {
-      final battery = batteryLine(c);
-      return Row(children: [
-        Flexible(child: syncedThroughLine(c, day, l)),
-        if (battery != null) ...[const SizedBox(width: S.x3), battery],
-      ]);
-    }
+    // The idle line keeps its space under the running one, so the rings stay
+    // where they are at any text size.
+    final battery = batteryLine(c);
+    final idle = Row(children: [
+      Flexible(child: syncedThroughLine(c, day, l)),
+      if (battery != null) ...[const SizedBox(width: S.x3), battery],
+    ]);
+    if (running == null) return idle;
+    return Stack(children: [
+      Visibility.maintain(visible: false, child: idle),
+      _running(c, running, style),
+    ]);
+  }
+
+  Widget _running(
+      BuildContext c,
+      ({String text, ValueListenable<({int done, int total})?>? days}) running,
+      TextStyle style) {
+    final p = P.of(c);
     Widget line(String text) => Text(text,
         maxLines: bigText(c) ? null : 1,
         overflow: bigText(c) ? null : TextOverflow.ellipsis,
@@ -1181,9 +1193,14 @@ class RingTrio extends StatelessWidget {
   /// day passes null and the word stays under its ring.
   final String? greeting;
 
+  /// The rows under the rings. Off where a card below says why the day is
+  /// empty.
+  final bool reasons;
+
   const RingTrio(
       {super.key,
       required this.d,
+      this.reasons = true,
       this.onOpen,
       this.noScores = false,
       this.greeting,
@@ -1256,7 +1273,7 @@ class RingTrio extends StatelessWidget {
     // all (no reserved band) when there is nothing to say. The most useful two
     // win, in this order: why a ring is low, what changed the recovery number,
     // then an absent ring's reason.
-    final rows = Shown.waiting(c, HomeSection.core) ? <Widget>[] : <Widget>[
+    final rows = !reasons || Shown.waiting(c, HomeSection.core) ? <Widget>[] : <Widget>[
       // #638: the sleep ring is showing today's own night while its drain is
       // still arriving. The number is greyed, and this says so in words — the
       // same words the recovery ring uses for the same wait (#578). FIRST,
@@ -1312,9 +1329,10 @@ class RingTrio extends StatelessWidget {
         if (greeting case final hello?) ...[
           _Hello(hello,
               verdict: said,
-              reason: said == null
-                  ? null
-                  : verdictReason(l, d, overnightAgainstUsual(d, l)),
+              reasons: said == null
+                  ? const []
+                  : verdictReasons(l, d, overnightAgainstUsual(d, l)),
+              plain: noScores,
               // Held at its loaded height while the score is read.
               waiting: waiting && !noScores),
           const SizedBox(height: S.x4),
@@ -1360,42 +1378,95 @@ class RingTrio extends StatelessWidget {
 
 /// The top of the rings card: the one thing the night says about today, and
 /// under it what moved. With no settled recovery it is the hello.
+///
+/// One line each, held in every state, so a score landing swaps the words and
+/// leaves the rings where they are. Large text wraps instead.
 class _Hello extends StatelessWidget {
   final String hello;
-  final String? verdict, reason;
+  final String? verdict;
+
+  /// What moved, longest first: the first that fits on the line is shown.
+  final List<String> reasons;
   final bool waiting;
-  const _Hello(this.hello, {this.verdict, this.reason, this.waiting = false});
+
+  /// No line under the hello: Vitals only never has a verdict to explain.
+  final bool plain;
+  const _Hello(this.hello,
+      {this.verdict,
+      this.reasons = const [],
+      this.waiting = false,
+      this.plain = false});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
+    final big = bigText(c);
+    Widget head(String text, [Key? key]) {
+      final t = Text(text,
+          key: key,
+          maxLines: big ? null : 1,
+          style: F.t1.copyWith(color: p.ink));
+      return big
+          ? t
+          // The line keeps its height when a long name makes the text smaller.
+          : SizedBox(
+              height: MediaQuery.textScalerOf(c)
+                  .scale(F.t1.fontSize! * F.t1.height!),
+              child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: t),
+            );
+    }
+
     final word = verdict ?? (waiting ? ' ' : null);
-    // One line is held while the vitals are read, so the rings do not drop.
-    final why = Shown.waiting(c, HomeSection.core) ? ' ' : reason;
+    final style = F.body.copyWith(color: p.ink2);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (word == null)
-          Text(hello, style: F.t1.copyWith(color: p.ink))
-        else ...[
+          head(hello)
+        else
           Slow(
             section: HomeRingKind.recovery,
-            child: Text(word,
-                key: const ValueKey('home-verdict'),
-                style: F.t1.copyWith(color: p.ink)),
+            child: head(word, const ValueKey('home-verdict')),
           ),
-          if (why != null) ...[
-            const SizedBox(height: 2),
-            Slow(
-              section: HomeSection.core,
-              child: Text(why,
+        if (!plain) ...[
+          const SizedBox(height: 2),
+          Slow(
+            section: HomeSection.core,
+            child: LayoutBuilder(builder: (c, box) {
+              final said = verdict == null ? const <String>[] : reasons;
+              return Text(
+                  said.isEmpty
+                      ? ' '
+                      : big
+                          ? said.first
+                          : said.firstWhere((s) => _fits(c, s, style, box.maxWidth),
+                              orElse: () => said.last),
                   key: const ValueKey('home-reason'),
-                  style: F.body.copyWith(color: p.ink2)),
-            ),
-          ],
+                  maxLines: big ? null : 1,
+                  overflow: big ? null : TextOverflow.ellipsis,
+                  style: style);
+            }),
+          ),
         ],
       ]),
     );
+  }
+
+  static bool _fits(
+      BuildContext c, String text, TextStyle style, double width) {
+    final painter = TextPainter(
+      text: TextSpan(
+          text: text, style: DefaultTextStyle.of(c).style.merge(style)),
+      textDirection: Directionality.of(c),
+      textScaler: MediaQuery.textScalerOf(c),
+      maxLines: 1,
+    )..layout();
+    final fits = painter.width <= width;
+    painter.dispose();
+    return fits;
   }
 }
 
@@ -3478,14 +3549,15 @@ class _HomeScreenState extends State<HomeScreen>
     return null;
   }
 
-  /// The running phase in a few words for the header, or null when nothing is
+  /// The running phase in a word for the header, or null when nothing is
   /// running. The same phases, in the same order, as [_phaseStatusCard].
+  /// [scored]: last night is on screen, so a pass is only an update to it.
   ({String text, ValueListenable<({int done, int total})?>? days})? _phaseLine(
-      BuildContext c) {
+      BuildContext c, {required bool scored}) {
     final l = AppLocalizations.of(c);
     if (syncingNowOf(c)) {
       final got = downloadProgressOf(c)?.fraction;
-      final text = l?.homeSyncingTitle ?? 'Syncing with your band';
+      final text = l?.devicesSyncing ?? 'Syncing';
       return (
         text: got == null ? text : '$text · ${(got * 100).round()}%',
         days: null,
@@ -3493,15 +3565,14 @@ class _HomeScreenState extends State<HomeScreen>
     }
     if (derivingOf(c)) {
       return (
-        text: l?.homeAnalyzingTitle ?? 'Crunching last night\'s numbers',
+        text: scored
+            ? l?.loadingUpdating ?? 'Updating'
+            : l?.homeAnalyzingTitle ?? 'Crunching last night\'s numbers',
         days: deriveDayProgressOf(c),
       );
     }
     if (_syncTapped) {
-      return (
-        text: l?.homeConnectingTitle ?? 'Connecting to your band',
-        days: null,
-      );
+      return (text: l?.bandStatusConnectingTitle ?? 'Connecting', days: null);
     }
     return null;
   }
@@ -3522,11 +3593,10 @@ class _HomeScreenState extends State<HomeScreen>
       );
     }
     final phase = _phaseStatusCard(c, l);
-    if (phase != null) return phase;
-    if (noBandCard(c, l) case final noBand?) return noBand;
+    if (noBandCard(c, l) case final noBand?) return phase ?? noBand;
 
     final sync = _syncOf(c);
-    return StatusCard(
+    final idle = StatusCard(
       d.heldOverNight == null
           ? (l?.homeNothingDerivedTitle ?? 'No nights scored yet')
           : (l?.homeNothingTodayTitle ?? 'Nothing recorded for today'),
@@ -3537,6 +3607,15 @@ class _HomeScreenState extends State<HomeScreen>
       fix: sync == null ? '' : (l?.homeSyncBand ?? 'Sync your device'),
       icon: LucideIcons.watch,
       onFix: sync == null ? null : () => _tapSync(sync),
+    );
+    if (phase == null) return idle;
+    // The running card takes the idle one's height, so what is under it stays
+    // put when a sync starts or ends.
+    return IntrinsicHeight(
+      child: Stack(fit: StackFit.expand, children: [
+        Visibility.maintain(visible: false, child: idle),
+        phase,
+      ]),
     );
   }
 
@@ -3560,69 +3639,7 @@ class _HomeScreenState extends State<HomeScreen>
     final failed = _model.failed;
     final errorShape = HomeData(failedRings: HomeRingKind.values.toSet());
     final d = widget.data ?? Shown.data<HomeData>(c, HomeSection.core) ??
-        (failed ? errorShape : _model.loading ? const HomeData() : null);
-
-    if (d == null) {
-      return _refreshable(ListView(padding: tabPad(c), children: [
-        // The header is there on a first run, a failed read and a sync in
-        // flight too: that is when "how far are we?" is worth answering.
-        // Stepping to a neighbouring day keeps the stepper on screen.
-        DayNav(
-            title: l?.tabToday ?? 'Today',
-            titleIsDay: true,
-            day: _day,
-            days: _days,
-            onDay: _goDay,
-            status: const _HeaderStatus(null)),
-        const _RecoveryStallCard(),
-        if (_day == null || _day == todayLabel()) ..._logging(c),
-        const TelemetryNotice(),
-        if (failed)
-          StatusCard(
-            _day == null
-                ? (l?.homeLoadFailedTitle ?? 'Today could not be read')
-                : (l?.homeDayLoadFailedTitle(prettyDay(_day, l)) ??
-                    '${prettyDay(_day, l)} could not be read'),
-            l?.homeLoadFailedBody ??
-                'The stored day failed to load. Nothing was deleted — this is a '
-                'read that went wrong, not missing data.',
-            fix: l?.homeTryAgain ?? 'Try again',
-            icon: LucideIcons.databaseZap,
-            onFix: () => _model.refresh(LoadCause.retry),
-          )
-        else
-          Builder(builder: (c) {
-            final phase = _phaseStatusCard(c, l);
-            if (phase != null) return phase;
-            if (noBandCard(c, l) case final noBand?) return noBand;
-            final sync = _syncOf(c);
-            return StatusCard(
-              l?.homeNothingDerivedTitle ?? 'No nights scored yet',
-              l?.homeNothingDerivedBody ?? 'Wear your device tonight and open the app in the morning.',
-              fix: sync == null ? '' : (l?.homeSyncBand ?? 'Sync your device'),
-              icon: LucideIcons.watch,
-              onFix: sync == null ? null : () => _tapSync(sync),
-            );
-          },
-              ),
-        _readActions(c),
-        if (!_model.loading && !failed && widget.data == null) ...[
-          const SizedBox(height: S.x3),
-          firstWeekCard(c, days: _days.length, strainScored: false),
-        ],
-        // The alarm lives on AppState too, so a load failure must not hide it.
-        if (_day == null || _day == todayLabel())
-          if (alarmArmOfContext(c) case final (DateTime?, AlarmArmState) a) ...[
-            const SizedBox(height: S.x3),
-            alarmDoor(c, a.$1, a.$2),
-          ],
-        // The Today guide starts on the strain ring, which a past day does not draw.
-        if (_day == null || _day == todayLabel())
-          const HelpEntry(topic: GuideTopic.today),
-      ],
-        ),
-      );
-    }
+        (failed ? errorShape : const HomeData());
 
     // Nothing measured at all. It used to be reachable ONLY by a load throwing
     // — a real first-run user got four stacked absence cards instead of the one
@@ -3657,6 +3674,19 @@ class _HomeScreenState extends State<HomeScreen>
         (_days.length <= readinessCompositeMinBaseline ||
             recoveryNightsLeft != null);
 
+    // Last night is on screen, or settled with nothing to show for it.
+    final nightShown =
+        !mask && (d.sleepMin.value != null || d.recoveryState == 'final');
+
+    // The rings hold the top of today in every state, so a sync that starts,
+    // ends or fills them moves nothing. Without a source there is nothing to
+    // wait for: the card asks for one instead.
+    final heldRings = !mask &&
+        isToday &&
+        d.failedRings.isEmpty &&
+        !RingTrio.has(d, noScores: VitalsOnlyMode.instance.on) &&
+        noBandCard(c, l) == null;
+
     final vitals = mask || VitalsOnlyMode.instance.on
         ? const <Vital>[]
         : overnightAgainstUsual(d, l, unitsOf(c));
@@ -3664,6 +3694,41 @@ class _HomeScreenState extends State<HomeScreen>
     final hello = !isToday
         ? null
         : d.name == null || d.name!.isEmpty ? word : '$word, ${d.name}';
+
+    void open(HomeRingKind k) => go(
+        c,
+        switch (k) {
+          // A past day's rings open that day's screens: the number
+          // tapped and the number shown must be the same day's.
+          HomeRingKind.recovery =>
+            ReadinessDetail(day: isToday ? null : _day,
+          ),
+          HomeRingKind.strain =>
+            DayStrainDetail(day: isToday ? null : _day,
+          ),
+          // The night the ring was drawn from, not last night. Today
+          // stays null even after the switcher steps back onto it:
+          // today's ring is the held-over night, and only the default
+          // pick resolves to that one.
+          HomeRingKind.sleep => SleepScreen(day: isToday ? null : _day),
+          HomeRingKind.restingHr => isToday || _day == null
+              ? const MetricDetail('resting_hr')
+              : metricDayScreen('resting_hr', _day!),
+          HomeRingKind.hrv => isToday || _day == null
+              ? const MetricDetail('hrv')
+              : metricDayScreen('hrv', _day!),
+        });
+
+    // The one observation Home is allowed to make. On a day that is not scored
+    // too: it comes off the cross-day rollup. Under the rings, because it
+    // arrives as a scoring pass ends and must not push them down.
+    final watch = switch (_bodyWatch(c, d, todayLabel(widget.now))) {
+      final w? => [
+          const SizedBox(height: S.x3),
+          Slow(section: HomeSection.core, child: Column(children: w)),
+        ],
+      null => const <Widget>[],
+    };
 
     final stale = staleInsightsCard(d.insightsStale, _syncOf(c), l);
     // Right under the header: if the app had to rebuild the database
@@ -3677,27 +3742,15 @@ class _HomeScreenState extends State<HomeScreen>
         day: _day ?? (mask ? todayLabel() : d.dayId),
         days: _days,
         onDay: _goDay,
-        // A bare day has the full card for the running phase.
+        // A bare day has the full card for the running phase, under the rings.
         // How far the sync got is about now, not about a day gone by.
         status: isToday
             ? _HeaderStatus(
                 _day ?? (mask ? todayLabel(widget.now) : d.dayId),
-                phase: bare ? null : _phaseLine)
+                phase: bare ? null : (c) => _phaseLine(c, scored: nightShown))
             : null,
       ),
       if (rebuilt != null) ...[rebuilt, const SizedBox(height: S.x3)],
-
-      // ── the one observation Home is allowed to make ──
-      //
-      // OUTSIDE the derived / not-derived split, and above the rings, for two
-      // separate reasons. It outranks them: when this fires it is what matters
-      // today, which is the question this screen answers, and under them it
-      // would read as a footnote to three numbers. And it does not depend on
-      // them — the watch comes off the CROSSDAY rollup, so it can carry a real
-      // state on a morning whose own bundle has not derived yet, which is
-      // exactly the morning you would most want to be told.
-      if (_bodyWatch(c, d, todayLabel(widget.now)) case final watch?)
-        Slow(section: HomeSection.core, child: Column(children: watch)),
 
       if (bare) ...[
         const _RecoveryStallCard(),
@@ -3718,6 +3771,18 @@ class _HomeScreenState extends State<HomeScreen>
 
       const TelemetryNotice(),
 
+      if (heldRings) ...[
+        RingTrio(
+          key: const ValueKey('home-rings'),
+          d: d,
+          greeting: hello,
+          noScores: VitalsOnlyMode.instance.on,
+          // The card under them says why.
+          reasons: false,
+          onOpen: open,
+        ),
+        const SizedBox(height: S.x3),
+      ],
       if (bare) ...[
         // A live workout holds derivation, so a bare day with a session open
         // is the hold at work, not a sync problem — see [workoutHoldCard].
@@ -3726,6 +3791,8 @@ class _HomeScreenState extends State<HomeScreen>
         isToday && (widget.workoutLive ?? workoutLiveOf(c))
             ? workoutHoldCard(l)
             : _bareStatusCard(c, d, l, pastDay: !isToday),
+        ...watch,
+        const SizedBox(height: S.x3),
         // The first morning is exactly when "when do I get numbers?" is
         // loudest.
         if (firstWeeks) ...[
@@ -3756,29 +3823,7 @@ class _HomeScreenState extends State<HomeScreen>
             d: d,
             greeting: hello,
             noScores: VitalsOnlyMode.instance.on,
-            onOpen: (k) => go(
-                c,
-                switch (k) {
-                  // A past day's rings open that day's screens: the number
-                  // tapped and the number shown must be the same day's.
-                  HomeRingKind.recovery =>
-                    ReadinessDetail(day: isToday ? null : _day,
-                  ),
-                  HomeRingKind.strain =>
-                    DayStrainDetail(day: isToday ? null : _day,
-                  ),
-                  // The night the ring was drawn from, not last night. Today
-                  // stays null even after the switcher steps back onto it:
-                  // today's ring is the held-over night, and only the default
-                  // pick resolves to that one.
-                  HomeRingKind.sleep => SleepScreen(day: isToday ? null : _day),
-                  HomeRingKind.restingHr => isToday || _day == null
-                      ? const MetricDetail('resting_hr')
-                      : metricDayScreen('resting_hr', _day!),
-                  HomeRingKind.hrv => isToday || _day == null
-                      ? const MetricDetail('hrv')
-                      : metricDayScreen('hrv', _day!),
-                }),
+            onOpen: open,
           )
         else if (VitalsOnlyMode.instance.on)
           // No resting HR, HRV or sleep to draw. The card below is about the
@@ -3831,6 +3876,7 @@ class _HomeScreenState extends State<HomeScreen>
           },
               ),
 
+        ...watch,
         const SizedBox(height: S.x3),
         // Vitals only has no rows here: its rings are these same vitals.
         if (vitals.isNotEmpty) ...[
@@ -3879,9 +3925,6 @@ class _HomeScreenState extends State<HomeScreen>
       if (!bare) const CommunityNudge(),
       if (!bare) ...[
 
-        // ── the rollup was withheld, not absent ──
-        if (stale != null) ...[const SizedBox(height: S.x3), Slow(section: HomeSection.core, child: stale)],
-
         // ── at a glance ──
         // First, in the first weeks too: resting HR, steps and the night's
         // sleep are real from night one, so they lead and the "what arrives
@@ -3909,6 +3952,10 @@ class _HomeScreenState extends State<HomeScreen>
         // the law at the top of this file: they name a place and go there.
         const SizedBox(height: S.x5),
         _doors(c, d, isToday: isToday),
+
+        // The rollup was withheld, not absent. Last, because it goes away on
+        // its own when a pass ends.
+        if (stale != null) ...[const SizedBox(height: S.x3), Slow(section: HomeSection.core, child: stale)],
       ],
 
       // ── sleep and the next alarm: the same doors ──
@@ -4024,17 +4071,26 @@ class _HomeScreenState extends State<HomeScreen>
     }
     final isToday = _day == null || _day == todayLabel();
     if (app != null && app.hasSource && isToday && widget.data == null) {
-      _tapSync(() {});
-      // ponytail: the spinner lets go after 90 s; a long backlog keeps going
-      // in the background and the syncing card stays up until it ends.
-      try {
-        final sync = app.isPaired ? app.syncNow : syncPairedSensors;
-        await _model.whileSyncing(sync).timeout(const Duration(seconds: 90),
-        );
-      } catch (_) {
-        // A timeout or a failed sync still re-reads what did land.
-      }
+      // The header says how the sync goes, so the pull's own spinner does not
+      // sit over the rings until it ends.
+      final sync = app.isPaired ? app.syncNow : syncPairedSensors;
+      _tapSync(() => unawaited(_syncThenRead(sync)));
+      return;
     }
+    await _reread();
+  }
+
+  Future<void> _syncThenRead(Future<void> Function() sync) async {
+    try {
+      // A long backlog keeps going in the background after this.
+      await _model.whileSyncing(sync).timeout(const Duration(seconds: 90));
+    } catch (_) {
+      // A timeout or a failed sync still re-reads what did land.
+    }
+    if (mounted) await _reread();
+  }
+
+  Future<void> _reread() async {
     await _model.refresh(LoadCause.pullToRefresh);
     if (mounted && widget.data == null) _loadStreak();
   }

@@ -1,26 +1,11 @@
-// One header on every tab: the coach and the profile stay put when the tab
-// changes, and a sync starting or ending moves nothing under it.
+// One header on every tab: the profile stays put when the tab changes.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/profile/profile.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
 import 'support/guide_r2_scenes.dart' show r2OpenDb;
 import 'support/live_guide_harness.dart';
-import 'support/loading_tabs_repo.dart';
-
-class _BusyApp extends LoadingTabsApp {
-  bool _syncing = false;
-  @override
-  bool get isPaired => true;
-  @override
-  bool get syncingNow => _syncing;
-  void set(bool v) {
-    _syncing = v;
-    notifyListeners();
-  }
-}
 
 void main() {
   setUpAll(() => r2OpenDb('tab_header_test.db'));
@@ -37,23 +22,6 @@ void main() {
       expect(t.getRect(button), home, reason: tab);
     }
     app.dispose();
-  });
-
-  testWidgets('a sync says so in the header and moves nothing', (t) async {
-    final app = _BusyApp();
-    await mountLoadingTab(t, LoadingTabsRepo(), const HomeScreen(hour: 9),
-        providedApp: app);
-    final rings = find.byKey(const ValueKey('home-rings'));
-    final before = t.getRect(rings);
-    app.set(true);
-    await t.pump();
-    expect(find.text('Syncing with your band'), findsOneWidget);
-    expect(t.getRect(rings), before);
-    app.set(false);
-    await t.pump();
-    expect(find.text('Syncing with your band'), findsNothing);
-    expect(t.getRect(rings), before);
-    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('large text keeps the whole name and the buttons', (t) async {

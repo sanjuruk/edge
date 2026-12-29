@@ -7,7 +7,7 @@ import 'package:openstrap_edge/ui2/skeleton/async_section.dart';
 import 'support/loading_tabs_repo.dart';
 
 // Requested causes are day, range, picker, Retry,
-// pull-to-refresh and Sync. A saved-data revision is background, unless an
+// pull-to-refresh and Sync. The last two never hide figures already shown. A saved-data revision is background, unless an
 // explicit Sync the wearer started fired it: then it is a requested read.
 
 class _SyncingApp extends LoadingTabsApp {
@@ -85,7 +85,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a revision fired during an explicit Sync masks as requested',
+  testWidgets('a revision fired during an explicit Sync keeps the last figures',
       (t) async {
     final repo = LoadingTabsRepo();
     final app = _SyncingApp();
@@ -101,8 +101,8 @@ void main() {
     app.bumpInsights(); // the revision the Sync's derive fires
     await loadingFrames(t);
     expect(duringSync.isCompleted, isFalse);
-    expect(_masked, findsWidgets,
-        reason: 'a read the wearer asked for by syncing may show placeholders');
+    expect(_masked, findsNothing);
+    expect(find.text('73'), findsOneWidget);
 
     duringSync.complete(repo.today());
     app.syncing.complete();

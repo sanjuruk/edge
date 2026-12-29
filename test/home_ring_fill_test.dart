@@ -230,13 +230,12 @@ void main() {
       // The read is slower than the fill, so a ring that drained would be empty.
       source.publish(null);
       await t.pump();
-      expect(_swept(t), _at([0, 0, 0]), reason: 'blank under the placeholder');
       await t.pump(const Duration(seconds: 1));
+      expect(_swept(t), _at(_full), reason: 'the last figures stay');
 
       source.publish(_day(strain: to));
       await t.pump();
       await t.pump(Motion.loadingFade);
-      expect(_swept(t), _at(_full), reason: 'as the placeholder goes');
       await t.pump(Motion.reveal);
       expect(_swept(t), _at([_full[0], to / 21, _full[2]]));
     });
