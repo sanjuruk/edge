@@ -83,12 +83,13 @@ void main() {
     expect(d, contains('"training load" is "Carico di allenamento"'));
   });
 
-  test('en leaves every prompt byte-identical', () {
+  test('en adds no language line to any prompt', () {
     final coach =
         CoachEngine(config: CoachConfig(), api: _Repo(), languageCode: 'en')
             .debugSystemPrompt;
     expect(coach, startsWith(kCoachSystemPrompt));
-    expect(coach, endsWith('all day-keyed data uses these local dates).'));
+    expect(coach, contains('all day-keyed data uses these local dates).'));
+    expect(coach, endsWith(' local time.'));
     expect(coach, isNot(contains('Reply in')));
     expect(briefingSystemPrompt(BriefingPeriod.morning, lang: 'en'),
         briefingSystemPrompt(BriefingPeriod.morning));

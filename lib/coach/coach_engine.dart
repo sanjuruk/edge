@@ -141,14 +141,19 @@ class CoachItem {
   final ChartSpec? chart;
   /// Generic render spec ({type, title?, ...payload}) drawn by [CoachRender].
   final Map<String, dynamic>? render;
-  CoachItem.user(this.text) : kind = CoachItemKind.user, chart = null, render = null;
-  CoachItem.assistant(this.text) : kind = CoachItemKind.assistant, chart = null, render = null;
-  CoachItem.error(this.text) : kind = CoachItemKind.error, chart = null, render = null;
-  CoachItem.chart(this.chart) : kind = CoachItemKind.chart, text = null, render = null;
-  CoachItem.render(this.render) : kind = CoachItemKind.render, text = null, chart = null;
 
-  Map<String, dynamic> toJson() =>
-      {'kind': kind.name, 'text': text, 'chart': chart?.toJson(), 'render': render};
+  /// An answer with figures in it from a turn that read none of the data.
+  final bool unread;
+  CoachItem.user(this.text) : kind = CoachItemKind.user, chart = null, render = null, unread = false;
+  CoachItem.assistant(this.text, {this.unread = false}) : kind = CoachItemKind.assistant, chart = null, render = null;
+  CoachItem.error(this.text) : kind = CoachItemKind.error, chart = null, render = null, unread = false;
+  CoachItem.chart(this.chart) : kind = CoachItemKind.chart, text = null, render = null, unread = false;
+  CoachItem.render(this.render) : kind = CoachItemKind.render, text = null, chart = null, unread = false;
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind.name, 'text': text, 'chart': chart?.toJson(), 'render': render,
+        if (unread) 'unread': true,
+      };
 
   static CoachItem fromJson(Map<String, dynamic> j) {
     final k = j['kind'];
@@ -162,7 +167,7 @@ class CoachItem {
     final t = j['text']?.toString();
     if (k == 'user') return CoachItem.user(t);
     if (k == 'error') return CoachItem.error(t);
-    return CoachItem.assistant(t);
+    return CoachItem.assistant(t, unread: j['unread'] == true);
   }
 }
 
@@ -241,8 +246,13 @@ class CoachEngine {
   @visibleForTesting
   void debugTrimHistory() => _trimHistory();
 
+  /// When the open question was asked. One value for the whole turn, so its
+  /// tool steps all resend the same prompt.
+  DateTime _askedAt = DateTime.now();
+
   String _systemPrompt() => withLanguage(
       coachSystemPrompt(_today(),
+          asked: _askedAt,
           vitalsOnly: VitalsOnlyMode.instance.on,
           // Apple's route builds its own instructions and does not read this
           // prompt; the note is left out of it too, so it never depends on that.
@@ -857,9 +867,10 @@ class CoachEngine {
 
   /// [_chat], or null once [stop] is called.
   Future<Map<String, dynamic>?> _chatOrStop(
-      List<Map<String, dynamic>> messages, Completer<void> stop) {
+      List<Map<String, dynamic>> messages, Completer<void> stop,
+      {bool answerNow = false}) {
     if (stop.isCompleted) return Future.value();
-    final reply = _chat(messages);
+    final reply = _chatWithRetry(messages, stop, answerNow: answerNow);
     // A failure after the stop has nobody waiting for it.
     unawaited(reply.then((_) {}, onError: (_) {}));
     return Future.any([reply, stop.future.then((_) => null)]);
@@ -875,9 +886,12 @@ class CoachEngine {
     emit(CoachItem.user(userText));
     _history.add({'role': 'user', 'content': userText});
 
+    _askedAt = DateTime.now();
     _screenClosed = false;
     final stop = _stop = Completer<void>();
     const maxIters = 10;
+    var read = false; // data has been read this turn
+    String? draft; // an answer sent back once: figures, and nothing read
     for (var i = 0; i < maxIters; i++) {
       // the confirm screen is gone: stop instead of letting the model retry
       if (_screenClosed) {
@@ -886,18 +900,37 @@ class CoachEngine {
       }
       onStatus('Thinking…');
       _trimHistory();
+      // The last step may not ask for more data: whatever was read so far
+      // becomes the answer, instead of being thrown away.
+      final answerNow = i == maxIters - 1;
       final messages = <Map<String, dynamic>>[
-        {'role': 'system', 'content': _systemPrompt()},
+        {
+          'role': 'system',
+          'content': answerNow
+              ? '${_systemPrompt()}\n\n$kCoachAnswerNow'
+              : _systemPrompt(),
+        },
         ..._history,
+        if (draft != null && !read) ...[
+          {'role': 'assistant', 'content': draft},
+          {'role': 'user', 'content': kCoachReadFirst},
+        ],
       ];
 
-      final reply = await _chatOrStop(messages, stop);
+      final reply = await _chatOrStop(messages, stop, answerNow: answerNow);
       if (reply == null) {
         onStatus(null);
         return;
       }
-      final toolCalls = (reply['tool_calls'] as List?) ?? const [];
       final content = (reply['content'] as String?)?.trim();
+      if (answerNow && (content == null || content.isEmpty)) break;
+      var toolCalls =
+          answerNow ? const [] : (reply['tool_calls'] as List?) ?? const [];
+      // Some local models write the call out as their answer.
+      final written = toolCalls.isEmpty && !answerNow
+          ? toolCallsInText(content ?? '')
+          : const <Map<String, dynamic>>[];
+      if (written.isNotEmpty) toolCalls = written;
       final responseState = <String, dynamic>{
         if (reply['_responses_output'] is List)
           '_responses_output': reply['_responses_output'],
@@ -908,15 +941,28 @@ class CoachEngine {
       };
 
       if (toolCalls.isEmpty) {
-        if (content != null && content.isNotEmpty) _emitAssistantText(content, emit);
+        // Reading is the model's call: an answer in words needs no data. One
+        // with figures from nowhere is sent back once, then shown for what it
+        // is. Apple's model is handed its data, so it is exempt.
+        final unread = !read &&
+            !config.usesApple &&
+            _figuresFromNowhere(content ?? '');
+        if (draft == null && unread) {
+          draft = content;
+          continue;
+        }
+        if (content != null && content.isNotEmpty) {
+          _emitAssistantText(content, emit, unread: unread);
+        }
         _history.add({'role': 'assistant', 'content': content ?? '', ...responseState});
         onStatus(null);
         return;
       }
 
       // Assistant turn that requested tools (echo any interim text).
-      if (content != null && content.isNotEmpty) _emitAssistantText(content, emit);
-      _history.add({'role': 'assistant', 'content': content ?? '', 'tool_calls': toolCalls, ...responseState});
+      final said = written.isEmpty ? content ?? '' : '';
+      if (said.isNotEmpty) _emitAssistantText(said, emit);
+      _history.add({'role': 'assistant', 'content': said, 'tool_calls': toolCalls, ...responseState});
 
       for (final tcRaw in toolCalls) {
         final tc = tcRaw as Map;
@@ -965,8 +1011,23 @@ class CoachEngine {
           continue;
         }
 
+        // A chart of numbers nobody supplied can only be made up.
+        if ((name == 'plot_chart' || name == 'render') &&
+            !_chatHasRead() &&
+            _figuresFromNowhere(jsonEncode(args))) {
+          _history.add({
+            'role': 'tool',
+            'tool_call_id': id,
+            'name': name,
+            'content': 'Error: nothing was drawn, because no data has been '
+                'read in this chat. Read the rows first, then draw them.',
+          });
+          continue;
+        }
+
         onStatus(_statusFor(name, args));
         final result = await _runTool(name, args, onItem: emit, confirm: confirm);
+        read = read || _reads(name);
         _history.add({
           'role': 'tool',
           'tool_call_id': id,
@@ -979,13 +1040,103 @@ class CoachEngine {
     onStatus(null);
   }
 
+  /// Whether [tool] returns the person's data, rather than writing or drawing.
+  static bool _reads(Object? tool) =>
+      tool == 'run_sql' || '$tool'.startsWith('get_');
+
+  bool _chatHasRead() =>
+      _history.any((m) => m['role'] == 'tool' && _reads(m['name']));
+
+  /// Whether [answer] has a figure that nothing in this chat supplied: not a
+  /// question, not a tool result, not an earlier answer that had read data.
+  /// Single digits are left out, since they are mostly list numbers and "1 or 2
+  /// easy days".
+  bool _figuresFromNowhere(String answer) {
+    final figure = RegExp(r'\d+(?:[.,:]\d+)*');
+    Iterable<String> of(String s) =>
+        figure.allMatches(s).map((m) => m[0]!).where((n) => n.length > 1);
+    final known = {...of(_today())};
+    var grounded = false; // a tool answered since the last question
+    for (final m in _history) {
+      final role = m['role'];
+      if (role == 'user') grounded = false;
+      if (role == 'tool') grounded = true;
+      if (role == 'assistant' && !grounded) continue;
+      known.addAll(of('${m['content']}'));
+    }
+    return of(answer).any((n) => !known.contains(n));
+  }
+
+  static final Set<String> _toolNames = {
+    for (final t in _toolDefs) '${(t['function'] as Map)['name']}',
+  };
+
+  /// The tool calls in an answer that is nothing but tool calls written out as
+  /// JSON, bare, fenced or in `<tool_call>` tags. With words around them
+  /// ("Let me look first."), only calls that read, set apart by a fence, a tag
+  /// or a line of their own, count.
+  /// Empty for anything else.
+  @visibleForTesting
+  static List<Map<String, dynamic>> toolCallsInText(String text) {
+    final bare = text
+        .replaceAll(RegExp(r'```[a-zA-Z0-9_-]*|</?tool_call>'), '\n')
+        .trim();
+    if (!bare.startsWith('{') || !bare.endsWith('}')) {
+      final blocks = RegExp(r'```[a-zA-Z0-9_-]*\n([\s\S]*?)```'
+              r'|<tool_call>([\s\S]*?)</tool_call>'
+              r'|^(\{.*\})\s*$', multiLine: true)
+          .allMatches(text)
+          .map((m) => (m.group(1) ?? m.group(2) ?? m.group(3)!).trim())
+          .where((b) => b.startsWith('{') && b.endsWith('}'));
+      return [
+        for (final (i, c) in blocks.expand(toolCallsInText).indexed)
+          if (_reads((c['function'] as Map)['name'])) {...c, 'id': 'written_$i'},
+      ].followedBy([
+        // Local models also write the query itself. `run_sql` only reads.
+        for (final (i, m) in RegExp(
+                r'```sql\s*\n\s*((?:SELECT|WITH)\b[\s\S]*?)```',
+                caseSensitive: false).allMatches(text).indexed)
+          {
+            'id': 'written_sql_$i',
+            'type': 'function',
+            'function': {
+              'name': 'run_sql',
+              'arguments': jsonEncode({'sql': m.group(1)!.trim()}),
+            },
+          },
+      ]).toList();
+    }
+    final calls = <Map<String, dynamic>>[];
+    for (final part in [bare].followedBy(
+        bare.contains('\n') ? bare.split(RegExp(r'\n\s*(?=\{)')) : const [])) {
+      try {
+        final j = jsonDecode(part.trim());
+        final args =
+            j is Map ? j['arguments'] ?? j['parameters'] ?? const {} : null;
+        if (j is! Map || args is! Map || !_toolNames.contains(j['name'])) {
+          return const [];
+        }
+        calls.add({
+          'id': 'written_${calls.length}',
+          'type': 'function',
+          'function': {'name': j['name'], 'arguments': jsonEncode(args)},
+        });
+        if (part == bare) break;
+      } on FormatException {
+        if (part != bare) return const [];
+      }
+    }
+    return calls;
+  }
+
   // Some providers (esp. ones with shaky tool-calling) sometimes answer with a
   // fenced JSON code block instead of actually calling plot_chart/render — that
   // renders as an unexplained grey code block in the UI (GptMarkdown's default
   // code-field styling), not a chart. Detect a chart/render JSON payload inside
   // any fence and draw it as a real figure instead; leave real code fences (rare,
   // the coach is told never to write code) or non-figure JSON untouched.
-  static void _emitAssistantText(String content, void Function(CoachItem) emit) {
+  static void _emitAssistantText(String content, void Function(CoachItem) emit,
+      {bool unread = false}) {
     final fence = RegExp(r'```[a-zA-Z0-9_-]*\n([\s\S]*?)```');
     final figures = <CoachItem>[];
     final cleaned = content.replaceAllMapped(fence, (m) {
@@ -1009,19 +1160,47 @@ class CoachEngine {
       }
       return m.group(0) ?? '';
     }).trim();
-    if (cleaned.isNotEmpty) emit(CoachItem.assistant(cleaned));
+    if (cleaned.isNotEmpty) emit(CoachItem.assistant(cleaned, unread: unread));
     for (final f in figures) {
       emit(f);
     }
   }
 
   // ── provider call ────────────────────────────────────────────────────────────
-  Future<Map<String, dynamic>> _chat(List<Map<String, dynamic>> messages) =>
+
+  /// How long to wait before the one retry in [_chatWithRetry].
+  @visibleForTesting
+  static Duration retryAfter = const Duration(seconds: 2);
+
+  /// [_chat], tried once more when the first try failed in a way that often
+  /// passes on its own: a dropped connection, or a busy or failing provider.
+  /// Not after a timeout, which has already cost minutes, and never after
+  /// [stop], which means nothing more should be sent.
+  Future<Map<String, dynamic>> _chatWithRetry(
+      List<Map<String, dynamic>> messages, Completer<void> stop,
+      {bool answerNow = false}) async {
+    try {
+      return await _chat(messages, answerNow: answerNow);
+    } catch (e) {
+      final fault = coachFaultOf(e);
+      if (fault != CoachFault.offline &&
+          fault != CoachFault.busy &&
+          fault != CoachFault.down) {
+        rethrow;
+      }
+      await Future.any([Future<void>.delayed(retryAfter), stop.future]);
+      if (stop.isCompleted) rethrow;
+      return _chat(messages, answerNow: answerNow);
+    }
+  }
+
+  Future<Map<String, dynamic>> _chat(List<Map<String, dynamic>> messages,
+          {bool answerNow = false}) =>
       postChat(config, {
         'model': config.model,
         'messages': messages,
         'tools': _toolDefs,
-        'tool_choice': 'auto',
+        'tool_choice': answerNow ? 'none' : 'auto',
         'temperature': 0.3,
       }, client: _http, appleToday: _todayReadiness, languageCode: languageCode);
 
@@ -1145,9 +1324,11 @@ class CoachEngine {
           .then(http.Response.fromStream)
           .timeout(config.requestTimeout);
       if (resp.statusCode != 200) {
-        throw CoachException(chatgpt
-            ? chatGptHttpError(resp.statusCode, utf8.decode(resp.bodyBytes))
-            : 'Provider error (${resp.statusCode}): ${_briefErr(resp.body)}');
+        throw CoachException(
+            chatgpt
+                ? chatGptHttpError(resp.statusCode, utf8.decode(resp.bodyBytes))
+                : 'Provider error (${resp.statusCode}): ${_briefErr(resp.body)}',
+            status: resp.statusCode);
       }
       final Object? j;
       try {
@@ -1746,7 +1927,24 @@ class CoachScreenClosed implements Exception {}
 
 class CoachException implements Exception {
   final String message;
-  CoachException(this.message);
+
+  /// The provider's HTTP status, when the failure was one.
+  final int? status;
+  CoachException(this.message, {this.status});
   @override
   String toString() => message;
 }
+
+/// What kind of failure a coach request met, so the screen can say what to do
+/// about it instead of printing the exception.
+enum CoachFault { offline, slow, busy, down, key, other }
+
+CoachFault coachFaultOf(Object error) => switch (error) {
+      TimeoutException() => CoachFault.slow,
+      // On iOS and Android package:http wraps the socket error in its own.
+      SocketException() || http.ClientException() => CoachFault.offline,
+      CoachException(status: 401 || 403) => CoachFault.key,
+      CoachException(status: 429 || 529) => CoachFault.busy,
+      CoachException(status: final int s) when s >= 500 => CoachFault.down,
+      _ => CoachFault.other,
+    };

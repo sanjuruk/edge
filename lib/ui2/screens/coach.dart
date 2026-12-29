@@ -261,11 +261,20 @@ class _CoachScreenState extends State<CoachScreen> {
           l?.coachStarterHrvChart ?? 'Chart my HRV over the last month'
         ),
         sleep,
-        (
-          LucideIcons.utensils,
-          C.orange,
-          l?.coachStarterAteYesterday ?? 'What did I eat yesterday?'
-        ),
+        // Whether to train is an answer about a score, so Vitals only asks
+        // after the food log instead.
+        if (VitalsOnlyMode.instance.on)
+          (
+            LucideIcons.utensils,
+            C.orange,
+            l?.coachStarterAteYesterday ?? 'What did I eat yesterday?'
+          )
+        else
+          (
+            LucideIcons.zap,
+            C.orange,
+            l?.coachStarterTrain ?? 'Should I train hard today?'
+          ),
       ],
       [
         (
@@ -381,12 +390,8 @@ class _CoachScreenState extends State<CoachScreen> {
       if (mounted) {
         setState(() {
           _items.add(
-            CoachItem.error(
-              e is CoachException
-                  ? e.message
-                  : (AppLocalizations.of(context)?.coachSomethingWrong('$e') ??
-                      'Something went wrong: $e'),
-            ),
+            CoachItem.error(coachFaultText(
+                AppLocalizations.of(context), e, engine.config)),
           );
         });
       }
@@ -988,9 +993,23 @@ class _Bubble extends StatelessWidget {
       case CoachItemKind.assistant:
         return Padding(
           padding: const EdgeInsets.only(bottom: S.x4),
-          child: CoachAnswerText(
-            item.text ?? '',
-            style: F.body.copyWith(color: p.ink, height: 1.5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CoachAnswerText(
+                item.text ?? '',
+                style: F.body.copyWith(color: p.ink, height: 1.5),
+              ),
+              if (item.unread) ...[
+                const SizedBox(height: S.x2),
+                Text(
+                  AppLocalizations.of(c)?.coachUnread ??
+                      'The model did not read your data for this answer, so '
+                          'its numbers are not your readings.',
+                  style: F.cap.copyWith(color: p.on(C.orange)),
+                ),
+              ],
+            ],
           ),
         );
       case CoachItemKind.chart:

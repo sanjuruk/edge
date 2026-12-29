@@ -4924,5 +4924,13 @@
   "coachCopy": "Copia",
   "coachDeleteThisChat": "Eliminare questa chat?",
   "shellSessionRunning": "Sessione in corso",
-  "shellSessionFinish": "Sessione in corso. Tocca per terminare"
+  "shellSessionFinish": "Sessione in corso. Tocca per terminare",
+  "coachFaultOffline": "Nessuna connessione. Controlla Internet e riprova.",
+  "coachFaultLocal": "Il tuo modello su {host} non ha risposto. Controlla che sia avviato e che questo telefono sia sulla stessa rete.",
+  "coachFaultSlow": "Il modello ha impiegato troppo tempo. Riprova o chiedi di un periodo più breve.",
+  "coachFaultBusy": "Il tuo provider di IA è occupato o hai raggiunto il suo limite. Aspetta un minuto e riprova.\n\n{detail}",
+  "coachFaultDown": "Il tuo provider di IA ha un problema. Riprova tra qualche minuto.\n\n{detail}",
+  "coachFaultKey": "Il tuo provider di IA non ha accettato la chiave. Controllala nelle Impostazioni.\n\n{detail}",
+  "coachUnread": "Il modello non ha letto i tuoi dati per questa risposta: i numeri non sono le tue misure.",
+  "coachStarterTrain": "Oggi posso allenarmi intensamente?"
 }
