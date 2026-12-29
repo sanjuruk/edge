@@ -36,6 +36,10 @@ class _HealthRepo extends LocalRepository {
   Future<Map<String, dynamic>> getDayWear(String date) async => const {};
 
   @override
+  Future<Map<String, dynamic>> getDayHeart(String date) async => const {};
+  @override
+  Future<Map<String, dynamic>> getDaySleepV2(String date) async => const {};
+  @override
   Future<Map<String, dynamic>> getDayHrv(String date) async => const {};
 
   @override

@@ -1301,8 +1301,6 @@
   "healthDeepDivesTitle": "गहन विश्लेषण",
   "healthHeartRateVariability": "हृदय गति परिवर्तनशीलता",
   "healthTimeFrequencyNonLinear": "समय, आवृत्ति और नॉन-लीनियर",
-  "healthRmssdOfLastNights": "RMSSD, पिछली {days} रातों में से {have}",
-  "healthNightsAgo": "{n} रात पहले",
   "healthOneNightNotTrend": "एक रात अभी रुझान नहीं बनाती",
   "healthMeasuresWithHistory": "इतिहास वाली माप",
   "healthEachOneOpens": "हर एक खुलने पर उसका चार्ट, आपकी अपनी सीमा, और यह कैसे निकाला जाता है — दिखाता है।",
