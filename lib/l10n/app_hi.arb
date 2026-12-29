@@ -4930,5 +4930,22 @@
   "coachFaultDown": "आपके AI प्रदाता को दिक्कत आ रही है। कुछ मिनट बाद फिर कोशिश करें।\n\n{detail}",
   "coachFaultKey": "आपके AI प्रदाता ने आपकी कुंजी स्वीकार नहीं की। उसे सेटिंग्स में जाँचें।\n\n{detail}",
   "coachUnread": "इस जवाब के लिए मॉडल ने आपका डेटा नहीं पढ़ा, इसलिए ये संख्याएँ आपकी रीडिंग नहीं हैं।",
-  "coachStarterTrain": "क्या मुझे आज ज़ोरदार ट्रेनिंग करनी चाहिए?"
+  "coachStarterTrain": "क्या मुझे आज ज़ोरदार ट्रेनिंग करनी चाहिए?",
+  "insightsTitle": "जानने लायक",
+  "insightRestingHrUp": "आराम की हृदय गति {days} रातों से {change} bpm ज़्यादा",
+  "insightRestingHrDown": "आराम की हृदय गति {days} रातों से {change} bpm कम",
+  "insightHrvDown": "एचआरवी {days} रातों से {change} ms कम",
+  "insightHrvUp": "एचआरवी {days} रातों से {change} ms ज़्यादा",
+  "insightBreathingUp": "श्वसन दर {days} रातों से {change} प्रति मिनट ज़्यादा",
+  "insightSleepShort": "{days} रातों से नींद {change} कम",
+  "insightSleepLate": "{days} रातों से नींद {change} देर से आ रही है",
+  "insightStrainUp": "स्ट्रेन {days} दिनों से {change} ज़्यादा",
+  "insightStepsDown": "{days} दिनों से रोज़ {change} कदम कम",
+  "insightEasyToday": "आज आराम से चलें",
+  "insightEasierSoon": "अगला दिन हल्का रखें",
+  "insightBedEarlier": "आज रात थोड़ा जल्दी सोएँ",
+  "insightBedBy": "{time} तक बिस्तर पर हों",
+  "insightWalk": "आज थोड़ी देर टहलें",
+  "insightKeepGoing": "अपनी दिनचर्या बनाए रखें",
+  "insightWatch": "देखें कि अगली रातों में सामान्य होता है या नहीं"
 }

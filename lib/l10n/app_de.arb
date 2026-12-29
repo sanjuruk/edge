@@ -4930,5 +4930,22 @@
   "coachFaultDown": "Dein KI-Anbieter hat gerade Probleme. Versuche es in ein paar Minuten erneut.\n\n{detail}",
   "coachFaultKey": "Dein KI-Anbieter hat deinen Schlüssel nicht akzeptiert. Prüfe ihn in den Einstellungen.\n\n{detail}",
   "coachUnread": "Das Modell hat für diese Antwort deine Daten nicht gelesen. Die Zahlen sind nicht deine Messwerte.",
-  "coachStarterTrain": "Soll ich heute hart trainieren?"
+  "coachStarterTrain": "Soll ich heute hart trainieren?",
+  "insightsTitle": "Gut zu wissen",
+  "insightRestingHrUp": "Ruhepuls seit {days} Nächten {change} bpm höher",
+  "insightRestingHrDown": "Ruhepuls seit {days} Nächten {change} bpm niedriger",
+  "insightHrvDown": "HRV seit {days} Nächten {change} ms niedriger",
+  "insightHrvUp": "HRV seit {days} Nächten {change} ms höher",
+  "insightBreathingUp": "Atemfrequenz seit {days} Nächten {change} pro Minute höher",
+  "insightSleepShort": "Seit {days} Nächten {change} weniger Schlaf",
+  "insightSleepLate": "Seit {days} Nächten schläfst du {change} später ein",
+  "insightStrainUp": "Strain seit {days} Tagen {change} höher",
+  "insightStepsDown": "Seit {days} Tagen {change} Schritte weniger pro Tag",
+  "insightEasyToday": "Lass es heute ruhig angehen",
+  "insightEasierSoon": "Plane als Nächstes einen leichteren Tag",
+  "insightBedEarlier": "Geh heute etwas früher ins Bett",
+  "insightBedBy": "Sei bis {time} im Bett",
+  "insightWalk": "Mach heute einen kurzen Spaziergang",
+  "insightKeepGoing": "Behalte deine Routine bei",
+  "insightWatch": "Schau, ob es sich in den nächsten Nächten einpendelt"
 }

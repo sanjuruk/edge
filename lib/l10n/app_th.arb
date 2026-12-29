@@ -18424,5 +18424,22 @@
   "coachFaultDown": "ผู้ให้บริการ AI ของคุณมีปัญหา ลองอีกครั้งในอีกไม่กี่นาที\n\n{detail}",
   "coachFaultKey": "ผู้ให้บริการ AI ของคุณไม่ยอมรับคีย์ ตรวจสอบได้ในการตั้งค่า\n\n{detail}",
   "coachUnread": "โมเดลไม่ได้อ่านข้อมูลของคุณสำหรับคำตอบนี้ ตัวเลขจึงไม่ใช่ค่าที่วัดได้ของคุณ",
-  "coachStarterTrain": "วันนี้ฉันควรฝึกหนักไหม"
+  "coachStarterTrain": "วันนี้ฉันควรฝึกหนักไหม",
+  "insightsTitle": "น่ารู้",
+  "insightRestingHrUp": "อัตราการเต้นหัวใจขณะพักสูงขึ้น {change} bpm มา {days} คืน",
+  "insightRestingHrDown": "อัตราการเต้นหัวใจขณะพักลดลง {change} bpm มา {days} คืน",
+  "insightHrvDown": "HRV ลดลง {change} ms มา {days} คืน",
+  "insightHrvUp": "HRV สูงขึ้น {change} ms มา {days} คืน",
+  "insightBreathingUp": "อัตราการหายใจสูงขึ้น {change} ต่อนาที มา {days} คืน",
+  "insightSleepShort": "นอนน้อยลง {change} มา {days} คืน",
+  "insightSleepLate": "หลับช้าลง {change} มา {days} คืน",
+  "insightStrainUp": "Strain สูงขึ้น {change} มา {days} วัน",
+  "insightStepsDown": "เดินน้อยลงวันละ {change} ก้าว มา {days} วัน",
+  "insightEasyToday": "วันนี้ทำเบา ๆ",
+  "insightEasierSoon": "วางแผนให้วันถัดไปเบาลง",
+  "insightBedEarlier": "คืนนี้เข้านอนเร็วขึ้นสักหน่อย",
+  "insightBedBy": "เข้านอนก่อน {time}",
+  "insightWalk": "วันนี้เดินเล่นสั้น ๆ",
+  "insightKeepGoing": "ทำกิจวัตรเดิมต่อไป",
+  "insightWatch": "ดูว่าจะกลับเป็นปกติในคืนถัด ๆ ไปหรือไม่"
 }
