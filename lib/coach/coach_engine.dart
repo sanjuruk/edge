@@ -11,6 +11,7 @@
 // surface, implemented on-device by the future analytics re-layer. The LLM call
 // itself still uses `http` directly (BYOK, the user's own provider — not our backend).
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -526,14 +527,44 @@ class CoachEngine {
     await tmp.rename(f.path);
   }
 
+  /// A chat older than this opens as a new one: a morning question is not a
+  /// reply to last night's.
+  static const resumeWithin = Duration(hours: 6);
+
   /// On open: resume the most recent session, or start fresh if none.
-  Future<void> restore() async {
+  ///
+  /// With [within], a chat last written longer ago than that is left closed
+  /// and returned, so the screen can offer it instead of dropping the user
+  /// into the end of last week's conversation.
+  Future<CoachSessionMeta?> restore({Duration? within}) async {
     final metas = await listSessions();
-    if (metas.isEmpty) {
+    final last = metas.firstOrNull;
+    if (last == null) {
       newSession();
-      return;
+      return null;
     }
-    await openSession(metas.first.id);
+    if (within != null &&
+        DateTime.now().millisecondsSinceEpoch - last.updatedAt >
+            within.inMilliseconds) {
+      newSession();
+      return last;
+    }
+    await openSession(last.id);
+    return null;
+  }
+
+  /// Takes back a question the provider never answered, so asking it again
+  /// does not leave it in the chat twice. False when the turn got as far as
+  /// running a tool: that may have written something, and the model has to
+  /// keep seeing that it did.
+  bool takeBackUnanswered() {
+    if (_history.isEmpty || _history.last['role'] != 'user') return false;
+    if (transcript.isEmpty || transcript.last.kind != CoachItemKind.user) {
+      return false;
+    }
+    _history.removeLast();
+    transcript.removeLast();
+    return true;
   }
 
   /// Start a brand-new conversation (not written to disk until first message).
@@ -662,6 +693,13 @@ class CoachEngine {
   /// Delete a session (and start fresh if it was the current one).
   Future<void> deleteSession(String id) =>
       _serialFiles(() => _deleteSession(id));
+
+  /// Deletes every saved chat of this user.
+  Future<void> deleteAllSessions() => _serialFiles(() async {
+        for (final m in await listSessions()) {
+          await _deleteSession(m.id);
+        }
+      });
 
   Future<void> _deleteSession(String id) async {
     _deletedSessionIds.add('$storageKey/$id');
@@ -807,6 +845,26 @@ class CoachEngine {
 
   bool _screenClosed = false;
 
+  /// Completed by [stop] while a reply is awaited.
+  Completer<void>? _stop;
+
+  /// Stops waiting for the reply. The question stays in the chat. A request
+  /// already sent is not taken back, only ignored; nothing it asks for runs.
+  void stop() {
+    final stop = _stop;
+    if (stop != null && !stop.isCompleted) stop.complete();
+  }
+
+  /// [_chat], or null once [stop] is called.
+  Future<Map<String, dynamic>?> _chatOrStop(
+      List<Map<String, dynamic>> messages, Completer<void> stop) {
+    if (stop.isCompleted) return Future.value();
+    final reply = _chat(messages);
+    // A failure after the stop has nobody waiting for it.
+    unawaited(reply.then((_) {}, onError: (_) {}));
+    return Future.any([reply, stop.future.then((_) => null)]);
+  }
+
   Future<void> _send(
     String userText, {
     required void Function(CoachItem) onItem,
@@ -818,6 +876,7 @@ class CoachEngine {
     _history.add({'role': 'user', 'content': userText});
 
     _screenClosed = false;
+    final stop = _stop = Completer<void>();
     const maxIters = 10;
     for (var i = 0; i < maxIters; i++) {
       // the confirm screen is gone: stop instead of letting the model retry
@@ -832,7 +891,11 @@ class CoachEngine {
         ..._history,
       ];
 
-      final reply = await _chat(messages);
+      final reply = await _chatOrStop(messages, stop);
+      if (reply == null) {
+        onStatus(null);
+        return;
+      }
       final toolCalls = (reply['tool_calls'] as List?) ?? const [];
       final content = (reply['content'] as String?)?.trim();
       final responseState = <String, dynamic>{

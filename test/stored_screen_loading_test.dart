@@ -10,6 +10,7 @@ import 'package:openstrap_edge/data/journal_fields.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/ui2/screens/coach.dart';
+import 'package:openstrap_edge/ui2/screens/coach_chats.dart';
 import 'package:openstrap_edge/ui2/screens/journal_compose.dart';
 import 'package:openstrap_edge/ui2/screens/nutrition_screen.dart';
 import 'package:openstrap_edge/ui2/screens/wellness_screen.dart';
@@ -210,12 +211,12 @@ void main() {
     docs.path = Completer<String>();
     await t.tap(
       find.byWidgetPredicate(
-        (w) => w is Pressable && w.semanticLabel == 'Chats and AI settings',
+        (w) => w is Pressable && w.semanticLabel == 'Chats',
       ),
     );
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    expect(find.text('New chat'), findsOneWidget);
+    expect(find.byType(CoachChatsSheet), findsOneWidget);
     final reading = _pending.evaluate().length;
     final empty = find.textContaining('Nothing yet').evaluate().length;
     docs.path.complete(root.path);

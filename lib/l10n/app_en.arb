@@ -4788,10 +4788,6 @@
   "@coachLocalSub": {
     "description": "Coach AI settings: subtitle shown under local provider presets (Ollama, LM Studio)"
   },
-  "coachMenuSemantic": "Chats and AI settings",
-  "@coachMenuSemantic": {
-    "description": "Coach screen: semantic label on the top-right menu button (chats and AI settings)"
-  },
   "coachModelHint": "search, or type an id",
   "@coachModelHint": {
     "description": "Coach AI settings: placeholder hint in the model search field"
@@ -4853,10 +4849,6 @@
   "coachNotSetUpTitle": "The coach is not set up",
   "@coachNotSetUpTitle": {
     "description": "Coach screen: title shown when the coach has not been set up"
-  },
-  "coachPastChats": "PAST CHATS",
-  "@coachPastChats": {
-    "description": "Coach screen: all-caps section header above the list of past chat sessions"
   },
   "coachPickModelFirst": "Pick or type a model first.",
   "@coachPickModelFirst": {
@@ -21339,6 +21331,46 @@
   "healthLogRow": "Log food, water or medication",
   "@healthLogRow": {
     "description": "Row under Track that opens the log sheet."
+  },
+  "coachChats": "Chats",
+  "@coachChats": {
+    "description": "The coach's saved conversations: the sheet's title and the button that opens it."
+  },
+  "coachSearchChats": "Search chats",
+  "@coachSearchChats": {
+    "description": "Hint in the search field over the saved conversations."
+  },
+  "coachNoChatMatch": "No chat matches.",
+  "@coachNoChatMatch": {
+    "description": "No saved conversation matches the search."
+  },
+  "coachLastWeek": "Last 7 days",
+  "@coachLastWeek": {
+    "description": "Heading over conversations from the seven days before yesterday."
+  },
+  "coachChatsKept": "Saved on this phone. The newest 30 are kept.",
+  "@coachChatsKept": {
+    "description": "Under the saved conversations: where they are and how many are kept."
+  },
+  "coachDeleteAllChats": "Delete all chats",
+  "@coachDeleteAllChats": {
+    "description": "Button, and the question it asks, for deleting every saved conversation."
+  },
+  "coachContinue": "Continue",
+  "@coachContinue": {
+    "description": "Row on the coach's opening page that reopens the last conversation."
+  },
+  "coachStop": "Stop",
+  "@coachStop": {
+    "description": "Stops waiting for the coach's answer."
+  },
+  "coachCopy": "Copy",
+  "@coachCopy": {
+    "description": "Copies the coach's answer."
+  },
+  "coachDeleteThisChat": "Delete this chat?",
+  "@coachDeleteThisChat": {
+    "description": "Title of the question before one saved conversation is deleted."
   },
   "shellSessionRunning": "Session running",
   "@shellSessionRunning": {

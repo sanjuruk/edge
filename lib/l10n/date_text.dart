@@ -14,6 +14,7 @@ String localizedDate(
   String code, {
   bool weekday = false,
   String? pattern,
+  bool short = false,
 }) {
   if (!_dateDataLoaded) {
     // The bundled local initializer installs symbols and patterns synchronously,
@@ -23,6 +24,7 @@ String localizedDate(
   }
   final locale = DateFormat.localeExists(code) ? code : 'en';
   if (pattern != null) return DateFormat(pattern, locale).format(date);
+  if (short) return DateFormat.MMMd(locale).format(date);
   if (weekday) {
     final result = DateFormat('EEEE, d MMMM', locale).format(date);
     return '${result[0].toUpperCase()}${result.substring(1)}';

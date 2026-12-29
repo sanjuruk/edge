@@ -23,6 +23,7 @@ import '../../data/db.dart';
 import '../../l10n/display_text.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../coach/coach_apple.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -44,6 +45,7 @@ import '../../integrations/openrouter.dart';
 import '../guides/guide_runner.dart' show GuideRunner;
 import '../../state/vitals_only.dart';
 import '../profile/profile.dart' show SetRow;
+import 'coach_chats.dart';
 import 'coach_figures.dart';
 import 'detail_load.dart';
 import 'home_screen.dart' show go, pad, repoOf;
@@ -207,35 +209,77 @@ class _CoachScreenState extends State<CoachScreen> {
   final List<CoachItem> _items = [];
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  /// Nothing may be sent, opened or deleted: a reply is coming in, or the open
+  /// chat is being swapped.
   bool _busy = false;
+
+  /// A reply is coming in, and can be stopped.
+  bool _replying = false;
+
+  /// The answer copied last, for its tick.
+  CoachItem? _copied;
+
   String? _status;
   // One widget per transcript item, so status ticks do not re-parse old bubbles.
   final Map<CoachItem, Widget> _bubbles = Map.identity();
 
-  static List<String> _starters(BuildContext c) {
+  /// The last chat, offered on the opening page when it is too old to resume.
+  CoachSessionMeta? _last;
+
+  /// Questions to start from, the ones that read before the ones that write.
+  static (List<(IconData, Color, String)>, List<(IconData, Color, String)>)
+      _starters(BuildContext c) {
     final l = AppLocalizations.of(c);
-    // Apple's on-device model answers from the last two weeks and cannot
-    // chart or log, so it is offered only the questions it can answer.
     // Settings › Vitals only: the opener asks after the readings, not a score
     // the model would then have to refuse.
     final first = VitalsOnlyMode.instance.on
-        ? (l?.coachStarterVitals ??
-            'How do my resting HR and HRV compare with my usual?')
-        : (l?.coachStarterRecovery ?? 'How recovered am I today, and why?');
-    if (c.watch<CoachConfig>().usesApple) {
-      return [
+        ? (
+            LucideIcons.heartPulse,
+            C.red,
+            l?.coachStarterVitals ??
+                'How do my resting HR and HRV compare with my usual?'
+          )
+        : (
+            LucideIcons.batteryCharging,
+            C.green,
+            l?.coachStarterRecovery ?? 'How recovered am I today, and why?'
+          );
+    final sleep = (
+      LucideIcons.moon,
+      C.blue,
+      l?.coachStarterSleep ?? 'How has my sleep been this week?'
+    );
+    // Apple's on-device model answers from the last two weeks and cannot
+    // chart or log, so it is offered only the questions it can answer.
+    if (c.watch<CoachConfig>().usesApple) return ([first, sleep], const []);
+    return (
+      [
         first,
-        l?.coachStarterSleep ?? 'How has my sleep been this week?',
-      ];
-    }
-    return [
-      first,
-      l?.coachStarterHrvChart ?? 'Chart my HRV over the last month',
-      l?.coachStarterSleep ?? 'How has my sleep been this week?',
-      l?.coachStarterAteYesterday ?? 'What did I eat yesterday?',
-      l?.coachStarterLogWater ?? 'Log 500 ml of water for today',
-      l?.coachStarterLogRun ?? 'I ran for 40 minutes this morning — log it',
-    ];
+        (
+          LucideIcons.chartLine,
+          C.teal,
+          l?.coachStarterHrvChart ?? 'Chart my HRV over the last month'
+        ),
+        sleep,
+        (
+          LucideIcons.utensils,
+          C.orange,
+          l?.coachStarterAteYesterday ?? 'What did I eat yesterday?'
+        ),
+      ],
+      [
+        (
+          LucideIcons.droplet,
+          C.sky,
+          l?.coachStarterLogWater ?? 'Log 500 ml of water for today'
+        ),
+        (
+          LucideIcons.dumbbell,
+          C.purple,
+          l?.coachStarterLogRun ?? 'I ran for 40 minutes this morning — log it'
+        ),
+      ],
+    );
   }
 
   @override
@@ -258,7 +302,7 @@ class _CoachScreenState extends State<CoachScreen> {
         storageKey: storageKey,
       );
       try {
-        await engine.restore();
+        _last = await engine.restore(within: CoachEngine.resumeWithin);
         if (!mounted) {
           engine.dispose();
           return null;
@@ -304,7 +348,10 @@ class _CoachScreenState extends State<CoachScreen> {
     final engine = _engine;
     if (t.isEmpty || _busy || engine == null) return;
     _input.clear();
-    setState(() => _busy = true);
+    setState(() {
+      _busy = _replying = true;
+      _last = null;
+    });
     // Read before the await: `send` can outlive this screen.
     final app = context.read<AppState>();
     var wrote = false;
@@ -351,7 +398,7 @@ class _CoachScreenState extends State<CoachScreen> {
       } finally {
         if (mounted) {
           setState(() {
-            _busy = false;
+            _busy = _replying = false;
             _status = null;
           });
         }
@@ -363,60 +410,48 @@ class _CoachScreenState extends State<CoachScreen> {
     }
   }
 
+  /// Asks the last question again after it failed, was stopped, or was left
+  /// unanswered when the app closed.
+  void _again() {
+    final asked = _items.lastIndexWhere((i) => i.kind == CoachItemKind.user);
+    if (_busy || asked < 0) return;
+    final text = _items[asked].text ?? '';
+    setState(() {
+      if (_engine?.takeBackUnanswered() ?? false) {
+        _items.removeRange(asked, _items.length);
+      } else {
+        _items.removeWhere((i) => i.kind == CoachItemKind.error);
+      }
+    });
+    _send(text);
+  }
+
+  Future<void> _copy(CoachItem item) async {
+    await Clipboard.setData(ClipboardData(text: item.text ?? ''));
+    tick();
+    if (mounted) setState(() => _copied = item);
+  }
+
   /// THE write gate. Every action tool routes through here, and the dialog
   /// carries the tool's own summary rather than a generic "the AI wants to do
   /// something" — a confirmation that does not say what it confirms is a tap
   /// target, not consent.
   Future<bool> _confirm(ActionRequest req) async {
     final destructive = req.tool.startsWith('delete_');
-    final p = P.of(context);
     final l = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (d) => AlertDialog(
-        backgroundColor: p.card,
-        scrollable: true,
-        title: Text(
-          uiText(context, req.title),
-          style: F.head.copyWith(color: p.ink),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              coachActionSummary(context, req),
-              style: F.body.copyWith(color: p.ink2, height: 1.4),
-            ),
-            const SizedBox(height: S.x3),
-            Text(
-              destructive
-                  ? (l?.coachDestructiveWarning ??
-                      'This removes data from this device and cannot be undone.')
-                  : (l?.coachSafeWarning ?? 'Nothing is written until you tap below.'),
-              style: F.cap.copyWith(color: p.ink3),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(d).pop(false),
-            child: Text(l?.actionCancel ?? 'Cancel', style: F.body.copyWith(color: p.ink2)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(d).pop(true),
-            child: Text(
-              destructive ? (l?.coachDeleteIt ?? 'Delete it') : (l?.coachSaveIt ?? 'Save it'),
-              style: F.body.copyWith(
-                color: p.on(destructive ? C.red : kCoachAccent),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return askFirst(
+      context,
+      title: uiText(context, req.title),
+      body: coachActionSummary(context, req),
+      note: destructive
+          ? (l?.coachDestructiveWarning ??
+              'This removes data from this device and cannot be undone.')
+          : (l?.coachSafeWarning ?? 'Nothing is written until you tap below.'),
+      yes: destructive
+          ? (l?.coachDeleteIt ?? 'Delete it')
+          : (l?.coachSaveIt ?? 'Save it'),
+      destructive: destructive,
     );
-    return ok ?? false;
   }
 
   // Switching or clearing the session while a reply is in flight would hand
@@ -427,7 +462,9 @@ class _CoachScreenState extends State<CoachScreen> {
   void _newChat() {
     if (_busy) return;
     _engine?.newSession();
+    tick();
     setState(() {
+      _last = null;
       _bubbles.clear();
       _items.clear();
     });
@@ -451,6 +488,7 @@ class _CoachScreenState extends State<CoachScreen> {
     await _sessionChange(() => engine.openSession(id));
     if (!mounted) return;
     setState(() {
+      _last = null;
       _bubbles.clear();
       _items
         ..clear()
@@ -472,153 +510,77 @@ class _CoachScreenState extends State<CoachScreen> {
     });
   }
 
-  Future<void> _menu() async {
+  /// The chats, over the conversation.
+  ///
+  /// While a reply is coming in, the open chat stays put: the running send
+  /// keeps writing into the engine's working chat, so starting, opening or
+  /// deleting one under it would put the reply's tail in the wrong chat or
+  /// save a deleted one back. The sheet doesn't rebuild with this screen, so
+  /// it reads this snapshot and stays locked until it is reopened, even if the
+  /// reply finishes meanwhile. The handlers re-check `_busy` regardless.
+  ///
+  /// NO "AI settings" ROW. Choosing the model is a setting and settings live
+  /// in Profile. The only way into the form from here is the not-set-up card
+  /// in [_body], which is a recovery state rather than a settings entry.
+  Future<void> _chats() async {
     final engine = _engine;
+    if (engine == null) return;
     final p = P.of(context);
-    final l = AppLocalizations.of(context);
-    // While a reply is coming in, the open chat stays put: the running send
-    // keeps writing into the engine's working chat, so starting, opening or
-    // deleting one under it would put the reply's tail in the wrong chat or
-    // save a deleted one back. The sheet doesn't rebuild with this screen, so
-    // the rows read this snapshot and stay disabled until it is reopened, even
-    // if the reply finishes meanwhile. The handlers re-check `_busy` regardless.
-    final locked = _busy || engine == null;
-    void readSessions(LoadCause cause) {
-      if (engine == null || !mounted) return;
+    final locked = _busy;
+    void read(LoadCause cause) {
+      if (!mounted) return;
       final about = About.undated(_sessions.key, [engine.storageKey]);
       _sessions.refresh(about, cause, engine.listSessions, (_) => about);
     }
-    readSessions(LoadCause.initial);
+
+    read(LoadCause.initial);
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: p.card,
+      backgroundColor: p.bg,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (sheet) => SafeArea(
-        child: ShownScope(
-          source: _sessions,
-          builder: (sheet) => ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x4),
-            children: [
-              _MenuRow(
-                LucideIcons.plus,
-                l?.coachNewChat ?? 'New chat',
-                onTap: locked
-                    ? null
-                    : () {
-                        Navigator.of(sheet).pop();
-                        _newChat();
-                      },
-              ),
-              // NO "AI settings" ROW. Choosing the model is a setting and
-              // settings live in Profile — [CoachSetup] is pushed from there
-              // now. Two doors onto one form is how a setting ends up with two
-              // different states in a user's head, and this screen is where
-              // you talk to the thing, not where you configure it. The only
-              // way into the form from here is the not-set-up card in [_body],
-              // which is a recovery state rather than a settings entry.
-              _MenuRow(
-                LucideIcons.fileText,
-                l?.coachBriefingMenuTitle ?? 'Briefing, and what was sent',
-                sub: l?.coachBriefingMenuSub ?? 'The exact snapshot that left this device',
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  go(
-                    context,
-                    AiBriefingScreen(
-                      period: currentBriefingPeriod(DateTime.now()),
-                    ),
-                  );
-                },
-              ),
-              if (engine != null) ...[
-                const SizedBox(height: S.x4),
-                Text(
-                  l?.coachPastChats ?? 'PAST CHATS',
-                  style: F.over.copyWith(color: p.ink3),
-                ),
-                const SizedBox(height: S.x2),
-                if (Shown.failed(sheet, _sessions.key))
-                  _readFailed(sheet, () => readSessions(LoadCause.retry))
-                else
-                  // Held, the chats last listed are the placeholder rows.
-                  detailRegion<List<CoachSessionMeta>>(sheet, _sessions.key,
-                      value: Shown.data<List<CoachSessionMeta>>(
-                          sheet, _sessions.key),
-                      shape: () => _sessions.last ?? const [],
-                      body: (list) => Builder(builder: (c) {
-                    if (list.isEmpty) {
-                      // Held, nothing has said this is the first conversation.
-                      return Text(
-                        Shown.placeholder(sheet, _sessions.key)
-                            ? ''
-                            : l?.coachNoChatsYet ??
-                                'Nothing yet — this is your first conversation.',
-                        style: F.cap.copyWith(color: p.ink3),
-                      );
-                    }
-                    return CoachChatList(
-                      sessions: list.take(20).toList(),
-                      locked: locked,
-                      onOpen: (id) {
-                        if (_busy) return;
-                        Navigator.of(sheet).pop();
-                        _openSession(id);
-                      },
-                      onDelete: (id) async {
-                        if (_busy) return;
-                        final title = list
-                            .firstWhere((s) => s.id == id, orElse: () => list.first)
-                            .title;
-                        final ok = await showDialog<bool>(
-                          context: sheet,
-                          builder: (d) => AlertDialog(
-                            backgroundColor: p.card,
-                            title: Text(
-                              l?.coachDeleteChat(title.isEmpty
-                                      ? (l.coachUntitledChat)
-                                      : title) ??
-                                  'Delete $title',
-                              style: F.head.copyWith(color: p.ink),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(d).pop(false),
-                                child: Text(l?.actionCancel ?? 'Cancel',
-                                    style: F.body.copyWith(color: p.ink2)),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.of(d).pop(true),
-                                child: Text(l?.coachDeleteIt ?? 'Delete it',
-                                    style: F.body.copyWith(color: p.on(C.red))),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (ok != true || _busy || !mounted) return;
-                        final wasOpen = id == engine.sessionId;
-                        await _sessionChange(() => engine.deleteSession(id));
-                        if (sheet.mounted && mounted) {
-                          // Sync masks the kept list, which still holds the
-                          // deleted chat, so it is not drawn or tapped again.
-                          readSessions(LoadCause.sync);
-                        }
-                        if (wasOpen && mounted) {
-                          setState(() {
-                            _bubbles.clear();
-                            _items.clear();
-                          });
-                        }
-                      },
-                    );
-                  })),
-              ],
-            ],
-          ),
-        ),
+      builder: (sheet) => CoachChatsSheet(
+        chats: _sessions,
+        onRetry: () => read(LoadCause.retry),
+        locked: locked,
+        current: engine.sessionId,
+        onNew: locked
+            ? null
+            : () {
+                Navigator.of(sheet).pop();
+                _newChat();
+              },
+        onOpen: (id) {
+          if (_busy) return;
+          tick();
+          Navigator.of(sheet).pop();
+          _openSession(id);
+        },
+        onDelete: (id) => _forget(id, () => engine.deleteSession(id)),
+        onDeleteAll: () => _forget(null, engine.deleteAllSessions),
+        onBriefing: () {
+          Navigator.of(sheet).pop();
+          go(context,
+              AiBriefingScreen(period: currentBriefingPeriod(DateTime.now())));
+        },
       ),
     );
+  }
+
+  /// Runs [delete] for the chat [id], or for every chat when null, and clears
+  /// the page when the open one was among them.
+  Future<void> _forget(String? id, Future<void> Function() delete) async {
+    if (_busy) return;
+    final open = id == null || id == _engine?.sessionId;
+    await _sessionChange(delete);
+    if (!mounted) return;
+    setState(() {
+      if (id == null || id == _last?.id) _last = null;
+      if (open) {
+        _bubbles.clear();
+        _items.clear();
+      }
+    });
   }
 
   Widget _readFailed(BuildContext c, VoidCallback retry) {
@@ -653,11 +615,25 @@ class _CoachScreenState extends State<CoachScreen> {
                         ? '${cfg.model} · ${uiText(c, 'Using ChatGPT plan')}'
                         : cfg.model)
                     : (l?.coachNotSetUp ?? 'Not set up'),
-                trailing: Pressable(
-                  semanticLabel: l?.coachMenuSemantic ?? 'Chats and AI settings',
-                  onTap: _menu,
-                  child: Icon(LucideIcons.ellipsis, size: 22, color: p.ink),
-                ),
+                trailingWidth: S.tap * 2,
+                trailing: _engine == null
+                    ? null
+                    : Row(mainAxisSize: MainAxisSize.min, children: [
+                        Pressable(
+                          semanticLabel: l?.coachChats ?? 'Chats',
+                          onTap: _chats,
+                          child: Icon(LucideIcons.history,
+                              size: 21, color: p.ink),
+                        ),
+                        Pressable(
+                          semanticLabel: l?.coachNewChat ?? 'New chat',
+                          onTap: _busy || _items.isEmpty ? null : _newChat,
+                          child: Icon(LucideIcons.squarePen,
+                              size: 20,
+                              color:
+                                  _busy || _items.isEmpty ? p.ink3 : p.ink),
+                        ),
+                      ]),
               ),
             ),
             Expanded(
@@ -672,34 +648,6 @@ class _CoachScreenState extends State<CoachScreen> {
                       shape: () => false,
                       body: (read) => read ? _body(c, p, cfg) : _held(p)),
             ),
-            if (_status != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(S.x5, S.x2, S.x5, 0),
-                child: Row(
-                  children: [
-                    RepaintBoundary(
-                      child: SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator.adaptive(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(p.on(kCoachAccent)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: S.x3),
-                    Expanded(
-                      child: Text(
-                        coachPresentationText(
-                          AppLocalizations.of(context),
-                          _status ?? '',
-                        ),
-                        style: F.cap.copyWith(color: p.ink3),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             if (cfg.configured && _engine != null) _composer(c, p),
           ],
         ),
@@ -777,110 +725,223 @@ class _CoachScreenState extends State<CoachScreen> {
         ],
       );
     }
-    if (_items.isEmpty) {
-      return ListView(
-        padding: pad,
-        children: [
-          const SizedBox(height: S.x6),
-          Semantics(
-            header: true,
-            child: Text(l?.coachOpening ?? 'What do you want to know?',
-                style: F.t1.copyWith(color: p.ink)),
-          ),
-          const SizedBox(height: S.x2),
-          Text(
-            l?.coachIntroBody ??
-                'Ask about your numbers, or log something. '
-                    'It asks before it saves.',
-            style: F.body.copyWith(color: p.ink2),
-          ),
-          const SizedBox(height: S.x5),
-          for (final s in _starters(c))
-            Padding(
-              padding: const EdgeInsets.only(bottom: S.x2),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: AskChip(s, onTap: () => _send(s)),
-              ),
-            ),
-        ],
-      );
-    }
+    if (_items.isEmpty) return _opening(c, p, l);
+    final unanswered = !_busy &&
+        (_items.last.kind == CoachItemKind.user ||
+            _items.last.kind == CoachItemKind.error);
     return ListView.builder(
       controller: _scroll,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(S.x4, S.x2, S.x4, S.x4),
-      itemCount: _items.length,
-      itemBuilder: (_, i) =>
-          _bubbles.putIfAbsent(_items[i], () => _Bubble(item: _items[i])),
+      itemCount: _items.length + (_replying || unanswered ? 1 : 0),
+      itemBuilder: (_, i) {
+        if (i == _items.length) {
+          return _replying ? _working(p) : _askAgain(p, l);
+        }
+        final item = _items[i];
+        final bubble =
+            _bubbles.putIfAbsent(item, () => _Bubble(item: item));
+        // Under the end of an answer, not under every step towards it.
+        final ends = item.kind == CoachItemKind.assistant &&
+            (i + 1 < _items.length
+                ? _items[i + 1].kind == CoachItemKind.user
+                : !_replying);
+        if (!ends) return bubble;
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [bubble, _copyButton(p, l, item)]);
+      },
     );
   }
 
-  Widget _composer(BuildContext c, P p) {
-    final l = AppLocalizations.of(c);
-    return Padding(
-    padding: EdgeInsets.fromLTRB(
-      S.x4,
-      S.x2,
-      S.x4,
-      S.x3,
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+  Widget _opening(BuildContext c, P p, AppLocalizations? l) {
+    final (ask, log) = _starters(c);
+    Widget group(List<(IconData, Color, String)> questions) => RowGroup([
+          for (final (icon, color, q) in questions)
+            PlanRow(icon, color, q, '', onTap: () => _send(q)),
+        ]);
+    return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: pad,
       children: [
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: S.x4,
-              vertical: S.x2,
+        const SizedBox(height: S.x5),
+        Semantics(
+          header: true,
+          child: Text(l?.coachOpening ?? 'What do you want to know?',
+              style: F.t1.copyWith(color: p.ink)),
+        ),
+        const SizedBox(height: S.x2),
+        Text(
+          l?.coachIntroBody ??
+              'Ask about your numbers, or log something. '
+                  'It asks before it saves.',
+          style: F.body.copyWith(color: p.ink2),
+        ),
+        const SizedBox(height: S.x5),
+        if (_last case final last?) ...[
+          RowGroup([
+            PlanRow(
+              LucideIcons.history,
+              kCoachAccent,
+              l?.coachContinue ?? 'Continue',
+              '',
+              sub: last.title,
+              onTap: () => _openSession(last.id),
             ),
-            decoration: BoxDecoration(
-              color: p.card,
-              borderRadius: R.rXl,
-              border: Border.all(color: p.line),
-            ),
-            child: Semantics(
-              label: l?.coachAskLabel ?? 'Ask the coach',
-              textField: true,
-              child: TextField(
-                controller: _input,
-                minLines: 1,
-                maxLines: 4,
-                enabled: !_busy,
-                style: F.body.copyWith(color: p.ink),
-                cursorColor: p.on(kCoachAccent),
-                textInputAction: TextInputAction.send,
-                onSubmitted: _busy ? null : _send,
-                decoration: InputDecoration(
-                  isDense: true,
-                  border: InputBorder.none,
-                  hintText: l?.coachInputHint ?? 'Ask about your health…',
-                  hintStyle: F.body.copyWith(color: p.ink3),
+          ]),
+          const SizedBox(height: S.x3),
+        ],
+        group(ask),
+        if (log.isNotEmpty) ...[
+          const SizedBox(height: S.x3),
+          group(log),
+        ],
+      ],
+    );
+  }
+
+  /// What the coach is doing, where its answer will be.
+  Widget _working(P p) => Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: S.x2),
+          child: Row(children: [
+            RepaintBoundary(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator.adaptive(
+                  strokeWidth: 2,
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(p.on(kCoachAccent)),
                 ),
               ),
             ),
+            const SizedBox(width: S.x3),
+            Expanded(
+              child: Text(
+                coachPresentationText(
+                    AppLocalizations.of(context), _status ?? ''),
+                style: F.cap.copyWith(color: p.ink3),
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  Widget _askAgain(P p, AppLocalizations? l) => Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Pressable(
+          onTap: _again,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: S.x2),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(LucideIcons.rotateCcw, size: 15, color: p.on(kCoachAccent)),
+              const SizedBox(width: S.x2),
+              Text(l?.coachTryAgainFix ?? 'Try again',
+                  style: F.body.copyWith(
+                      color: p.on(kCoachAccent),
+                      fontWeight: FontWeight.w600)),
+            ]),
           ),
         ),
-        const SizedBox(width: S.x2),
-        Pressable(
-          semanticLabel: l?.coachSendLabel ?? 'Send',
-          onTap: _busy ? null : () => _send(_input.text),
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _busy ? p.card2 : p.fill(kCoachAccent),
-            ),
-            child: Icon(
-              LucideIcons.arrowUp,
-              size: 20,
-              color: _busy ? p.ink3 : p.inkOnFill,
-            ),
+      );
+
+  Widget _copyButton(P p, AppLocalizations? l, CoachItem item) {
+    final done = identical(item, _copied);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: S.x3),
+      child: Pressable(
+        semanticLabel: done
+            ? l?.settingsCopied ?? 'Copied'
+            : l?.coachCopy ?? 'Copy',
+        onTap: () => _copy(item),
+        child: SizedBox(
+          width: S.tap,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Icon(done ? LucideIcons.check : LucideIcons.copy,
+                size: 16, color: done ? p.on(C.green) : p.ink3),
           ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
+
+  /// One pill: the question, and the button that sends it or stops the answer.
+  Widget _composer(BuildContext c, P p) {
+    final l = AppLocalizations.of(c);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(S.x4, S.x2, S.x4, S.x3),
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(S.x4, S.x1, S.x1, S.x1),
+        decoration: BoxDecoration(
+          color: p.card,
+          borderRadius: R.rXl,
+          border: Border.all(color: p.line),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Semantics(
+                label: l?.coachAskLabel ?? 'Ask the coach',
+                textField: true,
+                // Open while an answer comes in, so the next question can be
+                // written; it sends once the answer is done.
+                child: TextField(
+                  controller: _input,
+                  minLines: 1,
+                  maxLines: 4,
+                  style: F.body.copyWith(color: p.ink),
+                  cursorColor: p.on(kCoachAccent),
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: _send,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: S.x3),
+                    border: InputBorder.none,
+                    hintText: l?.coachInputHint ?? 'Ask about your health…',
+                    hintStyle: F.body.copyWith(color: p.ink3),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: S.x2),
+            ValueListenableBuilder(
+              valueListenable: _input,
+              builder: (_, v, _) {
+                final can = _replying || !_busy && v.text.trim().isNotEmpty;
+                return Pressable(
+                  semanticLabel: _replying
+                      ? l?.coachStop ?? 'Stop'
+                      : l?.coachSendLabel ?? 'Send',
+                  onTap: _replying
+                      ? () => _engine?.stop()
+                      : can
+                          ? () => _send(_input.text)
+                          : null,
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: can ? p.fill(kCoachAccent) : p.card2,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                        _replying ? Icons.stop_rounded : LucideIcons.arrowUp,
+                        size: _replying ? 24 : 20,
+                        color: can ? p.inkOnFill : p.ink3),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -969,99 +1030,6 @@ class CoachAnswerText extends StatelessWidget {
         LucideIcons.imageOff,
         size: 18,
         color: P.of(context).ink3,
-      ),
-    );
-  }
-}
-
-/// The past-chats rows of the coach menu. [locked] while a reply is coming
-/// in: the running send writes into the open chat, so neither opening another
-/// one nor deleting one may happen under it.
-class CoachChatList extends StatelessWidget {
-  final List<CoachSessionMeta> sessions;
-  final bool locked;
-  final void Function(String id) onOpen;
-  final Future<void> Function(String id) onDelete;
-  const CoachChatList({
-    super.key,
-    required this.sessions,
-    required this.locked,
-    required this.onOpen,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext c) {
-    final l = AppLocalizations.of(c);
-    return Column(
-      children: [
-        for (final s in sessions)
-          _MenuRow(
-            LucideIcons.messageSquare,
-            s.title.isEmpty ? (l?.coachUntitledChat ?? 'Untitled chat') : s.title,
-            sub: s.preview,
-            onTap: locked ? null : () => onOpen(s.id),
-            onRemove: locked ? null : () => onDelete(s.id),
-          ),
-      ],
-    );
-  }
-}
-
-class _MenuRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String sub;
-  final VoidCallback? onTap;
-  final VoidCallback? onRemove;
-  const _MenuRow(
-    this.icon,
-    this.title, {
-    this.sub = '',
-    this.onTap,
-    this.onRemove,
-  });
-
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    return Pressable(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: S.x3),
-        child: Row(
-          children: [
-            Icon(icon, size: 17, color: p.ink3),
-            const SizedBox(width: S.x3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: F.body.copyWith(color: p.ink),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (sub.isNotEmpty)
-                    Text(
-                      sub,
-                      style: F.cap.copyWith(color: p.ink3),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
-              ),
-            ),
-            if (onRemove != null)
-              Pressable(
-                semanticLabel:
-                    AppLocalizations.of(c)?.coachDeleteChat(title) ?? 'Delete $title',
-                onTap: onRemove,
-                child: Icon(LucideIcons.trash2, size: 16, color: p.ink3),
-              ),
-          ],
-        ),
       ),
     );
   }

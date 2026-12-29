@@ -125,16 +125,13 @@ Future<void> _setup(WidgetTester t, CoachConfig config) async {
 
 Future<void> _send(WidgetTester t, String text) async {
   await t.enterText(find.byType(TextField), text);
+  await t.pump(); // Send lights up with the first letter
   await t.tap(_press('Send'));
   await settleLiveGuide(t, frames: 14);
-  for (
-    var i = 0;
-    i < 30 && !t.widget<TextField>(find.byType(TextField)).enabled!;
-    i++
-  ) {
+  for (var i = 0; i < 30 && _press('Stop').evaluate().isNotEmpty; i++) {
     await settleLiveGuide(t, frames: 4);
   }
-  expect(t.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+  expect(_press('Stop'), findsNothing);
 }
 
 Future<void> _dispose(WidgetTester t, LiveGuideApp app) async {
@@ -271,7 +268,7 @@ void main() {
         findsOneWidget,
         reason: 'completed chat survives leaving and reopening',
       );
-      await t.tap(_press('Chats and AI settings'));
+      await t.tap(_press('Chats'));
       await settleLiveGuide(t);
       await t.tap(find.text('Briefing, and what was sent'));
       await settleLiveGuide(t);
