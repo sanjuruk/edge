@@ -579,7 +579,7 @@ Future<EditSetResult?> showEditSetDialog(
                   children: List.generate(5, (i) {
                     final v = i + 6;
                     final on = selectedRpe == v;
-                    const cols = [C.green, C.teal, C.blue, C.orange, C.red];
+                    const cols = [C.green, C.blue, C.purple, C.orange, C.red];
                     return Expanded(
                       child: Pressable(
                         semanticLabel: 'RPE $v',
@@ -2607,7 +2607,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
               height: 110,
               legend: [
                 (l?.activitySummaryWork ?? 'Work', p.on(C.red)),
-                (l?.activitySummaryRest ?? 'Rest', p.on(C.teal)),
+                (l?.activitySummaryRest ?? 'Rest', p.on(C.green)),
               ],
               xLabels: [
                 l?.activitySummaryRoundLabel(1) ?? 'Round 1',
@@ -2621,7 +2621,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                 painter: IntervalLadder([
                   for (final x in r.rounds)
                     (work: x.workSec / peak, rest: x.restSec / peak),
-                ], p.on(C.red), p.on(C.teal)),
+                ], p.on(C.red), p.on(C.green)),
               ),
             ),
           ),
@@ -2641,12 +2641,12 @@ class _ActivitySummaryState extends State<ActivitySummary> {
             height: 170,
             decoration: BoxDecoration(
                 borderRadius: R.rLg,
-                color: p.wash(C.teal, strength: 1.6),
+                color: p.wash(C.green, strength: 1.6),
                 boxShadow: p.el(1)),
             child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(LucideIcons.personStanding, size: 44, color: p.on(C.teal)),
+                  Icon(LucideIcons.personStanding, size: 44, color: p.on(C.green)),
                   const SizedBox(height: S.x2),
                   Text(
                       r.poses.isEmpty
@@ -2660,7 +2660,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                       : (l?.calmBreathingBreathsAMinute(
                               displayFixed(r.breathsPerMin!, 1)) ??
                           '${displayFixed(r.breathsPerMin!, 1)} breaths a minute'),
-                  style: F.over.copyWith(color: p.on(C.teal)),
+                  style: F.over.copyWith(color: p.on(C.green)),
                 ),
               ],
             ),
@@ -3528,7 +3528,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     final series = <(String, String, Color, List<double?>)>[
       if (r.hr.length > 1) ('Heart rate', 'bpm', C.red, r.hr),
       if (r.elevationM.length > 1)
-        ('Elevation', _elevUnit, C.teal, _elevSeries(r.elevationM)),
+        ('Elevation', _elevUnit, C.blue, _elevSeries(r.elevationM)),
     ];
     String title(String key) => key == 'Heart rate'
         ? (l?.activitySummaryHeartRateTitle ?? key)

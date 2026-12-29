@@ -254,7 +254,7 @@ class _CoachScreenState extends State<CoachScreen> {
     }
     final chart = (
       LucideIcons.chartLine,
-      C.teal,
+      C.blue,
       l?.coachStarterHrvChart ?? 'Chart my HRV over the last month'
     );
     final train = (

@@ -67,7 +67,8 @@ class Pressable extends StatefulWidget {
   final VoidCallback? onTap;
 
   /// Screen-reader label. Required for anything whose child is not plain text
-  /// (an icon-only control), optional otherwise.
+  /// (an icon-only control). Leave it out where the child's own words say it:
+  /// both are read, so "Save" was spoken twice.
   final String? semanticLabel;
 
   // There is no `expand: false`. It used to exist, documented as "the hit area
@@ -833,7 +834,10 @@ class Surface extends StatelessWidget {
         width: double.infinity,
         padding: pad,
         decoration: BoxDecoration(
-          color: color ?? p.card,
+          // A see-through tint would let the shadow under it muddy the color.
+          color: elevation > 0
+              ? Color.alphaBlend(color ?? p.card, p.card)
+              : color ?? p.card,
           borderRadius: R.rLg,
           boxShadow: p.el(elevation),
         ),
@@ -1463,7 +1467,6 @@ class InsightCard extends StatelessWidget {
       onTap: onTap,
       color: p.wash(color, strength: .65),
       elevation: 0,
-      semanticLabel: '$headline. $reason',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1572,10 +1575,11 @@ class ActionCard extends StatelessWidget {
     // title, which is the right loser; above it, it takes its own line.
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
-      decoration: BoxDecoration(color: p.fill(color), borderRadius: R.rSm),
+      decoration: onTap == null ? p.glassOff(color) : p.glassBox(color),
       child: Text(
         cta,
-        style: F.cap.copyWith(color: p.inkOnFill, fontWeight: FontWeight.w600),
+        style: F.cap
+            .copyWith(color: p.glass(color).ink, fontWeight: FontWeight.w600),
       ),
     );
     final head = Row(
@@ -1585,7 +1589,7 @@ class ActionCard extends StatelessWidget {
           height: S.tap,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: p.wash(color), borderRadius: R.rMd),
-          child: Icon(icon, size: 20, color: p.on(color)),
+          child: Icon(icon, size: 20, color: p.glass(color).ink),
         ),
         const SizedBox(width: S.x3),
         Expanded(
@@ -1608,7 +1612,6 @@ class ActionCard extends StatelessWidget {
     );
     return Surface(
       onTap: onTap,
-      semanticLabel: '$title. $meta. $cta',
       child: !wide
           ? head
           : Column(
@@ -1806,13 +1809,11 @@ class StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    return Surface(
+    return MergeSemantics(
+        child: Surface(
       elevation: 0,
       color: p.card2,
       onTap: onFix,
-      semanticLabel:
-          '${uiText(c, what)}. ${presentationText(AppLocalizations.of(c), why)}. ${presentationText(AppLocalizations.of(c), fix)}'
-              .trim(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1871,7 +1872,7 @@ class StatusCard extends StatelessWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -2277,7 +2278,6 @@ class Recommendation extends StatelessWidget {
     final p = P.of(c);
     return Pressable(
       onTap: onTap,
-      semanticLabel: '$rec. $reason. $action',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2733,22 +2733,23 @@ class ChoiceTiles<T> extends StatelessWidget {
                 selected: on,
                 child: Pressable(
                   onTap: () => onPick(key),
-                  semanticLabel: label,
                   child: Container(
                     constraints: const BoxConstraints(minHeight: S.tap),
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(
                         horizontal: S.x2, vertical: S.x2,
                         ),
-                    decoration: BoxDecoration(
-                      color: on ? p.wash(color) : p.card,
-                      borderRadius: R.rMd,
-                      border: Border.all(color: on ? p.on(color) : p.line),
-                    ),
+                    decoration: on
+                        ? p.picked(color, radius: R.rMd)
+                        : BoxDecoration(
+                            color: p.card,
+                            borderRadius: R.rMd,
+                            border: Border.all(color: p.line),
+                          ),
                     child: Text(label,
                         textAlign: TextAlign.center,
                         style: F.cap.copyWith(
-                            color: on ? p.on(color) : p.ink2,
+                            color: on ? p.glass(color).ink : p.ink2,
                             fontWeight:
                                 on ? FontWeight.w600 : FontWeight.w500,
                           ),
@@ -2810,7 +2811,9 @@ class _SubTabsState extends State<SubTabs> {
             .offset
             .clamp(position.minScrollExtent, position.maxScrollExtent)
             .toDouble();
-        _scroll.jumpTo(offset);
+        // The trailing pad alone is no reason to scroll: a row that fits stays
+        // at its start, or its first chip shows cut off.
+        _scroll.jumpTo(position.maxScrollExtent <= S.x10 ? 0 : offset);
       }
     });
   }
@@ -2861,6 +2864,7 @@ class _SubTabsState extends State<SubTabs> {
       // set overflows even a 430 pt screen. ScrollHint draws nothing at all
       // while the row fits, and scales with how much is left to scroll.
       child: ScrollHint(
+        pad: S.x10,
         child: SingleChildScrollView(
           controller: _scroll,
           scrollDirection: Axis.horizontal,
@@ -3141,7 +3145,6 @@ class BigButton extends StatelessWidget {
       heightFactor: 1,
       child: Pressable(
         onTap: onTap,
-        semanticLabel: label,
         child: Container(
           // Minimums, never a fixed size: large text needs a taller pill, and
           // two buttons in a column keep about the same width.

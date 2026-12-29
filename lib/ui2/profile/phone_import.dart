@@ -392,17 +392,6 @@ class _PhoneImportState extends State<PhoneImport> {
                         sub: _sourceLine(c, row),
                       ),
                     ],
-                  const SizedBox(height: S.x5),
-                  // The two reads that MOVED, said once, so somebody who
-                  // remembers them being here is not left hunting.
-                  StatusCard(
-                    l?.phoneImportMovedTitle ?? 'Height, weight and workouts moved',
-                    l?.phoneImportMovedBody ??
-                        'Height and weight are on Edit profile now, and workouts '
-                            'this phone recorded are on Workout, under History. '
-                            'Each one sits on the screen it fills.',
-                    icon: LucideIcons.arrowRight,
-                  ),
                   const SizedBox(height: S.x2),
                 ],
               ),

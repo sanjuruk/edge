@@ -524,7 +524,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                     (
                       l?.nutritionLabelBalance ?? 'Balance',
                       '${balance.balance.round()} kcal',
-                      C.teal,
+                      C.blue,
                     ),
                   ]),
                   const SizedBox(height: S.x3),
@@ -947,7 +947,7 @@ class DayEnergyCard extends StatelessWidget {
                       ? (l?.nutritionLabelBalanceAtLeast ?? 'Balance at least')
                       : (l?.nutritionLabelBalance ?? 'Balance'),
                   '${(k.value! - burned!.value!).round()} kcal',
-                  C.teal,
+                  C.blue,
                 ),
             ]),
           ],

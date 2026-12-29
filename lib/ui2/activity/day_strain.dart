@@ -456,7 +456,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
                               asOfText(d.wearAsOf!, d.shownDay, l)) ??
                           'Worn as of ${asOfText(d.wearAsOf!, d.shownDay, l)}'),
                   hm(d.wornMin),
-                  C.teal,
+                  C.blue,
                 ),
             ]),
           ],

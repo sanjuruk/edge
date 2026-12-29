@@ -606,8 +606,6 @@
       }
     }
   },
-  "phoneImportMovedTitle": "Рост, вес и тренировки теперь в других разделах",
-  "phoneImportMovedBody": "Рост и вес теперь в разделе «Изменить профиль», а тренировки, записанные телефоном, — в истории раздела «Тренировки».",
   "phoneImportRhrDenied": "{store} не предоставило доступ к пульсу в покое. Данные не прочитаны.",
   "@phoneImportRhrDenied": {
     "placeholders": {
@@ -3816,14 +3814,6 @@
   "wellnessChangeTheTime": "Изменить время",
   "wellnessWhichDays": "В какие дни",
   "wellnessPickAtLeastOneDay": "Выберите хотя бы один день.",
-  "wellnessDueDays": "Запланировано: {days}.",
-  "@wellnessDueDays": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "wellnessMoreForMed": "Дополнительно: {label}",
   "@wellnessMoreForMed": {
     "placeholders": {
@@ -5452,7 +5442,7 @@
   "settingsBarcodeLookupRowTitle": "Поиск штрихкодов в интернете",
   "settingsBarcodeLookupRowSub": "Отправляет штрихкод в openfoodfacts.org без сведений о вас",
   "settingsAppLockRowTitle": "Блокировка приложения",
-  "settingsAppLockRowSub": "Запрашивать Face ID, отпечаток или код при открытии приложения",
+  "settingsAppLockRowSub": "Запрашивает блокировку экрана телефона при открытии приложения",
   "settingsAppLockUnavailable": "Сначала настройте блокировку экрана на этом телефоне.",
   "settingsAppLockSaveFailed": "Не удалось изменить блокировку приложения. Попробуйте ещё раз.",
   "appLockReason": "Разблокировать OpenStrap",
@@ -10807,5 +10797,6 @@
   "reportEncryptedLine": "Отчёт отправляется зашифрованным. Основные данные, например версия и название, — нет.",
   "dataExportLeftOut": "Пароли, ключи сопряжения, чаты с коучем и некоторые настройки не включены.",
   "coachStarterTraining": "Как прошли мои тренировки на этой неделе?",
-  "askCoachMetric": "{metric}: как это по сравнению с обычным?"
+  "askCoachMetric": "{metric}: как это по сравнению с обычным?",
+  "@askCoachMetric": {"placeholders": {"metric": {"type": "String"}}}
 }
