@@ -385,10 +385,10 @@ Map<String, Widget> componentCases() => {
         Pill('Estimated', C.yellow, icon: LucideIcons.circleDashed),
         Pill('Relative', C.purple),
       ]),
-      'big_button': const Column(children: [
-        BigButton('Start workout', icon: LucideIcons.play),
-        SizedBox(height: S.x3),
-        BigButton('Not now', soft: true),
+      'big_button': Column(children: [
+        BigButton('Start workout', icon: LucideIcons.play, onTap: () {}),
+        const SizedBox(height: S.x3),
+        BigButton('Not now', soft: true, onTap: () {}),
       ]),
       'sub_tabs': SubTabs(
           const ['Today', 'Sleep', 'Recovery', 'Strain'], 1, (_) {}),
@@ -1678,7 +1678,7 @@ Map<String, Widget> _stateCases() => {
         Pill('Needs attention', C.orange),
         Pill('Not scored', C.red),
       ]),
-      'big_button_no_icon': const BigButton('Save the night'),
+      'big_button_no_icon': BigButton('Save the night', onTap: () {}),
       'sub_tabs_five': SubTabs(
           const ['Today', '7 days', '30 days', '6 months', 'Year'], 0, (_) {}),
       'nav_bar_no_sub': const NavBar('Component gallery'),

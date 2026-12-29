@@ -490,25 +490,7 @@ class EcgCaptureBody extends StatelessWidget {
     Widget body(String t) =>
         Text(t, style: F.body.copyWith(color: p.ink2, height: 1.4));
     Widget button(String label, VoidCallback? onTap, {bool primary = true}) =>
-        Pressable(
-          semanticLabel: label,
-          onTap: onTap,
-          child: Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: S.x3),
-            decoration: BoxDecoration(
-              color: primary ? p.fill(C.domHealth) : p.card2,
-              borderRadius: R.rMd,
-            ),
-            child: Text(
-              label,
-              style: F.body.copyWith(
-                color: primary ? p.inkOnFill : p.ink,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        );
+        BigButton(label, soft: !primary, onTap: onTap);
 
     final capturing = switch (s.phase) {
       EcgCapturePhase.recovering ||

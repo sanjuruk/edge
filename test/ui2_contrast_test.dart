@@ -86,6 +86,19 @@ void main() {
     });
   });
 
+  group('P.glass() keeps a button label readable on all of it', () {
+    themes.forEach((name, p) {
+      for (final accent in [C.green, C.red]) {
+        test('$name · $accent', () {
+          final g = p.glass(accent);
+          for (final stop in g.fill) {
+            expect(P.contrast(g.ink, stop), greaterThanOrEqualTo(_aa));
+          }
+        });
+      }
+    });
+  });
+
   group('P.on() is also safe on the TINTED surface it lands on', () {
     // `Pill` and the active `SubTabs` chip put `on(a)` on `wash(a)`, which is
     // not one of the three flat surfaces anything was solved against. Five of

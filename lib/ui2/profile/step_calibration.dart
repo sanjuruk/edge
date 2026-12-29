@@ -526,17 +526,13 @@ class _StepCalibrationScreenState extends State<StepCalibrationScreen> {
       Row(
         children: [
           Expanded(
-            child: OutlinedButton(
-              onPressed: _busy ? null : _cancel,
-              child: Text(l?.stepCalCancel ?? 'Cancel'),
-            ),
+            child: BigButton(l?.stepCalCancel ?? 'Cancel',
+                soft: true, onTap: _busy ? null : _cancel),
           ),
           const SizedBox(width: S.x3),
           Expanded(
-            child: FilledButton(
-              onPressed: (_busy || !s.canFinish) ? null : _finish,
-              child: Text(l?.stepCalFinish ?? 'Done'),
-            ),
+            child: BigButton(l?.stepCalFinish ?? 'Done',
+                onTap: (_busy || !s.canFinish) ? null : _finish),
           ),
         ],
       ),

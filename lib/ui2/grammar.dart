@@ -3093,7 +3093,8 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// The primary commitment button. [soft] is the secondary form.
+/// The primary commitment button: a pill of light green glass, as wide as its
+/// label. [soft] is the secondary form.
 class BigButton extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -3103,9 +3104,6 @@ class BigButton extends StatelessWidget {
 
   /// Removes something the user cannot get back.
   final bool danger;
-
-  /// The area's own colour in place of green.
-  final Color color;
 
   /// Shows a small spinner in place of [icon] (work in progress).
   final bool busy;
@@ -3117,63 +3115,70 @@ class BigButton extends StatelessWidget {
     this.icon,
     this.soft = false,
     this.danger = false,
-    this.color = C.green,
     this.busy = false,
     this.onTap,
   });
 
-  /// An area's own colour is the deep one its text uses in the light theme.
-  Color _solid(P p) => danger
-      ? p.fill(C.red)
-      : color == C.green || p.dark
-          ? p.fill(color)
-          : p.on(color);
-
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final ink =
-        soft ? (danger ? p.on(C.red) : p.ink) : p.inkOnFill;
-    return Pressable(
-      onTap: onTap,
-      semanticLabel: label,
-      child: Container(
-        // A minimum, never a fixed height — at accessibility text sizes the
-        // label is taller than 52 and a fixed box would clip it.
-        constraints: const BoxConstraints(minHeight: 52),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: soft ? p.card2 : _solid(p),
-          borderRadius: R.rPill,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (busy) ...[
-              SizedBox.square(
+    final off = onTap == null && !busy;
+    final glass = soft || off ? null : p.glass(danger ? C.red : C.green);
+    final ink = off
+        ? p.ink3
+        : glass?.ink ?? (danger ? p.on(C.red) : p.ink);
+    return Align(
+      // As tall as the pill; as wide as the page, so the pill sits centered.
+      heightFactor: 1,
+      child: Pressable(
+        onTap: onTap,
+        semanticLabel: label,
+        child: Container(
+          // Minimums, never a fixed size: large text needs a taller pill, and
+          // two buttons in a column keep about the same width.
+          constraints: const BoxConstraints(minWidth: 168, minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
+          decoration: BoxDecoration(
+            color: glass == null ? p.card2 : null,
+            gradient: glass == null
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: glass.fill),
+            border: MediaQuery.highContrastOf(c)
+                ? Border.all(color: ink, width: 1.5)
+                : Border.all(color: glass?.rim ?? p.line),
+            borderRadius: R.rPill,
+            boxShadow: glass == null ? null : p.el(1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (busy) ...[
+                SizedBox.square(
                   dimension: 16,
                   child: CircularProgressIndicator.adaptive(
                       strokeWidth: 2,
                       // iOS colors its ticks with this one.
                       backgroundColor: onApple(c) ? ink : null,
                       valueColor: AlwaysStoppedAnimation(ink)),
+                ),
+                const SizedBox(width: S.x2),
+              ] else if (icon != null) ...[
+                Icon(icon, size: 18, color: ink),
+                const SizedBox(width: S.x2),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  style: F.head.copyWith(color: ink),
+                  textAlign: TextAlign.center,
+                ),
               ),
-              const SizedBox(width: S.x2),
-            ] else if (icon != null) ...[
-              Icon(icon, size: 18, color: ink),
-              const SizedBox(width: S.x2),
             ],
-            Flexible(
-              child: Text(
-                label,
-                style: F.head.copyWith(color: ink),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
