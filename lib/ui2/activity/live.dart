@@ -1320,7 +1320,7 @@ List<Widget> _splitList(BuildContext c, P p, LiveSplitView sp) {
       '${displayFixed(u == null ? sp.currentMeters / 1000 : u.distanceValue(sp.currentMeters), 2)} $unit';
   return [
     const SizedBox(height: S.x4),
-    Text(l?.activityLiveSplitsTitle ?? 'SPLITS', style: style),
+    Text(l?.activityLiveSplitsTitle ?? 'Splits', style: style),
     const SizedBox(height: S.x2),
     for (var i = all.length - shown.length; i < all.length; i++)
       Text(
@@ -1537,7 +1537,7 @@ class LiveMeasured extends StatelessWidget {
             pausedMs: LiveDraft.current?.pauseSpansMs ?? const []);
         return Column(children: [
           const SizedBox(height: S.x6),
-          Text(l?.activityLiveDurationHeader ?? 'DURATION',
+          Text(l?.activityLiveDurationHeader ?? 'Duration',
               style: F.over.copyWith(color: p.ink3)),
           const SizedBox(height: S.x3),
           bigNum(p, clock(elapsed), ''),
@@ -1988,12 +1988,12 @@ class _LiveStrengthState extends State<LiveStrength> {
       widget.a,
       subtitle: volume == null
           ? (l?.activityLiveSetsCountSubtitle(log.setCount) ??
-              '${log.setCount} SETS')
+              '${log.setCount} sets')
           : (u?.isImperial == true
                 ? '${grouped(u!.weightValue(volume))} ${uiText(c, u.weightUnit)} · '
-                      '${l?.activityLiveSetsCountSubtitle(log.setCount) ?? '${log.setCount} SETS'}'
+                      '${l?.activityLiveSetsCountSubtitle(log.setCount) ?? '${log.setCount} sets'}'
                 : (l?.activityLiveVolumeSetsSubtitle(grouped(volume), log.setCount) ??
-                  '${grouped(volume)} KG · ${log.setCount} SETS')),
+                  '${grouped(volume)} kg · ${log.setCount} sets')),
       private: widget.private,
       weightKg: widget.weightKg,
       onFinish: widget.onFinish,
@@ -2058,12 +2058,12 @@ class _LiveStrengthState extends State<LiveStrength> {
     // once a minute instead, so the duration stays readable.
     final duration = LiveTick((_, elapsed) => _DurationSem(
           elapsed: elapsed,
-          label: l?.activityLiveDurationHeader ?? 'DURATION',
+          label: l?.activityLiveDurationHeader ?? 'Duration',
           minutes: l?.activityLengthMinutes(elapsed ~/ 60) ??
               '${elapsed ~/ 60} min',
           child: ExcludeSemantics(
             child: Column(children: [
-              Text(l?.activityLiveDurationHeader ?? 'DURATION',
+              Text(l?.activityLiveDurationHeader ?? 'Duration',
                   style: F.over.copyWith(color: p.ink3)),
               const SizedBox(height: S.x1),
               Text(clock(elapsed), style: F.n24.copyWith(color: p.ink)),
@@ -2123,7 +2123,7 @@ class _LiveStrengthState extends State<LiveStrength> {
             child: Column(children: [
               Text(
                   l?.activityLiveExerciseOf(index + 1, plan.length) ??
-                      'EXERCISE ${index + 1} OF ${plan.length}',
+                      'Exercise ${index + 1} of ${plan.length}',
                   style: F.over.copyWith(color: p.ink3)),
               const SizedBox(height: S.x1),
               Row(mainAxisSize: MainAxisSize.min, children: [
@@ -2200,7 +2200,7 @@ class _LiveStrengthState extends State<LiveStrength> {
       if (setsHere.isNotEmpty) ...[
         Align(
             alignment: Alignment.centerLeft,
-            child: Text(l?.activityLiveThisExerciseLabel ?? 'THIS EXERCISE',
+            child: Text(l?.activityLiveThisExerciseLabel ?? 'This exercise',
                 style: F.over.copyWith(color: p.ink3))),
         const SizedBox(height: S.x3),
         Surface(
@@ -2283,7 +2283,7 @@ class _LiveStrengthState extends State<LiveStrength> {
         _stepper(
             c,
             p,
-            l?.activityLiveWeightLabel ?? 'WEIGHT',
+            l?.activityLiveWeightLabel ?? 'Weight',
             bodyweight ? (l?.activityLiveBwAbbrev ?? 'BW') : _fmt(kg, u),
             bodyweight ? '' : (u?.weightUnit ?? 'kg'),
             () => _stepLoad(c, -stepKg, u),
@@ -2322,7 +2322,7 @@ class _LiveStrengthState extends State<LiveStrength> {
         _stepper(
             c,
             p,
-            l?.activityLiveRepsLabel ?? 'REPS',
+            l?.activityLiveRepsLabel ?? 'Reps',
             '$reps',
             '',
             () => _stepReps(c, -1),
@@ -2333,7 +2333,7 @@ class _LiveStrengthState extends State<LiveStrength> {
         const SizedBox(height: S.x5),
         Align(
             alignment: Alignment.centerLeft,
-            child: Text(l?.activityLiveEffortRpeHeader ?? 'EFFORT (RPE)',
+            child: Text(l?.activityLiveEffortRpeHeader ?? 'Effort (RPE)',
                 style: F.over.copyWith(color: p.ink3))),
         const SizedBox(height: S.x3),
         Row(
@@ -2374,7 +2374,7 @@ class _LiveStrengthState extends State<LiveStrength> {
     final sec = restSecFor(key);
     void step(int by) => setState(() => saveRestSec(key, restSecFor(key) + by));
     return Column(children: [
-      Text(l?.activitySummaryRestHeader ?? 'REST',
+      Text(l?.activitySummaryRestHeader ?? 'Rest',
           style: F.over.copyWith(color: p.ink3)),
       const SizedBox(height: S.x3),
       Row(children: [
@@ -2404,7 +2404,7 @@ class _LiveStrengthState extends State<LiveStrength> {
     final l = AppLocalizations.of(c);
     final u = unitsOf(c);
     return Column(children: [
-        Text(l?.activityLiveRestingHeader ?? 'RESTING',
+        Text(l?.activityLiveRestingHeader ?? 'Resting',
             style: F.over.copyWith(color: p.on(C.teal))),
         const SizedBox(height: S.x3),
         SizedBox(
@@ -2856,7 +2856,7 @@ class _LiveSwimState extends State<LiveSwim> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(LucideIcons.plus, size: 30, color: p.inkOnFill),
-                      Text(l?.activityLiveLapButtonLabel ?? 'LAP',
+                      Text(l?.activityLiveLapButtonLabel ?? 'Lap',
                           style: F.over.copyWith(color: p.inkOnFill)),
                     ]),
               ),
@@ -3047,7 +3047,7 @@ class _LiveFlowState extends State<LiveFlow>
     return LiveShell(
       widget.a,
       subtitle: l?.activityLivePoseOf(pose + 1, poses.length) ??
-          'POSE ${pose + 1} OF ${poses.length}',
+          'Pose ${pose + 1} of ${poses.length}',
       private: widget.private,
       weightKg: widget.weightKg,
       onFinish: widget.onFinish,
@@ -3195,7 +3195,7 @@ class _LiveMatchState extends State<LiveMatch> {
     return LiveShell(
       widget.a,
       subtitle: l?.activityLiveMatchSetSubtitle(sets.length + 1) ??
-          'SET ${sets.length + 1}',
+          'Set ${sets.length + 1}',
       private: widget.private,
       weightKg: widget.weightKg,
       onFinish: widget.onFinish,
@@ -3213,13 +3213,13 @@ class _LiveMatchState extends State<LiveMatch> {
           const SizedBox(height: S.x6),
           Row(children: [
             Expanded(
-                child: _side(ctx, p, l?.activityLiveYouLabel ?? 'YOU', me,
+                child: _side(ctx, p, l?.activityLiveYouLabel ?? 'You', me,
                     p.on(widget.a.color),
                     () => _score(() => me++),
                     () => _score(() => me = (me - 1).clamp(0, 99)))),
             Container(width: 1, height: 120, color: p.line),
             Expanded(
-                child: _side(ctx, p, l?.activityLiveOpponentLabel ?? 'OPPONENT',
+                child: _side(ctx, p, l?.activityLiveOpponentLabel ?? 'Opponent',
                     them, p.ink2,
                     () => _score(() => them++),
                     () => _score(() => them = (them - 1).clamp(0, 99)))),
@@ -3236,7 +3236,7 @@ class _LiveMatchState extends State<LiveMatch> {
           if (sets.isNotEmpty) ...[
             Align(
                 alignment: Alignment.centerLeft,
-                child: Text(l?.activityLiveSetsListHeader ?? 'SETS',
+                child: Text(l?.activityLiveSetsListHeader ?? 'Sets',
                     style: F.over.copyWith(color: p.ink3))),
             const SizedBox(height: S.x3),
             Surface(
@@ -3512,7 +3512,7 @@ class _LiveIntervalState extends State<LiveInterval> {
     return LiveShell(
       widget.a,
       subtitle: l?.activityLiveIntervalSubtitle(widget.workSec, widget.restSec) ??
-          '${widget.workSec} S WORK · ${widget.restSec} S REST',
+          '${widget.workSec} s work · ${widget.restSec} s rest',
       private: widget.private,
       weightKg: widget.weightKg,
       onFinish: widget.onFinish,
@@ -3531,7 +3531,7 @@ class _LiveIntervalState extends State<LiveInterval> {
         final pips = _engine.pips;
         return Column(children: [
           const SizedBox(height: S.x5),
-          Text(l?.activityLiveRoundLabel(round) ?? 'ROUND $round',
+          Text(l?.activityLiveRoundLabel(round) ?? 'Round $round',
               style: F.over.copyWith(color: p.ink3)),
           const SizedBox(height: S.x4),
           Text(clock(left), style: F.n48.copyWith(color: p.on(col))),
@@ -3554,7 +3554,7 @@ class _LiveIntervalState extends State<LiveInterval> {
           const SizedBox(height: S.x6),
           Surface(
             child: Row(children: [
-              Text(l?.activityLiveNextLabel ?? 'NEXT',
+              Text(l?.activityLiveNextLabel ?? 'Next',
                   style: F.over.copyWith(color: p.ink3)),
               const Spacer(),
               Text(
@@ -3668,7 +3668,7 @@ class _IntervalOverlayState extends State<IntervalOverlay> {
     return Surface(
       child: Column(children: [
         Row(children: [
-          Text(l?.activityLiveRoundLabel(_engine.round) ?? 'ROUND ${_engine.round}',
+          Text(l?.activityLiveRoundLabel(_engine.round) ?? 'Round ${_engine.round}',
               style: F.over.copyWith(color: p.ink3)),
           const Spacer(),
           Text(

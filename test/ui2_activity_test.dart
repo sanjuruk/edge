@@ -1549,7 +1549,7 @@ void main() {
       await tester.pumpWidget(
           _frame(ActivitySummary(saved, weightKg: 72.4), Brightness.light, 1.0));
       await tester.pumpAndSettle();
-      expect(find.text('HOW HARD DID THAT FEEL?'), findsNothing);
+      expect(find.text('How hard did that feel?'), findsNothing);
 
       // Written, and just finished → asked.
       await tester.pumpWidget(_frame(
@@ -1557,7 +1557,7 @@ void main() {
           Brightness.light,
           1.0));
       await tester.pumpAndSettle();
-      expect(find.text('HOW HARD DID THAT FEEL?'), findsOneWidget);
+      expect(find.text('How hard did that feel?'), findsOneWidget);
       // Ten choices, and NOT ONE of them is lit: the answer is the tap. The
       // set-level picker's default of 7 is the garbage-data mechanism this
       // field exists to avoid.
@@ -1568,7 +1568,7 @@ void main() {
       // Skipping counts, and the count is what retires the prompt.
       await tester.tap(find.text('Not now'));
       await tester.pumpAndSettle();
-      expect(find.text('HOW HARD DID THAT FEEL?'), findsNothing);
+      expect(find.text('How hard did that feel?'), findsNothing);
       expect(Prefs.getInt('workout.rpe_skips', 0), 1);
 
       // iOS reaches 3.1x effective. Five choices across a row is the shape on
@@ -1590,7 +1590,7 @@ void main() {
           Brightness.dark,
           1.0));
       await tester.pumpAndSettle();
-      expect(find.text('HOW HARD DID THAT FEEL?'), findsNothing);
+      expect(find.text('How hard did that feel?'), findsNothing);
     });
 
     testWidgets('a session that never reached the database is not asked',
@@ -1608,7 +1608,7 @@ void main() {
           Brightness.light,
           1.0));
       await tester.pumpAndSettle();
-      expect(find.text('HOW HARD DID THAT FEEL?'), findsNothing);
+      expect(find.text('How hard did that feel?'), findsNothing);
     });
 
     testWidgets('a match shows heart rate, not a court map', (tester) async {
@@ -1777,9 +1777,9 @@ void main() {
           1.0));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('LAP'));
+      await tester.tap(find.text('Lap'));
       await tester.pump();
-      await tester.tap(find.text('LAP'));
+      await tester.tap(find.text('Lap'));
       await tester.pump();
 
       // Live: two taps, two laps, two pool lengths.
@@ -2291,8 +2291,8 @@ void main() {
           _frame(liveFor(a, weightKg: 72.4), Brightness.light, 1.0));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('50 S WORK'), findsOneWidget);
-      expect(find.textContaining('20 S REST'), findsOneWidget);
+      expect(find.textContaining('50 s work'), findsOneWidget);
+      expect(find.textContaining('20 s rest'), findsOneWidget);
       expect(find.text('00:50'), findsOneWidget,
           reason: 'the countdown starts from the chosen work length');
       expect(tester.takeException(), isNull);
@@ -2312,8 +2312,8 @@ void main() {
           _frame(liveFor(a, weightKg: 72.4), Brightness.light, 1.0));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('45 S WORK'), findsOneWidget);
-      expect(find.textContaining('30 S REST'), findsOneWidget);
+      expect(find.textContaining('45 s work'), findsOneWidget);
+      expect(find.textContaining('30 s rest'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -2383,7 +2383,7 @@ void main() {
       await tester.tap(find.text('Start'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('50 S WORK'), findsOneWidget);
+      expect(find.textContaining('50 s work'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -2425,8 +2425,8 @@ void main() {
           1.0));
       await tester.pumpAndSettle();
 
-      expect(find.text('MOST DONE'), findsOneWidget);
-      expect(find.text('QUICK START'), findsNothing);
+      expect(find.text('Most done'), findsOneWidget);
+      expect(find.text('Quick start'), findsNothing);
       final running = tester.getTopLeft(find.text('Running').first);
       final weights = tester.getTopLeft(find.text('Weight training').first);
       expect(running.dx < weights.dx, isTrue,
@@ -2444,8 +2444,8 @@ void main() {
           _frame(const ActivityPicker(weightKg: 72.4), Brightness.light, 1.0));
       await tester.pumpAndSettle();
 
-      expect(find.text('QUICK START'), findsOneWidget);
-      expect(find.text('MOST DONE'), findsNothing);
+      expect(find.text('Quick start'), findsOneWidget);
+      expect(find.text('Most done'), findsNothing);
       // The heading alone proves nothing — the fallback row must actually
       // show the quick-start tiles, not render empty under the heading.
       expect(find.text('Running'), findsOneWidget,
@@ -2530,7 +2530,7 @@ void main() {
           Brightness.light,
           1.0));
       await tester.pumpAndSettle();
-      expect(find.text('SPLITS'), findsNothing);
+      expect(find.text('Splits'), findsNothing);
       expect(find.textContaining('avg bpm'), findsNothing);
       expect(find.textContaining('this split'), findsNothing);
       expect(find.text('Route so far'), findsNothing);
@@ -2577,7 +2577,7 @@ void main() {
           1.0));
       await tester.pumpAndSettle();
       expect(find.text('Route so far'), findsOneWidget);
-      expect(find.text('SPLITS'), findsOneWidget);
+      expect(find.text('Splits'), findsOneWidget);
       // The value sits in the same tile as the label, and is the curve's mean,
       // not the current 150.
       Finder tile(String label, String value) => find.descendant(
@@ -3439,7 +3439,7 @@ void main() {
 
       expect(find.text('320'), findsOneWidget); // volume
       expect(find.text('40 kg × 8'), findsWidgets);
-      expect(find.textContaining('RESTING'), findsOneWidget);
+      expect(find.textContaining('Resting'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -3469,7 +3469,7 @@ void main() {
       expect(find.text('lb'), findsWidgets);
 
       // One tap steps a clean 5 lb (not a raw 2.5 kg → 5.5 lb conversion).
-      await tester.tap(find.bySemanticsLabel('WEIGHT up'));
+      await tester.tap(find.bySemanticsLabel('Weight up'));
       await tester.pump();
       expect(find.text('93'), findsOneWidget);
 
@@ -3500,7 +3500,7 @@ void main() {
       expect(find.text('INCLUDE'), findsNothing);
       expect(find.text('Minimal'), findsNothing);
       expect(find.text('Muscle map'), findsNothing);
-      expect(find.text('YOUR PHOTO'), findsOneWidget);
+      expect(find.text('Your photo'), findsOneWidget);
       // A lift has no distance, so no card of it can carry one.
       expect(find.text('DISTANCE'), findsNothing);
 

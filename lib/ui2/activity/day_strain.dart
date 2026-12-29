@@ -283,7 +283,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
     final sub = day == null || d.days.length >= 2
         ? ''
         : dayLabelOf(day) == todayLabel()
-        ? (l?.dayStrainToday ?? 'TODAY')
+        ? (l?.dayStrainToday ?? 'Today')
         : localizedDate(day, l?.localeName ?? 'en', pattern: 'd MMMM');
 
     return detailScaffold(

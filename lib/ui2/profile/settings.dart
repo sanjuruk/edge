@@ -2350,10 +2350,10 @@ class _EditProfileViewState extends State<EditProfileView> {
                   const Center(child: ProfilePhotoPicker()),
                   const SizedBox(height: S.x4),
                 ],
-                _text(c, _name, l?.settingsNameFieldLabel ?? 'NAME',
+                _text(c, _name, l?.settingsNameFieldLabel ?? 'Name',
                     TextInputType.name),
                 const SizedBox(height: S.x4),
-                Text(l?.settingsSexFieldLabel ?? 'SEX',
+                Text(l?.settingsSexFieldLabel ?? 'Sex',
                     style: F.over.copyWith(color: p.ink3)),
                 const SizedBox(height: S.x2),
                 // The same tiles as onboarding: one row, equal widths, so the
@@ -2379,15 +2379,13 @@ class _EditProfileViewState extends State<EditProfileView> {
                       style: F.cap.copyWith(color: p.ink3, height: 1.45)),
                 ],
                 const SizedBox(height: S.x4),
-                _text(c, _age, l?.settingsAgeYearsFieldLabel ?? 'AGE (YEARS)',
+                _text(c, _age, l?.settingsAgeYearsFieldLabel ?? 'Age (years)',
                     TextInputType.number),
                   const SizedBox(height: S.x4),
                   _text(
                     c,
                     _height,
-                    l?.localeName.startsWith('ru') == true
-                        ? uiText(c, _u.heightLabel)
-                        : uiText(c, _u.heightLabel).toUpperCase(),
+                    uiText(c, _u.heightLabel),
                     // A plain number keyboard on iOS is digits only, so a weight
                     // pre-filled as 72.5 could not be retyped as 73.4.
                     const TextInputType.numberWithOptions(decimal: true),
@@ -2396,9 +2394,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                   _text(
                     c,
                     _weight,
-                    l?.localeName.startsWith('ru') == true
-                        ? uiText(c, _u.weightLabel)
-                        : uiText(c, _u.weightLabel).toUpperCase(),
+                    uiText(c, _u.weightLabel),
                     const TextInputType.numberWithOptions(decimal: true),
                   ),
                   ..._importBlock(p, c),

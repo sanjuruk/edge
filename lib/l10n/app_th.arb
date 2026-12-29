@@ -10437,7 +10437,7 @@
   "@activitySummaryKm": {
     "description": "Column header for kilometre number in the route splits table"
   },
-  "activitySummaryPace": "PACE",
+  "activitySummaryPace": "Pace",
   "@activitySummaryPace": {
     "description": "Column header for pace in the route splits table"
   },
@@ -17557,7 +17557,7 @@
   "activityLiveAutoPaused": "หยุดอัตโนมัติ",
   "activityLiveAvgHrLabel": "bpm เฉลี่ยตั้งแต่เริ่ม",
   "activityLiveSplitPaceLabel": "/{unit} ใน Split นี้",
-  "activityLiveSplitsTitle": "SPLITS",
+  "activityLiveSplitsTitle": "Splits",
   "activityLiveCurrentSplit": "Split ปัจจุบัน: {distance} ใน {time}",
   "settingsLiveMapRowTitle": "แผนที่สด",
   "settingsLiveMapRowSub": "แผนที่ถนนใต้เส้นทางของคุณ ขอข้อมูลพื้นที่บนหน้าจอจาก CARTO",

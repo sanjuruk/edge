@@ -749,7 +749,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final title = l?.sleepDetailNavTitle ?? 'Sleep';
     if (Shown.waiting(c, SleepSection.night) && !Shown.has(c, SleepSection.night)) {
       final sub = _model.dates.days.length < 2
-          ? dayNavLabel(_day ?? _model.dates.day, l).toUpperCase()
+          ? dayNavLabel(_day ?? _model.dates.day, l)
           : '';
       return _frame(c, title, sub: sub, [
         ..._nightCard(c, p, const SleepData(), const {},
@@ -891,7 +891,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     // thing that dates the screen, so it names the day the way the stepper
     // would rather than printing the raw yyyy-MM-dd key.
     return _frame(c, title, linked: true,
-        sub: d.days.length < 2 ? dayNavLabel(_day ?? d.day, l).toUpperCase() : '', [
+        sub: d.days.length < 2 ? dayNavLabel(_day ?? d.day, l) : '', [
       // ── 1 · THE NIGHT ──
       // One card: how long, then the shape of it. Nothing sits above it.
       ..._nightCard(c, p, d, n, night),
@@ -1096,10 +1096,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         if (watched != null) ...[
           const SizedBox(height: S.x4),
           InlineMetrics([
-            (l?.sleepDetailInBed ?? 'IN BED', hm(inBed), C.indigo),
-            (l?.sleepDetailWatched ?? 'WATCHED', hm(watched), C.sky),
+            (l?.sleepDetailInBed ?? 'In bed', hm(inBed), C.indigo),
+            (l?.sleepDetailWatched ?? 'Watched', hm(watched), C.sky),
             if (eff != null)
-              (l?.sleepDetailAsleep ?? 'ASLEEP', _pct(eff * 100), C.green),
+              (l?.sleepDetailAsleep ?? 'Asleep', _pct(eff * 100), C.green),
           ], section: SleepSection.night,
             ),
         ],
@@ -1352,13 +1352,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final bed = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(onset),
-      helpText: l?.sleepDetailBedTimeHelp ?? 'WHEN YOU GOT INTO BED',
+      helpText: l?.sleepDetailBedTimeHelp ?? 'When you got into bed',
     );
     if (bed == null || !mounted) return false;
     final up = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(wake),
-      helpText: l?.sleepDetailWakeTimeHelp ?? 'WHEN YOU GOT UP',
+      helpText: l?.sleepDetailWakeTimeHelp ?? 'When you got up',
     );
     if (up == null || !mounted) return false;
     final (newOnset, newWake) = correctedSleepWindow(onset, wake, bed, up);
@@ -2579,17 +2579,17 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     // others rather than a reading of its own.
     final summary = <(String, String, Color)>[
       if (noc is Map && noc['sleeping_hr_avg'] != null)
-        (loc?.sleepDetailSleepingHr ?? 'SLEEPING HR',
+        (loc?.sleepDetailSleepingHr ?? 'Sleeping HR',
             sleepReadingText(loc, noc['sleeping_hr_avg'] as num, 0, 'bpm'),
             C.red,
         ),
       if (noc is Map && noc['sleeping_hr_min'] != null)
-        (loc?.sleepDetailLowest ?? 'LOWEST',
+        (loc?.sleepDetailLowest ?? 'Lowest',
             sleepReadingText(loc, noc['sleeping_hr_min'] as num, 0, 'bpm'),
             C.blue,
         ),
       if (respV != null)
-        (loc?.sleepDetailBreathingCaps ?? 'BREATHING',
+        (loc?.sleepDetailBreathingCaps ?? 'Breathing',
             sleepReadingText(loc, respV, 1, 'br/min'), C.teal,
         ),
     ];
