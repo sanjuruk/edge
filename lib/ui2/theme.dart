@@ -781,8 +781,14 @@ ThemeData buildTheme(Brightness b) {
   return ThemeData(
     brightness: b,
     scaffoldBackgroundColor: p.bg,
-    colorScheme:
-        ColorScheme.fromSeed(seedColor: C.green, brightness: b, surface: p.card),
+    // Without [primary] the seed makes an olive one, seen in field underlines,
+    // dialog buttons and today in a calendar.
+    colorScheme: ColorScheme.fromSeed(
+        seedColor: C.green,
+        brightness: b,
+        surface: p.card,
+        primary: primary,
+        onPrimary: p.inkOnFill),
     fontFamily: 'Manrope',
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),

@@ -137,4 +137,13 @@ void main() {
             isEnabled: true));
     h.dispose();
   });
+
+  for (final b in Brightness.values) {
+    test('today is drawn in the app\'s green when selected · ${b.name}', () {
+      final p = P(b == Brightness.dark);
+      final scheme = buildTheme(b).colorScheme;
+      expect(scheme.primary, p.fill(C.green));
+      expect(scheme.onPrimary, p.inkOnFill);
+    });
+  }
 }

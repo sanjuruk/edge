@@ -3682,7 +3682,10 @@ class _HomeScreenState extends State<HomeScreen>
         title: l?.tabToday ?? 'Today',
         titleIsDay: true,
         day: _day ?? (mask ? todayLabel() : d.dayId),
-        days: _days,
+        // Today too before it has numbers, or a step back is a one-way trip.
+        days: _days.isEmpty || _days.contains(todayLabel(widget.now))
+            ? _days
+            : [todayLabel(widget.now), ..._days],
         onDay: _goDay,
         // A bare day has the full card for the running phase, under the rings.
         // How far the sync got is about now, not about a day gone by.

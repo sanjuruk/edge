@@ -245,6 +245,7 @@ class FormDialog extends StatelessWidget {
       return AlertDialog(
         backgroundColor: p.card,
         scrollable: scrollable,
+        titleTextStyle: F.head.copyWith(color: p.ink),
         title: title,
         content: content,
         actions: actions,
@@ -295,5 +296,9 @@ class FormAction extends StatelessWidget {
           textStyle: F.body.copyWith(color: P.of(c).tint),
           child: child,
         )
-      : TextButton(onPressed: onPressed, child: child);
+      : TextButton(
+          style: TextButton.styleFrom(foregroundColor: P.of(c).tint),
+          onPressed: onPressed,
+          child: child,
+        );
 }
