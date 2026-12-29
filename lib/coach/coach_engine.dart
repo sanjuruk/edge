@@ -862,7 +862,7 @@ class CoachEngine {
         ..._history,
       ];
 
-      final reply = await _chat(messages);
+      final reply = await _chatWithRetry(messages);
       final toolCalls = (reply['tool_calls'] as List?) ?? const [];
       final content = (reply['content'] as String?)?.trim();
       final responseState = <String, dynamic>{
@@ -983,6 +983,30 @@ class CoachEngine {
   }
 
   // ── provider call ────────────────────────────────────────────────────────────
+
+  /// How long to wait before the one retry in [_chatWithRetry].
+  @visibleForTesting
+  static Duration retryAfter = const Duration(seconds: 2);
+
+  /// [_chat], tried once more when the first try failed in a way that often
+  /// passes on its own: a dropped connection, or a busy or failing provider.
+  /// Not after a timeout, which has already cost minutes.
+  Future<Map<String, dynamic>> _chatWithRetry(
+      List<Map<String, dynamic>> messages) async {
+    try {
+      return await _chat(messages);
+    } catch (e) {
+      final fault = coachFaultOf(e);
+      if (fault != CoachFault.offline &&
+          fault != CoachFault.busy &&
+          fault != CoachFault.down) {
+        rethrow;
+      }
+      await Future<void>.delayed(retryAfter);
+      return _chat(messages);
+    }
+  }
+
   Future<Map<String, dynamic>> _chat(List<Map<String, dynamic>> messages) =>
       postChat(config, {
         'model': config.model,
@@ -1112,9 +1136,11 @@ class CoachEngine {
           .then(http.Response.fromStream)
           .timeout(config.requestTimeout);
       if (resp.statusCode != 200) {
-        throw CoachException(chatgpt
-            ? chatGptHttpError(resp.statusCode, utf8.decode(resp.bodyBytes))
-            : 'Provider error (${resp.statusCode}): ${_briefErr(resp.body)}');
+        throw CoachException(
+            chatgpt
+                ? chatGptHttpError(resp.statusCode, utf8.decode(resp.bodyBytes))
+                : 'Provider error (${resp.statusCode}): ${_briefErr(resp.body)}',
+            status: resp.statusCode);
       }
       final Object? j;
       try {
@@ -1784,7 +1810,24 @@ class CoachScreenClosed implements Exception {}
 
 class CoachException implements Exception {
   final String message;
-  CoachException(this.message);
+
+  /// The provider's HTTP status, when the failure was one.
+  final int? status;
+  CoachException(this.message, {this.status});
   @override
   String toString() => message;
 }
+
+/// What kind of failure a coach request met, so the screen can say what to do
+/// about it instead of printing the exception.
+enum CoachFault { offline, slow, busy, down, key, other }
+
+CoachFault coachFaultOf(Object error) => switch (error) {
+      TimeoutException() => CoachFault.slow,
+      // On iOS and Android package:http wraps the socket error in its own.
+      SocketException() || http.ClientException() => CoachFault.offline,
+      CoachException(status: 401 || 403) => CoachFault.key,
+      CoachException(status: 429 || 529) => CoachFault.busy,
+      CoachException(status: final int s) when s >= 500 => CoachFault.down,
+      _ => CoachFault.other,
+    };

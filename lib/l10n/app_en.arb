@@ -4590,6 +4590,50 @@
       }
     }
   },
+  "coachFaultOffline": "No connection. Check your internet and try again.",
+  "@coachFaultOffline": {
+    "description": "Coach chat: the question could not be sent because there is no connection."
+  },
+  "coachFaultLocal": "Your model at {host} did not answer. Check that it is running and that this phone is on the same network.",
+  "@coachFaultLocal": {
+    "description": "Coach chat: the model runs on the person's own computer and it did not answer.",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "coachFaultSlow": "The model took too long to answer. Try again, or ask about a shorter period.",
+  "@coachFaultSlow": {
+    "description": "Coach chat: the model took longer than the time limit."
+  },
+  "coachFaultBusy": "Your AI provider is busy, or you have reached its limit. Wait a minute and try again.\n\n{detail}",
+  "@coachFaultBusy": {
+    "description": "Coach chat: the AI provider refused because it is busy or the account is over its limit. detail is the provider's own words.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "coachFaultDown": "Your AI provider is having trouble. Try again in a few minutes.\n\n{detail}",
+  "@coachFaultDown": {
+    "description": "Coach chat: the AI provider had an error on its side. detail is the provider's own words.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "coachFaultKey": "Your AI provider did not accept your key. Check it in Settings.\n\n{detail}",
+  "@coachFaultKey": {
+    "description": "Coach chat: the AI provider did not accept the saved key or sign-in. detail is the provider's own words.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "coachStarterAteYesterday": "What did I eat yesterday?",
   "@coachStarterAteYesterday": {
     "description": "Coach screen: example starter prompt about what was eaten yesterday"

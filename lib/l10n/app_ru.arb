@@ -2014,6 +2014,40 @@
       }
     }
   },
+  "coachFaultOffline": "Нет соединения. Проверьте интернет и попробуйте ещё раз.",
+  "coachFaultLocal": "Ваша модель на {host} не ответила. Проверьте, что она запущена и телефон в той же сети.",
+  "@coachFaultLocal": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "coachFaultSlow": "Модель отвечала слишком долго. Попробуйте ещё раз или спросите о более коротком периоде.",
+  "coachFaultBusy": "Ваш поставщик ИИ перегружен, или вы достигли его лимита. Подождите минуту и попробуйте ещё раз.\n\n{detail}",
+  "@coachFaultBusy": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "coachFaultDown": "У вашего поставщика ИИ неполадки. Попробуйте через несколько минут.\n\n{detail}",
+  "@coachFaultDown": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "coachFaultKey": "Ваш поставщик ИИ не принял ключ. Проверьте его в настройках.\n\n{detail}",
+  "@coachFaultKey": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "coachStarterAteYesterday": "Что я ел вчера?",
   "coachStarterHrvChart": "Покажи график моей ВСР за последний месяц",
   "coachStarterLogRun": "Сегодня утром я бегал 40 минут — запиши",
