@@ -804,19 +804,27 @@ void main() {
               body: HomeScreen(data: HomeData(dayId: '2026-05-20'), hour: 20)),
         ));
 
-    for (final (configured, says) in [
-      (false, 'Set up the coach'),
-      (true, 'Ask the coach'),
-    ]) {
-      testWidgets('configured $configured: says "$says", beside the avatar',
-          (t) async {
-        await t.pumpWidget(frame(configured));
-        expect(find.byType(CoachButton), findsOneWidget);
-        expect(find.bySemanticsLabel(says), findsOneWidget);
-        expect(find.byType(ProfileButton), findsOneWidget);
-        expect(find.byIcon(LucideIcons.settings), findsNothing);
-      });
-    }
+    testWidgets('a coach to ask sits beside the avatar', (t) async {
+      await t.pumpWidget(frame(true));
+      expect(find.bySemanticsLabel('Ask the coach'), findsOneWidget);
+      expect(find.byType(ProfileButton), findsOneWidget);
+      expect(find.byIcon(LucideIcons.settings), findsNothing);
+    });
+
+    testWidgets('no coach yet: no button, and the avatar does not move',
+        (t) async {
+      await t.pumpWidget(frame(true));
+      final at = t.getTopRight(find.byType(ProfileButton));
+      await t.pumpWidget(frame(false));
+      await t.pump();
+      expect(find.bySemanticsLabel('Ask the coach'), findsNothing);
+      expect(
+          find.descendant(
+              of: find.byType(TabHeader),
+              matching: find.bySemanticsLabel('Set up the coach')),
+          findsNothing);
+      expect(t.getTopRight(find.byType(ProfileButton)), at);
+    });
   });
 
   // ── the breakdown describes today, so it only shows on today ──

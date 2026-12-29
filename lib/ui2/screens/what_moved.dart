@@ -181,9 +181,14 @@ class _RecentLineState extends State<_RecentLine> {
             ? null
             : Stack(fit: StackFit.expand, children: [
                 BandLayer(range, axis, p.wash(C.green)),
-                CustomPaint(
-                  painter: LineChart(_d, p.on(widget.vital.color),
-                      fill: false, dots: true, dotInk: p.card, axis: axis),
+                // Room for the dots at both ends, which are drawn around
+                // their point.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: S.x1),
+                  child: CustomPaint(
+                    painter: LineChart(_d, p.on(widget.vital.color),
+                        fill: false, dots: true, dotInk: p.card, axis: axis),
+                  ),
                 ),
               ]),
       ),

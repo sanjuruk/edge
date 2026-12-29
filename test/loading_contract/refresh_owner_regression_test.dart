@@ -288,7 +288,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     final action = find.byType(ReadingActions);
     final slot = t.getRect(action);
-    expect(slot.height, 48);
+    expect(slot.height, 60); // a 48 pill and the 12 under it
     final back = find.widgetWithText(TextButton, 'Back to today');
     expect(back, findsOneWidget);
     final normalColor = t

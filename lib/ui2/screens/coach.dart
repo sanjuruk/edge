@@ -55,8 +55,7 @@ const Color kCoachAccent = C.purple;
 /// Whether the coach has a model behind it — false when there is no
 /// [CoachConfig] above us, which is every golden.
 ///
-/// The header button shows either way: with no model it opens the setup, so a
-/// new user can find out there is a coach. [keyUnreadable] counts as configured: the key IS saved, this
+/// [keyUnreadable] counts as configured: the key IS saved, this
 /// process just could not read it through a locked keychain, and hiding the
 /// button there would tell a configured user their coach had vanished.
 bool coachReady(BuildContext c) {
@@ -90,7 +89,9 @@ void openCoach(BuildContext c, {String? ask}) => go(
         ? CoachScreen(initialMessage: ask, startNewSession: ask != null)
         : const CoachSetup());
 
-/// The coach's place in every tab's header, beside the avatar.
+/// The coach's place in every tab's header, beside the avatar, once there is a
+/// coach to ask. Until then Today's [AskBar] and Profile are the ways to set
+/// one up, and the other tabs do not repeat it.
 class CoachButton extends StatelessWidget {
   const CoachButton({super.key});
 
@@ -99,10 +100,9 @@ class CoachButton extends StatelessWidget {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final ink = p.on(kCoachAccent);
+    if (!coachReady(c)) return const SizedBox.shrink();
     return Pressable(
-      semanticLabel: coachReady(c)
-          ? (l?.homeAskCoach ?? 'Ask the coach')
-          : (l?.homeCoachSetUpChip ?? 'Set up the coach'),
+      semanticLabel: l?.homeAskCoach ?? 'Ask the coach',
       onTap: () => openCoach(c),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),

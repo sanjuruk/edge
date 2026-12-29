@@ -1231,7 +1231,10 @@ class RingTrio extends StatelessWidget {
     String? day(HomeRingKind k) => (Shown.data<HomeData>(c, k) ?? d).dayId;
     final info = d;
     final gaps = [for (final k in _kinds(noScores)) _ringOf(k, info, l, noScores: noScores)]
-        .where((r) => r.why != null && !info.pendingRings.contains(r.kind) && !info.failedRings.contains(r.kind)).toList();
+        // With no reason to give, the empty ring has already said it all.
+        .where((r) => r.why != null &&
+            r.why != (l?.homeGapNoReason ?? 'No reason recorded.') &&
+            !info.pendingRings.contains(r.kind) && !info.failedRings.contains(r.kind)).toList();
     // THERE IS NO "THESE TWO ARE FROM SATURDAY" LINE ANY MORE, and there is
     // nothing left for one to explain. Recovery and sleep used to be served
     // from the last scored night whenever today's had not settled, and this
@@ -3567,7 +3570,7 @@ class _HomeScreenState extends State<HomeScreen>
             actions: const ProfileAvatar(accent: C.domHome),
             status: const _HeaderStatus(null)),
         // Stepping to a neighbouring day keeps the stepper on screen.
-        ...dayNavRow(_day, _days, _goDay, dated: true),
+        ...dayNavRow(_day, _days, _goDay, underTitle: true),
         const _RecoveryStallCard(),
         if (_day == null || _day == todayLabel()) ..._logging(c),
         const TelemetryNotice(),
@@ -3669,9 +3672,12 @@ class _HomeScreenState extends State<HomeScreen>
         isToday ? l?.tabToday ?? 'Today' : prettyDay(_day, l),
         actions: const ProfileAvatar(accent: C.domHome),
         // A bare day has the full card for the running phase.
-        status: _HeaderStatus(
-            _day ?? (mask ? todayLabel(widget.now) : d.dayId),
-            phase: isToday && !bare ? _phaseLine : null),
+        // How far the sync got is about now, not about a day gone by.
+        status: isToday
+            ? _HeaderStatus(
+                _day ?? (mask ? todayLabel(widget.now) : d.dayId),
+                phase: bare ? null : _phaseLine)
+            : null,
       ),
       if (rebuilt != null) ...[rebuilt, const SizedBox(height: S.x3)],
 
@@ -3690,7 +3696,7 @@ class _HomeScreenState extends State<HomeScreen>
       if (bare) ...[
         const _RecoveryStallCard(),
       ],
-      ...dayNavRow(_day ?? (mask ? todayLabel() : d.dayId), _days, _goDay, dated: true),
+      ...dayNavRow(_day ?? (mask ? todayLabel() : d.dayId), _days, _goDay, underTitle: true),
       _readActions(c),
       // The active wearable's day, cell by cell. Nothing on a WHOOP-only
       // install, nor when the screen is handed its data.
@@ -4174,11 +4180,6 @@ class _HomeScreenState extends State<HomeScreen>
       // Held while the day is read: the row is three across from the start.
       waiting: pending || d.pendingRings.contains(HomeRingKind.strain),
     );
-    // The activity streak: today only, and only once any workout exists.
-    final streak = _streak;
-    if (isToday && streak != null && streak.hasAnySession) {
-      cards.add(StreakHomeCard(streak, onTap: () => openStreak(c, streak)));
-    }
     if (noScores) {
       final rrLabel = l?.healthRowRespRate ?? 'Respiratory rate';
       add(
@@ -4271,6 +4272,13 @@ class _HomeScreenState extends State<HomeScreen>
               TableRow(children: [cards[i], const SizedBox.shrink(), cards[i + 1]]),
             ],
           ),
+        ],
+        // The activity streak: today only, and only once any workout exists.
+        // A line of its own, so the numbers above keep their row.
+        if (_streak case final streak?
+            when isToday && streak.hasAnySession) ...[
+          const SizedBox(height: S.x3),
+          StreakHomeCard(streak, onTap: () => openStreak(c, streak)),
         ],
         // One card for everything missing, not one card each: a partial
         // night used to stack two or three absence cards and read as broken.

@@ -236,8 +236,8 @@ class StreakHomeBadge extends StatelessWidget {
   Widget build(BuildContext c) => ExcludeSemantics(child: streakArt(data, 28));
 }
 
-/// The Today card. [Fast]: it is drawn from the workout list, which the load
-/// model behind the other cards does not read.
+/// Today's streak, one line under the numbers. [Fast]: it is drawn from the
+/// workout list, which the load model behind the cards does not read.
 class StreakHomeCard extends StatelessWidget {
   final StreakData data;
   final VoidCallback onTap;
@@ -245,18 +245,48 @@ class StreakHomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
+    final p = P.of(c);
     final l = AppLocalizations.of(c);
+    final title = l?.streakTitle ?? 'Streak';
+    final unit =
+        l?.streakDaysUnit(data.days) ?? (data.days == 1 ? 'day' : 'days');
+    final sub = data.days == 0
+        ? (l?.streakHomeNoneSub ?? 'Record a workout (not private) to start one')
+        : data.doneToday
+            ? (l?.streakDone ?? 'Done today')
+            : (l?.streakOpen ?? 'Today still open');
     return Fast(
-      child: SignalCard(LucideIcons.award, C.orange, l?.streakTitle ?? 'Streak',
-          '${data.days}',
-          unit: l?.streakDaysUnit(data.days) ?? (data.days == 1 ? 'day' : 'days'),
-          sub: data.days == 0
-              ? (l?.streakHomeNoneSub ?? 'Record a workout (not private) to start one')
-              : data.doneToday
-                  ? (l?.streakDone ?? 'Done today')
-                  : (l?.streakOpen ?? 'Today still open'),
-          trailing: StreakHomeBadge(data),
-          onTap: onTap),
+      child: Pressable(
+        onTap: onTap,
+        semanticLabel: '$title. ${data.days} $unit. $sub',
+        child: Surface(
+          pad: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
+          child: Row(children: [
+            StreakHomeBadge(data),
+            const SizedBox(width: S.x3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // The number goes under the word when there is no room beside.
+                  Wrap(spacing: S.x2, children: [
+                    Text(title, style: F.body.copyWith(color: p.ink)),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text('${data.days}',
+                          style: F.body.copyWith(
+                              color: p.ink, fontWeight: FontWeight.w700)),
+                      const SizedBox(width: S.x1),
+                      Text(unit, style: F.body.copyWith(color: p.ink3)),
+                    ]),
+                  ]),
+                  Text(sub, style: F.cap.copyWith(color: p.ink3)),
+                ],
+              ),
+            ),
+            Icon(LucideIcons.chevronRight, size: 17, color: p.ink3),
+          ]),
+        ),
+      ),
     );
   }
 }

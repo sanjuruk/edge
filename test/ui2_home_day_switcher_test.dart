@@ -140,6 +140,30 @@ void main() {
     expect(find.text('70'), findsOneWidget);
   });
 
+  testWidgets('a past day is dated once, with no word of the sync', (t) async {
+    final app = AppState.forTesting();
+    addTearDown(app.dispose);
+    app.repo = _Repo();
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: ChangeNotifierProvider<AppState>.value(
+        value: app,
+        child: const Scaffold(body: HomeScreen(hour: 9)),
+      ),
+    ));
+    await _settle(t);
+    // Today: the title says so, and the picker under it gives the date.
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text(prettyDay(_today)), findsOneWidget);
+
+    await t.tap(find.bySemanticsLabel('Previous day'));
+    await _settle(t);
+    // A past day: the title gives the date, and the picker how far back it is.
+    expect(find.text(prettyDay(_yesterday)), findsOneWidget);
+    expect(find.text('1 day ago'), findsOneWidget);
+    expect(find.textContaining('Synced through'), findsNothing);
+  });
+
   testWidgets("a day step fills the rings from empty, not from the other "
       "day's value", (t) async {
     final app = AppState.forTesting();
@@ -409,6 +433,8 @@ void main() {
     final row = find.text('Breakdown of your day');
     await t.scrollUntilVisible(row, 300,
         scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(row);
+    await t.pump();
     await t.tap(row);
     await _settle(t);
     expect(t.widget<DayTimelineScreen>(find.byType(DayTimelineScreen)).day,
