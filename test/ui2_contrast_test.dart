@@ -88,7 +88,7 @@ void main() {
 
   group('P.glass() keeps a button label readable on all of it', () {
     themes.forEach((name, p) {
-      for (final accent in [C.green, C.red]) {
+      for (final accent in C.all) {
         test('$name · $accent', () {
           final g = p.glass(accent);
           for (final stop in g.fill) {
@@ -96,6 +96,19 @@ void main() {
           }
         });
       }
+    });
+  });
+
+  group('clear glass carries the page ink and the red of a removal', () {
+    themes.forEach((name, p) {
+      test(name, () {
+        for (final stop in p.glass(C.n400).fill) {
+          for (final label in [p.ink, C.red]) {
+            final ink = p.glass(C.n400, label: label).ink;
+            expect(P.contrast(ink, stop), greaterThanOrEqualTo(_aa));
+          }
+        }
+      });
     });
   });
 

@@ -3094,12 +3094,12 @@ class Pill extends StatelessWidget {
 }
 
 /// The primary commitment button: a pill of light green glass, as wide as its
-/// label. [soft] is the secondary form.
+/// label. [soft] is the second choice, in the same glass without the color.
 class BigButton extends StatelessWidget {
   final String label;
   final IconData? icon;
 
-  /// The second choice on a screen: quiet, no color.
+  /// The second choice on a screen: clear glass, no color.
   final bool soft;
 
   /// Removes something the user cannot get back.
@@ -3123,10 +3123,18 @@ class BigButton extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final off = onTap == null && !busy;
-    final glass = soft || off ? null : p.glass(danger ? C.red : C.green);
+    // One finish for all of them; only the hue says which kind it is.
+    final hue = soft
+        ? C.n400
+        : danger
+            ? C.red
+            : C.green;
     final ink = off
         ? p.ink3
-        : glass?.ink ?? (danger ? p.on(C.red) : p.ink);
+        : soft
+            ? p.glass(hue, label: danger ? C.red : p.ink).ink
+            : p.glass(hue).ink;
+    final strong = MediaQuery.highContrastOf(c);
     return Align(
       // As tall as the pill; as wide as the page, so the pill sits centered.
       heightFactor: 1,
@@ -3138,20 +3146,12 @@ class BigButton extends StatelessWidget {
           // two buttons in a column keep about the same width.
           constraints: const BoxConstraints(minWidth: 168, minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
-          decoration: BoxDecoration(
-            color: glass == null ? p.card2 : null,
-            gradient: glass == null
-                ? null
-                : LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: glass.fill),
-            border: MediaQuery.highContrastOf(c)
-                ? Border.all(color: ink, width: 1.5)
-                : Border.all(color: glass?.rim ?? p.line),
-            borderRadius: R.rPill,
-            boxShadow: glass == null ? null : p.el(1),
-          ),
+          decoration: off
+              ? BoxDecoration(
+                  color: p.card2,
+                  border: Border.all(color: strong ? ink : p.line),
+                  borderRadius: R.rPill)
+              : p.glassBox(hue, strong: strong, outline: ink),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,

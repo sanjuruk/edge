@@ -53,7 +53,7 @@ void main() {
     await pump(t, BigButton('Go', danger: true, onTap: () {}));
     expect(pill(t).gradient!.colors, p.glass(C.red).fill);
     await pump(t, BigButton('Go', soft: true, onTap: () {}));
-    expect(pill(t).gradient, isNull);
+    expect(pill(t).gradient!.colors, p.glass(C.n400).fill);
     expect(ink(t, 'Go'), p.ink);
     await pump(t, const BigButton('Go'));
     expect(pill(t).gradient, isNull);

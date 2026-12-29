@@ -198,9 +198,9 @@ class P {
       accent.withValues(alpha: (dark ? .18 : .11) * strength.clamp(0.0, 1.0));
 
   /// [accent] as light glass for a button: a sheen from the top, a rim, and
-  /// ink that clears [_aa] on every part of it. Opaque, so it reads the same
+  /// ink ([label], or the accent) that clears [_aa] on every part of it. Opaque, so it reads the same
   /// over any page and with Reduce Transparency on.
-  ({List<Color> fill, Color rim, Color ink}) glass(Color accent) {
+  ({List<Color> fill, Color rim, Color ink}) glass(Color accent, {Color? label}) {
     Color tint(double a) =>
         Color.alphaBlend(accent.withValues(alpha: a), card);
     final fill = dark
@@ -210,7 +210,24 @@ class P {
       fill: fill,
       rim: tint(dark ? .55 : .42),
       // The stop nearest the ink's own lightness is the hardest to read on.
-      ink: _solve(accent, dark ? ink : C.n900, fill[dark ? 0 : 1], dark),
+      ink: _solve(label ?? accent, dark ? ink : C.n900, fill[dark ? 0 : 1], dark),
+    );
+  }
+
+  /// The surface of [glass]: every pressable that stands for a page's action
+  /// wears this one. [strong] draws the full outline of Increase Contrast.
+  BoxDecoration glassBox(Color accent, {bool strong = false, Color? outline}) {
+    final g = glass(accent);
+    return BoxDecoration(
+      gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: g.fill),
+      border: strong
+          ? Border.all(color: outline ?? g.ink, width: 1.5)
+          : Border.all(color: g.rim),
+      borderRadius: R.rPill,
+      boxShadow: el(1),
     );
   }
 
