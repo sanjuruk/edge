@@ -155,6 +155,14 @@ void main() {
     expect(find.byType(Text), findsNothing);
   });
 
+  testWidgets('an older night is named even without a headline', (t) async {
+    await _show(
+        t,
+        UsualSummary(overnightAgainstUsual(_d(nights: 13)),
+            night: 'Mon, Dec 28'));
+    expect(find.text('Mon, Dec 28'), findsOneWidget);
+  });
+
   for (final scale in [1.0, 2.0, 3.1]) {
     testWidgets('the value is whole and the track is there at ${scale}x',
         (t) async {
