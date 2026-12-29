@@ -99,6 +99,21 @@ void main() {
     });
   });
 
+  group('a button that waits still reads', () {
+    themes.forEach((name, p) {
+      test(name, () {
+        for (final (hue, ink) in [
+          (C.green, p.glass(C.green).ink),
+          (C.red, p.glass(C.red).ink),
+          (C.n400, p.ink2),
+        ]) {
+          expect(P.contrast(ink, p.glassOff(hue).color!),
+              greaterThanOrEqualTo(_aa));
+        }
+      });
+    });
+  });
+
   group('clear glass carries the page ink and the red of a removal', () {
     themes.forEach((name, p) {
       test(name, () {
