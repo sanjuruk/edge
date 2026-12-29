@@ -29,7 +29,7 @@ import '../../l10n/decimal_text.dart';
 import '../../models/metric.dart' show whyFromNote;
 import '../screens/coach.dart' show AskCoachRow;
 import '../screens/detail_load.dart';
-import '../screens/home_screen.dart' show asOfText;
+import '../screens/home_screen.dart' show asOfText, hm;
 import '../screens/metric_detail.dart' show MetricDetail, dayNavRow, detailLinkRow, detailScaffold;
 import '../ui2.dart';
 import 'catalogue.dart' show zonesWhy;
@@ -427,7 +427,11 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
             unit: '0–21',
             height: 170,
             yAxis: axis,
-            xLabels: const ['00:00', '12:00', '24:00'],
+            xLabels: [
+              l?.dayTimelineMidnight ?? 'Midnight',
+              l?.dayTimelineNoon ?? 'Noon',
+              l?.dayTimelineMidnight ?? 'Midnight',
+            ],
             series: d.curve,
             footnote: l?.dayStrainChartFootnote(drawn) ??
                 'Effort above your usual waking pace, over $drawn recorded minutes.',
@@ -451,7 +455,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
                       : (l?.dayStrainWornAsOf(
                               asOfText(d.wearAsOf!, d.shownDay, l)) ??
                           'Worn as of ${asOfText(d.wearAsOf!, d.shownDay, l)}'),
-                  '${d.wornMin} ${l?.wearableUnitMin ?? 'min'}',
+                  hm(d.wornMin),
                   C.teal,
                 ),
             ]),
@@ -518,9 +522,8 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
               'How hard your heart worked while awake, from 0 to 21.',
           if (max != null)
             l?.dayStrainInputsMaxHr(max.round()) ??
-                'It was integrated against an assumed maximum of '
-                    '${max.round()} bpm — estimated from your age and your strap, '
-                    'not measured.',
+                'It uses a maximum of ${max.round()} bpm, estimated from your '
+                    'age and band, not measured.',
           // Said out loud because the zone bar above can now be banded on a
           // MEASURED ceiling while this number is still the age estimate, and
           // two different ceilings on one screen with nothing saying so is
@@ -530,8 +533,8 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
             l?.dayStrainInputsMeasuredCeilingNote ??
                 'The zone bar uses your measured maximum. Strain does not, so the strain scores you have already seen stay the same.',
           l?.dayStrainInputsRhrAnchor ??
-              'The other anchor is your resting heart rate from the night before, '
-                  'so a night the band missed moves the whole day.',
+              'It also uses your resting heart rate from the night before, '
+                  'so a missed night changes it.',
         ].join(' '),
         style: F.cap.copyWith(color: p.ink3, height: 1.5),
       ),

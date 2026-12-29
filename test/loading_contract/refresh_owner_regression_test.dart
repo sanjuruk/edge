@@ -271,10 +271,11 @@ void main() {
     }
   });
 
-  // why: the one page-level retry replaces navigation without moving content
+  // why: the way back to today lives in the day bar, so a past night sits in
+  // the same place as today; the page-level action is only a failed read's retry,
   // and its callback must re-enter the real selected-night repository read.
   // catches: M-R08 sleep-component-retry-or-shifting-page-action
-  testWidgets('Sleep reserves one themed page action for retry and return', (
+  testWidgets('Sleep keeps its page action for retry, and the way back in the bar', (
     t,
   ) async {
     final repo = IncrementalRepo();
@@ -287,29 +288,18 @@ void main() {
     await t.pump();
     await t.pump(const Duration(seconds: 1));
     final action = find.byType(ReadingActions);
-    final slot = t.getRect(action);
-    expect(slot.height, 60); // a 48 pill and the 12 under it
-    final back = find.widgetWithText(TextButton, 'Back to today');
-    expect(back, findsOneWidget);
-    final normalColor = t
-        .widget<TextButton>(back)
-        .style!
-        .foregroundColor!
-        .resolve({});
+    expect(t.getRect(action).height, 0);
+    expect(find.widgetWithText(TextButton, 'Back to today'), findsNothing);
     final failed = repo.hold('sleep:$loadingOlder');
     app.bumpInsights();
     await t.pump();
     failed.completeError(StateError('night read unavailable'));
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    expect(t.getRect(action), slot);
+    expect(t.getRect(action).height, 60); // a 48 pill and the 12 under it
     expect(find.text('Back to today'), findsNothing);
     final retry = find.widgetWithText(TextButton, 'Try again');
     expect(retry, findsOneWidget);
-    expect(
-      t.widget<TextButton>(retry).style!.foregroundColor!.resolve({}),
-      isNot(normalColor),
-    );
     final gate = repo.hold('sleep:$loadingOlder');
     final before = repo.reads.where((k) => k == 'sleep:$loadingOlder').length;
     await t.tap(retry);
@@ -323,7 +313,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text('5h 01m').first, findsOneWidget);
     expect(find.text('Try again'), findsNothing);
-    expect(t.getRect(action), slot);
+    expect(t.getRect(action).height, 0);
     await t.pumpWidget(const SizedBox());
   });
   // why: a real retry after partial success is a user action, not a revision.

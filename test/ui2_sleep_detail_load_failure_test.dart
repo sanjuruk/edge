@@ -167,6 +167,8 @@ void main() {
 
       // Hold the retry's read so the frame during it can be inspected.
       repo.failures = 0;
+      // The pill opens from nothing; let it finish before tapping.
+      await t.pump(const Duration(milliseconds: 400));
       await t.tap(find.text('Try again'));
       await t.pump();
       expect(find.byWidgetPredicate((w) => w is PendingContent && w.pending), findsWidgets);
@@ -188,6 +190,8 @@ void main() {
       expect(find.text('?'), findsOneWidget);
 
       repo.failures = 1;
+      // The pill opens from nothing; let it finish before tapping.
+      await t.pump(const Duration(milliseconds: 400));
       await t.tap(find.text('Try again'));
       await t.pump();
       await _settle(t);

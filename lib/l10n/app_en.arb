@@ -10324,7 +10324,7 @@
   "@dayStrainInputsBase": {
     "description": "First sentence of the day strain 'what this is made of' explanation"
   },
-  "dayStrainInputsMaxHr": "It was integrated against an assumed maximum of {maxHr} bpm — estimated from your age and your strap, not measured.",
+  "dayStrainInputsMaxHr": "It uses a maximum of {maxHr} bpm, estimated from your age and band, not measured.",
   "@dayStrainInputsMaxHr": {
     "description": "Sentence naming the assumed max heart rate the strain score was integrated against",
     "placeholders": {
@@ -10337,7 +10337,7 @@
   "@dayStrainInputsMeasuredCeilingNote": {
     "description": "Sentence noting the zone bar uses a different, measured ceiling than the strain score"
   },
-  "dayStrainInputsRhrAnchor": "The other anchor is your resting heart rate from the night before, so a night the band missed moves the whole day.",
+  "dayStrainInputsRhrAnchor": "It also uses your resting heart rate from the night before, so a missed night changes it.",
   "@dayStrainInputsRhrAnchor": {
     "description": "Sentence naming resting heart rate as the strain score's other anchor"
   },

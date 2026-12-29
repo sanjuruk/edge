@@ -607,13 +607,11 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       ReadingActions(
         failed: _failed ||
             _model.section(SleepSection.observation) is SectionFailed,
-        showBack: _day != null,
+        // The day bar above carries the way back.
+        showBack: false,
         accent: C.domSleep,
         backLabel: AppLocalizations.of(c)?.homeBackToToday ?? 'Back to today',
-        onBack: () {
-          final latest = nav.latestDay;
-          if (latest != null) _goDay(latest);
-        },
+        onBack: () {},
         onRetry: () => _model.refresh(LoadCause.retry),
       ),
       ...body,
@@ -2524,7 +2522,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         l?.sleepDetailSleepingHrHighBody(displayFixed(vsBase, 1)) ??
             '${displayFixed(vsBase, 1)} bpm above your usual. Common after alcohol, a late meal, a hard session or an infection starting. A measurement, not a diagnosis.',
         icon: LucideIcons.heartPulse,
-        color: C.red,
+        color: C.orange,
       ),
       );
     }
