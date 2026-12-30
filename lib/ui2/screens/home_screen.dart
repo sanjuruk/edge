@@ -1548,7 +1548,7 @@ class _HomeWhyPanel extends StatelessWidget {
     final body = switch (kind) {
       HomeRingKind.sleep =>
         noScores ? _sleepShortWhy(data, l) : _sleepWhy(data, l),
-      HomeRingKind.strain => _strainWhy(data, l),
+      HomeRingKind.strain => strainWhy(data.strainTarget, l) ?? '',
       HomeRingKind.recovery ||
       HomeRingKind.restingHr ||
       HomeRingKind.hrv =>
@@ -1658,12 +1658,13 @@ RingPlan? _strainAim(HomeData d) {
   return (at: lap(at)!, low: zone ? low : null, high: zone ? high : null);
 }
 
-String _strainWhy(HomeData d, AppLocalizations? l) {
+/// The day's target as Home and Activity both say it: the whole range. Null
+/// without a top to it.
+String? strainWhy(Map<String, dynamic>? target, AppLocalizations? l) {
   String n(num v) => v == v.round() ? '${v.round()}' : displayFixed(v, 1);
-  final t = d.strainTarget;
-  final low = t?['low'], high = t?['high'];
-  final range =
-      low is num && high is num ? '${n(low)}–${n(high)}' : n(high as num);
+  final low = target?['low'], high = target?['high'];
+  if (high is! num) return null;
+  final range = low is num ? '${n(low)}–${n(high)}' : n(high);
   return l?.homeWhyStrainBody(range) ?? 'Today’s target: $range';
 }
 
