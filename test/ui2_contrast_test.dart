@@ -10,7 +10,7 @@
 // prove they got there. Adding a colour to `C.all` without it clearing AA
 // fails the build.
 
-import 'dart:math' show max;
+import 'dart:math' show max, pow, sqrt;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +19,53 @@ import 'package:openstrap_edge/ui2/theme.dart';
 
 /// WCAG 2.1 AA for body text. The same constant the tokens solve against.
 const _aa = 4.5;
+
+/// Machado, Oliveira and Fernandes (2009), full severity, on linear RGB.
+const _sights = <String, List<double>>{
+  'usual vision': [1, 0, 0, 0, 1, 0, 0, 0, 1],
+  'red-blind': [
+    .152286, 1.052583, -.204868, .114503, .786281, .099216, //
+    -.003882, -.048116, 1.051998,
+  ],
+  'green-blind': [
+    .367322, .860646, -.227968, .280085, .672501, .047413, //
+    -.011820, .042940, .968881,
+  ],
+  'blue-blind': [
+    1.255528, -.076749, -.178779, -.078411, .930809, .147602, //
+    .004733, .691367, .303900,
+  ],
+};
+
+List<double> _times(List<double> m, List<double> v) => [
+      for (var r = 0; r < 9; r += 3)
+        m[r] * v[0] + m[r + 1] * v[1] + m[r + 2] * v[2],
+    ];
+
+/// How far apart [a] and [b] look through [sight]: OKLab distance x 100.
+double _apart(Color a, Color b, List<double> sight) {
+  List<double> lab(Color c) {
+    double lin(double x) =>
+        x <= .04045 ? x / 12.92 : pow((x + .055) / 1.055, 2.4).toDouble();
+    final seen = [
+      for (final x in _times(sight, [lin(c.r), lin(c.g), lin(c.b)]))
+        x.clamp(0.0, 1.0),
+    ];
+    final lms = _times(const [
+      .4122214708, .5363325363, .0514459929, .2119034982, .6806995451, //
+      .1073969566, .0883024619, .2817188376, .6299787005,
+    ], seen);
+    return _times(const [
+      .2104542553, .7936177850, -.0040720468, 1.9779984951, -2.4285922050, //
+      .4505937099, .0259040371, .7827717662, -.8086757660,
+    ], [for (final x in lms) pow(x, 1 / 3).toDouble()]);
+  }
+
+  final x = lab(a), y = lab(b);
+  return 100 *
+      sqrt([for (var i = 0; i < 3; i++) pow(x[i] - y[i], 2)]
+          .fold<double>(0, (s, d) => s + d));
+}
 
 void main() {
   final themes = {'light': const P(false), 'dark': const P(true)};
@@ -135,8 +182,6 @@ void main() {
   group('a mark is measured like a label', () {
     themes.forEach((name, p) {
       final marks = <String, Color>{
-        if (p.dark)
-          for (final e in Hypnogram.cols(p).entries) 'hypnogram ${e.key.name}': e.value,
         for (var i = 0; i < ZoneRows.cols(p).length; i++)
           'zone ${i + 1}': ZoneRows.cols(p)[i],
         'ring target tick': RingTarget.of(p, 0).tick,
@@ -152,6 +197,17 @@ void main() {
           }
         });
       });
+    });
+
+    test('dark · every sleep lane is seen on its card', () {
+      // Bars, not text: WCAG 1.4.11, 3:1. The lane names go through p.on.
+      const p = P(true);
+      for (final e in Hypnogram.cols(p).entries) {
+        for (final s in [p.bg, p.card, p.card2]) {
+          expect(P.contrast(e.value, s), greaterThanOrEqualTo(3.0),
+              reason: e.key.name);
+        }
+      }
     });
 
     test('a ring target reads on the ring it is drawn on', () {
@@ -183,7 +239,7 @@ void main() {
     test('light · a lane name is readable even though its lane is pale', () {
       const p = P(false);
       for (final s in [p.bg, p.card, p.card2]) {
-        for (final hue in Hypnogram.pigment.values) {
+        for (final hue in Hypnogram.cols(p).values) {
           expect(P.contrast(p.on(hue), s), greaterThanOrEqualTo(_aa));
         }
       }
@@ -198,22 +254,23 @@ void main() {
       }
     });
 
-    test('the sleep lanes run light to dark in both themes', () {
-      // Awake palest, deep darkest, by luminance, so the order reads without
-      // hue — and each step is far enough from the next to tell apart.
-      for (final p in themes.values) {
-        final ink = Hypnogram.cols(p);
-        final lum = [
-          for (final s in SleepStage.values) ink[s]!.computeLuminance(),
-        ];
-        for (var i = 1; i < lum.length; i++) {
-          expect(lum[i], lessThan(lum[i - 1]),
-              reason: '${SleepStage.values[i].name} must be darker than '
-                  '${SleepStage.values[i - 1].name} (dark: ${p.dark})');
-          expect(
-              P.contrast(ink[SleepStage.values[i]]!,
-                  ink[SleepStage.values[i - 1]]!),
-              greaterThan(1.2));
+    test('the sleep blues run pale to dark from REM to deep', () {
+      final ink = Hypnogram.cols(const P(false));
+      double lum(SleepStage s) => ink[s]!.computeLuminance();
+      expect(lum(SleepStage.rem), greaterThan(lum(SleepStage.light)));
+      expect(lum(SleepStage.light), greaterThan(lum(SleepStage.deep)));
+    });
+
+    test('any two sleep stages can be told apart, colour-blind or not', () {
+      // In the ring nothing names a stage, and a short night can put any two
+      // side by side. 10 is well past the usual floor of 8 (OKLab x 100).
+      final ink = Hypnogram.cols(const P(false));
+      for (final MapEntry(key: sight, value: m) in _sights.entries) {
+        for (final a in SleepStage.values) {
+          for (final b in SleepStage.values.skip(a.index + 1)) {
+            expect(_apart(ink[a]!, ink[b]!, m), greaterThan(10),
+                reason: '${a.name} and ${b.name}, $sight');
+          }
         }
       }
     });

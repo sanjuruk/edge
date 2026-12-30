@@ -2,7 +2,7 @@
 // target flagged, stage arcs grouped Deep/REM/Light/Awake, no invented split.
 //
 // SLEPT   today has a scored night. The ring is that night's stages as
-//         contiguous arcs grouped Deep, REM, Light, then Awake; the total
+//         contiguous arcs grouped Deep, Light, REM, then Awake; the total
 //         earned sweep of all stages is asleep / target, including excess.
 //         The painter maps that reading onto one lap and an overflow plus.
 //         Stage totals absent => ONE solid arc, never an
@@ -63,14 +63,14 @@ void main() {
       expect(_slept(need: 462).pct, 96);
     });
 
-    test('arcs are grouped Deep, REM, Light, Awake — in that order', () {
+    test('arcs are grouped Deep, Light, REM, Awake — in that order', () {
       final m = _slept();
       expect(
         [for (final a in m.arcs) a.kind],
         [
           SleepArcKind.deep,
-          SleepArcKind.rem,
           SleepArcKind.light,
+          SleepArcKind.rem,
           SleepArcKind.awake,
         ],
       );
@@ -79,8 +79,8 @@ void main() {
     test('stage proportions divide the earned sleep sweep, including awake', () {
       final m = _slept();
       expect(m.arcs[0].fraction, closeTo(442 / 480 * 70 / 472, 1e-9));
-      expect(m.arcs[1].fraction, closeTo(442 / 480 * 95 / 472, 1e-9));
-      expect(m.arcs[2].fraction, closeTo(442 / 480 * 277 / 472, 1e-9));
+      expect(m.arcs[1].fraction, closeTo(442 / 480 * 277 / 472, 1e-9));
+      expect(m.arcs[2].fraction, closeTo(442 / 480 * 95 / 472, 1e-9));
       expect(m.arcs[3].fraction, closeTo(442 / 480 * 30 / 472, 1e-9));
     });
 
@@ -99,11 +99,11 @@ void main() {
       final asleep = m.arcs.fold<double>(0, (s, a) => s + a.fraction);
       expect(asleep, closeTo(442 / 480, 1e-9));
       // Proportions between stages are untouched.
-      expect(m.arcs[0].fraction / m.arcs[1].fraction, closeTo(70 / 95, 1e-9));
-      expect(m.arcs[2].fraction / m.arcs[1].fraction, closeTo(270 / 95, 1e-9));
+      expect(m.arcs[0].fraction / m.arcs[2].fraction, closeTo(70 / 95, 1e-9));
+      expect(m.arcs[1].fraction / m.arcs[2].fraction, closeTo(270 / 95, 1e-9));
     });
 
-    test('Awake is drawn after Light within the earned sleep sweep', () {
+    test('Awake is drawn last within the earned sleep sweep', () {
       // The 442 asleep + 60 awake staged minutes divide a 442/480-lap sweep.
       // Awake gets 60/502 of that sweep; it does not fill the remaining track.
       final m = _slept(
@@ -125,7 +125,7 @@ void main() {
       );
       expect(
         [for (final a in m.arcs) a.kind],
-        [SleepArcKind.deep, SleepArcKind.rem, SleepArcKind.light],
+        [SleepArcKind.deep, SleepArcKind.light, SleepArcKind.rem],
       );
     });
 
@@ -180,12 +180,12 @@ void main() {
         [for (final a in m.arcs) a.kind],
         [
           SleepArcKind.deep,
-          SleepArcKind.rem,
           SleepArcKind.light,
+          SleepArcKind.rem,
           SleepArcKind.awake,
         ],
       );
-      for (final (i, min) in const [100, 140, 334, 30].indexed) {
+      for (final (i, min) in const [100, 334, 140, 30].indexed) {
         expect(m.arcs[i].fraction, closeTo(574 / 416 * min / 604, 1e-9));
       }
     });
@@ -209,12 +209,12 @@ void main() {
       // arc relabelled Deep would draw in Deep's colour.
       expect([for (final a in m.arcs) a.kind], [
         SleepArcKind.deep,
-        SleepArcKind.rem,
         SleepArcKind.light,
+        SleepArcKind.rem,
         SleepArcKind.awake,
       ]);
       final fracs = [for (final a in m.arcs) a.fraction];
-      for (final (i, min) in const [90, 120, 300, 30].indexed) {
+      for (final (i, min) in const [90, 300, 120, 30].indexed) {
         expect(fracs[i], closeTo(540 / 480 * min / 540, 1e-9));
       }
     });
@@ -248,7 +248,7 @@ void main() {
       final m = sleepRingModel(
         durationMin: 728,
         needMin: need,
-        stages: const SleepStageMin(deep: 24, rem: 704, light: 0, awake: 0),
+        stages: const SleepStageMin(deep: 24, rem: 0, light: 704, awake: 0),
       );
       final earned = 728 / need;
       expect(m.arcs.fold(0.0, (a, e) => a + e.fraction), lessThanOrEqualTo(earned));

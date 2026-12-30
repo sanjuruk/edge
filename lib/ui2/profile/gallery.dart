@@ -1150,7 +1150,7 @@ Map<String, Widget> extraCases() => {
       'chart_ring_stages_over': Builder(builder: (c) {
         final p = P.of(c);
         return Surface(
-          child: ChartFrame(
+          child: Fast(child: ChartFrame(
             title: 'Sleep',
             unit: '113% of 8h 00m (default)',
             height: 120,
@@ -1159,13 +1159,13 @@ Map<String, Widget> extraCases() => {
                 painter: StageRing(
                     [
                       RingArc(Hypnogram.cols(p)[SleepStage.deep]!, .15),
-                      RingArc(Hypnogram.cols(p)[SleepStage.rem]!, .2),
                       RingArc(Hypnogram.cols(p)[SleepStage.light]!, .7),
+                      RingArc(Hypnogram.cols(p)[SleepStage.rem]!, .2),
                       RingArc(Hypnogram.cols(p)[SleepStage.awake]!, .08),
                     ],
                     p.track,
                     background: p.card)),
-          ),
+          )),
         );
       }),
       'chart_ring_overflow': Builder(builder: (c) {

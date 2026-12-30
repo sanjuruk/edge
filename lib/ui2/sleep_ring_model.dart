@@ -90,8 +90,9 @@ SleepRingModel _slept(
     final k = sweep / (split + awakeMin);
     arcs.addAll([
       SleepArc(SleepArcKind.deep, d! * k),
-      SleepArc(SleepArcKind.rem, r! * k),
+      // Dark blue to pale, the chart's lanes from the bottom up.
       SleepArc(SleepArcKind.light, l! * k),
+      SleepArc(SleepArcKind.rem, r! * k),
     ]);
     if (awakeMin > 0) {
       arcs.add(SleepArc(SleepArcKind.awake, awakeMin * k));
