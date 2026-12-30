@@ -54,17 +54,7 @@ Widget logRow(BuildContext c) => PendingReview(ActivityKind.workout, (c, n) {
 /// The sheet closes first and then runs what was tapped, on [c]: a screen
 /// pushed from the sheet's own context would sit under it.
 Future<void> showLogSheet(BuildContext c) async {
-  final run = await showModalBottomSheet<VoidCallback>(
-    context: c,
-    isScrollControlled: true,
-    useSafeArea: true,
-    sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: P.of(c).bg,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
-    ),
-    builder: (_) => LogSheet(home: c),
-  );
+  final run = await showPageSheet<VoidCallback>(c, builder: (_) => LogSheet(home: c));
   if (c.mounted) run?.call();
 }
 

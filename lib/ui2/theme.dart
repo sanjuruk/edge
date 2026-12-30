@@ -48,12 +48,19 @@ class C {
   static const pink = Color(0xFFEC4899);
   static const indigo = Color(0xFF6366F1);
 
-  /// Two light blues the ramps need and nothing else does: the light-sleep
-  /// lane sits between REM and deep, and zone 1 sits below `blue`. They live
+  /// Two light blues: `sky` for a second series or a plan, and zone 1's,
+  /// which sits below `blue`. They live
   /// here rather than inside the painters because a palette that is partly in
   /// theme.dart and partly in charts.dart is two palettes.
   static const sky = Color(0xFF7DD3FC);
   static const blueSoft = Color(0xFF93C5FD);
+
+  /// The sleep stages, and only those: one family of blues from deep to REM,
+  /// and one warm colour for awake. Drawn as they are in both themes.
+  static const sleepDeep = Color(0xFF4C66EE);
+  static const sleepLight = Color(0xFF4E9CF8);
+  static const sleepRem = Color(0xFF74D4F2);
+  static const sleepAwake = Color(0xFFFFB199);
 
   /// The route ramp, and only the route ramp.
   ///
@@ -119,7 +126,7 @@ class C {
   /// adding it here means it ships unverified.
   static const all = <Color>[
     green, greenD, blue, purple, orange, red, teal, yellow, pink, indigo,
-    sky, blueSoft,
+    sky, blueSoft, sleepDeep, sleepLight, sleepRem, sleepAwake,
     domHome, domSleep, domHealth, domFood, domMove, domMind,
   ];
 }
@@ -145,7 +152,8 @@ class P {
   /// plates to stand out, its second ink, and the rest that drains over it.
   Color get stage => dark ? const Color(0xFF3F4C5E) : C.n200;
   Color get stageInk2 => dark ? ink : C.n600;
-  Color get stageRest => dark ? const Color(0xFF0F766E) : const Color(0xFF8FD9CF);
+  Color get stageRest => Color.alphaBlend(
+      C.green.withValues(alpha: dark ? .42 : .36), dark ? card : C.white);
 
   Color get shadow => dark ? const Color(0xFF000000) : C.n900;
 
@@ -239,6 +247,19 @@ class P {
       border: Border.all(color: g.rim),
     );
   }
+
+  /// One of several choices: [picked] in the buttons' green, or plain. The
+  /// clear border keeps both the same size.
+  BoxDecoration choice(bool on, {BorderRadius radius = R.rPill}) => on
+      ? picked(C.green, radius: radius)
+      : BoxDecoration(
+          color: card2,
+          borderRadius: radius,
+          border: Border.all(color: Colors.transparent));
+
+  /// The text on a [choice].
+  Color choiceInk(bool on, {Color? off}) =>
+      on ? glass(C.green).ink : off ?? ink2;
 
   /// [glass] waiting for something: the same hue without the sheen or the lift,
   /// so it is plainly there and plainly not ready.
@@ -877,7 +898,11 @@ ThemeData buildTheme(Brightness b) {
         brightness: b,
         surface: p.card,
         primary: primary,
-        onPrimary: p.inkOnFill),
+        onPrimary: p.inkOnFill,
+        // The message bar at the bottom, olive from the seed too.
+        inverseSurface: P(!p.dark).card,
+        onInverseSurface: P(!p.dark).ink,
+        inversePrimary: P(!p.dark).tint),
     fontFamily: 'Manrope',
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),
@@ -943,7 +968,10 @@ ThemeData buildTheme(Brightness b) {
       confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.tint),
     ),
     // The seeded scheme's handle is a dark olive bar on every sheet.
+    // The ground is set here and not where a sheet opens, so an open sheet
+    // follows the phone from light to dark.
     bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.card,
         dragHandleColor: p.ink3.withValues(alpha: .45),
         dragHandleSize: const Size(36, 5)),
     pageTransitionsTheme: PageTransitionsTheme(builders: {
@@ -968,4 +996,48 @@ class _SwitchGreen extends Adaptation<SwitchThemeData> {
                     : null)),
         _ => defaultValue,
       };
+}
+
+/// A bottom sheet on the page's own ground, for one that holds cards. Like the
+/// other sheets it takes its color as it builds, not as it opens.
+Future<T?> showPageSheet<T>(BuildContext c,
+    {required WidgetBuilder builder, bool handle = false}) {
+  final navigator = Navigator.of(c);
+  final l = MaterialLocalizations.of(c);
+  return navigator.push(_PageSheet<T>(
+      builder: builder,
+      capturedThemes: InheritedTheme.capture(from: c, to: navigator.context),
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: handle,
+      barrierLabel: l.scrimLabel,
+      barrierOnTapHint: l.scrimOnTapHint(l.bottomSheetLabel),
+      sheetAnimationStyle: sheetMotion(c),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)))));
+}
+
+class _PageSheet<T> extends ModalBottomSheetRoute<T> {
+  _PageSheet(
+      {required super.builder,
+      super.capturedThemes,
+      required super.isScrollControlled,
+      super.useSafeArea,
+      super.showDragHandle,
+      super.barrierLabel,
+      super.barrierOnTapHint,
+      super.sheetAnimationStyle,
+      super.shape});
+
+  @override
+  Widget buildPage(BuildContext context, Animation<double> animation,
+          Animation<double> secondaryAnimation) =>
+      Builder(builder: (c) {
+        final t = Theme.of(c);
+        return Theme(
+            data: t.copyWith(
+                bottomSheetTheme:
+                    t.bottomSheetTheme.copyWith(backgroundColor: P.of(c).bg)),
+            child: super.buildPage(context, animation, secondaryAnimation));
+      });
 }

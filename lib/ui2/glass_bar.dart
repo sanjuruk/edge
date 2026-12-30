@@ -70,6 +70,10 @@ class GlassTabBar extends StatefulWidget {
   /// The system bar's height above the home indicator.
   static const double height = 49;
 
+  /// Room above the glass for the edge it paints outside itself, so a sheet
+  /// covers all of it. The same number as in GlassTabBar.swift.
+  static const double rim = 2;
+
   @override
   State<GlassTabBar> createState() => _GlassTabBarState();
 }
@@ -134,7 +138,9 @@ class _GlassTabBarState extends State<GlassTabBar> {
 
   @override
   Widget build(BuildContext c) => SizedBox(
-        height: GlassTabBar.height + MediaQuery.viewPaddingOf(c).bottom,
+        height: GlassTabBar.rim +
+            GlassTabBar.height +
+            MediaQuery.viewPaddingOf(c).bottom,
         child: UiKitView(
           viewType: GlassBar.viewType,
           creationParams: _args(c),

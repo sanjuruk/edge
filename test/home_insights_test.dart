@@ -56,6 +56,17 @@ void main() {
         greaterThan(t.getBottomLeft(find.byKey(const ValueKey('home-rings'))).dy));
   });
 
+  testWidgets('At a glance leads the plan, and the vitals stay on Health',
+      (t) async {
+    await _pump(t, _data());
+    expect(find.text('Against your usual'), findsNothing);
+    final glance = find.byKey(const ValueKey('home-glance'));
+    expect(find.descendant(of: glance, matching: find.text('Heart rate')),
+        findsOneWidget);
+    expect(t.getTopLeft(glance).dy,
+        lessThan(t.getTopLeft(find.byKey(const ValueKey('home-plan'))).dy));
+  });
+
   testWidgets('in the evening it names the bedtime the plan shows', (t) async {
     await _pump(t, _data(), hour: 20);
     expect(find.textContaining('Be in bed by'), findsOneWidget);

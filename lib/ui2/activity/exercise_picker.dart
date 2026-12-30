@@ -21,7 +21,6 @@ Future<String?> showExercisePicker(
   context: context,
   isScrollControlled: true,
   sheetAnimationStyle: sheetMotion(context),
-  backgroundColor: P.of(context).card,
   shape: const RoundedRectangleBorder(borderRadius: R.rXl),
   builder: (_) => FractionallySizedBox(
     heightFactor: .92,
@@ -180,7 +179,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                         autofocus: false,
                         onChanged: (value) => setState(() => query = value),
                         style: F.body.copyWith(color: p.ink),
-                        cursorColor: p.on(C.purple),
+                        cursorColor: p.tint,
                         decoration: InputDecoration.collapsed(
                           hintText:
                               l?.activityExercisePickerSearchHint(
@@ -307,14 +306,11 @@ class _ExercisePickerState extends State<_ExercisePicker> {
           child: Container(
             padding:
                 const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
-            decoration: BoxDecoration(
-              color: selected ? p.fill(C.purple) : p.card2,
-              borderRadius: R.rPill,
-            ),
+            decoration: p.choice(selected),
             child: Text(
               label,
               style: F.cap.copyWith(
-                color: selected ? p.inkOnFill : p.ink2,
+                color: p.choiceInk(selected),
                 fontWeight: FontWeight.w600,
               ),
             ),

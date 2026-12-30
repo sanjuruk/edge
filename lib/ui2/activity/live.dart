@@ -3053,14 +3053,8 @@ TextScaler _numberScale(BuildContext c) =>
     MediaQuery.textScalerOf(c).clamp(maxScaleFactor: 1.3);
 
 Future<T?> _liveSheet<T>(BuildContext c, WidgetBuilder body) =>
-    showModalBottomSheet<T>(
-      context: c,
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: sheetMotion(c),
-      backgroundColor: P.of(c).bg,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl))),
+    showPageSheet<T>(
+      c,
       builder: (s) => SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(S.x4, S.x5, S.x4,
             S.x5 + MediaQuery.viewPaddingOf(s).bottom),
@@ -3349,14 +3343,12 @@ class _SetPad extends StatelessWidget {
                 height: 46,
                 width: double.infinity,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                    color: entry.rpe == v ? p.fill(C.purple) : p.card2,
-                    borderRadius: R.rMd),
+                decoration: p.choice(entry.rpe == v, radius: R.rMd),
                 child: ExcludeSemantics(
                   child: Text('$v',
                       textScaler: _numberScale(c),
                       style: F.head.copyWith(
-                          color: entry.rpe == v ? p.inkOnFill : p.ink)),
+                          color: p.choiceInk(entry.rpe == v, off: p.ink))),
                 ),
               ),
             ),
@@ -3763,19 +3755,11 @@ class _LiveSwimState extends State<LiveSwim> {
                       margin: const EdgeInsets.symmetric(horizontal: S.x1),
                       padding: const EdgeInsets.symmetric(
                           horizontal: S.x3, vertical: S.x2),
-                      decoration: BoxDecoration(
-                          color:
-                              poolLen == len ? p.wash(C.blue) : p.card2,
-                          border: poolLen == len
-                              ? Border.all(color: p.on(C.blue))
-                              : null,
-                          borderRadius: R.rPill),
+                      decoration: p.choice(poolLen == len),
                       child: Text(
                         '$len ${uiText(context, 'm')}',
                           style: F.cap.copyWith(
-                              color: poolLen == len
-                                  ? p.on(C.blue)
-                                  : p.ink2)),
+                              color: p.choiceInk(poolLen == len))),
                     ),
                   )),
                 ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -269,11 +270,13 @@ class _OpenStrapAppState extends State<OpenStrapApp> with WidgetsBindingObserver
         }
         return const Locale('en');
       },
-      builder: (context, child) => ReducedMotionScope(
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: theme.systemChrome,
+          child: ReducedMotionScope(
           child: _ClockScope(
               child: AppLockScope(
                   child: ThemeSwitchOverlay(
-                      key: themeSwitchKey, child: child!)))),
+                      key: themeSwitchKey, child: child!))))),
       navigatorObservers: [TelemetryNavigatorObserver(), _guideRunner.routes],
       home: const _Gate(),
     )));

@@ -377,7 +377,7 @@ void main() {
       expect(written['ring_sleep_tile_frac'] as double, closeTo(450 / 480, 1e-9));
       expect(written['ring_sleep_tile_dashes'], 0);
       final arcs = (written['ring_sleep_arcs'] as String).split(';');
-      expect(arcs, hasLength(4)); // deep, rem, light, awake
+      expect(arcs, hasLength(4)); // deep, light, rem, awake
       final fracs = [for (final a in arcs) double.parse(a.split(',')[2])];
       // Each stage's share of the earned sweep (450 / 480), awake included.
       expect(fracs.reduce((a, b) => a + b), closeTo(450 / 480, 1e-3));
@@ -409,8 +409,8 @@ void main() {
           dark = Hypnogram.cols(const P(true));
       const order = [
         (SleepStage.deep, 90),
-        (SleepStage.rem, 120),
         (SleepStage.light, 300),
+        (SleepStage.rem, 120),
         (SleepStage.awake, 30),
       ];
       for (final (i, (stage, min)) in order.indexed) {

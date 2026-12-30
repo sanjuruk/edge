@@ -68,10 +68,10 @@ void main() {
       ..healthState = HealthLinkState.ready;
     addTearDown(app.dispose);
     await pump(t, app: app);
-    await t.tap(find.text('Health Connect'));
+    await t.tap(find.text(app.healthStoreName));
     await t.pumpAndSettle();
 
-    await t.tap(find.text('Write to Health Connect'));
+    await t.tap(find.text('Write to ${app.healthStoreName}'));
     await t.pumpAndSettle();
     expect(app.healthSyncEnabled, isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));

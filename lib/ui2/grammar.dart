@@ -1616,11 +1616,12 @@ class ActionCard extends StatelessWidget {
     // title, which is the right loser; above it, it takes its own line.
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
-      decoration: onTap == null ? p.glassOff(color) : p.glassBox(color),
+      // Green like every other button; [color] is the card's own subject.
+      decoration: onTap == null ? p.glassOff(C.green) : p.glassBox(C.green),
       child: Text(
         cta,
         style: F.cap
-            .copyWith(color: p.glass(color).ink, fontWeight: FontWeight.w600),
+            .copyWith(color: p.glass(C.green).ink, fontWeight: FontWeight.w600),
       ),
     );
     final head = Row(
@@ -2655,7 +2656,6 @@ Future<bool> showInfo(
     context: c,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: P.of(c).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),
@@ -2701,7 +2701,6 @@ Future<bool> confirmRemove(
     context: c,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: P.of(c).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),
@@ -3019,6 +3018,11 @@ class ScreenTitle extends StatelessWidget {
 /// [sub] is the day. With [onTap] the name and the day are one button.
 /// [status] is one quiet line under both. Its height is the same whatever it
 /// says, so news about the band never moves the page.
+///
+/// [still] is for a title that changes on screen, such as a greeting with a
+/// name that gives way to a past day: the header keeps one height whatever it
+/// says, so nothing under it moves. A long title gets smaller, down to
+/// [F.head]; past that it is [short]. Large text holds two lines for it.
 class TabHeader extends StatelessWidget {
   final String title;
   final Widget actions;
@@ -3028,43 +3032,100 @@ class TabHeader extends StatelessWidget {
   /// What a screen reader says for the button.
   final String? tapLabel;
   final Widget? status;
+  final bool still;
+
+  /// [title] without the part it can do without.
+  final String? short;
   const TabHeader(this.title,
       {super.key,
       required this.actions,
       this.sub,
       this.onTap,
       this.tapLabel,
-      this.status});
+      this.status,
+      this.still = false,
+      this.short});
+
+  /// The title in [lines] of [width]: whole if it can be at [F.head] or above,
+  /// else [short]. One line shrinks to fit; two step down with no word broken.
+  Widget _heldTitle(BuildContext c, double width, int lines) {
+    final ink = P.of(c).ink;
+    if (lines > 1) {
+      for (final text in [title, ?short]) {
+        for (final style in const [F.t1, F.t2, F.head]) {
+          if (textFits(c, text, style, width, lines: lines)) {
+            return Text(text, maxLines: lines, style: style.copyWith(color: ink));
+          }
+        }
+      }
+    }
+    final whole = lines == 1 && textFits(c, title, F.head, width);
+    return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(whole ? title : short ?? title,
+            maxLines: 1, style: F.t1.copyWith(color: ink)));
+  }
+
+  /// The day under a held title: always one line.
+  Widget _heldSub(BuildContext c, bool held, Widget sub) => held
+      ? SizedBox(
+          height: _lineOf(c, F.cap),
+          child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: sub))
+      : sub;
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final big = bigText(c);
-    Widget text = Column(
+    final lines = big ? 2 : 1;
+    Widget named({double? held}) {
+      final Widget text = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Semantics(
             header: true,
-            child: Text(title,
-                maxLines: big ? null : 1, style: F.t1.copyWith(color: p.ink)),
+            child: held == null
+                ? Text(title,
+                    maxLines: big ? null : 1,
+                    style: F.t1.copyWith(color: p.ink))
+                : SizedBox(
+                    height: _lineOf(c, F.t1) * lines,
+                    child: Align(
+                      alignment: AlignmentDirectional.bottomStart,
+                      child: _heldTitle(c, held, lines),
+                    ),
+                  ),
           ),
           if (sub case final sub?)
-            Row(mainAxisSize: MainAxisSize.min, children: [
+            _heldSub(c, held != null, Row(mainAxisSize: MainAxisSize.min, children: [
               Flexible(
                 child: Text(sub,
-                    maxLines: big ? null : 1,
+                    maxLines: big && held == null ? null : 1,
                     style: F.cap.copyWith(color: p.ink3)),
               ),
               if (onTap != null) ...[
                 const SizedBox(width: S.x1),
                 Icon(LucideIcons.chevronDown, size: 14, color: p.ink3),
               ],
-            ]),
+            ])),
         ]);
-    if (onTap != null) {
-      text = Pressable(onTap: onTap, semanticLabel: tapLabel, child: text);
+      return onTap == null
+          ? text
+          : Pressable(onTap: onTap, semanticLabel: tapLabel, child: text);
     }
+
+    Widget fixed() => LayoutBuilder(
+          builder: (c, box) => Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: 1,
+            child: named(held: box.maxWidth),
+          ),
+        );
     return Padding(
       padding: const EdgeInsets.fromLTRB(S.x1, S.x3, 0, S.x3),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -3072,14 +3133,23 @@ class TabHeader extends StatelessWidget {
         if (big) ...[
           Align(alignment: AlignmentDirectional.centerEnd, child: actions),
           const SizedBox(height: S.x2),
-          Align(alignment: AlignmentDirectional.centerStart, child: text),
-        ] else
+          still
+              ? fixed()
+              : Align(
+                  alignment: AlignmentDirectional.centerStart, child: named()),
+        ] else if (still)
+          Row(children: [
+            Expanded(child: fixed()),
+            const SizedBox(width: S.x3),
+            actions,
+          ])
+        else
           Row(children: [
             Expanded(
               child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: text),
+                  child: named()),
             ),
             const SizedBox(width: S.x3),
             actions,
@@ -3088,6 +3158,26 @@ class TabHeader extends StatelessWidget {
       ]),
     );
   }
+}
+
+double _lineOf(BuildContext c, TextStyle s) =>
+    MediaQuery.textScalerOf(c).scale(s.fontSize! * s.height!);
+
+/// Whether [text] takes [lines] of [width] with every word whole, at this
+/// reader's text size.
+bool textFits(BuildContext c, String text, TextStyle style, double width,
+    {int lines = 1}) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: DefaultTextStyle.of(c).style.merge(style)),
+    textDirection: Directionality.of(c),
+    textScaler: MediaQuery.textScalerOf(c),
+    maxLines: lines,
+  )..layout(maxWidth: lines == 1 ? double.infinity : width);
+  final fits = lines == 1
+      ? painter.width <= width
+      : !painter.didExceedMaxLines && painter.minIntrinsicWidth <= width;
+  painter.dispose();
+  return fits;
 }
 
 /// Something waits for an answer behind this control. The words are on the

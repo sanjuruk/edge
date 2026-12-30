@@ -2048,7 +2048,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           clockOfTs(t1),
         ],
         scrubbed: scrubbed,
-        color: stage == null ? p.ink2 : p.on(Hypnogram.pigment[stage]!),
+        color: stage == null ? p.ink2 : p.on(Hypnogram.cols(p)[stage]!),
         cells: cells,
       ),
     );
@@ -2096,7 +2096,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
                       fontWeight: FontWeight.w600,
                       color: stage == null
                           ? p.ink2
-                          : p.on(Hypnogram.pigment[stage]!))),
+                          : p.on(Hypnogram.cols(p)[stage]!))),
             ),
     );
   }
@@ -2143,7 +2143,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     style: _laneNameStyle.copyWith(
-                        color: p.dark ? ink[s] : p.on(Hypnogram.pigment[s]!)),
+                        color: p.on(ink[s]!)),
                   ),
                 ),
               ),
