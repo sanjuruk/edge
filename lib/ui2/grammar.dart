@@ -2017,17 +2017,15 @@ class DeepDiveCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Flexible(
-                        child: Text(
-                          value,
-                          style: F.n24.copyWith(color: p.ink),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                      Text(value,
+                          style: F.n24.copyWith(color: p.ink), maxLines: 1),
                       const SizedBox(width: S.x1),
-                      Text(uiText(c, unit),
-                          style: F.cap.copyWith(color: p.ink3)),
+                      // The unit gives, not the number: "complete cycles" is
+                      // the long half, and longer still in other languages.
+                      Flexible(
+                        child: Text(uiText(c, unit),
+                            style: F.cap.copyWith(color: p.ink3)),
+                      ),
                     ],
                   ),
                 ),
