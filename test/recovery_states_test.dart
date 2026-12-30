@@ -79,6 +79,72 @@ void main() {
     });
   });
 
+  group('appOpenConfirmsWake', () {
+    bool seen({
+      int? wakeSec,
+      int? onsetSec,
+      int? edge,
+      int? opened,
+      int? until,
+    }) =>
+        appOpenConfirmsWake(
+          wakeSec: wakeSec ?? wake,
+          onsetSec: onsetSec ?? onset,
+          dataEdgeSec: edge ?? wake + 120,
+          openedSec: opened ?? wake + 60,
+          seenSec: until ?? wake + 180,
+        );
+
+    test('app opened after the wake, band caught up → confirmed', () {
+      expect(seen(), isTrue);
+      expect(
+          recoveryStateOf(
+              wakeSec: wake, dataEdgeSec: wake + 120, wakeSeen: true),
+          RecoveryState.provisional);
+    });
+
+    test('it never settles the night, and claims nothing without a wake', () {
+      expect(
+          recoveryStateOf(
+              wakeSec: wake, dataEdgeSec: wake + 3599, wakeSeen: true),
+          RecoveryState.provisional);
+      expect(recoveryStateOf(wakeSec: null, dataEdgeSec: wake, wakeSeen: true),
+          isNull);
+    });
+
+    test('a half-finished sync confirms nothing', () {
+      // Opened at 07:57 with the band only read up to 05:00.
+      final at0500 = sec(DateTime(2026, 10, 8, 5));
+      expect(seen(wakeSec: at0500, edge: at0500), isFalse);
+    });
+
+    test('a 02:30 look at the phone, or under 3 h of sleep, confirms nothing',
+        () {
+      final at0230 = sec(DateTime(2026, 10, 8, 2, 30));
+      expect(
+          seen(
+              wakeSec: at0230,
+              onsetSec: sec(DateTime(2026, 10, 7, 22)),
+              edge: at0230,
+              opened: at0230,
+              until: at0230 + 60),
+          isFalse);
+      // The reported 04:04 night: 2 h 59 min in.
+      expect(
+          seen(wakeSec: at0404, edge: at0404, opened: at0404, until: at0404 + 60),
+          isFalse);
+    });
+
+    test('an app left open since before sleep confirms nothing', () {
+      expect(seen(opened: onset - 600), isFalse);
+    });
+
+    test('left the app before this wake (went back to sleep) → not confirmed',
+        () {
+      expect(seen(opened: wake - 600, until: wake - 300), isFalse);
+    });
+  });
+
   group('pin guards (reported case replay)', () {
     test('pin attempt at 04:04 mid-night is refused', () {
       // Not settled: the edge is the window close.
