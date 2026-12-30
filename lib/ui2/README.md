@@ -285,6 +285,8 @@ PickPill(String text, {required bool picked, required VoidCallback onTap})
 WeekdayRow({required Set<int> picked, required Color color,
             required ValueChanged<int> onTap})
 ScreenTitle(String title, {Widget? trailing})
+TabHeader(String title, {required Widget actions, String? sub, Widget? status})
+                       // every tab; the list under it has no top padding
 Pill(String text, Color color, {IconData? icon})
 BigButton(String label, {IconData? icon, bool soft = false,
                          bool danger = false, VoidCallback? onTap})
