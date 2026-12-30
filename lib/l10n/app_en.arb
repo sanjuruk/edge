@@ -20707,27 +20707,6 @@
   "@planSleepNeed": {
     "description": "Row for tonight. The hours of sleep needed stand beside it."
   },
-  "activityStrainToGo": "{left} to go to your aim of {aim}",
-  "@activityStrainToGo": {
-    "description": "Under the day's strain. {left} is how much strain is left to today's aim, {aim} the aim.",
-    "placeholders": {
-      "left": {
-        "type": "String"
-      },
-      "aim": {
-        "type": "String"
-      }
-    }
-  },
-  "activityStrainPast": "Past your aim of {aim}",
-  "@activityStrainPast": {
-    "description": "Under the day's strain once it has reached today's aim.",
-    "placeholders": {
-      "aim": {
-        "type": "String"
-      }
-    }
-  },
   "activitySessions": "Sessions",
   "@activitySessions": {
     "description": "Heading over the most recent workouts on Activity."

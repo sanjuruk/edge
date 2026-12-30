@@ -17372,8 +17372,6 @@
   "planStrainUnder": "รักษา Strain ให้ต่ำกว่า",
   "planBedBy": "เข้านอนก่อน",
   "planSleepNeed": "การนอนที่ต้องการ",
-  "activityStrainToGo": "อีก {left} ถึงเป้าหมาย {aim}",
-  "activityStrainPast": "ถึงเป้าหมาย {aim} แล้ว",
   "activitySessions": "เซสชัน",
   "activityZoneMinutes": "เวลาใน Zone (นาที)",
   "usualSoFar": "วันนี้จนถึงตอนนี้",
