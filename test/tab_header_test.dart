@@ -85,6 +85,27 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a day with nowhere to go is not read as part of the button',
+      (t) async {
+    final semantics = t.ensureSemantics();
+    await t.pumpWidget(host(
+        1,
+        // As on the tabs: the list gives the whole header one node.
+        Semantics(
+          container: true,
+          child: TabHeader('Today',
+              line: 'Activity',
+              actions: Pressable(
+                  onTap: () {},
+                  semanticLabel: 'Profile and settings',
+                  child: const SizedBox(width: 44, height: 44))),
+        )));
+    for (final label in ['Today', 'Activity', 'Profile and settings']) {
+      expect(find.semantics.byLabel(label), findsOne, reason: label);
+    }
+    semantics.dispose();
+  });
+
   testWidgets('news about now keeps its place on a past day, unseen', (t) async {
     final semantics = t.ensureSemantics();
     Future<double> height(bool now) async {

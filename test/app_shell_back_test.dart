@@ -220,6 +220,44 @@ void main() {
     expect(find.text('screen Today'), findsOneWidget);
   });
 
+  testWidgets('Back takes a step inside the tab before it leaves the tab', (
+    tester,
+  ) async {
+    final past = ValueNotifier({ShellDomain.today, ShellDomain.health});
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(
+          Brightness.light,
+        ).copyWith(platform: TargetPlatform.android),
+        home: AppShell(
+          builder: (_, domain) => ValueListenableBuilder(
+            valueListenable: past,
+            builder: (_, days, _) => TabBack(
+              onBack: days.contains(domain)
+                  ? () => past.value = {...days}..remove(domain)
+                  : null,
+              child: _TestTab(domain: domain),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await select(tester, ShellDomain.health);
+
+    // Only the tab on screen answers.
+    await back(tester);
+    expect(past.value, {ShellDomain.today});
+    expect(find.text('screen Health'), findsOneWidget);
+    await back(tester);
+    expect(find.text('screen Today'), findsOneWidget);
+    await back(tester);
+    expect(past.value, isEmpty);
+    expect(exited(), isFalse);
+    await back(tester);
+    expect(exited(), isTrue);
+  });
+
   testWidgets('Back preserves the state of a previously visited tab', (
     tester,
   ) async {
