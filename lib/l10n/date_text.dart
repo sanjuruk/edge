@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -8,6 +9,21 @@ import 'app_localizations.dart';
 
 bool _dateDataLoaded = false;
 
+/// The dates of [code] as the phone's region writes them: the app's English on
+/// a British phone says "Tue, 29 Dec", not "Tue, Dec 29". Only while the phone
+/// speaks the app's language: a region says nothing about another one.
+String regionalDateLocale(String code, Locale phone) {
+  if (!_dateDataLoaded) {
+    // The bundled local initializer installs symbols and patterns synchronously,
+    // then returns an already-completed Future; it performs no I/O.
+    unawaited(initializeDateFormatting());
+    _dateDataLoaded = true;
+  }
+  final full = '${code}_${phone.countryCode}';
+  if (phone.languageCode == code && DateFormat.localeExists(full)) return full;
+  return DateFormat.localeExists(code) ? code : 'en';
+}
+
 /// Also works in standalone share cards without the app's localization loader.
 String localizedDate(
   DateTime date,
@@ -16,13 +32,7 @@ String localizedDate(
   String? pattern,
   bool short = false,
 }) {
-  if (!_dateDataLoaded) {
-    // The bundled local initializer installs symbols and patterns synchronously,
-    // then returns an already-completed Future; it performs no I/O.
-    unawaited(initializeDateFormatting());
-    _dateDataLoaded = true;
-  }
-  final locale = DateFormat.localeExists(code) ? code : 'en';
+  final locale = regionalDateLocale(code, PlatformDispatcher.instance.locale);
   if (pattern != null) return DateFormat(pattern, locale).format(date);
   if (short) return DateFormat.MMMd(locale).format(date);
   if (weekday) {

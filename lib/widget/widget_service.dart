@@ -10,7 +10,7 @@ import 'dart:math' show min;
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show Color, Locale;
+import 'package:flutter/widgets.dart' show Locale;
 
 import '../data/day_label.dart' show calendarDaysBetween, todayLabel;
 import '../l10n/app_localizations.dart';
@@ -21,7 +21,7 @@ import '../data/local_repository.dart';
 import '../models/metric.dart';
 import '../models/payloads.dart';
 import '../ui2/baseline_gauge.dart' show baselineNights, usualZ;
-import '../ui2/charts.dart' show Hypnogram, SleepStage;
+import '../ui2/charts.dart' show Hypnogram, RingArc, SleepStage, shortTail;
 import '../ui2/screens/home_screen.dart' show readinessBand, sleepStagesOf;
 import '../ui2/sleep_ring_model.dart';
 import '../ui2/theme.dart' show P;
@@ -234,6 +234,7 @@ class WidgetService {
     'ring_hrv_hi',
     'ring_hrv_dashes',
     'ring_sleep_arcs',
+    'ring_sleep_stages',
     'ring_sleep_tile_sub',
     'ring_sleep_tile_frac',
     'ring_sleep_tile_dashes',
@@ -480,6 +481,19 @@ class WidgetService {
       // average night. Its own sweep and bead count ride `ring_sleep_tile_*`,
       // because `ring_sleep_frac` is the need's when Vitals only is off.
       final sleepArcs = avgModel == null ? '' : _sleepArcs(avgModel);
+      // THE SLEEP RING'S OWN STAGES, for the main and Sleep widgets: the same
+      // split over the sweep that ring draws (`ring_sleep_frac`), so against
+      // the need, or against the average in Vitals only.
+      final sleepStageArcs = sleep.isEmpty
+          ? ''
+          : vitalsOnly
+          ? sleepArcs
+          : needMin <= 0
+          ? ''
+          : _sleepArcs(sleepRingModel(
+              durationMin: sleep.value!,
+              stages: sleepStages,
+              needMin: need.value));
       final sleepTileSub = avgTile?.sub ?? '';
       final sleepTileFrac = avgTile?.frac ?? -1.0;
       final sleepTileDashes = avgTile?.dashes ?? 0;
@@ -520,6 +534,7 @@ class WidgetService {
             r.dashes,
           ],
         sleepArcs,
+        sleepStageArcs,
         sleepTileSub,
         sleepTileFrac,
         sleepTileDashes,
@@ -560,6 +575,8 @@ class WidgetService {
         await setI('ring_${r.key}_dashes', r.dashes);
       }
       await HomeWidget.saveWidgetData<String>('ring_sleep_arcs', sleepArcs);
+      await HomeWidget.saveWidgetData<String>(
+          'ring_sleep_stages', sleepStageArcs);
       await HomeWidget.saveWidgetData<String>(
           'ring_sleep_tile_sub', sleepTileSub);
       await HomeWidget.saveWidgetData<double>(
@@ -631,6 +648,7 @@ class WidgetService {
         await HomeWidget.saveWidgetData<int>('ring_${r}_dashes', 0);
       }
       await HomeWidget.saveWidgetData<String>('ring_sleep_arcs', '');
+      await HomeWidget.saveWidgetData<String>('ring_sleep_stages', '');
       await HomeWidget.saveWidgetData<String>('ring_sleep_tile_sub', '');
       await HomeWidget.saveWidgetData<double>('ring_sleep_tile_frac', -1.0);
       await HomeWidget.saveWidgetData<int>('ring_sleep_tile_dashes', 0);
@@ -966,22 +984,28 @@ class WidgetService {
   /// no sign for a night past the average, only the percent under the ring.
   static String _sleepArcs(SleepRingModel m) {
     if (m.arcs.every((a) => a.kind == SleepArcKind.solid)) return '';
-    final light = Hypnogram.cols(const P(false)),
-        dark = Hypnogram.cols(const P(true));
-    String argb(Color c) => c.toARGB32().toString();
+    // [shortTail], as Home: a last stage too short to stand alone takes the
+    // colour before it.
+    List<RingArc> of(P p) {
+      final cols = Hypnogram.cols(p);
+      return shortTail([
+        for (final a in m.arcs)
+          RingArc(
+              cols[switch (a.kind) {
+                SleepArcKind.deep => SleepStage.deep,
+                SleepArcKind.rem => SleepStage.rem,
+                SleepArcKind.light => SleepStage.light,
+                _ => SleepStage.awake,
+              }]!,
+              a.fraction),
+      ]);
+    }
+
+    final light = of(const P(false)), dark = of(const P(true));
     return [
-      for (final a in m.arcs)
-        if (a.kind != SleepArcKind.solid)
-          () {
-            final s = switch (a.kind) {
-              SleepArcKind.deep => SleepStage.deep,
-              SleepArcKind.rem => SleepStage.rem,
-              SleepArcKind.light => SleepStage.light,
-              _ => SleepStage.awake,
-            };
-            return '${argb(light[s]!)},${argb(dark[s]!)},'
-                '${a.fraction.toStringAsFixed(4)}';
-          }(),
+      for (final (i, a) in light.indexed)
+        '${a.color.toARGB32()},${dark[i].color.toARGB32()},'
+            '${a.fraction.toStringAsFixed(4)}',
     ].join(';');
   }
 

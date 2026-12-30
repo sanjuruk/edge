@@ -56,7 +56,7 @@ class VitalsWidgetProvider : OpenStrapWidgetProvider() {
             if (slot.key == "sleep") "ring_sleep_tile_dashes" else "ring_${slot.key}_dashes",
             0,
         )
-        val stages = if (slot.key == "sleep" && r.measured) w.stageArcs(prefs) else emptyList()
+        val stages = if (slot.key == "sleep" && r.measured) w.stageArcs(prefs, "ring_sleep_arcs") else emptyList()
         return when {
             stages.isNotEmpty() -> w.stageBitmap(
                 context, sizeDp, strokeDp, pal.track, stages, slot.iconRes, tint,

@@ -111,6 +111,8 @@ enum SW {
     let sub: String     // what it is out of, the band, or the nights banked
     let why: String     // absent rings only
     let frac: Double    // negative = nothing honest to sweep
+    /// The sweep split by sleep stage. Empty: one colour.
+    var arcs: [StageArc] = []
 
     var measured: Bool { state == 0 }
     var calibrating: Bool { state == 1 }
@@ -145,7 +147,8 @@ enum SW {
       hasData: true, updatedAt: Int(Date().timeIntervalSince1970), tier: 3,
       recovery: RingData(state: 0, value: "72", sub: "Good to go", why: "", frac: 0.72),
       strain: RingData(state: 0, value: "12.4", sub: "of 21", why: "", frac: 12.4 / 21),
-      sleep: RingData(state: 0, value: "7h 17m", sub: "of 7h 45m", why: "", frac: 437.0 / 465),
+      sleep: RingData(state: 0, value: "7h 17m", sub: "of 7h 45m", why: "", frac: 437.0 / 465,
+                      arcs: StageArc.sample),
       hrv: 62, hrvBaseline: 58, rhr: 54, efficiency: 91,
       overnightWhy: "")
   }
@@ -156,7 +159,8 @@ enum SW {
       value: d?.string(forKey: "ring_\(key)_value") ?? "",
       sub: d?.string(forKey: "ring_\(key)_sub") ?? "",
       why: d?.string(forKey: "ring_\(key)_why") ?? "",
-      frac: d?.object(forKey: "ring_\(key)_frac") as? Double ?? -1)
+      frac: d?.object(forKey: "ring_\(key)_frac") as? Double ?? -1,
+      arcs: stageArcs(d?.string(forKey: "ring_\(key)_stages") ?? ""))
   }
 
   static func read() -> Snapshot {
@@ -280,6 +284,8 @@ enum SW {
     /// The shade at each end; equal for a bead that is one step of a longer run.
     var x0: Double = 0
     var x1: Double = 1
+    /// False where another arc's end lies over this one's start.
+    var startCap = true
     /// Shaded from top to bottom instead: a gauge has no start or end.
     var down = false
     /// Where trim 0 sits, in degrees clockwise from 3 o'clock.
@@ -314,7 +320,7 @@ enum SW {
         let paint = AngularGradient(gradient: Gradient(stops: stops), center: .center)
         let style = StrokeStyle(lineWidth: line, lineCap: .butt)
         ZStack {
-          end(from, x0)
+          if startCap { end(from, x0) }
           Circle().trim(from: from, to: to).stroke(paint, style: style)
           end(to, x1)
           // The band again over the inner half of the end, which would show as
@@ -362,7 +368,7 @@ enum SW {
       let p = SW.pal
       VStack(spacing: 3) {
         ZStack {
-          Ring(frac: r.frac, color: r.color(accent, p), lineWidth: line)
+          RingArcs(r: r, color: r.color(accent, p), line: line)
             .padding(line / 2)
           if numeral {
             Text(r.value).font(SW.num(size * 0.27))
@@ -401,7 +407,7 @@ enum SW {
       let p = SW.pal
       let tint = r.color(accent, p)
       ZStack {
-        Ring(frac: r.frac, color: tint, lineWidth: line)
+        RingArcs(r: r, color: tint, line: line)
         Image(systemName: symbol)
           .font(.system(size: size * 0.32, weight: .medium))
           .foregroundStyle(tint)
@@ -471,6 +477,12 @@ enum SW {
   struct StageArc {
     let color: Color
     let fraction: Double
+
+    /// The gallery's night: deep, light, REM, awake, in Home's colours.
+    static let sample = [StageArc(color: c(0x4C66EE), fraction: 0.18),
+                         StageArc(color: c(0x4E9CF8), fraction: 0.5),
+                         StageArc(color: c(0x74D4F2), fraction: 0.2),
+                         StageArc(color: c(0xFFB199), fraction: 0.06)]
   }
 
   /// What the Vitals widget reads on top of the shared snapshot. Published by
@@ -499,9 +511,7 @@ enum SW {
       hrv: RingData(state: 0, value: "62 ms", sub: "Normal for you", why: "", frac: -1),
       rhrGauge: .oneSided, hrvGauge: .twoSided, rhrZ: -0.2, hrvZ: 0.3,
       rhrDashes: 0, hrvDashes: 0,
-      sleepArcs: [StageArc(color: c(0x3B6FD8), fraction: 0.18),
-                  StageArc(color: c(0x2FB5A8), fraction: 0.2),
-                  StageArc(color: c(0x6AA3D9), fraction: 0.52)],
+      sleepArcs: StageArc.sample,
       sleepTileSub: "94% of 7h 45m avg", sleepTileFrac: 0.94, sleepTileDashes: 0)
   }
 
@@ -527,7 +537,8 @@ enum SW {
       sleepTileDashes: i("ring_sleep_tile_dashes"))
   }
 
-  /// `ring_sleep_arcs` ("lightARGB,darkARGB,fraction;…") for the app's theme.
+  /// `ring_sleep_arcs` or `ring_sleep_stages` ("lightARGB,darkARGB,fraction;…")
+  /// for the app's theme.
   /// The colours are Home's (`Hypnogram.cols`), solved in Dart for each theme;
   /// nothing here re-derives a stage colour. Empty when missing or malformed.
   static func stageArcs(_ raw: String) -> [StageArc] {
@@ -652,6 +663,37 @@ enum SW {
     var size: CGFloat = 48
     var line: CGFloat = 7
 
+    var body: some View {
+      ZStack {
+        StageRing(arcs: arcs, line: line)
+        Image(systemName: symbol)
+          .font(.system(size: size * 0.32, weight: .medium))
+          .foregroundStyle(iconColor)
+      }
+      .frame(width: size, height: size)
+    }
+  }
+
+  /// [r]'s arc: split by stage where Dart published one, else one colour.
+  struct RingArcs: View {
+    let r: RingData
+    let color: Color
+    let line: CGFloat
+
+    var body: some View {
+      if r.measured && !r.arcs.isEmpty {
+        StageRing(arcs: r.arcs, line: line)
+      } else {
+        Ring(frac: r.frac, color: color, lineWidth: line)
+      }
+    }
+  }
+
+  /// The track, then each stage's share of the sweep from 12 o'clock.
+  struct StageRing: View {
+    let arcs: [StageArc]
+    let line: CGFloat
+
     private var spans: [(Color, Double, Double)] {
       var at = 0.0
       var out: [(Color, Double, Double)] = []
@@ -663,25 +705,32 @@ enum SW {
       return out
     }
 
+    /// More than one stage, over a full lap.
+    private var closed: Bool { spans.count > 1 && (spans.last?.2 ?? 0) > 0.999 }
+
     /// Half the run of a one-colour ring: here the colour is the stage.
     private var depth: Double {
       (spans.count == 1 ? 1 : 0.5) * min(1, (spans.last?.2 ?? 0) / 0.2)
     }
 
     var body: some View {
-      let p = SW.pal
       ZStack {
-        Circle().stroke(p.track, lineWidth: line)
+        Circle().stroke(SW.pal.track, lineWidth: line)
         // Last stage first, so each earlier stage's end cap sits on top.
         ForEach(Array(spans.reversed().enumerated()), id: \.offset) { _, s in
           ShadedArc(color: s.0, from: s.1, to: s.2, line: line, depth: depth,
-                    run: spans.count == 1)
+                    run: spans.count == 1, startCap: !(closed && s.1 == 0))
         }
-        Image(systemName: symbol)
-          .font(.system(size: size * 0.32, weight: .medium))
-          .foregroundStyle(iconColor)
+        // A full lap ends over its own start, as Home's does: the half of the
+        // round end that is past 12 o'clock.
+        if closed, let s = spans.last {
+          ShadedArc(color: s.0, from: 0.9999, to: 1, line: line, depth: depth,
+                    run: false, x0: 1)
+            .mask {
+              HStack(spacing: 0) { Color.clear; Rectangle() }.padding(-line)
+            }
+        }
       }
-      .frame(width: size, height: size)
     }
   }
 
