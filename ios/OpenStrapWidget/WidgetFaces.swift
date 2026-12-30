@@ -79,6 +79,9 @@ extension SW {
     return v.isEmpty ? fallback : v
   }
 
+  static var hrvName: String { word("hrv", "HRV") }
+  static var notMeasured: String { word("not_measured", String(localized: "Not measured")) }
+
   /// The sleep needed, as the app writes hours ("7h 45m"), or nil with none.
   static var needText: String? {
     let v = UserDefaults(suiteName: appGroup)?.string(forKey: "sleep_need_text") ?? ""

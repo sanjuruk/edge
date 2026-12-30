@@ -27,6 +27,18 @@
             "value": "%@ कनेक्ट नहीं है"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ non connessa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ não conectada"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -73,6 +85,18 @@
             "value": "अलार्म"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sveglia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alarme"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -116,6 +140,18 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
+            "value": "BPM"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "BPM"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "BPM"
           }
         },
@@ -165,6 +201,18 @@
             "value": "बैंड"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fascia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pulseira"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -209,6 +257,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "बैंड बैटरी"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Batteria della fascia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bateria da pulseira"
           }
         },
         "ru": {
@@ -257,6 +317,18 @@
             "value": "बैटरी"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Batteria"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bateria"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -301,6 +373,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "कोहेरेंस"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "COERENZA"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "COERÊNCIA"
           }
         },
         "ru": {
@@ -349,6 +433,18 @@
             "value": "कैलिब्रेट हो रहा है…"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Calibrazione…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Calibrando…"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -393,6 +489,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "चार्ज हो रहा है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In carica"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Carregando"
           }
         },
         "ru": {
@@ -441,6 +549,18 @@
             "value": "दक्षता"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Efficienza"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eficiência"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -485,6 +605,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "सत्र समाप्त करें"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Termina sessione"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encerrar sessão"
           }
         },
         "ru": {
@@ -533,6 +665,18 @@
             "value": "सेशन खत्म करें"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Termina sessione"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encerrar sessão"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -579,6 +723,18 @@
             "value": "आप कितना सोए, ऐप द्वारा सीखी गई ज़रूरत की तुलना में।"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quanto hai dormito, rispetto al fabbisogno che l'app ha imparato."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quanto você dormiu, em relação à necessidade que o app aprendeu."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -622,6 +778,18 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
+            "value": "KCAL"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "KCAL"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
             "value": "KCAL"
           }
         },
@@ -671,6 +839,18 @@
             "value": "आख़िरी ज्ञात"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ultimo noto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Último conhecido"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -715,6 +895,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "आख़िरी ज्ञात स्तर"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ultimo livello noto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Último nível conhecido"
           }
         },
         "ru": {
@@ -763,6 +955,18 @@
             "value": "पिछली रात"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La notte scorsa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noite passada"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -807,6 +1011,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "पिछली रात का HRV आपके अपने आधार की तुलना में, और विश्राम हृदय गति।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'HRV della notte scorsa rispetto al tuo riferimento, e la frequenza cardiaca a riposo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A VFC da noite passada em relação à sua referência, e a frequência cardíaca em repouso."
           }
         },
         "ru": {
@@ -855,6 +1071,18 @@
             "value": "बैटरी कम"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Batteria scarica"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bateria fraca"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -899,6 +1127,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "सिग्नल नहीं"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "NESSUN SEGNALE"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "SEM SINAL"
           }
         },
         "ru": {
@@ -947,6 +1187,18 @@
             "value": "ज़रूरत"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Necessario"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Necessário"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -991,6 +1243,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "हाल का कोई डेटा नहीं"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nessun dato recente"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sem dados recentes"
           }
         },
         "ru": {
@@ -1039,6 +1303,18 @@
             "value": "पुष्टि नहीं"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non confermata"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não confirmado"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1083,6 +1359,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "अभी कनेक्ट नहीं है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non ancora connessa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ainda não conectada"
           }
         },
         "ru": {
@@ -1131,6 +1419,18 @@
             "value": "नहीं मापा गया"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non misurato"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não medido"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1175,6 +1475,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेट नहीं"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non impostata"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não definido"
           }
         },
         "ru": {
@@ -1223,6 +1535,18 @@
             "value": "OpenStrap खोलें और अपना बैंड सिंक करें।"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apri OpenStrap e sincronizza la fascia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abra o OpenStrap e sincronize sua pulseira."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1267,6 +1591,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenStrap · HRV नहीं मापा गया"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenStrap · HRV non misurata"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenStrap · VFC não medida"
           }
         },
         "ru": {
@@ -1315,6 +1651,18 @@
             "value": "OpenStrap · हाल का कोई डेटा नहीं"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenStrap · nessun dato recente"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OpenStrap · sem dados recentes"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1359,6 +1707,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "रात भर"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Durante la notte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Durante a noite"
           }
         },
         "ru": {
@@ -1407,6 +1767,18 @@
             "value": "रिक."
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "REC"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "REC"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1451,6 +1823,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "विश्राम HR %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "FCR %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "FCR %lld"
           }
         },
         "ru": {
@@ -1499,6 +1883,18 @@
             "value": "रिकवरी"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recupero"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recuperação"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1543,6 +1939,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "रिकवरी %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recupero %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recuperação %@"
           }
         },
         "ru": {
@@ -1591,6 +1999,18 @@
             "value": "रिकवरी · %@"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recupero · %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recuperação · %@"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1635,6 +2055,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "रिकवरी, स्ट्रेन और नींद एक नज़र में।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recupero, sforzo e sonno a colpo d'occhio."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recuperação, esforço e sono em um relance."
           }
         },
         "ru": {
@@ -1683,6 +2115,18 @@
             "value": "विश्राम हृदय गति"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "FC a riposo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "FC em repouso"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1727,6 +2171,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपके सामान्य की तुलना में विश्राम हृदय गति, HRV और नींद।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Frequenza cardiaca a riposo, HRV e sonno rispetto al solito."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Frequência cardíaca em repouso, VFC e sono em relação ao seu habitual."
           }
         },
         "ru": {
@@ -1775,6 +2231,18 @@
             "value": "नींद"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "SONNO"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "SONO"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1819,6 +2287,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "स्ट्रेन"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "SFORZO"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ESFORÇO"
           }
         },
         "ru": {
@@ -1867,6 +2347,18 @@
             "value": "नींद"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sonno"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sono"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -1911,6 +2403,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ सोए"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hai dormito %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Você dormiu %@"
           }
         },
         "ru": {
@@ -1959,6 +2463,18 @@
             "value": "कदम"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passos"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2003,6 +2519,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "स्ट्रेन"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sforzo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esforço"
           }
         },
         "ru": {
@@ -2051,6 +2579,18 @@
             "value": "लक्ष्य"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Obiettivo"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Meta"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2095,6 +2635,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "आज"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oggi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hoje"
           }
         },
         "ru": {
@@ -2143,6 +2695,18 @@
             "value": "आज विस्तार से"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Oggi in dettaglio"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hoje em detalhe"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2187,6 +2751,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपके लक्ष्य के मुकाबले आज का स्ट्रेन, और आपके कदम।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lo sforzo di oggi rispetto al tuo obiettivo, e i tuoi passi."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O esforço de hoje em relação à sua meta, e seus passos."
           }
         },
         "ru": {
@@ -2235,6 +2811,18 @@
             "value": "कल"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Domani"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Amanhã"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2279,6 +2867,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "वाइटल्स"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parametri vitali"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sinais vitais"
           }
         },
         "ru": {
@@ -2327,6 +2927,18 @@
             "value": "वार्म-अप"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "RISCALDAMENTO"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AQUECIMENTO"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2371,6 +2983,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपके बैंड की बैटरी एक नज़र में।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il livello della batteria della fascia a colpo d'occhio."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O nível da bateria da sua pulseira em um relance."
           }
         },
         "ru": {
@@ -2419,6 +3043,18 @@
             "value": "आपका आधार %lld ms"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il tuo riferimento %lld ms"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua referência %lld ms"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2463,6 +3099,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपकी रिकवरी, HRV और विश्राम हृदय गति के साथ।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il tuo recupero, con HRV e frequenza cardiaca a riposo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua recuperação, com VFC e frequência cardíaca em repouso."
           }
         },
         "ru": {
@@ -2511,6 +3159,18 @@
             "value": "आपके रिंग, HRV, विश्राम हृदय गति, कदम और बैंड की बैटरी।"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "I tuoi anelli, HRV, frequenza cardiaca a riposo, passi e batteria della fascia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seus anéis, VFC, frequência cardíaca em repouso, passos e bateria da pulseira."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2555,6 +3215,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "ज़ोन"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ZONA"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ZONA"
           }
         },
         "ru": {
@@ -2603,6 +3275,18 @@
             "value": "ज़ोन %lld"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ZONA %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ZONA %lld"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2649,6 +3333,18 @@
             "value": "आधार %lld"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "base %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "base %lld"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
@@ -2693,6 +3389,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "आख़िरी ज्ञात"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ultimo noto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "último conhecido"
           }
         },
         "ru": {

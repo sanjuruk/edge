@@ -16,7 +16,7 @@ private struct RecoveryFace: View {
   let snap: SW.Snapshot
   var body: some View {
     var figures: [SW.Figure] = []
-    if snap.hrv >= 0 { figures.append(SW.Figure(label: "HRV", value: "\(snap.hrv)", unit: "ms")) }
+    if snap.hrv >= 0 { figures.append(SW.Figure(label: SW.hrvName, value: "\(snap.hrv)", unit: "ms")) }
     if snap.rhr >= 0 {
       figures.append(SW.Figure(label: SW.word("rhr", String(localized: "Resting HR")),
                                value: "\(snap.rhr)", unit: "bpm"))
@@ -53,7 +53,7 @@ private struct StepsFace: View {
     let m = snap.more
     let name = SW.word("steps", String(localized: "Steps"))
     let has = !m.steps.isEmpty
-    let value = has ? m.steps : String(localized: "Not measured")
+    let value = has ? m.steps : SW.notMeasured
     let r = SW.RingData(state: has ? 0 : 2, value: value, sub: m.stepsSub, why: "", frac: m.stepsFrac)
     switch family {
     case .accessoryCircular:

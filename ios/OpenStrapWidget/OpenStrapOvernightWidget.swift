@@ -81,7 +81,7 @@ private struct Figure: View {
           Text(against).font(SW.cap).foregroundStyle(p.ink3).lineLimit(1).minimumScaleFactor(0.7)
         }
       } else {
-        Text("Not measured").font(SW.body).foregroundStyle(p.ink2)
+        Text(SW.notMeasured).font(SW.body).foregroundStyle(p.ink2)
           .lineLimit(1).minimumScaleFactor(0.7)
       }
     }
@@ -103,7 +103,7 @@ private struct OvernightSmallView: View {
           r: SW.RingData(state: s.hrv >= 0 ? 0 : 2, value: "", sub: "", why: "",
                          frac: e.hrvFrac),
           symbol: "waveform.path.ecg", accent: p.good, size: 40, line: 6)
-        Figure(label: "HRV", value: s.hrv, unit: "ms",
+        Figure(label: SW.hrvName, value: s.hrv, unit: "ms",
                against: s.hrvBaseline > 0 ? String(localized: "base \(s.hrvBaseline)") : "",
                accent: p.ink)
         Spacer(minLength: 0)
@@ -123,13 +123,16 @@ struct OpenStrapOvernightWidgetEntryView: View {
   @Environment(\.widgetFamily) var family
   var entry: OvernightEntry
 
+  /// The gauge has room for about four letters.
+  private var roundName: String { SW.hrvName.count > 4 ? "HRV" : SW.hrvName }
+
   var body: some View {
     content.strapBackground(family)
   }
 
   private var line: String {
     let s = entry.snap
-    let parts = [s.hrv >= 0 ? "HRV \(s.hrv) ms" : nil,
+    let parts = [s.hrv >= 0 ? "\(SW.hrvName) \(s.hrv) ms" : nil,
                  s.rhr >= 0 ? String(localized: "RHR \(s.rhr)") : nil].compactMap { $0 }
     return parts.isEmpty ? "" : parts.joined(separator: "   ")
   }
@@ -142,7 +145,7 @@ struct OpenStrapOvernightWidgetEntryView: View {
       case .accessoryCircular:
         if entry.snap.hrv >= 0, entry.hrvFrac >= 0 {
           Gauge(value: entry.hrvFrac) {
-            Text("HRV")
+            Text(roundName)
           } currentValueLabel: {
             Text("\(entry.snap.hrv)")
           }
@@ -151,14 +154,14 @@ struct OpenStrapOvernightWidgetEntryView: View {
         } else {
           VStack(spacing: 0) {
             Image(systemName: "waveform.path.ecg").font(.system(size: 14)).widgetAccentable()
-            Text(entry.snap.hrv >= 0 ? "\(entry.snap.hrv)" : "HRV")
+            Text(entry.snap.hrv >= 0 ? "\(entry.snap.hrv)" : roundName)
               .font(.system(size: 10, weight: .semibold))
           }
         }
       case .accessoryRectangular:
         VStack(alignment: .leading, spacing: 2) {
           Text("Overnight").font(.system(size: 11, weight: .semibold)).widgetAccentable()
-          Text(entry.hasAny ? line : String(localized: "Not measured"))
+          Text(entry.hasAny ? line : SW.notMeasured)
             .font(.system(size: 15, weight: .bold))
           Text(entry.hasAny
                ? (entry.snap.hrvBaseline > 0 ? String(localized: "Your baseline \(entry.snap.hrvBaseline) ms") : "")
@@ -166,7 +169,7 @@ struct OpenStrapOvernightWidgetEntryView: View {
             .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2)
         }
       case .accessoryInline:
-        Text(entry.snap.hrv >= 0 ? "HRV \(entry.snap.hrv) ms" : String(localized: "OpenStrap · HRV not measured"))
+        Text(entry.snap.hrv >= 0 ? "\(SW.hrvName) \(entry.snap.hrv) ms" : String(localized: "OpenStrap · HRV not measured"))
       default: OvernightSmallView(e: entry)
       }
     }

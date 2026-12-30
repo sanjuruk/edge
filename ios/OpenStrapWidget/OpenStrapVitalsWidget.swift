@@ -57,7 +57,7 @@ private enum Vital: CaseIterable {
   var label: String {
     switch self {
     case .rhr: return SW.word("rhr", String(localized: "Resting HR"))
-    case .hrv: return "HRV"
+    case .hrv: return SW.hrvName
     case .sleep: return SW.word("sleep", String(localized: "Sleep"))
     }
   }

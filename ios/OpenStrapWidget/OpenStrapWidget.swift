@@ -253,7 +253,7 @@ private struct DetailView: View {
       Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
         .tone(color).widgetAccentable().frame(width: 20)
       if value.isEmpty {
-        Text("Not measured").font(.system(size: 12)).tone(p.ink3, 0.78).lineLimit(2)
+        Text(SW.notMeasured).font(.system(size: 12)).tone(p.ink3, 0.78).lineLimit(2)
       } else {
         Text(value).font(SW.num(15)).tone(p.ink)
         if !unit.isEmpty { Text(unit).font(.system(size: 11)).tone(p.ink3, 0.78) }
@@ -306,7 +306,7 @@ private struct DetailView: View {
       .frame(width: 208)
       Rectangle().tone(p.track.opacity(0.7), 0.25).frame(width: 1)
       VStack(spacing: 0) {
-        figure("waveform.path.ecg", p.good, "HRV", snap.hrv >= 0 ? "\(snap.hrv)" : "", "ms")
+        figure("waveform.path.ecg", p.good, SW.hrvName, snap.hrv >= 0 ? "\(snap.hrv)" : "", "ms")
         figure("heart.fill", p.bad, SW.word("rhr", String(localized: "Resting HR")),
                snap.rhr >= 0 ? "\(snap.rhr)" : "", "bpm")
         figure("figure.walk", p.warn, SW.word("steps", String(localized: "Steps")), m.steps)
@@ -391,14 +391,14 @@ struct MoreTiles: View {
     n >= 0
       ? SW.Tile(symbol: symbol, color: color, name: name, value: "\(n)", unit: unit, sub: sub)
       : SW.Tile(symbol: symbol, color: color, name: name,
-                value: String(localized: "Not measured"), quiet: true)
+                value: SW.notMeasured, quiet: true)
   }
 
   private var steps: SW.Tile {
     let m = snap.more
     return SW.Tile(symbol: "figure.walk", color: SW.pal.warn,
                    name: SW.word("steps", String(localized: "Steps")),
-                   value: m.steps.isEmpty ? String(localized: "Not measured") : m.steps,
+                   value: m.steps.isEmpty ? SW.notMeasured : m.steps,
                    sub: m.stepsSub, quiet: m.steps.isEmpty)
   }
 
@@ -427,7 +427,7 @@ struct MoreTiles: View {
     VStack(spacing: 10) {
       if vitals {
         HStack(spacing: 10) {
-          reading(snap.hrv, "waveform.path.ecg", p.good, "HRV", "ms", v.hrv.sub)
+          reading(snap.hrv, "waveform.path.ecg", p.good, SW.hrvName, "ms", v.hrv.sub)
           reading(snap.rhr, "heart.fill", p.bad,
                   SW.word("rhr", String(localized: "Resting HR")), "bpm", v.rhr.sub)
         }
