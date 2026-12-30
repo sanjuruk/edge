@@ -27,7 +27,7 @@ import 'package:openstrap_edge/data/local_repository_impl.dart';
 import 'package:openstrap_edge/models/metric.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/state/clock_format.dart';
-import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton;
+import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton, SetRow;
 import 'package:openstrap_edge/ui2/screens/body_watch.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
@@ -501,8 +501,7 @@ void main() {
         final place = find.ancestor(
             of: find.descendant(
                 of: find.byType(HealthScreen),
-                matching: find.byWidgetPredicate(
-                    (w) => w is Observation || w is FindingRow)),
+                matching: find.text('Observations')),
             matching: find.byType(AnimatedSize));
         final heights = [t.getSize(place).height];
         await t.drag(find.descendant(of: find.byType(from), matching: card),
@@ -520,10 +519,15 @@ void main() {
         }
         await t.pumpAndSettle();
         expect(card, findsNothing);
-        // The run is still on, so neither tab says that all is normal, and
-        // Health keeps the record.
+        // The run is still on, so neither tab says that all is normal.
         expect(find.textContaining('where they normally sit'), findsNothing);
-        expect(find.byType(FindingRow), findsOneWidget);
+        // Health keeps the record behind one quiet line: the entry itself says
+        // nearly the same words and looked like the card come back.
+        expect(find.byType(FindingRow), findsNothing);
+        final door = t.widget<SetRow>(find.descendant(
+            of: find.byType(HealthScreen),
+            matching: find.widgetWithText(SetRow, 'Observations')));
+        expect(door.onTap, isNotNull);
       });
     }
 

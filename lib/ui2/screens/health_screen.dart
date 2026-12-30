@@ -1228,6 +1228,12 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         : SlideAway(
             watch, Observation(illnessTitle(l, state), illnessBody(l)),
             replaced: findings.isNotEmpty);
+    // The watch speaks through its live card alone. Slid away or over, its entry
+    // in the log says nearly the same words, and would look like the card come
+    // back: only the door to the log is left.
+    final quiet = illnessCard == null &&
+        findings.isNotEmpty &&
+        (watching || findings.first.kind == FindingKind.illness);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // WHOOP MG only: the ECG door appears once the paired band has
@@ -1282,29 +1288,38 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       // is a title over it and a way through to the anomaly, skin temperature
       // and resting-HR findings, which fired for months and reached no screen
       // at all. NOT a feed — see findings_log.dart. Nothing here is unread or
-      // badged. Slid away, the card leaves its newest entry in the log.
-      if (illnessCard != null || findings.isNotEmpty) ...[
-        Section(
-          l?.healthObservationsTitle ?? 'Observations',
-          AnimatedSize(
-            duration: motion(c, Motion.slow),
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            child: illnessCard ??
-                // No live illness, or it was slid away, but the log is not
-                // empty: the newest entry in place and the rest one tap away.
-                // ONE row — a wall of findings on the tab you land on is the
-                // feed this is not.
-                Surface(
-                  onTap: () => go(c, FindingsLog(findings)),
-                  child: FindingRow(findings.first),
+      // badged. Slid away, the card leaves the door to the log.
+      if (illnessCard != null || findings.isNotEmpty)
+        AnimatedSize(
+          duration: motion(c, Motion.slow),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: quiet
+              ? Padding(
+                  padding: const EdgeInsets.only(top: S.x3),
+                  child: RowGroup([
+                    SetRow(LucideIcons.stethoscope,
+                        l?.healthObservationsTitle ?? 'Observations',
+                        onTap: () => go(c, FindingsLog(findings))),
+                  ]),
+                )
+              : Section(
+                  l?.healthObservationsTitle ?? 'Observations',
+                  illnessCard ??
+                      // Another detector's newest entry in place and the rest
+                      // one tap away. ONE row — a wall of findings on the tab
+                      // you land on is the feed this is not.
+                      Surface(
+                        onTap: () => go(c, FindingsLog(findings)),
+                        child: FindingRow(findings.first),
+                      ),
+                  action:
+                      findings.isEmpty ? null : (l?.healthSeeAll ?? 'See all'),
+                  onAction: findings.isEmpty
+                      ? null
+                      : () => go(c, FindingsLog(findings)),
                 ),
-          ),
-          action: findings.isEmpty ? null : (l?.healthSeeAll ?? 'See all'),
-          onAction:
-              findings.isEmpty ? null : () => go(c, FindingsLog(findings)),
         ),
-      ],
 
       // THERE IS NO "BODY COMPOSITION" SECTION, AND THE NEXT PERSON SHOULD NOT
       // BUILD ONE. It used to print the onboarding weight scalar, and the ask
