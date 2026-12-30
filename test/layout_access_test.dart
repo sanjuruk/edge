@@ -122,7 +122,7 @@ void main() {
     expect(find.text('Or enter it yourself'), findsNothing);
   });
 
-  testWidgets('Health has three tabs, Activity two', (t) async {
+  testWidgets('Health has three tabs, Activity none', (t) async {
     await _pump(t, const HealthScreen(data: HealthData()));
     expect(t.widget<SubTabs>(find.byType(SubTabs)).items,
         ['Overview', 'All measures', 'Labs']);
@@ -130,8 +130,17 @@ void main() {
       expect(find.textContaining(s), findsWidgets, reason: s);
     }
     await _pump(t, const WorkoutScreen());
-    expect(t.widget<SubTabs>(find.byType(SubTabs)).items,
-        ['For you', 'History']);
+    expect(find.byType(SubTabs), findsNothing);
+    expect(find.text('History'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Activity: start, then sessions, then training load',
+      (t) async {
+    await _pump(t, const WorkoutScreen());
+    double y(String s) => t.getTopLeft(find.text(s).first).dy;
+    expect(y('Start a session'), lessThan(y('Sessions')));
+    expect(y('Sessions'), lessThan(y('Training load')));
     await t.pumpWidget(const SizedBox());
   });
 

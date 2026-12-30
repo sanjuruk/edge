@@ -71,12 +71,8 @@ Future<void> _history(WidgetTester t) async {
           ChangeNotifierProvider<UnitsController>.value(
               value: UnitsController.seed(UnitSystem.metric)),
         ],
-        child: const Scaffold(body: WorkoutScreen()),
+        child: const Scaffold(body: WorkoutScreen(history: true)),
       )));
-  await t.pumpAndSettle();
-  await t.ensureVisible(find.text('History'));
-  await t.pumpAndSettle();
-  await t.tap(find.text('History'), warnIfMissed: true);
   await t.pumpAndSettle();
 }
 

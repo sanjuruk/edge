@@ -20,6 +20,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/prefs.dart';
 import '../grammar.dart';
+import '../profile/profile.dart' show OnOffSwitch;
 import '../screens/home_screen.dart' show unitsOf;
 import '../theme.dart';
 import 'catalogue.dart';
@@ -779,26 +780,7 @@ class _ActivitySetupState extends State<ActivitySetup> {
                     Text(s, style: F.over.copyWith(color: p.ink3)),
                   ]),
             ),
-            AnimatedContainer(
-              duration: motion(context, Motion.base),
-              width: 44,
-              height: 26,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                  color: on ? p.fill(C.green) : p.track,
-                  borderRadius: R.rPill),
-              child: AnimatedAlign(
-                duration: motion(context, Motion.base),
-                alignment:
-                    on ? Alignment.centerRight : Alignment.centerLeft,
-                child: Container(
-                  width: 20,
-                  height: 20,
-                  decoration: BoxDecoration(
-                      color: p.inkOnFill, shape: BoxShape.circle),
-                ),
-              ),
-            ),
+            OnOffSwitch(on: on),
           ]),
         ),
       ));

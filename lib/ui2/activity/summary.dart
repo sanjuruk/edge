@@ -572,7 +572,7 @@ Future<EditSetResult?> showEditSetDialog(
                   controller: repsCtrl,
                   keyboardType: TextInputType.number,
                   style: F.body.copyWith(color: p.ink),
-                  cursorColor: p.on(C.purple),
+                  cursorColor: p.tint,
                   decoration: InputDecoration(
                     labelText: set.isHold
                         ? (l?.activityLiveHoldLabel ?? 'Hold')
@@ -612,7 +612,7 @@ Future<EditSetResult?> showEditSetDialog(
                   children: List.generate(5, (i) {
                     final v = i + 6;
                     final on = selectedRpe == v;
-                    const cols = [C.green, C.teal, C.blue, C.orange, C.red];
+                    const cols = [C.green, C.blue, C.purple, C.orange, C.red];
                     return Expanded(
                       child: Semantics(
                         selected: on,
@@ -1295,7 +1295,7 @@ List<(String, String)> sessionStats(ActivityResult r, UnitsController? u) {
   // session, and until now read by nothing at all. The window is in the value
   // rather than the label because 'HR recovery 24 bpm' is not a claim anybody
   // can check — recovery over WHAT is the whole measurement.
-  add('HR recovery', r.hrr60 == null ? null : '${r.hrr60} bpm in 60 s');
+  add('HR recovery', r.hrr60 == null ? null : '${r.hrr60} bpm / 60 s');
   // ESTIMATE from completed km splits of THIS session's own route + HR —
   // absent on almost every session (indoor, no GPS, no full km) by design.
   // Not for a session that carries weight: the estimate reads the pace as
@@ -1335,15 +1335,11 @@ String? _heroStatName(ActivityResult r) => switch (r.arch) {
       Arch.interval || Arch.flow || Arch.match || Arch.basic => 'Time',
     };
 
-/// A finished session's supporting stats, one to a row.
+/// A finished session's supporting stats, two to a row.
 ///
-/// The three-across strip this replaces set three bare numbers side by side
-/// with a caption under each. The value column was a third of a card, so
-/// '5:08 /mi' had to hide its unit inside the label, and the fourth stat was
-/// dropped without saying so. One row per stat gives every one of them the
-/// same ringed mark, the same caps name, and the same value/unit pair the
-/// share card sets — [PosterStatRow], not a second row that agrees with it
-/// until somebody edits one of them.
+/// Eight stats one to a row filled a phone screen before the heart-rate zones.
+/// Two fit because [PosterStatRow] sets the unit beside the value and scales
+/// the pair down rather than cutting it. At large text it is one to a row.
 class SessionStats extends StatelessWidget {
   final ActivityResult r;
   const SessionStats(this.r, {super.key});
@@ -1354,11 +1350,10 @@ class SessionStats extends StatelessWidget {
     // Solved against the page, not raw pigment: the poster paints its rings on
     // one dark card it controls, and this one lands on both themes.
     final accent = p.on(r.activity.color);
-    final rows = <Widget>[];
+    final cells = <Widget>[];
     for (final s in sessionStats(r, unitsOf(c))) {
-      if (rows.isNotEmpty) rows.add(Divider(color: p.line, height: S.x5));
       final (value, unit) = splitStatUnit(s.$2);
-      rows.add(
+      cells.add(
         PosterStatRow(
           icon: statIcon(s.$1),
           label: uiText(c, s.$1),
@@ -1369,7 +1364,26 @@ class SessionStats extends StatelessWidget {
         ),
       );
     }
-    return Surface(child: Column(children: rows));
+    final across = MediaQuery.textScalerOf(c).scale(1) > 1.3 ? 1 : 2;
+    return Surface(
+      child: Column(children: [
+        for (var i = 0; i < cells.length; i += across) ...[
+          if (i > 0) const SizedBox(height: S.x4),
+          if (across == 1)
+            cells[i]
+          else
+            Row(children: [
+              Expanded(child: cells[i]),
+              const SizedBox(width: S.x3),
+              Expanded(
+                child: i + 1 < cells.length
+                    ? cells[i + 1]
+                    : const SizedBox.shrink(),
+              ),
+            ]),
+        ],
+      ]),
+    );
   }
 }
 
@@ -1392,6 +1406,9 @@ class ActivitySummary extends StatefulWidget {
   /// escalation the spec refuses.
   final bool justFinished;
 
+  /// Correct the session's start and end. Null hides the row.
+  final VoidCallback? onRetime;
+
   /// A card shown first on the Overview (the ghost race result), or null.
   final Widget? ghost;
 
@@ -1399,6 +1416,7 @@ class ActivitySummary extends StatefulWidget {
       {super.key,
       this.weightKg,
       this.onRetrySave,
+      this.onRetime,
       this.ghost,
       this.justFinished = false});
 
@@ -1857,7 +1875,12 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(l?.activitySummaryRpeHeadline ?? 'How hard did that feel?',
-            style: F.head.copyWith(color: p.ink)),
+            style: F.over.copyWith(color: p.ink3)),
+        const SizedBox(height: S.x2),
+        Text(
+            l?.activitySummaryRpeBody ??
+                'How it felt to you. It can differ from the numbers above.',
+            style: F.cap.copyWith(color: p.ink2, height: 1.4)),
         const SizedBox(height: S.x4),
         for (var row = 0; row < 2; row++) ...[
           if (row > 0) const SizedBox(height: S.x2),
@@ -2299,8 +2322,10 @@ class _ActivitySummaryState extends State<ActivitySummary> {
       const SizedBox(height: S.x1),
       Text(hero.$3, style: F.cap.copyWith(color: p.ink2)),
       const SizedBox(height: S.x5),
-      ..._definingObject(c, p),
-      const SizedBox(height: S.x5),
+      if (_definingObject(c, p) case final about when about.isNotEmpty) ...[
+        ...about,
+        const SizedBox(height: S.x5),
+      ],
       SessionStats(_withSpeed),
       if (loadCarried.contains(a.name) && r.sessionId != null) ...[
         const SizedBox(height: S.x3),
@@ -2333,6 +2358,13 @@ class _ActivitySummaryState extends State<ActivitySummary> {
       ConditionsNote(r),
       _basisNote(p),
       ..._shareSection(c),
+      if (widget.onRetime != null) ...[
+        const SizedBox(height: S.x3),
+        RowGroup([
+          SetRow(LucideIcons.clock, l?.workoutFixTimes ?? 'Fix the times',
+              onTap: widget.onRetime),
+        ]),
+      ],
     ];
   }
 
@@ -2489,7 +2521,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
             onTap: () => setState(() {
               _routeByEffort = effort;
             }),
-            child: Pill(t, on ? C.blue : C.n500,
+            child: Pill(t, on ? C.green : C.n500,
                 icon: on ? LucideIcons.check : null),
           ),
         );
@@ -2653,7 +2685,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
               height: 110,
               legend: [
                 (l?.activitySummaryWork ?? 'Work', p.on(C.red)),
-                (l?.activitySummaryRest ?? 'Rest', p.on(C.teal)),
+                (l?.activitySummaryRest ?? 'Rest', p.on(C.green)),
               ],
               xLabels: [
                 l?.activitySummaryRoundLabel(1) ?? 'Round 1',
@@ -2667,7 +2699,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                 painter: IntervalLadder([
                   for (final x in r.rounds)
                     (work: x.workSec / peak, rest: x.restSec / peak),
-                ], p.on(C.red), p.on(C.teal)),
+                ], p.on(C.red), p.on(C.green)),
               ),
             ),
           ),
@@ -2689,12 +2721,12 @@ class _ActivitySummaryState extends State<ActivitySummary> {
             height: 170,
             decoration: BoxDecoration(
                 borderRadius: R.rLg,
-                color: p.wash(C.teal, strength: 1.6),
+                color: p.wash(C.green, strength: 1.6),
                 boxShadow: p.el(1)),
             child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(LucideIcons.personStanding, size: 44, color: p.on(C.teal)),
+                  Icon(LucideIcons.personStanding, size: 44, color: p.on(C.green)),
                   const SizedBox(height: S.x2),
                   Text(
                       r.poses.isEmpty
@@ -2708,7 +2740,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                       : (l?.calmBreathingBreathsAMinute(
                               displayFixed(r.breathsPerMin!, 1)) ??
                           '${displayFixed(r.breathsPerMin!, 1)} breaths a minute'),
-                  style: F.over.copyWith(color: p.on(C.teal)),
+                  style: F.over.copyWith(color: p.on(C.green)),
                 ),
               ],
             ),
@@ -3615,7 +3647,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     final series = <(String, String, Color, List<double?>)>[
       if (r.hr.length > 1) ('Heart rate', 'bpm', C.red, r.hr),
       if (r.elevationM.length > 1)
-        ('Elevation', _elevUnit, C.teal, _elevSeries(r.elevationM)),
+        ('Elevation', _elevUnit, C.blue, _elevSeries(r.elevationM)),
     ];
     String title(String key) => key == 'Heart rate'
         ? (l?.activitySummaryHeartRateTitle ?? key)

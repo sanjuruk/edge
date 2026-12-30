@@ -157,17 +157,16 @@ class _ActivityPickerState extends State<ActivityPicker> {
                 Icon(LucideIcons.search, size: 17, color: p.ink3),
                 const SizedBox(width: S.x2),
                 Expanded(
-                  // Labelled and focused: this screen's entire purpose is the
-                  // search, and a hint-only field announces nothing once a
-                  // character is in it.
+                  // Labelled: a hint-only field announces nothing once a
+                  // character is in it. Not focused: the keyboard would cover
+                  // the categories under it.
                   child: GuideBox(child: Semantics(
                     label: l?.activityPickerSearchLabel ?? 'Search activities',
                     textField: true,
                     child: TextField(
-                      autofocus: true,
                       onChanged: (v) => setState(() => q = v),
                       style: F.body.copyWith(color: p.ink),
-                      cursorColor: p.on(C.purple),
+                      cursorColor: p.tint,
                       decoration: InputDecoration.collapsed(
                           hintText: l?.activityPickerSearchHint(
                                   allActivities.length) ??
@@ -242,7 +241,7 @@ class _ActivityPickerState extends State<ActivityPicker> {
                         const SizedBox(height: S.x3),
                         SizedBox(
                           // Two name lines, growing with the text size.
-                          height: 82 + MediaQuery.textScalerOf(c).scale(28),
+                          height: 90 + MediaQuery.textScalerOf(c).scale(28),
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: row.length,
@@ -256,7 +255,11 @@ class _ActivityPickerState extends State<ActivityPicker> {
                     );
                   }),
                   const SizedBox(height: S.x5),
+                  Surface(
+                    pad: const EdgeInsets.symmetric(horizontal: S.x4),
+                    child: Column(children: [
                   for (var gi = 0; gi < activityLibrary.length; gi++) ...[
+                    if (gi > 0) Divider(color: p.line, height: 1),
                     GuideNavigationHeader(child: Semantics(expanded: group == gi, child: Pressable(
                       onTap: () => setState(() {
                         closing = group;
@@ -294,9 +297,8 @@ class _ActivityPickerState extends State<ActivityPicker> {
                           ? CrossFadeState.showFirst
                           : CrossFadeState.showSecond,
                       firstChild: group == gi || closing == gi
-                          ? Surface(
-                              pad: const EdgeInsets.symmetric(
-                                  horizontal: S.x4),
+                          ? Padding(
+                              padding: const EdgeInsets.only(bottom: S.x2),
                               child: Column(children: [
                                 for (var i = 0;
                                     i < activityLibrary[gi].items.length;
@@ -322,8 +324,9 @@ class _ActivityPickerState extends State<ActivityPicker> {
                           : const SizedBox(width: double.infinity),
                       secondChild: const SizedBox(width: double.infinity),
                     ),
-                    Divider(color: p.line, height: 1),
                   ],
+                    ]),
+                  ),
                   // Without a weight there is no calorie estimate at all, and
                   // this is the only place that says so and offers the fix.
                   if (_weightKg == null && widget.host.onStart != null) ...[

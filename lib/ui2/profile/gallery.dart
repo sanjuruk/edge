@@ -1032,6 +1032,9 @@ Map<String, Widget> extraCases() => {
       ),
       'plan_row': const PlanRow(
           LucideIcons.footprints, C.green, 'Steps to go', '3,158'),
+      'disclosure': const Disclosure('What moved your Recovery', [
+        Text('HRV is above your usual.'),
+      ]),
       'row_group': const RowGroup([
         MetricRow('Steps', '6,842'),
         MetricRow('Active energy', '486', unit: 'kcal'),
@@ -1948,11 +1951,6 @@ Map<String, Widget> _listCases() => {
         SizedBox(height: S.x3),
         TierRow(SourceTier.beatToBeat),
       ]),
-      'workout_quick_tile': WorkoutQuickTile(
-        const Activity('Weight training', LucideIcons.dumbbell,
-            C.purple, Track.sets, 6.0),
-        () {},
-      ),
       'activity_row': Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4),
         child: Column(children: [

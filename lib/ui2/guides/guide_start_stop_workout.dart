@@ -1,6 +1,6 @@
 // GUIDE #7: start and stop a workout.
 //
-//   Activity tab ("For you")  ->  the "START A SESSION" card  ->  "Choose
+//   Activity tab ("For you")  ->  the "Start a session" card  ->  "Choose
 //   activity": search or tap one  ->  the setup screen's "Start"  ->  the live
 //   screen's red square ("Finish session", an icon with only a semantics label)
 //   ->  the summary.

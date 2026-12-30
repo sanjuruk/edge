@@ -917,7 +917,7 @@ class LiveShellState extends State<LiveShell> {
                       children: [
                         Text(
                           a.displayName(c),
-                          style: F.over.copyWith(color: p.on(a.color)),
+                          style: F.t2.copyWith(color: p.on(a.color)),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -2856,7 +2856,7 @@ class _LiveStrengthState extends State<LiveStrength> {
         constraints: const BoxConstraints(minHeight: S.x12),
         padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x1),
         decoration: BoxDecoration(
-            color: fresh ? p.wash(C.teal, strength: 2) : p.card2,
+            color: fresh ? p.wash(C.green, strength: 2) : p.card2,
             borderRadius: R.rMd),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('$n', style: F.cap.copyWith(color: p.ink2)),
@@ -3661,7 +3661,7 @@ class _LiveSwimState extends State<LiveSwim> {
       widget.a,
       subtitle: l?.activityLivePoolSubtitle(
               poolLen, _strokeLabel(c, strokes[stroke])) ??
-          '${poolLen}m pool · ${strokes[stroke]}',
+          '$poolLen m pool · ${strokes[stroke]}',
       private: widget.private,
       weightKg: widget.weightKg,
       onFinish: widget.onFinish,
@@ -3930,7 +3930,7 @@ class _LiveFlowState extends State<LiveFlow>
           Container(
             height: 210,
             decoration: BoxDecoration(
-                borderRadius: R.rXl, color: p.wash(C.teal)),
+                borderRadius: R.rXl, color: p.wash(C.green)),
             child: Stack(alignment: Alignment.center, children: [
               RepaintBoundary(child: AnimatedBuilder(
                 animation: breath,
@@ -3942,18 +3942,18 @@ class _LiveFlowState extends State<LiveFlow>
                     size: const Size(170, 170),
                     painter: BreathRing(
                         animate(ctx, Curves.easeInOut.transform(breath.value)),
-                        p.on(C.teal))),
+                        p.on(C.green))),
               )),
               Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(LucideIcons.personStanding,
-                    size: 46, color: p.on(C.teal)),
+                    size: 46, color: p.on(C.green)),
                 const SizedBox(height: S.x2),
                 Text(_poseLabel(ctx, poses[pose]),
                     style: F.t2.copyWith(color: p.ink)),
                 const SizedBox(height: S.x1),
                 Text(l?.activityLiveHoldTime(clock(hold)) ??
                     'Hold · ${clock(hold)}',
-                    style: F.cap.copyWith(color: p.on(C.teal))),
+                    style: F.cap.copyWith(color: p.on(C.green))),
               ]),
             ]),
           ),
@@ -3982,7 +3982,7 @@ class _LiveFlowState extends State<LiveFlow>
                             right: i == poses.length - 1 ? 0 : 3),
                         height: 5,
                         decoration: BoxDecoration(
-                            color: i <= pose ? p.on(C.teal) : p.track,
+                            color: i <= pose ? p.on(C.green) : p.track,
                             borderRadius: R.rPill),
                       ),
                     )),
@@ -4487,7 +4487,7 @@ class _LiveIntervalState extends State<LiveInterval> {
         final work = _engine.work;
         final round = _engine.round;
         final left = _engine.left;
-        final col = work ? C.red : C.teal;
+        final col = work ? C.red : C.green;
         final pips = _engine.pips;
         return Column(children: [
           const SizedBox(height: S.x5),
@@ -4498,9 +4498,9 @@ class _LiveIntervalState extends State<LiveInterval> {
           const SizedBox(height: S.x2),
           Text(
               work
-                  ? (l?.activityLiveWorkWord ?? 'Work')
-                  : (l?.activityLiveRestWord ?? 'Rest'),
-              style: F.t2.copyWith(color: p.on(col), letterSpacing: 3)),
+                      ? (l?.activityLiveWorkWord ?? 'Work')
+                      : (l?.activityLiveRestWord ?? 'Rest'),
+              style: F.t2.copyWith(color: p.on(col))),
           const SizedBox(height: S.x5),
           ClipRRect(
             borderRadius: R.rPill,
@@ -4626,7 +4626,7 @@ class _IntervalOverlayState extends State<IntervalOverlay> {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final work = _engine.work;
-    final col = work ? C.red : C.teal;
+    final col = work ? C.red : C.green;
     return Surface(
       child: Column(children: [
         Row(children: [
@@ -4635,9 +4635,9 @@ class _IntervalOverlayState extends State<IntervalOverlay> {
           const Spacer(),
           Text(
               work
-                  ? (l?.activityLiveWorkWord ?? 'Work')
-                  : (l?.activityLiveRestWord ?? 'Rest'),
-              style: F.over.copyWith(color: p.on(col), letterSpacing: 2)),
+                      ? (l?.activityLiveWorkWord ?? 'Work')
+                      : (l?.activityLiveRestWord ?? 'Rest'),
+              style: F.over.copyWith(color: p.on(col))),
         ]),
         const SizedBox(height: S.x2),
         Text(clock(_engine.left), style: F.n24.copyWith(color: p.on(col))),

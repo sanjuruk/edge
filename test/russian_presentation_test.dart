@@ -15,12 +15,12 @@ import 'package:openstrap_edge/l10n/date_text.dart';
 import 'package:openstrap_edge/l10n/display_text.dart';
 import 'package:openstrap_edge/l10n/presentation_text.dart';
 import 'package:openstrap_edge/ui2/activity/catalogue.dart';
+import 'package:openstrap_edge/ui2/activity/picker.dart';
 import 'package:openstrap_edge/ui2/pairing/device_picker.dart';
 import 'package:openstrap_edge/ui2/screens/day_timeline.dart';
 import 'package:openstrap_edge/ui2/screens/ecg.dart';
 import 'package:openstrap_edge/ui2/screens/home_screen.dart';
 import 'package:openstrap_edge/ui2/screens/metric_detail.dart';
-import 'package:openstrap_edge/ui2/screens/workout_screen.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
 Widget harness(Widget child, {double scale = 1, String locale = 'ru'}) =>
@@ -283,15 +283,7 @@ void main() {
                 body: SingleChildScrollView(
                   child: Column(
                     children: [
-                      for (var row = 0; row < 2; row++)
-                        Row(
-                          children: [
-                            for (var i = row * 3; i < row * 3 + 3; i++)
-                              Expanded(
-                                child: WorkoutQuickTile(quickStart[i], () {}),
-                              ),
-                          ],
-                        ),
+                      for (final a in quickStart) ActivityRow(a),
                     ],
                   ),
                 ),

@@ -20,6 +20,7 @@ class _Fields extends RecursiveAstVisitor<void> {
       'Icon',
       'Figure',
       'TextField',
+      'Switch',
       'CustomPaint',
       'DropdownButton',
       'asset',
@@ -41,7 +42,13 @@ class _Fields extends RecursiveAstVisitor<void> {
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    _record(node, node.methodName.name, node.argumentList);
+    // Switch.adaptive(...) parses as a method on Switch.
+    final name = node.methodName.name;
+    _record(
+      node,
+      name == 'adaptive' ? '${node.target}' : name,
+      node.argumentList,
+    );
     super.visitMethodInvocation(node);
   }
 
@@ -77,10 +84,10 @@ void main() {
       }
     }
     ids.sort();
-    expect(ids.toSet(), hasLength(2221));
+    expect(ids.toSet(), hasLength(2215));
     expect(
       _digest(ids.join('\n')),
-      '622a75137dc9aabb0c992395d3c1a6a269c1a7d6032ec5a159ca79fd5edb5182',
+      'e92e96359af5265ee654ff7037c536964414ecb774276ea1150fea6bf96ff1be',
     );
 
     final path = Platform.environment['SIGNED_LANE_INVENTORY'];
