@@ -128,12 +128,12 @@ extension SW {
         }
         if numeral {
           Text(r.value).font(SW.num(size * (r.value.count > 5 ? 0.2 : 0.29)))
-            .tone(r.measured ? p.ink : p.ink3, r.measured ? 1 : 0.6)
+            .tone(r.measured ? p.ink : p.ink3, r.measured ? 1 : 0.78)
             .lineLimit(1).minimumScaleFactor(0.5)
             .padding(.horizontal, line + 4)
         } else {
           Image(systemName: symbol)
-            .font(.system(size: size * 0.26, weight: .medium)).tone(p.ink3, 0.6)
+            .font(.system(size: size * 0.26, weight: .medium)).tone(p.ink3, 0.78)
         }
       }
       .frame(width: size, height: size)
@@ -164,7 +164,7 @@ extension SW {
         NumberRing(r: r, symbol: symbol, accent: accent, size: size, line: line, aim: aim)
         Text(name).font(.system(size: 13, weight: .semibold)).tone(p.ink)
           .padding(.top, 5)
-        Text(fact.isEmpty ? " " : fact).font(.system(size: 12)).tone(p.ink3, 0.6)
+        Text(fact.isEmpty ? " " : fact).font(.system(size: 12)).tone(p.ink3, 0.78)
       }
       .lineLimit(1).minimumScaleFactor(0.7)
       .padding(.horizontal, 2)
@@ -212,9 +212,9 @@ extension SW {
           Text(name).font(.system(size: 13, weight: .medium)).tone(p.ink2, 0.8)
           Spacer(minLength: 4)
           if number {
-            Text(r.value).font(SW.num(16)).tone(r.measured ? p.ink : p.ink3, r.measured ? 1 : 0.6)
+            Text(r.value).font(SW.num(16)).tone(r.measured ? p.ink : p.ink3, r.measured ? 1 : 0.78)
           }
-          Text(fact).font(.system(size: 12)).tone(p.ink3, 0.6)
+          Text(fact).font(.system(size: 12)).tone(p.ink3, 0.78)
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         GeometryReader { g in
@@ -259,7 +259,7 @@ extension SW {
           Image(systemName: SW.batterySymbol(pct, charging: more.battCharging)).font(.system(size: 12))
           Text("\(pct)%").font(.system(size: 12, weight: .medium).monospacedDigit())
         }
-        .tone(low ? SW.pal.bad : SW.pal.ink3, low ? 1 : 0.6)
+        .tone(low ? SW.pal.bad : SW.pal.ink3, low ? 1 : 0.78)
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Band Battery"))
@@ -274,7 +274,7 @@ extension SW {
     let date: Date
     var body: some View {
       HStack(spacing: 8) {
-        Text(more.synced(at: date)).font(.system(size: 12)).tone(SW.pal.ink3, 0.6)
+        Text(more.synced(at: date)).font(.system(size: 12)).tone(SW.pal.ink3, 0.78)
           .lineLimit(1).minimumScaleFactor(0.8)
         Spacer(minLength: 0)
         BatteryMark(more: more, date: date)
@@ -293,10 +293,10 @@ extension SW {
     var body: some View {
       let p = SW.pal
       VStack(alignment: .leading, spacing: 1) {
-        Text(label).font(.system(size: 11, weight: .medium)).tone(p.ink3, 0.6)
+        Text(label).font(.system(size: 11, weight: .medium)).tone(p.ink3, 0.78)
         HStack(alignment: .firstTextBaseline, spacing: 2) {
           Text(value).font(SW.num(15)).tone(p.ink)
-          if !unit.isEmpty { Text(unit).font(.system(size: 11)).tone(p.ink3, 0.6) }
+          if !unit.isEmpty { Text(unit).font(.system(size: 11)).tone(p.ink3, 0.78) }
         }
       }
       .lineLimit(1).minimumScaleFactor(0.65)
@@ -337,7 +337,7 @@ extension SW {
             // A score still settling already has its word above.
             let below = why.isEmpty ? (r.measured ? note : "") : why
             if !below.isEmpty {
-              Text(below).font(.system(size: 11)).tone(p.ink3, 0.6)
+              Text(below).font(.system(size: 11)).tone(p.ink3, 0.78)
                 .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8)
             }
           }
@@ -372,10 +372,10 @@ extension SW {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
           Text(value).font(quiet ? SW.body : SW.num(20))
             .tone(quiet ? p.ink2 : p.ink, quiet ? 0.8 : 1)
-          if !unit.isEmpty { Text(unit).font(.system(size: 12)).tone(p.ink3, 0.6) }
+          if !unit.isEmpty { Text(unit).font(.system(size: 12)).tone(p.ink3, 0.78) }
         }
         .frame(height: 24)
-        Text(sub.isEmpty ? " " : sub).font(.system(size: 12)).tone(p.ink3, 0.6)
+        Text(sub.isEmpty ? " " : sub).font(.system(size: 12)).tone(p.ink3, 0.78)
       }
       .lineLimit(1).minimumScaleFactor(0.7)
       .frame(maxWidth: .infinity, alignment: .leading)

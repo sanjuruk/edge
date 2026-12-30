@@ -253,10 +253,10 @@ private struct DetailView: View {
       Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
         .tone(color).widgetAccentable().frame(width: 20)
       if value.isEmpty {
-        Text("Not measured").font(.system(size: 12)).tone(p.ink3, 0.6)
+        Text("Not measured").font(.system(size: 12)).tone(p.ink3, 0.78).lineLimit(2)
       } else {
         Text(value).font(SW.num(15)).tone(p.ink)
-        if !unit.isEmpty { Text(unit).font(.system(size: 11)).tone(p.ink3, 0.6) }
+        if !unit.isEmpty { Text(unit).font(.system(size: 11)).tone(p.ink3, 0.78) }
       }
       Spacer(minLength: 0)
     }
@@ -293,7 +293,7 @@ private struct DetailView: View {
               .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
               .offset(y: 4)
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-              Text(m.synced(at: date)).font(.system(size: 12)).tone(p.ink3, 0.6)
+              Text(m.synced(at: date)).font(.system(size: 12)).tone(p.ink3, 0.78)
               // Stands in for the battery's percent, so both share a baseline.
               Text(verbatim: "0").font(SW.num(15)).hidden()
             }
@@ -304,7 +304,7 @@ private struct DetailView: View {
         .frame(maxHeight: .infinity)
       }
       .frame(width: 208)
-      Rectangle().fill(p.track.opacity(0.7)).frame(width: 1)
+      Rectangle().tone(p.track.opacity(0.7), 0.25).frame(width: 1)
       VStack(spacing: 0) {
         figure("waveform.path.ecg", p.good, "HRV", snap.hrv >= 0 ? "\(snap.hrv)" : "", "ms")
         figure("heart.fill", p.bad, SW.word("rhr", String(localized: "Resting HR")),
@@ -334,7 +334,10 @@ struct LeadView: View {
     VStack(spacing: 6) {
       HStack(spacing: 18) {
         SW.NumberRing(r: snap.recovery, symbol: Trio.recovery.symbol,
-                      accent: Trio.recovery.accent(snap, p), size: 108, line: 10)
+                      accent: Trio.recovery.accent(snap, p),
+                      // Smaller where a reason takes two lines below.
+                      size: gap == nil ? 108 : 96, line: 10)
+          .frame(width: 108)
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(Trio.recovery.label)
           .accessibilityValue(snap.recovery.value)
@@ -349,8 +352,9 @@ struct LeadView: View {
         Text(Trio.recovery.fact(snap)).font(.system(size: 15, weight: .semibold)).tone(p.ink)
           .lineLimit(1).minimumScaleFactor(0.6).frame(width: 108)
         if let gap {
-          Text(gap.data(snap).why).font(.system(size: 11)).tone(p.ink3, 0.6)
+          Text(gap.data(snap).why).font(.system(size: 11)).tone(p.ink3, 0.78)
             .lineLimit(2).minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
           SW.FootLine(more: snap.more, date: date)

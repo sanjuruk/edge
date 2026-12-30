@@ -147,7 +147,7 @@ private struct BatterySmallView: View {
           .padding(4.5).widgetAccentable()
         VStack(spacing: 2) {
           Image(systemName: e.symbol)
-            .font(.system(size: e.hasData ? 13 : 24, weight: .medium)).tone(p.ink3, 0.6)
+            .font(.system(size: e.hasData ? 13 : 24, weight: .medium)).tone(p.ink3, 0.78)
           if e.hasData {
             Text(e.valueText).font(SW.num(24)).tone(p.ink)
               .lineLimit(1).minimumScaleFactor(0.6)
