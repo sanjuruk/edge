@@ -89,7 +89,8 @@
                     android:layout_height="wrap_content"
                     android:textSize="14sp"
                     android:includeFontPadding="false"
-                    android:maxLines="1"
+                    android:gravity="center"
+                    android:maxLines="2"
                     android:ellipsize="end"
                     android:layout_gravity="center"
                     android:textStyle="bold" />
@@ -125,7 +126,8 @@
                     android:layout_height="wrap_content"
                     android:textSize="14sp"
                     android:includeFontPadding="false"
-                    android:maxLines="1"
+                    android:gravity="center"
+                    android:maxLines="2"
                     android:ellipsize="end"
                     android:layout_gravity="center"
                     android:textStyle="bold" />
@@ -154,7 +156,8 @@
                     android:layout_height="wrap_content"
                     android:textSize="14sp"
                     android:includeFontPadding="false"
-                    android:maxLines="1"
+                    android:gravity="center"
+                    android:maxLines="2"
                     android:ellipsize="end"
                     android:layout_gravity="center"
                     android:textStyle="bold" />

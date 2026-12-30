@@ -477,6 +477,9 @@ class WidgetService {
                           avgModel.pct, _hm(avgModel.targetMin, l)) ??
                       '${avgModel.pct}% of ${_hm(avgModel.targetMin)} avg',
                   frac: min(1.0, avgModel.sweep));
+      // The widget names the metric beside it, so the value only says there is
+      // none. Home's full sentence is cut off on a small widget.
+      final notMeasured = l?.sleepDetailNotMeasuredCap ?? 'Not measured';
       final rings = [
         // Vitals only: no recovery or strain ring at all. The slots go empty
         // (state 2, no words) and the main widget draws the vitals face.
@@ -523,7 +526,7 @@ class WidgetService {
         // Home's Vitals only tile: Resting HR · HRV · Sleep (the sleep ring
         // above). Read by the Vitals widget, whatever the app's setting.
         _vitalRing('rhr', rhr, baselines?['resting_hr'], 'bpm',
-            l?.homeNoRestingHr ?? 'No resting heart rate', l,
+            notMeasured, l,
             readFailed: baselinesFailed),
         _vitalRing(
             'hrv',
@@ -534,7 +537,7 @@ class WidgetService {
                     : Metric(value: hrv.rmssd, unit: 'ms')),
             baselines?['hrv'],
             'ms',
-            l?.healthNoMetric('HRV') ?? 'No HRV',
+            notMeasured,
             l,
             readFailed: baselinesFailed),
       ];

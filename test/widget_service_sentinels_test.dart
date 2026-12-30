@@ -17,6 +17,7 @@ import 'package:openstrap_edge/compute/derivation_engine.dart'
 import 'package:openstrap_edge/data/day_label.dart';
 import 'package:openstrap_edge/data/db.dart';
 import 'package:openstrap_edge/data/local_repository_impl.dart';
+import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/models/payloads.dart';
 import 'package:openstrap_edge/ui2/screens/home_screen.dart' show readinessBand;
 import 'package:openstrap_edge/ui2/charts.dart' show Hypnogram, SleepStage;
@@ -544,9 +545,26 @@ void main() {
       await WidgetService.push(TodayData.fromJson({'daily': const {}}),
           baselines: base(20));
       expect(written['ring_rhr_state'], 2);
-      expect(written['ring_rhr_value'], 'No resting heart rate');
+      // Short: the small Vitals widget has one line for it, beside the name.
+      expect(written['ring_rhr_value'], 'Not measured');
+      expect(written['ring_hrv_value'], 'Not measured');
       expect(written['ring_hrv_state'], 2);
       expect(written['ring_hrv_frac'], -1.0);
+    });
+
+    test('the missing word fits the small Vitals widget in every language',
+        () async {
+      addTearDown(() => SharedPreferences.setMockInitialValues({}));
+      for (final l in AppLocalizations.supportedLocales) {
+        SharedPreferences.setMockInitialValues(
+            {'locale_override': l.languageCode});
+        await WidgetService.push(TodayData.fromJson({'daily': const {}}));
+        for (final k in ['rhr', 'hrv']) {
+          final word = written['ring_${k}_value'] as String;
+          expect(word, lookupAppLocalizations(l).sleepDetailNotMeasuredCap);
+          expect(word.length, lessThanOrEqualTo(16), reason: '$l: $word');
+        }
+      }
     });
   });
 

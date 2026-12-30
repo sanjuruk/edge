@@ -423,9 +423,12 @@ enum SW {
           RingArcs(r: r, color: r.color(accent, p), line: line)
             .padding(line / 2)
           if numeral {
-            Text(r.value).font(SW.num(size * 0.27))
+            let lines = SW.ringLines(r.value)
+            Text(lines.joined(separator: "\n"))
+              .font(SW.num(size * (lines.count > 1 ? 0.18 : 0.27)))
               .foregroundStyle(r.measured ? p.ink : p.ink3)
-              .lineLimit(1).minimumScaleFactor(0.5)
+              .multilineTextAlignment(.center)
+              .lineLimit(lines.count).minimumScaleFactor(0.5)
               .padding(.horizontal, line + 5)
           } else {
             Image(systemName: symbol)
@@ -485,7 +488,8 @@ enum SW {
         Text(label).font(SW.over).foregroundStyle(p.ink2)
           .lineLimit(1).minimumScaleFactor(0.8)
         Text(r.value)
-          .font(r.measured ? SW.num(valueSize) : SW.body)
+          // One size for the words beside the small dials: at 15 only some fit.
+          .font(r.measured ? SW.num(valueSize) : (showSub ? SW.body : SW.cap))
           .foregroundStyle(r.measured ? p.ink : p.ink2)
           .lineLimit(1).minimumScaleFactor(0.65)
         if showSub && !r.sub.isEmpty {

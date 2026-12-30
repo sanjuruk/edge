@@ -100,6 +100,17 @@ extension SW {
 
   // MARK: - The ring and its fact
 
+  /// [value] as a ring holds it: "7 Std. 17 Min." is too wide for one line, so
+  /// the minutes go under the hours. "7h 17m" stays as it is.
+  static func ringLines(_ value: String) -> [String] {
+    let words = value.split(separator: " ")
+    guard value.count > 7,
+          let i = words.indices.last(where: { $0 > 0 && words[$0].first!.isNumber }),
+          words[..<i].contains(where: { $0.contains(where: \.isLetter) })
+    else { return [value] }
+    return [words[..<i].joined(separator: " "), words[i...].joined(separator: " ")]
+  }
+
   /// Today's ring: the number inside, a mark where the target is. With no
   /// number the ring holds its icon.
   struct NumberRing: View {
@@ -127,9 +138,12 @@ extension SW {
             .rotationEffect(.degrees(min(aim, 1) * 360))
         }
         if numeral {
-          Text(r.value).font(SW.num(size * (r.value.count > 5 ? 0.2 : 0.29)))
+          let lines = SW.ringLines(r.value)
+          Text(lines.joined(separator: "\n"))
+            .font(SW.num(size * (lines.count > 1 ? 0.18 : r.value.count > 5 ? 0.2 : 0.29)))
             .tone(r.measured ? p.ink : p.ink3, r.measured ? 1 : 0.78)
-            .lineLimit(1).minimumScaleFactor(0.5)
+            .multilineTextAlignment(.center)
+            .lineLimit(lines.count).minimumScaleFactor(0.5)
             .padding(.horizontal, line + 4)
         } else {
           Image(systemName: symbol)
@@ -204,19 +218,28 @@ extension SW {
       }
     }
 
+    private func line(number: Bool, fact: String) -> some View {
+      let p = SW.pal
+      return HStack(alignment: .firstTextBaseline, spacing: 5) {
+        Text(name).font(.system(size: 13, weight: .medium)).tone(p.ink2, 0.8)
+        Spacer(minLength: 4)
+        if number {
+          Text(r.value).font(SW.num(16)).tone(r.measured ? p.ink : p.ink3, r.measured ? 1 : 0.78)
+        }
+        if !fact.isEmpty { Text(fact).font(.system(size: 12)).tone(p.ink3, 0.78) }
+      }
+      .lineLimit(1).minimumScaleFactor(0.7)
+    }
+
     var body: some View {
       let p = SW.pal
       let number = r.value.first?.isNumber ?? false
       VStack(spacing: 4) {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
-          Text(name).font(.system(size: 13, weight: .medium)).tone(p.ink2, 0.8)
-          Spacer(minLength: 4)
-          if number {
-            Text(r.value).font(SW.num(16)).tone(r.measured ? p.ink : p.ink3, r.measured ? 1 : 0.78)
-          }
-          Text(fact).font(.system(size: 12)).tone(p.ink3, 0.78)
+        // A long reading keeps its line; what it is out of goes first.
+        ViewThatFits(in: .horizontal) {
+          line(number: number, fact: fact)
+          line(number: number, fact: number ? "" : fact)
         }
-        .lineLimit(1).minimumScaleFactor(0.7)
         GeometryReader { g in
           ZStack(alignment: .leading) {
             Capsule().fill(mode == .fullColor ? p.track : Color.white.opacity(0.22))
@@ -407,8 +430,11 @@ extension SW {
         VStack(spacing: 0) {
           Image(systemName: symbol).font(.system(size: value.isEmpty ? 20 : 11, weight: .semibold))
           if !value.isEmpty {
-            Text(value).font(.system(size: 17, weight: .semibold).monospacedDigit())
-              .lineLimit(1).minimumScaleFactor(0.5)
+            let lines = SW.ringLines(value)
+            Text(lines.joined(separator: "\n"))
+              .font(.system(size: lines.count > 1 ? 12 : 17, weight: .semibold).monospacedDigit())
+              .multilineTextAlignment(.center)
+              .lineLimit(lines.count).minimumScaleFactor(0.5)
           }
         }
         .padding(.horizontal, 9)

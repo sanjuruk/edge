@@ -30,7 +30,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:includeFontPadding="false"
-            android:maxLines="1"
+            android:gravity="center"
+            android:maxLines="2"
             android:textStyle="bold" />
     </FrameLayout>
 

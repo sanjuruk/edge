@@ -449,10 +449,12 @@ internal object StrapWidgets {
             if (r.numeral) arc else withIcon(context, arc, iconRes, pal.inkMuted))
         views.setViewVisibility(at.value, if (r.numeral) View.VISIBLE else View.GONE)
         if (r.numeral) {
-            views.setTextViewText(at.value, r.value)
+            val lines = ringLines(r.value)
+            val max = sizeDp * if (lines.size > 1) 0.18f else 0.27f
+            views.setTextViewText(at.value, lines.joinToString("\n"))
             views.setTextColor(at.value, if (r.measured) pal.ink else pal.inkMuted)
             views.setTextViewTextSize(at.value, TypedValue.COMPLEX_UNIT_DIP,
-                fitted(r.value, sizeDp * 0.27f, sizeDp - 2 * strokeDp - 12))
+                lines.minOf { fitted(it, max, sizeDp - 2 * strokeDp - 12) })
         }
         // A face that names its ring elsewhere, or not at all, has no caption.
         views.setContentDescription(at.dial, "$label ${r.value}")
@@ -477,6 +479,15 @@ internal object StrapWidgets {
             rotate((aim.coerceAtMost(1.0) * 360).toFloat(), c, c)
             drawLine(c, 1.25f * d, c, strokeDp * d, pen)
         }
+    }
+
+    /** [value] as a ring holds it: "7 Std. 17 Min." is too wide for one line,
+     *  so the minutes go under the hours. "7h 17m" stays as it is. */
+    internal fun ringLines(value: String): List<String> {
+        val words = value.split(' ')
+        val i = words.indexOfLast { it.firstOrNull()?.isDigit() == true }
+        if (value.length <= 7 || i <= 0 || words.take(i).none { w -> w.any { it.isLetter() } }) return listOf(value)
+        return listOf(words.take(i).joinToString(" "), words.drop(i).joinToString(" "))
     }
 
     /** [max], or the size at which [text] is [width] wide. */
