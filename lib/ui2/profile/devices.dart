@@ -2527,25 +2527,13 @@ Future<void> _confirmForgetSensor(BuildContext c, HealthSource s) async {
   final app = c.read<AppState>();
   final l = AppLocalizations.of(c);
   final messenger = ScaffoldMessenger.maybeOf(c);
-  final ok = await showDialog<bool>(
-    context: c,
-    animationStyle: sheetMotion(c),
-    builder: (d) => AlertDialog(
-      title: Text(
-        l?.devicesForgetSensor(s.displayName(c)) ?? 'Forget ${s.name}?',
-      ),
-      content: Text(
-        withIosUninstallWarning(c, forgetSensorBody(l, s.family)),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.of(d).pop(false),
-            child: Text(l?.devicesKeepItPaired ?? 'Keep it paired')),
-        TextButton(
-            onPressed: () => Navigator.of(d).pop(true),
-            child: Text(l?.devicesForgetIt ?? 'Forget it')),
-      ],
-    ),
+  final ok = await askFirst(
+    c,
+    title: l?.devicesForgetSensor(s.displayName(c)) ?? 'Forget ${s.name}?',
+    body: withIosUninstallWarning(c, forgetSensorBody(l, s.family)),
+    yes: l?.devicesForgetIt ?? 'Forget it',
+    no: l?.devicesKeepItPaired ?? 'Keep it paired',
+    destructive: true,
   );
   if (ok != true) return;
   try {
@@ -2672,24 +2660,14 @@ class _RenameBandDialogState extends State<RenameBandDialog> {
 /// for a device that is gone.
 Future<void> _confirmForget(BuildContext c, AppState app, String name) async {
   final l = AppLocalizations.of(c);
-  final ok = await showDialog<bool>(
-    context: c,
-    animationStyle: sheetMotion(c),
-    builder: (d) => AlertDialog(
-      title: Text(l?.devicesForgetBand(name) ?? 'Forget $name?'),
-      content: Text(
-        withIosUninstallWarning(c, l?.devicesForgetBandBody ??
-            'The band stops syncing until you pair it again. Everything already saved on this phone stays.'),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.of(d).pop(false),
-            child: Text(l?.devicesKeepItPaired ?? 'Keep it paired')),
-        TextButton(
-            onPressed: () => Navigator.of(d).pop(true),
-            child: Text(l?.devicesForgetIt ?? 'Forget it')),
-      ],
-    ),
+  final ok = await askFirst(
+    c,
+    title: l?.devicesForgetBand(name) ?? 'Forget $name?',
+    body: withIosUninstallWarning(c, l?.devicesForgetBandBody ??
+        'The band stops syncing until you pair it again. Everything already saved on this phone stays.'),
+    yes: l?.devicesForgetIt ?? 'Forget it',
+    no: l?.devicesKeepItPaired ?? 'Keep it paired',
+    destructive: true,
   );
   if (ok != true) return;
   await app.unpair();

@@ -804,51 +804,34 @@ Future<void> _toggleHealthShare(BuildContext c, AppState app) async {
     return;
   }
   final l = AppLocalizations.of(c);
-  final ok = await showDialog<bool>(
-    context: c,
-    animationStyle: sheetMotion(c),
-    builder: (d) => AlertDialog(
-      scrollable: true,
-      title: Text(
-          l?.settingsHealthShareOnTitle ?? 'Contribute your health data?'),
-      content: Text(
-        l?.settingsHealthShareOnBody ??
+  final ok = await askFirst(
+    c,
+    title: l?.settingsHealthShareOnTitle ?? 'Contribute your health data?',
+    body: l?.settingsHealthShareOnBody ??
             'Once a day, on Wi-Fi and while charging, a compressed copy of your '
                 'ENTIRE database is uploaded — every day of scores and every raw sensor '
                 'row the band has sent. It is used to improve the algorithms.\n\n'
                 'It is not anonymous in any meaningful sense: it is your whole health '
                 'history. You can switch this off at any time, and nothing further '
                 'is sent from that moment.',
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.of(d).pop(false),
-            child: Text(l?.settingsNo ?? 'No')),
-        TextButton(
-            onPressed: () => Navigator.of(d).pop(true),
-            child: Text(l?.settingsContribute ?? 'Contribute')),
-      ],
-    ),
+    yes: l?.settingsContribute ?? 'Contribute',
+    no: l?.settingsNo ?? 'No',
   );
   if (ok == true) await app.setHealthShareConsent(true);
 }
 
 Future<void> _confirmReset(BuildContext c, AppState app) async {
   final l = AppLocalizations.of(c);
-  final ok = await showDialog<bool>(
-    context: c,
-    animationStyle: sheetMotion(c),
-    builder: (d) => AlertDialog(
-      scrollable: true,
-      title: Text(l?.settingsResetTitle ?? 'Delete everything?'),
-      // Enumerated, because the previous wording ("every measured day, session
-      // and profile field") was false in about twenty places: it deleted the
-      // derived days and left the labs, the meals, the doses, the breathing
-      // sessions, the logged sets, the baselines, the consent flags, the
-      // install id, the stored API key and the home-screen widget standing.
-      // It now removes all of that, so it can say so.
-      content: Text(
-        withIosUninstallWarning(c, l?.settingsResetBody ??
+  final ok = await askFirst(
+    c,
+    title: l?.settingsResetTitle ?? 'Delete everything?',
+    // Enumerated, because the previous wording ("every measured day, session
+    // and profile field") was false in about twenty places: it deleted the
+    // derived days and left the labs, the meals, the doses, the breathing
+    // sessions, the logged sets, the baselines, the consent flags, the
+    // install id, the stored API key and the home-screen widget standing.
+    // It now removes all of that, so it can say so.
+    body: withIosUninstallWarning(c, l?.settingsResetBody ??
             'This permanently deletes this app\'s data on this device:\n\n'
                 '· every measured day, sleep, workout and route\n'
                 '· every lab result, meal, medication dose, habit, breathing session '
@@ -860,16 +843,9 @@ Future<void> _confirmReset(BuildContext c, AppState app) async {
                 'may remain. Delete those separately.\n\n'
                 'The band is unpaired, and it cannot re-send history it has already '
                 'handed over. Export from Data & storage first if you want a copy.'),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.of(d).pop(false),
-            child: Text(l?.settingsResetKeepData ?? 'Keep my data')),
-        TextButton(
-            onPressed: () => Navigator.of(d).pop(true),
-            child: Text(l?.settingsResetDeleteEverything ?? 'Delete everything')),
-      ],
-    ),
+    yes: l?.settingsResetDeleteEverything ?? 'Delete everything',
+    no: l?.settingsResetKeepData ?? 'Keep my data',
+    destructive: true,
   );
   if (ok != true || !c.mounted) return;
   final messenger = ScaffoldMessenger.of(c);
