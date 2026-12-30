@@ -1503,7 +1503,7 @@ class _Verdict extends StatelessWidget {
           section: HomeSection.core,
           child: LayoutBuilder(builder: (c, box) {
             final said = verdict == null ? const <String>[] : reasons;
-            return Text(
+            final line = Text(
                 said.isEmpty
                     ? (waiting ? '0' * 24 : ' ')
                     : big
@@ -1512,8 +1512,18 @@ class _Verdict extends StatelessWidget {
                             orElse: () => said.last),
                 key: const ValueKey('home-reason'),
                 maxLines: big ? null : 1,
-                overflow: big ? null : TextOverflow.ellipsis,
                 style: style);
+            // The line keeps its height, so the rings stay where they are.
+            return big
+                ? line
+                : SizedBox(
+                    height: MediaQuery.textScalerOf(c).scale(
+                        style.fontSize! * style.height!),
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: line),
+                  );
           }),
         ),
       ]),
@@ -2279,9 +2289,12 @@ class _DialCentre extends StatelessWidget {
       final room = box.maxWidth * .72;
       final fit = tp.width > room ? room / tp.width : 1.0;
       tp.dispose();
+      // At the figure's own size: Android scales large type less than small.
+      final size = F.n24.fontSize!;
       return MediaQuery(
         data: media.copyWith(
-            textScaler: TextScaler.linear(media.textScaler.scale(1) * fit)),
+            textScaler:
+                TextScaler.linear(media.textScaler.scale(size) / size * fit)),
         // The glyph is not a reading, so it stays outside the loading
         // boundary; the boundary stays mounted, so a ring that recovers keeps
         // its clock.
@@ -4073,7 +4086,11 @@ class _HomeScreenState extends State<HomeScreen>
       failed: _model.failed, query: _day ?? todayLabel(widget.now),
       userInitiated: _model.cause.requested,
       label: AppLocalizations.of(context)?.tabToday ?? 'Today',
-      child: RefreshIndicator.adaptive(onRefresh: _pullToSync, child: list));
+      child: RefreshIndicator.adaptive(onRefresh: _pullToSync, child: TabBack(
+          onBack: _day == null || _day == todayLabel(widget.now)
+              ? null
+              : () => _goDay(todayLabel(widget.now)),
+          child: list)));
 
   Future<void> _pullToSync() async {
     AppState? app;
