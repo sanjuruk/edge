@@ -1,5 +1,5 @@
-// The Home sleep ring as rendered: a scored night as stage arcs (Deep, REM,
-// Light, Awake) against a target that says when it is the 8 h default, a slept
+// The Home sleep ring as rendered: a scored night as stage arcs (Deep, Light,
+// REM, Awake) against a target that says when it is the 8 h default, a slept
 // night never an empty bar, and the data HomeData hands it.
 //
 // ROOT-CAUSE REGRESSIONS (owner saw "of 8h 10m" only BEFORE sleeping and an
@@ -188,7 +188,7 @@ void main() {
   });
 
   group('slept: stage arcs', () {
-    testWidgets('Deep, REM, Light, Awake in the hypnogram colours, '
+    testWidgets('Deep, Light, REM, Awake in the hypnogram colours, '
         'contiguous, on the track', (t) async {
       await _pump(t, _slept());
       final painter = _sleepPainter(t);
@@ -197,15 +197,15 @@ void main() {
       final cols = Hypnogram.cols(_p(t));
       expect([for (final a in ring.arcs) a.color], [
         cols[SleepStage.deep],
-        cols[SleepStage.rem],
         cols[SleepStage.light],
+        cols[SleepStage.rem],
         cols[SleepStage.awake],
       ]);
       // All 472 staged minutes divide the earned 442/480-lap sweep.
       expect([for (final a in ring.arcs) a.fraction], [
         closeTo(442 / 480 * 70 / 472, 1e-9),
-        closeTo(442 / 480 * 95 / 472, 1e-9),
         closeTo(442 / 480 * 277 / 472, 1e-9),
+        closeTo(442 / 480 * 95 / 472, 1e-9),
         closeTo(442 / 480 * 30 / 472, 1e-9),
       ]);
       expect(ring.arcs.fold<double>(0, (s, a) => s + a.fraction),

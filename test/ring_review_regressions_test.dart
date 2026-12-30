@@ -133,6 +133,17 @@ void main() {
     });
   });
 
+  test('a quarter of an hour awake is awake\'s colour, not a mix', () {
+    // 14 min awake in a 439 min night of a 468 min need came to rest halfway
+    // between two stages, as grey.
+    const k = 439 / 468 / 453;
+    final drawn = shortTail(const [
+      RingArc(C.sleepLight, 439 * k),
+      RingArc(C.sleepAwake, 14 * k),
+    ]);
+    expect(drawn.last.color, C.sleepAwake);
+  });
+
   testWidgets('a shrink trace keeps the colour a short tail was drawn in',
       (t) async {
     Future<void> show(num sleep, SleepStageMin stages) =>

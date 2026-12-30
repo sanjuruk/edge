@@ -48,12 +48,19 @@ class C {
   static const pink = Color(0xFFEC4899);
   static const indigo = Color(0xFF6366F1);
 
-  /// Two light blues the ramps need and nothing else does: the light-sleep
-  /// lane sits between REM and deep, and zone 1 sits below `blue`. They live
+  /// Two light blues: `sky` for a second series or a plan, and zone 1's,
+  /// which sits below `blue`. They live
   /// here rather than inside the painters because a palette that is partly in
   /// theme.dart and partly in charts.dart is two palettes.
   static const sky = Color(0xFF7DD3FC);
   static const blueSoft = Color(0xFF93C5FD);
+
+  /// The sleep stages, and only those: one family of blues from deep to REM,
+  /// and one warm colour for awake. Drawn as they are in both themes.
+  static const sleepDeep = Color(0xFF4C66EE);
+  static const sleepLight = Color(0xFF4E9CF8);
+  static const sleepRem = Color(0xFF74D4F2);
+  static const sleepAwake = Color(0xFFFFB199);
 
   /// The route ramp, and only the route ramp.
   ///
@@ -119,7 +126,7 @@ class C {
   /// adding it here means it ships unverified.
   static const all = <Color>[
     green, greenD, blue, purple, orange, red, teal, yellow, pink, indigo,
-    sky, blueSoft,
+    sky, blueSoft, sleepDeep, sleepLight, sleepRem, sleepAwake,
     domHome, domSleep, domHealth, domFood, domMove, domMind,
   ];
 }
