@@ -4,7 +4,7 @@
 // Used by the Health HRV line, the two Workout bar charts and the month-grid
 // strips, which all share the same shape: `series` has one slot per calendar
 // day, the last slot is the caller's anchor day, a null slot is a day with nothing recorded. The
-// panel reads LATEST on the newest recorded day and SELECTED on the touched
+// panel reads Latest on the newest recorded day and Selected on the touched
 // one; a null day reads a dash, never a neighbour.
 import 'package:flutter/material.dart';
 
@@ -24,6 +24,7 @@ class SlotScrub extends StatefulWidget {
     required this.format,
     required this.builder,
     this.dayWord,
+    this.cell,
   });
 
   /// One slot per calendar day, oldest first, the last slot on [anchor].
@@ -46,6 +47,10 @@ class SlotScrub extends StatefulWidget {
 
   /// A recorded value as the panel and the slider say it.
   final String Function(double v) format;
+
+  /// The panel cell's own label and value, for a chart whose title is already
+  /// printed above the plot. Null uses [label] and [format].
+  final (String label, String Function(double v) format)? cell;
 
   /// The caller's own word for a slot (HRV calls its last slot "Last night"),
   /// or null to use the day name. The panel and the slider both use it.
@@ -91,7 +96,7 @@ class _SlotScrubState extends State<SlotScrub> {
     // No slots at all: nothing to read, so an empty reading.
     final shown = _n == 0 ? null : (_pick ?? latest).clamp(0, _n - 1);
     final v = shown == null ? null : s[shown];
-    // No slot has a value: LATEST would name a day with no reading.
+    // No slot has a value: Latest would name a day with no reading.
     final none = _pick == null && v == null;
     final panel = ChartPanel(
       time: none || shown == null ? null : _day(c, shown),
@@ -99,8 +104,10 @@ class _SlotScrubState extends State<SlotScrub> {
       scrubbed: _pick != null,
       color: widget.color,
       cells: [
-        ChartPanelCell(widget.label,
-            color: widget.color, value: v == null ? null : widget.format(v)),
+        ChartPanelCell(widget.cell?.$1 ?? widget.label,
+            color: widget.color,
+            value:
+                v == null ? null : (widget.cell?.$2 ?? widget.format)(v)),
       ],
     );
     Widget scrub(Widget plot) => _n < 2

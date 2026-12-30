@@ -55,12 +55,13 @@ import '../guides/help_entry.dart';
 import '../pairing/pair_help.dart';
 import '../screens/slot_scrub.dart';
 import '../activity/catalogue.dart';
-import '../activity/favorites.dart' show FavoriteStarButton;
+import '../activity/favorites.dart' show FavoriteStarButton, startActivities;
 import '../activity/live.dart';
 import '../activity/picker.dart' show ActivityPicker, ActivityRow;
 import '../activity/poster.dart'
     show PosterCard, PosterFormat, PosterStatRow, kPosterMapH, kPosterMapW;
 import '../activity/setup.dart' show ActivitySetup;
+import '../activity/start_row.dart' show StartRow;
 import '../activity/tiles.dart';
 import '../pairing/whoop_firmware_warning.dart';
 import '../activity/share.dart' show ShareSheet, shareOrigin;
@@ -1034,6 +1035,9 @@ Map<String, Widget> extraCases() => {
       ),
       'plan_row': const PlanRow(
           LucideIcons.footprints, C.green, 'Steps to go', '3,158'),
+      'disclosure': const Disclosure('What moved your Recovery', [
+        Text('HRV is above your usual.'),
+      ]),
       'row_group': const RowGroup([
         MetricRow('Steps', '6,842'),
         MetricRow('Active energy', '486', unit: 'kcal'),
@@ -1950,11 +1954,6 @@ Map<String, Widget> _listCases() => {
         SizedBox(height: S.x3),
         TierRow(SourceTier.beatToBeat),
       ]),
-      'workout_quick_tile': WorkoutQuickTile(
-        const Activity('Weight training', LucideIcons.dumbbell,
-            C.purple, Track.sets, 6.0),
-        () {},
-      ),
       'activity_row': Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4),
         child: Column(children: [
@@ -1987,6 +1986,7 @@ Map<String, Widget> _listCases() => {
           ],
         ),
       ),
+      'start_row': StartRow(startActivities(), onPick: (_) {}, onMore: () {}),
       'legend': const Surface(
         child: Legend([
           ('Deep', C.indigo),

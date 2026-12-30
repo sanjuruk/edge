@@ -622,4 +622,28 @@ void main() {
     );
     expect(find.text('Could not load activities. Try again.'), findsOneWidget);
   });
+
+  testWidgets('a proposal names its day once, and both when it crosses midnight',
+      (t) async {
+    Future<void> card(DateTime from, DateTime to) => t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Scaffold(
+            body: ActivityProposalCard(
+              suggestion: ActivitySuggestion(
+                id: 'x',
+                kind: ActivityKind.workout,
+                startTs: from.millisecondsSinceEpoch ~/ 1000,
+                endTs: to.millisecondsSinceEpoch ~/ 1000,
+                revision: 0,
+                details: const {},
+              ),
+            ),
+          ),
+        ));
+    await card(DateTime(2026, 5, 4, 17, 30), DateTime(2026, 5, 4, 18, 10));
+    expect(find.text('Mon, May 4 5:30 PM – 6:10 PM'), findsOneWidget);
+    await card(DateTime(2026, 5, 4, 23, 30), DateTime(2026, 5, 5, 0, 10));
+    expect(
+        find.text('Mon, May 4 11:30 PM – Tue, May 5 12:10 AM'), findsOneWidget);
+  });
 }

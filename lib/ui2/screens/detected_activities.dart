@@ -539,9 +539,8 @@ class _NapAutoLogRowState extends State<NapAutoLogRow> {
         LucideIcons.moon,
         l?.napAutoLogTitle ?? 'Log clear naps automatically',
         sub: l?.napAutoLogSub ??
-            'A detected nap with strong evidence is added without asking. '
-                'You can still edit or remove it',
-        value: on ? (l?.stateOn ?? 'On') : (l?.stateOff ?? 'Off'),
+            'You can still edit or remove them',
+        toggle: on,
         chevron: false,
         onTap: () => _toggle(c, on),
       ),
@@ -770,8 +769,11 @@ class ActivityProposalCard extends StatelessWidget {
     );
     final end = DateTime.fromMillisecondsSinceEpoch(suggestion.endTs * 1000);
     final material = MaterialLocalizations.of(c);
+    String time(DateTime value) => material.formatTimeOfDay(
+        TimeOfDay.fromDateTime(value),
+        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(c));
     String when(DateTime value) =>
-        '${material.formatMediumDate(value)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(value), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(c))}';
+        '${material.formatMediumDate(value)} ${time(value)}';
     return Surface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -801,7 +803,7 @@ class ActivityProposalCard extends StatelessWidget {
           ),
           const SizedBox(height: S.x2),
           Text(
-            '${when(start)} – ${when(end)}',
+            '${when(start)} – ${DateUtils.isSameDay(start, end) ? time(end) : when(end)}',
             style: F.body.copyWith(color: p.ink2),
           ),
           Text(
@@ -832,7 +834,7 @@ class ActivityProposalCard extends StatelessWidget {
           ],
           const SizedBox(height: S.x3),
           Wrap(
-            spacing: S.x4,
+            spacing: S.x5,
             runSpacing: S.x2,
             children: [
               _action(c, l?.activityConfirm ?? 'Confirm', onConfirm, accent),
@@ -873,14 +875,11 @@ class ActivityProposalCard extends StatelessWidget {
     Color accent,
   ) => Pressable(
     onTap: tap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: S.x2),
-      child: Text(
-        label,
-        style: F.body.copyWith(
-          color: P.of(c).on(accent),
-          fontWeight: FontWeight.w600,
-        ),
+    child: Text(
+      label,
+      style: F.body.copyWith(
+        color: P.of(c).on(accent),
+        fontWeight: FontWeight.w600,
       ),
     ),
   );
@@ -889,16 +888,26 @@ class ActivityProposalCard extends StatelessWidget {
 /// How many detected [kind]s wait for an answer, kept current. The screens that
 /// lead to them show it; the answers themselves are on the screen that logs
 /// that kind. A failed read counts as none: the list itself says it failed.
-class PendingReview extends StatefulWidget {
+class PendingReview extends StatelessWidget {
   const PendingReview(this.kind, this.builder, {super.key});
   final ActivityKind kind;
   final Widget Function(BuildContext c, int n) builder;
+
   @override
-  State<PendingReview> createState() => _PendingReviewState();
+  Widget build(BuildContext c) => PendingItems((c, items) =>
+      builder(c, items.where((s) => s.kind == kind).length));
 }
 
-class _PendingReviewState extends State<PendingReview> with RevisionReload {
-  int _n = 0;
+/// Everything the band found that waits for an answer, newest first.
+class PendingItems extends StatefulWidget {
+  const PendingItems(this.builder, {super.key});
+  final Widget Function(BuildContext c, List<ActivitySuggestion> items) builder;
+  @override
+  State<PendingItems> createState() => _PendingItemsState();
+}
+
+class _PendingItemsState extends State<PendingItems> with RevisionReload {
+  List<ActivitySuggestion> _items = const [];
 
   @override
   void initState() {
@@ -909,16 +918,41 @@ class _PendingReviewState extends State<PendingReview> with RevisionReload {
   @override
   Future<void> reload() async {
     final t = beginRead(#pending);
-    var n = 0;
+    var items = const <ActivitySuggestion>[];
     try {
-      final items = await repoOf(context)?.pendingActivities();
-      n = items?.where((s) => s.kind == widget.kind).length ?? 0;
+      items = await repoOf(context)?.pendingActivities() ?? items;
     } catch (_) {/* none to show */}
-    if (stillNewest(#pending, t) && n != _n) setState(() => _n = n);
+    if (!stillNewest(#pending, t) || (items.isEmpty && _items.isEmpty)) return;
+    setState(() => _items = items);
   }
 
   @override
-  Widget build(BuildContext c) => widget.builder(c, _n);
+  Widget build(BuildContext c) => widget.builder(c, _items);
+}
+
+/// The quiet door to [DetectedActivitiesScreen], beside a section's title. It
+/// is always there; the dot only while something waits.
+class DetectedButton extends StatelessWidget {
+  const DetectedButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext c) => PendingItems((c, waiting) {
+        final title =
+            AppLocalizations.of(c)?.activityReviewTitle ?? 'Detected activities';
+        return Pressable(
+          onTap: onTap,
+          semanticLabel: waiting.isEmpty
+              ? title
+              : '$title, ${reviewText(c, waiting.length)}',
+          child: Stack(clipBehavior: Clip.none, children: [
+            Icon(LucideIcons.watch, size: 20, color: P.of(c).ink2),
+            if (waiting.isNotEmpty)
+              const PositionedDirectional(
+                  top: -3, end: -5, child: ReviewDot()),
+          ]),
+        );
+      });
 }
 
 /// "1 to review", or nothing.

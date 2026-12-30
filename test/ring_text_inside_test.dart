@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/models/metric.dart';
+import 'package:openstrap_edge/ui2/activity/day_strain.dart';
 import 'package:openstrap_edge/stress/breath_phases.dart' show BreathPhaseKind;
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/skeleton/shown.dart' show Figure;
@@ -104,6 +105,24 @@ void main() {
       }
     });
   }
+
+  testWidgets('Day strain: the number in the ring, "of 21" under it', (t) async {
+    for (final scale in _scales) {
+      for (final strain in [0.4, 9.4, 13.1, 20.9]) {
+        await _show(
+            t, DayStrainDetail(data: DayStrainData(strain: strain)), scale);
+        final ring = Rect.fromCircle(
+            center: t.getCenter(find.byType(RingFigure)), radius: 75);
+        final number = t.getRect(find.descendant(
+            of: find.byType(RingFigure), matching: find.byType(Text)));
+        expect(_reach(number, ring), lessThan(75 - 14),
+            reason: '$strain at $scale');
+        expect(t.getRect(find.text('of 21')).top,
+            greaterThanOrEqualTo(ring.bottom),
+            reason: '$strain at $scale');
+      }
+    }
+  });
 
   testWidgets('the smaller rings: a coach gauge and the step goal', (t) async {
     for (final scale in _scales) {

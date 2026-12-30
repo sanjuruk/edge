@@ -476,7 +476,7 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
                     'Zone edges are percentages of a maximum heart rate, and '
                         'without your age there is nothing to take a percentage of.')
                 : (l?.activityZonesNoZonesDefaultBody ??
-                    'Nothing recorded says why there are no zone edges yet.')),
+                    'No reason was recorded.')),
         fix: noAge ? (l?.activityZonesAddAgeFix ?? 'Add your age in Profile') : '',
         onFix: noAge
             ? () async {
@@ -572,7 +572,7 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
             'From the highest heart rate we’ve seen ($max). After ${d.restingMinDays} nights of resting rate (you have ${d.restingDays}), that joins in too.';
       case 'tanaka':
         return l?.activityZonesAnchorTanaka(max ?? 0) ??
-            'From $max bpm, estimated from your age, so it can be 20 bpm out. The zones move once the band sees a hard enough session.';
+            'From $max bpm, estimated from your age. It can be 20 bpm out until the band sees a hard session.';
       case 'entered':
         return zonesWhy(d.source, max, l);
       case 'manual':

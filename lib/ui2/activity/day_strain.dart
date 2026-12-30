@@ -30,8 +30,8 @@ import '../../models/metric.dart' show whyFromNote;
 import '../../state/clock_format.dart' show dayAxisLabels;
 import '../screens/coach.dart' show AskCoachRow;
 import '../screens/detail_load.dart';
-import '../screens/home_screen.dart' show asOfText;
-import '../screens/metric_detail.dart' show dayNavRow, detailScaffold;
+import '../screens/home_screen.dart' show asOfText, hm;
+import '../screens/metric_detail.dart' show MetricDetail, dayNavRow, detailLinkRow, detailScaffold;
 import '../ui2.dart';
 import 'catalogue.dart' show zonesWhy;
 import 'zones.dart' show ZonesDetail;
@@ -273,7 +273,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
   // which the mask keeps, and a placeholder length would read as a reading.
   @override
   DayStrainData shape(DayStrainData? last) =>
-      DayStrainData(day: DateTime.now(), curve: const [0, 0]);
+      DayStrainData(day: DateTime.now(), curve: const [0, 0], strain: 0);
 
   @override
   Widget detail(BuildContext c, DayStrainData? value) {
@@ -306,9 +306,23 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
           )
         else
           detailBody(c, (d) => [
+            if (d.strain != null) ...[
+              _score(p, l, d.strain!),
+              const SizedBox(height: S.x3),
+            ],
             ..._trace(p, l, d),
-            _askCoach(l, d),
             ..._zones(p, l, d),
+            const SizedBox(height: S.x3),
+            // Every other score page shows its history. This one is about one
+            // day, so the history is a door.
+            detailLinkRow(
+                c,
+                LucideIcons.chartColumn,
+                l?.dayStrainHistory ?? 'Strain history',
+                l?.dayStrainHistorySub ?? 'Your days against your usual',
+                () => Navigator.of(c).push(MaterialPageRoute<void>(
+                    builder: (_) => const MetricDetail('strain')))),
+            _askCoach(l, d),
             Section(l?.dayStrainInputsSection ?? 'What this is made of',
                 _inputs(p, l, d)),
           ]),
@@ -324,13 +338,44 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
       return AskCoachRow(
           l?.askCoachStrain ?? 'How much more should I do today?');
     }
-    final on = displayDay(day, l);
+    final on = displayDay(day, l, weekday: true);
     return AskCoachRow(
         l?.askCoachStrainDay(on) ??
             'How was my strain on $on against my usual?');
   }
 
-  // ── the curve, and only then the number ────────────────────────────────────
+  /// The day's score, in the ring Recovery leads with.
+  Widget _score(P p, AppLocalizations? l, double strain) {
+    return Surface(
+        child: Column(children: [
+          SizedBox.square(
+            dimension: 150,
+            child: Stack(alignment: Alignment.center, children: [
+              CustomPaint(
+                size: const Size.square(150),
+                painter: Ring((strain / 21).clamp(0, 1), p.mark(C.purple),
+                    p.track,
+                    stroke: 14,
+                    t: animate(context, 1),
+                    solid: true,
+                    background: p.card),
+              ),
+              RingFigure(
+                size: 150,
+                stroke: 14,
+                child: Figure(displayFixed(strain, 1),
+                    style: F.n48.copyWith(color: p.ink)),
+              ),
+            ]),
+          ),
+          const SizedBox(height: S.x2),
+          Text(l?.homeStrainOf21 ?? 'of 21',
+              style: F.cap.copyWith(color: p.ink3)),
+        ]),
+      );
+  }
+
+  // ── the curve ────────────────────────────────────
   List<Widget> _trace(P p, AppLocalizations? l, DayStrainData d) {
     if (!d.hasCurve) {
       // THE BUNDLE'S REASON, or none. This card used to state one — "it needs a
@@ -360,10 +405,8 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
           s == null
               ? why ??
                   (l?.dayStrainNoReasonBody ??
-                      'There is no strain for this day.')
-              : (l?.dayStrainScoredNoTraceBody(displayFixed(s, 1)) ??
-                  'The day strain is ${displayFixed(s, 1)}. There is no '
-                      'minute-by-minute chart for it.'),
+                      'No reason was recorded.')
+              : '',
           fix: (s == null && !saw)
               ? (l?.dayStrainWearBandFix ?? 'Wear your device through the day')
               : '',
@@ -387,19 +430,16 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
             xLabels: dayAxisLabels(),
             series: d.curve,
             footnote: l?.dayStrainChartFootnote(drawn) ??
-                'Effort above your usual waking pace. It can ease later if you slow back toward that pace. From $drawn recorded waking minutes.',
+                'Effort above your usual waking pace, over $drawn recorded minutes.',
             child: CustomPaint(
               size: Size.infinite,
               painter: LineChart(d.curve, p.on(C.purple),
                   axis: axis, t: animate(context, 1)),
             ),
           ),
-          if (d.strain != null || d.peakHr != null || d.wornMin != null) ...[
+          if (d.peakHr != null || d.wornMin != null) ...[
             const SizedBox(height: S.x4),
             InlineMetrics([
-              if (d.strain != null)
-                (l?.dayStrainTitle ?? 'Day strain', displayFixed(d.strain!, 1),
-                    C.purple),
               if (d.peakHr != null)
                 (l?.dayStrainPeakHr ?? 'Peak HR', '${d.peakHr} ${l?.activityZonesBpmUnit ?? 'bpm'}', C.red),
               if (d.wornMin != null)
@@ -411,8 +451,8 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
                       : (l?.dayStrainWornAsOf(
                               asOfText(d.wearAsOf!, d.shownDay, l)) ??
                           'Worn as of ${asOfText(d.wearAsOf!, d.shownDay, l)}'),
-                  '${d.wornMin} ${l?.wearableUnitMin ?? 'min'}',
-                  C.teal,
+                  hm(d.wornMin),
+                  C.blue,
                 ),
             ]),
           ],
@@ -447,7 +487,6 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
           child: ZoneRows(
             [for (final v in z) v.toDouble()],
             lowerBpm: d.zoneLowerBpm,
-            title: l?.dayStrainZonesChartTitle ?? 'Time in zones',
             // TS-03/TS-04 — the edges, and where THIS day's came from. Stated
             // per day, not as a standing hedge: the same screen tomorrow can be
             // banded on a measured ceiling, and a footnote that still said
@@ -476,15 +515,15 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
       child: Text(
         [
           l?.dayStrainInputsBase ??
-              'How hard your heart worked while awake, by minutes in each heart-rate zone, on a 0–21 scale.',
+              'How hard your heart worked while awake, from 0 to 21.',
           if (max != null && d.maxHrEntered)
             l?.dayStrainInputsMaxHrEntered(max.round()) ??
-                'Strain uses the maximum heart rate you entered, '
+                'It uses the maximum heart rate you entered, '
                     '${max.round()} bpm.'
           else if (max != null)
             l?.dayStrainInputsMaxHr(max.round()) ??
-                'It assumes a maximum of ${max.round()} bpm, estimated '
-                    'from your age, not measured.',
+                'It uses a maximum of ${max.round()} bpm, estimated from your '
+                    'age, not measured.',
           // Said out loud because the zone bar above can now be banded on a
           // MEASURED ceiling while this number is still the age estimate, and
           // two different ceilings on one screen with nothing saying so is
@@ -495,8 +534,8 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
             l?.dayStrainInputsMeasuredCeilingNote ??
                 'The zone bar uses your measured maximum. Strain uses the estimate.',
           l?.dayStrainInputsRhrAnchor ??
-              'The other anchor is your resting heart rate from the night before, '
-                  'so a night the band missed moves the whole day.',
+              'It also uses your resting heart rate from the night before, '
+                  'so a missed night changes it.',
         ].join(' '),
         style: F.cap.copyWith(color: p.ink3, height: 1.5),
       ),

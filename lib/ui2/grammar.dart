@@ -68,7 +68,8 @@ class Pressable extends StatefulWidget {
   final VoidCallback? onTap;
 
   /// Screen-reader label. Required for anything whose child is not plain text
-  /// (an icon-only control), optional otherwise.
+  /// (an icon-only control). Leave it out where the child's own words say it:
+  /// both are read, so "Save" was spoken twice.
   final String? semanticLabel;
 
   /// Runs again and again while the finger stays down (a stepper), until it
@@ -880,7 +881,10 @@ class Surface extends StatelessWidget {
         width: double.infinity,
         padding: pad,
         decoration: BoxDecoration(
-          color: color ?? p.card,
+          // A see-through tint would let the shadow under it muddy the color.
+          color: elevation > 0
+              ? Color.alphaBlend(color ?? p.card, p.card)
+              : color ?? p.card,
           borderRadius: R.rLg,
           boxShadow: p.el(elevation),
         ),
@@ -914,12 +918,16 @@ class Section extends StatelessWidget {
   final Widget child;
   final VoidCallback? onAction;
 
+  /// A small control before [action].
+  final Widget? beside;
+
   const Section(
     this.title,
     this.child, {
     super.key,
     this.action,
     this.onAction,
+    this.beside,
     this.wrapTitle = false,
   });
 
@@ -928,55 +936,68 @@ class Section extends StatelessWidget {
 
   Widget _section(BuildContext c) {
     final p = P.of(c);
+    final large = bigText(c);
+    final heading = Text(
+      title,
+      style: F.head.copyWith(color: p.ink),
+      maxLines: wrapTitle ? null : 2,
+      overflow: wrapTitle ? TextOverflow.visible : TextOverflow.ellipsis,
+    );
+    final link = action == null
+        ? null
+        : Pressable(
+            onTap: onAction,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: large ? 0 : S.x2),
+              child: Text(
+                action!,
+                style: F.cap.copyWith(
+                  color: p.tint,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: large ? 3 : 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(S.x1, S.x5, S.x1, S.x2),
-          child: LayoutBuilder(builder: (c, box) => Row(
-            // spaceBetween owns the gap, so the action sits on the right edge
-            // however short the title is. Previously the title was Expanded
-            // and the action Flexible — both default to flex: 1, so they split
-            // the row 50/50 and the action started at the midpoint instead of
-            // being anchored. Making the action a plain child fixes the anchor
-            // but overflows on a long title, so the TITLE is the half that
-            // gives: Flexible, two lines, ellipsised.
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  title,
-                  style: F.head.copyWith(color: p.ink),
-                  maxLines: wrapTitle ? null : 2,
-                  overflow: wrapTitle
-                      ? TextOverflow.visible
-                      : TextOverflow.ellipsis,
+          // Large text puts the action under the title: side by side, one of
+          // them was cut.
+          child: large
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    heading,
+                    if (beside case final beside?)
+                      Row(children: [
+                        beside,
+                        const SizedBox(width: S.x3),
+                        if (link != null) Flexible(child: link),
+                      ])
+                    else
+                      ?link,
+                  ],
+                )
+              // spaceBetween owns the gap, so the action sits on the right edge
+              // however short the title is. The TITLE is the half that gives:
+              // Flexible, two lines, ellipsised.
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(child: heading),
+                    if (beside case final beside?)
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        beside,
+                        ?link,
+                      ])
+                    else if (link != null)
+                      Flexible(child: link),
+                  ],
                 ),
-              ),
-              if (action != null)
-                // Not flex: two flex halves capped the title at 50% even
-                // beside a short action.
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                      maxWidth: box.maxWidth * .45),
-                  child: Pressable(
-                    onTap: onAction,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: S.x2),
-                      child: Text(
-                        action!,
-                        style: F.cap.copyWith(
-                          color: p.tint,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          )),
         ),
         child,
       ],
@@ -3334,6 +3355,45 @@ class BigButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Details most people never need: one quiet line that opens in place.
+class Disclosure extends StatefulWidget {
+  final String label;
+  final List<Widget> children;
+  const Disclosure(this.label, this.children, {super.key});
+
+  @override
+  State<Disclosure> createState() => _DisclosureState();
+}
+
+class _DisclosureState extends State<Disclosure> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Semantics(
+        expanded: _open,
+        child: Pressable(
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: S.x3),
+            child: Row(children: [
+              Expanded(
+                child:
+                    Text(widget.label, style: F.body.copyWith(color: p.ink2)),
+              ),
+              Icon(_open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                  size: 18, color: p.ink3),
+            ]),
+          ),
+        ),
+      ),
+      if (_open) ...widget.children,
+    ]);
   }
 }
 

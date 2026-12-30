@@ -43,7 +43,6 @@ import 'ui2/screens/health_screen.dart';
 import 'ui2/screens/home_screen.dart';
 import 'ui2/screens/journal_compose.dart';
 import 'ui2/screens/log_workout.dart';
-import 'models/activity_suggestion.dart' show ActivityKind;
 import 'ui2/screens/detected_activities.dart';
 import 'ui2/screens/nutrition_screen.dart';
 import 'ui2/screens/sleep_screen.dart';
@@ -793,9 +792,12 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
     final live = context.select<AppState, bool>((a) => a.activeWorkout != null);
     final guiding = context
         .select<GuideRunner?, bool>((g) => g?.activeRun != null);
-    return PendingReview(ActivityKind.workout, (context, n) => AppShell(
+    return PendingItems((context, waiting) => AppShell(
       glass: GlassBar.available && !guiding,
-      waiting: {if (n > 0) ShellDomain.activity: reviewText(context, n)},
+      waiting: {
+        if (waiting.isNotEmpty)
+          ShellDomain.activity: reviewText(context, waiting.length),
+      },
       ask: (
         label: askLabel(context),
         onTap: (_) => openCoach(context),
@@ -890,8 +892,10 @@ class _LiveSessionBar extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
+    final l = AppLocalizations.of(c);
     final app = c.read<AppState>();
     final a = _activityFor(app);
+    final running = l?.shellSessionRunning ?? 'Session running';
     // A session the app is holding but this build cannot draw — an older
     // build's type key, say. Never nothing: the bar is the ONLY control that
     // can end an open session, and hiding it left the workout open forever
@@ -904,14 +908,15 @@ class _LiveSessionBar extends StatelessWidget {
           border: Border(top: BorderSide(color: p.line)),
         ),
         child: Pressable(
-          semanticLabel: 'Finish the session that is still running',
           onTap: () => app.stopWorkout(),
           child: Padding(
             padding:
                 const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
             child: Row(children: [
               Expanded(
-                child: Text('Session running — tap to finish',
+                child: Text(
+                    l?.shellSessionFinish ??
+                        'Session running. Tap to finish',
                     style: F.body.copyWith(color: p.ink)),
               ),
               Icon(LucideIcons.square, size: 18, color: p.ink3),
@@ -926,7 +931,7 @@ class _LiveSessionBar extends StatelessWidget {
         border: Border(top: BorderSide(color: p.line)),
       ),
       child: Pressable(
-        semanticLabel: 'Back to your ${a.name.toLowerCase()} session',
+        semanticLabel: '${a.displayName(c)}. $running',
         onTap: () => _resume(c),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -944,12 +949,12 @@ class _LiveSessionBar extends StatelessWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(a.name,
+                    Text(a.displayName(c),
                         style: F.body.copyWith(
                             color: p.ink, fontWeight: FontWeight.w600),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
-                    Text('Session running',
+                    Text(running,
                         style: F.over.copyWith(color: p.ink3)),
                   ]),
             ),

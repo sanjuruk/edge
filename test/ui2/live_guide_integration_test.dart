@@ -169,11 +169,11 @@ void main() { setUpAll(() async { sqfliteFfiInit(); databaseFactory = databaseFa
     testWidgets('start from Help selects the Activity tab; tapping the real "start a session" card opens the real picker and the run advances', (t) async {
       // why: a second guide, another tab, a pushed route that is not a detail screen.
       final app = await pumpLiveGuideApp(t); await _startFromHelp(t, app, 'start-workout'); final l = _l(t);
-      expect(find.byType(WorkoutScreen), findsOneWidget); expect(_step(app), 0); expect(_caption(t), _plain(l.guideStartStep1(l.tabActivity, l.workoutStartSessionLabel)));
-      // The StartCard is edge to edge; growing its outline must not draw offscreen.
+      expect(find.byType(WorkoutScreen), findsOneWidget); expect(_step(app), 0); expect(_caption(t), _plain(l.guideStartStep1(l.tabActivity, l.workoutStartMore)));
+      // Growing the start card's outline must not draw offscreen.
       final outline = t.getRect(liveGuideFocus); expect(outline.left, greaterThanOrEqualTo(0));
       expect(outline.right, lessThanOrEqualTo(390)); expect(outline.top, greaterThanOrEqualTo(0));
-      expect(outline.bottom, lessThanOrEqualTo(844)); await t.tap(_label(l.workoutStartSessionLabel)); await _reveal(t);
+      expect(outline.bottom, lessThanOrEqualTo(844)); await t.tap(_label(l.workoutStartMore)); await _reveal(t);
       expect(_step(app), 1); expect(_caption(t), _plain(l.guideStartStep2(l.activityPickerSearchLabel))); }); }); group('guide #8 log a past workout', () {
     testWidgets('History tab -> the "Log a past workout" row -> the real form', (t) async {
       // why: a third guide, with a sub-tab tap that changes the same screen (the later anchor appears).

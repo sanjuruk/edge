@@ -1,6 +1,6 @@
 // GUIDE #7: start and stop a workout.
 //
-//   Activity tab ("For you")  ->  the "START A SESSION" card  ->  "Choose
+//   Activity tab  ->  the "More" tile  ->  "Choose
 //   activity": search or tap one  ->  the setup screen's "Start"  ->  the live
 //   screen's red square ("Finish session", an icon with only a semantics label)
 //   ->  the summary.
@@ -17,7 +17,7 @@ import 'guide_copy.dart';
 import 'guide_labels.dart';
 import 'guide_target.dart';
 
-final _startCard = GuideTarget.label(ScreenLabel.workoutStartSessionLabel);
+final _startCard = GuideTarget.label(ScreenLabel.workoutStartMore);
 final _search = GuideTarget.label(ScreenLabel.activityPickerSearchLabel);
 final _start = GuideTarget.label(ScreenLabel.activitySetupStart);
 // A strength session shows Finish once it is paused.

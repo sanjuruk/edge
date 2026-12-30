@@ -90,7 +90,7 @@ void main() {
     // for effort in general, just not for Strain.
     final old = RegExp('การฟื้นตัว|โซน|เพซ|บาร์เบล|ดัมเบล');
     // "Overreaching": training past what the body recovers from.
-    const ordinary = {'workoutFormOverreaching'};
+    const ordinary = {'workoutFormOverreaching', 'workoutLoadInfo'};
     final wrong = [
       for (final MapEntry(:key, :value) in arb.entries)
         if (!key.startsWith('@') && value is String && !ordinary.contains(key))

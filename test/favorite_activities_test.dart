@@ -137,33 +137,6 @@ void main() {
       expect(toggleFavoriteKey(['Walking'], 'walking'), isEmpty);
       expect(toggleFavoriteKey(keys, ''), ['walking', 'running']);
     });
-
-    test('forYouQuickActivities puts favorites first and pads up to 3', () {
-      final walking = activityByName('walking')!;
-      final cycling = activityByName('cycling')!;
-      final yoga = activityByName('yoga')!;
-      final hiking = activityByName('hiking')!;
-      final swimming = activityByName('swimming')!;
-
-      expect(
-        forYouQuickActivities(const []).map((a) => a.typeKey).toList(),
-        ['running', 'weight_training', 'cycling'],
-      );
-      expect(
-        forYouQuickActivities([walking]).map((a) => a.typeKey).toList(),
-        ['walking', 'running', 'weight_training'],
-      );
-      expect(
-        forYouQuickActivities([cycling]).map((a) => a.typeKey).toList(),
-        ['cycling', 'running', 'weight_training'],
-      );
-      expect(
-        forYouQuickActivities([walking, yoga, hiking, swimming])
-            .map((a) => a.typeKey)
-            .toList(),
-        ['walking', 'yoga', 'hiking'],
-      );
-    });
   });
 
   group('FavoriteActivities store', () {
@@ -457,35 +430,9 @@ void main() {
     });
   });
 
-  group('WorkoutScreen favorites and backup restore', () {
+  group('favorites and backup restore', () {
     testWidgets(
-        'For you puts favorites first padded to 3',
-        (t) async {
-      t.view.physicalSize = const Size(390 * 3, 2400 * 3);
-      t.view.devicePixelRatio = 3;
-      addTearDown(t.view.reset);
-
-      final app = AppState.forTesting();
-      addTearDown(app.dispose);
-      app.repo = _EmptyRepo();
-
-      await t.pumpWidget(_workoutApp(app));
-      await t.pumpAndSettle();
-
-      List<String> quickTileNames() => t
-          .widgetList<WorkoutQuickTile>(find.byType(WorkoutQuickTile))
-          .map((w) => w.a.name)
-          .toList();
-
-      expect(quickTileNames(), ['Running', 'Weight training', 'Cycling']);
-
-      await FavoriteActivities.instance.toggle(activityByName('walking')!);
-      await t.pumpAndSettle();
-      expect(quickTileNames(), ['Walking', 'Running', 'Weight training']);
-    });
-
-    testWidgets(
-        'backup restore updates ordered favorites on an already-mounted WorkoutScreen',
+        'backup restore updates ordered favorites with the Activity tab mounted',
         (t) async {
       t.view.physicalSize = const Size(390 * 3, 2400 * 3);
       t.view.devicePixelRatio = 3;
@@ -515,22 +462,17 @@ void main() {
       for (var i = 0; i < 20; i++) {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
         await t.pump();
-        if (find.byType(WorkoutQuickTile).evaluate().isNotEmpty) break;
       }
 
-      List<String> quickTileNames() => t
-          .widgetList<WorkoutQuickTile>(find.byType(WorkoutQuickTile))
-          .map((w) => w.a.name)
-          .toList();
-
-      expect(quickTileNames(), ['Running', 'Weight training', 'Cycling']);
+      expect(FavoriteActivities.instance.keys, isEmpty);
 
       // Drive the real AppState backup-restore path so _adoptRestoredSettings
-      // itself is what notifies the mounted WorkoutScreen.
+      // itself is what reloads the favorites.
       await t.runAsync(() => app.importEdgeBackup(backupPath));
       await t.pump();
 
-      expect(quickTileNames(), ['Yoga', 'Walking', 'Running']);
+      expect(FavoriteActivities.instance.keys, ['yoga', 'walking']);
+      expect(t.takeException(), isNull);
     });
   });
 }

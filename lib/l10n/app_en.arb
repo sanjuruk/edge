@@ -1906,10 +1906,6 @@
   "@findingsLogDerivedNote": {
     "description": "Footnote on the Observations screen explaining findings are recomputed each time the screen opens"
   },
-  "startCardDefaultSub": "Pick one and go",
-  "@startCardDefaultSub": {
-    "description": "Default subline shown under the count on the Workout/Wellness start card, e.g. 'Pick one and go'"
-  },
   "monthGridCoverage": "{have} of {total} days",
   "@monthGridCoverage": {
     "description": "Month grid: coverage count above a metric strip, e.g. '23 of 30 days'.",
@@ -4633,6 +4629,14 @@
         "type": "String"
       }
     }
+  },
+  "supplementNothingCountedSteps": "Nothing counted steps this day.",
+  "@supplementNothingCountedSteps": {
+    "description": "Why a day has no step count."
+  },
+  "napsTooLittleRecorded": "Too little was recorded this day to tell naps from rest.",
+  "@napsTooLittleRecorded": {
+    "description": "Naps page: the detector could not judge the day because too little heart rate or movement was recorded."
   },
   "coachStarterAteYesterday": "What did I eat yesterday?",
   "@coachStarterAteYesterday": {
@@ -8875,10 +8879,6 @@
       }
     }
   },
-  "workoutTabForYou": "For you",
-  "@workoutTabForYou": {
-    "description": "Workout screen sub-tab label"
-  },
   "workoutTabActivities": "Activities",
   "@workoutTabActivities": {
     "description": "Workout screen sub-tab label"
@@ -8891,10 +8891,8 @@
   "@workoutStartSessionLabel": {
     "description": "Hero start card label on For You tab"
   },
-  "workoutActivitiesNoun": "activities",
-  "@workoutActivitiesNoun": {
-    "description": "Noun used beside the activity count on the start card"
-  },
+  "workoutStartMore": "More",
+  "@workoutStartMore": {"description": "Tile beside three activities on the Activity tab; opens the full list of activities to start."},
   "workoutThisWeek": "This week",
   "@workoutThisWeek": {
     "description": "Section header and stat label for the current week"
@@ -8927,10 +8925,6 @@
   "@workoutTonnageFootnotePartial": {
     "description": "Conditional clause inserted into the tonnage footnote when some sets had no weight"
   },
-  "workoutTonnageFootnoteOutro": "Don't compare totals between different exercises. Not counted in Strain or Recovery.",
-  "@workoutTonnageFootnoteOutro": {
-    "description": "Closing sentence of the tonnage chart footnote"
-  },
   "workoutOverreachHeadline": "Your last 7 days of load are {ratio}× your usual six weeks, and resting heart rate ran high on {nightsElevated} of {nightsConsidered} nights.",
   "@workoutOverreachHeadline": {
     "description": "Overreach coincidence card headline, ratio is a formatted decimal string",
@@ -8961,18 +8955,6 @@
   "workoutFitnessLabel": "fitness",
   "@workoutFitnessLabel": {
     "description": "Small caption under the CTL number on the load card"
-  },
-  "workoutDailyLoadTitle": "Heart effort by day",
-  "@workoutDailyLoadTitle": {
-    "description": "Chart title for daily TRIMP"
-  },
-  "workoutTrimpUnit": "points",
-  "@workoutTrimpUnit": {
-    "description": "Chart unit label, training-impulse acronym"
-  },
-  "workoutDailyLoadFootnoteIntro": "Minutes in each heart-rate zone, with harder zones counting more. No upper limit, unlike Strain (0–21). ",
-  "@workoutDailyLoadFootnoteIntro": {
-    "description": "First sentence of the daily load chart footnote"
   },
   "workoutDailyLoadAllDays": "Last seven days.",
   "@workoutDailyLoadAllDays": {
@@ -9090,7 +9072,7 @@
   "@workoutStartWorkoutFix": {
     "description": "Fix action label on the empty History state"
   },
-  "workoutTrackedLabel": "Tracked",
+  "workoutTrackedLabel": "Recorded here",
   "@workoutTrackedLabel": {
     "description": "Summary stat tile label, total sessions tracked"
   },
@@ -9238,10 +9220,6 @@
   "@workoutTimeInZonesTitle": {
     "description": "Chart title on the history row zone bar"
   },
-  "workoutFixTimesOnSessionLabel": "Fix the times on this session",
-  "@workoutFixTimesOnSessionLabel": {
-    "description": "Semantic label on the retime control of a history row"
-  },
   "workoutFixTimes": "Fix the times",
   "@workoutFixTimes": {
     "description": "Retime button text on a history row, and title of the retime screen"
@@ -9258,17 +9236,9 @@
   "@workoutCaloriesStatLabel": {
     "description": "Session stat row label for calories"
   },
-  "workoutNotCostedValue": "Not calculated",
-  "@workoutNotCostedValue": {
-    "description": "Session stat row value when calories were not estimated"
-  },
   "workoutMaxHrStatLabel": "Max HR",
   "@workoutMaxHrStatLabel": {
     "description": "Session stat row label for peak heart rate"
-  },
-  "workoutNoReadingValue": "No reading",
-  "@workoutNoReadingValue": {
-    "description": "Session stat row value when the band recorded nothing"
   },
   "workoutConfirmDeleteTitle": "Delete this {activity}?",
   "@workoutConfirmDeleteTitle": {
@@ -9551,18 +9521,9 @@
   "@dayStrainNoMinuteTraceTitle": {
     "description": "Status card title when a day has a strain score but no per-minute trace stored"
   },
-  "dayStrainNoReasonBody": "There is no strain for this day.",
+  "dayStrainNoReasonBody": "No reason was recorded.",
   "@dayStrainNoReasonBody": {
     "description": "Fallback body text when no strain trace exists and no reason was given by the backend"
-  },
-  "dayStrainScoredNoTraceBody": "The day strain is {strain}. There is no minute-by-minute chart for it.",
-  "@dayStrainScoredNoTraceBody": {
-    "description": "Body text when a day has a strain score but no per-minute curve stored",
-    "placeholders": {
-      "strain": {
-        "type": "String"
-      }
-    }
   },
   "dayStrainWearBandFix": "Wear your device through the day",
   "@dayStrainWearBandFix": {
@@ -9572,7 +9533,7 @@
   "@dayStrainChartTitle": {
     "description": "Chart title above the day's strain-over-time curve"
   },
-  "dayStrainChartFootnote": "Effort above your usual waking pace. It can ease later if you slow back toward that pace. From {drawn} recorded waking minutes.",
+  "dayStrainChartFootnote": "Effort above your usual waking pace, over {drawn} recorded minutes.",
   "@dayStrainChartFootnote": {
     "description": "Footnote under the strain curve chart explaining it tracks effort above baseline pace, not a raw accumulator, so it can dip",
     "placeholders": {
@@ -9606,10 +9567,6 @@
   "@dayStrainTimeInZonesSection": {
     "description": "Section header above the heart-rate zone bar for the day"
   },
-  "dayStrainZonesChartTitle": "Time in zones",
-  "@dayStrainZonesChartTitle": {
-    "description": "Chart title for the day's time-in-zones bar"
-  },
   "dayStrainZoneFootnoteKarvonen": "Zone edges span the gap between your measured resting heart rate and the highest we have seen ({maxHr} bpm). Both measured on you.",
   "@dayStrainZoneFootnoteKarvonen": {
     "description": "Footnote under the day's zone bar when both resting HR and ceiling are measured (karvonen)",
@@ -9619,7 +9576,7 @@
       }
     }
   },
-  "dayStrainZoneFootnoteObserved": "Zone edges are percentages of the highest heart rate we have seen ({maxHr} bpm) — measured, not estimated.",
+  "dayStrainZoneFootnoteObserved": "Based on the highest heart rate we have seen, {maxHr} bpm.",
   "@dayStrainZoneFootnoteObserved": {
     "description": "Footnote under the day's zone bar when only the ceiling is measured",
     "placeholders": {
@@ -9636,11 +9593,11 @@
   "@dayStrainInputsSection": {
     "description": "Section header above the paragraph explaining what the strain score is built from"
   },
-  "dayStrainInputsBase": "How hard your heart worked while awake, by minutes in each heart-rate zone, on a 0–21 scale.",
+  "dayStrainInputsBase": "How hard your heart worked while awake, from 0 to 21.",
   "@dayStrainInputsBase": {
     "description": "First sentence of the day strain 'what this is made of' explanation"
   },
-  "dayStrainInputsMaxHr": "It assumes a maximum of {maxHr} bpm, estimated from your age, not measured.",
+  "dayStrainInputsMaxHr": "It uses a maximum of {maxHr} bpm, estimated from your age, not measured.",
   "@dayStrainInputsMaxHr": {
     "description": "Sentence naming the assumed max heart rate the strain score was integrated against",
     "placeholders": {
@@ -9653,7 +9610,7 @@
   "@dayStrainInputsMeasuredCeilingNote": {
     "description": "Sentence noting the zone bar uses a different, measured ceiling than the strain score"
   },
-  "dayStrainInputsRhrAnchor": "The other anchor is your resting heart rate from the night before, so a night the band missed moves the whole day.",
+  "dayStrainInputsRhrAnchor": "It also uses your resting heart rate from the night before, so a missed night changes it.",
   "@dayStrainInputsRhrAnchor": {
     "description": "Sentence naming resting heart rate as the strain score's other anchor"
   },
@@ -9723,11 +9680,11 @@
   "@activityZonesNoAgeBody": {
     "description": "Explanation shown when zone edges are missing because the user's age is not set"
   },
-  "catalogueZonesWhy": "Zone edges are percentages of a maximum heart rate estimated from your age — not one measured on you.",
+  "catalogueZonesWhy": "Based on a maximum heart rate estimated from your age, not measured.",
   "@catalogueZonesWhy": {
     "description": "Shared footnote under the zone chart on the workout summary and day-strain screens, when the ceiling is a Tanaka age estimate rather than a measured one"
   },
-  "activityZonesNoZonesDefaultBody": "Nothing recorded says why there are no zone edges yet.",
+  "activityZonesNoZonesDefaultBody": "No reason was recorded.",
   "@activityZonesNoZonesDefaultBody": {
     "description": "Fallback explanation when zone edges are missing and no reason was given"
   },
@@ -9765,7 +9722,7 @@
       }
     }
   },
-  "activityZonesAnchorTanaka": "From {maxHr} bpm, estimated from your age, so it can be 20 bpm out. The zones move once the band sees a hard enough session.",
+  "activityZonesAnchorTanaka": "From {maxHr} bpm, estimated from your age. It can be 20 bpm out until the band sees a hard session.",
   "@activityZonesAnchorTanaka": {
     "description": "Explanation of how zone edges were built from an age-estimated maximum heart rate",
     "placeholders": {
@@ -9920,6 +9877,7 @@
   "@activitySummaryRpeHeadline": {
     "description": "Header of the TS-09 post-session effort rating card"
   },
+  "activitySummaryRpeBody": "How it felt to you. It can differ from the numbers above.",
   "activitySummaryRateEffort": "Rate this effort {n} of 10",
   "@activitySummaryRateEffort": {
     "description": "Semantic label on each of the 10 effort-rating tap targets",
@@ -13720,7 +13678,7 @@
   "@supplementNothingFromLastNightHas71866a": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementNothingRecordedSaysWhyThis97026a": "We don't know why this is missing.",
+  "supplementNothingRecordedSaysWhyThis97026a": "No reason was recorded.",
   "@supplementNothingRecordedSaysWhyThis97026a": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
@@ -13944,7 +13902,7 @@
   "@supplementThereIsNoScoredNight5d353d": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementTheseRecordingsAreNotStamped66b52f": "Not available for these recordings, because we don't know which strap made them.",
+  "supplementTheseRecordingsAreNotStamped66b52f": "We can't tell which band made these recordings.",
   "supplementNoCalibrationForThisDevice": "Not available for this device yet.",
   "@supplementTheseRecordingsAreNotStamped66b52f": {
     "description": "Presentation-only text for existing interface, exports or notifications."
@@ -14344,7 +14302,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "no sleep was scored for this day — resting HR is only ever measured over a sleep window, never over waking hours.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Baevsky Stress Index → 0–100; resting autonomic tension (PRV).",
   "presentationNoReadinessInputsPresentNeverImputed": "No overnight readings.",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "Calories are estimates based on your weight and on the activity, your heart rate, or both.",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "Based on the activity, your weight and your heart rate.",
   "presentationMood": "Mood",
   "presentationSleepQuality": "Sleep quality",
   "presentationHeightCm": "Height (cm)",
@@ -15376,18 +15334,6 @@
   "healthWellbeingTitle": "Mind, habits and medication",
   "@healthWellbeingTitle": {
     "description": "Health tab section with doors to mind, habits, medication and cycle."
-  },
-  "activityStepsFoodTitle": "Steps and food",
-  "@activityStepsFoodTitle": {
-    "description": "Activity tab section with doors to steps and nutrition."
-  },
-  "activityStepsSub": "Today and every day before it",
-  "@activityStepsSub": {
-    "description": "Activity tab: subtitle of the Steps door."
-  },
-  "activityNutritionSub": "Log food and see today's protein",
-  "@activityNutritionSub": {
-    "description": "Activity tab: subtitle of the Nutrition door."
   },
   "homeBackToToday": "Back to today",
   "@homeBackToToday": {
@@ -16803,7 +16749,7 @@
     "description": "Steps screen: appended when the paired band is a WHOOP 4.0 and it counted nothing that day, because it has no on-chip step counter"
   },
   "napAutoLogTitle": "Log clear naps automatically",
-  "napAutoLogSub": "A detected nap with strong evidence is added without asking. You can still edit or remove it",
+  "napAutoLogSub": "You can still edit or remove them",
   "napAutoLogSaveFailed": "That setting could not be saved. Try again.",
   "pairSearchDevices": "Search for devices",
   "pairPrimaryCannotBeSensor": "This is already your main band. It cannot also be paired as a workout sensor.",
@@ -18380,10 +18326,6 @@
   "@workoutZoneMinutesTileLabel": {
     "description": "Vitals only: Activity › History summary tile label under the total minutes in heart-rate zones over the last 7 days"
   },
-  "workoutTonnageFootnoteOutroNoScores": "Don't compare totals between different exercises.",
-  "@workoutTonnageFootnoteOutroNoScores": {
-    "description": "Vitals only: end of the Mechanical load chart footnote, without the mention of strain and recovery"
-  },
   "workoutLogPastBodyNoScores": "Enter the times yourself and it is measured from the heart rate recorded across them, like any other session.",
   "@workoutLogPastBodyNoScores": {
     "description": "Vitals only: body of the 'Did something the band missed?' card, saying measured instead of scored"
@@ -19659,8 +19601,6 @@
   "@historyImportsPartial": {"description": "Muted note on History when 12 months is selected: imported workouts may be incomplete, since only what has been synced from the health store shows."},
   "strengthProgressTitle": "Strength progress",
   "@strengthProgressTitle": {"description": "Title of the per-exercise strength history screen, and of the row that opens it."},
-  "strengthProgressSub": "History, volume and records for each exercise",
-  "@strengthProgressSub": {"description": "Line under that row."},
   "strengthProgressAction": "Progress",
   "@strengthProgressAction": {"description": "Link beside an exercise on a finished strength session; opens that exercise's history."},
   "strengthProgressFailed": "Could not read your sets.",
@@ -19825,7 +19765,6 @@
   "wellnessStayAwakeNoBand": "On, but the band is not connected. It cannot buzz until it reconnects.",
   "workoutAutoImportNeedsAccess": "Tap the refresh arrow once to allow access to {storeName}.",
   "@workoutAutoImportNeedsAccess": {"placeholders": {"storeName": {"type": "String"}}},
-  "workoutDayDoneLabel": "workout done",
   "metricDetailMoverBetter": "better",
   "@metricDetailMoverBetter": {"description": "Under a habit delta on metric detail: the change was in the good direction."},
   "metricDetailMoverWorse": "worse",
@@ -20887,6 +20826,14 @@
       }
     }
   },
+  "dayStrainHistory": "Strain history",
+  "@dayStrainHistory": {
+    "description": "Row that opens the strain history chart."
+  },
+  "dayStrainHistorySub": "Your days against your usual",
+  "@dayStrainHistorySub": {
+    "description": "Sub line of the strain history row."
+  },
   "sleepDetailBarExplainNights": "The bar is the middle half of your last {n} nights.",
   "@sleepDetailBarExplainNights": {
     "description": "Under the sleep comparisons: what the coloured bar is, and over how many nights (always 7 or more)",
@@ -20917,6 +20864,10 @@
   "homeOptionalToday": "Optional today",
   "@homeOptionalToday": {
     "description": "Beside the step goal on a day Recovery says to rest."
+  },
+  "workoutLoadInfo": "Fitness is your average heart effort over 42 days, and fatigue the same over 7 days. Form is fitness minus fatigue. Above +5 is fresh, +5 to −10 steady, −10 to −30 building, and below −30 overreaching.",
+  "@workoutLoadInfo": {
+    "description": "Info sheet on the Training load card: what fitness, fatigue and form are, and what each level of form is called. The level names match workoutFormFresh, Steady, Building and Overreaching."
   },
   "sleepDetailPctOfNeed": "{pct}% of the {need} you need",
   "@sleepDetailPctOfNeed": {
@@ -20977,5 +20928,46 @@
   "planSleepNeed": "Sleep need",
   "@planSleepNeed": {
     "description": "Row for tonight. The hours of sleep needed stand beside it."
+  },
+  "activityStrainToGo": "{left} to go to your aim of {aim}",
+  "@activityStrainToGo": {
+    "description": "Under the day's strain. {left} is how much strain is left to today's aim, {aim} the aim.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStrainPast": "Past your aim of {aim}",
+  "@activityStrainPast": {
+    "description": "Under the day's strain once it has reached today's aim.",
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activitySessions": "Sessions",
+  "@activitySessions": {
+    "description": "Heading over the most recent workouts on Activity."
+  },
+  "activityZoneMinutes": "Zone minutes",
+  "@activityZoneMinutes": {
+    "description": "Row on Activity: the minutes the heart spent in training zones today."
+  },
+  "usualSoFar": "So far today",
+  "@usualSoFar": {
+    "description": "Spoken for a daily total that is still growing, in place of \"below usual\"."
+  },
+  "shellSessionRunning": "Session running",
+  "@shellSessionRunning": {
+    "description": "Under the activity name on the bar that leads back to a workout in progress."
+  },
+  "shellSessionFinish": "Session running. Tap to finish",
+  "@shellSessionFinish": {
+    "description": "The bar for a workout in progress that this version cannot draw. A tap ends it."
   }
 }

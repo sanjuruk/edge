@@ -119,8 +119,10 @@ void main() { setUpAll(() => r2OpenDb('guide_r2_card.db')); tearDownAll(LocalDb.
   // WHY: W6 can hide when tests construct overlays themselves. The production runner survives exit/start and must discard the previous run's preference.
   // # catches: W6 storing dragged height on GuideRunner rather than its run.
   testWidgets('r2 production runner start drag exit start resets height', (t) async { final app = await pumpLiveGuideApp(t, size: r2Size);
-    try { final first = await app.runner.start(r2Guide('log-past-workout'), band: null) as GuideStarted;
-      await settleLiveGuide(t, frames: 18); final initial = _card(t); await _drag(t, const Offset(0, -140));
+    // The first start walks from Today to Activity and the card holds its place on the way, so both measured runs start on Activity.
+    try { await app.runner.start(r2Guide('log-past-workout'), band: null); await settleLiveGuide(t, frames: 18); app.runner.exit(); await settleLiveGuide(t);
+      final first = await app.runner.start(r2Guide('log-past-workout'), band: null) as GuideStarted;
+      await settleLiveGuide(t, frames: 18); final initial = _card(t); await _drag(t, const Offset(0, 140));
       expect(_card(t).top, isNot(closeTo(initial.top, 1)), reason: 'real drag set run preference'); app.runner.exit();
       await settleLiveGuide(t); expect(find.byKey(GuideStepCard.cardKey), findsNothing);
       final second = await app.runner.start(r2Guide('log-past-workout'), band: null) as GuideStarted; await settleLiveGuide(t, frames: 18);

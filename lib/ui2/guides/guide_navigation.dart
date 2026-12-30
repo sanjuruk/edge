@@ -93,7 +93,7 @@ const guideNavigationTree = <GuideNode, GuideDestination>{
   GuideNode.sleep: GuideDestination(GuideNode.today, ['SleepScreen', 'SleepDetail']),
   GuideNode.activity: GuideDestination(null, ['WorkoutScreen']),
   GuideNode.activityOverview: GuideDestination(GuideNode.activity),
-  GuideNode.activityHistory: GuideDestination(GuideNode.activity),
+  GuideNode.activityHistory: GuideDestination(GuideNode.activityOverview),
   GuideNode.health: GuideDestination(null, ['HealthScreen']),
   GuideNode.healthOverview: GuideDestination(GuideNode.health),
   GuideNode.healthExplore: GuideDestination(GuideNode.health),
@@ -214,7 +214,7 @@ class GuideNavigation {
   ];
 
   // CLAIM(guide-navigation-hops): each hop is an actual control, not a virtual
-  // container node [guide_r3_navigation_test]. Activity's sub-tabs are siblings.
+  // container node [guide_r3_navigation_test]. Health's sub-tabs are siblings.
   static List<GuideHop> route(GuideNode from, GuideNode to) {
     if (from == to) return const [];
     final up = _ancestors(from), down = _ancestors(to);
@@ -267,7 +267,7 @@ class GuideNavigation {
   /// pages whose selected branch changes independently of their root widget.
   static GuideNode? location(Element root, {bool includeOffstage = false}) {
     GuideNode? found;
-    var inActivity = false, inHealth = false;
+    var inHealth = false;
     for (final e in includeOffstage ? _mountedElements(root) : onstageElements(root)) {
       final w = e.widget;
       if (w is GuideLocation) return w.node;
@@ -283,12 +283,6 @@ class GuideNavigation {
           _ => GuideNode.metric,
         };
       }
-      if (w is SubTabs && inActivity) {
-        return [
-          GuideNode.activityOverview,
-          GuideNode.activityHistory,
-        ][w.index];
-      }
       if (w is SubTabs && inHealth) {
         return [
           GuideNode.healthOverview,
@@ -302,11 +296,9 @@ class GuideNavigation {
       final candidate = _screens[_typeName(w.runtimeType)];
       if (candidate != null) {
         found = candidate;
-        if (candidate == GuideNode.activity) {
-          inActivity = true;
-        } else if (candidate == GuideNode.health) {
+        if (candidate == GuideNode.health) {
           inHealth = true;
-        } else {
+        } else if (candidate != GuideNode.activity) {
           return candidate;
         }
       }
@@ -363,7 +355,6 @@ class GuideNavigation {
   };
   static int? subTabIndex(GuideNode node) => switch (node) {
     GuideNode.activityOverview => 0,
-    GuideNode.activityHistory => 1,
     GuideNode.healthOverview => 0,
     GuideNode.healthExplore => 1,
     GuideNode.healthLabs => 2,
@@ -388,7 +379,7 @@ class GuideNavigation {
       GuideNode.zones => ScreenLabel.dayStrainHowSet,
       GuideNode.naps => ScreenLabel.sleepDetailEditNaps,
       GuideNode.alarm => ScreenLabel.settingsAlarmRowTitle,
-      GuideNode.picker => ScreenLabel.workoutStartSessionLabel,
+      GuideNode.picker => ScreenLabel.workoutStartMore,
       GuideNode.logWorkout => ScreenLabel.workoutLogPastFix,
       GuideNode.appSettings => ScreenLabel.profileSettingsApp,
       GuideNode.connectedApps => ScreenLabel.profileConnectedApps,

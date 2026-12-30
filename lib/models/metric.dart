@@ -233,6 +233,14 @@ String? whyFromNote(String? note, {String unit = 'nights'}) {
     final c = _noteCounts.firstMatch(s);
     return c == null ? why : '$why There were ${c[1]}, and it needs ${c[2]}.';
   }
+  // Stored in the pipeline's own words; shown as one plain sentence.
+  if (s.startsWith('no step count:')) return 'Nothing counted steps this day.';
+  // The nap detector's gates, each with its own counts and thresholds.
+  if (s.startsWith('not enough awake daytime HR') ||
+      s.startsWith('too little data for nap detection') ||
+      s.startsWith('accel decoded on ')) {
+    return 'Too little was recorded this day to tell naps from rest.';
+  }
   if (s.startsWith('unknown_device_family')) {
     // `id=none` is an unstamped recording; any other id is a known device
     // this number has no calibration for yet (a wearable with no motion
@@ -240,8 +248,7 @@ String? whyFromNote(String? note, {String unit = 'nights'}) {
     if (!s.endsWith('id=none') && s.contains('id=')) {
       return 'Not available for this device yet.';
     }
-    return "Not available for these recordings, because we don't know which "
-        'strap made them.';
+    return "We can't tell which band made these recordings.";
   }
   // Readiness with no input to score (analytics readinessComposite). The note
   // is prose, but written for developers, so it gets a sentence here. With

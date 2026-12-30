@@ -60,7 +60,7 @@ void main() {
       final z = trainingZones(age: 30, deviceFamily: 'gen4', enteredMaxHr: 200)!;
       expect(z.source, 'entered');
       expect(z.zones.last.lower, closeTo(180, 0.01));
-      expect(zonesWhy(z.source, z.maxHr), contains('you entered (200 bpm)'));
+      expect(zonesWhy(z.source, z.maxHr), contains('you entered, 200 bpm'));
     });
 
     test('a higher measured heart rate still wins, a lower one does not', () {

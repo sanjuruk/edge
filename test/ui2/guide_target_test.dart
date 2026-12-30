@@ -49,9 +49,9 @@ Future<(Element, AppLocalizations)> _pumpIn( WidgetTester t, Locale locale, Widg
       expect(GuideTarget.label(fnText((_) => 'Rich label')).resolve(root, l), isA<TargetFound>());
       expect(GuideTarget.label(fnText((_) => 'padded')).resolve(root, l), isA<TargetFound>());
       final sem = GuideTarget.label(fnText((_) => 'Close sheet')).resolve(root, l); expect(sem, isA<TargetFound>()); expect((sem as TargetFound).rect.size, const Size(40, 40)); });
-    testWidgets('matching ignores letter case: Home prints its ring labels upper-cased', (t) async {
-      // why: home_screen.dart:1215 prints `r.label.toUpperCase()`, so the Text on the Today tab reads "STRAIN" while the arb string (and the guide's
-      // target) is "Strain". An exact-case match could never find the ring. Still exact otherwise: a different word does not match.
+    testWidgets('matching ignores letter case: some labels are printed upper-cased', (t) async {
+      // why: a screen may print a label in capitals, so the Text reads "STRAIN" while the arb string (and the guide's
+      // target) is "Strain". An exact-case match could never find it. Still exact otherwise: a different word does not match.
       final (root, l) = await _pumpIn( t, const Locale('en'), (_) => Column(children: [ Pressable(onTap: () {}, child: const Text('STRAIN')), const Text('Strains'), ]), );
       expect(GuideTarget.label(fnText((_) => 'Strain')).resolve(root, l), isA<TargetFound>());
       expect(GuideTarget.label(fnText((_) => 'Strai')).resolve(root, l), isA<TargetAbsent>()); });

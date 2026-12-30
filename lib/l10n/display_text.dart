@@ -404,7 +404,7 @@ String localizedText(AppLocalizations? l, String text) {
     "Energy" => l.logFoodEnergyLabel,
     "Sleep quality" => l.presentationSleepQuality,
     "Mood" => l.presentationMood,
-    "Calories are estimates based on your weight and on the activity, your heart rate, or both." =>
+    "Based on the activity, your weight and your heart rate." =>
       l.presentationMETValueYourWeightRefinedByHeartRateOr,
     // whyFromNote turns the analytics note into this sentence; the note's own
     // wording stays mapped for any caller that shows the note as it is.
@@ -597,7 +597,7 @@ String localizedText(AppLocalizations? l, String text) {
     "Not scored" => l.homeReadinessNotScored,
     "Nothing from last night has reached the app yet." =>
       l.supplementNothingFromLastNightHas71866a,
-    "We don't know why this is missing." =>
+    "No reason was recorded." =>
       l.supplementNothingRecordedSaysWhyThis97026a,
     "Nothing stood out tonight." => l.supplementNothingStoodOutTonight468e67,
     "Off" => l.supplementOffe3de5a,
@@ -697,9 +697,12 @@ String localizedText(AppLocalizations? l, String text) {
       l.supplementTheRatioOfLowTo817781,
     "There is no resting heart rate from a scored night to measure against." =>
       l.supplementThereIsNoRestingHeart36a9ca,
+    "Nothing counted steps this day." => l.supplementNothingCountedSteps,
+    "Too little was recorded this day to tell naps from rest." =>
+      l.napsTooLittleRecorded,
     "There is no scored night to read this from." =>
       l.supplementThereIsNoScoredNight5d353d,
-    "Not available for these recordings, because we don't know which strap made them." =>
+    "We can't tell which band made these recordings." =>
       l.supplementTheseRecordingsAreNotStamped66b52f,
     "Not available for this device yet." =>
       l.supplementNoCalibrationForThisDevice,

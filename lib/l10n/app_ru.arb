@@ -776,7 +776,6 @@
   "findingsLogEmptyTitle": "Отклонений не обнаружено",
   "findingsLogEmptyBody": "Сообщать не о чем. Проверки признаков болезни, необычных ночей, температуры кожи и сдвига пульса в покое ничего не нашли.",
   "findingsLogDerivedNote": "Записи могут измениться или исчезнуть после повторного анализа дня.",
-  "startCardDefaultSub": "Выберите и начните",
   "monthGridCoverage": "{have} из {total} дней",
   "@monthGridCoverage": {
     "placeholders": {
@@ -2048,6 +2047,8 @@
       }
     }
   },
+  "supplementNothingCountedSteps": "В этот день шаги никто не считал.",
+  "napsTooLittleRecorded": "За этот день записано слишком мало, чтобы отличить дневной сон от отдыха.",
   "coachStarterAteYesterday": "Что я ел вчера?",
   "coachStarterHrvChart": "Покажи график моей ВСР за последний месяц",
   "coachStarterLogRun": "Сегодня утром я бегал 40 минут — запиши",
@@ -4091,11 +4092,10 @@
       }
     }
   },
-  "workoutTabForYou": "Для вас",
   "workoutTabActivities": "Активности",
   "workoutTabHistory": "История",
   "workoutStartSessionLabel": "Начать тренировку",
-  "workoutActivitiesNoun": "активности",
+  "workoutStartMore": "Ещё",
   "workoutThisWeek": "Эта неделя",
   "workoutTrainingLoad": "Тренировочная нагрузка",
   "metricHeartEffortTitle": "Нагрузка на сердце",
@@ -4104,7 +4104,6 @@
   "workoutKgLiftedUnit": "кг поднято",
   "workoutTonnageFootnoteIntro": "Повторы × вес по подходам, в которых вы указали вес. ",
   "workoutTonnageFootnotePartial": "Подходы без веса не учитываются, поэтому реальный итог может быть больше. ",
-  "workoutTonnageFootnoteOutro": "Не сравнивайте итоги разных упражнений. Не учитывается в нагрузке и восстановлении.",
   "workoutOverreachHeadline": "Нагрузка за 7 дней в {ratio} раза выше обычной за шесть недель, а пульс в покое был повышен в {nightsElevated} из {nightsConsidered} ночей.",
   "@workoutOverreachHeadline": {
     "placeholders": {
@@ -4123,9 +4122,6 @@
   "workoutNoLoadTitle": "Тренировочная нагрузка пока не рассчитана",
   "workoutNoLoadBody": "Форма и усталость — средние за 42 и 7 дней. Нужны примерно две недели тренировок.",
   "workoutFitnessLabel": "тренированность",
-  "workoutDailyLoadTitle": "Нагрузка на сердце по дням",
-  "workoutTrimpUnit": "баллы",
-  "workoutDailyLoadFootnoteIntro": "Минуты в каждой зоне пульса, высокие зоны весят больше. Без верхнего предела, в отличие от нагрузки (0–21). ",
   "workoutDailyLoadAllDays": "Последние семь дней.",
   "workoutDailyLoadPartialDays": "Данные за {days} из последних 7 дней.",
   "@workoutDailyLoadPartialDays": {
@@ -4178,7 +4174,7 @@
   "workoutNoSessionsTitle": "Тренировок пока нет",
   "workoutNoSessionsBody": "Тренировки появятся здесь после запуска.",
   "workoutStartWorkoutFix": "Начать тренировку",
-  "workoutTrackedLabel": "Отслеживаемые",
+  "workoutTrackedLabel": "Записано здесь",
   "workoutWeeklyLoadLabel": "Недельная нагрузка",
   "workoutNoneLabel": "Нет",
   "workoutImportedThisWeekNote": "Тренировок из {storeName} за неделю: {count}. Здесь они учтены, но не в недельной нагрузке: они пришли без пульса.",
@@ -4269,14 +4265,11 @@
   "workoutDeleteSessionLabel": "Удалить тренировку",
   "workoutStrainLabel": "нагрузка",
   "workoutTimeInZonesTitle": "Время в зонах",
-  "workoutFixTimesOnSessionLabel": "Исправить время этой тренировки",
   "workoutFixTimes": "Исправить время",
   "workoutTimeStatLabel": "Время",
   "workoutDistanceStatLabel": "Расстояние",
   "workoutCaloriesStatLabel": "Калории",
-  "workoutNotCostedValue": "Не рассчитано",
   "workoutMaxHrStatLabel": "Максимальный пульс",
-  "workoutNoReadingValue": "Нет измерения",
   "workoutConfirmDeleteTitle": "Удалить тренировку «{activity}»?",
   "@workoutConfirmDeleteTitle": {
     "placeholders": {
@@ -4398,17 +4391,9 @@
   "dayStrainNoTraceTitle": "Нет графика нагрузки за этот день",
   "dayStrainNoMinuteTraceTitle": "Нет поминутного графика за этот день",
   "dayStrainNoReasonBody": "За этот день нет нагрузки.",
-  "dayStrainScoredNoTraceBody": "Нагрузка за день: {strain}. Поминутного графика нет.",
-  "@dayStrainScoredNoTraceBody": {
-    "placeholders": {
-      "strain": {
-        "type": "String"
-      }
-    }
-  },
   "dayStrainWearBandFix": "Носите устройство в течение дня",
   "dayStrainChartTitle": "Нагрузка в течение дня",
-  "dayStrainChartFootnote": "Усилие выше вашего обычного темпа бодрствования. Позже может снизиться, если вы вернётесь к этому темпу. По {drawn} записанным минутам бодрствования.",
+  "dayStrainChartFootnote": "Нагрузка выше вашего обычного уровня бодрствования, записано минут: {drawn}.",
   "@dayStrainChartFootnote": {
     "placeholders": {
       "drawn": {
@@ -4428,7 +4413,6 @@
   },
   "dayStrainLowCoverageBody": "Нагрузка суммируется по записанным минутам. День с неполным ношением даёт меньшее значение, чем полный; их нельзя сравнивать напрямую.",
   "dayStrainTimeInZonesSection": "Время в зонах",
-  "dayStrainZonesChartTitle": "Время в зонах",
   "dayStrainZoneFootnoteKarvonen": "Границы зон делят промежуток между измеренным пульсом в покое и наибольшим наблюдавшимся ({maxHr} уд/мин). Оба значения измерены у вас.",
   "@dayStrainZoneFootnoteKarvonen": {
     "placeholders": {
@@ -4437,7 +4421,7 @@
       }
     }
   },
-  "dayStrainZoneFootnoteObserved": "Границы зон — доли наибольшего наблюдавшегося пульса ({maxHr} уд/мин), измеренного, а не оценённого.",
+  "dayStrainZoneFootnoteObserved": "По самому высокому измеренному пульсу: {maxHr} bpm.",
   "@dayStrainZoneFootnoteObserved": {
     "placeholders": {
       "maxHr": {
@@ -4447,7 +4431,7 @@
   },
   "dayStrainHowSet": "Как определяются зоны",
   "dayStrainInputsSection": "Из чего складывается",
-  "dayStrainInputsBase": "Насколько усердно сердце работало во время бодрствования, по минутам в каждой зоне пульса, по шкале 0–21.",
+  "dayStrainInputsBase": "Насколько напряжённо работало сердце во время бодрствования, от 0 до 21.",
   "dayStrainInputsMaxHr": "Принят максимальный пульс {maxHr} уд/мин: это оценка по возрасту, а не измерение.",
   "@dayStrainInputsMaxHr": {
     "placeholders": {
@@ -4486,7 +4470,7 @@
   "activityZonesHighestSeenFootnote": "Это наибольшее измеренное значение, а не предел. Оно растёт, когда браслет регистрирует более интенсивную нагрузку. Не пытайтесь специально его проверить.",
   "activityZonesNoZonesTitle": "Зоны пока не определены",
   "activityZonesNoAgeBody": "Границы зон — доли максимального пульса. Без возраста нельзя определить значение, от которого их рассчитывать.",
-  "catalogueZonesWhy": "Границы зон — доли максимального пульса, оценённого по возрасту, а не измеренного у вас.",
+  "catalogueZonesWhy": "По максимальному пульсу, оценённому по возрасту, а не измеренному.",
   "activityZonesNoZonesDefaultBody": "Причина отсутствия границ зон не записана.",
   "activityZonesAddAgeFix": "Укажите возраст в профиле",
   "activityZonesAnchorKarvonen": "По пульсу в покое ({restingHr}, середина последних {restingDays} ночей) и максимальному замеченному ({maxHr}). Стандартные зоны, а не измеренные пороги.",
@@ -4517,7 +4501,7 @@
       }
     }
   },
-  "activityZonesAnchorTanaka": "По {maxHr} уд/мин — оценке по возрасту, поэтому ошибка может быть до 20 уд/мин. Зоны уточнятся после достаточно тяжёлой тренировки.",
+  "activityZonesAnchorTanaka": "От {maxHr} bpm, по оценке для вашего возраста. Возможна ошибка до 20 bpm, пока браслет не увидит тяжёлую тренировку.",
   "@activityZonesAnchorTanaka": {
     "placeholders": {
       "maxHr": {
@@ -4574,6 +4558,7 @@
   "activityPosterFormatPost": "Публикация",
   "activityPosterFormatStory": "История",
   "activitySummaryRpeHeadline": "Насколько тяжело было?",
+  "activitySummaryRpeBody": "Ваши ощущения. Они могут отличаться от показателей выше.",
   "activitySummaryRateEffort": "Оценить усилие: {n} из 10",
   "@activitySummaryRateEffort": {
     "placeholders": {
@@ -6461,7 +6446,7 @@
   "supplementTheRatioOfLowTo817781": "Отношение мощности низких и высоких частот вариабельности межударных интервалов по периодограмме Ломба — Скаргла. Отсчёты неравномерны, поэтому БПФ здесь не подходит.",
   "supplementThereIsNoRestingHeart36a9ca": "Нет пульса в покое из рассчитанной ночи для сравнения.",
   "supplementThereIsNoScoredNight5d353d": "Нет рассчитанной ночи для получения показателя.",
-  "supplementTheseRecordingsAreNotStamped66b52f": "Недоступно для этих записей: неизвестно, какой браслет их сделал.",
+  "supplementTheseRecordingsAreNotStamped66b52f": "Неизвестно, какой браслет сделал эти записи.",
   "supplementNoCalibrationForThisDevice": "Пока недоступно для этого устройства.",
   "supplementThisDayCameFromAn2dc4b2": "Этот день получен из импорта, где есть только ночь, поэтому за время бодрствования данных нет.",
   "supplementTimeAsleepAsAFraction516f7f": "Доля времени сна во времени, проведённом в постели.",
@@ -6573,7 +6558,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "За этот день сон не рассчитан: пульс в покое измеряется только во время сна, а не в часы бодрствования.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Индекс стресса Баевского → 0–100; напряжение вегетативной нервной системы в покое (PRV).",
   "presentationNoReadinessInputsPresentNeverImputed": "Ночных измерений нет.",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "Калории — это оценка по вашему весу и виду активности, пульсу или обоим сразу.",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "По занятию, вашему весу и пульсу.",
   "presentationMood": "Настроение",
   "presentationSleepQuality": "Качество сна",
   "presentationHeightCm": "Рост (см)",
@@ -7348,9 +7333,6 @@
   "settingsCycleTrackingRowSubHealth": "Добавляет цикл в раздел «Здоровье». Если выключить, раздел скроется, а всё записанное сохранится",
   "sleepTabMoreTitle": "Будильник и биологические часы",
   "healthWellbeingTitle": "Настроение, привычки и лекарства",
-  "activityStepsFoodTitle": "Шаги и питание",
-  "activityStepsSub": "Сегодня и все предыдущие дни",
-  "activityNutritionSub": "Записывайте еду и смотрите белок за сегодня",
   "homeBackToToday": "Вернуться к сегодняшнему дню",
   "homeSomeDataMissingTitle": "Часть сегодняшних данных отсутствует",
   "homeFirstWeekTitle": "Ваши первые недели",
@@ -7860,7 +7842,7 @@
   "whoopFirmwareWarningAction": "Если вы пользуетесь OpenStrap или другим приложением с открытым кодом либо планируете перейти на него позже, не подключайте браслет к официальному приложению WHOOP снова. Оно может автоматически установить обновления прошивки. Удалите или отключите приложение WHOOP, чтобы оно не обновляло ваш браслет.",
   "whoopFirmwareWarningDetails": "В сообщениях о прошивках WHOOP 5.0 / MG 50.43.1.0 и 50.43.2.0 описывается заблокированный доступ к данным. Bluetooth при этом может подключаться. OpenStrap не может выпустить подписанный WHOOP токен членства, необходимый для разблокировки затронутых браслетов. Мы работаем над решением, но исправления пока нет.",
   "napAutoLogTitle": "Автоматически записывать явный дневной сон",
-  "napAutoLogSub": "Обнаруженный дневной сон с убедительными признаками добавляется без запроса. Его по-прежнему можно изменить или удалить",
+  "napAutoLogSub": "Их всё равно можно изменить или удалить",
   "napAutoLogSaveFailed": "Не удалось сохранить настройку. Попробуйте ещё раз.",
   "pairBandNotSensor": "Это устройство — {label}, то есть браслет, а не простой датчик. Ничего не сохранено.",
   "@pairBandNotSensor": {
@@ -9213,7 +9195,6 @@
   "workoutZonesDayFailed": "Данные по зонам за этот день не загрузились",
   "workoutZonesDayNone": "Нет минут в зонах за этот день",
   "workoutZoneMinutesTileLabel": "Мин в зонах, 7 дней",
-  "workoutTonnageFootnoteOutroNoScores": "Не сравнивайте итоги разных упражнений.",
   "workoutLogPastBodyNoScores": "Укажите время сами, и тренировка будет измерена по пульсу, записанному за это время, как любая другая.",
   "logWorkoutUnmeasuredSaved": "Сохранено. За это время пульс не записывался, поэтому калорий нет — сохранено только время.",
   "logWorkoutImportedHrGoneNoScores": "Пульс для этой тренировки больше не хранится, поэтому браслет не может её измерить.",
@@ -9979,7 +9960,6 @@
   "historyNoMatch": "Нет тренировок по этим фильтрам",
   "historyImportsPartial": "Тренировки из других приложений могут быть неполными: здесь видно только то, что синхронизировано",
   "strengthProgressTitle": "Прогресс в силовых",
-  "strengthProgressSub": "История, объём и рекорды по каждому упражнению",
   "strengthProgressAction": "Прогресс",
   "strengthProgressFailed": "Не удалось прочитать ваши подходы.",
   "strengthProgressFailedWhy": "Они по-прежнему сохранены. Попробуйте прочитать их ещё раз.",
@@ -10111,7 +10091,6 @@
   "wellnessStayAwakeNoBand": "Включено, но браслет не подключён. Он не сможет вибрировать, пока не подключится снова.",
   "workoutAutoImportNeedsAccess": "Нажмите один раз на стрелку обновления, чтобы разрешить доступ к {storeName}.",
   "@workoutAutoImportNeedsAccess": {"placeholders": {"storeName": {"type": "String"}}},
-  "workoutDayDoneLabel": "тренировка выполнена",
   "metricDetailMoverBetter": "лучше",
   "metricDetailMoverWorse": "хуже",
   "ghostSplitLabelMi": "миля {km}",
@@ -10659,6 +10638,7 @@
     }
   },
   "homeOptionalToday": "Сегодня по желанию",
+  "workoutLoadInfo": "Тренированность — это средняя нагрузка на сердце за 42 дня, усталость — то же за 7 дней. Форма — это тренированность минус усталость. Выше +5: свежесть. От +5 до −10: стабильно. От −10 до −30: наращивание. Ниже −30: перенапряжение.",
   "sleepDetailPctOfNeed": "{pct}% от нужных вам {need}",
   "@sleepDetailPctOfNeed": {
     "placeholders": {
@@ -10705,6 +10685,30 @@
   },
   "planBedBy": "Лечь до",
   "planSleepNeed": "Нужно сна",
+  "activityStrainToGo": "До цели {aim} осталось {left}",
+  "@activityStrainToGo": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activityStrainPast": "Цель {aim} достигнута",
+  "@activityStrainPast": {
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "activitySessions": "Тренировки",
+  "activityZoneMinutes": "Минуты в зонах",
+  "usualSoFar": "Сегодня на данный момент",
+  "shellSessionRunning": "Тренировка идёт",
+  "shellSessionFinish": "Тренировка идёт. Нажмите, чтобы завершить",
   "wrapTitle": "Твой {year}",
   "@wrapTitle": {"placeholders": {"year": {"type": "String"}}},
   "wrapBody": "Посмотри, что было у тебя в {year}.",
@@ -10958,6 +10962,8 @@
       }
     }
   },
+  "dayStrainHistory": "История нагрузки",
+  "dayStrainHistorySub": "Ваши дни в сравнении с обычными",
   "sleepDetailBarExplainNights": "Полоса охватывает среднюю половину по {n} ночам.",
   "@sleepDetailBarExplainNights": {
     "placeholders": {

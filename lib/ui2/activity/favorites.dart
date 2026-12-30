@@ -64,21 +64,15 @@ List<Activity> resolveFavoriteActivities(List<String> keys) {
   return out;
 }
 
-/// The three quick tiles on the Activity › For you tab: user favorites first
-/// (in order), padded with non-duplicate defaults from [quickStart] up to 3.
-List<Activity> forYouQuickActivities(List<Activity> favorites) {
-  const count = 3;
+/// The three activities Activity offers to start: starred ones first (in
+/// order), then the ones done most, then defaults from [quickStart].
+List<Activity> startActivities(
+    {List<Activity> starred = const [], List<Activity> mostUsed = const []}) {
   final seen = <String>{};
-  final out = <Activity>[];
-  for (final a in favorites) {
-    if (out.length >= count) break;
-    if (seen.add(a.typeKey)) out.add(a);
-  }
-  for (final a in quickStart) {
-    if (out.length >= count) break;
-    if (seen.add(a.typeKey)) out.add(a);
-  }
-  return out;
+  return [
+    for (final a in [...starred, ...mostUsed, ...quickStart])
+      if (seen.add(a.typeKey)) a,
+  ].take(3).toList();
 }
 
 class FavoriteActivities extends ChangeNotifier {

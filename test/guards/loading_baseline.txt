@@ -1,3 +1,5 @@
+unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._score Figure 760ac0e6fbd6
+unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace InlineMetrics a5b03bb7eddd
 legacy lib/ui2/activity/live.dart _IntervalOverlayState.build LinearProgressIndicator ca4954f3afb7
 legacy lib/ui2/activity/live.dart _LiveIntervalState.build LinearProgressIndicator 556a7e519838
 legacy lib/ui2/activity/strength_progress.dart _ProgressState.placeholder CircularProgressIndicator 2e38e77b22c3
@@ -27,9 +29,8 @@ legacy lib/ui2/skeleton/async_section.dart AsyncSection.build PendingContent c5a
 legacy lib/ui2/skeleton/shown.dart Figure.build AcceptedText 864175957b6a
 legacy lib/ui2/skeleton/shown.dart Slow.build PendingContent 7b9129acb2c7
 legacy lib/ui2/skeleton/shown.dart Slow.build PendingContent 9656d982ff5b
-unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace InlineMetrics 8f267b3a45ce
 unkeyed lib/ui2/activity/strength_progress.dart _chart ChartFrame 220fec4fee38
-unkeyed lib/ui2/activity/summary.dart _ActivitySummaryState._definingObject ChartFrame 1cc7bfec9662
+unkeyed lib/ui2/activity/summary.dart _ActivitySummaryState._definingObject ChartFrame 2122a825c3b2
 unkeyed lib/ui2/activity/summary.dart _ActivitySummaryState._definingObject ChartFrame a85e6eedbcc3
 unkeyed lib/ui2/activity/summary.dart _ActivitySummaryState._definingObject ChartFrame dd6e0fcf734e
 unkeyed lib/ui2/activity/summary.dart _ActivitySummaryState._definingObject ChartFrame eab8ab0d51a5
@@ -84,4 +85,4 @@ unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._overnight InlineMet
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._overnight InlineMetrics 8d3b1e9853da
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._stageRow Figure a3186769b0f9
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._stageRow Figure afb0ef30d5f8
-unkeyed lib/ui2/screens/workout_screen.dart _WorkoutScreenState._loadCard InlineMetrics d0ac91887a1e
+unkeyed lib/ui2/screens/workout_screen.dart _WorkoutScreenState._loadCard InlineMetrics b72606d205ad

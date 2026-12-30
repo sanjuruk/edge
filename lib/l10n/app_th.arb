@@ -1605,10 +1605,6 @@
   "@findingsLogDerivedNote": {
     "description": "Footnote on the Observations screen explaining findings are recomputed each time the screen opens"
   },
-  "startCardDefaultSub": "เลือกแล้วเริ่มได้เลย",
-  "@startCardDefaultSub": {
-    "description": "Default subline shown under the count on the Workout/Wellness start card, e.g. 'Pick one and go'"
-  },
   "monthGridCoverage": "{have} จาก {total} วัน",
   "@monthGridCoverage": {
     "description": "Month grid: coverage count above a metric strip, e.g. '23 of 30 days'.",
@@ -4252,6 +4248,11 @@
   "coachFaultBusy": "ผู้ให้บริการ AI ของคุณไม่ว่าง หรือคุณใช้ถึงขีดจำกัดแล้ว รอสักครู่แล้วลองอีกครั้ง\n\n{detail}",
   "coachFaultDown": "ผู้ให้บริการ AI ของคุณมีปัญหา ลองอีกครั้งในอีกไม่กี่นาที\n\n{detail}",
   "coachFaultKey": "ผู้ให้บริการ AI ของคุณไม่ยอมรับคีย์ ตรวจสอบได้ในการตั้งค่า\n\n{detail}",
+  "supplementNothingCountedSteps": "วันนี้ไม่มีอุปกรณ์นับก้าว",
+  "@supplementNothingCountedSteps": {
+    "description": "Why a day has no step count."
+  },
+  "napsTooLittleRecorded": "วันนี้บันทึกข้อมูลไว้น้อยเกินไปที่จะแยกการงีบออกจากการพัก",
   "coachStarterAteYesterday": "เมื่อวานฉันกินอะไรบ้าง?",
   "@coachStarterAteYesterday": {
     "description": "Coach screen: example starter prompt about what was eaten yesterday"
@@ -8365,10 +8366,6 @@
       }
     }
   },
-  "workoutTabForYou": "สำหรับคุณ",
-  "@workoutTabForYou": {
-    "description": "Workout screen sub-tab label"
-  },
   "workoutTabActivities": "กิจกรรม",
   "@workoutTabActivities": {
     "description": "Workout screen sub-tab label"
@@ -8381,10 +8378,7 @@
   "@workoutStartSessionLabel": {
     "description": "Hero start card label on For You tab"
   },
-  "workoutActivitiesNoun": "กิจกรรม",
-  "@workoutActivitiesNoun": {
-    "description": "Noun used beside the activity count on the start card"
-  },
+  "workoutStartMore": "เพิ่มเติม",
   "workoutThisWeek": "สัปดาห์นี้",
   "@workoutThisWeek": {
     "description": "Section header and stat label for the current week"
@@ -8417,10 +8411,6 @@
   "@workoutTonnageFootnotePartial": {
     "description": "Conditional clause inserted into the tonnage footnote when some sets had no weight"
   },
-  "workoutTonnageFootnoteOutro": "อย่าเปรียบเทียบยอดรวมระหว่างท่าที่ต่างกัน ไม่นับรวมใน Strain หรือ Recovery",
-  "@workoutTonnageFootnoteOutro": {
-    "description": "Closing sentence of the tonnage chart footnote"
-  },
   "workoutOverreachHeadline": "ภาระ 7 วันล่าสุดเป็น {ratio} เท่าของค่าปกติหกสัปดาห์ และอัตราการเต้นหัวใจขณะพักสูง {nightsElevated} จาก {nightsConsidered} คืน",
   "@workoutOverreachHeadline": {
     "description": "Overreach coincidence card headline, ratio is a formatted decimal string",
@@ -8451,18 +8441,6 @@
   "workoutFitnessLabel": "สมรรถภาพ",
   "@workoutFitnessLabel": {
     "description": "Small caption under the CTL number on the load card"
-  },
-  "workoutDailyLoadTitle": "ภาระหัวใจแต่ละวัน",
-  "@workoutDailyLoadTitle": {
-    "description": "Chart title for daily TRIMP"
-  },
-  "workoutTrimpUnit": "คะแนน",
-  "@workoutTrimpUnit": {
-    "description": "Chart unit label, training-impulse acronym"
-  },
-  "workoutDailyLoadFootnoteIntro": "นาทีในแต่ละ HR Zone โดย Zone ที่หนักกว่ามีน้ำหนักมากกว่า ไม่มีเพดาน ต่างจาก Strain (0–21) ",
-  "@workoutDailyLoadFootnoteIntro": {
-    "description": "First sentence of the daily load chart footnote"
   },
   "workoutDailyLoadAllDays": "เจ็ดวันล่าสุด",
   "@workoutDailyLoadAllDays": {
@@ -8577,7 +8555,7 @@
   "@workoutStartWorkoutFix": {
     "description": "Fix action label on the empty History state"
   },
-  "workoutTrackedLabel": "ติดตามแล้ว",
+  "workoutTrackedLabel": "บันทึกที่นี่",
   "@workoutTrackedLabel": {
     "description": "Summary stat tile label, total sessions tracked"
   },
@@ -8725,10 +8703,6 @@
   "@workoutTimeInZonesTitle": {
     "description": "Chart title on the history row zone bar"
   },
-  "workoutFixTimesOnSessionLabel": "แก้เวลาการออกกำลังกายนี้",
-  "@workoutFixTimesOnSessionLabel": {
-    "description": "Semantic label on the retime control of a history row"
-  },
   "workoutFixTimes": "แก้เวลา",
   "@workoutFixTimes": {
     "description": "Retime button text on a history row, and title of the retime screen"
@@ -8745,17 +8719,9 @@
   "@workoutCaloriesStatLabel": {
     "description": "Session stat row label for calories"
   },
-  "workoutNotCostedValue": "ยังไม่ได้คำนวณ",
-  "@workoutNotCostedValue": {
-    "description": "Session stat row value when calories were not estimated"
-  },
   "workoutMaxHrStatLabel": "HR สูงสุด",
   "@workoutMaxHrStatLabel": {
     "description": "Session stat row label for peak heart rate"
-  },
-  "workoutNoReadingValue": "ไม่มีค่าที่วัดได้",
-  "@workoutNoReadingValue": {
-    "description": "Session stat row value when the band recorded nothing"
   },
   "workoutConfirmDeleteTitle": "ลบ{activity}นี้หรือไม่?",
   "@workoutConfirmDeleteTitle": {
@@ -9003,15 +8969,6 @@
   "@dayStrainNoReasonBody": {
     "description": "Fallback body text when no strain trace exists and no reason was given by the backend"
   },
-  "dayStrainScoredNoTraceBody": "Strain ของวันคือ {strain} ไม่มีกราฟรายนาที",
-  "@dayStrainScoredNoTraceBody": {
-    "description": "Body text when a day has a strain score but no per-minute curve stored",
-    "placeholders": {
-      "strain": {
-        "type": "String"
-      }
-    }
-  },
   "dayStrainWearBandFix": "สวมอุปกรณ์ตลอดวัน",
   "@dayStrainWearBandFix": {
     "description": "Suggested fix action on the no-strain-trace card, shown when the band never saw the day"
@@ -9020,7 +8977,7 @@
   "@dayStrainChartTitle": {
     "description": "Chart title above the day's strain-over-time curve"
   },
-  "dayStrainChartFootnote": "การออกแรงที่เกินระดับปกติขณะตื่นของคุณ อาจลดลงภายหลังหากผ่อนกลับสู่ระดับนั้น จากข้อมูลขณะตื่น {drawn} นาที",
+  "dayStrainChartFootnote": "ความหนักที่สูงกว่าระดับปกติขณะตื่น จาก {drawn} นาทีที่บันทึกไว้",
   "@dayStrainChartFootnote": {
     "description": "Footnote under the strain curve chart explaining it tracks effort above baseline pace, not a raw accumulator, so it can dip",
     "placeholders": {
@@ -9054,10 +9011,6 @@
   "@dayStrainTimeInZonesSection": {
     "description": "Section header above the heart-rate zone bar for the day"
   },
-  "dayStrainZonesChartTitle": "เวลาในแต่ละ Zone",
-  "@dayStrainZonesChartTitle": {
-    "description": "Chart title for the day's time-in-zones bar"
-  },
   "dayStrainZoneFootnoteKarvonen": "ขอบเขต Zone ครอบคลุมระหว่างอัตราการเต้นหัวใจขณะพักที่วัดได้กับค่าสูงสุดที่เคยพบ ({maxHr} bpm) ทั้งสองวัดจากคุณ",
   "@dayStrainZoneFootnoteKarvonen": {
     "description": "Footnote under the day's zone bar when both resting HR and ceiling are measured (karvonen)",
@@ -9067,7 +9020,7 @@
       }
     }
   },
-  "dayStrainZoneFootnoteObserved": "ขอบเขต Zone เป็นเปอร์เซ็นต์ของอัตราการเต้นหัวใจสูงสุดที่เคยพบ ({maxHr} bpm) เป็นค่าที่วัด ไม่ใช่ค่าประมาณ",
+  "dayStrainZoneFootnoteObserved": "อิงจากอัตราการเต้นของหัวใจสูงสุดที่เคยวัดได้ {maxHr} bpm",
   "@dayStrainZoneFootnoteObserved": {
     "description": "Footnote under the day's zone bar when only the ceiling is measured",
     "placeholders": {
@@ -9084,7 +9037,7 @@
   "@dayStrainInputsSection": {
     "description": "Section header above the paragraph explaining what the strain score is built from"
   },
-  "dayStrainInputsBase": "ภาระหัวใจขณะตื่น จากนาทีในแต่ละ HR Zone แสดงในช่วง 0–21",
+  "dayStrainInputsBase": "หัวใจของคุณทำงานหนักแค่ไหนขณะตื่น จาก 0 ถึง 21",
   "@dayStrainInputsBase": {
     "description": "First sentence of the day strain 'what this is made of' explanation"
   },
@@ -9171,7 +9124,7 @@
   "@activityZonesNoAgeBody": {
     "description": "Explanation shown when zone edges are missing because the user's age is not set"
   },
-  "catalogueZonesWhy": "ขอบเขต Zone เป็นเปอร์เซ็นต์ของอัตราการเต้นหัวใจสูงสุดที่ประมาณจากอายุ ไม่ใช่ค่าสูงสุดที่วัดจากคุณ",
+  "catalogueZonesWhy": "อิงจากอัตราการเต้นหัวใจสูงสุดที่ประมาณจากอายุ ไม่ใช่ค่าที่วัด",
   "@catalogueZonesWhy": {
     "description": "Shared footnote under the zone chart on the workout summary and day-strain screens, when the ceiling is a Tanaka age estimate rather than a measured one"
   },
@@ -9213,7 +9166,7 @@
       }
     }
   },
-  "activityZonesAnchorTanaka": "จาก {maxHr} bpm ที่ประมาณตามอายุ จึงอาจคลาดเคลื่อน 20 bpm ทั้งนี้ Zone จะเปลี่ยนเมื่อสายรัดพบการออกกำลังกายที่หนักพอ",
+  "activityZonesAnchorTanaka": "จาก {maxHr} bpm ที่ประเมินจากอายุ อาจคลาดเคลื่อน 20 bpm จนกว่าสายรัดจะเห็นการออกกำลังหนัก",
   "@activityZonesAnchorTanaka": {
     "description": "Explanation of how zone edges were built from an age-estimated maximum heart rate",
     "placeholders": {
@@ -9365,6 +9318,7 @@
   "@activitySummaryRpeHeadline": {
     "description": "Header of the TS-09 post-session effort rating card"
   },
+  "activitySummaryRpeBody": "ความรู้สึกของคุณ ซึ่งอาจไม่ตรงกับตัวเลขด้านบน",
   "activitySummaryRateEffort": "ให้คะแนนการออกแรงนี้ {n} จาก 10",
   "@activitySummaryRateEffort": {
     "description": "Semantic label on each of the 10 effort-rating tap targets",
@@ -13225,7 +13179,7 @@
   "@supplementThereIsNoScoredNight5d353d": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementTheseRecordingsAreNotStamped66b52f": "ใช้กับข้อมูลชุดนี้ไม่ได้ เพราะไม่ทราบว่าสายรัดใดบันทึก",
+  "supplementTheseRecordingsAreNotStamped66b52f": "เราบอกไม่ได้ว่าสายรัดเส้นใดบันทึกข้อมูลนี้",
   "supplementNoCalibrationForThisDevice": "ยังใช้กับอุปกรณ์นี้ไม่ได้",
   "@supplementTheseRecordingsAreNotStamped66b52f": {
     "description": "Presentation-only text for existing interface, exports or notifications."
@@ -13625,7 +13579,7 @@
   "presentationNoSleepWasScoredForThisDayRestingHR": "วันนี้ไม่มีการนอนที่คำนวณคะแนนแล้ว HR ขณะพักวัดจากช่วงนอนเท่านั้น ไม่ใช้ชั่วโมงที่ตื่น",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "ดัชนีความเครียด Baevsky → 0–100; ความตึงตัวของระบบประสาทอัตโนมัติขณะพัก (PRV)",
   "presentationNoReadinessInputsPresentNeverImputed": "ไม่มีค่าที่วัดได้ตอนกลางคืน",
-  "presentationMETValueYourWeightRefinedByHeartRateOr": "แคลอรีเป็นค่าประมาณจากน้ำหนักของคุณ ร่วมกับกิจกรรม อัตราการเต้นหัวใจ หรือทั้งสองอย่าง",
+  "presentationMETValueYourWeightRefinedByHeartRateOr": "อิงจากกิจกรรม น้ำหนัก และอัตราการเต้นหัวใจของคุณ",
   "presentationMood": "อารมณ์",
   "presentationSleepQuality": "คุณภาพการนอน",
   "presentationHeightCm": "ส่วนสูง (ซม.)",
@@ -14640,18 +14594,6 @@
   "@healthWellbeingTitle": {
     "description": "Health tab section with doors to mind, habits, medication and cycle."
   },
-  "activityStepsFoodTitle": "ก้าวและอาหาร",
-  "@activityStepsFoodTitle": {
-    "description": "Activity tab section with doors to steps and nutrition."
-  },
-  "activityStepsSub": "วันนี้และทุกวันก่อนหน้า",
-  "@activityStepsSub": {
-    "description": "Activity tab: subtitle of the Steps door."
-  },
-  "activityNutritionSub": "บันทึกอาหารและดูโปรตีนวันนี้",
-  "@activityNutritionSub": {
-    "description": "Activity tab: subtitle of the Nutrition door."
-  },
   "homeBackToToday": "กลับไปวันนี้",
   "@homeBackToToday": {
     "description": "Today tab: button shown after stepping back to an earlier day."
@@ -15487,7 +15429,7 @@
   "whoopFirmwareWarningAction": "หากคุณใช้ OpenStrap หรือแอปโอเพนซอร์สอื่น หรือวางแผนจะเปลี่ยนไปใช้ในภายหลัง อย่าเชื่อมต่อสายรัดกับแอป WHOOP อย่างเป็นทางการอีก แอปอาจติดตั้งอัปเดตเฟิร์มแวร์โดยอัตโนมัติ ให้ถอนการติดตั้งหรือปิดใช้งานแอป WHOOP เพื่อไม่ให้แอปอัปเดตสายรัดของคุณ",
   "whoopFirmwareWarningDetails": "มีรายงานเกี่ยวกับเฟิร์มแวร์ WHOOP 5.0 / MG เวอร์ชัน 50.43.1.0 และ 50.43.2.0 ว่าเข้าถึงข้อมูลไม่ได้ Bluetooth อาจยังเชื่อมต่อได้ OpenStrap ไม่สามารถออกโทเค็นสมาชิกที่ WHOOP ลงนามซึ่งจำเป็นต่อการปลดล็อกสายรัดที่ได้รับผลกระทบ เรากำลังหาทางแก้ไข แต่ยังไม่มีวิธีแก้ในตอนนี้",
   "napAutoLogTitle": "บันทึกการงีบที่ชัดเจนโดยอัตโนมัติ",
-  "napAutoLogSub": "การงีบที่ตรวจพบและมีหลักฐานชัดเจนจะถูกเพิ่มโดยไม่ถาม คุณยังแก้ไขหรือลบได้",
+  "napAutoLogSub": "คุณยังแก้ไขหรือลบได้",
   "napAutoLogSaveFailed": "บันทึกการตั้งค่าไม่สำเร็จ ลองอีกครั้ง",
   "pairBandNotSensor": "อุปกรณ์นั้นคือ {label} ซึ่งเป็นสายรัด ไม่ใช่เซ็นเซอร์ธรรมดา ไม่ได้บันทึกอะไรไว้",
   "@pairBandNotSensor": {
@@ -16654,10 +16596,6 @@
   "@workoutZoneMinutesTileLabel": {
     "description": "Vitals only: Activity › History summary tile label under the total minutes in heart-rate zones over the last 7 days"
   },
-  "workoutTonnageFootnoteOutroNoScores": "อย่าเปรียบเทียบยอดรวมระหว่างท่าที่ต่างกัน",
-  "@workoutTonnageFootnoteOutroNoScores": {
-    "description": "Vitals only: end of the Mechanical load chart footnote, without the mention of strain and recovery"
-  },
   "workoutLogPastBodyNoScores": "ป้อนเวลาเอง แล้วระบบจะวัดจากอัตราการเต้นของหัวใจที่บันทึกในช่วงนั้น เหมือนเซสชันอื่น ๆ",
   "@workoutLogPastBodyNoScores": {
     "description": "Vitals only: body of the 'Did something the band missed?' card, saying measured instead of scored"
@@ -17209,7 +17147,6 @@
   "historyNoMatch": "ไม่มีการออกกำลังกายที่ตรงกับตัวกรองนี้",
   "historyImportsPartial": "การออกกำลังกายจากแอปอื่นอาจไม่ครบ: แสดงเฉพาะที่ซิงค์แล้วเท่านั้น",
   "strengthProgressTitle": "ความก้าวหน้าด้านความแข็งแรง",
-  "strengthProgressSub": "ประวัติ ปริมาณการฝึก และสถิติของแต่ละท่า",
   "strengthProgressAction": "ความก้าวหน้า",
   "strengthProgressFailed": "อ่านเซ็ตของคุณไม่ได้",
   "strengthProgressFailedWhy": "ข้อมูลยังถูกบันทึกอยู่ ลองอ่านอีกครั้ง",
@@ -17315,7 +17252,6 @@
   "wellnessAlsoScheduled": "ที่ตั้งเวลาไว้อื่น ๆ",
   "wellnessStayAwakeNoBand": "เปิดอยู่ แต่สายรัดไม่ได้เชื่อมต่อ จะสั่นไม่ได้จนกว่าจะเชื่อมต่ออีกครั้ง",
   "workoutAutoImportNeedsAccess": "แตะลูกศรรีเฟรชหนึ่งครั้งเพื่ออนุญาตให้เข้าถึง {storeName}",
-  "workoutDayDoneLabel": "ออกกำลังกายแล้ว",
   "metricDetailMoverBetter": "ดีขึ้น",
   "metricDetailMoverWorse": "แย่ลง",
   "ghostSplitLabelMi": "ไมล์ {km}",
@@ -17737,6 +17673,7 @@
   "homeKeepStrainUnder": "รักษา Strain ให้ต่ำกว่า {high}",
   "homeStrainNow": "ตอนนี้ {value}",
   "homeOptionalToday": "วันนี้ไม่บังคับ",
+  "workoutLoadInfo": "สมรรถภาพคือค่าเฉลี่ยการทำงานของหัวใจใน 42 วัน ส่วนความล้าคือค่าเดียวกันใน 7 วัน ความพร้อมคือสมรรถภาพลบความล้า สูงกว่า +5: สดชื่น, +5 ถึง −10: คงที่, −10 ถึง −30: กำลังพัฒนา, ต่ำกว่า −30: ฝึกเกินการฟื้นตัว",
   "sleepDetailPctOfNeed": "{pct}% ของ {need} ที่คุณต้องการ",
   "sleepDetailTimeInBed": "อยู่บนเตียง {time}",
   "sleepDetailNightCycles": "{n, plural, other{{n} รอบ}}",
@@ -17745,6 +17682,13 @@
   "sleepDetailNightLongest": "ช่วงยาวที่สุด {longest}",
   "planBedBy": "เข้านอนก่อน",
   "planSleepNeed": "การนอนที่ต้องการ",
+  "activityStrainToGo": "อีก {left} ถึงเป้าหมาย {aim}",
+  "activityStrainPast": "ถึงเป้าหมาย {aim} แล้ว",
+  "activitySessions": "เซสชัน",
+  "activityZoneMinutes": "เวลาใน Zone (นาที)",
+  "usualSoFar": "วันนี้จนถึงตอนนี้",
+  "shellSessionRunning": "กำลังออกกำลังกาย",
+  "shellSessionFinish": "กำลังออกกำลังกาย แตะเพื่อจบ",
   "wrapTitle": "ปี {year} ของคุณ",
   "wrapBody": "ดูว่าปี {year} คุณทำอะไรไปบ้าง",
   "wrapWatch": "ดู",
@@ -17886,5 +17830,7 @@
   "wrapCountIn": "{n, plural, other{{kind, select, run{ครั้งที่วิ่ง\nใน {span}} ride{ครั้งที่ปั่นจักรยาน\nใน {span}} swim{ครั้งที่ว่ายน้ำ\nใน {span}} walk{ครั้งที่เดิน\nใน {span}} dog{ครั้งที่พาหมาเดินเล่น\nใน {span}} other{ครั้งที่ออกกำลังกาย\nใน {span}}}}}",
   "wrapYearHead": "{x} ปี {year}",
   "infoAbout": "ข้อมูล: {title}",
+  "dayStrainHistory": "ประวัติ Strain",
+  "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ",
   "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ"
 }
