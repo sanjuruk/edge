@@ -2232,8 +2232,8 @@ Future<String?> chooseDay(
   final first = DateTime.parse(sorted.first);
   final last = DateTime.parse(sorted.last);
   final want = DateTime.tryParse(current ?? '') ?? last;
-  final picked = await showDatePicker(
-    context: c,
+  final picked = await pickDate(
+    c,
     initialDate: want.isBefore(first) ? first : (want.isAfter(last) ? last : want),
     firstDate: first,
     lastDate: last,

@@ -223,8 +223,8 @@ class _JournalComposeState extends State<_JournalEditor> {
     final cur = _values[key];
     if (cur == null) return;
     final l = AppLocalizations.of(context);
-    final at = await showTimePicker(
-      context: context,
+    final at = await pickTime(
+      context,
       initialTime: cur.atMinuteOfDay == null
           ? TimeOfDay.now()
           : TimeOfDay(

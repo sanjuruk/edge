@@ -1441,14 +1441,14 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final onset = DateTime.fromMillisecondsSinceEpoch(t0 * 1000);
     final wake = DateTime.fromMillisecondsSinceEpoch(t1 * 1000);
     final l = AppLocalizations.of(context);
-    final bed = await showTimePicker(
-      context: context,
+    final bed = await pickTime(
+      context,
       initialTime: TimeOfDay.fromDateTime(onset),
       helpText: l?.sleepDetailBedTimeHelp ?? 'WHEN YOU GOT INTO BED',
     );
     if (bed == null || !mounted) return false;
-    final up = await showTimePicker(
-      context: context,
+    final up = await pickTime(
+      context,
       initialTime: TimeOfDay.fromDateTime(wake),
       helpText: l?.sleepDetailWakeTimeHelp ?? 'WHEN YOU GOT UP',
     );

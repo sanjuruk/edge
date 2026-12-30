@@ -1,9 +1,18 @@
-// "Are you sure?", asked the way the phone asks it.
+// "Are you sure?", "What time?" and "Which day?", each asked the way the phone
+// asks it.
 
-import 'package:flutter/cupertino.dart' show CupertinoDialogAction;
+import 'package:flutter/cupertino.dart'
+    show
+        CupertinoDatePicker,
+        CupertinoDatePickerMode,
+        CupertinoDialogAction,
+        CupertinoTextThemeData,
+        CupertinoTheme,
+        CupertinoThemeData;
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../state/clock_format.dart' show use24HourClock;
 import 'theme.dart';
 
 /// Asks [title] and is true only on the explicit yes: a tap outside, Back and
@@ -71,4 +80,130 @@ Future<bool> askFirst(
     },
   );
   return ok ?? false;
+}
+
+/// Asks for a time of day: a wheel in a sheet on iPhone, Material's clock on
+/// Android. Null when the person backs out.
+Future<TimeOfDay?> pickTime(
+  BuildContext c, {
+  required TimeOfDay initialTime,
+  String? helpText,
+}) {
+  if (!onApple(c)) {
+    return showTimePicker(
+        context: c, initialTime: initialTime, helpText: helpText);
+  }
+  var at = initialTime;
+  return _pickSheet(
+    c,
+    title: helpText,
+    value: () => at,
+    child: (s) => SizedBox(
+      height: 200,
+      child: CupertinoTheme(
+        data: CupertinoThemeData(
+          brightness: Theme.of(s).brightness,
+          textTheme: CupertinoTextThemeData(
+              dateTimePickerTextStyle: F.n24.copyWith(color: P.of(s).ink)),
+        ),
+        child: CupertinoDatePicker(
+          mode: CupertinoDatePickerMode.time,
+          use24hFormat: use24HourClock,
+          // A day without a clock change, so no time is skipped.
+          initialDateTime:
+              DateTime(2000, 1, 15, initialTime.hour, initialTime.minute),
+          onDateTimeChanged: (d) => at = TimeOfDay.fromDateTime(d),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Asks for a day: a month in a sheet on iPhone, Material's dialog on Android.
+/// Null when the person backs out. [theme] recolors either one.
+Future<DateTime?> pickDate(
+  BuildContext c, {
+  required DateTime initialDate,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  SelectableDayPredicate? selectableDayPredicate,
+  String? helpText,
+  ThemeData Function(ThemeData)? theme,
+}) {
+  Widget themed(BuildContext d, Widget child) => theme == null
+      ? child
+      : Theme(data: theme(Theme.of(d)), child: child);
+  if (!onApple(c)) {
+    return showDatePicker(
+      context: c,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      selectableDayPredicate: selectableDayPredicate,
+      helpText: helpText,
+      builder: (d, child) => themed(d, child!),
+    );
+  }
+  var at = DateUtils.dateOnly(initialDate);
+  return _pickSheet(
+    c,
+    title: helpText,
+    value: () => at,
+    child: (s) => themed(
+      s,
+      CalendarDatePicker(
+        initialDate: at,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        selectableDayPredicate: selectableDayPredicate,
+        onDateChanged: (d) => at = d,
+      ),
+    ),
+  );
+}
+
+/// Cancel, [title] and Done over a picker. Done gives back [value].
+Future<T?> _pickSheet<T>(
+  BuildContext c, {
+  String? title,
+  required T Function() value,
+  required Widget Function(BuildContext) child,
+}) {
+  final p = P.of(c);
+  final l = AppLocalizations.of(c);
+  return showModalBottomSheet<T>(
+    context: c,
+    isScrollControlled: true,
+    sheetAnimationStyle: sheetMotion(c),
+    backgroundColor: p.card,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
+    ),
+    builder: (s) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(S.x3),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            TextButton(
+              onPressed: () => Navigator.of(s).pop(),
+              child: Text(l?.actionCancel ?? 'Cancel',
+                  style: F.body.copyWith(color: p.ink2)),
+            ),
+            Expanded(
+              child: Text(title ?? '',
+                  textAlign: TextAlign.center,
+                  style: F.cap.copyWith(color: p.ink2)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(s).pop(value()),
+              child: Text(l?.actionDone ?? 'Done',
+                  style: F.body
+                      .copyWith(color: p.on(C.blue), fontWeight: FontWeight.w600)),
+            ),
+          ]),
+          child(s),
+        ]),
+      ),
+    ),
+  );
 }
