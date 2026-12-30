@@ -17215,7 +17215,7 @@
   "strengthProgressSpacing": "หนึ่งช่องต่อการฝึกหนึ่งครั้ง เว้นระยะเท่ากัน ไม่ว่าจะห่างกันกี่วัน",
   "streakTitle": "สตรีค",
   "streakUnit": "{n, plural, other{วันในสตรีค}}",
-  "streakDays": "{n} วันติดต่อกัน",
+  "streakDays": "ออกกำลังกาย {n} วันติดต่อกัน",
   "streakNone": "เริ่มสตรีคแรกของคุณ",
   "streakAgain": "เริ่มสตรีคใหม่",
   "streakNoneSub": "ออกกำลังกายวันนี้ ครบ {days} วันจะได้ {tier}",

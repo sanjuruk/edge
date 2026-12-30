@@ -4734,7 +4734,7 @@
   "strengthProgressSpacing": "每次训练占一格，间距相等，与相隔天数无关。",
   "streakTitle": "连续运动",
   "streakUnit": "{n, plural, other{天连续运动}}",
-  "streakDays": "连续 {n} 天",
+  "streakDays": "连续锻炼 {n} 天",
   "streakNone": "开始你的第一次连续运动",
   "streakAgain": "重新开始连续运动",
   "streakNoneSub": "今天锻炼一次。满 {days} 天可获得“{tier}”。",

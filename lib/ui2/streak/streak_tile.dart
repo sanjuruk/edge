@@ -1,7 +1,7 @@
 // streak_tile.dart: the streak's one line on the Activity tab, and its mark.
 //
 // A side note under the sessions: the award held in its ring, with today's
-// tick, and "12 day streak". How far the next award is, and what a streak
+// tick, and "12 day workout streak". How far the next award is, and what a streak
 // takes, are on the page behind it ([openStreak]).
 
 import 'package:flutter/material.dart';
@@ -39,9 +39,8 @@ class StreakLine extends StatelessWidget {
         onTap: onTap,
         // The badge says the rest without words.
         semanticLabel: [
-          d.tier < 0
-              ? text
-              : streakTierA11y(l, AwardTier.values[d.tier], d.days),
+          text,
+          if (AwardTier.at(d.tier) case final tier?) awardTierName(l, tier),
           if (d.days > 0)
             d.doneToday
                 ? (l?.streakDone ?? 'Done today')
