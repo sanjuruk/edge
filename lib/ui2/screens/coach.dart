@@ -1984,7 +1984,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                       // shared-network address may be used without a key even if another device owns it.
                       Text(
                         isPrivateCoachHost(_base.text.trim())
-                            ? (l?.coachLocalDataNote ?? 'Your data stays on your own computer, unless Ollama or LM Studio runs a cloud model there.')
+                            ? (l?.coachLocalDataNote ?? 'Your questions and data stay on your own computer, unless Ollama or LM Studio runs a cloud model there.')
                             : (l?.coachCloudSentNote ??
                                 'Your questions, your notes and the rows the coach '
                                     'reads are sent to this endpoint.'),
