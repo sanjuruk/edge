@@ -13431,6 +13431,7 @@
   "@findingIllnessDetail": {
     "description": "Findings log / health-exception copy (lib/compute/findings.dart)."
   },
+  "homePastRecoveryGood": "Recovery ดี",
   "findingLowReadinessTitle": "Recovery ต่ำ",
   "@findingLowReadinessTitle": {
     "description": "Findings log / health-exception copy (lib/compute/findings.dart)."
