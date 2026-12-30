@@ -27,6 +27,7 @@ double _startHue(double h) => switch (h) {
 /// With [run] false, and for a grey, only the shade moves, and less: there the
 /// colour itself is what is read (a sleep stage, a gauge's zone, a number still
 /// settling). A lower [depth] keeps everything nearer to [c].
+/// The watch repeats these numbers (OpenStrapWatchApp.swift).
 Color ringShade(Color c, double x, {double depth = 1, bool run = true}) {
   const own = .6;
   final to = x.clamp(0.0, 1.0);
