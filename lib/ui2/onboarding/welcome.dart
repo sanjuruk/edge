@@ -207,9 +207,7 @@ const int kMinPassphraseChars = 8;
 /// the thing that lets someone else open the file.
 Future<String?> askBackupPassphrase(BuildContext c,
         {bool creating = false, bool wrong = false}) =>
-    showDialog<String>(
-      context: c,
-      animationStyle: sheetMotion(c),
+    showForm<String>(c,
       builder: (_) => _PassphraseDialog(creating: creating, wrong: wrong),
     );
 
@@ -268,7 +266,7 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
             ? (l?.welcomePassphraseWrong ??
                 'Wrong passphrase, or the file has been changed.')
             : null);
-    return AlertDialog(
+    return FormDialog(
       scrollable: true,
       title: Text(creating
           ? (l?.welcomeChoosePassphrase ?? 'Choose a passphrase')
@@ -308,10 +306,10 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
         ],
       ]),
       actions: [
-        TextButton(
+        FormAction(
             onPressed: () => Navigator.of(c).pop(),
             child: Text(l?.actionCancel ?? 'Cancel')),
-        TextButton(
+        FormAction(
             onPressed: _submit,
             child: Text(creating
                 ? (l?.welcomeEncrypt ?? 'Encrypt')

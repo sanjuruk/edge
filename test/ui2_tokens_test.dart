@@ -218,6 +218,8 @@ const _notComponents = {
   'LiveRouteMap',
   // settings dialog, pumped by test/hr_alert_dialog_test.dart
   'HrAlertDialog',
+  // A dialog and its buttons, pumped by form_dialog_test.dart.
+  'FormDialog', 'FormAction',
   // Compare two days: a pushed screen that loads two stored days through the
   // repository, so a gallery case would need a database.
   'CompareDays',

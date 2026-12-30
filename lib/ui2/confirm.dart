@@ -1,8 +1,9 @@
-// "Are you sure?", "What time?" and "Which day?", each asked the way the phone
-// asks it.
+// "Are you sure?", "What time?", "Which day?" and dialogs with fields, each the
+// way the phone asks.
 
 import 'package:flutter/cupertino.dart'
     show
+        CupertinoAlertDialog,
         CupertinoDatePicker,
         CupertinoDatePickerMode,
         CupertinoDialogAction,
@@ -206,4 +207,128 @@ Future<T?> _pickSheet<T>(
       ),
     ),
   );
+}
+
+/// Opens a [FormDialog] the way the phone opens its own alerts.
+///
+/// Pass every controller the dialog's fields use as [fields]. The future ends
+/// on the tap, but the dialog still builds its fields while it fades out, so
+/// they are disposed here, once it is gone, and never by the caller.
+Future<T?> showForm<T>(
+  BuildContext c, {
+  required WidgetBuilder builder,
+  List<ChangeNotifier> fields = const [],
+  bool barrierDismissible = true,
+}) =>
+    showAdaptiveDialog<T>(
+      context: c,
+      animationStyle: sheetMotion(c),
+      barrierDismissible: barrierDismissible,
+      builder: (_) => _FormFields(fields, builder),
+    );
+
+/// Disposes [fields] when the dialog leaves the tree.
+class _FormFields extends StatefulWidget {
+  const _FormFields(this.fields, this.builder);
+  final List<ChangeNotifier> fields;
+  final WidgetBuilder builder;
+
+  @override
+  State<_FormFields> createState() => _FormFieldsState();
+}
+
+class _FormFieldsState extends State<_FormFields> {
+  @override
+  void dispose() {
+    for (final f in widget.fields) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext c) => widget.builder(c);
+}
+
+/// A dialog that holds fields: the phone's own alert around the same content.
+/// Its [actions] are [FormAction]s.
+class FormDialog extends StatelessWidget {
+  const FormDialog({
+    super.key,
+    this.title,
+    required this.content,
+    this.actions = const [],
+    this.scrollable = false,
+  });
+
+  final Widget? title;
+  final Widget content;
+  final List<Widget> actions;
+
+  /// Android only; an iPhone alert always scrolls.
+  final bool scrollable;
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    if (!onApple(c)) {
+      return AlertDialog(
+        backgroundColor: p.card,
+        scrollable: scrollable,
+        titleTextStyle: F.head.copyWith(color: p.ink),
+        title: title,
+        content: content,
+        actions: actions,
+      );
+    }
+    final t = Theme.of(c);
+    return CupertinoAlertDialog(
+      title: title == null
+          ? null
+          : DefaultTextStyle.merge(
+              style: F.head.copyWith(color: p.ink), child: title!),
+      // The fields are Material's and need one above them.
+      content: Theme(
+        data: t.copyWith(
+          inputDecorationTheme: t.inputDecorationTheme.copyWith(
+            isDense: true,
+            filled: true,
+            fillColor: p.ink.withValues(alpha: 0.07),
+            border: const OutlineInputBorder(
+                borderRadius: R.rSm, borderSide: BorderSide.none),
+          ),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: const EdgeInsets.only(top: S.x3),
+            child: DefaultTextStyle.merge(
+                style: F.body.copyWith(color: p.ink2), child: content),
+          ),
+        ),
+      ),
+      actions: actions,
+    );
+  }
+}
+
+/// A button of a [FormDialog].
+class FormAction extends StatelessWidget {
+  const FormAction({super.key, required this.onPressed, required this.child});
+
+  final VoidCallback? onPressed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext c) => onApple(c)
+      ? CupertinoDialogAction(
+          onPressed: onPressed,
+          textStyle: F.body.copyWith(color: P.of(c).on(C.blue)),
+          child: child,
+        )
+      : TextButton(
+          style: TextButton.styleFrom(foregroundColor: P.of(c).on(C.blue)),
+          onPressed: onPressed,
+          child: child,
+        );
 }

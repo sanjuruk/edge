@@ -215,10 +215,9 @@ class _ConnectedAppsState extends State<ConnectedApps> {
 
   Future<(String, String)?> _apiKeyDialog() {
     final id = TextEditingController(), key = TextEditingController();
-    return showDialog<(String, String)>(
-      context: context,
-      animationStyle: sheetMotion(context),
-      builder: (d) => AlertDialog(
+    return showForm<(String, String)>(context,
+      fields: [id, key],
+      builder: (d) => FormDialog(
         scrollable: true,
         title: Text(uiText(d, 'Connect intervals.icu')),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -231,20 +230,17 @@ class _ConnectedAppsState extends State<ConnectedApps> {
               decoration: InputDecoration(labelText: uiText(d, 'API key'))),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: Text(uiText(d, 'Cancel'))),
+          FormAction(onPressed: () => Navigator.pop(d), child: Text(uiText(d, 'Cancel'))),
           ListenableBuilder(
               listenable: Listenable.merge([id, key]),
-              builder: (_, _) => TextButton(
+              builder: (_, _) => FormAction(
                   onPressed: id.text.trim().isEmpty || key.text.trim().isEmpty
                       ? null
                       : () => Navigator.pop(d, (id.text.trim(), key.text.trim())),
                   child: Text(uiText(d, 'Connect')))),
         ],
       ),
-    ).whenComplete(() {
-      id.dispose();
-      key.dispose();
-    });
+    );
   }
 
   // ── weather / calendar ────────────────────────────────────────────────────
@@ -286,13 +282,11 @@ class _ConnectedAppsState extends State<ConnectedApps> {
           final ip = ips.isNotEmpty ? ips.first : await _askIp();
           if (ip == null) return;
           if (!mounted) return;
-          showDialog<void>(
-            context: context,
-            animationStyle: sheetMotion(context),
+          showForm<void>(context,
             barrierDismissible: false,
             builder: (d) => PopScope(
               canPop: false,
-              child: AlertDialog(
+              child: FormDialog(
                 title: Text(uiText(d, 'Press the button on your Hue bridge')),
                 content: Text(uiText(d, 'The round button on top. Waiting up to 30 seconds.')),
               ),
@@ -390,10 +384,9 @@ class _ConnectedAppsState extends State<ConnectedApps> {
 
   Future<String?> _askIp() {
     final ip = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      animationStyle: sheetMotion(context),
-      builder: (d) => AlertDialog(
+    return showForm<String>(context,
+      fields: [ip],
+      builder: (d) => FormDialog(
         title: Text(uiText(d, 'No bridge found')),
         content: TextField(
             controller: ip,
@@ -402,8 +395,8 @@ class _ConnectedAppsState extends State<ConnectedApps> {
                 const TextInputType.numberWithOptions(signed: true, decimal: true),
             decoration: InputDecoration(labelText: uiText(d, 'Bridge IP address'), hintText: '192.168.1.20')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: Text(uiText(d, 'Cancel'))),
-          TextButton(
+          FormAction(onPressed: () => Navigator.pop(d), child: Text(uiText(d, 'Cancel'))),
+          FormAction(
               onPressed: () => Navigator.pop(d, ip.text.trim().isEmpty ? null : ip.text.trim()),
               child: Text(uiText(d, 'Connect'))),
         ],

@@ -671,9 +671,7 @@ Future<void> _editHrAlert(BuildContext c, AppState app) async {
   final messenger = ScaffoldMessenger.of(c);
   final l = AppLocalizations.of(c);
   // null = dismissed, -1 = turn off, else the bpm.
-  final res = await showDialog<int>(
-    context: c,
-    animationStyle: sheetMotion(c),
+  final res = await showForm<int>(c,
     builder: (_) => HrAlertDialog(
         current: app.hrAlertTarget, canTurnOff: app.hrAlertEnabled),
   );
@@ -716,7 +714,7 @@ class HrAlertDialogState extends State<HrAlertDialog> {
   @override
   Widget build(BuildContext d) {
     final l = AppLocalizations.of(d);
-    return AlertDialog(
+    return FormDialog(
       scrollable: true,
       title: Text(l?.settingsHrAlertRowTitle ?? 'Heart rate alert'),
       content: TextField(
@@ -729,14 +727,14 @@ class HrAlertDialogState extends State<HrAlertDialog> {
             errorText: err),
       ),
       actions: [
-        TextButton(
+        FormAction(
             onPressed: () => Navigator.of(d).pop(),
             child: Text(l?.actionCancel ?? 'Cancel')),
         if (widget.canTurnOff)
-          TextButton(
+          FormAction(
               onPressed: () => Navigator.of(d).pop(-1),
               child: Text(l?.settingsHrAlertTurnOff ?? 'Turn off')),
-        TextButton(
+        FormAction(
             onPressed: () {
               final v = int.tryParse(ctl.text);
               if (v == null || v < 60 || v > 220) {
@@ -771,10 +769,8 @@ Future<void> _toggleHealthShare(BuildContext c, AppState app) async {
         ? ''
         : '${MaterialLocalizations.of(c).formatMediumDate(t)} '
             '${formatClockMinute(t.hour * 60 + t.minute)}';
-    await showDialog<void>(
-      context: c,
-      animationStyle: sheetMotion(c),
-      builder: (d) => AlertDialog(
+    await showForm<void>(c,
+      builder: (d) => FormDialog(
         scrollable: true,
         title: Text(l?.settingsHealthShareOffTitle ?? 'Contribution off'),
         content: Text(
@@ -795,7 +791,7 @@ Future<void> _toggleHealthShare(BuildContext c, AppState app) async {
                       'is gone either.'),
         ),
         actions: [
-          TextButton(
+          FormAction(
               onPressed: () => Navigator.of(d).pop(),
               child: Text(l?.settingsOk ?? 'OK')),
         ],
@@ -858,7 +854,7 @@ Future<void> _confirmReset(BuildContext c, AppState app) async {
     barrierDismissible: false,
     builder: (_) => PopScope(
         canPop: false,
-        child: AlertDialog(
+        child: AlertDialog.adaptive(
             content: Text(l?.settingsResetting ?? 'Deleting everything…'))),
   );
   try {
