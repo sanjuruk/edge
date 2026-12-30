@@ -4941,8 +4941,6 @@
   "planStrainUnder": "स्ट्रेन इससे नीचे रखें",
   "planBedBy": "सोने का समय",
   "planSleepNeed": "ज़रूरी नींद",
-  "activityStrainToGo": "आपके {aim} के लक्ष्य तक {left} बाकी",
-  "activityStrainPast": "{aim} का लक्ष्य पूरा",
   "activitySessions": "सेशन",
   "activityZoneMinutes": "ज़ोन मिनट",
   "usualSoFar": "आज अब तक",
