@@ -269,57 +269,53 @@ class P {
   }
 }
 
-/// ── TYPE ── 7 steps, 3 weights, tabular figures on anything that changes ──
+/// ── TYPE ── 7 steps, 5 weights, tabular figures on anything that changes ──
 ///
-/// The family is the platform's own text face where it exists, falling back to
-/// the bundled Manrope (assets/fonts/Manrope) everywhere else — so Android and
-/// the golden tests render the same shapes the design was drawn in rather than
-/// silently landing on Roboto.
+/// The bundled Manrope (assets/fonts/Manrope) on every platform, so iOS,
+/// Android and the golden tests draw the same shapes. A phone draws it about one
+/// weight thinner than a Mac does, so running text is 500 and headings 700–800.
 class F {
-  static const _f = '.SF Pro Text';
-  static const _fb = ['Manrope'];
+  static const _f = 'Manrope';
   static const _tab = [FontFeature.tabularFigures()];
 
   // The 7 steps.
   static const display = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 34,
       height: 40 / 34,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -.8);
   static const t1 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 28,
       height: 34 / 28,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -.5);
   static const t2 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 22,
       height: 28 / 22,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w800,
       letterSpacing: -.4);
   static const head = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 17,
       height: 24 / 17,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
       letterSpacing: -.2);
   static const body = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 15,
       height: 22 / 15,
+      fontWeight: FontWeight.w500,
       letterSpacing: -.1);
   static const cap = TextStyle(
-      fontFamily: _f, fontFamilyFallback: _fb, fontSize: 13, height: 18 / 13);
+      fontFamily: _f,
+      fontSize: 13,
+      height: 18 / 13,
+      fontWeight: FontWeight.w500);
   static const over = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 11,
       height: 14 / 11,
       fontWeight: FontWeight.w600,
@@ -331,7 +327,6 @@ class F {
   // the phone an arm away.
   static const n120 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 120,
       height: 1,
       fontWeight: FontWeight.w700,
@@ -339,7 +334,6 @@ class F {
       fontFeatures: _tab);
   static const n60 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 60,
       height: 1,
       fontWeight: FontWeight.w700,
@@ -347,31 +341,27 @@ class F {
       fontFeatures: _tab);
   static const n48 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 48,
       height: 1,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -1.8,
       fontFeatures: _tab);
   static const n34 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 34,
       height: 1,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -1.2,
       fontFeatures: _tab);
   static const n24 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 24,
       height: 1,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w800,
       letterSpacing: -.7,
       fontFeatures: _tab);
   static const n17 = TextStyle(
       fontFamily: _f,
-      fontFamilyFallback: _fb,
       fontSize: 17,
       height: 1,
       fontWeight: FontWeight.w600,
@@ -794,8 +784,7 @@ ThemeData buildTheme(Brightness b) {
     scaffoldBackgroundColor: p.bg,
     colorScheme:
         ColorScheme.fromSeed(seedColor: C.green, brightness: b, surface: p.card),
-    fontFamily: '.SF Pro Text',
-    fontFamilyFallback: const ['Manrope'],
+    fontFamily: 'Manrope',
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),
     // A field's error or hint wraps at large text instead of being cut off.
