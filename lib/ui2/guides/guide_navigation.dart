@@ -379,7 +379,7 @@ class GuideNavigation {
       GuideNode.zones => ScreenLabel.dayStrainHowSet,
       GuideNode.naps => ScreenLabel.sleepDetailEditNaps,
       GuideNode.alarm => ScreenLabel.settingsAlarmRowTitle,
-      GuideNode.picker => ScreenLabel.workoutStartSessionLabel,
+      GuideNode.picker => ScreenLabel.workoutStartMore,
       GuideNode.logWorkout => ScreenLabel.workoutLogPastFix,
       GuideNode.appSettings => ScreenLabel.profileSettingsApp,
       GuideNode.connectedApps => ScreenLabel.profileConnectedApps,
