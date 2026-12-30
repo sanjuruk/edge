@@ -23,6 +23,7 @@ import 'package:workmanager/workmanager.dart';
 import 'dart:async';
 import 'dart:io';
 import 'compute/background_derivation.dart' show kHeavyDeriveTaskName, kSyncTaskName;
+import 'ui2/glass_bar.dart';
 
 /// Ceiling on every pre-runApp platform-channel await. Each one is guarded
 /// against THROWING, but a channel call that simply never completes (seen in
@@ -209,6 +210,10 @@ Future<void> main() async {
               debugPrint('[main] CoachConfig.load failed/timed out: $e'),
         ),
   );
+
+  // One local question with an instant answer, so the first frame has the
+  // right tab bar. A phone that does not answer gets the solid one.
+  await GlassBar.probe().timeout(const Duration(seconds: 1), onTimeout: () {});
 
   runApp(
     MultiProvider(

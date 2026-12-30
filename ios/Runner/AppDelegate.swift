@@ -76,6 +76,10 @@ import FoundationModels
     if let registrar = registry.registrar(forPlugin: "BreathingLiveActivityBridge") {
       BreathingLiveActivityBridge.register(messenger: registrar.messenger())
     }
+    // The system's Liquid Glass tab bar (iOS 26+). See GlassTabBar.swift.
+    if let registrar = registry.registrar(forPlugin: "GlassTabBar") {
+      GlassTabBar.register(with: registrar)
+    }
     // BLE-restore channel: native wake (band reconnected) → Dart headless sync.
     if let registrar = registry.registrar(forPlugin: "BleRestoreManager") {
       BleRestoreManager.shared.attach(messenger: registrar.messenger())

@@ -10,6 +10,7 @@ export 'baseline_gauge.dart';
 export 'charts.dart';
 export 'community_links.dart';
 export 'discard_dialog.dart';
+export 'glass_bar.dart';
 export 'grammar.dart';
 export 'live_hr.dart';
 export 'ecg_widgets.dart';

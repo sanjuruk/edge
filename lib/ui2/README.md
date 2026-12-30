@@ -285,6 +285,8 @@ PickPill(String text, {required bool picked, required VoidCallback onTap})
 WeekdayRow({required Set<int> picked, required Color color,
             required ValueChanged<int> onTap})
 ScreenTitle(String title, {Widget? trailing})
+TabHeader(String title, {required Widget actions, String? sub, Widget? status})
+                       // every tab; the list under it has no top padding
 Pill(String text, Color color, {IconData? icon})
 BigButton(String label, {IconData? icon, bool soft = false,
                          bool danger = false, VoidCallback? onTap})
@@ -457,10 +459,11 @@ title instead of truncating it.
 ```dart
 AppShell({required Widget Function(BuildContext, ShellDomain) builder,
           ShellDomain initial = ShellDomain.today,
-          void Function(ShellDomain)? onSelect})
+          void Function(ShellDomain)? onSelect,
+          bool glass = false})   // the iPhone's own bar, iOS 26 and later
 
 enum ShellDomain { today, sleep, activity, health }
-  // .label · .icon · .accent
+  // .label · .icon · .symbol, the SF Symbol of the glass bar
 ```
 
 Tabs build lazily and are kept alive after first visit. **There is no fifth

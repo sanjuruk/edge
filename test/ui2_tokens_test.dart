@@ -226,7 +226,7 @@ const _notComponents = {
   // repository, so a gallery case would need a database.
   'CompareDays',
   // shell and routing
-  'AppShell', 'Domain', 'GalleryScreen',
+  'AppShell', 'GlassTabBar', 'Domain', 'GalleryScreen',
   // The streak screen: a pushed page around StreakSheetBody, which the
   // gallery holds (streak_gallery_screens.dart); pumped by
   // test/ui2/streak_screen_test.dart.
