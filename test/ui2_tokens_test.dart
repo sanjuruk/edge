@@ -213,6 +213,10 @@ const _notComponents = {
   // Lets a card be slid off; the card is the component. Pumped on both tabs by
   // ui2_wiring_r2_test.dart.
   'SlideAway',
+  // What Back does on a tab; draws nothing. Pumped by app_shell_back_test.dart.
+  'TabBack',
+  // Hands the picked day to the tabs; draws nothing either.
+  'ChosenDay',
   // Draws whatever it is given, once; draw_in_test.dart pumps it.
   'DrawIn',
   // Ghost run: live panel and summary cards read old routes through a loader
