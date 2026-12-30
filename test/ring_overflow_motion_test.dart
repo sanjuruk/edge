@@ -131,7 +131,7 @@ void main() {
     expect(
       model.arcs.map((a) => a.fraction),
       pairwiseCompare(
-        [1.5 * 90 / 800, 1.5 * 180 / 800, 1.5 * 450 / 800, 1.5 * 80 / 800],
+        [1.5 * 90 / 800, 1.5 * 450 / 800, 1.5 * 180 / 800, 1.5 * 80 / 800],
         (double a, double b) => (a - b).abs() < 1e-9,
         'stage fractions within 1e-9',
       ),

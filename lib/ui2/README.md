@@ -432,8 +432,9 @@ Five rules:
    The two painters that own a palette take `P` for exactly that reason: raw
    `C.sky` measures 1.67:1 on a white card, so the Light lane was invisible in
    light mode. Everything else takes its colour from the caller — pass
-   `p.on(accent)`, never the pigment. The hypnogram lanes run light to dark
-   (awake palest, deep darkest) in both themes, each at its own contrast step.
+   `p.on(accent)`, never the pigment. The hypnogram's three blues run
+   pale to dark from REM to deep, awake is the one warm colour, and both themes
+   draw the same four.
 5. **Empty is `empty:`, not an empty axis.** `empty: const NoData(message: '…')` keeps
    the title and the unit and drops the axis entirely. A whole metric with no
    value is still a `StatusCard` — `NoData` is the smaller case where the

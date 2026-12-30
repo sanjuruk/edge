@@ -2099,8 +2099,8 @@ builder: (c, _, _) => Scrubber(
     final t = scrubbed ? _scrubT.value! : t1;
 
     final (known, stage) = SleepData.stageAt(n, t);
-    final pigment = stage == null ? null : Hypnogram.pigment[stage];
-    final stageInk = pigment == null ? null : p.on(pigment);
+    final stageInk =
+        stage == null ? null : p.on(Hypnogram.cols(p)[stage]!);
     String sentence(String s) =>
         s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
     final cells = <ChartPanelCell>[
@@ -2180,10 +2180,7 @@ builder: (c, _, _) => Scrubber(
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     style: coloured
-                        ? _laneNameStyle.copyWith(
-                            color: p.dark
-                                ? ink[s]
-                                : p.on(Hypnogram.pigment[s]!))
+                        ? _laneNameStyle.copyWith(color: p.on(ink[s]!))
                         : F.over.copyWith(color: p.ink2),
                   ),
                 ),
