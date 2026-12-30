@@ -107,6 +107,8 @@ class _AppShellState extends State<AppShell> {
     if (widget.initial != ShellDomain.today) ShellDomain.today,
   ];
 
+  final _chosenDay = ValueNotifier<String?>(null);
+
   /// The tabs that have a step of their own to take back. See [TabBack].
   final _within = <ShellDomain, VoidCallback>{};
 
@@ -155,6 +157,7 @@ class _AppShellState extends State<AppShell> {
   @override
   void dispose() {
     widget.selection?.removeListener(_followSelection);
+    _chosenDay.dispose();
     for (final s in _scroll.values) {
       s.dispose();
     }
@@ -243,7 +246,7 @@ class _AppShellState extends State<AppShell> {
       },
       // Also above the Scaffold, which is what answers a tap on the iPhone's
       // status bar: the tab on screen goes to its top, not the hidden ones.
-      child: PrimaryScrollController(
+      child: ChosenDay(_chosenDay, child: PrimaryScrollController(
         controller: _scroll[_current]!,
         child: Scaffold(
         backgroundColor: p.bg,
@@ -309,9 +312,24 @@ class _AppShellState extends State<AppShell> {
                 waiting: widget.waiting,
                 ask: ask),
         ]),
-      )),
+      ))),
     );
   }
+}
+
+/// The day picked in the header, one for every tab that has the calendar: null
+/// is today, whatever the date. It lives as long as the shell, so the app
+/// always opens on today.
+class ChosenDay extends InheritedWidget {
+  final ValueNotifier<String?> day;
+  const ChosenDay(this.day, {super.key, required super.child});
+
+  /// Null outside the shell, where a screen keeps its day to itself.
+  static ValueNotifier<String?>? of(BuildContext c) =>
+      c.getInheritedWidgetOfExactType<ChosenDay>()?.day;
+
+  @override
+  bool updateShouldNotify(ChosenDay old) => false;
 }
 
 class _TabBackHost extends InheritedWidget {

@@ -3309,6 +3309,7 @@ class _HomeScreenState extends State<HomeScreen>
   void dispose() {
     _bandComingTimer?.cancel();
     VitalsOnlyMode.instance.removeListener(_onNoScores);
+    _chosen?.removeListener(_followDay);
     _lifecycle?.dispose();
     _model.dispose();
     super.dispose();
@@ -3367,6 +3368,7 @@ class _HomeScreenState extends State<HomeScreen>
     // changes, the database revision reloads it like any other day.
     if (_day != null && !back) return;
     _model.showDay(null, LoadCause.lifecycle);
+    _chosen?.value = null;
   }
 
   @override
@@ -3374,12 +3376,13 @@ class _HomeScreenState extends State<HomeScreen>
     super.initState();
     VitalsOnlyMode.instance.addListener(_onNoScores);
     if (widget.data != null) return;
+    _chosen = ChosenDay.of(context)?..addListener(_followDay);
     _loadStreak();
     _lifecycle = AppLifecycleListener(
         onHide: _onHide, onRestart: _onReturnFromBackground,
     );
     WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _model.refresh(LoadCause.initial));
+        (_) => _model.showDay(_chosen?.value, LoadCause.initial));
   }
 
   /// Handed its data (golden, gallery) — the screen just renders what it has.
@@ -3405,7 +3408,18 @@ class _HomeScreenState extends State<HomeScreen>
   }
   /// Another day. The switcher never strands you off the record — [DayNav]
   /// already restricts the arrows to [_days] — so this just re-loads for it.
-  void _goDay(String day) => _model.showDay(day);
+  void _goDay(String day) {
+    _model.showDay(day);
+    _chosen?.value = _day;
+  }
+
+  /// The day picked on any tab. See [ChosenDay].
+  ValueNotifier<String?>? _chosen;
+
+  void _followDay() {
+    final day = _chosen!.value;
+    if (day != _day) _model.showDay(day);
+  }
 
   /// Queued work can be held for hours. Only active computation takes
   /// precedence over retry once the caller has stopped waiting.
