@@ -475,7 +475,7 @@ class WidgetService {
       ];
 
       // THE VITALS WIDGET'S SLEEP RING, as Home's Vitals only tile draws it:
-      // the arc split by stage (Deep, REM, Light, then Awake, each its share
+      // the arc split by stage (Deep, Light, REM, then Awake, each its share
       // of the sweep), "99% of 7h 12m avg" under the number, a full lap an
       // average night. Its own sweep and bead count ride `ring_sleep_tile_*`,
       // because `ring_sleep_frac` is the need's when Vitals only is off.

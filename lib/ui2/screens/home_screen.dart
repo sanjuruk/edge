@@ -2271,7 +2271,7 @@ CustomPainter Function(P p, Color track, double stroke)? _notARing(
     // three rings read as one set. A reading still settling is drawn grey, as the
     // provisional sleep ring's arcs are.
     Color shade(Color hue) =>
-        r.provisional ? p.ink3 : Hypnogram.shadeAs(p, hue, SleepStage.light);
+        r.provisional ? p.ink3 : Hypnogram.shadeAsLight(hue);
     return BaselineGauge(z,
         twoSided: r.twoSided,
         good: shade(C.green),
