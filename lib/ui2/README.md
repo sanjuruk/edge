@@ -273,8 +273,8 @@ Consistency(int have, int of, String label, Color color,
 ```
 
 `Consistency` reads "18 of 24 days" and never resets to zero; it is the quiet
-number. The one streak in the app is the activity streak (`StreakTile` and its
-sheet): a day counts when it has a workout session, and one missed day in any
+number. The one streak in the app is the activity streak (`StreakLine` and its
+page): a day counts when it has a workout session, and one missed day in any
 seven is kept. No other metric, card or screen gets a streak.
 
 ### Chrome

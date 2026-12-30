@@ -4724,7 +4724,6 @@
   "streakNone": "Comece sua primeira sequência",
   "streakAgain": "Comece uma nova sequência",
   "streakNoneSub": "Treine hoje. Com {days} dias, você ganha {tier}.",
-  "streakHomeNoneSub": "Registre um treino (não privado) para iniciar uma",
   "streakOpen": "Hoje ainda em aberto",
   "streakDone": "Feito hoje",
   "streakNextIn": "{tier} em {n, plural, =0{{n} dias} one{{n} dia} other{{n} dias}}",

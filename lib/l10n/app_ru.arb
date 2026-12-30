@@ -10144,7 +10144,6 @@
   "streakNone": "Начните первую серию",
   "streakAgain": "Начните новую серию",
   "streakNoneSub": "Потренируйтесь сегодня. За {days} дней вы получите награду «{tier}».",
-  "streakHomeNoneSub": "Запишите тренировку (не приватную), чтобы начать её",
   "streakOpen": "Сегодня ещё не засчитано",
   "streakDone": "Сегодня выполнено",
   "streakNextIn": "{tier} через {n, plural, one{{n} день} few{{n} дня} many{{n} дней} other{{n} дня}}",
