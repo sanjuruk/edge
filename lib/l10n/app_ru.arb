@@ -775,7 +775,7 @@
   "findingsLogTitle": "Наблюдения",
   "findingsLogEmptyTitle": "Отклонений не обнаружено",
   "findingsLogEmptyBody": "Сообщать не о чем. Проверки признаков болезни, необычных ночей, температуры кожи и сдвига пульса в покое ничего не нашли.",
-  "findingsLogDerivedNote": "Записи могут измениться или исчезнуть после повторного анализа дня.",
+  "findingsLogDerivedNote": "Меняется, если день пересчитан.",
   "monthGridCoverage": "{have} из {total} дней",
   "@monthGridCoverage": {
     "placeholders": {
@@ -813,7 +813,6 @@
   },
   "whatChangedNothingTitle": "Отклонений не обнаружено",
   "whatChangedNothingBody": "Ни один показатель с достаточной историей не показал заметных изменений.",
-  "whatChangedDayLinkTitle": "Что было в этот день",
   "whatChangedDayLinkSub": "Сон, тренировки, питание и записи по времени",
   "whatChangedMonthSection": "Предшествующий месяц",
   "journalFieldErrorNoName": "Введите название",
@@ -933,17 +932,6 @@
   },
   "readinessDetailWhatWasMissing": "Чего не хватило",
   "readinessDetailWhatWentIntoIt": "Что учтено",
-  "readinessDetailInputsFooter": "Показателей: {used} из {total}. Каждый сравнивается с вашей историей. Сумма этих чисел не равна вашей оценке.",
-  "@readinessDetailInputsFooter": {
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "readinessDetailBreakdownNoScoreNote": "Упрощённый взгляд на те же четыре показателя. Они не складываются в сегодняшнюю оценку, которой нет по причине выше.",
   "readinessDetailNoBreakdownTitle": "Разбивка пока недоступна",
   "readinessDetailNoBreakdownBody": "Для сравнения каждого показателя с вашей историей нужно около двух недель ночных измерений.",
@@ -986,8 +974,8 @@
   "readinessDetailContributionNotReported": "вклад не указан",
   "readinessDetailRelativeUncalibrated": "относительное, без калибровки",
   "readinessDetailFromDeviceReadings": "по собственным измерениям устройства",
-  "readinessDetailWithinSpread": "да, в пределах обычного диапазона",
-  "readinessDetailOutsideRange": "нет, вне обычного диапазона",
+  "readinessDetailWithinSpread": "в пределах обычного диапазона",
+  "readinessDetailOutsideRange": "вне обычного диапазона",
   "readinessDetailLiftingScore": "повышает оценку",
   "readinessDetailLoweringScore": "снижает оценку",
   "readinessDetailWeightPercent": "вес {pct}%",
@@ -998,10 +986,6 @@
       }
     }
   },
-  "readinessDetailAskHrv": "ВСР в обычном диапазоне?",
-  "readinessDetailAskRhr": "Пульс в покое в обычном диапазоне?",
-  "readinessDetailAskResp": "Частота дыхания в обычном диапазоне?",
-  "readinessDetailAskTemp": "Температура кожи в обычном диапазоне?",
   "dayStepsTitle": "Шаги",
   "dayStepsThroughDay": "В течение дня",
   "dayStepsToday": "сегодня",
@@ -1170,8 +1154,8 @@
   "driverBreakdownContributionNotReported": "вклад не указан",
   "driverBreakdownRelativeUncalibrated": "относительное, без калибровки",
   "driverBreakdownWithinUsualSpread": "в пределах обычного разброса",
-  "driverBreakdownBiggerThanNoise": "больше погрешности измерений",
-  "driverBreakdownSmallerThanNoise": "за пределами обычного разброса, но может объясняться погрешностью измерений",
+  "driverBreakdownBiggerThanNoise": "заметно вне вашей нормы",
+  "driverBreakdownSmallerThanNoise": "немного вне вашей нормы",
   "driverBreakdownWhatHelped": "Что помогло",
   "driverBreakdownWhatHeldYouBack": "Что мешало",
   "driverBreakdownNeither": "Без заметного влияния",
@@ -2047,6 +2031,18 @@
       }
     }
   },
+  "readinessDetailWeights": "Веса",
+  "readinessDetailWeightsBody": "Каждый показатель сравнивается с вашей историей. В сумме они не дают оценку.",
+  "homeWhySleptOnly": "После сна: {sleep}.",
+  "@homeWhySleptOnly": {
+    "placeholders": {
+      "sleep": {
+        "type": "String"
+      }
+    }
+  },
+  "askCoachMetric": "{metric}: как это по сравнению с обычным?",
+  "@askCoachMetric": {"placeholders": {"metric": {"type": "String"}}},
   "supplementNothingCountedSteps": "В этот день шаги никто не считал.",
   "napsTooLittleRecorded": "За этот день записано слишком мало, чтобы отличить дневной сон от отдыха.",
   "coachStarterAteYesterday": "Что я ел вчера?",
@@ -2059,7 +2055,6 @@
   "coachTryAsking": "Примеры вопросов",
   "coachUntitledChat": "Чат без названия",
   "coachWhereModelRuns": "Где работает модель",
-  "investigateNerdStatsLabel": "Подробная статистика",
   "investigateProvenanceLabel": "Происхождение данных",
   "investigateDayLabel": "День",
   "investigateCoverageLabel": "Покрытие",
@@ -2074,7 +2069,6 @@
     }
   },
   "investigateAlgoVersionLabel": "Версия алгоритма",
-  "investigateWhatHappenedTitle": "Что было в этот день",
   "investigateWhatHappenedSub": "Сон, тренировки, питание и записи по времени",
   "investigateWhichSensorCounted": "Какой датчик подсчитал",
   "investigateStrapPedometer": "браслет · шагомер 100 Гц",
@@ -2388,20 +2382,6 @@
   "metricDetailRange30Days": "30 дней",
   "metricDetailRange6Months": "6 месяцев",
   "metricDetailRangeYear": "Год",
-  "metricDetailLockedNote": "Для «{label}» нужны данные за {needed} дн. У вас — {have}.",
-  "@metricDetailLockedNote": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "needed": {
-        "type": "int"
-      },
-      "have": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailNotShownTitle": "Динамика не показана",
   "metricDetailNothingRecordedToday": "За сегодня ничего не записано",
   "metricDetailNoHistoryYet": "Для «{metric}» пока нет истории",
@@ -2560,58 +2540,6 @@
   "metricDetailLowest": "Наименьшее",
   "metricDetailTypical": "Обычное",
   "metricDetailHighest": "Наибольшее",
-  "metricDetailFromDaysCount": "По {n} вашим дням.",
-  "@metricDetailFromDaysCount": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankToday": "Сегодня значение выше, чем в {pct}% ваших дней.",
-  "@metricDetailRankToday": {
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankTodayBand": "Сегодня значение выше, чем в {pct}% ваших дней — {band}.",
-  "@metricDetailRankTodayBand": {
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
-  "metricDetailRankFrom": "Значение за {date} выше, чем в {pct}% ваших дней.",
-  "@metricDetailRankFrom": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankFromBand": "Значение за {date} выше, чем в {pct}% ваших дней — {band}.",
-  "@metricDetailRankFromBand": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
   "metricDetailDaysWithWithout": "{withCount, plural, one{{withCount} день} few{{withCount} дня} many{{withCount} дней} other{{withCount} дня}} с записью · {withoutCount} без",
   "@metricDetailDaysWithWithout": {
     "placeholders": {
@@ -2635,7 +2563,7 @@
       }
     }
   },
-  "metricDetailNormalRangeSection": "Ваш обычный диапазон",
+  "metricDetailNormalRangeSection": "За этот период",
   "metricDetailWhatMovesItSection": "Что связано с изменениями",
   "cycleRemoveLogTitle": "Удалить {date}?",
   "@cycleRemoveLogTitle": {
@@ -3637,10 +3565,10 @@
   "wellnessNoStressTitle": "Нет показателя стресса за прошлую ночь",
   "wellnessNoStressBody": "Стресс оценивается по межударным интервалам во время ночного отдыха. Прошлой ночью оценка не получена.",
   "wellnessAutonomicTension": "Уровень стресса",
-  "wellnessStressLevelLow": "низкий",
-  "wellnessStressLevelNormal": "обычный",
-  "wellnessStressLevelElevated": "повышенный",
-  "wellnessStressLevelHigh": "высокий",
+  "wellnessStressLevelLow": "Низкий",
+  "wellnessStressLevelNormal": "Обычный",
+  "wellnessStressLevelElevated": "Повышенный",
+  "wellnessStressLevelHigh": "Высокий",
   "wellnessJournalDefaultSubtitle": "Всё, что хотите запомнить о сегодняшнем дне",
   "wellnessJournalSubtitleShort": "{fields} и заметка",
   "@wellnessJournalSubtitleShort": {
@@ -5580,7 +5508,6 @@
   "devicesOrderNotSaved": "Не удалось сохранить порядок. Ничего не изменено.",
   "devicesRequestNotSaved": "Не удалось сохранить запрос. Попробуйте снова.",
   "ecgTitle": "ЭКГ",
-  "ecgHeartScreener": "Проверка ритма сердца",
   "ecgEntryMeta": "Запишите ЭКГ с помощью WHOOP MG",
   "ecgOpen": "Открыть",
   "ecgTakeEcg": "Снять ЭКГ",
@@ -10683,6 +10610,35 @@
       }
     }
   },
+  "usualAboveYours": "{name}: выше обычного",
+  "@usualAboveYours": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualBelowYours": "{name}: ниже обычного",
+  "@usualBelowYours": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualAllYours": "Ваши показатели в обычном диапазоне",
+  "usualRestNormal": "Остальное в обычном диапазоне.",
+  "homeWhyAfterSleep": "{line}. Сон: {sleep}.",
+  "@homeWhyAfterSleep": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "sleep": {
+        "type": "String"
+      }
+    }
+  },
   "planBedBy": "Лечь до",
   "planSleepNeed": "Нужно сна",
   "activityStrainToGo": "До цели {aim} осталось {left}",
@@ -10959,6 +10915,17 @@
     "placeholders": {
       "title": {
         "type": "String"
+      }
+    }
+  },
+  "healthWithinUsual": "{n} из {total} показателей в обычном диапазоне",
+  "@healthWithinUsual": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
       }
     }
   },

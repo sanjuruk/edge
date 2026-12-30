@@ -1788,6 +1788,26 @@ class StatusCard extends StatelessWidget {
     this.progress,
   });
 
+  /// One card for everything missing, not one card each: a partial night used
+  /// to stack several and read as broken. Null when nothing is.
+  static StatusCard? together(String title, List<StatusCard> cards,
+          {String Function(String)? say}) =>
+      cards.length < 2
+          ? cards.firstOrNull
+          : StatusCard(
+              title,
+              [
+                // Translated part by part: the joined block matches no string.
+                for (final s in cards)
+                  [s.what, s.why, s.fix]
+                      .where((t) => t.isNotEmpty)
+                      .map((t) => say?.call(t) ?? t)
+                      .map((t) => RegExp(r'[.!?。।]$').hasMatch(t) ? t : '$t.')
+                      .join(' '),
+              ].join('\n'),
+              icon: LucideIcons.circleDashed,
+            );
+
   /// Build straight from an abstention — turns the metric's own note into the
   /// honest three-part copy instead of a dash. Returns null when [m] actually
   /// has a value.
@@ -2309,7 +2329,6 @@ class Recommendation extends StatelessWidget {
     final p = P.of(c);
     return Pressable(
       onTap: onTap,
-      semanticLabel: '$rec. $reason. $action',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

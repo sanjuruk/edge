@@ -175,7 +175,7 @@ class CycleData {
 }
 
 /// The Wellness sub-tab. Renders a `Column`, so it drops straight into the
-/// screen's own `ListView` the way the other four tabs do.
+/// screen's own `ListView` the way the tabs do.
 class CycleTab extends StatefulWidget {
   final CycleData? data;
 
@@ -511,7 +511,7 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
             children: [
               Text(
                 l?.cycleDayInThisCycle ?? 'Day in this cycle',
-                style: F.cap.copyWith(color: p.ink3),
+                style: F.over.copyWith(color: p.ink3),
               ),
               if (d.phase != 'unknown')
                 // Wraps at large text rather than cutting a long phase name
@@ -577,7 +577,7 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
                             'Next period, expected between')
                       : (l?.cycleNextPeriodAround ??
                             'Next period, expected around'),
-                  style: F.cap.copyWith(color: p.ink3),
+                  style: F.over.copyWith(color: p.ink3),
                 ),
                 const SizedBox(height: S.x1),
                 Text(
@@ -827,7 +827,7 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
                     recent[i]['kind'] == 'start'
                         ? (l?.cycleLogKindStart ?? 'Start')
                         : (l?.cycleLogKindEnd ?? 'End'),
-                    style: F.cap.copyWith(color: p.ink3),
+                    style: F.over.copyWith(color: p.ink3),
                   ),
                   const SizedBox(width: S.x3),
                   Pressable(
@@ -1226,7 +1226,7 @@ class _CycleHistoryState extends State<_CycleHistory> {
               Text(
                 l?.cycleNightOfLabel(_short(line.night, l)) ??
                     'Night of ${_short(line.night, l)}',
-                style: F.cap.copyWith(color: p.ink3),
+                style: F.over.copyWith(color: p.ink3),
               ),
               const SizedBox(height: S.x2),
             ],

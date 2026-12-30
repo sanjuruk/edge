@@ -1902,7 +1902,7 @@
   "@findingsLogEmptyBody": {
     "description": "Body text of the empty-state card on the Observations screen listing the four quiet watches"
   },
-  "findingsLogDerivedNote": "Entries can change or disappear if a day is analysed again.",
+  "findingsLogDerivedNote": "Updates if a day is re-analysed.",
   "@findingsLogDerivedNote": {
     "description": "Footnote on the Observations screen explaining findings are recomputed each time the screen opens"
   },
@@ -1966,10 +1966,6 @@
   "whatChangedNothingBody": "No metric with enough history showed a change worth reporting.",
   "@whatChangedNothingBody": {
     "description": "What Changed screen: status card body explaining that every metric sat within its normal range."
-  },
-  "whatChangedDayLinkTitle": "What happened that day",
-  "@whatChangedDayLinkTitle": {
-    "description": "What Changed screen: link row title to the day's timeline."
   },
   "whatChangedDayLinkSub": "Sleep, sessions, meals and logs in time order",
   "@whatChangedDayLinkSub": {
@@ -2277,18 +2273,6 @@
   "@readinessDetailWhatWentIntoIt": {
     "description": "Section header for the readiness input breakdown (scored or empty-state)."
   },
-  "readinessDetailInputsFooter": "{used} of {total} inputs, each compared with your own history. The figures don’t add up to your score.",
-  "@readinessDetailInputsFooter": {
-    "description": "Footnote below the breakdown stating how many inputs were used out of the total.",
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "readinessDetailBreakdownNoScoreNote": "A looser view of the same four inputs. They don’t add up to today’s score, which is missing for the reason above.",
   "@readinessDetailBreakdownNoScoreNote": {
     "description": "Shown above the breakdown rows only when readiness itself is absent, clarifying that this glass-box percentile view is a different calculation than the headline composite and does not explain or contradict its absence."
@@ -2379,11 +2363,11 @@
   "@readinessDetailFromDeviceReadings": {
     "description": "Breakdown row tag on the HRV input when it was the wearable's own RMSSD readings, not beat-derived."
   },
-  "readinessDetailWithinSpread": "yes, within your usual range",
+  "readinessDetailWithinSpread": "in your usual range",
   "@readinessDetailWithinSpread": {
     "description": "Breakdown row tag: the input's change was within the user's usual spread (below the smallest-worthwhile-change threshold)."
   },
-  "readinessDetailOutsideRange": "no, outside your usual range",
+  "readinessDetailOutsideRange": "outside your usual range",
   "@readinessDetailOutsideRange": {
     "description": "Recovery breakdown row answer: the input moved past the smallest change that counts."
   },
@@ -2403,22 +2387,6 @@
         "type": "int"
       }
     }
-  },
-  "readinessDetailAskHrv": "Is your HRV in its usual range?",
-  "@readinessDetailAskHrv": {
-    "description": "Recovery breakdown row, phrased as a plain question: the HRV input."
-  },
-  "readinessDetailAskRhr": "Is your resting heart rate in its usual range?",
-  "@readinessDetailAskRhr": {
-    "description": "Recovery breakdown row, phrased as a plain question: the resting heart rate input."
-  },
-  "readinessDetailAskResp": "Is your breathing rate in its usual range?",
-  "@readinessDetailAskResp": {
-    "description": "Recovery breakdown row, phrased as a plain question: the breathing rate input."
-  },
-  "readinessDetailAskTemp": "Is your skin temperature in its usual range?",
-  "@readinessDetailAskTemp": {
-    "description": "Recovery breakdown row, phrased as a plain question: the skin temperature input."
   },
   "dayStepsTitle": "Steps",
   "@dayStepsTitle": {
@@ -2712,11 +2680,11 @@
   "@driverBreakdownWithinUsualSpread": {
     "description": "Driver qualifier: change did not clear the smallest-worthwhile-change gate."
   },
-  "driverBreakdownBiggerThanNoise": "bigger than measurement noise",
+  "driverBreakdownBiggerThanNoise": "clearly outside your usual",
   "@driverBreakdownBiggerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread and bigger than measurement noise."
   },
-  "driverBreakdownSmallerThanNoise": "outside your usual spread, but small enough to be measurement noise",
+  "driverBreakdownSmallerThanNoise": "a little outside your usual",
   "@driverBreakdownSmallerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread but still within measurement noise."
   },
@@ -2787,7 +2755,7 @@
   "@driverBreakdownSyncTheBand": {
     "description": "Absence card action button: sync the band to refresh the rollup."
   },
-  "driverBreakdownAbsenceNoReason": "Nothing recorded says why last night has no breakdown.",
+  "driverBreakdownAbsenceNoReason": "No reason was recorded.",
   "@driverBreakdownAbsenceNoReason": {
     "description": "Absence card body when nothing recorded explains the missing breakdown."
   },
@@ -4630,6 +4598,25 @@
       }
     }
   },
+  "readinessDetailWeights": "Weights",
+  "@readinessDetailWeights": {
+    "description": "Link beside 'What went into it' on Recovery, and the title of the sheet it opens: how much each input counted."
+  },
+  "readinessDetailWeightsBody": "Each one is set against your own history. They do not add up to the score.",
+  "@readinessDetailWeightsBody": {
+    "description": "Under the list of weights on Recovery."
+  },
+  "homeWhySleptOnly": "After {sleep} of sleep.",
+  "@homeWhySleptOnly": {
+    "description": "One line under the verdict on Today when no reading explains it. {sleep} is a duration such as 7h 19m.",
+    "placeholders": {
+      "sleep": {
+        "type": "String"
+      }
+    }
+  },
+  "askCoachMetric": "{metric}: how does this compare with my usual?",
+  "@askCoachMetric": {"description": "A question the user sends to the AI coach about one number, e.g. Resting heart rate.", "placeholders": {"metric": {"type": "String"}}},
   "supplementNothingCountedSteps": "Nothing counted steps this day.",
   "@supplementNothingCountedSteps": {
     "description": "Why a day has no step count."
@@ -4678,10 +4665,6 @@
   "@coachWhereModelRuns": {
     "description": "Coach AI settings: section header above the provider preset list"
   },
-  "investigateNerdStatsLabel": "Nerd stats",
-  "@investigateNerdStatsLabel": {
-    "description": "Subtitle on the Investigate (nerd stats) screen header"
-  },
   "investigateProvenanceLabel": "Provenance",
   "@investigateProvenanceLabel": {
     "description": "Table title: where this day's data came from"
@@ -4714,10 +4697,6 @@
   "investigateAlgoVersionLabel": "Algorithm version",
   "@investigateAlgoVersionLabel": {
     "description": "Provenance table row label: algorithm version"
-  },
-  "investigateWhatHappenedTitle": "What happened that day",
-  "@investigateWhatHappenedTitle": {
-    "description": "Link row title to the day timeline screen"
   },
   "investigateWhatHappenedSub": "Sleep, sessions, meals and logs in time order",
   "@investigateWhatHappenedSub": {
@@ -5538,21 +5517,6 @@
   "@metricDetailRangeYear": {
     "description": "Range picker chip: 1-year window, on the metric detail screen."
   },
-  "metricDetailLockedNote": "{label} needs {needed} days of history. You have {have}.",
-  "@metricDetailLockedNote": {
-    "description": "Note under the range picker explaining why a wider range is not yet unlocked.",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "needed": {
-        "type": "int"
-      },
-      "have": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailNotShownTitle": "Not shown as a trend",
   "@metricDetailNotShownTitle": {
     "description": "StatusCard title for a metric that cannot be charted as a trend (e.g. skin temperature)."
@@ -5791,63 +5755,6 @@
   "@metricDetailHighest": {
     "description": "Label under the highest value in the 'your normal range' 3-stat row."
   },
-  "metricDetailFromDaysCount": "From {n} of your own days.",
-  "@metricDetailFromDaysCount": {
-    "description": "Fallback sentence under the 3-stat row when no percentile rank is available.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankToday": "Today is higher than {pct}% of your own days.",
-  "@metricDetailRankToday": {
-    "description": "Where today sits in the user's own history, as the share of their days it is higher than.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankTodayBand": "Today is higher than {pct}% of your own days — {band}.",
-  "@metricDetailRankTodayBand": {
-    "description": "As metricDetailRankToday, plus a qualitative band label.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
-  "metricDetailRankFrom": "Your reading from {date} is higher than {pct}% of your own days.",
-  "@metricDetailRankFrom": {
-    "description": "As metricDetailRankToday, for an older reading on a given date.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankFromBand": "Your reading from {date} is higher than {pct}% of your own days — {band}.",
-  "@metricDetailRankFromBand": {
-    "description": "As metricDetailRankFrom, plus a qualitative band label.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
   "metricDetailDaysWithWithout": "{withCount} days with · {withoutCount} without",
   "@metricDetailDaysWithWithout": {
     "description": "Row subtitle in the 'what moves it' list: how many logged days had vs. lacked a journal tag.",
@@ -5885,7 +5792,7 @@
       }
     }
   },
-  "metricDetailNormalRangeSection": "Your normal range",
+  "metricDetailNormalRangeSection": "In this period",
   "@metricDetailNormalRangeSection": {
     "description": "Section heading above the lowest/typical/highest 3-stat card."
   },
@@ -7904,19 +7811,19 @@
   "@wellnessAutonomicTension": {
     "description": "Label on the stress signal card"
   },
-  "wellnessStressLevelLow": "low",
+  "wellnessStressLevelLow": "Low",
   "@wellnessStressLevelLow": {
     "description": "Stress card sub-label: the 'low' band (shown uppercased)"
   },
-  "wellnessStressLevelNormal": "normal",
+  "wellnessStressLevelNormal": "Normal",
   "@wellnessStressLevelNormal": {
     "description": "Stress card sub-label: the 'normal' band (shown uppercased)"
   },
-  "wellnessStressLevelElevated": "elevated",
+  "wellnessStressLevelElevated": "Elevated",
   "@wellnessStressLevelElevated": {
     "description": "Stress card sub-label: the 'elevated' band (shown uppercased)"
   },
-  "wellnessStressLevelHigh": "high",
+  "wellnessStressLevelHigh": "High",
   "@wellnessStressLevelHigh": {
     "description": "Stress card sub-label: the 'high' band (shown uppercased)"
   },
@@ -12242,10 +12149,6 @@
   "ecgTitle": "ECG",
   "@ecgTitle": {
     "description": "WHOOP MG ECG: ECG"
-  },
-  "ecgHeartScreener": "Heart Screener",
-  "@ecgHeartScreener": {
-    "description": "WHOOP MG ECG: Heart Screener"
   },
   "ecgEntryMeta": "Record an ECG with your WHOOP MG",
   "@ecgEntryMeta": {
@@ -20826,6 +20729,18 @@
       }
     }
   },
+  "healthWithinUsual": "{n} of {total} within your usual",
+  "@healthWithinUsual": {
+    "description": "Health, first line: how many overnight vitals sit in the usual range.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "dayStrainHistory": "Strain history",
   "@dayStrainHistory": {
     "description": "Row that opens the strain history chart."
@@ -20917,6 +20832,44 @@
     "description": "Same line: the longest unbroken stretch of sleep.",
     "placeholders": {
       "longest": {
+        "type": "String"
+      }
+    }
+  },
+  "usualAboveYours": "{name} is above your usual",
+  "@usualAboveYours": {
+    "description": "One reading is above the user's own range. A heading, no full stop. {name} is a vital, such as HRV.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualBelowYours": "{name} is below your usual",
+  "@usualBelowYours": {
+    "description": "One reading is below the user's own range. A heading, no full stop. {name} is a vital, such as HRV.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "usualAllYours": "Your vitals are where they normally sit",
+  "@usualAllYours": {
+    "description": "Every reading is inside the user's own range. A heading, no full stop."
+  },
+  "usualRestNormal": "Everything else is where it normally sits.",
+  "@usualRestNormal": {
+    "description": "Under a heading that names the one reading outside the usual range."
+  },
+  "homeWhyAfterSleep": "{line}, after {sleep} of sleep.",
+  "@homeWhyAfterSleep": {
+    "description": "One line under the verdict on Today. {line} is a whole phrase such as \"HRV is above your usual\"; {sleep} is a duration such as 7h 19m.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "sleep": {
         "type": "String"
       }
     }

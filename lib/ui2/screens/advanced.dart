@@ -15,7 +15,8 @@ import '../ui2.dart';
 import 'beats.dart';
 import 'circadian_detail.dart';
 import 'home_screen.dart' show go;
-import 'metric_detail.dart' show detailScaffold, detailLinkRow;
+import '../profile/profile.dart' show SetRow;
+import 'metric_detail.dart' show detailScaffold;
 
 class AdvancedScreen extends StatelessWidget {
   const AdvancedScreen({super.key});
@@ -34,23 +35,17 @@ class AdvancedScreen extends StatelessWidget {
         style: F.cap.copyWith(color: p.ink2, height: 1.5),
       ),
       const SizedBox(height: S.x4),
-      detailLinkRow(
-        c,
-        LucideIcons.heartPulse,
-        l?.advancedBeatsTitle ?? 'Beat to beat',
-        l?.advancedBeatsSub ??
-            'Each beat against the last, HRV through the night, deceleration capacity',
-        () => go(c, const Beats()),
-      ),
-      const SizedBox(height: S.x3),
-      detailLinkRow(
-        c,
-        LucideIcons.calendarClock,
-        l?.advancedRhythmTitle ?? 'Sleep timing and daily rhythm',
-        l?.advancedRhythmSub ??
-            'Sleep hour by hour, variability while still, the predicted shape of today',
-        () => go(c, const CircadianDetail(advanced: true)),
-      ),
+      RowGroup([
+        SetRow(LucideIcons.heartPulse, l?.advancedBeatsTitle ?? 'Beat to beat',
+            sub: l?.advancedBeatsSub ??
+                'Each beat against the last, HRV through the night, deceleration capacity',
+            onTap: () => go(c, const Beats())),
+        SetRow(LucideIcons.calendarClock,
+            l?.advancedRhythmTitle ?? 'Sleep timing and daily rhythm',
+            sub: l?.advancedRhythmSub ??
+                'Sleep hour by hour, variability while still, the predicted shape of today',
+            onTap: () => go(c, const CircadianDetail(advanced: true))),
+      ]),
     ]);
   }
 }

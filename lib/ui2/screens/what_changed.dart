@@ -232,7 +232,7 @@ List<Widget> whatChangedBody(BuildContext c, WhatChangedData d) {
       detailLinkRow(
         c,
         LucideIcons.listOrdered,
-        l?.whatChangedDayLinkTitle ?? 'What happened that day',
+        l?.dayTimelineTitle ?? 'Breakdown of your day',
         l?.whatChangedDayLinkSub ?? 'Sleep, sessions, meals and logs in time order',
         () => go(c, DayTimelineScreen(day: d.day)),
       ),

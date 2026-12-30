@@ -19,7 +19,7 @@ import '../../state/clock_format.dart' show formatClockOf;
 import '../../state/vitals_only.dart';
 import '../ui2.dart';
 import '../../theme/theme_switcher.dart' show themedRoute;
-import 'home_screen.dart' show pad;
+import 'metric_detail.dart' show detailScaffold;
 
 /// How far back the screen reads, the same window as the doctor report.
 const int kCuffWindowDays = 90;
@@ -233,15 +233,7 @@ class _BloodPressureScreenState extends State<BloodPressureScreen>
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final d = _data;
-    return Scaffold(
-      backgroundColor: p.bg,
-      appBar: AppBar(
-        backgroundColor: p.bg,
-        title: Text(l?.bpTitle ?? 'Blood pressure'),
-      ),
-      body: ListView(
-        padding: pad,
-        children: [
+    return detailScaffold(c, l?.bpTitle ?? 'Blood pressure', [
           Text(
             l?.bpAbout ??
                 'From your blood-pressure monitor, through the phone\'s '
@@ -303,9 +295,7 @@ class _BloodPressureScreenState extends State<BloodPressureScreen>
               ),
             ),
           ],
-        ],
-      ),
-    );
+    ]);
   }
 }
 

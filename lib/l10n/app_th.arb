@@ -1601,7 +1601,7 @@
   "@findingsLogEmptyBody": {
     "description": "Body text of the empty-state card on the Observations screen listing the four quiet watches"
   },
-  "findingsLogDerivedNote": "รายการอาจเปลี่ยนหรือหายไปหากมีการวิเคราะห์วันนั้นใหม่",
+  "findingsLogDerivedNote": "เปลี่ยนเมื่อวิเคราะห์วันใหม่อีกครั้ง",
   "@findingsLogDerivedNote": {
     "description": "Footnote on the Observations screen explaining findings are recomputed each time the screen opens"
   },
@@ -1665,10 +1665,6 @@
   "whatChangedNothingBody": "ไม่มีค่าใดที่มีประวัติเพียงพอแสดงการเปลี่ยนแปลงที่ควรรายงาน",
   "@whatChangedNothingBody": {
     "description": "What Changed screen: status card body explaining that every metric sat within its normal range."
-  },
-  "whatChangedDayLinkTitle": "วันนั้นเกิดอะไรขึ้น",
-  "@whatChangedDayLinkTitle": {
-    "description": "What Changed screen: link row title to the day's timeline."
   },
   "whatChangedDayLinkSub": "การนอน การออกกำลังกาย มื้ออาหาร และบันทึกตามลำดับเวลา",
   "@whatChangedDayLinkSub": {
@@ -1976,18 +1972,6 @@
   "@readinessDetailWhatWentIntoIt": {
     "description": "Section header for the readiness input breakdown (scored or empty-state)."
   },
-  "readinessDetailInputsFooter": "ใช้ข้อมูล {used} จาก {total} รายการ แต่ละรายการเทียบกับประวัติของคุณ ตัวเลขเหล่านี้รวมกันแล้วไม่เท่ากับคะแนนของคุณ",
-  "@readinessDetailInputsFooter": {
-    "description": "Footnote below the breakdown stating how many inputs were used out of the total.",
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "readinessDetailBreakdownNoScoreNote": "อีกมุมมองที่ใช้เกณฑ์ผ่อนปรนกว่าของข้อมูลสี่รายการเดิม ไม่ใช่ส่วนที่รวมเป็นคะแนนวันนี้ ซึ่งยังไม่มีด้วยเหตุผลข้างต้น",
   "@readinessDetailBreakdownNoScoreNote": {
     "description": "Shown above the breakdown rows only when readiness itself is absent, clarifying that this glass-box percentile view is a different calculation than the headline composite and does not explain or contradict its absence."
@@ -2075,11 +2059,11 @@
   "@readinessDetailRelativeUncalibrated": {
     "description": "Breakdown row tag on the temperature input: it is a relative, uncalibrated sensor deviation."
   },
-  "readinessDetailWithinSpread": "ใช่ อยู่ในช่วงปกติของคุณ",
+  "readinessDetailWithinSpread": "อยู่ในช่วงปกติของคุณ",
   "@readinessDetailWithinSpread": {
     "description": "Breakdown row tag: the input's change was within the user's usual spread (below the smallest-worthwhile-change threshold)."
   },
-  "readinessDetailOutsideRange": "ไม่ อยู่นอกช่วงปกติของคุณ",
+  "readinessDetailOutsideRange": "อยู่นอกช่วงปกติของคุณ",
   "@readinessDetailOutsideRange": {
     "description": "Recovery breakdown row answer: the input moved past the smallest change that counts."
   },
@@ -2099,22 +2083,6 @@
         "type": "int"
       }
     }
-  },
-  "readinessDetailAskHrv": "HRV อยู่ในช่วงปกติของคุณหรือไม่?",
-  "@readinessDetailAskHrv": {
-    "description": "Recovery breakdown row, phrased as a plain question: the HRV input."
-  },
-  "readinessDetailAskRhr": "อัตราการเต้นหัวใจขณะพักอยู่ในช่วงปกติของคุณหรือไม่?",
-  "@readinessDetailAskRhr": {
-    "description": "Recovery breakdown row, phrased as a plain question: the resting heart rate input."
-  },
-  "readinessDetailAskResp": "อัตราการหายใจอยู่ในช่วงปกติของคุณหรือไม่?",
-  "@readinessDetailAskResp": {
-    "description": "Recovery breakdown row, phrased as a plain question: the breathing rate input."
-  },
-  "readinessDetailAskTemp": "อุณหภูมิผิวอยู่ในช่วงปกติของคุณหรือไม่?",
-  "@readinessDetailAskTemp": {
-    "description": "Recovery breakdown row, phrased as a plain question: the skin temperature input."
   },
   "dayStepsTitle": "ก้าว",
   "@dayStepsTitle": {
@@ -2368,11 +2336,11 @@
   "@driverBreakdownWithinUsualSpread": {
     "description": "Driver qualifier: change did not clear the smallest-worthwhile-change gate."
   },
-  "driverBreakdownBiggerThanNoise": "มากกว่าความคลาดเคลื่อนจากการวัด",
+  "driverBreakdownBiggerThanNoise": "อยู่นอกช่วงปกติของคุณอย่างชัดเจน",
   "@driverBreakdownBiggerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread and bigger than measurement noise."
   },
-  "driverBreakdownSmallerThanNoise": "อยู่นอกช่วงการกระจายปกติ แต่ยังน้อยพอที่จะเป็นความคลาดเคลื่อนจากการวัด",
+  "driverBreakdownSmallerThanNoise": "อยู่นอกช่วงปกติของคุณเล็กน้อย",
   "@driverBreakdownSmallerThanNoise": {
     "description": "Driver qualifier: change is outside usual spread but still within measurement noise."
   },
@@ -4248,6 +4216,24 @@
   "coachFaultBusy": "ผู้ให้บริการ AI ของคุณไม่ว่าง หรือคุณใช้ถึงขีดจำกัดแล้ว รอสักครู่แล้วลองอีกครั้ง\n\n{detail}",
   "coachFaultDown": "ผู้ให้บริการ AI ของคุณมีปัญหา ลองอีกครั้งในอีกไม่กี่นาที\n\n{detail}",
   "coachFaultKey": "ผู้ให้บริการ AI ของคุณไม่ยอมรับคีย์ ตรวจสอบได้ในการตั้งค่า\n\n{detail}",
+  "readinessDetailWeights": "น้ำหนัก",
+  "@readinessDetailWeights": {
+    "description": "Link beside 'What went into it' on Recovery, and the title of the sheet it opens: how much each input counted."
+  },
+  "readinessDetailWeightsBody": "แต่ละค่าเทียบกับประวัติของคุณเอง ผลรวมไม่เท่ากับคะแนน",
+  "@readinessDetailWeightsBody": {
+    "description": "Under the list of weights on Recovery."
+  },
+  "homeWhySleptOnly": "หลังนอน {sleep}",
+  "@homeWhySleptOnly": {
+    "description": "One line under the verdict on Today when no reading explains it. {sleep} is a duration such as 7h 19m.",
+    "placeholders": {
+      "sleep": {
+        "type": "String"
+      }
+    }
+  },
+  "askCoachMetric": "{metric}: เทียบกับปกติของฉันแล้วเป็นอย่างไร",
   "supplementNothingCountedSteps": "วันนี้ไม่มีอุปกรณ์นับก้าว",
   "@supplementNothingCountedSteps": {
     "description": "Why a day has no step count."
@@ -4293,10 +4279,6 @@
   "@coachWhereModelRuns": {
     "description": "Coach AI settings: section header above the provider preset list"
   },
-  "investigateNerdStatsLabel": "สถิติเชิงลึก",
-  "@investigateNerdStatsLabel": {
-    "description": "Subtitle on the Investigate (nerd stats) screen header"
-  },
   "investigateProvenanceLabel": "ที่มาของข้อมูล",
   "@investigateProvenanceLabel": {
     "description": "Table title: where this day's data came from"
@@ -4329,10 +4311,6 @@
   "investigateAlgoVersionLabel": "เวอร์ชันอัลกอริทึม",
   "@investigateAlgoVersionLabel": {
     "description": "Provenance table row label: algorithm version"
-  },
-  "investigateWhatHappenedTitle": "วันนั้นเกิดอะไรขึ้น",
-  "@investigateWhatHappenedTitle": {
-    "description": "Link row title to the day timeline screen"
   },
   "investigateWhatHappenedSub": "การนอน การออกกำลังกาย มื้ออาหาร และบันทึกตามลำดับเวลา",
   "@investigateWhatHappenedSub": {
@@ -5150,21 +5128,6 @@
   "@metricDetailRangeYear": {
     "description": "Range picker chip: 1-year window, on the metric detail screen."
   },
-  "metricDetailLockedNote": "{label} ต้องมีประวัติ {needed} วัน คุณมี {have} วัน",
-  "@metricDetailLockedNote": {
-    "description": "Note under the range picker explaining why a wider range is not yet unlocked.",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "needed": {
-        "type": "int"
-      },
-      "have": {
-        "type": "int"
-      }
-    }
-  },
   "metricDetailNotShownTitle": "ไม่แสดงเป็นแนวโน้ม",
   "@metricDetailNotShownTitle": {
     "description": "StatusCard title for a metric that cannot be charted as a trend (e.g. skin temperature)."
@@ -5382,63 +5345,6 @@
   "@metricDetailHighest": {
     "description": "Label under the highest value in the 'your normal range' 3-stat row."
   },
-  "metricDetailFromDaysCount": "จากข้อมูลของคุณเอง {n} วัน",
-  "@metricDetailFromDaysCount": {
-    "description": "Fallback sentence under the 3-stat row when no percentile rank is available.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankToday": "วันนี้สูงกว่า {pct}% ของวันที่คุณมีข้อมูล",
-  "@metricDetailRankToday": {
-    "description": "Where today sits in the user's own history, as the share of their days it is higher than.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankTodayBand": "วันนี้สูงกว่า {pct}% ของวันที่คุณมีข้อมูล — {band}",
-  "@metricDetailRankTodayBand": {
-    "description": "As metricDetailRankToday, plus a qualitative band label.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
-  "metricDetailRankFrom": "ค่าวันที่ {date} สูงกว่า {pct}% ของวันที่คุณมีข้อมูล",
-  "@metricDetailRankFrom": {
-    "description": "As metricDetailRankToday, for an older reading on a given date.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "metricDetailRankFromBand": "ค่าวันที่ {date} สูงกว่า {pct}% ของวันที่คุณมีข้อมูล — {band}",
-  "@metricDetailRankFromBand": {
-    "description": "As metricDetailRankFrom, plus a qualitative band label.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pct": {
-        "type": "int"
-      },
-      "band": {
-        "type": "String"
-      }
-    }
-  },
   "metricDetailDaysWithWithout": "{withCount} วันที่มี · {withoutCount} วันที่ไม่มี",
   "@metricDetailDaysWithWithout": {
     "description": "Row subtitle in the 'what moves it' list: how many logged days had vs. lacked a journal tag.",
@@ -5476,7 +5382,7 @@
       }
     }
   },
-  "metricDetailNormalRangeSection": "ช่วงปกติของคุณ",
+  "metricDetailNormalRangeSection": "ในช่วงเวลานี้",
   "@metricDetailNormalRangeSection": {
     "description": "Section heading above the lowest/typical/highest 3-stat card."
   },
@@ -11592,10 +11498,6 @@
   "@ecgTitle": {
     "description": "WHOOP MG ECG: ECG"
   },
-  "ecgHeartScreener": "ตรวจคัดกรองหัวใจ",
-  "@ecgHeartScreener": {
-    "description": "WHOOP MG ECG: Heart Screener"
-  },
   "ecgEntryMeta": "บันทึก ECG ด้วย WHOOP MG ของคุณ",
   "@ecgEntryMeta": {
     "description": "WHOOP MG ECG: WHOOP MG · band-reported"
@@ -17680,6 +17582,11 @@
   "sleepDetailNightWakeups": "{n, plural, other{ตื่นนานตั้งแต่ 5 นาที {n} ครั้ง}}",
   "sleepDetailNightNoWakeups": "ไม่มีการตื่นนานตั้งแต่ 5 นาที",
   "sleepDetailNightLongest": "ช่วงยาวที่สุด {longest}",
+  "usualAboveYours": "{name} สูงกว่าปกติของคุณ",
+  "usualBelowYours": "{name} ต่ำกว่าปกติของคุณ",
+  "usualAllYours": "ค่าต่าง ๆ ของคุณอยู่ในช่วงปกติ",
+  "usualRestNormal": "ค่าอื่น ๆ อยู่ในช่วงปกติ",
+  "homeWhyAfterSleep": "{line} หลังนอน {sleep}",
   "planBedBy": "เข้านอนก่อน",
   "planSleepNeed": "การนอนที่ต้องการ",
   "activityStrainToGo": "อีก {left} ถึงเป้าหมาย {aim}",
@@ -17830,6 +17737,7 @@
   "wrapCountIn": "{n, plural, other{{kind, select, run{ครั้งที่วิ่ง\nใน {span}} ride{ครั้งที่ปั่นจักรยาน\nใน {span}} swim{ครั้งที่ว่ายน้ำ\nใน {span}} walk{ครั้งที่เดิน\nใน {span}} dog{ครั้งที่พาหมาเดินเล่น\nใน {span}} other{ครั้งที่ออกกำลังกาย\nใน {span}}}}}",
   "wrapYearHead": "{x} ปี {year}",
   "infoAbout": "ข้อมูล: {title}",
+  "healthWithinUsual": "{n} จาก {total} ค่าอยู่ในช่วงปกติของคุณ",
   "dayStrainHistory": "ประวัติ Strain",
   "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ",
   "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ"

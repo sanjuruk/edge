@@ -17,10 +17,10 @@ import '../../data/db.dart';
 import '../../data/local_repository.dart';
 import '../../l10n/decimal_text.dart';
 import '../../l10n/app_localizations.dart';
-import '../../l10n/date_text.dart' show displayDay;
 import '../../models/metric.dart';
 import '../../models/payloads.dart' show todayHeadlineOf;
 import '../ui2.dart';
+import 'against_usual.dart';
 import 'coach.dart' show AskCoachRow;
 import 'driver_breakdown.dart' show driverAbsenceCard;
 import 'detail_load.dart';
@@ -82,8 +82,17 @@ class ReadinessData {
   /// [loadForDay].
   final String? day;
 
+  /// The days there is anything for, for the stepper.
+  final List<String> days;
+
+  /// The night's vitals as Home reads them for the same day, so a figure here
+  /// and there are one figure. Null when they could not be read.
+  final HomeData? night;
+
   const ReadinessData({
     this.day,
+    this.days = const [],
+    this.night,
     this.head = const {},
     this.readiness = Metric.empty,
     this.breakdown = const [],
@@ -105,6 +114,22 @@ class ReadinessData {
     return denseDays(rhr, readinessCompositeMinBaseline).any((v) => v != null);
   }
 
+  static Future<HomeData?> _night(Future<HomeData> read) async {
+    try {
+      return await read;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<List<String>> _days(LocalRepository repo) async {
+    try {
+      return await repo.availableDays();
+    } catch (_) {
+      return const [];
+    }
+  }
+
   /// A past day, as Home's day switcher shows it: the stored score for
   /// [date] and that day's own absence diagnostic. No breakdown — the
   /// percentile view only exists in today's insights, and borrowing today's
@@ -120,6 +145,8 @@ class ReadinessData {
     final series = denseDays(pointsOf(chart), 90, asOf: anchor);
     return ReadinessData(
       day: date,
+      days: await _days(repo),
+      night: await _night(HomeData.loadForDay(repo, date)),
       readiness: readiness,
       series: series,
       measuredLately: await _measuredLately(repo, series),
@@ -156,6 +183,8 @@ class ReadinessData {
 
     final series = denseDays(pointsOf(chart), 90);
     return ReadinessData(
+      days: await _days(repo),
+      night: await _night(HomeData.load(repo)),
       head: head,
       readiness: readiness,
       // `narrative` and the glass-box `score` are DELIBERATELY not read. Both
@@ -238,7 +267,7 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
 
   @override
   void showDay(String next) {
-    _followsToday = false;
+    _followsToday = next == todayLabel();
     super.showDay(next);
   }
 
@@ -294,10 +323,14 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     // A day the person stepped back to IS named: the number below is that
     // day's, not a held-over stand-in for today.
     return detailScaffold(c, l?.readinessDetailTitle ?? 'Recovery',
-        sub: d.day == null ? '' : prettyDay(d.day, l), [
+        sub: d.day == null || d.days.length >= 2 ? '' : prettyDay(d.day, l), [
+      ...dayNavRow(requestedDay, model.last?.days, showDay),
       detailBody(c, (d) {
         final v = d.readiness.value;
         final band = readinessBand(v, l);
+        final vitals = d.night == null || v == null
+            ? const <Vital>[]
+            : overnightAgainstUsual(d.night!, l, unitsOf(c));
         return [
         if (v == null) ...[
           // No `why:`. The pipeline records why readiness abstained on every
@@ -336,7 +369,15 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                       l?.readinessDetailNotScoredTitle ??
                           'Recovery is not scored',
                       d.readiness,
-                      why: diagReason ?? '',
+                      why: diagReason ??
+                          // Before the first night there is nothing to
+                          // diagnose, only something to do.
+                          (d.day == null &&
+                                  !d.measuredLately &&
+                                  !d.series.any((v) => v != null)
+                              ? l?.homeNothingDerivedBody ??
+                                  'Wear your device tonight and open the app in the morning.'
+                              : ''),
                       // Where the data stops, appended to whatever the
                       // pipeline said. Not a substitute for the reason and
                       // not a reading — "the last one was Saturday" is a
@@ -407,23 +448,16 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
             ]),
           )),
 
-        AskCoachRow(d.day != null
-            ? v == null
-                ? (l?.askCoachNoRecoveryDay(displayDay(d.day, l)) ??
-                    'Why was my recovery not scored on ${displayDay(d.day, l)}?')
-                : (l?.askCoachRecoveryDay(v.round(), displayDay(d.day, l)) ??
-                    'Why was my recovery ${v.round()} on ${displayDay(d.day, l)}?')
-            : v == null
-                ? (l?.askCoachNoRecovery ?? 'Why is my recovery not scored?')
-                : (l?.askCoachRecovery(v.round()) ??
-                    'Why is my recovery ${v.round()}?')),
-
         if (d.breakdown.isNotEmpty) ...[
-          Section(l?.readinessDetailWhatWentIntoIt ?? 'What went into it',
-              _breakdown(c, p, d)),
-          // Only when the headline above is absent: the footer's "figures don't
-          // add up to your score" caveat sits BELOW four rows of real-looking
-          // numbers and is easy to skim past — exactly the gap this file's own header comment
+          Section(
+              l?.readinessDetailWhatWentIntoIt ?? 'What went into it',
+              vitals.isEmpty ? _breakdown(c, p, d) : _vitals(c, vitals, d.day),
+              action: l?.readinessDetailWeights ?? 'Weights',
+              onAction: () => _showWeights(c, d)),
+          // Only when the headline above is absent: the footer's "parallel
+          // view, not slices of the number above" caveat is true either way,
+          // but it sits BELOW four rows of real-looking numbers and is easy
+          // to skim past — exactly the gap this file's own header comment
           // warns about ("presenting the second as if it decomposed the
           // first would be a small lie that is very hard to catch"). When
           // there is no score to misread this against, say so up front too.
@@ -435,18 +469,10 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
               style: F.cap.copyWith(color: p.ink3, height: 1.5),
             ),
           ],
-          if (v != null) ...[
-            const SizedBox(height: S.x2),
-            Text(
-              l?.readinessDetailInputsFooter(
-                      d.inputsUsed, d.breakdown.length) ??
-                  '${d.inputsUsed} of ${d.breakdown.length} inputs, each '
-                      'compared with your own history. The figures don’t add '
-                      'up to your score.',
-              style: F.cap.copyWith(color: p.ink3, height: 1.5),
-            ),
-          ],
-        ] else if (v != null && d.day == null)
+        ] else if (vitals.isNotEmpty)
+          Section(l?.readinessDetailWhatWentIntoIt ?? 'What went into it',
+              _vitals(c, vitals, d.day))
+        else if (v != null && d.day == null)
           Section(
             l?.readinessDetailWhatWentIntoIt ?? 'What went into it',
             d.insightsStale != null
@@ -471,8 +497,11 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                   l?.readinessDetailNoHistoryBody ?? '0 days scored.',
                   // Not said to someone who did wear it: their nights are
                   // counted above, and there is nothing to do but wait.
-                  // A past night can no longer be worn.
-                  fix: d.measuredLately || d.day != null
+                  // A past night can no longer be worn, and before the first
+                  // night the card at the top has said it.
+                  fix: d.measuredLately ||
+                          d.day != null ||
+                          d.readiness.note == null && d.absentDiag == null
                       ? ''
                       : l?.readinessDetailWearOvernight ??
                           'Wear your device overnight',
@@ -480,7 +509,18 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
                 )
               : Surface(child: _history(c, d)),
         ),
-        const SizedBox(height: S.x5),
+        const SizedBox(height: S.x2),
+        AskCoachRow(d.day != null
+            ? v == null
+                ? (l?.askCoachNoRecoveryDay(prettyDay(d.day, l)) ??
+                    'Why was my recovery not scored on ${prettyDay(d.day, l)}?')
+                : (l?.askCoachRecoveryDay(v.round(), prettyDay(d.day, l)) ??
+                    'Why was my recovery ${v.round()} on ${prettyDay(d.day, l)}?')
+            : v == null
+                ? (l?.askCoachNoRecovery ?? 'Why is my recovery not scored?')
+                : (l?.askCoachRecovery(v.round()) ??
+                    'Why is my recovery ${v.round()}?')),
+        const SizedBox(height: S.x3),
         // A past day opened from Home has to carry its day into Nerd stats;
         // without it Investigate falls back to the newest derived day and its
         // inputs stop matching the score above. d.day is null for today.
@@ -766,72 +806,106 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     );
   }
 
+  /// The night's readings, each on its own usual range. A past day's row opens
+  /// that day.
+  Widget _vitals(BuildContext c, List<Vital> vitals, String? day) =>
+      AgainstUsualCard(vitals,
+          onOpen: (k) =>
+              go(c, day == null ? MetricDetail(k) : metricDayScreen(k, day)));
+
+  /// The ranking behind the rows: how much each input counted and where it
+  /// pointed. It does not add up to the score, and says so.
+  void _showWeights(BuildContext c, ReadinessData d) {
+    final l = AppLocalizations.of(c);
+    final wsum = _usedWeight(d.breakdown);
+    showInfo(
+      c,
+      title: l?.readinessDetailWeights ?? 'Weights',
+      body: [
+        for (final r in d.breakdown)
+          [driverLabel(r['label'], l), ..._facts(l, r, wsum, full: true)]
+              .join(' · '),
+        '',
+        l?.readinessDetailWeightsBody ??
+            'Each one is set against your own history. They do not add up to '
+                'the score.',
+      ].join('\n'),
+    );
+  }
+
   Widget _breakdown(BuildContext c, P p, ReadinessData d) {
     final rows = d.breakdown;
-    // THE WEIGHT THAT WAS USED, not the catalog weight. The score is
-    // `wpsum / wsum` over the USABLE inputs only, so the raw .40/.30/.18/.12
-    // are what each input would have carried had everything been present — with
-    // skin temperature missing, HRV's 40% actually carried 45.5%.
-    final wsum = rows
-        .where((r) => r['used'] == true)
-        .fold<double>(0, (a, r) => a + ((r['weight'] as num?)?.toDouble() ?? 0));
     return Surface(
       pad: const EdgeInsets.symmetric(horizontal: S.x4),
       child: Column(children: [
         for (var i = 0; i < rows.length; i++) ...[
           if (i > 0) Divider(color: p.line, height: 1),
-          _row(c, p, rows[i], wsum),
+          _row(c, p, rows[i]),
         ],
       ]),
     );
   }
 
-  Widget _row(BuildContext c, P p, Map<String, dynamic> r, double wsum) {
-    final l = AppLocalizations.of(c);
-    final key = r['label']?.toString() ?? '';
+  // THE WEIGHT THAT WAS USED, not the catalog weight. The score is
+  // `wpsum / wsum` over the USABLE inputs only, so the raw .40/.30/.18/.12
+  // are what each input would have carried had everything been present — with
+  // skin temperature missing, HRV's 40% actually carried 45.5%.
+  double _usedWeight(List<Map<String, dynamic>> rows) => rows
+      .where((r) => r['used'] == true)
+      .fold<double>(0, (a, r) => a + ((r['weight'] as num?)?.toDouble() ?? 0));
+
+  /// What one input did, in words. [full] adds its weight and its points.
+  List<String> _facts(AppLocalizations? l, Map<String, dynamic> r, double wsum,
+      {bool full = false}) {
     final raw = (r['weight'] as num?)?.toDouble();
-    final contribution = (r['weighted_contribution'] as num?);
+    final contribution = r['weighted_contribution'] as num?;
     final used = r['used'] == true;
     final pastMdc = r['past_mdc'] == true;
     // No weight, or an input that carried none, means no percentage — `?? 0`
     // printed a confident "0% weight" for a number nobody reported.
     final share = !used || raw == null || wsum <= 0 ? null : raw / wsum;
-
-    // The row is a question, so the answer comes first: yes inside the usual
-    // range (the smallest-worthwhile-change gate), no outside it, and which
-    // way it moved the score.
-    final parts = [
+    return [
       if (used && !pastMdc)
-        l?.readinessDetailWithinSpread ?? 'yes, within your usual range',
-      if (used && pastMdc)
-        l?.readinessDetailOutsideRange ?? 'no, outside your usual range',
+        l?.readinessDetailWithinSpread ?? 'in your usual range',
+      if (used && pastMdc && contribution == null)
+        l?.readinessDetailOutsideRange ?? 'outside your usual range',
       if (used && pastMdc && contribution != null)
         contribution >= 0
             ? (l?.readinessDetailLiftingScore ?? 'lifting your score')
             : (l?.readinessDetailLoweringScore ?? 'pulling your score down'),
-      if (share != null)
+      if (full && share != null)
         l?.readinessDetailWeightPercent((share * 100).round()) ??
             '${(share * 100).round()}% weight',
+      if (full && contribution != null) _points(contribution),
       if (!used) l?.readinessDetailNotAvailable ?? 'not available',
       if (used && contribution == null)
         l?.readinessDetailContributionNotReported ?? 'contribution not reported',
       // The temperature input is a raw sensor deviation, not a calibrated
       // temperature. It gets said, every time.
-      if (key == 'temp')
+      if (r['label'] == 'temp')
         l?.readinessDetailRelativeUncalibrated ?? 'relative, uncalibrated',
       // PE-1: the HRV ranked here was the wearable's own readings.
       if (r['source'] == 'device_rmssd')
         l?.readinessDetailFromDeviceReadings ??
             "from your device's own readings",
     ];
+  }
 
+  String _points(num v) =>
+      '${v >= 0 ? '+' : '−'}${displayFixed(v.abs(), 1)}';
+
+  Widget _row(BuildContext c, P p, Map<String, dynamic> r) {
+    final l = AppLocalizations.of(c);
+    final contribution = r['weighted_contribution'] as num?;
+    final used = r['used'] == true;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: S.x3),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_ask(key, l), style: F.body.copyWith(color: p.ink)),
-            Text(parts.join(' · '),
+            Text(driverLabel(r['label'], l),
+                style: F.body.copyWith(color: p.ink)),
+            Text(_facts(l, r, 0).join(' · '),
                 style: F.over.copyWith(color: p.ink3)),
           ]),
         ),
@@ -840,8 +914,7 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
         if (used && contribution != null) ...[
           const SizedBox(width: S.x3),
           Text(
-            '${contribution >= 0 ? '+' : '−'}'
-            '${displayFixed(contribution.abs(), 1)}',
+            _points(contribution),
             style: F.n17.copyWith(
                 color: p.on(contribution >= 0 ? C.green : C.orange)),
           ),
@@ -851,16 +924,3 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
     );
   }
 }
-
-/// A breakdown row as the plain question it answers. An input the map does
-/// not cover keeps its name.
-String _ask(String key, AppLocalizations? l) => switch (key) {
-      'hrv' => l?.readinessDetailAskHrv ?? 'Is your HRV in its usual range?',
-      'rhr' => l?.readinessDetailAskRhr ??
-          'Is your resting heart rate in its usual range?',
-      'resp' => l?.readinessDetailAskResp ??
-          'Is your breathing rate in its usual range?',
-      'temp' => l?.readinessDetailAskTemp ??
-          'Is your skin temperature in its usual range?',
-      _ => driverLabel(key, l),
-    };

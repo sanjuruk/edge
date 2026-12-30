@@ -28,6 +28,7 @@ import '../../state/locale_controller.dart';
 import '../../state/app_state.dart';
 import '../ui2.dart';
 import 'advanced.dart';
+import 'coach.dart' show AskCoachRow;
 import 'day_steps.dart';
 import 'detail_load.dart';
 import 'home_screen.dart';
@@ -451,8 +452,7 @@ MetricSpec specOf(String key) =>
     _specs[key] ??
     MetricSpec(chartKey: key, title: key.replaceAll('_', ' '));
 
-/// Which cross-day percentile block and journal outcome, if any, belongs to
-/// this metric. Only four outcomes are correlated by the journal engine.
+/// Which journal outcome, if any, belongs to this metric. Only four outcomes are correlated by the journal engine.
 const _outcomeOf = {
   'hrv': 'rmssd',
   'resting_hr': 'rhr',
@@ -474,7 +474,6 @@ class MetricData {
   /// wearing a physiology label: it cannot make a sparse month comparable, only
   /// refuse to pretend one is.
   final List<ChartPoint> wear;
-  final Map<String, dynamic>? percentile;
   final List<Map<String, dynamic>> movers;
 
   /// Days this install actually has a derived record for. Nothing prunes
@@ -539,7 +538,6 @@ class MetricData {
   const MetricData({
     this.series = const [],
     this.wear = const [],
-    this.percentile,
     this.movers = const [],
     this.daysAvailable = 0,
     this.algoBreaks = const [],
@@ -573,13 +571,8 @@ class MetricData {
             kDefaultStepGoal
         : kDefaultStepGoal;
 
-    Map<String, dynamic>? pct;
     var movers = const <Map<String, dynamic>>[];
     if (outcome != null) {
-      final cd = await repo.getInsights();
-      final all = cd['percentiles'];
-      final one = all is Map ? all[outcome] : null;
-      pct = envValue(one);
       final j = await repo.getJournalInsights(range: '90d');
       final ins = j['insights'];
       movers = [
@@ -607,7 +600,6 @@ class MetricData {
     return MetricData(
       series: pointsOf(chart),
       wear: pointsOf({'points': chart['wear']}),
-      percentile: pct,
       movers: movers,
       daysAvailable: days.length,
       algoBreaks: [
@@ -844,29 +836,19 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     return n;
   }
 
-  /// The reason the next range up is not there yet, in its own words.
-  String? _lockedNote(BuildContext c, MetricData d) {
+  Widget _ranges(BuildContext c, MetricData d) {
     final n = _offered(d);
-    if (n >= _windows.length) return null;
-    final l = AppLocalizations.of(c);
-    final label = _labelsOf(c)[n];
-    return l?.metricDetailLockedNote(label, _windows[n], d.daysAvailable) ??
-        '$label needs ${_windows[n]} days of history. '
-            'You have ${d.daysAvailable}.';
+    return SubTabs(_labelsOf(c).sublist(0, n), _range.clamp(0, n - 1),
+        (i) => setState(() => (_range = i, _pick.value = null, _device = null)));
   }
 
-  Widget _ranges(BuildContext c, MetricData d, Color color) {
-    final p = P.of(c);
-    final n = _offered(d);
-    final note = _lockedNote(c, d);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SubTabs(_labelsOf(c).sublist(0, n), _range.clamp(0, n - 1),
-          (i) => setState(() => (_range = i, _pick.value = null, _device = null))),
-      if (note != null) ...[
-        const SizedBox(height: S.x2),
-        Text(note, style: F.over.copyWith(color: p.ink3)),
-      ],
-    ]);
+  /// The line under today's number: a month, or a week while that is all there
+  /// is. Null until two days have a value, because one point is not a trend.
+  static List<double?>? _todayTrend(List<ChartPoint> all) {
+    final month = denseDays(all, 30);
+    final first = month.indexWhere((v) => v != null);
+    if (month.whereType<double>().length < 2) return null;
+    return first >= 23 ? month.sublist(23) : month;
   }
 
   /// The AppState this screen told "a live-HR view is on screen", captured
@@ -930,17 +912,26 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
 
   Future<void> _load() => load(LoadCause.background);
 
-  // Today's slot holds a placeholder, so the window chips, the chart card and
+  // Two slots hold a placeholder, so the window chips, the chart card and
   // the range card mount. The window count is the last value's, never a
   // reading.
   @override
-  _MetricReading shape(_MetricReading? last) => (
-    data: MetricData(
-      series: [(t: DateTime.now().millisecondsSinceEpoch ~/ 1000, v: 0)],
-      daysAvailable: last?.data.daysAvailable ?? 0,
-    ),
-    winners: const {},
-  );
+  _MetricReading shape(_MetricReading? last) {
+    final now = DateTime.now();
+    return (
+      data: MetricData(
+        series: [
+          for (final at in [
+            DateTime(now.year, now.month, now.day - 1, 12),
+            DateTime(now.year, now.month, now.day, 12),
+          ])
+            (t: at.millisecondsSinceEpoch ~/ 1000, v: 0),
+        ],
+        daysAvailable: last?.data.daysAvailable ?? 0,
+      ),
+      winners: const {},
+    );
+  }
 
   /// Today's count against the goal, from the accepted reading and never
   /// [shape]: the ring holds it through a refresh.
@@ -957,18 +948,6 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     final l = AppLocalizations.of(c);
     final spec = specOf(widget.metricKey);
     return detailScaffold(c, uiText(context, spec.title), [
-      // Resting heart rate is the NIGHT's number; this is what the chest is
-      // doing this second. Two different quantities, so the live one gets its
-      // own card above the trend rather than a second figure on the same card,
-      // where it would read as a correction to the headline.
-      // `data == null` is the LIVE path: every fixture and golden injects its
-      // own MetricData, and those render with no Provider above them by design.
-      // The live card reads AppState, so it belongs only on the real one.
-      if (widget.metricKey == 'resting_hr' && widget.data == null) ...[
-        const SizedBox(height: S.x2),
-        const LiveHrCard(),
-        const SizedBox(height: S.x5),
-      ],
       if (spec.suppress != null) ...[
         const SizedBox(height: S.x2),
         StatusCard(
@@ -996,7 +975,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         // refresh masks the region, and the tabs would be disabled with it.
         // They use the last accepted read's history until the new one lands.
         if (model.last case final last?) ...[
-          _ranges(c, last.data, spec.color),
+          _ranges(c, last.data),
           const SizedBox(height: S.x5),
         ],
         detailBody(c, (r) {
@@ -1033,12 +1012,10 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
                         nounInSentence(l, uiText(context, spec.title)),
                       ) ??
                       'No history for ${nounInSentence(l, uiText(context, spec.title))} yet'),
-            // The title and the fix line carry it. The one thing left to say
-            // is that other days are one tab away, when there are tabs.
-            win == 1 && all.isNotEmpty && _offered(d) > 1
-                ? (l?.metricDetailNoValueYetWiderRanges ??
-                    'Earlier days are under the other ranges above.')
-                : '',
+                win == 1 && all.isNotEmpty && _offered(d) > 1
+                    ? (l?.metricDetailNoValueYetWiderRanges ??
+                        'Earlier days are under the other ranges above.')
+                    : '',
             // Today opens first now, so this card is what someone with months
             // of history sees on a morning before the derive lands. Telling
             // them to wear the band is a promise that cannot change anything —
@@ -1086,34 +1063,30 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
               color: spec.color,
               onSaved: _load)),
         ],
-        // On Today the window holds one value, and its lowest, typical and
-        // highest would all be that same number. The normal range is a
-        // property of your history, not of the window — so on Today it reads
-        // the whole series.
-        Section(
-            l?.metricDetailNormalRangeSection ?? 'Your normal range',
-            _range3(c, spec, win == 1 ? valuesOf(all) : vals, d.percentile,
-                all.isEmpty ? null : all.last.t)),
+        // Today is one value: nothing to spread.
+        if (vals.length > 1)
+          Section(l?.metricDetailNormalRangeSection ?? 'In this period',
+              _range3(c, spec, vals)),
         if (d.movers.isNotEmpty)
           Section(l?.metricDetailWhatMovesItSection ?? 'What moves it',
               _movers(c, d.movers)),
+        AskCoachRow(l?.askCoachMetric(uiText(c, spec.title)) ??
+            '${spec.title}: how does this compare with my usual?'),
         const SizedBox(height: S.x5),
         // Steps are the one metric assembled from SPANS of the day, each
         // counted by a different sensor. That breakdown is a day's worth of
         // detail and it belongs behind a tap, not on the tile and not as a
         // fourth card here.
+        RowGroup([
         // HRV's own substrate (the Poincaré cloud, the night's curve,
         // deceleration capacity) is research detail, so this is the same door
         // to the Advanced screen that Health has, not a fourth card here.
         if (widget.metricKey == 'hrv') ...[
-          detailLinkRow(
-              c,
-              LucideIcons.heartPulse,
+          SetRow(LucideIcons.heartPulse,
               l?.healthAdvancedLinkTitle ?? 'Advanced charts',
-              l?.healthAdvancedLinkSub ??
+              sub: l?.healthAdvancedLinkSub ??
                   'Beat-to-beat detail and sleep timing, for the curious',
-              () => go(c, const AdvancedScreen())),
-          const SizedBox(height: S.x3),
+              onTap: () => go(c, const AdvancedScreen())),
         ],
         // TODAY ONLY, and it is called Breakdown.
         //
@@ -1126,19 +1099,26 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         // content, and it read as a phrase rather than a place. A doorway
         // wants the plainest noun that is still true.
         if (widget.metricKey == 'steps' && win == 1) ...[
-          detailLinkRow(
-              c,
-              LucideIcons.footprints,
+          SetRow(LucideIcons.footprints,
               l?.metricDetailBreakdownLinkTitle ?? 'Breakdown',
-              l?.metricDetailBreakdownLinkSub ??
+              sub: l?.metricDetailBreakdownLinkSub ??
                   'Each stretch of today, and what counted it',
-              () => go(c, const DayStepsDetail())),
-          const SizedBox(height: S.x3),
+              onTap: () => go(c, const DayStepsDetail())),
         ],
-        investigateRow(c, () => go(c, Investigate(widget.metricKey))),
+        nerdStatsRow(c, () => go(c, Investigate(widget.metricKey))),
+        ]),
       ],
       ];
       }),
+      ],
+      // Resting heart rate is the NIGHT's number; this is what the chest is
+      // doing this second. Two different quantities, so the live one gets its
+      // own card, under the answer this screen was opened for.
+      // `data == null` is the LIVE path: every fixture and golden injects its
+      // own MetricData, and those render with no Provider above them by design.
+      if (widget.metricKey == 'resting_hr' && widget.data == null) ...[
+        const SizedBox(height: S.x5),
+        const LiveHrCard(),
       ],
     ]);
   }
@@ -1347,10 +1327,14 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     // newest reading. Null under two weeks of history.
     final stored = valuesOf(all);
     final band = usualRangeFor(widget.metricKey, stored, d.baselines);
-    final dim = _dimMask(d, series.length);
+    // Today's own number, with the days that led to it underneath. A longer
+    // window draws itself.
+    final trend = win > 1 ? series : _todayTrend(all);
+    final drawn = [for (final v in trend ?? const <double?>[]) ?v];
+    final dim = trend == null ? null : _dimMask(d, trend.length);
     final ub = unitBeside(spec.unit);
     final u = ub.isEmpty ? '' : ' ${uiText(context, ub)}';
-    final diff = band == null ? 0.0 : latest - band.usual;
+    final diff = band == null ? 0.0 : _gap(spec, latest, band.usual);
 
     return Surface(
       child: Column(children: [
@@ -1460,12 +1444,8 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
             ),
           ],
         ],
-        // No chart on Today. These series carry one value per day, so a
-        // one-day window is a single point — and a single point drawn on an
-        // axis is a shape pretending to be a trend. "Your normal range" below
-        // is the context that actually helps here.
-        if (win > 1) const SizedBox(height: S.x5),
-        if (win > 1)
+        if (trend != null) const SizedBox(height: S.x5),
+        if (trend != null)
         Builder(builder: (c) {
           // One axis, shared by the labels and the curve. `min` unit metrics
           // print `7h 30m` on the gridlines rather than `450`.
@@ -1473,12 +1453,12 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
               ? axisHm
               : (spec.unit == 'steps' || spec.unit == 'kcal'
                   ? (v) => thousands(v)
-                  : (vals.every((v) => v.abs() >= 10) ? axisInt : axisFixed));
+                  : (drawn.every((v) => v.abs() >= 10) ? axisInt : axisFixed));
           // With a usual range the axis is scaled to the band, so a calm
           // month sits calmly inside it instead of filling the card.
-          final axis = band?.axis(vals,
+          final axis = band?.axis(drawn,
                   format: fmt, floor: spec.unit == '%' ? 0 : null) ??
-              AxisSpec.of(vals,
+              AxisSpec.of(drawn,
                   ticks: 3, format: fmt, floor: spec.unit == '%' ? 0 : null);
           // WHERE A RELEASE SITS ON THE LINE.
           //
@@ -1487,11 +1467,11 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
           // A break at slot 0 is dropped: there is nothing before it in this
           // window to be incomparable with.
           final marks = <double>[
-            if (series.length > 1)
+            if (trend.length > 1)
               for (final t in algoBreaks)
                 if (daysBehind(t) case final b?
-                    when b >= 0 && b < series.length && series.length - 1 - b > 0)
-                  (series.length - 1 - b - .5) / (series.length - 1),
+                    when b >= 0 && b < trend.length && trend.length - 1 - b > 0)
+                  (trend.length - 1 - b - .5) / (trend.length - 1),
           ];
                 return ChartFrame(
                   section: model.key,
@@ -1527,13 +1507,13 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
             // Slot 0 is `length - 1` days behind today, not `length` — the
             // last slot IS today. A 30-slot window spans 29 days of distance.
             xLabels: [
-              l?.metricDetailDaysAgoLabel(series.length - 1) ??
-                  '${series.length - 1} day${series.length == 2 ? '' : 's'} ago',
+              l?.metricDetailDaysAgoLabel(trend.length - 1) ??
+                  '${trend.length - 1} day${trend.length == 2 ? '' : 's'} ago',
               l?.metricDetailToday ?? 'Today',
             ],
             // The dots are already beside the big number two rows up; twice on
             // one card reads as two different claims.
-            series: series,
+            series: trend,
             // TOUCHING A POINT OPENS THAT DAY.
             //
             // This chart will draw the night somebody's sleep collapsed and
@@ -1550,13 +1530,13 @@ builder: (c, _, _) => Scrubber(
               // bucket the finger is in.
               value: _pick.value == null
                   ? null
-                  : _slotAt01(_pick.value!, series.length),
-                    step: 1 / (series.length - 1),
+                  : _slotAt01(_pick.value!, trend.length),
+                    step: 1 / (trend.length - 1),
                     label: uiText(context, spec.title),
               describe: (v) =>
-                  _slotSays(c, spec, series, _slotAt(v, series.length), d),
+                  _slotSays(c, spec, trend, _slotAt(v, trend.length), d),
               onChanged: (v) {
-                _pick.value = _slotAt(v, series.length);
+                _pick.value = _slotAt(v, trend.length);
                 // Past midnight: rebuild the window, so axis and panel agree.
                 if (dayLabelOf(DateTime.now()) != dayLabelOf(_asOf)) {
                   setState(() {});
@@ -1568,26 +1548,26 @@ builder: (c, _, _) => Scrubber(
               child: dim == null
                   ? CustomPaint(
                       size: Size.infinite,
-                      painter: LineChart(series, p.on(spec.color),
+                      painter: LineChart(trend, p.on(spec.color),
                           fill: axis?.min == 0,
-                          dots: series.length <= 40,
+                          dots: trend.length <= 40,
                           t: animate(c, 1),
                           dotInk: p.card,
                           axis: axis,
                           selectedX: _pick.value == null
                               ? null
-                              : _slotAt01(_pick.value!, series.length)),
+                              : _slotAt01(_pick.value!, trend.length)),
                     )
-                  // No painter signature changes: the merged series drawn
-                  // dim UNDER the same series masked to the contributing
+                  // No painter signature changes: the merged trend drawn
+                  // dim UNDER the same trend masked to the contributing
                   // days, drawn on top — the painter's own null-break
                   // behaviour is what makes the mask legible.
                   : Stack(children: [
                       CustomPaint(
                         size: Size.infinite,
-                        painter: LineChart(series, p.ink3,
+                        painter: LineChart(trend, p.ink3,
                             fill: axis?.min == 0,
-                            dots: series.length <= 40,
+                            dots: trend.length <= 40,
                             t: animate(c, 1),
                             dotInk: p.card,
                             axis: axis),
@@ -1596,18 +1576,18 @@ builder: (c, _, _) => Scrubber(
                         size: Size.infinite,
                         painter: LineChart(
                             [
-                              for (var i = 0; i < series.length; i++)
-                                dim[i] ? null : series[i],
+                              for (var i = 0; i < trend.length; i++)
+                                dim[i] ? null : trend[i],
                             ],
                             p.on(spec.color),
                             fill: axis?.min == 0,
-                            dots: series.length <= 40,
+                            dots: trend.length <= 40,
                             t: animate(c, 1),
                             dotInk: p.card,
                             axis: axis,
                             selectedX: _pick.value == null
                                 ? null
-                                : _slotAt01(_pick.value!, series.length)),
+                                : _slotAt01(_pick.value!, trend.length)),
                       ),
                     ]),
                   ),
@@ -1617,7 +1597,7 @@ builder: (c, _, _) => Scrubber(
             ),
           // Which device is selected, one line, only when it dims the chart —
           // see `_dimMask` for why a bright chart may not carry this sentence.
-        if (win > 1 && _device != null && dim != null)
+        if (trend != null && _device != null && dim != null)
           Padding(
             padding: const EdgeInsets.only(top: S.x2),
             child: Text(
@@ -1633,10 +1613,10 @@ builder: (c, _, _) => Scrubber(
               style: F.over.copyWith(color: p.ink3),
             ),
           ),
-        if (win > 1)
+        if (trend != null)
           ValueListenableBuilder<int?>(
             valueListenable: _pick,
-            builder: (c, _, _) => _panel(c, spec, series, d),
+            builder: (c, _, _) => _panel(c, spec, trend, d),
           ),
         // L4 — the coverage denominator, under the curve it belongs to.
         //
@@ -1785,7 +1765,7 @@ builder: (c, _, _) => Scrubber(
         week.isEmpty ? null : week.reduce((a, b) => a + b) / week.length;
     String? versus;
     if (v != null && avg != null) {
-      final diff = v - avg;
+      final diff = _gap(spec, v, avg);
       final shown = _fmt(spec, diff.abs());
       // No signed zero: a difference that rounds to nothing carries no sign.
       final zero = shown == _fmt(spec, 0);
@@ -1833,26 +1813,15 @@ builder: (c, _, _) => Scrubber(
 
   Widget _dayScreen(String key, String day) => metricDayScreen(key, day);
 
-  /// [latestTs] is the stamp on the newest STORED point — the day the rank was
-  /// computed for. `metric_series` gets a row only on a day that derives and
-  /// the rollup is served for a week, so "Today sits at the 12th percentile"
-  /// was printed unconditionally two rows under a hero saying "4 days ago".
-  Widget _range3(BuildContext c, MetricSpec spec, List<double> win,
-      Map<String, dynamic>? pct, int? latestTs) {
+  Widget _range3(BuildContext c, MetricSpec spec, List<double> win) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final sorted = [...win]..sort();
     final lo = sorted.first, hi = sorted.last;
     final mid = sorted[sorted.length ~/ 2];
-    final rawBand = pct?['label']?.toString();
-    final band = rawBand == null ? null : uiText(c, rawBand);
-    final rank = (pct?['percentile_of_you'] as num?);
-    final isToday = (daysBehind(latestTs) ?? 0) <= 0;
-    final share = rank?.round();
 
     return Surface(
-      child: Column(children: [
-        Row(children: [
+      child: Row(children: [
           Expanded(
               child: _stat(p, _fmt(spec, lo), l?.metricDetailLowest ?? 'Lowest')),
           Expanded(
@@ -1862,29 +1831,6 @@ builder: (c, _, _) => Scrubber(
               child: _stat(
                   p, _fmt(spec, hi), l?.metricDetailHighest ?? 'Highest')),
         ]),
-        const SizedBox(height: S.x4),
-        Text(
-          rank == null
-              ? (l?.metricDetailFromDaysCount(win.length) ??
-                  'From ${win.length} of your own days.')
-              : (isToday
-                  ? (band == null
-                      ? (l?.metricDetailRankToday(share!) ??
-                          'Today is higher than $share% of your own days.')
-                      : (l?.metricDetailRankTodayBand(share!, band) ??
-                          'Today is higher than $share% of your own days — '
-                              '$band.'))
-                  : (band == null
-                      ? (l?.metricDetailRankFrom(axisDay(latestTs), share!) ??
-                          'Your reading from ${axisDay(latestTs)} is higher '
-                              'than $share% of your own days.')
-                      : (l?.metricDetailRankFromBand(
-                              axisDay(latestTs), share!, band) ??
-                          'Your reading from ${axisDay(latestTs)} is higher '
-                              'than $share% of your own days — $band.'))),
-          style: F.cap.copyWith(color: p.ink3, height: 1.5),
-        ),
-      ]),
     );
   }
 
@@ -1968,6 +1914,15 @@ builder: (c, _, _) => Scrubber(
   }
 
   String _fmt(MetricSpec spec, double v) => metricValue(spec.unit, v);
+
+  /// [a] minus [b] as the two figures are printed, so "46, usual 49" never
+  /// says "−4".
+  double _gap(MetricSpec spec, double a, double b) {
+    final dot = _fmt(spec, a).indexOf('.');
+    final places = dot < 0 ? 0 : _fmt(spec, a).length - dot - 1;
+    double shown(double v) => double.parse(v.toStringAsFixed(places));
+    return shown(a) - shown(b);
+  }
 }
 
 /// Today's steps against the goal, as one small ring — the same [Ring]
@@ -2429,9 +2384,8 @@ List<Widget> dayNavRow(
   ];
 }
 
-/// A plain door onto another screen. Deliberately quiet: a doorway is not a
-/// card, and a metric screen that grows a second loud card stops having a
-/// headline.
+/// A plain door onto another screen: the settings row, in its own card. Doors
+/// that stand together go in one [RowGroup] instead.
 Widget detailLinkRow(BuildContext c, IconData icon, String title, String sub,
         VoidCallback onTap) =>
     RowGroup([SetRow(icon, title, sub: sub, onTap: onTap)]);

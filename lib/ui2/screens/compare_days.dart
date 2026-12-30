@@ -3,12 +3,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/local_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/date_text.dart';
 import '../../state/vitals_only.dart';
-import '../onboarding/profile_setup.dart' show formatDay;
 import '../ui2.dart';
 import 'detail_load.dart';
 import 'home_screen.dart' show hm, prettyDay, repoOf;
-import 'metric_detail.dart' show detailScaffold;
+import 'metric_detail.dart' show chooseDay, detailScaffold;
 
 /// One line of the comparison. [diff] is `b - a`, and only when BOTH days
 /// carry the figure: a missing side is never read as zero.
@@ -165,8 +165,9 @@ class _CompareDaysState extends State<CompareDays> {
 
   String _fmtDiff(String k, num? d) {
     if (d == null) return '—';
-    final abs = d.abs();
-    return signed(d.toDouble(), _fmt(k, abs));
+    final shown = _fmt(k, d.abs());
+    // No sign on a difference that rounds away: "+0" reads as a change.
+    return shown == _fmt(k, 0) ? shown : signed(d.toDouble(), shown);
   }
 
   String _label(String k, AppLocalizations? l) => switch (k) {
@@ -177,37 +178,36 @@ class _CompareDaysState extends State<CompareDays> {
         _ => l?.healthRowHrv ?? 'HRV',
       };
 
-  // Every day with data, so built once and shared by both pickers: identical
-  // instances let Flutter skip them on the next build.
-  List<DropdownMenuItem<String>> _items = const [];
-  (List<String>, String?)? _itemsFor;
-
-  List<DropdownMenuItem<String>> _dayItems(
-      List<String> days, AppLocalizations? l) {
-    final key = (days, l?.localeName);
-    if (key != _itemsFor) {
-      _itemsFor = key;
-      _items = [
-        for (final d in days)
-          // Short form: two pickers share one row. Local day labels, so
-          // parsing is safe.
-          DropdownMenuItem(
-              value: d, child: Text(formatDay(DateTime.parse(d), l))),
-      ];
-    }
-    return _items;
+  /// The head of a day's column, and how you change it.
+  Widget _dayHead(BuildContext c, P p, AppLocalizations? l, bool left) {
+    final day = left ? _a : _b;
+    final days = Shown.data<List<String>>(c, _dates.key);
+    return Pressable(
+      onTap: day == null || days == null || days.length < 2
+          ? null
+          : () async {
+              final v = await chooseDay(c, days, day);
+              if (v != null && mounted) _pick(left, v);
+            },
+      semanticLabel: day == null
+          ? null
+          : '${prettyDay(day, l)}. ${l?.metricDetailChooseDayHelp ?? 'Choose a day'}',
+      child: Text.rich(
+        TextSpan(children: [
+          // The weekday is in the spoken name; here it would break the column.
+          TextSpan(text: day == null ? '—' : 
+              localizedDate(DateTime.parse(day), l?.localeName ?? 'en',
+                  pattern: 'd MMM')),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Icon(LucideIcons.chevronDown, size: 15, color: p.tint),
+          ),
+        ]),
+        textAlign: TextAlign.end,
+        style: F.cap.copyWith(color: p.tint, fontWeight: FontWeight.w600),
+      ),
+    );
   }
-
-  Widget _picker(List<String> days, String? value, ValueChanged<String> on, AppLocalizations? l) =>
-      DropdownButton<String>(
-        value: value,
-        isExpanded: true,
-        itemHeight: null,
-        items: _dayItems(days, l),
-        onChanged: (v) {
-          if (v != null) on(v);
-        },
-      );
 
   @override
   Widget build(BuildContext c) => ShownScope(source: _model, builder: _build);
@@ -232,9 +232,9 @@ class _CompareDaysState extends State<CompareDays> {
     if (days == null) {
       // Until the dates arrive, the rows card is the placeholder.
       return detailScaffold(c, title, [
-        detailRegion<List<String>>(c, _dates.key,
+        _card(c, p, l, detailRegion<List<String>>(c, _dates.key,
             value: days, shape: () => const [],
-            body: (_) => _rowsCard(c, p, l, _shapeRows)),
+            body: (_) => _rowList(p, l, _shapeRows))),
       ]);
     }
     if (days.length < 2) {
@@ -244,21 +244,13 @@ class _CompareDaysState extends State<CompareDays> {
       ]);
     }
     return detailScaffold(c, title, [
-      Row(children: [
-        Expanded(
-            child: _picker(days, _a, (v) => _pick(true, v), l)),
-        const SizedBox(width: S.x3),
-        Expanded(
-            child: _picker(days, _b, (v) => _pick(false, v), l)),
-      ]),
-      const SizedBox(height: S.x3),
-      detailRegion<List<CompareRow>>(c, _rows.key,
+      _card(c, p, l, detailRegion<List<CompareRow>>(c, _rows.key,
           value: Shown.data<List<CompareRow>>(c, _rows.key),
           shape: () => _shapeRows,
-          body: (all) => _rowsCard(c, p, l, [
+          body: (all) => _rowList(p, l, [
                 for (final r in all)
                   if (!VitalsOnlyMode.instance.hides(r.key)) r
-              ])),
+              ]))),
     ]);
   }
 
@@ -289,29 +281,37 @@ class _CompareDaysState extends State<CompareDays> {
         : Row(children: [Expanded(flex: 3, child: name), ...values]);
   }
 
-  Widget _rowsCard(BuildContext c, P p, AppLocalizations? l,
-          List<CompareRow> rows) =>
+  /// The days stay on top, outside the loading rows, so a slow read never
+  /// stops you from picking another.
+  Widget _card(BuildContext c, P p, AppLocalizations? l, Widget rows) =>
       Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4),
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.only(top: S.x3),
             child: Row(children: [
-              Spacer(flex: bigText(c) ? 4 : 7),
+              const Spacer(flex: 3),
+              Expanded(flex: 2, child: _dayHead(c, p, l, true)),
+              Expanded(flex: 2, child: _dayHead(c, p, l, false)),
               Expanded(
                   flex: 2,
                   child: Text(l?.compareDaysDifference ?? 'Difference',
                       textAlign: TextAlign.end,
-                      style: F.body.copyWith(color: p.ink2))),
+                      style: F.cap.copyWith(color: p.ink3))),
             ]),
           ),
+          Semantics(container: true, child: rows),
+        ]),
+      );
+
+  Widget _rowList(P p, AppLocalizations? l, List<CompareRow> rows) =>
+      Column(children: [
           for (var i = 0; i < rows.length; i++) ...[
             if (i > 0) Divider(color: p.line, height: 1),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: S.x3),
-              child: _row(c, p, l, rows[i]),
+              child: _row(context, p, l, rows[i]),
             ),
           ],
-        ]),
-      );
+        ]);
 }

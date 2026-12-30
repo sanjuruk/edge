@@ -51,6 +51,7 @@ import '../../state/app_state.dart' show AppState;
 import '../../models/activity_suggestion.dart';
 import '../screens/detected_activities.dart';
 import '../screens/log_sheet.dart' show LogSheet;
+import '../screens/against_usual.dart';
 import '../guides/help_entry.dart';
 import '../pairing/pair_help.dart';
 import '../screens/slot_scrub.dart';
@@ -92,6 +93,24 @@ import '../streak/streak_gallery_screens.dart';
 /// A deterministic series — a gallery cannot depend on random data.
 final _series =
     List<double>.generate(24, (i) => 52 + (i * 37 % 23) - (i % 5) * 2.0);
+
+/// Two vitals on their usual range: one above it, one inside.
+const _vitals = <Vital>[
+  (
+    key: 'hrv',
+    label: 'HRV',
+    value: '68',
+    unit: 'ms',
+    mark: UsualMark(68, UsualRange(52, 64), rising: Rising.good),
+  ),
+  (
+    key: 'resting_hr',
+    label: 'Resting heart rate',
+    value: '52',
+    unit: 'bpm',
+    mark: UsualMark(52, UsualRange(49, 55), rising: Rising.bad),
+  ),
+];
 
 // ── the three rings, in the four states a ring has ──
 //
@@ -1044,6 +1063,8 @@ Map<String, Widget> extraCases() => {
       ]),
       'info_button': const InfoButton(
           'Stages', 'Each stage is a range, narrower the better we saw it.'),
+      'against_usual': const AgainstUsualCard(_vitals),
+      'usual_summary': const UsualSummary(_vitals),
       'screen_title': const ScreenTitle('Sleep and recovery',
           trailing: Pill('Estimated', C.yellow)),
       'tab_header': TabHeader('Today',
