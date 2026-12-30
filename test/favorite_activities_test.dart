@@ -318,8 +318,8 @@ void main() {
       );
       await t.pumpAndSettle();
 
-      expect(find.text('MOST DONE'), findsOneWidget);
-      expect(find.text('FAVORITES'), findsNothing);
+      expect(find.text('Most done'), findsOneWidget);
+      expect(find.text('Favorites'), findsNothing);
 
       await t.enterText(find.byType(TextField), 'Walking');
       await t.pumpAndSettle();
@@ -331,9 +331,9 @@ void main() {
       await t.enterText(find.byType(TextField), '');
       await t.pumpAndSettle();
 
-      expect(find.text('FAVORITES'), findsOneWidget);
-      expect(find.text('MOST DONE'), findsNothing);
-      expect(find.text('QUICK START'), findsNothing);
+      expect(find.text('Favorites'), findsOneWidget);
+      expect(find.text('Most done'), findsNothing);
+      expect(find.text('Quick start'), findsNothing);
       expect(find.text('Walking'), findsOneWidget);
       expect(find.text('Running'), findsNothing);
     });
@@ -390,10 +390,10 @@ void main() {
       await t.pumpAndSettle();
       await t.pumpWidget(_frame(ActivityPicker(host: _liveHost)));
       await t.pumpAndSettle();
-      expect(find.text('FAVORITES'), findsOneWidget);
+      expect(find.text('Favorites'), findsOneWidget);
       await t.runAsync(() => FavoriteActivities.instance.toggle(walking));
       await t.pumpAndSettle();
-      expect(find.text('QUICK START'), findsOneWidget);
+      expect(find.text('Quick start'), findsOneWidget);
     });
 
     testWidgets('gallery previews with ActivityHost.none never write favorites',

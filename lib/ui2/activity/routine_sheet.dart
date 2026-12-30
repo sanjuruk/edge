@@ -139,7 +139,7 @@ class _RoutineSheetState extends State<_RoutineSheet> {
                 ),
                 const SizedBox(height: S.x4),
                 Text(
-                  l?.activityRoutineExercisesHeader ?? 'EXERCISES',
+                  l?.activityRoutineExercisesHeader ?? 'Exercises',
                   style: F.over.copyWith(color: p.ink3),
                 ),
               ],

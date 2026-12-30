@@ -2280,7 +2280,7 @@ class _RingText extends StatelessWidget {
       // A long name in a narrow column shrinks rather than breaking mid-word.
       FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text(r.label.toUpperCase(),
+        child: Text(r.label,
             maxLines: 1, style: F.over.copyWith(color: p.ink3)),
       ),
         Slow(section: r.kind, child: Column(crossAxisAlignment: cross, children: [

@@ -69,7 +69,7 @@ void main() {
     await _pump(t, LiveMatch(activityByName('Tennis')!));
     await t.tap(find.text('End set'));
     await t.pump();
-    expect(find.text('SETS'), findsNothing);
+    expect(find.text('Sets'), findsNothing);
     await t.tap(find.bySemanticsLabel(RegExp(' point\$', multiLine: true)).first);
     await t.pump();
     await t.tap(find.text('End set'));
@@ -77,7 +77,7 @@ void main() {
     expect(find.text('1 — 0'), findsOneWidget);
     await t.tap(find.text('Reopen last set'));
     await t.pump();
-    expect(find.text('SETS'), findsNothing);
+    expect(find.text('Sets'), findsNothing);
   });
 
   testWidgets('leaving a running stopwatch asks first', (t) async {

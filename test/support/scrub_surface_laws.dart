@@ -265,7 +265,7 @@ void defineSurfaceLaws(SurfaceRig r) {
       await _ready(t, r, 1);
       await t.ensureVisible(r.plot());
       await t.pumpAndSettle();
-      final latest = find.semantics.byLabel(RegExp(r'^LATEST'));
+      final latest = find.semantics.byLabel(RegExp(r'^Latest'));
       expect(latest.evaluate(), hasLength(1),
           reason: '${r.name}: the resting reading has no owner (or two)');
       final said = latest.evaluate().single.label;

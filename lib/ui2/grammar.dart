@@ -622,7 +622,7 @@ class ChartPanel extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final none = _none(c);
     final reading = [
-      '${l?.chartPanelLatest ?? 'LATEST'} · ${time ?? absent}',
+      '${l?.chartPanelLatest ?? 'Latest'} · ${time ?? absent}',
       for (final x in cells) '${x.label} ${x.value ?? none}',
     ].join(', ');
     return (note ?? '').isEmpty ? reading : '$reading · $note';
@@ -630,8 +630,8 @@ class ChartPanel extends StatelessWidget {
 
   Widget _caption(BuildContext c, P p) {
     final l = AppLocalizations.of(c);
-    final latest = l?.chartPanelLatest ?? 'LATEST';
-    final selected = l?.chartPanelSelected ?? 'SELECTED';
+    final latest = l?.chartPanelLatest ?? 'Latest';
+    final selected = l?.chartPanelSelected ?? 'Selected';
     final measure = F.over.copyWith(fontWeight: FontWeight.w700);
     final style = measure.copyWith(color: scrubbed ? color : p.ink2);
     final scaler = MediaQuery.textScalerOf(c);

@@ -62,11 +62,11 @@ BaselineGauge _gauge(WidgetTester t, int i) =>
 void main() {
   testWidgets('no-scores shows Resting HR, HRV, Sleep', (t) async {
     await _pump(t, _data());
-    expect(find.text('RESTING HR'), findsOneWidget);
+    expect(find.text('Resting HR'), findsOneWidget);
     expect(find.text('HRV'), findsOneWidget);
-    expect(find.text('SLEEP'), findsOneWidget);
-    expect(find.text('RECOVERY'), findsNothing);
-    expect(find.text('STRAIN'), findsNothing);
+    expect(find.text('Sleep'), findsOneWidget);
+    expect(find.text('Recovery'), findsNothing);
+    expect(find.text('Strain'), findsNothing);
     expect(find.text('Normal for you'), findsNWidgets(2));
     expect(_gauges, findsNWidgets(2));
   });
@@ -134,8 +134,8 @@ void main() {
 
   testWidgets('default is unchanged', (t) async {
     await _pump(t, _data(readiness: 70), noScores: false);
-    expect(find.text('RECOVERY'), findsOneWidget);
-    expect(find.text('STRAIN'), findsOneWidget);
+    expect(find.text('Recovery'), findsOneWidget);
+    expect(find.text('Strain'), findsOneWidget);
     expect(_gauges, findsNothing);
   });
 }

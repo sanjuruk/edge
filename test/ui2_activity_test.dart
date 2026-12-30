@@ -1444,7 +1444,7 @@ void main() {
           age: 30,
           source: 'tanaka',
           ceilingNote: 'unknown_device_family:id=none'));
-      expect(find.textContaining('HELD'), findsNothing);
+      expect(find.textContaining('Held'), findsNothing);
       expect(find.textContaining('Wear your device for your normal hard sessions'),
           findsNothing);
       expect(find.textContaining('which strap'), findsWidgets);
@@ -1705,7 +1705,7 @@ void main() {
       expect(find.text('Heart rate'), findsOneWidget);
       expect(find.text('bpm'), findsWidgets);
       expect(find.textContaining('in zones 4 and 5'), findsOneWidget);
-      expect(find.textContaining('COURT'), findsNothing);
+      expect(find.textContaining('Court'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -1857,9 +1857,9 @@ void main() {
           1.0));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('LAP'));
+      await tester.tap(find.text('Lap'));
       await tester.pump();
-      await tester.tap(find.text('LAP'));
+      await tester.tap(find.text('Lap'));
       await tester.pump();
 
       // Live: two taps, two laps, two pool lengths.
@@ -1998,7 +1998,7 @@ void main() {
       await tester.tap(find.text('Splits'));
       await tester.pumpAndSettle();
 
-      expect(find.text('MI'), findsOneWidget);
+      expect(find.text('mi'), findsOneWidget);
       expect(find.text('9:39'), findsOneWidget);
       expect(find.text('9:41'), findsOneWidget);
       expect(find.text('6:00'), findsNothing);
@@ -2445,8 +2445,8 @@ void main() {
           _frame(liveFor(a, weightKg: 72.4), Brightness.light, 1.0));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('50 S WORK'), findsOneWidget);
-      expect(find.textContaining('20 S REST'), findsOneWidget);
+      expect(find.textContaining('50 s work'), findsOneWidget);
+      expect(find.textContaining('20 s rest'), findsOneWidget);
       expect(find.text('00:50'), findsOneWidget,
           reason: 'the countdown starts from the chosen work length');
       expect(tester.takeException(), isNull);
@@ -2466,8 +2466,8 @@ void main() {
           _frame(liveFor(a, weightKg: 72.4), Brightness.light, 1.0));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('45 S WORK'), findsOneWidget);
-      expect(find.textContaining('30 S REST'), findsOneWidget);
+      expect(find.textContaining('45 s work'), findsOneWidget);
+      expect(find.textContaining('30 s rest'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -2537,7 +2537,7 @@ void main() {
       await tester.tap(find.text('Start'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('50 S WORK'), findsOneWidget);
+      expect(find.textContaining('50 s work'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -2579,8 +2579,8 @@ void main() {
           1.0));
       await tester.pumpAndSettle();
 
-      expect(find.text('MOST DONE'), findsOneWidget);
-      expect(find.text('QUICK START'), findsNothing);
+      expect(find.text('Most done'), findsOneWidget);
+      expect(find.text('Quick start'), findsNothing);
       final running = tester.getTopLeft(find.text('Running').first);
       final weights = tester.getTopLeft(find.text('Weight training').first);
       expect(running.dx < weights.dx, isTrue,
@@ -2598,8 +2598,8 @@ void main() {
           _frame(const ActivityPicker(weightKg: 72.4), Brightness.light, 1.0));
       await tester.pumpAndSettle();
 
-      expect(find.text('QUICK START'), findsOneWidget);
-      expect(find.text('MOST DONE'), findsNothing);
+      expect(find.text('Quick start'), findsOneWidget);
+      expect(find.text('Most done'), findsNothing);
       // The heading alone proves nothing — the fallback row must actually
       // show the quick-start tiles, not render empty under the heading.
       expect(find.text('Running'), findsOneWidget,
@@ -3363,7 +3363,7 @@ void main() {
       await tester.pumpWidget(_frame(LiveStrength(a), Brightness.light, 1.0));
       await tester.pumpAndSettle();
       final finger = await tester
-          .startGesture(tester.getCenter(find.bySemanticsLabel('REPS up')));
+          .startGesture(tester.getCenter(find.bySemanticsLabel('Reps up')));
       await tester.pump(const Duration(milliseconds: 600));
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 120));
@@ -3416,16 +3416,16 @@ void main() {
 
       // The first plus is the first step, on screen.
       expect(find.text('BW'), findsOneWidget);
-      await press('WEIGHT up');
+      await press('Weight up');
       expect(find.text('+2.5'), findsOneWidget);
-      await press('WEIGHT up');
+      await press('Weight up');
       await log();
       expect(sets.last.loadKg, 5);
       expect(find.text('+5 × 8'), findsWidgets);
 
       // Down to nothing is bodyweight again, not a 0 kg load.
-      await press('WEIGHT down');
-      await press('WEIGHT down');
+      await press('Weight down');
+      await press('Weight down');
       expect(find.text('BW'), findsOneWidget);
       await log();
       expect(sets.last.loadKg, isNull);
@@ -3441,7 +3441,7 @@ void main() {
       // Editing a bodyweight set starts from nothing too.
       await tester.tap(find.text('8 reps').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('WEIGHT up').last);
+      await tester.tap(find.bySemanticsLabel('Weight up').last);
       await tester.pump();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -3450,8 +3450,8 @@ void main() {
       // A lift with no step of its own still moves, and inherits nothing.
       await press('Next exercise');
       expect(find.text('BW'), findsOneWidget);
-      await press('WEIGHT up');
-      await press('WEIGHT up');
+      await press('Weight up');
+      await press('Weight up');
       await log();
       expect(sets.last.exerciseKey, 'hanging_leg_raise');
       expect(sets.last.loadKg, 5);
@@ -3548,9 +3548,9 @@ void main() {
       await tester.tap(find.text('40 × 8'));
       await tester.pumpAndSettle();
       // The sheet has the same pad as the screen under it.
-      await tester.tap(find.bySemanticsLabel('WEIGHT up').last);
+      await tester.tap(find.bySemanticsLabel('Weight up').last);
       await tester.pump();
-      await tester.tap(find.bySemanticsLabel('REPS up').last);
+      await tester.tap(find.bySemanticsLabel('Reps up').last);
       await tester.pump();
 
       await tester.tap(find.text('Save'));
@@ -3704,7 +3704,7 @@ void main() {
           Brightness.light,
           1.0));
       await tester.pumpAndSettle();
-      expect(find.text('GOAL'), findsNothing);
+      expect(find.text('Goal'), findsNothing);
       expect(find.text('Distance'), findsNothing);
       expect(find.text('Calories'), findsNothing);
       // The estimate is a RATE, on the picker's own thirty-minute basis.
@@ -3882,7 +3882,7 @@ void main() {
       expect(find.text('lb'), findsWidgets);
 
       // One tap steps a clean 5 lb (not a raw 2.5 kg → 5.5 lb conversion).
-      await tester.tap(find.bySemanticsLabel('WEIGHT up'));
+      await tester.tap(find.bySemanticsLabel('Weight up'));
       await tester.pump();
       expect(find.text('93'), findsOneWidget);
 

@@ -147,7 +147,7 @@ List<String> _whyOrder(WidgetTester t) {
 /// The top-left of each ring's label. The rings must not move when rows come
 /// and go in the bottom slot (no layout shift above the slot).
 Map<String, Offset> _ringPos(WidgetTester t) => {
-      for (final l in ['RECOVERY', 'STRAIN', 'SLEEP'])
+      for (final l in ['Recovery', 'Strain', 'Sleep'])
         l: t.getTopLeft(find.text(l).first),
     };
 

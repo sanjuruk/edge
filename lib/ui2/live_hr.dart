@@ -148,7 +148,7 @@ class LiveHrCard extends StatelessWidget {
                     final id = app.liveHrDeviceId;
                     final source = id == null ? null
                         : ranked.firstWhereOrNull((s) => deviceIdOf(s) == id);
-                    final label = source?.displayName(c) ?? (l?.devicesLive ?? 'LIVE');
+                    final label = source?.displayName(c) ?? (l?.devicesLive ?? 'Live');
                     // A device name is any length: cap it so the pill's
                     // ellipsis applies and the number keeps its room.
                     return ConstrainedBox(
@@ -166,7 +166,7 @@ class LiveHrCard extends StatelessWidget {
                   },
                 )
               else
-                Pill(l?.devicesLive ?? 'LIVE', C.red, icon: LucideIcons.radio),
+                Pill(l?.devicesLive ?? 'Live', C.red, icon: LucideIcons.radio),
             ],
           ),
         if (trace.length > 2) ...[

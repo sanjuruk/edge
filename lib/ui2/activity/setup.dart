@@ -661,7 +661,7 @@ class _ActivitySetupState extends State<ActivitySetup> {
     final picked = _picked;
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(l?.activityRoutineHeader ?? 'ROUTINE',
+        Text(l?.activityRoutineHeader ?? 'Routine',
             style: F.over.copyWith(color: p.ink3)),
         const SizedBox(height: S.x3),
         Wrap(spacing: S.x2, runSpacing: S.x2, children: [

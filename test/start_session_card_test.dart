@@ -35,7 +35,7 @@ void main() {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: pad),
               child: const StartCard(
-                label: 'START A SESSION',
+                label: 'Start a session',
                 count: 71,
                 noun: 'activities',
                 asset: 'mascot_workout.png',
@@ -127,7 +127,7 @@ void main() {
       home: Scaffold(
         body: ListView(children: const [
           StartCard(
-            label: 'START A SESSION',
+            label: 'Start a session',
             count: 71,
             noun: 'activities',
             asset: 'mascot_workout.png',
@@ -140,7 +140,7 @@ void main() {
     await t.pump();
     expect(t.takeException(), isNull, reason: 'no rendering assertion in a ListView');
     expect(t.getSize(find.byType(StartCard)).height, greaterThanOrEqualTo(190));
-    final label = t.getRect(find.text('START A SESSION'));
+    final label = t.getRect(find.text('Start a session'));
     final count = t.getRect(find.text('71 activities'));
     expect(count.top, label.bottom, reason: 'the label sits directly above the count, as release builds always laid it out');
   });

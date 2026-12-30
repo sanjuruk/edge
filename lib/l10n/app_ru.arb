@@ -79,17 +79,17 @@
   "pairingFailedAdviceBody": "Должен мигать синий индикатор. Затем нажмите «Повторить».",
   "profileSetupTitle": "О вас",
   "profileSetupBody": "Чтобы продолжить, нужно указать только пол. Возраст, рост и вес влияют на расчёт ваших показателей; если оставить какой-либо из них пустым, недоступными останутся только зависящие от него показатели.",
-  "profileSetupSexHeader": "ПОЛ",
+  "profileSetupSexHeader": "Пол",
   "profileSetupSexMale": "Мужской",
   "profileSetupSexFemale": "Женский",
   "profileSetupSexPreferNotToSay": "Не указывать",
   "profileSetupOtherSexNote": "Калории считаются по среднему мужской и женской формул. Тренировочная нагрузка и «Нагрузка» — по мужской формуле.",
-  "profileSetupAgeLabel": "ВОЗРАСТ",
+  "profileSetupAgeLabel": "Возраст",
   "profileSetupAgeUnit": "лет",
   "profileSetupAgeConsequence": "Без него недоступны: зоны пульса, калории и фитнес-возраст.",
-  "profileSetupHeightLabel": "РОСТ",
+  "profileSetupHeightLabel": "Рост",
   "profileSetupHeightConsequence": "Без него недоступны: длина шага и расстояние по шагам.",
-  "profileSetupWeightLabel": "ВЕС",
+  "profileSetupWeightLabel": "Вес",
   "profileSetupWeightConsequence": "Без него недоступны: калории и тренировочная нагрузка.",
   "profileSetupPickOneToContinue": "Выберите один из вариантов выше, чтобы продолжить.",
   "alarmNavTitle": "Будильник",
@@ -262,8 +262,8 @@
   "devicesPhoneCountingBody": "Телефон считает только шаги. Подключите браслет для пульса, сна, восстановления и температуры.",
   "devicesNothingMeasuringBody": "Ничего не измеряется. Подключите браслет или включите шаги с телефона.",
   "devicesPairABand": "Подключить браслет",
-  "devicesLive": "СЕЙЧАС",
-  "devicesQualityLadder": "КАЧЕСТВО ИСТОЧНИКОВ",
+  "devicesLive": "Сейчас",
+  "devicesQualityLadder": "Качество источников",
   "devicesNothingHereYet": "Пока ничего нет",
   "devicesExperimental": "Экспериментально",
   "devicesStreamingBeats": "Передаёт интервалы между ударами",
@@ -874,8 +874,8 @@
   },
   "aiBriefingEmptyCardTitle": "Нет данных для отправки",
   "aiBriefingEmptyCardBody": "На момент составления ни у одного показателя не было значения, поэтому запрос их не содержал.",
-  "napsFellAsleepHelp": "КОГДА ВЫ ЗАСНУЛИ",
-  "napsWokeUpHelp": "КОГДА ВЫ ПРОСНУЛИСЬ",
+  "napsFellAsleepHelp": "Когда вы заснули",
+  "napsWokeUpHelp": "Когда вы проснулись",
   "napsInvalidWindow": "Дневной сон длится от 5 минут до 3 часов. Более долгий сон относится к ночному, где можно просмотреть его стадии.",
   "napsOverlap": "Этот период пересекается с уже записанным дневным сном. Сначала удалите прежнюю запись, чтобы не учитывать одно время дважды.",
   "napsOverlapsSleep": "Этот период пересекается с основным сном, который уже учитывает это время. Запишите только часть после подъёма или исправьте ночь.",
@@ -1742,8 +1742,8 @@
   "nutritionLabelFat": "Жиры",
   "nutritionLabelFibre": "Клетчатка",
   "nutritionEnergyBalance": "Баланс калорий",
-  "nutritionLabelEaten": "СЪЕДЕНО",
-  "nutritionLabelBalance": "БАЛАНС",
+  "nutritionLabelEaten": "Съедено",
+  "nutritionLabelBalance": "Баланс",
   "nutritionEatenMeanNote": "Съедено и израсходовано — средние за {days, plural, one{{days} полный день} few{одни и те же {days} полных дня} many{одни и те же {days} полных дней} other{одни и те же {days} полного дня}}.",
   "@nutritionEatenMeanNote": {
     "placeholders": {
@@ -1776,7 +1776,7 @@
   "nutritionBodySpentToday": "Расход энергии за сегодня",
   "nutritionEstimatedExpenditure": "Оценка расхода энергии",
   "nutritionNotMeasured": "Не измерено",
-  "nutritionExpenditureSub": "СЕГОДНЯ, ПО ПУЛЬСУ И ВАШЕМУ ПРОФИЛЮ",
+  "nutritionExpenditureSub": "Сегодня, по пульсу и вашему профилю",
   "nutritionRemoveTitle": "Удалить {label}?",
   "@nutritionRemoveTitle": {
     "placeholders": {
@@ -1857,8 +1857,8 @@
       }
     }
   },
-  "nutritionLoggedToday": "ЗАПИСАНО СЕГОДНЯ",
-  "nutritionEatenToday": "СЪЕДЕНО СЕГОДНЯ",
+  "nutritionLoggedToday": "Записано сегодня",
+  "nutritionEatenToday": "Съедено сегодня",
   "nutritionAtLeast": "Не менее",
   "nutritionOccasionsUnit": "{n, plural, one{приём пищи} few{приёма пищи} many{приёмов пищи} other{приёма пищи}}",
   "@nutritionOccasionsUnit": {
@@ -1876,7 +1876,7 @@
       }
     }
   },
-  "nutritionLabelBalanceAtLeast": "БАЛАНС НЕ МЕНЕЕ",
+  "nutritionLabelBalanceAtLeast": "Баланс не менее",
   "nutritionNotLogged": "Не записано",
   "nutritionLoggedNoEnergy": "Записей: {n} · энергетическая ценность не указана",
   "@nutritionLoggedNoEnergy": {
@@ -1893,7 +1893,7 @@
   "nutritionMealSnacks": "Перекусы",
   "nutritionNotCounted": "Не подсчитано",
   "nutritionNotRecorded": "Не записано",
-  "nutritionEveryDayNoFigure": "В КАЖДОМ ПОЛНОМ ДНЕ ЕСТЬ ПРИЁМ ПИЩИ БЕЗ ЗНАЧЕНИЯ «{label}»",
+  "nutritionEveryDayNoFigure": "В каждом полном дне есть приём пищи без значения «{label}»",
   "@nutritionEveryDayNoFigure": {
     "placeholders": {
       "label": {
@@ -1901,7 +1901,7 @@
       }
     }
   },
-  "nutritionNoDayRecorded": "НЕТ ПОЛНЫХ ДНЕЙ СО ЗНАЧЕНИЕМ «{label}»",
+  "nutritionNoDayRecorded": "Нет полных дней со значением «{label}»",
   "@nutritionNoDayRecorded": {
     "placeholders": {
       "label": {
@@ -1909,7 +1909,7 @@
       }
     }
   },
-  "nutritionMeanOfCompleteDaysCaps": "{n, plural, one{СРЕДНЕЕ ЗА {n} ПОЛНЫЙ ДЕНЬ} few{СРЕДНЕЕ ЗА {n} ПОЛНЫХ ДНЯ} many{СРЕДНЕЕ ЗА {n} ПОЛНЫХ ДНЕЙ} other{СРЕДНЕЕ ЗА {n} ПОЛНОГО ДНЯ}}",
+  "nutritionMeanOfCompleteDaysCaps": "{n, plural, one{Среднее за {n} полный день} few{Среднее за {n} полных дня} many{Среднее за {n} полных дней} other{Среднее за {n} полного дня}}",
   "@nutritionMeanOfCompleteDaysCaps": {
     "placeholders": {
       "n": {
@@ -1917,7 +1917,7 @@
       }
     }
   },
-  "nutritionLeftOutAsFloor": " · {n} ИСКЛЮЧЕНО, ДАННЫЕ НЕПОЛНЫЕ",
+  "nutritionLeftOutAsFloor": " · {n} исключено, данные неполные",
   "@nutritionLeftOutAsFloor": {
     "placeholders": {
       "n": {
@@ -2058,7 +2058,7 @@
   "coachTryAsking": "Примеры вопросов",
   "coachUntitledChat": "Чат без названия",
   "coachWhereModelRuns": "Где работает модель",
-  "investigateNerdStatsLabel": "ПОДРОБНАЯ СТАТИСТИКА",
+  "investigateNerdStatsLabel": "Подробная статистика",
   "investigateProvenanceLabel": "Происхождение данных",
   "investigateDayLabel": "День",
   "investigateCoverageLabel": "Покрытие",
@@ -2185,7 +2185,7 @@
       }
     }
   },
-  "investigateAcrossNOwnNights": "ПО {n} ВАШИМ НОЧАМ",
+  "investigateAcrossNOwnNights": "По {n} вашим ночам",
   "@investigateAcrossNOwnNights": {
     "placeholders": {
       "n": {
@@ -2240,7 +2240,7 @@
   "investigateMax": "Максимум",
   "investigateUnit": "Единица",
   "investigateUnitless": "без единицы",
-  "investigateMethodLabel": "МЕТОД",
+  "investigateMethodLabel": "Метод",
   "investigateNotDocumented": "Не описан.",
   "calmBreathingResonanceLabel": "Резонанс",
   "calmBreathingResonanceDescription": "Ровные вдохи и выдохи, около {rate} дыханий в минуту. В этом режиме оценивается согласованность.",
@@ -2551,8 +2551,8 @@
       }
     }
   },
-  "chartPanelLatest": "ПОСЛЕДНЕЕ",
-  "chartPanelSelected": "ВЫБРАНО",
+  "chartPanelLatest": "Последнее",
+  "chartPanelSelected": "Выбрано",
   "chartPanelSevenDayAvg": "Среднее за 7 дн.",
   "chartPanelVsAvg": "от среднего",
   "metricDetailNoRecordLabel": "Нет записи",
@@ -3940,9 +3940,9 @@
   "sleepDetailOvernightSection": "Ночные сигналы",
   "sleepDetailTonightSection": "Этой ночью",
   "sleepDetailTotalSleep": "Общий сон",
-  "sleepDetailInBed": "В ПОСТЕЛИ",
-  "sleepDetailAsleepOfThat": "ИЗ НИХ ВО СНЕ",
-  "sleepDetailAsleep": "СОН",
+  "sleepDetailInBed": "В постели",
+  "sleepDetailAsleepOfThat": "Из них во сне",
+  "sleepDetailAsleep": "Сон",
   "sleepDetailOtherSleep": "Плюс {other} другого сна, всего {total}",
   "@sleepDetailOtherSleep": {
     "placeholders": {
@@ -3976,8 +3976,8 @@
   "sleepDetailIWasAsleep": "Я спал(а)",
   "sleepDetailReanalysing": "Повторный анализ ночи…",
   "sleepDetailCorrectionFailedTitle": "Исправление не применено",
-  "sleepDetailBedTimeHelp": "КОГДА ВЫ ЛЕГЛИ В ПОСТЕЛЬ",
-  "sleepDetailWakeTimeHelp": "КОГДА ВЫ ВСТАЛИ",
+  "sleepDetailBedTimeHelp": "Когда вы легли в постель",
+  "sleepDetailWakeTimeHelp": "Когда вы встали",
   "sleepDetailReanalyseFailed": "Изменение сохранено, но эта ночь не обновилась. Откройте «Аналитика» и запустите повторный анализ.",
   "sleepDetailWindowUnrecorded": "Время сохранено, но браслет почти всё это время ничего не записывал (был снят или заряжался), поэтому оценивать нечего.",
   "sleepDetailWindowNoSleep": "Время сохранено, но в записях браслета за эти часы нет сна, который можно оценить.",
@@ -4113,9 +4113,9 @@
     }
   },
   "sleepDetailNothingStoodOut": "Отклонений не обнаружено.",
-  "sleepDetailSleepingHr": "ПУЛЬС ВО СНЕ",
-  "sleepDetailLowest": "МИНИМУМ",
-  "sleepDetailBreathingCaps": "ДЫХАНИЕ",
+  "sleepDetailSleepingHr": "Пульс во сне",
+  "sleepDetailLowest": "Минимум",
+  "sleepDetailBreathingCaps": "Дыхание",
   "sleepDetailSkinTemp": "Температура кожи",
   "sleepDetailSleepNeedNotEstablished": "Потребность во сне не определена",
   "sleepDetailYourNeedIs": "Ваша потребность — {need}",
@@ -4182,7 +4182,7 @@
   "workoutTabForYou": "Для вас",
   "workoutTabActivities": "Активности",
   "workoutTabHistory": "История",
-  "workoutStartSessionLabel": "НАЧАТЬ ТРЕНИРОВКУ",
+  "workoutStartSessionLabel": "Начать тренировку",
   "workoutActivitiesNoun": "активности",
   "workoutThisWeek": "Эта неделя",
   "workoutTrainingLoad": "Тренировочная нагрузка",
@@ -4239,8 +4239,8 @@
       }
     }
   },
-  "workoutQuickStartHeader": "БЫСТРЫЙ СТАРТ",
-  "workoutFavoritesHeader": "ИЗБРАННОЕ",
+  "workoutQuickStartHeader": "Быстрый старт",
+  "workoutFavoritesHeader": "Избранное",
   "workoutCalorieNeedWeightTitle": "Для оценки калорий нужен ваш вес",
   "workoutAddWeightFix": "Укажите вес в профиле",
   "workoutSuggestionsTitle": "{n, plural, one{Обнаружен {n} эпизод усилия без записи} few{Обнаружено {n} эпизода усилия без записи} many{Обнаружено {n} эпизодов усилия без записи} other{Обнаружено {n} эпизода усилия без записи}}",
@@ -4455,8 +4455,8 @@
     }
   },
   "activityPickerNoMatchTitle": "Подходящей активности нет",
-  "activityPickerQuickStart": "БЫСТРЫЙ СТАРТ",
-  "activityPickerMostDone": "ЧАЩЕ ВСЕГО",
+  "activityPickerQuickStart": "Быстрый старт",
+  "activityPickerMostDone": "Чаще всего",
   "activityAddFavoriteLabel": "Добавить «{name}» в избранное",
   "@activityAddFavoriteLabel": {
     "placeholders": {
@@ -4481,7 +4481,7 @@
       }
     }
   },
-  "dayStrainToday": "СЕГОДНЯ",
+  "dayStrainToday": "Сегодня",
   "dayStrainTitle": "Нагрузка за день",
   "dayStrainNoTraceTitle": "Нет графика нагрузки за этот день",
   "dayStrainNoMinuteTraceTitle": "Нет поминутного графика за этот день",
@@ -4911,17 +4911,17 @@
   },
   "activitySummaryNoSplitsTitle": "Нет отрезков этой тренировки",
   "activitySummaryNoSplitsBody": "Для отрезков нужно записанное расстояние.",
-  "activitySummaryKm": "КМ",
-  "activitySummaryPace": "ТЕМП",
-  "activitySummaryHr": "ПУЛЬС",
+  "activitySummaryKm": "Км",
+  "activitySummaryPace": "Темп",
+  "activitySummaryHr": "Пульс",
   "activitySummarySetsLoggedZero": "Записанных подходов: 0.",
   "activitySummaryRoundHeader": "Р",
-  "activitySummaryWorkHeader": "РАБОТА",
-  "activitySummaryRestHeader": "ОТДЫХ",
-  "activitySummaryAvgBpm": "СРЕДНИЙ ПУЛЬС",
-  "activitySummaryLapHeader": "КРУГ",
-  "activitySummaryTimeHeader": "ВРЕМЯ",
-  "activitySummarySpeedVsFastest": "СКОРОСТЬ ОТНОСИТЕЛЬНО ЛУЧШЕЙ",
+  "activitySummaryWorkHeader": "Работа",
+  "activitySummaryRestHeader": "Отдых",
+  "activitySummaryAvgBpm": "Средний пульс",
+  "activitySummaryLapHeader": "Круг",
+  "activitySummaryTimeHeader": "Время",
+  "activitySummarySpeedVsFastest": "Скорость относительно лучшей",
   "activitySummaryBodyweightReps": "{n, plural, one{{n} повтор} few{{n} повтора} many{{n} повторов} other{{n} повтора}} · собственный вес",
   "@activitySummaryBodyweightReps": {
     "placeholders": {
@@ -5016,7 +5016,7 @@
   "activityLiveDurationHeader": "Длительность",
   "activityLiveEffortRpeHeader": "Усилие (RPE)",
   "activityLiveEndSet": "Завершить сет",
-  "activityLiveExerciseOf": "УПРАЖНЕНИЕ {index} ИЗ {total}",
+  "activityLiveExerciseOf": "Упражнение {index} из {total}",
   "@activityLiveExerciseOf": {
     "placeholders": {
       "index": {
@@ -5044,7 +5044,7 @@
       }
     }
   },
-  "activityLiveIntervalSubtitle": "{workSec} С РАБОТА · {restSec} С ОТДЫХ",
+  "activityLiveIntervalSubtitle": "{workSec} с работа · {restSec} с отдых",
   "@activityLiveIntervalSubtitle": {
     "placeholders": {
       "workSec": {
@@ -5057,7 +5057,7 @@
   },
   "activityLiveKcalEstUnit": "ккал · оценка",
   "activityLiveKgVolumeUnit": "кг объёма",
-  "activityLiveLapButtonLabel": "КРУГ",
+  "activityLiveLapButtonLabel": "Круг",
   "activityLiveLapsChartTitle": "Круги",
   "activityLiveLapsCount": "{count, plural, one{{count} круг} few{{count} круга} many{{count} кругов} other{{count} круга}} · {stroke}",
   "@activityLiveLapsCount": {
@@ -5079,7 +5079,7 @@
     }
   },
   "activityLiveLogAsBodyweight": "Записать с собственным весом",
-  "activityLiveMatchSetSubtitle": "СЕТ {n}",
+  "activityLiveMatchSetSubtitle": "Сет {n}",
   "@activityLiveMatchSetSubtitle": {
     "placeholders": {
       "n": {
@@ -5097,7 +5097,7 @@
   },
   "activityLiveMinimiseLabel": "Свернуть",
   "activityLiveNextExercise": "Следующее упражнение",
-  "activityLiveNextLabel": "ДАЛЕЕ",
+  "activityLiveNextLabel": "Далее",
   "activityLiveNextPose": "Следующая поза",
   "activityLiveNextRest": "Отдых · {time}",
   "@activityLiveNextRest": {
@@ -5129,7 +5129,7 @@
   "activityLiveNoRouteOffTitle": "Нет маршрута: геолокация выключена",
   "activityLiveOneLapFewer": "Убрать один круг",
   "activityLiveOpenSettings": "Открыть настройки",
-  "activityLiveOpponentLabel": "СОПЕРНИК",
+  "activityLiveOpponentLabel": "Соперник",
   "activityLivePauseLabel": "Пауза",
   "activityLivePerLapUnit": "на круг",
   "activityLivePointLabel": "Очко: {side}",
@@ -5140,7 +5140,7 @@
       }
     }
   },
-  "activityLivePoolSubtitle": "БАССЕЙН {len} М · {stroke}",
+  "activityLivePoolSubtitle": "Бассейн {len} м · {stroke}",
   "@activityLivePoolSubtitle": {
     "placeholders": {
       "len": {
@@ -5156,7 +5156,7 @@
   "activityLivePoseChildsPose": "Поза ребёнка",
   "activityLivePoseForwardFold": "Наклон вперёд",
   "activityLivePoseMountain": "Гора",
-  "activityLivePoseOf": "ПОЗА {index} ИЗ {total}",
+  "activityLivePoseOf": "Поза {index} из {total}",
   "@activityLivePoseOf": {
     "placeholders": {
       "index": {
@@ -5183,7 +5183,7 @@
       }
     }
   },
-  "activityLiveRepsLabel": "ПОВТОРЫ",
+  "activityLiveRepsLabel": "Повторы",
   "activityLiveRepsLoggedBodyweight": "{n, plural, one{Записан {n} повтор} few{Записано {n} повтора} many{Записано {n} повторов} other{Записано {n} повтора}}",
   "@activityLiveRepsLoggedBodyweight": {
     "placeholders": {
@@ -5201,10 +5201,10 @@
     }
   },
   "activityLiveRepsUnit": "повторов",
-  "activityLiveRestingHeader": "ОТДЫХ",
+  "activityLiveRestingHeader": "Отдых",
   "activityLiveRestWord": "Отдых",
   "activityLiveResumeLabel": "Продолжить",
-  "activityLiveRoundLabel": "РАУНД {n}",
+  "activityLiveRoundLabel": "Раунд {n}",
   "@activityLiveRoundLabel": {
     "placeholders": {
       "n": {
@@ -5222,7 +5222,7 @@
       }
     }
   },
-  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} ПОДХОД} few{{n} ПОДХОДА} many{{n} ПОДХОДОВ} other{{n} ПОДХОДА}}",
+  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
   "@activityLiveSetsCountSubtitle": {
     "placeholders": {
       "n": {
@@ -5230,7 +5230,7 @@
       }
     }
   },
-  "activityLiveSetsListHeader": "ПОДХОДЫ",
+  "activityLiveSetsListHeader": "Подходы",
   "activityLiveSetsUnit": "подходов",
   "activityLiveStepsUnit": "шагов",
   "activityLiveStrainUnit": "нагрузка",
@@ -5238,12 +5238,12 @@
   "activityLiveStrokeBreast": "Брасс",
   "activityLiveStrokeFly": "Баттерфляй",
   "activityLiveStrokeFree": "Вольный стиль",
-  "activityLiveThisExerciseLabel": "ЭТО УПРАЖНЕНИЕ",
+  "activityLiveThisExerciseLabel": "Это упражнение",
   "activityLiveTimeInZonesTitle": "Время в зонах",
   "activityLiveTimeUnit": "время",
   "activityLiveTryAgain": "Повторить",
   "activityLiveTurnOnLocation": "Включить геолокацию",
-  "activityLiveVolumeSetsSubtitle": "{kg} КГ · {n, plural, one{{n} ПОДХОД} few{{n} ПОДХОДА} many{{n} ПОДХОДОВ} other{{n} ПОДХОДА}}",
+  "activityLiveVolumeSetsSubtitle": "{kg} кг · {n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
   "@activityLiveVolumeSetsSubtitle": {
     "placeholders": {
       "kg": {
@@ -5254,7 +5254,7 @@
       }
     }
   },
-  "activityLiveWeightLabel": "ВЕС",
+  "activityLiveWeightLabel": "Вес",
   "activityLiveWeightRepsLogged": "Записано {kg} кг × {n}",
   "@activityLiveWeightRepsLogged": {
     "placeholders": {
@@ -5267,7 +5267,7 @@
     }
   },
   "activityLiveWorkWord": "Работа",
-  "activityLiveYouLabel": "ВЫ",
+  "activityLiveYouLabel": "Вы",
   "activityLiveZoneLabel": "Зона {z}",
   "@activityLiveZoneLabel": {
     "placeholders": {
@@ -5524,7 +5524,7 @@
       }
     }
   },
-  "settingsMaxHrFieldLabel": "МАКСИМАЛЬНЫЙ ПУЛЬС (УД/МИН)",
+  "settingsMaxHrFieldLabel": "Максимальный пульс (уд/мин)",
   "settingsMaxHrFieldName": "Максимальный пульс",
   "settingsMaxHrFieldHelp": "Только если вы знаете свой, например по результатам теста. Он заменяет оценку по возрасту в нагрузке, зонах, калориях и распознавании тренировок. Оставьте пустым, чтобы использовать оценку.",
   "activityZonesNeedsMeasuredMax": "Для этого графика нужен максимальный пульс, измеренный браслетом. Ваши зоны используют введённое вами значение.",
@@ -5546,12 +5546,12 @@
   },
   "settingsAgeFieldLabel": "Возраст",
   "settingsEditProfileNavTitle": "Изменить профиль",
-  "settingsNameFieldLabel": "ИМЯ",
-  "settingsSexFieldLabel": "ПОЛ",
+  "settingsNameFieldLabel": "Имя",
+  "settingsSexFieldLabel": "Пол",
   "settingsSexMale": "Мужской",
   "settingsSexFemale": "Женский",
   "settingsSexPreferNotToSay": "Не указывать",
-  "settingsAgeYearsFieldLabel": "ВОЗРАСТ (ЛЕТ)",
+  "settingsAgeYearsFieldLabel": "Возраст (лет)",
   "settingsFourFieldsTitle": "Эти четыре поля влияют на показатели",
   "settingsFourFieldsBody": "Используются для зон пульса, оценки калорий и тренировочной нагрузки. Если очистить поле, недоступными останутся только показатели, которым оно нужно.",
   "settingsImportBlockAppleHealth": "Рост, вес, дата рождения и пол из {store}. Рост и вес обновляются каждый раз; возраст и пол заполняются, только если поле пустое.",
@@ -10135,7 +10135,7 @@
     }
   },
   "strengthProgressMostVolume": "Наибольший объём за тренировку",
-  "activityLiveHoldLabel": "УДЕРЖАНИЕ",
+  "activityLiveHoldLabel": "Удержание",
   "strengthHoldUnit": "с",
   "strengthHoldRange": "От 1 до 3600 секунд",
   "strengthProgressLongestHold": "Самое долгое удержание",
@@ -10153,7 +10153,7 @@
   "activityLiveFinishConfirmBody": "Запись остановится, и эту тренировку нельзя будет продолжить.",
   "activityLiveKeepGoing": "Продолжить",
   "activityLiveReopenSet": "Вернуть последний сет",
-  "activityLiveRoundOfLabel": "РАУНД {n} ИЗ {total}",
+  "activityLiveRoundOfLabel": "Раунд {n} из {total}",
   "@activityLiveRoundOfLabel": {"description": "Live interval screen: 'ROUND N OF M' header.", "placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
   "activityLiveAllRoundsDone": "Все раунды выполнены",
   "stopwatchLeaveTitle": "Выйти из секундомера?",
@@ -10382,7 +10382,7 @@
   "sleepDetailWindowEstimatedHr": "Время сна оценено по пульсу",
   "sleepDetailWindowDetected": "Время сна определено автоматически",
   "sleepDetailWindowBestGuess": "Это приблизительная оценка. Проверьте.",
-  "sleepDetailRecorded": "ЗАПИСАНО",
+  "sleepDetailRecorded": "Записано",
   "sleepDetailRecordedExplain": "Записано {watched} из {inBed} в постели. Проценты считаются от записанного времени.",
   "@sleepDetailRecordedExplain": {"placeholders": {"watched": {"type": "String"}, "inBed": {"type": "String"}}},
   "sleepDetailNoNightDataTitle": "Нет ночных данных",
@@ -10425,8 +10425,8 @@
   "beatsNoIntervalsTitle": "Нет интервалов между ударами за эту ночь",
   "beatsNoIntervalsBody": "За эту ночь нет сохранённых межударных интервалов для графика.",
   "deviceUseBetaSubOther": "Экспериментально. На реальном устройстве ещё не проверено.",
-  "nutritionLabelEstBurned": "РАСХОД (ОЦЕНКА)",
-  "nutritionLabelEstBurnedSoFar": "РАСХОД ПОКА (ОЦЕНКА)",
+  "nutritionLabelEstBurned": "Расход (оценка)",
+  "nutritionLabelEstBurnedSoFar": "Расход пока (оценка)",
   "napsCountedThatDay": "{mins} дневного сна засчитано в потребность во сне за тот день.",
   "@napsCountedThatDay": {"placeholders": {"mins": {"type": "String"}}},
   "phoneImportUsualFrom": "ваше обычное значение из {storeName}",
@@ -10438,7 +10438,7 @@
   "activityLiveAddWeight": "Добавить вес",
   "activityLiveEffortScale": "Усилие (10 = повторов не осталось)",
   "logFoodNoEnergy": "Калорийность не указана",
-  "wellnessBreathingCard": "ДЫХАНИЕ",
+  "wellnessBreathingCard": "Дыхание",
   "strengthProgressSpacing": "Одно деление на тренировку с равными промежутками, сколько бы дней между ними ни прошло.",
   "streakTitle": "Серия",
   "streakUnit": "{n, plural, one{день серии} few{дня серии} many{дней серии} other{дня серии}}",
@@ -10579,10 +10579,10 @@
   "quitResetTitle": "Прекратить отслеживание?",
   "quitResetBody": "Счёт дней и дата отказа будут удалены. Записанные ночи останутся.",
   "workoutLogPastRowLine": "Для тренировки, которую пропустил браслет",
-  "activityRoutineHeader": "ПРОГРАММА",
+  "activityRoutineHeader": "Программа",
   "activityRoutineNone": "Без программы",
   "activityRoutineEdit": "Изменить программу",
-  "activityRoutineExercisesHeader": "УПРАЖНЕНИЯ",
+  "activityRoutineExercisesHeader": "Упражнения",
   "activityRoutineStartNamed": "Начать: {name}",
   "@activityRoutineStartNamed": {
     "placeholders": {

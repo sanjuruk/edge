@@ -31,7 +31,7 @@ class _ListPage extends StatelessWidget { final StageTaps taps; final ScrollCont
 class _AlarmShapedPage extends StatelessWidget { final StageTaps taps; final ValueNotifier<bool> open; const _AlarmShapedPage(this.taps, this.open);
   @override Widget build(BuildContext context) => Scaffold( body: SafeArea(child: Column(children: [ const NavBar('Alarm', key: _navKey),
       Expanded(child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(children: [
-        const SizedBox(height: 200, width: double.infinity, child: Surface(child: Text('NEXT'))), const SizedBox(height: 12),
+        const SizedBox(height: 200, width: double.infinity, child: Surface(child: Text('Next'))), const SizedBox(height: 12),
         const SizedBox(height: 110, width: double.infinity, child: Surface(child: Text('The band has this alarm'))),
         const SizedBox(height: 12), SubTabs(const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], 0, (_) {}), const SizedBox(height: 12),
         Surface(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [ const Text('Alarm and wake'),

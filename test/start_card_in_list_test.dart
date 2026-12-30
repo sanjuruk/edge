@@ -21,7 +21,7 @@ void main() {
         home: Scaffold(
           body: ListView(children: const [
             StartCard(
-              label: 'START A SESSION',
+              label: 'Start a session',
               count: 71,
               noun: 'activities',
               asset: 'mascot_workout.png',
@@ -34,7 +34,7 @@ void main() {
       expect(t.takeException(), isNull);
       final card = t.getRect(find.byType(StartCard));
       expect(card.height, greaterThanOrEqualTo(190));
-      final label = t.getRect(find.text('START A SESSION'));
+      final label = t.getRect(find.text('Start a session'));
       // The only Icon in the card is the play button.
       final play = t.getRect(find.byType(Icon));
       expect(label.bottom, lessThan(play.top),

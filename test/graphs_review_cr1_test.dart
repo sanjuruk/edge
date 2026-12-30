@@ -160,7 +160,7 @@ void main() {
       final l = AppLocalizations.of(t.element(find.byType(ReadinessDetail)))!;
       final then = dayNavLabel(dayLabelOf(anchor), l);
       final panel = find.byKey(const ValueKey('chart-panel'));
-      expect(find.descendant(of: panel, matching: find.text('LATEST · $then')),
+      expect(find.descendant(of: panel, matching: find.text('Latest · $then')),
           findsOneWidget);
       final says = t.widget<Scrubber>(strip).describe(.999);
       expect(says, startsWith(prettyDay(dayLabelOf(anchor), l)));
@@ -312,7 +312,7 @@ void main() {
       for (var i = 0; i < 2; i++) {
         expect(
             find.descendant(
-                of: panels.at(i), matching: find.text('SELECTED · 04:00')),
+                of: panels.at(i), matching: find.text('Selected · 04:00')),
             findsOneWidget,
             reason: 'panel $i');
       }

@@ -575,7 +575,7 @@ Future<EditSetResult?> showEditSetDialog(
                   cursorColor: p.on(C.purple),
                   decoration: InputDecoration(
                     labelText: set.isHold
-                        ? (l?.activityLiveHoldLabel ?? 'HOLD')
+                        ? (l?.activityLiveHoldLabel ?? 'Hold')
                         : (l?.activityLiveRepsLabel ?? 'Reps'),
                     suffixText: set.isHold ? holdUnit(context) : null,
                     labelStyle: F.over.copyWith(color: p.ink3),
@@ -2157,8 +2157,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
               padding: const EdgeInsets.symmetric(horizontal: S.x4),
               child: NavBar(
                 a.displayName(c),
-                sub: '${displayDate(c, r.start)} · ${formatClockOf(r.start)}'
-                    .toUpperCase(),
+                sub: '${displayDate(c, r.start)} · ${formatClockOf(r.start)}',
                 // Each icon is a Pressable with S.tap's own 44 pt minimum hit
                 // box (grammar.dart's accessibility floor, not optional) —
                 // S.tap * n alone is short of that plus the gaps between them,
@@ -3224,13 +3223,13 @@ class _ActivitySummaryState extends State<ActivitySummary> {
             _colHead(p, l?.activitySummaryRoundHeader ?? 'R',
                 34 * k),
             Expanded(
-                child: Text(l?.activitySummaryWorkHeader ?? 'WORK',
+                child: Text(l?.activitySummaryWorkHeader ?? 'Work',
                     style: F.over.copyWith(color: p.ink3))),
             Expanded(
-                child: Text(l?.activitySummaryRestHeader ?? 'REST',
+                child: Text(l?.activitySummaryRestHeader ?? 'Rest',
                     style: F.over.copyWith(color: p.ink3))),
             if (anyHr)
-              _colHead(p, l?.activitySummaryAvgBpm ?? 'AVG BPM',
+              _colHead(p, l?.activitySummaryAvgBpm ?? 'Avg BPM',
                   52 * k, right: true),
           ]),
           const SizedBox(height: S.x2),
@@ -3314,9 +3313,9 @@ class _ActivitySummaryState extends State<ActivitySummary> {
             pad: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
             child: Column(children: [
               Row(children: [
-                _colHead(p, inMiles ? _distanceUnit.toUpperCase() : l?.activitySummaryKm ?? 'KM',
+                _colHead(p, inMiles ? _distanceUnit : l?.activitySummaryKm ?? 'km',
                     26 * k),
-                _colHead(p, l?.activitySummaryPace ?? 'PACE',
+                _colHead(p, l?.activitySummaryPace ?? 'Pace',
                     46 * k),
                 const Expanded(child: SizedBox()),
                 _colHead(p, l?.activitySummaryHr ?? 'HR',
@@ -3430,13 +3429,13 @@ class _ActivitySummaryState extends State<ActivitySummary> {
             pad: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
             child: Column(children: [
               Row(children: [
-                _colHead(p, l?.activitySummaryLapHeader ?? 'LAP',
+                _colHead(p, l?.activitySummaryLapHeader ?? 'Lap',
                     34 * k),
-                _colHead(p, l?.activitySummaryTimeHeader ?? 'TIME',
+                _colHead(p, l?.activitySummaryTimeHeader ?? 'Time',
                     52 * k),
                 Expanded(
                     child: Text(
-                        l?.activitySummarySpeedVsFastest ?? 'SPEED vs FASTEST',
+                        l?.activitySummarySpeedVsFastest ?? 'Speed vs fastest',
                         textAlign: TextAlign.right,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

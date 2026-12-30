@@ -10,7 +10,7 @@
 //   chart-panel          the inset box: card2 fill, rMd radius, no shadow,
 //                        no visible border at rest, a border in the series
 //                        colour while scrubbing. Fixed rect.
-//   chart-panel-caption  Text 'LATEST · <day|time>' / 'SELECTED · <day|time>',
+//   chart-panel-caption  Text 'Latest · <day|time>' / 'Selected · <day|time>',
 //                        in the series colour while scrubbing.
 //   chart-panel-value    the big value + unit; '—' where nothing was recorded.
 //   chart-panel-stat:<id> a secondary stat of the one series.
@@ -307,9 +307,9 @@ void main() {
         'selecting hands the reading to the slider', (t) async {
       final h = t.ensureSemantics();
       await _openRhr(t);
-      final latest = find.semantics.byLabel(RegExp(r'^LATEST'));
+      final latest = find.semantics.byLabel(RegExp(r'^Latest'));
       final said = latest.evaluate().single.label;
-      expect(said, startsWith('LATEST · Today, '));
+      expect(said, startsWith('Latest · Today, '));
       expect(said, contains('50 bpm'));
       expect(
           t.getSemantics(find.byWidgetPredicate(
@@ -317,7 +317,7 @@ void main() {
           'Nothing selected');
       await _scrubBack(t, _scrubbedBack);
       expect(latest, findsNothing);
-      expect(find.semantics.byLabel(RegExp(r'^SELECTED')), findsNothing);
+      expect(find.semantics.byLabel(RegExp(r'^Selected')), findsNothing);
       expect(
           t.getSemantics(find.byWidgetPredicate(
               (w) => w is Scrubber && w.label == 'Resting heart rate')).value,
@@ -519,7 +519,7 @@ void main() {
             reason: 'one under the hypnogram, one under the night signals');
         final rects = [for (var i = 0; i < 2; i++) t.getRect(panels.at(i))];
         for (var i = 0; i < 2; i++) {
-          expect(inPanel(panels.at(i), 'LATEST · 07:00'), findsOneWidget);
+          expect(inPanel(panels.at(i), 'Latest · 07:00'), findsOneWidget);
           expect(inPanel(panels.at(i), 'Awake'), findsOneWidget);
           expect(inPanel(panels.at(i), '66 bpm'), findsOneWidget);
           expect(find.descendant(of: panels.at(i), matching: find.text('—')),
@@ -540,7 +540,7 @@ void main() {
           expect(find.byType(Surface).evaluate().length, surfaces,
               reason: 'the old readout added a Surface on every scrub');
           for (var i = 0; i < 2; i++) {
-            expect(inPanel(panels.at(i), 'SELECTED · $time'), findsOneWidget);
+            expect(inPanel(panels.at(i), 'Selected · $time'), findsOneWidget);
             expect(t.getRect(panels.at(i)), rects[i], reason: 'no shift at $time');
             final box =
                 t.widget<Container>(panels.at(i)).decoration as BoxDecoration;
@@ -616,7 +616,7 @@ void main() {
       ]) {
         await scrub(t, 'Hypnogram', seconds / 28800);
         for (var i = 0; i < 2; i++) {
-          expect(inPanel(panels.at(i), 'SELECTED · $time'), findsOneWidget,
+          expect(inPanel(panels.at(i), 'Selected · $time'), findsOneWidget,
               reason: 'panel $i at $seconds s');
           expect(inPanel(panels.at(i), stage), findsOneWidget,
               reason: 'panel $i at $seconds s');
@@ -661,7 +661,7 @@ void main() {
       await pump(t, signals: false);
       final panels = find.byKey(_panelKey);
       expect(panels, findsOneWidget);
-      expect(inPanel(panels, 'LATEST · 07:00'), findsOneWidget);
+      expect(inPanel(panels, 'Latest · 07:00'), findsOneWidget);
       expect(inPanel(panels, 'Awake'), findsOneWidget);
       for (final unit in [' bpm', ' ms', 'br/min']) {
         expect(find.descendant(of: panels, matching: find.textContaining(unit)),
@@ -699,11 +699,11 @@ void main() {
         'and every signal, a missing one as No record', (t) async {
       final h = t.ensureSemantics();
       await pump(t);
-      final readings = find.semantics.byLabel(RegExp(r'^LATEST'));
+      final readings = find.semantics.byLabel(RegExp(r'^Latest'));
       expect(readings.evaluate(), hasLength(2), reason: 'one per panel');
       for (final n in readings.evaluate()) {
         expect(n.label,
-            'LATEST · 07:00, Stage Awake, Heart rate 66 bpm, '
+            'Latest · 07:00, Stage Awake, Heart rate 66 bpm, '
             'HRV No record, Breathing No record');
       }
       for (final value in ['Stage Awake', '66 bpm', 'HRV No record', 'Breathing No record']) {
