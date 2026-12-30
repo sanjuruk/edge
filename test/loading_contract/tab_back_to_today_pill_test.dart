@@ -8,18 +8,17 @@ import 'package:openstrap_edge/ui2/theme.dart';
 
 import '../support/loading_tabs_repo.dart';
 
-// why: Home and Sleep share one reading action; Home draws it as the centred
-// calendar pill in its accent, and both draw the red refresh pill when the
-// stored read fails, with real repository reads behind both states.
-// catches: a bare left-aligned link, a fixed colour across tabs, or a failure
-// that keeps the calendar icon.
-typedef Tab = ({String name, Color accent, Widget screen, String Function(String) key});
+// why: Home and Sleep share one reading action: the centred red refresh pill
+// when the stored read fails, with real repository reads behind it. The way
+// back to today is in the header (today_rings_still_test.dart) and in the day
+// bar (day_nav_today_test.dart).
+// catches: a bare left-aligned link, or a failure that keeps the calendar icon.
+typedef Tab = ({String name, Widget screen, String Function(String) key});
 
 final tabs = <Tab>[
-  (name: 'Home', accent: C.domHome, screen: const HomeScreen(hour: 9),
+  (name: 'Home', screen: const HomeScreen(hour: 9),
       key: (d) => 'home:$d'),
-  (name: 'Sleep', accent: C.domSleep,
-      screen: SleepDetail(day: loadingYesterday),
+  (name: 'Sleep', screen: SleepDetail(day: loadingYesterday),
       key: (d) => 'sleep:$d'),
 ];
 
@@ -35,28 +34,6 @@ void expectCentred(WidgetTester t) {
 
 void main() {
   for (final tab in tabs) {
-    // Sleep goes back from its day bar (day_nav_today_test.dart), so there the
-    // pill is only ever the retry.
-    if (tab.name != 'Sleep') {
-    testWidgets('${tab.name}: Back to today is the centred calendar pill in the tab accent',
-        (t) async {
-      final repo = LoadingTabsRepo();
-      await mountLoadingTab(t, repo, tab.screen);
-      selectLoadingDay(t, loadingOlder);
-      await loadingFrames(t);
-      await t.pump(const Duration(seconds: 1));
-      final icon = find.descendant(of: find.byType(ReadingActions),
-          matching: find.byIcon(LucideIcons.calendarDays));
-      expect(icon, findsOneWidget);
-      final want = ink(t, tab.accent);
-      expect(t.widget<Icon>(icon).color, want);
-      expect(t.renderObject<RenderParagraph>(find.text('Back to today'))
-          .text.style?.color, want);
-      expectCentred(t);
-      await t.pumpWidget(const SizedBox());
-    });
-    }
-
     testWidgets('${tab.name}: a failed read turns the pill into a red retry',
         (t) async {
       final repo = LoadingTabsRepo();
