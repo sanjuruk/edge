@@ -16,6 +16,7 @@ import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/screens/sleep_load.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 import 'package:openstrap_edge/state/prefs.dart';
+import 'package:openstrap_edge/state/vitals_only.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _onset = DateTime(2026, 5, 19, 23, 7).millisecondsSinceEpoch ~/ 1000;
@@ -71,8 +72,8 @@ Finder _rangeText(String plain) => find.byWidgetPredicate((w) =>
     (w.data ?? '').replaceAll('\u2060', '').replaceAll('\u00A0', ' ') == plain);
 
 void main() {
-  // No-scores mode words the duration row against your usual, not a need.
-  testWidgets('no-scores asks about your usual sleep duration', (t) async {
+  // No-scores mode sets the duration against your usual, never a need.
+  testWidgets('no-scores sets the time asleep against your usual', (t) async {
     SharedPreferences.setMockInitialValues({'ui.vitals_only': true});
     await Prefs.reload();
     addTearDown(() async {
@@ -89,8 +90,8 @@ void main() {
         effHistory: _flat(20, 91),
       ),
     );
-    expect(find.text('Did you get your usual sleep duration?'), findsOneWidget);
-    expect(find.text('Did you sleep enough?'), findsNothing);
+    expect(find.text('Time asleep'), findsOneWidget);
+    expect(find.textContaining('you need'), findsNothing);
   });
 
   testWidgets('a measure inside the middle half of your nights is typical',
@@ -105,8 +106,9 @@ void main() {
         effHistory: _flat(20, 91),
       ),
     );
-    expect(find.text('Did you sleep enough?'), findsOneWidget);
-    expect(find.textContaining('Typical for you'), findsWidgets);
+    // The mark says it: nothing is called out in words.
+    expect(find.text('Time asleep'), findsOneWidget);
+    expect(find.textContaining('than usual'), findsNothing);
   });
 
   testWidgets('a short night is measured against the median, not the band edge',
@@ -159,7 +161,6 @@ void main() {
     // Detection against the user's own baseline is never a diagnosis, and the
     // card has to say so on the card.
     expect(find.textContaining('not a diagnosis'), findsOneWidget);
-    expect(find.textContaining('Nothing stood out'), findsNothing);
   });
 
   testWidgets('a tie with the record is not an extreme', (t) async {
@@ -177,7 +178,7 @@ void main() {
       ),
     );
     expect(find.text('Least deep sleep lately'), findsNothing);
-    expect(find.textContaining('Nothing stood out'), findsOneWidget);
+    expect(find.textContaining('Unusual'), findsNothing);
   });
 
   // ── SLP-13: stage minutes are intervals, and the width is this night's ──
@@ -200,12 +201,10 @@ void main() {
       // No confidence published => the WIDEST interval, which is the honest
       // default: we do not know how well we saw the night, so we say least.
       // deep 80m, half-width 0.75x = 60m.
-      // Twice: the Stages row and the header of the Deep comparison below
-      // it. Both had to move — one card showing a range while another still
-      // showed a count is the contradiction this item exists to remove. Range
-      // totals are too wide to sit beside the lanes on a 390pt phone without
-      // starving the plot, so the hypnogram leaves them to the table.
-      expect(_rangeText('20m–2h 20m'), findsNWidgets(2));
+      // Once, and nowhere as a count: one card showing a range while another
+      // shows a count is the contradiction this exists to remove.
+      expect(_rangeText('20m–2h 20m'), findsOneWidget);
+      expect(find.text('1h 20m'), findsNothing);
       // And the share column is gone with the count it was computed from.
       for (final share in const ['52%', '17%', '19%', '13%']) {
         expect(find.text(share), findsNothing);
@@ -222,12 +221,38 @@ void main() {
       };
       await _pump(t,
           SleepData(day: '2026-05-20', night: n, tstHistory: _flat(20, 420)));
-      // Three times: the Deep lane, the Stages row and the Deep comparison,
-      // all the count.
-      expect(find.text('1h 20m'), findsNWidgets(3));
-      // Beside the Light lane and in the Stages row.
-      expect(find.text('4h 10m'), findsNWidgets(2));
+      expect(find.text('1h 20m'), findsOneWidget);
+      // Every stage's minutes are one tap away, as counts and without the
+      // words about ranges.
+      await t.ensureVisible(find.byType(InfoButton));
+      await t.pumpAndSettle();
+      await t.tap(find.byType(InfoButton));
+      await t.pumpAndSettle();
+      expect(find.textContaining('4h 10m'), findsOneWidget);
       expect(find.textContaining('Each stage is a range'), findsNothing);
+    });
+
+    testWidgets('stage figures without a stage track are still shown',
+        (t) async {
+      final n = {...staged()}
+        ..remove('hypnogram')
+        ..remove('stages');
+      await _pump(t,
+          SleepData(day: '2026-05-20', night: n, tstHistory: _flat(20, 420)));
+      expect(find.text('No hypnogram for this night'), findsOneWidget);
+      expect(_rangeText('20m–2h 20m'), findsWidgets);
+    });
+
+    testWidgets('what the ranges mean is one tap away, not on the page',
+        (t) async {
+      await _pump(t,
+          SleepData(day: '2026-05-20', night: staged(), tstHistory: _flat(20, 420)));
+      expect(find.textContaining('Each stage is a range'), findsNothing);
+      await t.ensureVisible(find.byType(InfoButton));
+      await t.pumpAndSettle();
+      await t.tap(find.byType(InfoButton));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Each stage is a range'), findsOneWidget);
     });
 
     testWidgets('a better-seen night gets a narrower range', (t) async {
@@ -239,7 +264,7 @@ void main() {
               tstHistory: _flat(20, 420)));
       // Same 80 minutes, half-width 0.45x = 36m. Narrower than the 60m above,
       // from the night's own confidence rather than one published figure.
-      expect(_rangeText('44m–1h 56m'), findsNWidgets(2));
+      expect(_rangeText('44m–1h 56m'), findsOneWidget);
     });
 
     testWidgets('the deep comparison stops asserting a difference', (t) async {
@@ -257,12 +282,13 @@ void main() {
         ),
       );
       expect(find.textContaining('more than usual'), findsNothing);
-      expect(find.textContaining('Not far enough from usual to call'),
-          findsOneWidget);
+      expect(find.textContaining('More than usual'), findsNothing);
+      // The row is still there, with the range and no verdict.
+      expect(find.text('Deep sleep'), findsOneWidget);
     });
   });
 
-  testWidgets('an ordinary night says so rather than manufacturing a finding',
+  testWidgets('an ordinary night has no section about what was unusual',
       (t) async {
     await _pump(
       t,
@@ -274,7 +300,7 @@ void main() {
         effHistory: _flat(20, 91),
       ),
     );
-    expect(find.textContaining('Nothing stood out'), findsOneWidget);
+    expect(find.textContaining('Unusual'), findsNothing);
   });
 
   testWidgets('with no history the screen compares nothing and claims nothing',
@@ -402,7 +428,7 @@ void main() {
   testWidgets('a fully observed night says nothing about watching', (t) async {
     await _pump(t, SleepData(day: '2026-05-20', night: _night()));
     expect(find.text('Recorded'), findsNothing);
-    expect(find.text('Asleep of that'), findsOneWidget);
+    expect(find.textContaining('is not a measurement'), findsNothing);
   });
 
   Map<String, dynamic> withPeriods(int mainMin, List<int> others, int total) =>
@@ -496,11 +522,16 @@ void main() {
         longestSleepMin: 162,
       ),
     );
+    expect(find.textContaining('3 wake-ups of 5 min or more'), findsOneWidget);
+    expect(find.textContaining('longest stretch 2h 42m'), findsOneWidget);
+    // Why the count is a floor is one tap away.
+    await t.ensureVisible(find.byType(InfoButton));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(InfoButton));
+    await t.pumpAndSettle();
     expect(find.textContaining('At least 3 wake-ups of 5 minutes or more'),
         findsOneWidget);
     expect(find.textContaining('invisible to a wrist'), findsNothing);
-    expect(
-        find.textContaining('Longest unbroken stretch 2h 42m'), findsOneWidget);
   });
 
   SleepData planned(String day, {String? latest}) => SleepData(
@@ -524,18 +555,37 @@ void main() {
     expect(find.text(prettyDay('2026-05-20')), findsOneWidget);
   });
 
+  // Whatever the hour: in the evening Tonight moves up, never over the night.
+  testWidgets('nothing sits above the main sleep card', (t) async {
+    await _pump(t, planned(todayLabel()));
+    expect(t.getTopLeft(find.textContaining('you need').first).dy,
+        lessThan(t.getTopLeft(find.text('Bed by')).dy));
+  });
+
   testWidgets('tonight is one takeaway, not six numbers', (t) async {
     await _pump(t, planned(todayLabel()));
-    expect(find.text('Turn in by'), findsOneWidget);
-    expect(find.textContaining('Your need is 7h 42m'), findsOneWidget);
+    expect(find.text('Bed by'), findsOneWidget);
+    expect(find.text('Sleep need'), findsOneWidget);
+    expect(find.text('7h 42m'), findsWidgets);
     expect(find.textContaining('22m down'), findsOneWidget);
+  });
+
+  // Without a target or a band's alarm the card would be an empty box.
+  testWidgets('vitals only without a band has no Tonight card', (t) async {
+    VitalsOnlyMode.instance.set(true);
+    addTearDown(() => VitalsOnlyMode.instance.set(false));
+    await _pump(t, planned(todayLabel()));
+    expect(find.text('Tonight'), findsNothing);
+    VitalsOnlyMode.instance.set(false);
+    await t.pumpAndSettle();
+    expect(find.text('Tonight'), findsOneWidget);
   });
 
   // Need, debt and bedtime are today's rollup whichever night is selected.
   testWidgets('a past night carries no plan for tonight', (t) async {
     await _pump(t, planned('2026-05-20'));
-    expect(find.text('Turn in by'), findsNothing);
-    expect(find.textContaining('Your need is'), findsNothing);
+    expect(find.text('Bed by'), findsNothing);
+    expect(find.text('Sleep need'), findsNothing);
   });
 
   // The landing view sits on a held-over night whenever one is served, which
@@ -543,13 +593,13 @@ void main() {
   testWidgets('a held-over night the screen opened on keeps tonight',
       (t) async {
     await _pump(t, planned('2026-05-20', latest: '2026-05-20'));
-    expect(find.text('Turn in by'), findsOneWidget);
+    expect(find.text('Bed by'), findsOneWidget);
   });
 
   testWidgets('a night older than the held-over one carries no plan',
       (t) async {
     await _pump(t, planned('2026-05-18', latest: '2026-05-20'));
-    expect(find.text('Turn in by'), findsNothing);
+    expect(find.text('Bed by'), findsNothing);
   });
 
   group('SleepData.load', () {
@@ -609,47 +659,6 @@ void main() {
     });
   });
 
-  group('sleepScrubTempDelta', () {
-    test('a relative sensor delta is signed and keeps its one decimal', () {
-      expect(sleepScrubTempDelta(-12.4), '−12.4');
-      expect(sleepScrubTempDelta(3.1), '+3.1');
-    });
-
-    test('zero carries no sign it does not have', () {
-      expect(sleepScrubTempDelta(0), '±0.0');
-      expect(sleepScrubTempDelta(-0.04), '±0.0');
-    });
-  });
-
-  group('sleepScrubTempSmoothed', () {
-    List<Map<String, num>> series(List<(int, num)> pts) =>
-        [for (final (t, v) in pts) {'t': t, 'v': v}];
-
-    test('medians the window, so a lone spike does not jump the reading', () {
-      // Five 5-min samples; the one at t=600 is a spike. The median ignores it.
-      final s = series([(0, 1), (300, 2), (600, 20), (900, 3), (1200, 2)]);
-      expect(sleepScrubTempSmoothed(s, 600), 2);
-    });
-
-    test('an even count averages the two middle samples', () {
-      // Around t=0 the 900 s window takes t=0,300,600,900 -> [1,2,20,3].
-      final s = series([(0, 1), (300, 2), (600, 20), (900, 3), (1200, 2)]);
-      expect(sleepScrubTempSmoothed(s, 0), 2.5);
-    });
-
-    test('a lone sample in range returns itself, out of range is null', () {
-      final s = series([(0, 7)]);
-      expect(sleepScrubTempSmoothed(s, 0), 7);
-      expect(sleepScrubTempSmoothed(s, 950), isNull);
-    });
-
-    test('no samples and a non-list are null, never imputed', () {
-      expect(sleepScrubTempSmoothed(series([(0, 1)]), 100000), isNull);
-      expect(sleepScrubTempSmoothed(null, 0), isNull);
-      expect(sleepScrubTempSmoothed('nope', 0), isNull);
-    });
-  });
-
   group('sleepStepperDay', () {
     test('stepping onto the newest night follows it rather than pinning it',
         () {
@@ -704,7 +713,7 @@ void main() {
     testWidgets('says when to turn in once, with the plan below it',
         (t) async {
       await tab(t, todayLabel());
-      expect(find.text('Turn in by'), findsOneWidget);
+      expect(find.text('Bed by'), findsOneWidget);
       expect(find.text('the sleep plan'), findsOneWidget);
       expect(find.text('alarm and body clock'), findsOneWidget);
     });
@@ -724,8 +733,8 @@ void main() {
   });
 
   group('correctedSleepWindow', () {
-    test('an overlong live tap does not push the wake a day late', () {
-      // bed tap Dec 1 23:00, wake tap Dec 2 21:00; user picks 23:00 and 07:00
+    test('an overlong window does not push the wake a day late', () {
+      // window Dec 1 23:00 to Dec 2 21:00; user picks 23:00 and 07:00
       final (on, off) = correctedSleepWindow(
         DateTime(2026, 12, 1, 23, 0),
         DateTime(2026, 12, 2, 21, 0),
@@ -870,6 +879,8 @@ void main() {
     expect(find.text('No night to show'), findsOneWidget);
     final b = find.widgetWithText(TextButton, 'I was asleep');
     expect(b, findsOneWidget);
+    // One absence, said once.
+    expect(find.text('Tonight'), findsNothing);
     expect(t.getSize(b).height, greaterThanOrEqualTo(44));
     await t.tap(b);
     await t.pumpAndSettle();

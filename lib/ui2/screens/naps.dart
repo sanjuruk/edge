@@ -347,8 +347,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
           StatusCard(
             l?.napsEmptyTitle ?? 'No naps on this day',
             l?.napsEmptyBody ??
-                'Nothing on this day was still enough, for long enough, with the '
-                    'heart-rate dip that goes with sleeping through it.',
+                'No daytime stretch looked like sleep.',
             icon: LucideIcons.sun,
           )
         else ...[

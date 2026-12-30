@@ -1872,7 +1872,7 @@
   "@napsEmptyTitle": {
     "description": "Status card title when a judged day detected zero naps."
   },
-  "napsEmptyBody": "วันนี้ไม่พบช่วงที่อยู่นิ่งนานพอพร้อมอัตราการเต้นหัวใจลดลงตามลักษณะการหลับ",
+  "napsEmptyBody": "ไม่มีช่วงกลางวันที่ดูเหมือนการนอน",
   "@napsEmptyBody": {
     "description": "Status card body explaining why no naps were detected that day."
   },
@@ -8034,10 +8034,6 @@
   "@sleepDetailInBed": {
     "description": "Inline metric label: time spent in bed."
   },
-  "sleepDetailAsleepOfThat": "หลับในช่วงนั้น",
-  "@sleepDetailAsleepOfThat": {
-    "description": "Inline metric label for asleep percentage when a 'watched' window is also shown."
-  },
   "sleepDetailAsleep": "หลับ",
   "@sleepDetailAsleep": {
     "description": "Inline metric label for asleep percentage (efficiency)."
@@ -8157,15 +8153,7 @@
   "@sleepDetailUnitStage": {
     "description": "Unit label on the hypnogram chart frame."
   },
-  "sleepDetailLongestStretch": "ช่วงต่อเนื่องยาวที่สุด {longest}",
-  "@sleepDetailLongestStretch": {
-    "description": "Sentence stating the longest unbroken sleep stretch of the night.",
-    "placeholders": {
-      "longest": {
-        "type": "String"
-      }
-    }
-  },
+  "sleepDetailTapDragNone": "แตะหรือลากเพื่อดูแต่ละช่วง",
   "sleepDetailHypnogramLabel": "กราฟระยะการนอน",
   "@sleepDetailHypnogramLabel": {
     "description": "Accessibility label for the hypnogram scrubber control."
@@ -8206,10 +8194,6 @@
   "sleepDetailBreathing": "การหายใจ",
   "@sleepDetailBreathing": {
     "description": "Label for the breathing-rate signal (title case)."
-  },
-  "sleepDetailTempRelative": "อุณหภูมิ (สัมพัทธ์)",
-  "@sleepDetailTempRelative": {
-    "description": "Short label for the scrub readout card's skin-temperature value, which is a relative sensor deviation from that day's median, not degrees. Keep the 'relative' meaning."
   },
   "sleepDetailNotMeasuredCap": "ยังไม่ได้วัด",
   "@sleepDetailNotMeasuredCap": {
@@ -8255,22 +8239,6 @@
   "@sleepDetailTimeAsleep": {
     "description": "Row label in the 'against your usual' comparison: total time asleep."
   },
-  "sleepDetailAskEnough": "คุณนอนพอหรือไม่?",
-  "@sleepDetailAskEnough": {
-    "description": "Against-your-usual row for time asleep, phrased as a plain question."
-  },
-  "sleepDetailAskDeep": "คุณหลับลึกเท่าปกติหรือไม่?",
-  "@sleepDetailAskDeep": {
-    "description": "Against-your-usual row for deep sleep, phrased as a plain question."
-  },
-  "sleepDetailAskSleptThrough": "คุณหลับตลอดเวลาบนเตียงหรือไม่?",
-  "@sleepDetailAskSleptThrough": {
-    "description": "Against-your-usual row for sleep efficiency (asleep while in bed), phrased as a plain question."
-  },
-  "sleepDetailAskOnTime": "คุณหลับตรงเวลาปกติหรือไม่?",
-  "@sleepDetailAskOnTime": {
-    "description": "Against-your-usual row for sleep onset time, phrased as a plain question."
-  },
   "sleepDetailShorterThanUsual": "สั้นกว่าปกติ",
   "@sleepDetailShorterThanUsual": {
     "description": "Verdict phrase: this night's sleep duration was shorter than usual."
@@ -8295,14 +8263,9 @@
   "@sleepDetailHigherThanUsual": {
     "description": "Verdict phrase: sleep efficiency was higher than usual."
   },
-  "sleepDetailPointsDelta": "{n} จุดเปอร์เซ็นต์",
-  "@sleepDetailPointsDelta": {
-    "description": "Verdict prefix: how far sleep efficiency was from the usual median, in percentage points; followed by the lower/higher-than-usual phrase.",
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
+  "sleepDetailFellAsleep": "หลับเมื่อ",
+  "@sleepDetailFellAsleep": {
+    "description": "Row label in the 'against your usual' comparison: sleep onset time."
   },
   "sleepDetailEarlierThanUsual": "เร็วกว่าปกติ",
   "@sleepDetailEarlierThanUsual": {
@@ -8311,10 +8274,6 @@
   "sleepDetailLaterThanUsual": "ช้ากว่าปกติ",
   "@sleepDetailLaterThanUsual": {
     "description": "Verdict phrase: fell asleep later than usual."
-  },
-  "sleepDetailNotEnoughNightsTitle": "จำนวนคืนยังไม่พอเปรียบเทียบ",
-  "@sleepDetailNotEnoughNightsTitle": {
-    "description": "Status card title when there is not yet enough history to compare against."
   },
   "sleepDetailNightsSoFar": "ขณะนี้ {have} จาก {min} คืน",
   "@sleepDetailNightsSoFar": {
@@ -8328,58 +8287,6 @@
       }
     }
   },
-  "sleepDetailBarExplain": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของคืนก่อน ๆ ของคุณ",
-  "@sleepDetailBarExplain": {
-    "description": "Footnote explaining that the comparison bar is the user's own middle-50% range."
-  },
-  "sleepDetailLessThanAny": "{noun} {value} — น้อยกว่าทุกคืนใน {count} คืนล่าสุด ซึ่งต่ำสุดคือ {lowest}",
-  "@sleepDetailLessThanAny": {
-    "description": "Insight card body: a measure was the lowest across the recent-night history.",
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "lowest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailMoreThanAny": "{noun} {value} — มากกว่าทุกคืนใน {count} คืนล่าสุด ซึ่งสูงสุดคือ {highest}",
-  "@sleepDetailMoreThanAny": {
-    "description": "Insight card body: a measure was the highest across the recent-night history.",
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "highest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailYouSlept": "คุณนอน",
-  "@sleepDetailYouSlept": {
-    "description": "Noun phrase used as the subject of the total-sleep-duration extreme sentence, e.g. 'You slept 5h 10m'."
-  },
-  "sleepDetailShortestNightLately": "คืนที่นอนสั้นที่สุดช่วงนี้",
-  "@sleepDetailShortestNightLately": {
-    "description": "Insight card title: shortest night in the recent record."
-  },
-  "sleepDetailLongestNightLately": "คืนที่นอนยาวที่สุดช่วงนี้",
-  "@sleepDetailLongestNightLately": {
-    "description": "Insight card title: longest night in the recent record."
-  },
   "sleepDetailSleepingHrHighTitle": "อัตราการเต้นหัวใจขณะนอนสูง",
   "@sleepDetailSleepingHrHighTitle": {
     "description": "Insight card title: sleeping heart rate was elevated versus baseline."
@@ -8392,10 +8299,6 @@
         "type": "String"
       }
     }
-  },
-  "sleepDetailNothingStoodOut": "ไม่พบสิ่งที่โดดเด่น",
-  "@sleepDetailNothingStoodOut": {
-    "description": "Reassurance line shown when nothing unusual was found in the night."
   },
   "sleepDetailSleepingHr": "HR ขณะนอน",
   "@sleepDetailSleepingHr": {
@@ -8412,19 +8315,6 @@
   "sleepDetailSkinTemp": "อุณหภูมิผิว",
   "@sleepDetailSkinTemp": {
     "description": "Chart lane legend label for skin temperature."
-  },
-  "sleepDetailSleepNeedNotEstablished": "ยังระบุความต้องการนอนไม่ได้",
-  "@sleepDetailSleepNeedNotEstablished": {
-    "description": "Status card title when sleep need has not yet been established."
-  },
-  "sleepDetailYourNeedIs": "คุณต้องการนอน {need}",
-  "@sleepDetailYourNeedIs": {
-    "description": "Reason fragment stating the user's computed sleep need.",
-    "placeholders": {
-      "need": {
-        "type": "String"
-      }
-    }
   },
   "sleepDetailYouAreDown": "คุณนอนขาดไป {debt}",
   "@sleepDetailYouAreDown": {
@@ -8451,32 +8341,6 @@
         "type": "int"
       },
       "min": {
-        "type": "int"
-      }
-    }
-  },
-  "sleepDetailNotFarEnoughToCall": "ต่างจากปกติไม่มากพอจะสรุป",
-  "@sleepDetailNotFarEnoughToCall": {
-    "description": "Verdict phrase when a fuzzy measurement's interval overlaps the usual band."
-  },
-  "sleepDetailTypicalForYou": "เป็นปกติสำหรับคุณ",
-  "@sleepDetailTypicalForYou": {
-    "description": "Verdict phrase when a measured value falls within the user's usual range."
-  },
-  "sleepDetailVerdictSummary": "{verdict} · ปกติ {lo}–{hi} จาก {n} คืน",
-  "@sleepDetailVerdictSummary": {
-    "description": "Footnote combining the verdict phrase with the usual range and night count.",
-    "placeholders": {
-      "verdict": {
-        "type": "String"
-      },
-      "lo": {
-        "type": "String"
-      },
-      "hi": {
-        "type": "String"
-      },
-      "n": {
         "type": "int"
       }
     }
@@ -14768,10 +14632,6 @@
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
   },
-  "sleepTabPlanTitle": "แผนการนอนของคุณ",
-  "@sleepTabPlanTitle": {
-    "description": "Sleep tab section: sleep need, debt and target bedtime."
-  },
   "sleepTabMoreTitle": "นาฬิกาปลุกและนาฬิกาชีวภาพ",
   "@sleepTabMoreTitle": {
     "description": "Sleep tab section with links to the alarm and the body clock."
@@ -16763,10 +16623,6 @@
   "@homeRingRestingHr": {
     "description": "Today ring label in no-scores mode: resting heart rate, short enough for a 96 pt ring column"
   },
-  "sleepDetailAskUsualDuration": "คุณนอนได้นานเท่าปกติไหม",
-  "@sleepDetailAskUsualDuration": {
-    "description": "No-scores mode: the sleep-duration row's question, comparing last night with the user's usual rather than a sleep need"
-  },
   "workoutNoZonesTitle": "ยังไม่มีนาทีใน Zone",
   "@workoutNoZonesTitle": {
     "description": "Vitals only: Activity › For you, empty state when no day this week has heart-rate zone minutes"
@@ -17580,14 +17436,12 @@
   "wellnessUnitSingular": "หน่วย",
   "activitySetupCalorieEstimateWeight": "ประมาณ {est} kcal ต่อ {minutes} นาที สำหรับน้ำหนักของคุณ",
   "sleepDetailWindowEstimatedHr": "เวลานอนประมาณจากอัตราการเต้นของหัวใจ",
-  "sleepDetailWindowDetected": "ตรวจจับเวลานอนโดยอัตโนมัติ",
   "sleepDetailWindowBestGuess": "เป็นเพียงการประมาณ โปรดตรวจสอบ",
   "sleepDetailRecorded": "ที่บันทึกได้",
   "sleepDetailRecordedExplain": "บันทึกได้ {watched} จาก {inBed} ที่อยู่บนเตียง เปอร์เซ็นต์คิดจากเวลาที่บันทึกได้",
   "sleepDetailNoNightDataTitle": "ไม่มีข้อมูลช่วงกลางคืน",
   "sleepDetailNoNightDataBody": "บันทึกอัตราการเต้นหัวใจหรือการหายใจช่วงกลางคืนได้ไม่พอที่จะวาดกราฟ",
   "sleepDetailCycleCount": "{n, plural, other{{n} รอบ}}",
-  "sleepDetailCycleCountAvg": "{n, plural, other{{n} รอบ เฉลี่ย {avg}}}",
   "sleepDetailNoLongWakeups": "ไม่มีการตื่นนานตั้งแต่ 5 นาทีขึ้นไป",
   "sleepDetailLongWakeups": "{n, plural, other{ตื่นนานตั้งแต่ 5 นาทีอย่างน้อย {n} ครั้ง}}",
   "skinTempChangeNotTemperature": "นี่คือการเปลี่ยนแปลงจากค่าปกติของคุณ ไม่ใช่อุณหภูมิ ค่าของคืนที่ผ่านมาอยู่ในหน้าสัญญาณชีพ",
@@ -17861,7 +17715,6 @@
   "logEnterYourself": "หรือกรอกเอง",
   "toolBreathe": "ฝึกหายใจ",
   "spottedTitle": "สายรัดของคุณตรวจพบ",
-  "sleepTurnInBy": "เข้านอนก่อน",
   "askCoachSleep": "เมื่อคืนเป็นอย่างไรเมื่อเทียบกับปกติของฉัน",
   "askCoachSleepDay": "การนอนของฉันเมื่อ {day} เป็นอย่างไรเมื่อเทียบกับปกติ",
   "@askCoachSleepDay": {"placeholders": {"day": {"type": "String"}}},
@@ -17884,6 +17737,14 @@
   "homeKeepStrainUnder": "รักษา Strain ให้ต่ำกว่า {high}",
   "homeStrainNow": "ตอนนี้ {value}",
   "homeOptionalToday": "วันนี้ไม่บังคับ",
+  "sleepDetailPctOfNeed": "{pct}% ของ {need} ที่คุณต้องการ",
+  "sleepDetailTimeInBed": "อยู่บนเตียง {time}",
+  "sleepDetailNightCycles": "{n, plural, other{{n} รอบ}}",
+  "sleepDetailNightWakeups": "{n, plural, other{ตื่นนานตั้งแต่ 5 นาที {n} ครั้ง}}",
+  "sleepDetailNightNoWakeups": "ไม่มีการตื่นนานตั้งแต่ 5 นาที",
+  "sleepDetailNightLongest": "ช่วงยาวที่สุด {longest}",
+  "planBedBy": "เข้านอนก่อน",
+  "planSleepNeed": "การนอนที่ต้องการ",
   "wrapTitle": "ปี {year} ของคุณ",
   "wrapBody": "ดูว่าปี {year} คุณทำอะไรไปบ้าง",
   "wrapWatch": "ดู",
@@ -18023,5 +17884,7 @@
   "wrapComebacksEnd": "{n, plural, other{ครั้งที่กลับมา}}",
   "wrapLongestShort": "ออกกำลังนานที่สุด",
   "wrapCountIn": "{n, plural, other{{kind, select, run{ครั้งที่วิ่ง\nใน {span}} ride{ครั้งที่ปั่นจักรยาน\nใน {span}} swim{ครั้งที่ว่ายน้ำ\nใน {span}} walk{ครั้งที่เดิน\nใน {span}} dog{ครั้งที่พาหมาเดินเล่น\nใน {span}} other{ครั้งที่ออกกำลังกาย\nใน {span}}}}}",
-  "wrapYearHead": "{x} ปี {year}"
+  "wrapYearHead": "{x} ปี {year}",
+  "infoAbout": "ข้อมูล: {title}",
+  "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ"
 }

@@ -2173,7 +2173,7 @@
   "@napsEmptyTitle": {
     "description": "Status card title when a judged day detected zero naps."
   },
-  "napsEmptyBody": "Nothing on this day was still enough, for long enough, with the heart-rate dip that goes with sleeping through it.",
+  "napsEmptyBody": "No daytime stretch looked like sleep.",
   "@napsEmptyBody": {
     "description": "Status card body explaining why no naps were detected that day."
   },
@@ -8542,10 +8542,6 @@
   "@sleepDetailInBed": {
     "description": "Inline metric label: time spent in bed."
   },
-  "sleepDetailAsleepOfThat": "Asleep of that",
-  "@sleepDetailAsleepOfThat": {
-    "description": "Inline metric label for asleep percentage when a 'watched' window is also shown."
-  },
   "sleepDetailAsleep": "Asleep",
   "@sleepDetailAsleep": {
     "description": "Inline metric label for asleep percentage (efficiency)."
@@ -8667,15 +8663,7 @@
   "@sleepDetailUnitStage": {
     "description": "Unit label on the hypnogram chart frame."
   },
-  "sleepDetailLongestStretch": "Longest unbroken stretch {longest}.",
-  "@sleepDetailLongestStretch": {
-    "description": "Sentence stating the longest unbroken sleep stretch of the night.",
-    "placeholders": {
-      "longest": {
-        "type": "String"
-      }
-    }
-  },
+  "sleepDetailTapDragNone": "Tap or drag for any moment",
   "sleepDetailHypnogramLabel": "Hypnogram",
   "@sleepDetailHypnogramLabel": {
     "description": "Accessibility label for the hypnogram scrubber control."
@@ -8716,10 +8704,6 @@
   "sleepDetailBreathing": "Breathing",
   "@sleepDetailBreathing": {
     "description": "Label for the breathing-rate signal (title case)."
-  },
-  "sleepDetailTempRelative": "Temp (rel.)",
-  "@sleepDetailTempRelative": {
-    "description": "Short label for the scrub readout card's skin-temperature value, which is a relative sensor deviation from that day's median, not degrees. Keep the 'relative' meaning."
   },
   "sleepDetailNotMeasuredCap": "Not measured",
   "@sleepDetailNotMeasuredCap": {
@@ -8765,22 +8749,6 @@
   "@sleepDetailTimeAsleep": {
     "description": "Row label in the 'against your usual' comparison: total time asleep."
   },
-  "sleepDetailAskEnough": "Did you sleep enough?",
-  "@sleepDetailAskEnough": {
-    "description": "Against-your-usual row for time asleep, phrased as a plain question."
-  },
-  "sleepDetailAskDeep": "Did you get your usual deep sleep?",
-  "@sleepDetailAskDeep": {
-    "description": "Against-your-usual row for deep sleep, phrased as a plain question."
-  },
-  "sleepDetailAskSleptThrough": "Did you sleep through your time in bed?",
-  "@sleepDetailAskSleptThrough": {
-    "description": "Against-your-usual row for sleep efficiency (asleep while in bed), phrased as a plain question."
-  },
-  "sleepDetailAskOnTime": "Did you fall asleep at your usual time?",
-  "@sleepDetailAskOnTime": {
-    "description": "Against-your-usual row for sleep onset time, phrased as a plain question."
-  },
   "sleepDetailShorterThanUsual": "shorter than usual",
   "@sleepDetailShorterThanUsual": {
     "description": "Verdict phrase: this night's sleep duration was shorter than usual."
@@ -8805,14 +8773,9 @@
   "@sleepDetailHigherThanUsual": {
     "description": "Verdict phrase: sleep efficiency was higher than usual."
   },
-  "sleepDetailPointsDelta": "{n} percentage points",
-  "@sleepDetailPointsDelta": {
-    "description": "Verdict prefix: how far sleep efficiency was from the usual median, in percentage points; followed by the lower/higher-than-usual phrase.",
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
+  "sleepDetailFellAsleep": "Fell asleep",
+  "@sleepDetailFellAsleep": {
+    "description": "Row label in the 'against your usual' comparison: sleep onset time."
   },
   "sleepDetailEarlierThanUsual": "earlier than usual",
   "@sleepDetailEarlierThanUsual": {
@@ -8821,10 +8784,6 @@
   "sleepDetailLaterThanUsual": "later than usual",
   "@sleepDetailLaterThanUsual": {
     "description": "Verdict phrase: fell asleep later than usual."
-  },
-  "sleepDetailNotEnoughNightsTitle": "Not enough nights to compare",
-  "@sleepDetailNotEnoughNightsTitle": {
-    "description": "Status card title when there is not yet enough history to compare against."
   },
   "sleepDetailNightsSoFar": "{have} of {min} nights so far",
   "@sleepDetailNightsSoFar": {
@@ -8838,58 +8797,6 @@
       }
     }
   },
-  "sleepDetailBarExplain": "The bar is the middle half of your own nights.",
-  "@sleepDetailBarExplain": {
-    "description": "Footnote explaining that the comparison bar is the user's own middle-50% range."
-  },
-  "sleepDetailLessThanAny": "{noun} {value} — less than any of your last {count} nights, the lowest of which was {lowest}.",
-  "@sleepDetailLessThanAny": {
-    "description": "Insight card body: a measure was the lowest across the recent-night history.",
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "lowest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailMoreThanAny": "{noun} {value} — more than any of your last {count} nights, the highest of which was {highest}.",
-  "@sleepDetailMoreThanAny": {
-    "description": "Insight card body: a measure was the highest across the recent-night history.",
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "highest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailYouSlept": "You slept",
-  "@sleepDetailYouSlept": {
-    "description": "Noun phrase used as the subject of the total-sleep-duration extreme sentence, e.g. 'You slept 5h 10m'."
-  },
-  "sleepDetailShortestNightLately": "Your shortest night lately",
-  "@sleepDetailShortestNightLately": {
-    "description": "Insight card title: shortest night in the recent record."
-  },
-  "sleepDetailLongestNightLately": "Your longest night lately",
-  "@sleepDetailLongestNightLately": {
-    "description": "Insight card title: longest night in the recent record."
-  },
   "sleepDetailSleepingHrHighTitle": "Sleeping heart rate ran high",
   "@sleepDetailSleepingHrHighTitle": {
     "description": "Insight card title: sleeping heart rate was elevated versus baseline."
@@ -8902,10 +8809,6 @@
         "type": "String"
       }
     }
-  },
-  "sleepDetailNothingStoodOut": "Nothing stood out.",
-  "@sleepDetailNothingStoodOut": {
-    "description": "Reassurance line shown when nothing unusual was found in the night."
   },
   "sleepDetailSleepingHr": "Sleeping HR",
   "@sleepDetailSleepingHr": {
@@ -8922,19 +8825,6 @@
   "sleepDetailSkinTemp": "Skin temp",
   "@sleepDetailSkinTemp": {
     "description": "Chart lane legend label for skin temperature."
-  },
-  "sleepDetailSleepNeedNotEstablished": "Sleep need not established",
-  "@sleepDetailSleepNeedNotEstablished": {
-    "description": "Status card title when sleep need has not yet been established."
-  },
-  "sleepDetailYourNeedIs": "Your need is {need}",
-  "@sleepDetailYourNeedIs": {
-    "description": "Reason fragment stating the user's computed sleep need.",
-    "placeholders": {
-      "need": {
-        "type": "String"
-      }
-    }
   },
   "sleepDetailYouAreDown": "you are {debt} down",
   "@sleepDetailYouAreDown": {
@@ -8961,32 +8851,6 @@
         "type": "int"
       },
       "min": {
-        "type": "int"
-      }
-    }
-  },
-  "sleepDetailNotFarEnoughToCall": "Not far enough from usual to call",
-  "@sleepDetailNotFarEnoughToCall": {
-    "description": "Verdict phrase when a fuzzy measurement's interval overlaps the usual band."
-  },
-  "sleepDetailTypicalForYou": "Typical for you",
-  "@sleepDetailTypicalForYou": {
-    "description": "Verdict phrase when a measured value falls within the user's usual range."
-  },
-  "sleepDetailVerdictSummary": "{verdict} · usual {lo}–{hi} over {n} nights",
-  "@sleepDetailVerdictSummary": {
-    "description": "Footnote combining the verdict phrase with the usual range and night count.",
-    "placeholders": {
-      "verdict": {
-        "type": "String"
-      },
-      "lo": {
-        "type": "String"
-      },
-      "hi": {
-        "type": "String"
-      },
-      "n": {
         "type": "int"
       }
     }
@@ -15505,10 +15369,6 @@
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
   },
-  "sleepTabPlanTitle": "Your sleep plan",
-  "@sleepTabPlanTitle": {
-    "description": "Sleep tab section: sleep need, debt and target bedtime."
-  },
   "sleepTabMoreTitle": "Alarm and body clock",
   "@sleepTabMoreTitle": {
     "description": "Sleep tab section with links to the alarm and the body clock."
@@ -18475,10 +18335,6 @@
   "@homeRingRestingHr": {
     "description": "Today ring label in no-scores mode: resting heart rate, short enough for a 96 pt ring column"
   },
-  "sleepDetailAskUsualDuration": "Did you get your usual sleep duration?",
-  "@sleepDetailAskUsualDuration": {
-    "description": "No-scores mode: the sleep-duration row's question, comparing last night with the user's usual rather than a sleep need"
-  },
   "workoutNoZonesTitle": "No zone minutes yet",
   "@workoutNoZonesTitle": {
     "description": "Vitals only: Activity › For you, empty state when no day this week has heart-rate zone minutes"
@@ -20117,7 +19973,6 @@
   "activitySetupCalorieEstimateWeight": "About {est} kcal per {minutes} min for your weight",
   "@activitySetupCalorieEstimateWeight": {"description": "Calorie estimate line on the activity setup screen", "placeholders": {"est": {"type": "int"}, "minutes": {"type": "int"}}},
   "sleepDetailWindowEstimatedHr": "Sleep times estimated from heart rate",
-  "sleepDetailWindowDetected": "Sleep times detected automatically",
   "sleepDetailWindowBestGuess": "These are a best guess. Check them.",
   "sleepDetailRecorded": "Recorded",
   "sleepDetailRecordedExplain": "Recorded {watched} of your {inBed} in bed. Percentages use the recorded time.",
@@ -20126,8 +19981,6 @@
   "sleepDetailNoNightDataBody": "Not enough heart rate or breathing was recorded overnight to draw.",
   "sleepDetailCycleCount": "{n, plural, one{{n} cycle.} other{{n} cycles.}}",
   "@sleepDetailCycleCount": {"placeholders": {"n": {"type": "int"}}},
-  "sleepDetailCycleCountAvg": "{n, plural, one{{n} cycle, {avg} on average.} other{{n} cycles, {avg} on average.}}",
-  "@sleepDetailCycleCountAvg": {"placeholders": {"n": {"type": "int"}, "avg": {"type": "String"}}},
   "sleepDetailNoLongWakeups": "No wake-ups of 5 minutes or more.",
   "sleepDetailLongWakeups": "{n, plural, one{At least {n} wake-up of 5 minutes or more.} other{At least {n} wake-ups of 5 minutes or more.}}",
   "@sleepDetailLongWakeups": {"placeholders": {"n": {"type": "int"}}},
@@ -20715,8 +20568,6 @@
   "@toolBreathe": {"description": "Short label or question in the reorganised layout: Breathe"},
   "spottedTitle": "Spotted by your band",
   "@spottedTitle": {"description": "Short label or question in the reorganised layout: Spotted by your band"},
-  "sleepTurnInBy": "Turn in by",
-  "@sleepTurnInBy": {"description": "Label before a bedtime, such as 22:40."},
   "askCoachSleep": "How was last night against my usual?",
   "@askCoachSleep": {"description": "Short label or question in the reorganised layout: How was last night against my usual?"},
   "askCoachSleepDay": "How was my sleep on {day} against my usual?",
@@ -21027,6 +20878,24 @@
   "@wrapCountIn": {"description": "Year wrap: {kind, select, run{{n, plural, one{run in {span}} other{runs in {span}}}} ride{{n, plural,", "placeholders": {"kind": {"type": "String"}, "n": {"type": "int"}, "span": {"type": "String"}}},
   "wrapYearHead": "{x} in {year}",
   "@wrapYearHead": {"description": "Year wrap: {x} in {year}", "placeholders": {"x": {"type": "String"}, "year": {"type": "String"}}},
+  "infoAbout": "About: {title}",
+  "@infoAbout": {
+    "description": "Spoken label of an info button. title is what it explains.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailBarExplainNights": "The bar is the middle half of your last {n} nights.",
+  "@sleepDetailBarExplainNights": {
+    "description": "Under the sleep comparisons: what the coloured bar is, and over how many nights (always 7 or more)",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "homeKeepStrainUnder": "Keep strain under {high}",
   "@homeKeepStrainUnder": {
     "description": "Today's plan on a day Recovery says to rest: the upper end of the strain range, as a limit.",
@@ -21048,5 +20917,65 @@
   "homeOptionalToday": "Optional today",
   "@homeOptionalToday": {
     "description": "Beside the step goal on a day Recovery says to rest."
+  },
+  "sleepDetailPctOfNeed": "{pct}% of the {need} you need",
+  "@sleepDetailPctOfNeed": {
+    "description": "Sleep hero, under the time asleep: how much of the computed sleep need it covered.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailTimeInBed": "{time} in bed",
+  "@sleepDetailTimeInBed": {
+    "description": "Sleep hero: the whole time in bed, beside the from and to times.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailNightCycles": "{n, plural, one{{n} cycle} other{{n} cycles}}",
+  "@sleepDetailNightCycles": {
+    "description": "Sleep, one short line under the night chart: how many sleep cycles.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDetailNightWakeups": "{n, plural, one{{n} wake-up of 5 min or more} other{{n} wake-ups of 5 min or more}}",
+  "@sleepDetailNightWakeups": {
+    "description": "Same line: wake-ups of five minutes or more.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDetailNightNoWakeups": "no wake-ups of 5 min or more",
+  "@sleepDetailNightNoWakeups": {
+    "description": "Same line, when there were none."
+  },
+  "sleepDetailNightLongest": "longest stretch {longest}",
+  "@sleepDetailNightLongest": {
+    "description": "Same line: the longest unbroken stretch of sleep.",
+    "placeholders": {
+      "longest": {
+        "type": "String"
+      }
+    }
+  },
+  "planBedBy": "Bed by",
+  "@planBedBy": {
+    "description": "Row for tonight. The time to go to bed stands beside it."
+  },
+  "planSleepNeed": "Sleep need",
+  "@planSleepNeed": {
+    "description": "Row for tonight. The hours of sleep needed stand beside it."
   }
 }

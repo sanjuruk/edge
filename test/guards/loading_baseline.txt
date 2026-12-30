@@ -73,14 +73,12 @@ unkeyed lib/ui2/screens/journal_compose.dart _WeightTrendState._chart ChartFrame
 unkeyed lib/ui2/screens/metric_detail.dart _MetricDetailState._hero ChartFrame c88b0817fa71
 unkeyed lib/ui2/screens/metric_detail.dart _MetricDetailState._hero Figure 3450f7434c78
 unkeyed lib/ui2/screens/nutrition_screen.dart _NutritionScreenState._weekChart ChartFrame 1964cd522246
-unkeyed lib/ui2/screens/sleep_detail.dart _Compare.build Figure 7fc6d1cca050
-unkeyed lib/ui2/screens/sleep_detail.dart _Compare.build Figure abdd2b104db0
-unkeyed lib/ui2/screens/sleep_detail.dart _Compare.build Figure d37e2cca8794
-unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._answer Figure 7598eaf4b551
+unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._answer Figure 8a168984d1a7
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._answer Figure 9a3c21c698c6
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._answer Figure efcd147f4c08
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._deviceStaging Figure 3ba3e0652276
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._deviceStaging Figure e288456bce1e
+unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._night Figure 74ae6b436d8e
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._overnight InlineMetrics 8d3b1e9853da
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._overnight InlineMetrics 8d3b1e9853da
 unkeyed lib/ui2/screens/sleep_detail.dart _SleepDetailState._overnight InlineMetrics 8d3b1e9853da
