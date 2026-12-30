@@ -2224,8 +2224,8 @@ class DayNav extends StatelessWidget {
   /// The title is the day itself: [title] for today, a past day by its date.
   final bool titleIsDay;
 
-  /// Today's [title] where the whole of it has no room. See [TabHeader.short].
-  final String? shortTitle;
+  /// Today's [title] where the whole of it has no room. See [TabHeader.shorts].
+  final List<String> shortTitles;
   final Widget? status;
 
   const DayNav({
@@ -2235,7 +2235,7 @@ class DayNav extends StatelessWidget {
     required this.onDay,
     this.title,
     this.titleIsDay = false,
-    this.shortTitle,
+    this.shortTitles = const [],
     this.status,
   });
 
@@ -2293,15 +2293,22 @@ class DayNav extends StatelessWidget {
       final arrows = [previous, next, const SizedBox(width: S.x1)];
       return TabHeader(
         past ? headerDay(day, l) : title,
-        sub: past
-            ? l?.readinessDetailDaysAgo(behind) ??
-                '$behind day${behind == 1 ? '' : 's'} ago'
-            : headerDay(day ?? todayLabel(), l),
+        // A title that is the day needs no second date under it.
+        sub: titleIsDay ? null : headerDay(day ?? todayLabel(), l),
         onTap: days.length < 2 ? null : choose,
         tapLabel: spoken,
-        status: status,
+        // Over the room kept for today's line, so nothing below moves.
+        status: past
+            ? Stack(children: [
+                ?status,
+                Text(
+                    l?.readinessDetailDaysAgo(behind) ??
+                        '$behind day${behind == 1 ? '' : 's'} ago',
+                    style: F.cap.copyWith(color: p.ink3)),
+              ])
+            : status,
         still: titleIsDay,
-        short: past ? null : shortTitle,
+        shorts: past ? const [] : shortTitles,
         actions: Row(mainAxisSize: MainAxisSize.min, children: [
           if (days.length >= 2)
             ...arrows
