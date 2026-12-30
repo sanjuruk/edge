@@ -10534,25 +10534,6 @@
   "planStrainUnder": "Держать нагрузку ниже",
   "planBedBy": "Лечь до",
   "planSleepNeed": "Нужно сна",
-  "activityStrainToGo": "До цели {aim} осталось {left}",
-  "@activityStrainToGo": {
-    "placeholders": {
-      "left": {
-        "type": "String"
-      },
-      "aim": {
-        "type": "String"
-      }
-    }
-  },
-  "activityStrainPast": "Цель {aim} достигнута",
-  "@activityStrainPast": {
-    "placeholders": {
-      "aim": {
-        "type": "String"
-      }
-    }
-  },
   "activitySessions": "Тренировки",
   "activityZoneMinutes": "Минуты в зонах",
   "usualSoFar": "Сегодня на данный момент",

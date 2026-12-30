@@ -346,10 +346,6 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
 
   /// The day's score, in the ring Recovery leads with.
   Widget _score(P p, AppLocalizations? l, double strain) {
-    // Large text gets the ring for the number alone, and the unit under it.
-    final large = bigText(context);
-    final unit = Text(l?.homeStrainOf21 ?? 'of 21',
-        style: F.cap.copyWith(color: p.ink3));
     return Surface(
         child: Column(children: [
           SizedBox.square(
@@ -364,20 +360,17 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
                     solid: true,
                     background: p.card),
               ),
-              Padding(
-                padding: const EdgeInsets.all(S.x6),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Figure(displayFixed(strain, 1),
-                        style: F.n48.copyWith(color: p.ink)),
-                    if (!large) unit,
-                  ]),
-                ),
+              RingFigure(
+                size: 150,
+                stroke: 14,
+                child: Figure(displayFixed(strain, 1),
+                    style: F.n48.copyWith(color: p.ink)),
               ),
             ]),
           ),
-          if (large) ...[const SizedBox(height: S.x2), unit],
+          const SizedBox(height: S.x2),
+          Text(l?.homeStrainOf21 ?? 'of 21',
+              style: F.cap.copyWith(color: p.ink3)),
         ]),
       );
   }
