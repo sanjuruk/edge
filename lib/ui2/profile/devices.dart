@@ -3187,7 +3187,7 @@ Future<int?> _pickWearing(BuildContext c, int current) async {
   return null;
 }
 
-/// "Thu 4 Sep, 07:12" — local, which is what every day label in this app is.
+/// "Thu, Sep 4, 07:12" — local, which is what every day label in this app is.
 ///
 /// It used to render `4/9, 07:12`, which a US reader reads as 9 April. The
 /// month name is the whole point; `formatDay` already writes one.

@@ -20,8 +20,8 @@ import '../../compute/profile.dart'
 import '../../l10n/app_localizations.dart';
 import '../../l10n/date_text.dart';
 import '../../state/app_state.dart';
+import '../../state/locale_controller.dart';
 import '../../state/units_controller.dart';
-import '../screens/home_screen.dart' show monthShortName, weekdayShortName;
 import '../ui2.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
@@ -336,14 +336,11 @@ class _Field extends StatelessWidget {
 // is carried by `StatusCard.forMetric`, which already says how many more
 // nights the metric needs.
 
-/// "Thu 4 Sep" — a date a person can hold, not an ISO string. Local by
-/// construction; the app's day labels are local everywhere.
-/// Translated locales use their own word order; [year] appends the year.
+/// "Thu, Sep 4" — a date a person can hold, not an ISO string. Local by
+/// construction; the app's day labels are local everywhere. Written as the
+/// tab headers write theirs ([localizedDate]); [year] adds the year.
 String formatDay(DateTime d, [AppLocalizations? l, bool year = false]) =>
-    l == null || l.localeName == 'en'
-    ? '${weekdayShortName(d.weekday, l)} ${d.day} ${monthShortName(d.month, l)}'
-        '${year ? ' ${d.year}' : ''}'
-    : localizedDate(d, l.localeName,
+    localizedDate(d, l?.localeName ?? LocaleController.displayLanguageCode,
         pattern: year
             ? 'yMMMEd'
-            : (l.localeName == 'ru' ? 'EEE d MMM' : 'MMMEd'));
+            : (l?.localeName == 'ru' ? 'EEE d MMM' : 'MMMEd'));
