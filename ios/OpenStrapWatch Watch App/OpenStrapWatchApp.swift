@@ -342,7 +342,7 @@ private struct MetricCard: View {
           .foregroundStyle(p.ink)
           .minimumScaleFactor(0.6)
           .lineLimit(1)
-          .padding(3)
+          .padding(6)
       }
       .frame(width: 54, height: 54)
       Text(title)
