@@ -1,6 +1,6 @@
 // LOG — one place for everything the user tells the app, and everything they
-// start. Home's row opens it; each tile goes to the same screen its own tab
-// uses, so nothing here is a second way of doing anything.
+// start. Home's row opens it. Log is for doing: today's doses and habits are
+// ticked right here. Health keeps their pages, for looking back.
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -15,13 +15,13 @@ import '../activity/stopwatch.dart';
 import '../ui2.dart';
 import 'calm_breathing.dart';
 import 'detected_activities.dart' show PendingReview, reviewText;
+import 'due_today.dart';
 import 'focus_timer.dart';
 import 'home_screen.dart' show go;
 import 'journal_compose.dart';
 import 'log_food.dart';
 import 'log_workout.dart';
 import 'nutrition_screen.dart' show stepWater;
-import 'wellness_screen.dart';
 import 'workout_screen.dart' show startWorkout;
 
 /// Home's door into [showLogSheet]. Says when a workout the band spotted waits.
@@ -54,12 +54,21 @@ Widget logRow(BuildContext c) => PendingReview(ActivityKind.workout, (c, n) {
 /// The sheet closes first and then runs what was tapped, on [c]: a screen
 /// pushed from the sheet's own context would sit under it.
 Future<void> showLogSheet(BuildContext c) async {
-  final run = await showPageSheet<VoidCallback>(c, builder: (_) => LogSheet(home: c));
+  // Read first, so the sheet opens at its height. A slow store does not hold
+  // the sheet back: it then opens without the list.
+  final due = await loadDueToday(c.read<AppState>())
+      .timeout(Motion.slow, onTimeout: () => const []);
+  if (!c.mounted) return;
+  final run = await showPageSheet<VoidCallback>(c,
+      builder: (_) => LogSheet(home: c, due: due));
   if (c.mounted) run?.call();
 }
 
 class LogSheet extends StatelessWidget {
-  const LogSheet({super.key, required this.home});
+  const LogSheet({super.key, required this.home, this.due = const []});
+
+  /// Today's doses and habits, ticked here. See [loadDueToday].
+  final List<DueItem> due;
 
   /// Where the tapped action runs.
   final BuildContext home;
@@ -94,6 +103,13 @@ class LogSheet extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(l?.logTitle ?? 'Log', style: F.t2.copyWith(color: p.ink)),
           const SizedBox(height: S.x3),
+          if (due.isNotEmpty) ...[
+            DueToday(due,
+                app: home.read<AppState>(),
+                onFailed: () => _toast(
+                    l?.wellnessCouldNotSave ?? 'Could not save. Try again.')),
+            const SizedBox(height: S.x3),
+          ],
           PendingReview(
             ActivityKind.workout,
             (c, n) => _Tiles([
@@ -104,13 +120,6 @@ class LogSheet extends StatelessWidget {
               _Tile(LucideIcons.notebookPen, C.domMind,
                   l?.logJournalMood ?? 'Journal and mood',
                   () => open(const JournalCompose())),
-              _Tile(LucideIcons.pill, C.domMind,
-                  l?.wellnessTabMedication ?? 'Medication',
-                  () => open(const WellnessScreen())),
-              _Tile(LucideIcons.repeat, C.blue,
-                  l?.wellnessTabHabits ?? 'Habits',
-                  () => open(
-                      const WellnessScreen(tab: WellnessScreen.habitsTab))),
               _Tile(LucideIcons.calendarPlus, C.domMove,
                   l?.logPastWorkout ?? 'Past workout',
                   () => open(const LogWorkout()),

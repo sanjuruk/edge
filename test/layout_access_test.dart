@@ -74,8 +74,8 @@ void main() {
     await t.tap(find.text('Log'));
     await t.pumpAndSettle();
     for (final s in [
-      'Food', 'Water, 250 ml', 'Journal and mood', 'Medication', 'Habits', //
-      'Past workout', 'Workout', 'Breathe', 'Focus timer', 'Stopwatch',
+      'Food', 'Water, 250 ml', 'Journal and mood', 'Past workout', //
+      'Workout', 'Breathe', 'Focus timer', 'Stopwatch',
     ]) {
       expect(find.text(s), findsOneWidget, reason: s);
     }

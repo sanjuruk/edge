@@ -60,8 +60,6 @@ import 'slot_scrub.dart';
 import 'custom_chart.dart';
 import 'home_screen.dart';
 import 'investigate.dart';
-import 'journal_compose.dart';
-import 'log_sheet.dart' show showLogSheet;
 import 'day_timeline.dart' show DayTimelineScreen;
 import 'metric_detail.dart';
 import 'nutrition_screen.dart';
@@ -912,28 +910,15 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     ]);
   }
 
-  /// What the user tells the app back, each behind its own row.
+  /// How what the user logs went, each behind its own row. Log is where it is
+  /// logged.
   List<Widget> _yourDay(BuildContext c) {
     final l = AppLocalizations.of(c);
     return [
       settingsGroup(c, l?.healthTrack ?? 'Track', [
-        PlanRow(LucideIcons.plus, C.green,
-            l?.healthLogRow ?? 'Log food, water or medication', '',
-            onTap: () => showLogSheet(c)),
         SetRow(LucideIcons.utensils, l?.nutritionTitle ?? 'Nutrition',
-            sub: l?.activityNutritionSub ??
-                'Log food and see today\'s protein',
             onTap: () => go(c, const NutritionScreen(page: true))),
-        SetRow(LucideIcons.calendarDays,
-            l?.whatChangedTitle ?? 'What changed',
-            sub: l?.healthWhatChangedSub ?? 'Any day against your own usual',
-            onTap: () => go(c, const WhatChangedScreen())),
-        SetRow(LucideIcons.notebookPen,
-            l?.logJournalMood ?? 'Journal and mood',
-            onTap: () => go(c, const JournalCompose())),
-        SetRow(LucideIcons.pill,
-            l?.wellnessTabMedication ?? 'Medication',
-            onTap: () => go(c, const WellnessScreen())),
+        const MedicationRow(),
         SetRow(LucideIcons.repeat, l?.wellnessTabHabits ?? 'Habits',
             onTap: () =>
                 go(c, const WellnessScreen(tab: WellnessScreen.habitsTab))),
@@ -942,6 +927,10 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
               l?.wellnessTabCycle ?? 'Cycle',
               onTap: () =>
                   go(c, const WellnessScreen(tab: WellnessScreen.cycleTab))),
+        SetRow(LucideIcons.calendarDays,
+            l?.whatChangedTitle ?? 'What changed',
+            sub: l?.healthWhatChangedSub ?? 'Any day against your own usual',
+            onTap: () => go(c, const WhatChangedScreen())),
         SetRow(LucideIcons.chartLine,
             l?.healthLogsAndNumbers ?? 'Your logs and your numbers',
             onTap: () => go(c, const JournalFindings())),
