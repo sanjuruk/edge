@@ -53,9 +53,9 @@ List<_Series> _seriesOf(Map<String, dynamic> s) => [
 List<Color> _inks(P p) => [
   p.on(C.blue),
   p.on(C.orange),
-  p.on(C.teal),
-  p.on(C.purple),
   p.on(C.green),
+  p.on(C.purple),
+  p.on(C.pink),
 ];
 
 /// First, middle and last — the three positions `ChartFrame` marks. More than
@@ -434,7 +434,8 @@ class CoachFigure extends StatelessWidget {
               children: [
                 CustomPaint(
                   size: const Size.square(84),
-                  painter: Ring(frac, p.on(C.blue), p.track, stroke: 8),
+                  painter: Ring(frac, p.on(C.blue), p.track,
+                      stroke: 8, background: p.card),
                 ),
                 Text(
                   v == v.roundToDouble()

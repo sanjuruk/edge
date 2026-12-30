@@ -3979,7 +3979,7 @@
   "@nutritionRemoveWater": {
     "description": "Nutrition Today tab: semantic label on the water minus-step button"
   },
-  "coachApiFormatHelp": "เลือก API ที่ปลายทางรองรับ Responses รองรับการให้เหตุผลของ OpenAI พร้อมเครื่องมือ",
+  "coachApiFormatHelp": "เปลี่ยนเฉพาะเมื่อผู้ให้บริการของคุณขอ",
   "@coachApiFormatHelp": {
     "description": "Coach AI settings: helper text under the provider API format dropdown (Responses / Chat Completions are API names, keep untranslated)"
   },
@@ -4049,7 +4049,7 @@
   "@coachInputHint": {
     "description": "Coach screen: placeholder text in the empty chat input field"
   },
-  "coachIntroBody": "ถามเกี่ยวกับสิ่งที่แอปวัดได้ และให้ช่วยบันทึกอาหาร น้ำ การออกกำลังกาย ยาที่ใช้ และความรู้สึก โดยจะถามก่อนเสมอ",
+  "coachIntroBody": "ถามเกี่ยวกับข้อมูลของคุณ หรือบันทึกบางอย่าง ระบบจะถามก่อนบันทึกเสมอ",
   "@coachIntroBody": {
     "description": "Coach screen: intro paragraph shown in the empty-chat welcome card"
   },
@@ -4074,17 +4074,13 @@
   "@coachListModels": {
     "description": "Coach AI settings: button label to fetch the list of available models"
   },
-  "coachLocalDataNote": "คำถามของคุณและแถวข้อมูลที่โค้ชอ่านจะอยู่บนเครื่องของคุณเอง เว้นแต่โมเดลนั้นเป็นโมเดลคลาวด์ที่ให้บริการผ่านเครื่องนั้น",
+  "coachLocalDataNote": "คำถามและข้อมูลของคุณอยู่บนคอมพิวเตอร์ของคุณเอง เว้นแต่ Ollama หรือ LM Studio จะใช้โมเดลคลาวด์",
   "@coachLocalDataNote": {
     "description": "Coach AI settings: privacy note shown when a local provider is selected"
   },
   "coachLocalSub": "บนเครือข่ายนี้",
   "@coachLocalSub": {
     "description": "Coach AI settings: subtitle shown under local provider presets (Ollama, LM Studio)"
-  },
-  "coachMenuSemantic": "แชตและการตั้งค่า AI",
-  "@coachMenuSemantic": {
-    "description": "Coach screen: semantic label on the top-right menu button (chats and AI settings)"
   },
   "coachModelHint": "ค้นหาหรือพิมพ์รหัสโมเดล",
   "@coachModelHint": {
@@ -4148,10 +4144,6 @@
   "@coachNotSetUpTitle": {
     "description": "Coach screen: title shown when the coach has not been set up"
   },
-  "coachPastChats": "แชตที่ผ่านมา",
-  "@coachPastChats": {
-    "description": "Coach screen: all-caps section header above the list of past chat sessions"
-  },
   "coachPickModelFirst": "เลือกหรือพิมพ์ชื่อโมเดลก่อน",
   "@coachPickModelFirst": {
     "description": "Coach AI settings: validation message when saving without a chosen model"
@@ -4167,10 +4159,6 @@
   "coachSendLabel": "ส่ง",
   "@coachSendLabel": {
     "description": "Coach screen: semantic label on the send-message button"
-  },
-  "coachSetupNavSub": "ใช้โมเดลของคุณเอง",
-  "@coachSetupNavSub": {
-    "description": "Coach AI settings: nav bar subtitle"
   },
   "coachSetupNavTitle": "การตั้งค่า AI",
   "@coachSetupNavTitle": {
@@ -4191,6 +4179,7 @@
   "coachFaultBusy": "ผู้ให้บริการ AI ของคุณไม่ว่าง หรือคุณใช้ถึงขีดจำกัดแล้ว รอสักครู่แล้วลองอีกครั้ง\n\n{detail}",
   "coachFaultDown": "ผู้ให้บริการ AI ของคุณมีปัญหา ลองอีกครั้งในอีกไม่กี่นาที\n\n{detail}",
   "coachFaultKey": "ผู้ให้บริการ AI ของคุณไม่ยอมรับคีย์ ตรวจสอบได้ในการตั้งค่า\n\n{detail}",
+  "coachStarterTrain": "วันนี้ฉันควรฝึกหนักไหม",
   "readinessDetailWeights": "น้ำหนัก",
   "@readinessDetailWeights": {
     "description": "Link beside 'What went into it' on Recovery, and the title of the sheet it opens: how much each input counted."
@@ -4239,6 +4228,7 @@
   "startFailedNoError": "ไม่มีการบันทึกข้อผิดพลาด",
   "reportEncryptedLine": "รายงานของคุณส่งแบบเข้ารหัส ยกเว้นชื่อเรื่อง คำอธิบาย และข้อมูลพื้นฐาน เช่น รุ่นโทรศัพท์และ ID การติดตั้ง ไฟล์ที่คุณแชร์เองไม่ได้เข้ารหัส",
   "dataExportLeftOut": "รหัสผ่าน คีย์จับคู่ การล็อกแอป แชตกับโค้ช และการตั้งค่าบางอย่างจะอยู่ในโทรศัพท์เครื่องนี้",
+  "coachStarterTraining": "สัปดาห์นี้การฝึกของฉันเป็นอย่างไรบ้าง",
   "askCoachMetric": "{metric}: เทียบกับปกติของฉันแล้วเป็นอย่างไร",
   "supplementNothingCountedSteps": "วันนี้ไม่มีอุปกรณ์นับก้าว",
   "@supplementNothingCountedSteps": {
@@ -4272,10 +4262,6 @@
   "coachTryAgainFix": "ลองอีกครั้ง",
   "@coachTryAgainFix": {
     "description": "Coach screen: retry button when the saved API key could not be read"
-  },
-  "coachTryAsking": "ลองถาม",
-  "@coachTryAsking": {
-    "description": "Coach screen: section header above the list of example starter prompts"
   },
   "coachUntitledChat": "แชตไม่มีชื่อ",
   "@coachUntitledChat": {
@@ -6893,10 +6879,6 @@
   "homeConnectingBody": "รอสักครู่ โดยปกติใช้เวลาไม่กี่วินาที",
   "@homeConnectingBody": {
     "description": "Body shown right after tapping Sync the band, before any record has arrived yet."
-  },
-  "homeAskCoach": "ถามโค้ช",
-  "@homeAskCoach": {
-    "description": "Semantic label for the button that opens the AI coach on Home."
   },
   "homeProfileSettings": "โปรไฟล์และการตั้งค่า",
   "@homeProfileSettings": {
@@ -12288,7 +12270,7 @@
   "@supplementADoseIsDue1543e3": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementALocalModelCanTake62d4a8": "โมเดลในเครื่องอาจโหลดนานก่อนตอบครั้งแรก ค่าเริ่มต้นคือ 5 นาที (300 วินาที) ผู้ให้บริการคลาวด์ใช้ 2 นาทีเสมอ",
+  "supplementALocalModelCanTake62d4a8": "โมเดลในเครื่องอาจเริ่มช้า",
   "@supplementALocalModelCanTake62d4a8": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
@@ -15740,12 +15722,12 @@
   "helpEmpty": "ยังไม่มีคู่มือสำหรับสายรัดของคุณ",
   "guideAnotherWayInTitle": "อีกเส้นทางหนึ่ง",
   "guideAlarmTitle": "ตั้งปลุกหรือกำหนดเวลาต่างกันในแต่ละวันได้ที่ไหน",
-  "guideAlarmStep1": "ที่แท็บ **{tab}** เลื่อนลงไปที่ **{section}** แล้วแตะ **{row}**",
+  "guideAlarmStep1": "ที่หน้า **{tab}** เลื่อนลงไปที่ **{section}** แล้วแตะ **{row}**",
   "guideAlarmStep2": "ใต้ **{group}** แตะที่วันที่ปิดอยู่เพื่อเปิดใช้ เช่น **{day}** การแตะวันที่เปิดอยู่แล้วจะเป็นการปิดวันนั้น",
   "guideAlarmStep3": "จากนั้นแตะ **{wake}** ใต้วันนั้นแล้วเลือกเวลา แต่ละวันตั้งเวลาต่างกันได้",
   "guideAlarmAltBody": "เปิด **{profile}** แล้วไปที่ **{settings}** จากนั้น **{band}** และ **{alarm}**",
   "guideAddNapTitle": "บันทึกการงีบด้วยตัวเองได้ที่ไหน",
-  "guideAddNapStep1": "ที่แท็บ **{tab}** แตะ **{naps}** ใต้คืนล่าสุดของคุณ",
+  "guideAddNapStep1": "ที่หน้า **{tab}** แตะ **{naps}** ใต้คืนล่าสุดของคุณ",
   "guideAddNapStep2": "แตะ **{log}** แอปจะถามสองอย่างคือ **{fell}** แล้วตามด้วย **{woke}** เลือกเวลาทั้งสอง",
   "guideAddNapFoundTitle": "การงีบที่สายรัดตรวจพบ",
   "guideAddNapFoundBody": "การงีบที่สายรัดตรวจพบจะอยู่ในหน้าจอเดียวกัน หากรายการไหนไม่ถูกต้อง ให้แตะ **{notNap}** ข้างรายการนั้น",
@@ -15766,11 +15748,11 @@
   "guideRemoveStep1": "ที่แท็บ **{tab}** แตะการ์ด **{card}** การ์ดนี้จะแสดงเฉพาะเมื่อมีรายการรอคำตอบจากคุณ",
   "guideRemoveStep2": "แตะ **{notNap}** หรือ **{notWorkout}** สำหรับรายการที่ไม่เกิดขึ้นจริง ส่วนที่ไฮไลต์แสดงตัวเลือก",
   "guideRemoveSavedTitle": "บันทึกไปแล้วหรือ",
-  "guideRemoveSavedBody": "เปิดแท็บ **{sleep}** แล้วแตะ **{naps}** แตะ **{notNap}** ที่การงีบที่สายรัดพบ หรือ **{delete}** ที่การงีบที่คุณบันทึกเอง",
+  "guideRemoveSavedBody": "เปิดหน้า **{sleep}** แล้วแตะ **{naps}** แตะ **{notNap}** ที่การงีบที่สายรัดพบ หรือ **{delete}** ที่การงีบที่คุณบันทึกเอง",
   "guideRemoveMissingTitle": "ไม่เห็น \"{card}\" ใช่ไหม",
   "guideRemoveMissingBody": "ที่นี่มีเฉพาะการออกกำลังกายที่รอคำตอบจากคุณ การงีบทั้งที่ตรวจพบและที่บันทึกแล้วอยู่ที่ **{sleep}** > **{naps}** ส่วนการออกกำลังกายที่บันทึกแล้วอยู่ที่ **{activity}** > **{history}**",
   "guideFixTimesTitle": "แก้เวลานอนของคุณได้ที่ไหน",
-  "guideFixTimesStep1": "ที่แท็บ **{tab}** แตะ **{change}** ใต้คืนล่าสุดของคุณ ปุ่มจะเขียนว่า **{set}** จนกว่าคุณจะตั้งเวลาเอง แอปจะถามว่าคุณเข้านอนกี่โมง แล้วลุกจากเตียงกี่โมง",
+  "guideFixTimesStep1": "ที่หน้า **{tab}** แตะ **{change}** ใต้คืนล่าสุดของคุณ ปุ่มจะเขียนว่า **{set}** จนกว่าคุณจะตั้งเวลาเอง แอปจะถามว่าคุณเข้านอนกี่โมง แล้วลุกจากเตียงกี่โมง",
   "guideFixTimesStep2": "หากต้องการยกเลิกการเปลี่ยนแปลง ให้แตะ **{back}** คืนนั้นจะกลับไปเป็นเวลาที่แอปตรวจพบ",
   "guideFixTimesBackTitle": "ไม่เห็น \"{back}\" ใช่ไหม",
   "guideFixTimesAskBody": "ถามเวลาที่คุณเข้านอนก่อน แล้วจึงถามเวลาที่ลุกจากเตียง จากนั้นแอปจะคำนวณคืนนั้นใหม่จากสองเวลานี้",
@@ -15911,10 +15893,9 @@
       }
     }
   },
-  "coachAppleTitle": "Apple Intelligence บน iPhone เครื่องนี้",
-  "coachAppleSub": "ต้องใช้ iOS 26 และเปิด Apple Intelligence ไม่ต้องใช้คีย์",
-  "coachAppleChecking": "กำลังตรวจสอบ Apple Intelligence…",
-  "coachAppleOnNote": "โค้ช สรุป และบันทึกประจำวันจะใช้โมเดลขนาดเล็กของ Apple บนอุปกรณ์ โดยตอบจากข้อมูลสองสัปดาห์ล่าสุดของคุณและบันทึกอะไรแทนคุณไม่ได้ ปิดเมื่อต้องการใช้โมเดลที่ใหญ่กว่า",
+  "coachAppleTitle": "Apple Intelligence",
+  "coachAppleSub": "ทำงานบน iPhone เครื่องนี้ ไม่ต้องใช้คีย์",
+  "coachAppleOnNote": "ดูข้อมูลสองสัปดาห์ล่าสุด บันทึกแทนคุณไม่ได้",
   "coachAppleReady": "พร้อมแล้ว",
   "coachAppleNotEnabled": "เปิด Apple Intelligence ในการตั้งค่าเพื่อใช้โมเดลบนอุปกรณ์",
   "coachAppleNotReady": "โมเดลบนอุปกรณ์ของ Apple ยังดาวน์โหลดไม่เสร็จ ลองอีกครั้งภายหลัง",
@@ -16461,7 +16442,7 @@
   "guideCoachPasteKey": "แตะ **{apiKey}** แล้ววางคีย์ที่คุณสร้างไว้บนเว็บไซต์ของผู้ให้บริการ คีย์มักขึ้นต้นด้วย \"sk-\"",
   "guideCoachOpenRouter": "แตะ **{signIn}** แล้วเข้าสู่ระบบ OpenRouter ในเบราว์เซอร์ที่เปิดขึ้น ถ้าคุณมีคีย์ OpenRouter อยู่แล้ว ให้วางลงใน **{apiKey}** แทน",
   "guideCoachChatgpt": "อ่านข้อกำหนดของ OpenAI แล้วแตะ **{agree}** จากนั้นลงชื่อเข้าใช้ ChatGPT ในเบราว์เซอร์ หากไม่มีหน้าข้อกำหนดขึ้นมา ให้แตะ **{continueButton}** ก่อน เมื่อลงชื่อเข้าใช้แล้วจะกลับมาที่หน้านี้",
-  "guideCoachListModels": "แตะ **{listModels}** เพื่อดึงรายการโมเดลที่คุณใช้ได้ ถ้ามีข้อผิดพลาด ให้ตรวจสอบที่อยู่หรือคีย์ด้านบน หรือถ้าใช้ ChatGPT ให้ตรวจสอบการลงชื่อเข้าใช้",
+  "guideCoachListModels": "แตะ **{listModels}** ถ้าไม่สำเร็จ ให้ตรวจสอบคีย์ ที่อยู่ หรือการลงชื่อเข้าใช้",
   "guideCoachPickModel": "แตะโมเดลที่ต้องการในรายการใต้ **{model}** หรือพิมพ์ชื่อโมเดลให้ตรงลงในช่องก็ได้ โมเดลบนคอมพิวเตอร์ของคุณต้องติดตั้งไว้แล้ว",
   "guideCoachSave": "แตะ **{save}** ตอนนี้โค้ชจะใช้โมเดลนี้",
   "guideCoachAltBody": "ระหว่างที่ยังไม่ได้ตั้งค่าโค้ช **{chip}** ใน **{today}** จะเปิดหน้าจอเดียวกันนี้",
@@ -17396,6 +17377,16 @@
   "activityZoneMinutes": "เวลาใน Zone (นาที)",
   "usualSoFar": "วันนี้จนถึงตอนนี้",
   "healthTrack": "บันทึก",
+  "coachChats": "แชท",
+  "coachSearchChats": "ค้นหาแชท",
+  "coachNoChatMatch": "ไม่พบแชทที่ตรงกัน",
+  "coachLastWeek": "7 วันที่ผ่านมา",
+  "coachChatsKept": "บันทึกไว้ในโทรศัพท์เครื่องนี้ เก็บ 30 แชทล่าสุด",
+  "coachDeleteAllChats": "ลบแชททั้งหมด",
+  "coachContinue": "ต่อจากเดิม",
+  "coachStop": "หยุด",
+  "coachCopy": "คัดลอก",
+  "coachDeleteThisChat": "ลบแชทนี้หรือไม่",
   "shellSessionRunning": "กำลังออกกำลังกาย",
   "shellSessionFinish": "กำลังออกกำลังกาย แตะเพื่อจบ",
   "wrapTitle": "ปี {year} ของคุณ",
@@ -17539,6 +17530,7 @@
   "wrapCountIn": "{n, plural, other{{kind, select, run{ครั้งที่วิ่ง\nใน {span}} ride{ครั้งที่ปั่นจักรยาน\nใน {span}} swim{ครั้งที่ว่ายน้ำ\nใน {span}} walk{ครั้งที่เดิน\nใน {span}} dog{ครั้งที่พาหมาเดินเล่น\nใน {span}} other{ครั้งที่ออกกำลังกาย\nใน {span}}}}}",
   "wrapYearHead": "{x} ปี {year}",
   "homeRecoveryOf100": "จาก 100",
+  "coachOpening": "คุณอยากรู้อะไร?",
   "infoAbout": "ข้อมูล: {title}",
   "healthWithinUsual": "{n} จาก {total} ค่าอยู่ในช่วงปกติของคุณ",
   "healthStayAwakeShort": "สั่นเมื่ออัตราการเต้นของหัวใจลดลง ห้ามใช้ขณะขับรถ",

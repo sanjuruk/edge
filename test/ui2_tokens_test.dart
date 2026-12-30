@@ -225,7 +225,8 @@ const _notComponents = {
   // Compare two days: a pushed screen that loads two stored days through the
   // repository, so a gallery case would need a database.
   'CompareDays',
-  // shell and routing
+  // shell and routing. The glass bar is the phone's own tab bar, which a test
+  // can't draw; app_shell_glass_test.dart checks what is sent to it.
   'AppShell', 'GlassTabBar', 'Domain', 'GalleryScreen',
   // The streak screen: a pushed page around StreakSheetBody, which the
   // gallery holds (streak_gallery_screens.dart); pumped by
@@ -361,13 +362,8 @@ const _notComponents = {
   // band_gestures_test.dart, at a real phone width, in both the has-native and
   // the native-unreachable state.
   'BandGestures', 'BandGesturesView',
-  // FULL-BLEED, so it is a screen element rather than a component: it takes
-  // the whole window width back off its parent's padding via OverflowBox. The
-  // gallery lays every case out in a ~179 logical-px cell, which is narrower
-  // than the card's own copy needs — a golden of it there photographs the
-  // fixture squeezing it, not the card. Covered instead by
-  // `start_session_card_test.dart`, which renders it at a real phone width and
-  // asserts the copy is not truncated and nothing overflows.
+  // Wider than the gallery's ~179 logical-px cell. Covered instead by
+  // `start_session_card_test.dart`, at a real phone width.
   'StartCard',
   // The skeleton overlay (lib/ui2/skeleton). Its gallery cases wait for the Help
   // list (gallery.dart is not edited in phases 1-2); until then
@@ -419,6 +415,9 @@ const _notComponents = {
   // 120 s network call and the keychain. `CoachFigure` — the part a gallery can
   // actually hold — IS in it.
   'CoachScreen', 'CoachSetup', 'AiBriefingScreen',
+  // Its chats sheet: a drag sheet over a live read, with a search field. The
+  // rows it lists are `CoachChatList`, which IS in it.
+  'CoachChatsSheet',
   // The two day-scoped Scaffold routes: each resolves a day, then reads the
   // bundle plus three or four stores to fill it. Their BODIES are what a
   // gallery can hold and both are in it as cases — `timeline_day`,

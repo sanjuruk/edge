@@ -4323,7 +4323,7 @@
   "@nutritionRemoveWater": {
     "description": "Nutrition Today tab: semantic label on the water minus-step button"
   },
-  "coachApiFormatHelp": "Choose the API your endpoint supports. Responses supports OpenAI reasoning with tools.",
+  "coachApiFormatHelp": "Change it only if your provider asks for it.",
   "@coachApiFormatHelp": {
     "description": "Coach AI settings: helper text under the provider API format dropdown (Responses / Chat Completions are API names, keep untranslated)"
   },
@@ -4393,7 +4393,7 @@
   "@coachInputHint": {
     "description": "Coach screen: placeholder text in the empty chat input field"
   },
-  "coachIntroBody": "Ask about anything the app measures, and it can log food, water, workouts, doses and how you felt — always asking first.",
+  "coachIntroBody": "Ask about your numbers, or log something. It asks before it saves.",
   "@coachIntroBody": {
     "description": "Coach screen: intro paragraph shown in the empty-chat welcome card"
   },
@@ -4418,17 +4418,13 @@
   "@coachListModels": {
     "description": "Coach AI settings: button label to fetch the list of available models"
   },
-  "coachLocalDataNote": "Your questions and the rows the coach reads stay on your own machine, unless Ollama or LM Studio is running a cloud model there.",
+  "coachLocalDataNote": "Your questions and data stay on your own computer, unless Ollama or LM Studio runs a cloud model there.",
   "@coachLocalDataNote": {
     "description": "Coach AI settings: privacy note shown when a local provider is selected"
   },
   "coachLocalSub": "On this network.",
   "@coachLocalSub": {
     "description": "Coach AI settings: subtitle shown under local provider presets (Ollama, LM Studio)"
-  },
-  "coachMenuSemantic": "Chats and AI settings",
-  "@coachMenuSemantic": {
-    "description": "Coach screen: semantic label on the top-right menu button (chats and AI settings)"
   },
   "coachModelHint": "search, or type an id",
   "@coachModelHint": {
@@ -4492,10 +4488,6 @@
   "@coachNotSetUpTitle": {
     "description": "Coach screen: title shown when the coach has not been set up"
   },
-  "coachPastChats": "Past chats",
-  "@coachPastChats": {
-    "description": "Coach screen: all-caps section header above the list of past chat sessions"
-  },
   "coachPickModelFirst": "Pick or type a model first.",
   "@coachPickModelFirst": {
     "description": "Coach AI settings: validation message when saving without a chosen model"
@@ -4511,10 +4503,6 @@
   "coachSendLabel": "Send",
   "@coachSendLabel": {
     "description": "Coach screen: semantic label on the send-message button"
-  },
-  "coachSetupNavSub": "Bring your own model",
-  "@coachSetupNavSub": {
-    "description": "Coach AI settings: nav bar subtitle"
   },
   "coachSetupNavTitle": "AI settings",
   "@coachSetupNavTitle": {
@@ -4572,6 +4560,10 @@
         "type": "String"
       }
     }
+  },
+  "coachStarterTrain": "Should I train hard today?",
+  "@coachStarterTrain": {
+    "description": "Coach screen: a question to start from."
   },
   "readinessDetailWeights": "Weights",
   "@readinessDetailWeights": {
@@ -4636,6 +4628,8 @@
   "@dataExportLeftOut": {
     "description": "Under the export choices: what no export contains"
   },
+  "coachStarterTraining": "How was my training this week?",
+  "@coachStarterTraining": {"description": "A question the user sends to the AI coach, in the first person."},
   "askCoachMetric": "{metric}: how does this compare with my usual?",
   "@askCoachMetric": {"description": "A question the user sends to the AI coach about one number, e.g. Resting heart rate.", "placeholders": {"metric": {"type": "String"}}},
   "supplementNothingCountedSteps": "Nothing counted steps this day.",
@@ -4673,10 +4667,6 @@
   "coachTryAgainFix": "Try again",
   "@coachTryAgainFix": {
     "description": "Coach screen: retry button when the saved API key could not be read"
-  },
-  "coachTryAsking": "Try asking",
-  "@coachTryAsking": {
-    "description": "Coach screen: section header above the list of example starter prompts"
   },
   "coachUntitledChat": "Untitled chat",
   "@coachUntitledChat": {
@@ -7380,10 +7370,6 @@
   "homeConnectingBody": "Hang on — this usually takes a few seconds.",
   "@homeConnectingBody": {
     "description": "Body shown right after tapping Sync the band, before any record has arrived yet."
-  },
-  "homeAskCoach": "Ask the coach",
-  "@homeAskCoach": {
-    "description": "Semantic label for the button that opens the AI coach on Home."
   },
   "homeProfileSettings": "Profile and settings",
   "@homeProfileSettings": {
@@ -13023,7 +13009,7 @@
   "@supplementADoseIsDue1543e3": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementALocalModelCanTake62d4a8": "A local model can take a while to load before its first reply. Default is 5 minutes (300s). Cloud providers always use 2 minutes.",
+  "supplementALocalModelCanTake62d4a8": "A local model can be slow to start.",
   "@supplementALocalModelCanTake62d4a8": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
@@ -16716,13 +16702,13 @@
   "@guideAlarmTitle": {
     "description": "Title of the navigation guide for the weekly alarm schedule."
   },
-  "guideAlarmStep1": "On the **{tab}** tab, scroll down to **{section}** and tap **{row}**.",
+  "guideAlarmStep1": "On the **{tab}** screen, scroll down to **{section}** and tap **{row}**.",
   "@guideAlarmStep1": {
-    "description": "Step 1 caption. Words between ** ** are bold and must be the in-app labels, passed in: {tab} is the Sleep tab name, {section} the \"Alarm and body clock\" heading, {row} the Alarm row.",
+    "description": "Step 1 caption. Words between ** ** are bold and must be the in-app labels, passed in: {tab} is the Sleep screen name, {section} the \"Alarm and body clock\" heading, {row} the Alarm row.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "section": {
         "type": "String",
@@ -16784,13 +16770,13 @@
   "@guideAddNapTitle": {
     "description": "Title of the navigation guide for adding a nap by hand."
   },
-  "guideAddNapStep1": "On the **{tab}** tab, tap **{naps}** under your last night.",
+  "guideAddNapStep1": "On the **{tab}** screen, tap **{naps}** under your last night.",
   "@guideAddNapStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep tab name, {naps} the Naps button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep screen name, {naps} the Naps button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -16882,13 +16868,13 @@
   "@guideRemoveSavedTitle": {
     "description": "Footer card title: the nap or workout was already accepted earlier."
   },
-  "guideRemoveSavedBody": "Open the **{sleep}** tab and tap **{naps}**. Tap **{notNap}** on a nap the band found, or **{delete}** on one you logged yourself.",
+  "guideRemoveSavedBody": "Open the **{sleep}** screen and tap **{naps}**. Tap **{notNap}** on a nap the band found, or **{delete}** on one you logged yourself.",
   "@guideRemoveSavedBody": {
     "description": "Footer card body. Bold words are in-app labels.",
     "placeholders": {
       "sleep": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -16940,13 +16926,13 @@
   "@guideFixTimesTitle": {
     "description": "Title of the navigation guide for correcting when a night started and ended."
   },
-  "guideFixTimesStep1": "On the **{tab}** tab, tap **{change}** under your last night. It reads **{set}** until you have set the times yourself. You are asked when you went to bed, then when you got up.",
+  "guideFixTimesStep1": "On the **{tab}** screen, tap **{change}** under your last night. It reads **{set}** until you have set the times yourself. You are asked when you went to bed, then when you got up.",
   "@guideFixTimesStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep tab, {change} and {set} the two texts of the same button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep screen, {change} and {set} the two texts of the same button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "change": {
         "type": "String",
@@ -17289,19 +17275,15 @@
       }
     }
   },
-  "coachAppleTitle": "Apple Intelligence on this iPhone",
+  "coachAppleTitle": "Apple Intelligence",
   "@coachAppleTitle": {
     "description": "Coach, AI settings: Apple's on-device model (Foundation Models) option."
   },
-  "coachAppleSub": "Needs iOS 26 and Apple Intelligence turned on. No key needed.",
+  "coachAppleSub": "Runs on this iPhone. No key.",
   "@coachAppleSub": {
     "description": "Coach, AI settings: Apple's on-device model (Foundation Models) option."
   },
-  "coachAppleChecking": "Checking Apple Intelligence…",
-  "@coachAppleChecking": {
-    "description": "Coach, AI settings: Apple's on-device model (Foundation Models) option."
-  },
-  "coachAppleOnNote": "The coach, briefings and journal now use Apple’s small on-device model. It answers from your last two weeks and can’t log things for you; switch it off to use a bigger model instead.",
+  "coachAppleOnNote": "Sees your last two weeks. Can’t log for you.",
   "@coachAppleOnNote": {
     "description": "Coach, AI settings: Apple's on-device model (Foundation Models) option."
   },
@@ -18417,7 +18399,7 @@
       }
     }
   },
-  "guideCoachListModels": "Tap **{listModels}** to fetch the models you can use. If an error shows, check the address or key above, or with ChatGPT, your sign-in.",
+  "guideCoachListModels": "Tap **{listModels}**. If it fails, check your key, address or sign-in.",
   "@guideCoachListModels": {
     "description": "AI coach guide step. {listModels} is the button that lists models.",
     "placeholders": {
@@ -20535,6 +20517,10 @@
   "@homeRecoveryOf100": {
     "description": "Under the recovery ring: the scale the score is on, beside \"of 21\" for strain."
   },
+  "coachOpening": "What do you want to know?",
+  "@coachOpening": {
+    "description": "Heading of an empty coach conversation, above questions to tap."
+  },
   "infoAbout": "About: {title}",
   "@infoAbout": {
     "description": "Spoken label of an info button. title is what it explains.",
@@ -20753,6 +20739,46 @@
   "healthTrack": "Track",
   "@healthTrack": {
     "description": "Heading on Health over the things the user logs."
+  },
+  "coachChats": "Chats",
+  "@coachChats": {
+    "description": "The coach's saved conversations: the sheet's title and the button that opens it."
+  },
+  "coachSearchChats": "Search chats",
+  "@coachSearchChats": {
+    "description": "Hint in the search field over the saved conversations."
+  },
+  "coachNoChatMatch": "No chat matches.",
+  "@coachNoChatMatch": {
+    "description": "No saved conversation matches the search."
+  },
+  "coachLastWeek": "Last 7 days",
+  "@coachLastWeek": {
+    "description": "Heading over conversations from the seven days before yesterday."
+  },
+  "coachChatsKept": "Saved on this phone. The newest 30 are kept.",
+  "@coachChatsKept": {
+    "description": "Under the saved conversations: where they are and how many are kept."
+  },
+  "coachDeleteAllChats": "Delete all chats",
+  "@coachDeleteAllChats": {
+    "description": "Button, and the question it asks, for deleting every saved conversation."
+  },
+  "coachContinue": "Continue",
+  "@coachContinue": {
+    "description": "Row on the coach's opening page that reopens the last conversation."
+  },
+  "coachStop": "Stop",
+  "@coachStop": {
+    "description": "Stops waiting for the coach's answer."
+  },
+  "coachCopy": "Copy",
+  "@coachCopy": {
+    "description": "Copies the coach's answer."
+  },
+  "coachDeleteThisChat": "Delete this chat?",
+  "@coachDeleteThisChat": {
+    "description": "Title of the question before one saved conversation is deleted."
   },
   "shellSessionRunning": "Session running",
   "@shellSessionRunning": {

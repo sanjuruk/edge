@@ -17,7 +17,7 @@ legacy lib/ui2/profile/phone_import.dart _PhoneImportState.build CircularProgres
 legacy lib/ui2/profile/step_calibration.dart _StepCalibrationScreenState._running LinearProgressIndicator 40fd62a09fd2
 legacy lib/ui2/profile/voice_cues_screen.dart _VoiceCuesScreenState.build CircularProgressIndicator 2e38e77b22c3
 legacy lib/ui2/profile/wearable_numbers.dart _DeviceUseSwitchState.build CircularProgressIndicator bc07acba483b
-legacy lib/ui2/screens/coach.dart _CoachScreenState._build CircularProgressIndicator 364a9eda7481
+legacy lib/ui2/screens/coach.dart _CoachScreenState._working CircularProgressIndicator 364a9eda7481
 legacy lib/ui2/screens/detected_activities.dart _DetectedActivitiesScreenState._build CircularProgressIndicator 2e38e77b22c3
 legacy lib/ui2/screens/ecg.dart EcgCaptureBody.build CircularProgressIndicator 2e38e77b22c3
 legacy lib/ui2/screens/ecg.dart EcgCaptureBody.build LinearProgressIndicator 024b44cfc0c1

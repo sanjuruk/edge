@@ -23,6 +23,7 @@ import '../../data/db.dart';
 import '../../l10n/display_text.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../coach/coach_actions.dart' show coachWorkoutType;
 import '../../coach/coach_apple.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
@@ -37,6 +38,7 @@ import '../../coach/coach_config.dart';
 import '../../coach/coach_engine.dart';
 import '../../coach/coach_prompt.dart' show kCoachNotesMaxChars;
 import '../../state/prefs.dart';
+import '../../theme/theme_switcher.dart' show themedRoute;
 import '../../state/app_state.dart';
 import '../ui2.dart';
 import 'ai_briefing.dart';
@@ -44,11 +46,11 @@ import '../../integrations/oauth_loopback.dart';
 import '../../integrations/openrouter.dart';
 import '../guides/guide_runner.dart' show GuideRunner;
 import '../../state/vitals_only.dart';
-import '../../theme/theme_switcher.dart' show themedRoute;
+import '../profile/profile.dart' show SetRow;
+import 'coach_chats.dart';
 import 'coach_figures.dart';
 import 'detail_load.dart';
 import 'home_screen.dart' show go, pad, repoOf;
-import 'metric_detail.dart' show detailLinkRow;
 import 'journal_compose.dart' show OsTextField;
 
 /// The coach's accent. Not a domain colour: the coach reads across all five.
@@ -57,8 +59,7 @@ const Color kCoachAccent = C.purple;
 /// Whether the coach has a model behind it — false when there is no
 /// [CoachConfig] above us, which is every golden.
 ///
-/// The coach's button shows either way: with no model it opens the setup, so a
-/// new user can find out there is a coach. [keyUnreadable] counts as configured: the key IS saved, this
+/// [keyUnreadable] counts as configured: the key IS saved, this
 /// process just could not read it through a locked keychain, and hiding the
 /// button there would tell a configured user their coach had vanished.
 bool coachReady(BuildContext c) {
@@ -84,38 +85,73 @@ bool coachReadyNow(BuildContext c) {
   }
 }
 
-/// Opens the coach, asking [ask] straight away when there is one. With no model
-/// behind it yet, the setup opens instead.
-void openCoach(BuildContext c, {String? ask}) => go(
-    c,
-    coachReadyNow(c)
-        ? CoachScreen(initialMessage: ask, startNewSession: ask != null)
-        : CoachSetup(ask: ask));
+/// Opens the coach, asking [ask] straight away when there is one. [from] is the
+/// tab the Ask button was pressed on: the field is ready to type in, over
+/// questions that fit that tab.
+///
+/// With no model behind it yet the setup opens instead, and the coach after it
+/// once there is one.
+Future<void> openCoach(BuildContext c, {String? ask, ShellDomain? from}) async {
+  if (!coachReadyNow(c)) {
+    if (ask != null) return go(c, CoachSetup(ask: ask));
+    await Navigator.of(c).push<void>(
+        themedRoute((_) => const CoachSetup(), name: 'CoachSetup'));
+    if (!c.mounted || !coachReadyNow(c)) return;
+  }
+  go(c,
+      CoachScreen(initialMessage: ask, startNewSession: ask != null, from: from));
+}
 
-/// What the coach's round button is called: with no model yet, its tap opens
-/// the setup.
+/// What the Ask button is called: with no model yet, its tap opens the setup.
 String askLabel(BuildContext c) {
   final l = AppLocalizations.of(c);
   return coachReady(c)
-      ? (l?.homeAskCoach ?? 'Ask the coach')
-      : (l?.homeCoachSetUpChip ?? 'Set up the coach');
+      ? l?.coachAskLabel ?? 'Ask the coach'
+      : l?.homeCoachSetUpChip ?? 'Set up the coach';
 }
 
-/// A question about the screen it sits on, sent to the coach on tap.
+/// One question to ask the coach, as a button that sends it.
+class AskChip extends StatelessWidget {
+  final String question;
+  final VoidCallback? onTap;
+  const AskChip(this.question, {super.key, this.onTap});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
+        decoration:
+            BoxDecoration(color: p.card, borderRadius: R.rPill),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(LucideIcons.sparkle, size: 15, color: p.on(kCoachAccent)),
+          const SizedBox(width: S.x2),
+          Flexible(
+              child: Text(question, style: F.cap.copyWith(color: p.ink))),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A question about the screen it sits on, sent to the coach on tap. Nothing
+/// until the coach is set up: Today is where setting it up is offered.
 class AskCoachRow extends StatelessWidget {
   final String question;
   const AskCoachRow(this.question, {super.key});
 
   @override
-  Widget build(BuildContext c) => Padding(
-        padding: const EdgeInsets.only(top: S.x3),
-        child: detailLinkRow(
-            c,
-            LucideIcons.sparkles,
-            AppLocalizations.of(c)?.homeAskCoach ?? 'Ask the coach',
-            question,
-            () => openCoach(c, ask: question)),
-      );
+  Widget build(BuildContext c) => coachReady(c)
+      ? Padding(
+          padding: const EdgeInsets.only(top: S.x3),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AskChip(question, onTap: () => openCoach(c, ask: question)),
+          ),
+        )
+      : const SizedBox.shrink();
 }
 
 /// What the Profile row should say under "AI coach", or null when there is no
@@ -146,10 +182,14 @@ class CoachScreen extends StatefulWidget {
   final String? initialMessage;
   final bool startNewSession;
 
+  /// The tab the Ask button was pressed on, or null from anywhere else.
+  final ShellDomain? from;
+
   const CoachScreen({
     super.key,
     this.initialMessage,
     this.startNewSession = false,
+    this.from,
   });
 
   @override
@@ -162,36 +202,99 @@ class _CoachScreenState extends State<CoachScreen> {
   CoachEngine? get _engine => _restore.last;
   final List<CoachItem> _items = [];
   final _input = TextEditingController();
+  final _field = FocusNode();
   final _scroll = ScrollController();
+
+  /// Nothing may be sent, opened or deleted: a reply is coming in, or the open
+  /// chat is being swapped.
   bool _busy = false;
+
+  /// A reply is coming in, and can be stopped.
+  bool _replying = false;
+
+  /// The answer copied last, for its tick.
+  CoachItem? _copied;
+
   String? _status;
   // One widget per transcript item, so status ticks do not re-parse old bubbles.
   final Map<CoachItem, Widget> _bubbles = Map.identity();
 
-  static List<String> _starters(BuildContext c) {
+  /// The last chat, offered on the opening page when it is too old to resume.
+  CoachSessionMeta? _last;
+
+  /// Nothing is scored on this phone yet: a question about it has no answer.
+  bool _noDays = false;
+
+  /// Three questions to start from, for the tab the coach was opened on: as
+  /// many as fit above the keyboard. Then the ones that write.
+  (List<(IconData, Color, String)>, List<(IconData, Color, String)>) _starters(
+      BuildContext c) {
     final l = AppLocalizations.of(c);
+    final recovery = (
+      LucideIcons.batteryCharging,
+      C.green,
+      l?.coachStarterRecovery ?? 'How recovered am I today, and why?'
+    );
+    final vitals = (
+      LucideIcons.heartPulse,
+      C.red,
+      l?.coachStarterVitals ??
+          'How do my resting HR and HRV compare with my usual?'
+    );
+    final sleep = (
+      LucideIcons.moon,
+      C.blue,
+      l?.coachStarterSleep ?? 'How has my sleep been this week?'
+    );
+    // Settings › Vitals only: nothing here asks after a score the model would
+    // then have to refuse.
+    final vitalsOnly = VitalsOnlyMode.instance.on;
     // Apple's on-device model answers from the last two weeks and cannot
     // chart or log, so it is offered only the questions it can answer.
-    // Settings › Vitals only: the opener asks after the readings, not a score
-    // the model would then have to refuse.
-    final first = VitalsOnlyMode.instance.on
-        ? (l?.coachStarterVitals ??
-            'How do my resting HR and HRV compare with my usual?')
-        : (l?.coachStarterRecovery ?? 'How recovered am I today, and why?');
     if (c.watch<CoachConfig>().usesApple) {
-      return [
-        first,
-        l?.coachStarterSleep ?? 'How has my sleep been this week?',
-      ];
+      return ([vitalsOnly ? vitals : recovery, sleep], const []);
     }
-    return [
-      first,
-      l?.coachStarterHrvChart ?? 'Chart my HRV over the last month',
-      l?.coachStarterSleep ?? 'How has my sleep been this week?',
-      l?.coachStarterAteYesterday ?? 'What did I eat yesterday?',
-      l?.coachStarterLogWater ?? 'Log 500 ml of water for today',
-      l?.coachStarterLogRun ?? 'I ran for 40 minutes this morning — log it',
-    ];
+    final chart = (
+      LucideIcons.chartLine,
+      C.blue,
+      l?.coachStarterHrvChart ?? 'Chart my HRV over the last month'
+    );
+    final train = (
+      LucideIcons.zap,
+      C.orange,
+      l?.coachStarterTrain ?? 'Should I train hard today?'
+    );
+    final trained = (
+      LucideIcons.dumbbell,
+      C.purple,
+      l?.coachStarterTraining ?? 'How was my training this week?'
+    );
+    final ate = (
+      LucideIcons.utensils,
+      C.orange,
+      l?.coachStarterAteYesterday ?? 'What did I eat yesterday?'
+    );
+    return (
+      switch (widget.from) {
+        ShellDomain.activity when vitalsOnly => [trained, vitals, sleep],
+        ShellDomain.activity => [train, trained, recovery],
+        ShellDomain.health => [vitals, chart, sleep],
+        _ when vitalsOnly => [vitals, sleep, ate],
+        _ => [recovery, sleep, train],
+      },
+      [
+        (
+          LucideIcons.droplet,
+          C.sky,
+          l?.coachStarterLogWater ?? 'Log 500 ml of water for today'
+        ),
+        (
+          LucideIcons.dumbbell,
+          C.purple,
+          l?.coachStarterLogRun ?? 'I ran for 40 minutes this morning — log it'
+        ),
+      ],
+    );
   }
 
   @override
@@ -228,7 +331,7 @@ class _CoachScreenState extends State<CoachScreen> {
         },
       );
       try {
-        await engine.restore();
+        _last = await engine.restore(within: CoachEngine.resumeWithin);
         if (!mounted) {
           engine.dispose();
           return null;
@@ -245,10 +348,27 @@ class _CoachScreenState extends State<CoachScreen> {
     if (outcome is! RefreshLoaded || !mounted || engine == null) return;
     _items.addAll(engine.transcript);
     _scrollDown();
+    // Opened to ask, with nothing to read first: the keyboard is up.
+    if (widget.from != null && _items.isEmpty) _field.requestFocus();
+    unawaited(_readDays());
     final first = widget.initialMessage;
     if (first != null && first.trim().isNotEmpty && !_sentInitial) {
       _sentInitial = true;
       await _send(first);
+    }
+  }
+
+  /// Not waited for: right after a start the database can be busy for many
+  /// seconds, and asking does not need the answer.
+  Future<void> _readDays() async {
+    try {
+      final none = (await repoOf(context)!.availableDays()).isEmpty;
+      if (!mounted || !none) return;
+      setState(() => _noDays = true);
+      // The page now has something to read in place of the questions.
+      if (_items.isEmpty && _input.text.isEmpty) _field.unfocus();
+    } catch (_) {
+      // Unknown is not empty: the questions stay.
     }
   }
 
@@ -257,6 +377,7 @@ class _CoachScreenState extends State<CoachScreen> {
   @override
   void dispose() {
     _input.dispose();
+    _field.dispose();
     _scroll.dispose();
     // Not `_engine?.dispose()`: a `send` can still be in flight (a local
     // model's first response can take minutes), and closing the shared HTTP
@@ -274,7 +395,10 @@ class _CoachScreenState extends State<CoachScreen> {
     final engine = _engine;
     if (t.isEmpty || _busy || engine == null) return;
     _input.clear();
-    setState(() => _busy = true);
+    setState(() {
+      _busy = _replying = true;
+      _last = null;
+    });
     // Read before the await: `send` can outlive this screen.
     final app = context.read<AppState>();
     var wrote = false;
@@ -319,7 +443,7 @@ class _CoachScreenState extends State<CoachScreen> {
       } finally {
         if (mounted) {
           setState(() {
-            _busy = false;
+            _busy = _replying = false;
             _status = null;
           });
         }
@@ -333,6 +457,28 @@ class _CoachScreenState extends State<CoachScreen> {
       }
       _scrollDown();
     }
+  }
+
+  /// Asks the last question again after it failed, was stopped, or was left
+  /// unanswered when the app closed.
+  void _again() {
+    final asked = _items.lastIndexWhere((i) => i.kind == CoachItemKind.user);
+    if (_busy || asked < 0) return;
+    final text = _items[asked].text ?? '';
+    setState(() {
+      if (_engine?.takeBackUnanswered() ?? false) {
+        _items.removeRange(asked, _items.length);
+      } else {
+        _items.removeWhere((i) => i.kind == CoachItemKind.error);
+      }
+    });
+    _send(text);
+  }
+
+  Future<void> _copy(CoachItem item) async {
+    await Clipboard.setData(ClipboardData(text: item.text ?? ''));
+    tick();
+    if (mounted) setState(() => _copied = item);
   }
 
   /// THE write gate. Every action tool routes through here, and the dialog
@@ -365,10 +511,13 @@ class _CoachScreenState extends State<CoachScreen> {
   void _newChat() {
     if (_busy) return;
     _engine?.newSession();
+    tick();
     setState(() {
+      _last = null;
       _bubbles.clear();
       _items.clear();
     });
+    if (!_noDays) _field.requestFocus();
   }
 
   // Opening or deleting a chat swaps the engine's open chat, so the composer
@@ -389,6 +538,7 @@ class _CoachScreenState extends State<CoachScreen> {
     await _sessionChange(() => engine.openSession(id));
     if (!mounted) return;
     setState(() {
+      _last = null;
       _bubbles.clear();
       _items
         ..clear()
@@ -410,138 +560,74 @@ class _CoachScreenState extends State<CoachScreen> {
     });
   }
 
-  Future<void> _menu() async {
+  /// The chats, over the conversation.
+  ///
+  /// While a reply is coming in, the open chat stays put: the running send
+  /// keeps writing into the engine's working chat, so starting, opening or
+  /// deleting one under it would put the reply's tail in the wrong chat or
+  /// save a deleted one back. The sheet doesn't rebuild with this screen, so
+  /// it reads this snapshot and stays locked until it is reopened, even if the
+  /// reply finishes meanwhile. The handlers re-check `_busy` regardless.
+  ///
+  /// NO "AI settings" ROW. Choosing the model is a setting and settings live
+  /// in Profile. The only way into the form from here is the not-set-up card
+  /// in [_body], which is a recovery state rather than a settings entry.
+  Future<void> _chats() async {
     final engine = _engine;
-    final p = P.of(context);
-    final l = AppLocalizations.of(context);
-    // While a reply is coming in, the open chat stays put: the running send
-    // keeps writing into the engine's working chat, so starting, opening or
-    // deleting one under it would put the reply's tail in the wrong chat or
-    // save a deleted one back. The sheet doesn't rebuild with this screen, so
-    // the rows read this snapshot and stay disabled until it is reopened, even
-    // if the reply finishes meanwhile. The handlers re-check `_busy` regardless.
-    final locked = _busy || engine == null;
-    void readSessions(LoadCause cause) {
-      if (engine == null || !mounted) return;
+    if (engine == null) return;
+    final locked = _busy;
+    void read(LoadCause cause) {
+      if (!mounted) return;
       final about = About.undated(_sessions.key, [engine.storageKey]);
       _sessions.refresh(about, cause, engine.listSessions, (_) => about);
     }
-    readSessions(LoadCause.initial);
-    await showModalBottomSheet<void>(
-      context: context,
-      sheetAnimationStyle: sheetMotion(context),
-      backgroundColor: p.card,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheet) => SafeArea(
-        child: ShownScope(
-          source: _sessions,
-          builder: (sheet) => ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x4),
-            children: [
-              _MenuRow(
-                LucideIcons.plus,
-                l?.coachNewChat ?? 'New chat',
-                onTap: locked
-                    ? null
-                    : () {
-                        Navigator.of(sheet).pop();
-                        _newChat();
-                      },
-              ),
-              // NO "AI settings" ROW. Choosing the model is a setting and
-              // settings live in Profile — [CoachSetup] is pushed from there
-              // now. Two doors onto one form is how a setting ends up with two
-              // different states in a user's head, and this screen is where
-              // you talk to the thing, not where you configure it. The only
-              // way into the form from here is the not-set-up card in [_body],
-              // which is a recovery state rather than a settings entry.
-              _MenuRow(
-                LucideIcons.fileText,
-                l?.coachBriefingMenuTitle ?? 'Briefing, and what was sent',
-                sub: l?.coachBriefingNumbersSub ?? 'The numbers each briefing was written from',
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  go(
-                    context,
-                    AiBriefingScreen(
-                      period: currentBriefingPeriod(DateTime.now()),
-                    ),
-                  );
-                },
-              ),
-              if (engine != null) ...[
-                const SizedBox(height: S.x4),
-                Text(
-                  l?.coachPastChats ?? 'Past chats',
-                  style: F.head.copyWith(color: p.ink),
-                ),
-                const SizedBox(height: S.x2),
-                if (Shown.failed(sheet, _sessions.key))
-                  _readFailed(sheet, () => readSessions(LoadCause.retry))
-                else
-                  // Held, the chats last listed are the placeholder rows.
-                  detailRegion<List<CoachSessionMeta>>(sheet, _sessions.key,
-                      value: Shown.data<List<CoachSessionMeta>>(
-                          sheet, _sessions.key),
-                      shape: () => _sessions.last ?? const [],
-                      body: (list) => Builder(builder: (c) {
-                    if (list.isEmpty) {
-                      // Held, nothing has said this is the first conversation.
-                      return Text(
-                        Shown.placeholder(sheet, _sessions.key)
-                            ? ''
-                            : l?.coachNoChatsYet ??
-                                'Nothing yet — this is your first conversation.',
-                        style: F.cap.copyWith(color: p.ink3),
-                      );
-                    }
-                    return CoachChatList(
-                      sessions: list, // the store keeps 30
-                      locked: locked,
-                      onOpen: (id) {
-                        if (_busy) return;
-                        Navigator.of(sheet).pop();
-                        _openSession(id);
-                      },
-                      onDelete: (id) async {
-                        if (_busy) return;
-                        final title = list
-                            .firstWhere((s) => s.id == id, orElse: () => list.first)
-                            .title;
-                        final ok = await askFirst(
-                          sheet,
-                          title: l?.coachDeleteChat(title.isEmpty
-                                  ? (l.coachUntitledChat)
-                                  : title) ??
-                              'Delete $title',
-                          yes: l?.coachDeleteIt ?? 'Delete it',
-                          destructive: true,
-                        );
-                        if (ok != true || _busy || !mounted) return;
-                        final wasOpen = id == engine.sessionId;
-                        await _sessionChange(() => engine.deleteSession(id));
-                        if (sheet.mounted && mounted) {
-                          // Asked for, so it masks the kept list, which still
-                          // holds the deleted chat: not drawn or tapped again.
-                          readSessions(LoadCause.retry);
-                        }
-                        if (wasOpen && mounted) {
-                          setState(() {
-                            _bubbles.clear();
-                            _items.clear();
-                          });
-                        }
-                      },
-                    );
-                  })),
-              ],
-            ],
-          ),
-        ),
+
+    read(LoadCause.initial);
+    await showPageSheet<void>(
+      context,
+      handle: true,
+      builder: (sheet) => CoachChatsSheet(
+        chats: _sessions,
+        onRetry: () => read(LoadCause.retry),
+        locked: locked,
+        current: engine.sessionId,
+        onNew: locked
+            ? null
+            : () {
+                Navigator.of(sheet).pop();
+                _newChat();
+              },
+        onOpen: (id) {
+          if (_busy) return;
+          tick();
+          Navigator.of(sheet).pop();
+          _openSession(id);
+        },
+        onDelete: (id) => _forget(id, () => engine.deleteSession(id)),
+        onDeleteAll: () => _forget(null, engine.deleteAllSessions),
+        onBriefing: () {
+          Navigator.of(sheet).pop();
+          go(context,
+              AiBriefingScreen(period: currentBriefingPeriod(DateTime.now())));
+        },
       ),
     );
+  }
+
+  /// Runs [delete] for the chat [id], or for every chat when null, and clears
+  /// the page when the open one was among them.
+  Future<void> _forget(String? id, Future<void> Function() delete) async {
+    if (_busy) return;
+    final open = id == null || id == _engine?.sessionId;
+    await _sessionChange(delete);
+    if (!mounted) return;
+    setState(() {
+      if (id == null || id == _last?.id) _last = null;
+      if (open) {
+        _bubbles.clear();
+        _items.clear();
+      }
+    });
   }
 
   Widget _readFailed(BuildContext c, VoidCallback retry) {
@@ -576,11 +662,25 @@ class _CoachScreenState extends State<CoachScreen> {
                         ? '${cfg.model} · ${uiText(c, 'Using ChatGPT plan')}'
                         : cfg.model)
                     : (l?.coachNotSetUp ?? 'Not set up'),
-                trailing: Pressable(
-                  semanticLabel: l?.coachMenuSemantic ?? 'Chats and AI settings',
-                  onTap: _menu,
-                  child: Icon(LucideIcons.ellipsis, size: 22, color: p.ink),
-                ),
+                trailingWidth: S.tap * 2,
+                trailing: _engine == null
+                    ? null
+                    : Row(mainAxisSize: MainAxisSize.min, children: [
+                        Pressable(
+                          semanticLabel: l?.coachChats ?? 'Chats',
+                          onTap: _chats,
+                          child: Icon(LucideIcons.history,
+                              size: 21, color: p.ink),
+                        ),
+                        Pressable(
+                          semanticLabel: l?.coachNewChat ?? 'New chat',
+                          onTap: _busy || _items.isEmpty ? null : _newChat,
+                          child: Icon(LucideIcons.squarePen,
+                              size: 20,
+                              color:
+                                  _busy || _items.isEmpty ? p.ink3 : p.ink),
+                        ),
+                      ]),
               ),
             ),
             Expanded(
@@ -595,37 +695,6 @@ class _CoachScreenState extends State<CoachScreen> {
                       shape: () => false,
                       body: (read) => read ? _body(c, p, cfg) : _held(p)),
             ),
-            if (_status != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(S.x5, S.x2, S.x5, 0),
-                child: Row(
-                  children: [
-                    RepaintBoundary(
-                      child: SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator.adaptive(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(p.on(kCoachAccent)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: S.x3),
-                    Expanded(
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          coachPresentationText(
-                            AppLocalizations.of(context),
-                            _status ?? '',
-                          ),
-                          style: F.cap.copyWith(color: p.ink3),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             if (cfg.configured && _engine != null) _composer(c, p),
           ],
         ),
@@ -694,159 +763,268 @@ class _CoachScreenState extends State<CoachScreen> {
         padding: pad,
         children: [
           const SizedBox(height: S.x4),
-          StatusCard(
-            l?.coachNoDataTitle ?? 'No data to read yet',
-            l?.coachNoDataBody ??
-                'The coach answers from your scored days, and there are none on this phone yet. Wear the band overnight and sync in the morning.',
-            icon: LucideIcons.database,
-          ),
+          _noData(l),
         ],
       );
     }
-    if (_items.isEmpty) {
-      return ListView(
-        padding: pad,
-        children: [
-          const SizedBox(height: S.x2),
-          Surface(
-            color: p.wash(kCoachAccent),
-            elevation: 0,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  cfg.usesApple
-                      ? (l?.coachIntroBodyApple ??
-                          'Ask about your last two weeks. It can’t log or chart '
-                              'anything.')
-                      : (l?.coachIntroBody ??
-                          'Ask about anything the app measures, and it can log food, '
-                              'water, workouts, doses and how you felt — always asking '
-                              'first.'),
-                  style: F.body.copyWith(color: p.ink, height: 1.45),
-                ),
-              ],
-            ),
-          ),
-          Section(
-            l?.coachTryAsking ?? 'Try asking',
-            Surface(
-              pad: const EdgeInsets.symmetric(vertical: S.x1),
-              child: Column(
-                children: [
-                  for (final s in _starters(c))
-                    Pressable(
-                      onTap: () => _send(s),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: S.x4,
-                          vertical: S.x3,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                s,
-                                style: F.body.copyWith(color: p.ink2),
-                              ),
-                            ),
-                            Icon(
-                              LucideIcons.chevronRight,
-                              size: 16,
-                              color: p.ink3,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-    return ListView.builder(
+    if (_items.isEmpty) return _opening(c, p, l);
+    final unanswered = !_busy &&
+        (_items.last.kind == CoachItemKind.user ||
+            _items.last.kind == CoachItemKind.error);
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: _keepEnd,
+      child: ListView.builder(
       controller: _scroll,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(S.x4, S.x2, S.x4, S.x4),
-      itemCount: _items.length,
-      itemBuilder: (_, i) =>
-          _bubbles.putIfAbsent(_items[i], () => _Bubble(item: _items[i])),
+      itemCount: _items.length + (_replying || unanswered ? 1 : 0),
+      itemBuilder: (_, i) {
+        if (i == _items.length) {
+          return _replying ? _working(p) : _askAgain(p, l);
+        }
+        final item = _items[i];
+        final bubble =
+            _bubbles.putIfAbsent(item, () => _Bubble(item: item));
+        // Under the end of an answer, not under every step towards it.
+        final ends = item.kind == CoachItemKind.assistant &&
+            (i + 1 < _items.length
+                ? _items[i + 1].kind == CoachItemKind.user
+                : !_replying);
+        if (!ends) return bubble;
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // The answer is text of its own, not part of the Copy button.
+              Semantics(container: true, child: bubble),
+              Semantics(container: true, child: _copyButton(p, l, item)),
+            ]);
+      },
+    ));
+  }
+
+  double _viewport = 0;
+
+  /// Keeps the end of the chat in sight when the keyboard comes up under it. A
+  /// chat scrolled back to an earlier answer stays there.
+  bool _keepEnd(ScrollMetricsNotification n) {
+    final m = n.metrics;
+    final lost = _viewport - m.viewportDimension;
+    _viewport = m.viewportDimension;
+    if (lost > 0 && m.extentAfter - lost < S.x6) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scroll.hasClients) {
+          _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        }
+      });
+    }
+    return false;
+  }
+
+  Widget _noData(AppLocalizations? l) => StatusCard(
+        l?.coachNoDataTitle ?? 'No data to read yet',
+        l?.coachNoDataBody ??
+            'The coach answers from your scored days, and there are none on this phone yet. Wear the band overnight and sync in the morning.',
+        icon: LucideIcons.database,
+      );
+
+  Widget _opening(BuildContext c, P p, AppLocalizations? l) {
+    final (ask, log) = _starters(c);
+    Widget group(List<(IconData, Color, String)> questions) => RowGroup([
+          for (final (icon, color, q) in questions)
+            PlanRow(icon, color, q, '', onTap: () => _send(q)),
+        ]);
+    return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: pad,
+      children: [
+        const SizedBox(height: S.x5),
+        Semantics(
+          header: true,
+          child: Text(l?.coachOpening ?? 'What do you want to know?',
+              style: F.t1.copyWith(color: p.ink)),
+        ),
+        const SizedBox(height: S.x2),
+        Text(
+          c.read<CoachConfig>().usesApple
+              ? l?.coachIntroBodyApple ??
+                  'Ask about your last two weeks. It can’t log or chart anything.'
+              : l?.coachIntroBody ??
+                  'Ask about your numbers, or log something. '
+                      'It asks before it saves.',
+          style: F.body.copyWith(color: p.ink2),
+        ),
+        const SizedBox(height: S.x5),
+        if (_last case final last?) ...[
+          RowGroup([
+            PlanRow(
+              LucideIcons.history,
+              kCoachAccent,
+              l?.coachContinue ?? 'Continue',
+              '',
+              sub: last.title,
+              onTap: () => _openSession(last.id),
+            ),
+          ]),
+          const SizedBox(height: S.x3),
+        ],
+        if (_noDays) _noData(l) else group(ask),
+        if (log.isNotEmpty) ...[
+          const SizedBox(height: S.x3),
+          group(log),
+        ],
+      ],
     );
   }
 
+  /// What the coach is doing, where its answer will be.
+  Widget _working(P p) => Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: S.x2),
+          child: Row(children: [
+            RepaintBoundary(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator.adaptive(
+                  strokeWidth: 2,
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(p.on(kCoachAccent)),
+                ),
+              ),
+            ),
+            const SizedBox(width: S.x3),
+            Expanded(
+              child: Text(
+                coachPresentationText(
+                    AppLocalizations.of(context), _status ?? ''),
+                style: F.cap.copyWith(color: p.ink3),
+              ),
+            ),
+          ]),
+        ),
+      );
+
+  Widget _askAgain(P p, AppLocalizations? l) => Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Pressable(
+          onTap: _again,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: S.x2),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(LucideIcons.rotateCcw, size: 15, color: p.on(kCoachAccent)),
+              const SizedBox(width: S.x2),
+              Text(l?.coachTryAgainFix ?? 'Try again',
+                  style: F.body.copyWith(
+                      color: p.on(kCoachAccent),
+                      fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        ),
+      );
+
+  Widget _copyButton(P p, AppLocalizations? l, CoachItem item) {
+    final done = identical(item, _copied);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: S.x3),
+      child: Pressable(
+        semanticLabel: done
+            ? l?.settingsCopied ?? 'Copied'
+            : l?.coachCopy ?? 'Copy',
+        onTap: () => _copy(item),
+        child: SizedBox(
+          width: S.tap,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Icon(done ? LucideIcons.check : LucideIcons.copy,
+                size: 16, color: done ? p.on(C.green) : p.ink3),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// One pill: the question, and the button that sends it or stops the answer.
   Widget _composer(BuildContext c, P p) {
     final l = AppLocalizations.of(c);
     return Padding(
-    padding: EdgeInsets.fromLTRB(
-      S.x4,
-      S.x2,
-      S.x4,
-      S.x3,
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: S.x4,
-              vertical: S.x2,
-            ),
-            decoration: BoxDecoration(
-              color: p.card,
-              borderRadius: R.rXl,
-              border: Border.all(color: p.line),
-            ),
-            child: MergeSemantics(
-              child: Semantics(
-                label: l?.coachAskLabel ?? 'Ask the coach',
-                child: TextField(
-                  controller: _input,
-                  minLines: 1,
-                  maxLines: 4,
-                  enabled: !_busy,
-                  style: F.body.copyWith(color: p.ink),
-                  cursorColor: p.on(kCoachAccent),
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: _busy ? null : _send,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    // The label above names the field, with text in it too.
-                    hint: ExcludeSemantics(
-                      child: Text(l?.coachInputHint ?? 'Ask about your health…',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: F.body.copyWith(color: p.ink3)),
+      padding: const EdgeInsets.fromLTRB(S.x4, S.x2, S.x4, S.x3),
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(S.x4, S.x1, S.x1, S.x1),
+        decoration: BoxDecoration(
+          color: p.card,
+          borderRadius: R.rXl,
+          border: Border.all(color: p.line),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: MergeSemantics(
+                child: Semantics(
+                  label: l?.coachAskLabel ?? 'Ask the coach',
+                  // Open while an answer comes in, so the next question can be
+                  // written; it sends once the answer is done.
+                  child: TextField(
+                    controller: _input,
+                    focusNode: _field,
+                    minLines: 1,
+                    maxLines: 4,
+                    style: F.body.copyWith(color: p.ink),
+                    cursorColor: p.on(kCoachAccent),
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: _send,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: S.x3),
+                      border: InputBorder.none,
+                      // The label above names the field, with text in it too.
+                      hint: ExcludeSemantics(
+                        child: Text(l?.coachInputHint ?? 'Ask about your health…',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: F.body.copyWith(color: p.ink3)),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: S.x2),
-        Pressable(
-          semanticLabel: l?.coachSendLabel ?? 'Send',
-          onTap: _busy ? null : () => _send(_input.text),
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _busy ? p.card2 : p.fill(kCoachAccent),
+            const SizedBox(width: S.x2),
+            ValueListenableBuilder(
+              valueListenable: _input,
+              builder: (_, v, _) {
+                final can = _replying || !_busy && v.text.trim().isNotEmpty;
+                return Pressable(
+                  semanticLabel: _replying
+                      ? l?.coachStop ?? 'Stop'
+                      : l?.coachSendLabel ?? 'Send',
+                  onTap: _replying
+                      ? () => _engine?.stop()
+                      : can
+                          ? () => _send(_input.text)
+                          : null,
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: can ? p.fill(kCoachAccent) : p.card2,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                        _replying ? Icons.stop_rounded : LucideIcons.arrowUp,
+                        size: _replying ? 24 : 20,
+                        color: can ? p.inkOnFill : p.ink3),
+                  ),
+                );
+              },
             ),
-            child: Icon(
-              LucideIcons.arrowUp,
-              size: 20,
-              color: _busy ? p.ink3 : p.inkOnFill,
-            ),
-          ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
   }
 }
 
@@ -883,9 +1061,14 @@ class _Bubble extends StatelessWidget {
       case CoachItemKind.assistant:
         return Padding(
           padding: const EdgeInsets.only(bottom: S.x4),
-          child: CoachAnswerText(
-            item.text ?? '',
-            style: F.body.copyWith(color: p.ink, height: 1.5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CoachAnswerText(
+                item.text ?? '',
+                style: F.body.copyWith(color: p.ink, height: 1.5),
+              ),
+            ],
           ),
         );
       case CoachItemKind.chart:
@@ -944,99 +1127,6 @@ class CoachAnswerText extends StatelessWidget {
   }
 }
 
-/// The past-chats rows of the coach menu. [locked] while a reply is coming
-/// in: the running send writes into the open chat, so neither opening another
-/// one nor deleting one may happen under it.
-class CoachChatList extends StatelessWidget {
-  final List<CoachSessionMeta> sessions;
-  final bool locked;
-  final void Function(String id) onOpen;
-  final Future<void> Function(String id) onDelete;
-  const CoachChatList({
-    super.key,
-    required this.sessions,
-    required this.locked,
-    required this.onOpen,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext c) {
-    final l = AppLocalizations.of(c);
-    return Column(
-      children: [
-        for (final s in sessions)
-          _MenuRow(
-            LucideIcons.messageSquare,
-            s.title.isEmpty ? (l?.coachUntitledChat ?? 'Untitled chat') : s.title,
-            sub: s.preview,
-            onTap: locked ? null : () => onOpen(s.id),
-            onRemove: locked ? null : () => onDelete(s.id),
-          ),
-      ],
-    );
-  }
-}
-
-class _MenuRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String sub;
-  final VoidCallback? onTap;
-  final VoidCallback? onRemove;
-  const _MenuRow(
-    this.icon,
-    this.title, {
-    this.sub = '',
-    this.onTap,
-    this.onRemove,
-  });
-
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    return Pressable(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: S.x3),
-        child: Row(
-          children: [
-            Icon(icon, size: 17, color: p.ink3),
-            const SizedBox(width: S.x3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: F.body.copyWith(color: p.ink),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (sub.isNotEmpty)
-                    Text(
-                      sub,
-                      style: F.cap.copyWith(color: p.ink3),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
-              ),
-            ),
-            if (onRemove != null)
-              Pressable(
-                semanticLabel:
-                    AppLocalizations.of(c)?.coachDeleteChat(title) ?? 'Delete $title',
-                onTap: onRemove,
-                child: Icon(LucideIcons.trash2, size: 16, color: p.ink3),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // ═══════════════════════ setup ═══════════════════════
 
 /// A provider preset. Local ones come first and carry no key, because a model
@@ -1048,8 +1138,8 @@ class _Preset {
   const _Preset(this.label, this.sub, this.baseUrl, {this.local = false});
 }
 
-List<_Preset> _presets(BuildContext c) {
-  final local = AppLocalizations.of(c)?.coachLocalSub ??
+List<_Preset> _presets(BuildContext? c) {
+  final local = (c == null ? null : AppLocalizations.of(c))?.coachLocalSub ??
       'On this network.';
   return <_Preset>[
     _Preset('Ollama', local, 'http://localhost:11434/v1', local: true),
@@ -1102,6 +1192,12 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
   static bool _notesRefused = false;
   static int _notesSeq = 0;
   late CoachApi _api;
+
+  /// The address is part of the setup only for a model on the user's own
+  /// computer or an address of their own. A named cloud provider already has
+  /// it, so there it sits under Advanced. Set when a provider is picked, not
+  /// while typing, so the field never moves under the cursor.
+  late bool _addressFirst;
 
   /// "ChatGPT" is chosen instead of a base URL + key. Saved by [_save] only;
   /// signing in alone does not switch how the coach is paid for.
@@ -1167,6 +1263,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
     _refreshAppleStatus();
     // Apple Intelligence may be turned on in Settings while this is open.
     WidgetsBinding.instance.addObserver(this);
+    _addressFirst = !_presets(null).any((x) => !x.local && x.baseUrl == cfg.baseUrl.trim());
     _chatgptAuth = cfg.chatgpt;
     _model = cfg.savedModel;
     _modelPicked = false;
@@ -1517,78 +1614,47 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
         ),
       );
 
-  Widget _presetTile(BuildContext c, P p, _Preset preset) {
-    final selected = !_chatgpt && _base.text.trim() == preset.baseUrl;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: S.x2),
-      child: Semantics(selected: selected, child: Surface(
-        elevation: 0,
-        color: selected
-            ? p.wash(
-                preset.local ? C.green : kCoachAccent,
-              )
-            : p.card2,
-        onTap: () => setState(() {
-          // BEFORE assigning _base.text: that assignment
-          // fires _onBaseChanged synchronously, which
-          // may set _msg to explain a cleared key —
-          // clearing _msg after it runs would silently
-          // discard that explanation.
-          _msg = null;
-          // A sign-in still out would otherwise land later and switch the
-          // coach back to ChatGPT over this choice.
-          if (_signingIn) _chatgptAuth.cancelSignIn();
-          _chatgpt = false;
-          _base.text = preset.baseUrl;
-          _api = CoachApi.defaultFor(preset.baseUrl);
-          _models = const [];
-          _model = '';
-          _modelPicked = false;
-        }),
-        child: Row(
-          children: [
-            Icon(
-              preset.local
-                  ? LucideIcons.house
-                  : LucideIcons.cloud,
-              size: 17,
-              color: p.on(
-                preset.local ? C.green : kCoachAccent,
-              ),
-            ),
-            const SizedBox(width: S.x3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    preset.label,
-                    style: F.body.copyWith(
-                      color: p.ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    preset.sub,
-                    style: F.cap.copyWith(color: p.ink3),
-                  ),
-                ],
-              ),
-            ),
-            if (selected)
-              Icon(
-                LucideIcons.circleCheck,
-                size: 16,
-                color: p.on(preset.local ? C.green : kCoachAccent),
-              ),
-          ],
+  /// One place the model can run. The tick is the choice.
+  Widget _provider(BuildContext c, IconData icon, String title, String sub,
+          bool on, VoidCallback? onTap) =>
+      MergeSemantics(
+        child: Semantics(
+          checked: on,
+          inMutuallyExclusiveGroup: true,
+          child: SetRow(icon, title,
+              sub: sub,
+              trailing: Icon(on ? LucideIcons.check : null,
+                  size: 18, color: P.of(c).tint),
+              onTap: onTap),
         ),
-      )),
-    );
-  }
+      );
 
-  Widget _chatGptCard(BuildContext c, P p) {
+  Widget _presetTile(BuildContext c, _Preset preset) => _provider(
+      c,
+      preset.local ? LucideIcons.house : LucideIcons.cloud,
+      preset.label,
+      preset.sub,
+      !_chatgpt && _base.text.trim() == preset.baseUrl,
+      () => setState(() {
+            // BEFORE assigning _base.text: that assignment
+            // fires _onBaseChanged synchronously, which
+            // may set _msg to explain a cleared key —
+            // clearing _msg after it runs would silently
+            // discard that explanation.
+            _msg = null;
+            // A sign-in still out would otherwise land later and switch the
+            // coach back to ChatGPT over this choice.
+            if (_signingIn) _chatgptAuth.cancelSignIn();
+            _chatgpt = false;
+            _base.text = preset.baseUrl;
+            _addressFirst = preset.local;
+            _api = CoachApi.defaultFor(preset.baseUrl);
+            _models = const [];
+            _model = '';
+            _modelPicked = false;
+          }));
+
+  Widget _chatGptCard(BuildContext c) {
     final chatgpt = c.watch<CoachConfig>().chatgpt;
     final session = chatgpt.session;
     final sub = session == null
@@ -1596,12 +1662,13 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
         : chatgpt.sharing
             ? '${uiText(c, 'Using your ChatGPT plan')} · ${session.email}'
             : '${uiText(c, 'Plan usage not allowed')} · ${session.email}';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: S.x2),
-      child: Semantics(selected: _chatgpt, child: Surface(
-        elevation: 0,
-        color: _chatgpt ? p.wash(kCoachAccent) : p.card2,
-        onTap: _signingIn
+    return _provider(
+        c,
+        LucideIcons.sparkles,
+        'ChatGPT',
+        sub,
+        _chatgpt,
+        _signingIn
             ? null
             : () {
                 // Selected before a sign-in starts too, so its fields (and the
@@ -1614,27 +1681,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                   _modelPicked = false;
                 });
                 if (!chatgpt.sharing) _signInChatGpt();
-              },
-        child: Row(
-          children: [
-            Icon(LucideIcons.sparkles, size: 17, color: p.on(kCoachAccent)),
-            const SizedBox(width: S.x3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('ChatGPT',
-                      style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600)),
-                  Text(sub, style: F.cap.copyWith(color: p.ink3)),
-                ],
-              ),
-            ),
-            if (_chatgpt)
-              Icon(LucideIcons.circleCheck, size: 16, color: p.on(kCoachAccent)),
-          ],
-        ),
-      )),
-    );
+              });
   }
 
   List<Widget> _chatGptFields(BuildContext c, P p) {
@@ -1683,32 +1730,47 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
     ];
   }
 
-  /// Apple's on-device model: one switch, and what state the model is in.
+  /// Whether Apple's model is worth a card: known to be possible on this
+  /// phone, or already chosen, so it can be switched off.
+  bool get _showApple =>
+      _apple ||
+      switch (_appleStatus) {
+        null ||
+        AppleAiStatus.unsupported ||
+        AppleAiStatus.deviceNotEligible =>
+          false,
+        _ => true,
+      };
+
+  /// Apple's on-device model: one switch and one line, which says what is in
+  /// the way when it cannot run.
   Widget _appleCard(BuildContext c, P p) {
     final st = _appleStatus;
-    final ready = st == AppleAiStatus.available;
+    final ready = st == null || st == AppleAiStatus.available;
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         MergeSemantics(child: Row(children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration:
-                BoxDecoration(color: p.wash(C.indigo), borderRadius: R.rSm),
-            child: Icon(LucideIcons.sparkles, size: 18, color: p.on(C.indigo)),
-          ),
+          Icon(LucideIcons.sparkles, size: 20, color: p.ink2),
           const SizedBox(width: S.x3),
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(uiText(c, 'Apple Intelligence on this iPhone'),
+              Text(AppLocalizations.of(c)?.coachAppleTitle ?? 'Apple Intelligence',
                   style: F.head.copyWith(color: p.ink)),
-              Text(uiText(c, 'Needs iOS 26 and Apple Intelligence turned on. No key needed.'),
+              Text(
+                  uiText(
+                      c,
+                      !ready
+                          ? st.message
+                          : _apple
+                              ? 'Sees your last two weeks. Can’t log for you.'
+                              : 'Runs on this iPhone. No key.'),
                   style: F.cap.copyWith(color: p.ink2)),
             ]),
           ),
-          Switch.adaptive(
+          Semantics(
+            label: AppLocalizations.of(c)?.coachAppleTitle ?? 'Apple Intelligence',
+            child: Switch.adaptive(
             value: _apple,
             // Off until the first availability check is in: nothing is saved
             // on a guess.
@@ -1721,10 +1783,8 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                       // have just turned Apple Intelligence on in Settings.
                       final fresh = await _refreshAppleStatus();
                       if (!mounted) return;
-                      if (fresh != AppleAiStatus.available) {
-                        setState(() => _appleMsg = fresh.message);
-                        return;
-                      }
+                      // The card's line already says why not.
+                      if (fresh != AppleAiStatus.available) return;
                     }
                     try {
                       await cfg.save(useApple: on);
@@ -1756,20 +1816,8 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     }
                   },
           ),
+          ),
         ])),
-        const SizedBox(height: S.x3),
-        Text(
-            st == null
-                ? uiText(c, 'Checking Apple Intelligence…')
-                : uiText(c, st.message),
-            style: F.cap.copyWith(color: ready ? p.on(C.green) : p.ink3)),
-        if (_apple) ...[
-          const SizedBox(height: S.x2),
-          Text(
-              uiText(c,
-                  'The coach, briefings and journal now use Apple’s small on-device model. It answers from your last two weeks and can’t log things for you; switch it off to use a bigger model instead.'),
-              style: F.cap.copyWith(color: p.ink3)),
-        ],
         if (_appleMsg != null) ...[
           const SizedBox(height: S.x2),
           Text(uiText(c, _appleMsg!), style: F.cap.copyWith(color: p.on(C.red))),
@@ -1777,6 +1825,76 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
       ]),
     );
   }
+
+  Widget _address(AppLocalizations? l) => OsTextField(
+        fieldKey: CoachSetup.baseUrlKey,
+        controller: _base,
+        label: l?.coachBaseUrlLabel ?? 'Base URL',
+        hint: 'http://localhost:11434/v1',
+      );
+
+  Widget _apiField(BuildContext c, P p, AppLocalizations? l) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l?.coachApiFormatLabel ?? 'API',
+            style: F.over.copyWith(color: p.ink3)),
+        const SizedBox(height: S.x2),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: S.x3),
+          decoration: BoxDecoration(
+            color: p.card,
+            borderRadius: R.rMd,
+            border: Border.all(color: p.line),
+          ),
+          child: Semantics(
+            label: l?.coachApiFormatLabel ?? 'API',
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<CoachApi>(
+                value: _api,
+                isExpanded: true,
+                dropdownColor: p.card,
+                style: F.body.copyWith(color: p.ink),
+                items: const [
+                  DropdownMenuItem(
+                    value: CoachApi.responses,
+                    child: Text('Responses'),
+                  ),
+                  DropdownMenuItem(
+                    value: CoachApi.chatCompletions,
+                    child: Text('Chat Completions'),
+                  ),
+                  DropdownMenuItem(
+                    value: CoachApi.messages,
+                    child: Text('Messages (Anthropic)'),
+                  ),
+                ],
+                onChanged: (api) {
+                  if (api == null || api == _api) return;
+                  // The API decides how models are listed
+                  // (Messages uses Anthropic's auth), so a
+                  // list fetched under the old one may not
+                  // be servable. The typed model stays.
+                  setState(() {
+                    _api = api;
+                    // A row picked from that list goes with
+                    // it; a typed or saved id stays.
+                    if (_modelPicked) _model = '';
+                    _modelPicked = false;
+                    _models = const [];
+                    _msg = null;
+                  });
+                },
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: S.x2),
+        Text(
+          l?.coachApiFormatHelp ?? 'Change it only if your provider asks for it.',
+          style: F.cap.copyWith(color: p.ink3, height: 1.5),
+        ),
+      ],
+    );
 
   @override
   Widget build(BuildContext c) {
@@ -1797,8 +1915,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: S.x4),
-              child: NavBar(l?.coachSetupNavTitle ?? 'AI settings',
-                  sub: l?.coachSetupNavSub ?? 'Bring your own model'),
+              child: NavBar(l?.coachSetupNavTitle ?? 'AI settings'),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -1808,23 +1925,21 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Apple's on-device model exists only on iPhone (iOS 26+).
-                    if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                    if (defaultTargetPlatform == TargetPlatform.iOS && _showApple) ...[
                       _appleCard(c, p),
                       const SizedBox(height: S.x4),
                     ],
                     if (!_apple) Section(
                       l?.coachWhereModelRuns ?? 'Where the model runs',
-                      Column(
-                        children: [
+                      RowGroup([
                           // After the local presets: they are the only option
                           // where the data never leaves the user's control.
                           for (final preset in _presets(c).where((x) => x.local))
-                            _presetTile(c, p, preset),
-                          _chatGptCard(c, p),
+                            _presetTile(c, preset),
+                          _chatGptCard(c),
                           for (final preset in _presets(c).where((x) => !x.local))
-                            _presetTile(c, p, preset),
-                        ],
-                      ),
+                            _presetTile(c, preset),
+                      ]),
                     ),
                     const SizedBox(key: CoachSetup.providerDetailsDivider),
                     if (_apple)
@@ -1832,78 +1947,10 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     else if (_chatgpt)
                       ..._chatGptFields(c, p)
                     else ...[
-                      const SizedBox(height: S.x2),
-                      OsTextField(
-                        fieldKey: CoachSetup.baseUrlKey,
-                        controller: _base,
-                        label: l?.coachBaseUrlLabel ?? 'Base URL',
-                        hint: 'http://localhost:11434/v1',
-                      ),
-                      const SizedBox(height: S.x4),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l?.coachApiFormatLabel ?? 'API',
-                              style: F.over.copyWith(color: p.ink3)),
-                          const SizedBox(height: S.x2),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: S.x3),
-                            decoration: BoxDecoration(
-                              color: p.card,
-                              borderRadius: R.rMd,
-                              border: Border.all(color: p.line),
-                            ),
-                            child: Semantics(
-                              label: l?.coachApiFormatLabel ?? 'API',
-                              child: DropdownButtonHideUnderline(
-                                child: DropdownButton<CoachApi>(
-                                  value: _api,
-                                  isExpanded: true,
-                                  dropdownColor: p.card,
-                                  style: F.body.copyWith(color: p.ink),
-                                  items: const [
-                                    DropdownMenuItem(
-                                      value: CoachApi.responses,
-                                      child: Text('Responses'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: CoachApi.chatCompletions,
-                                      child: Text('Chat Completions'),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: CoachApi.messages,
-                                      child: Text('Messages (Anthropic)'),
-                                    ),
-                                  ],
-                                  onChanged: (api) {
-                                    if (api == null || api == _api) return;
-                                    // The API decides how models are listed
-                                    // (Messages uses Anthropic's auth), so a
-                                    // list fetched under the old one may not
-                                    // be servable. The typed model stays.
-                                    setState(() {
-                                      _api = api;
-                                      // A row picked from that list goes with
-                                      // it; a typed or saved id stays.
-                                      if (_modelPicked) _model = '';
-                                      _modelPicked = false;
-                                      _models = const [];
-                                      _msg = null;
-                                    });
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: S.x2),
-                          Text(
-                            l?.coachApiFormatHelp ??
-                                'Choose the API your endpoint supports. Responses '
-                                    'supports OpenAI reasoning with tools.',
-                            style: F.cap.copyWith(color: p.ink3, height: 1.5),
-                          ),
-                        ],
-                      ),
+                      if (_addressFirst) ...[
+                        const SizedBox(height: S.x4),
+                        _address(l),
+                      ],
                       const SizedBox(height: S.x4),
                       OsTextField(
                         fieldKey: CoachSetup.apiKeyKey,
@@ -1929,10 +1976,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                       // shared-network address may be used without a key even if another device owns it.
                       Text(
                         isPrivateCoachHost(_base.text.trim())
-                            ? (l?.coachLocalDataNote ??
-                                'Your questions and the rows the coach reads stay on '
-                                    'your own machine, unless Ollama or LM Studio is '
-                                    'running a cloud model there.')
+                            ? (l?.coachLocalDataNote ?? 'Your questions and data stay on your own computer, unless Ollama or LM Studio runs a cloud model there.')
                             : (l?.coachCloudSentNote ??
                                 'Your questions, your notes and the rows the coach '
                                     'reads are sent to this endpoint.'),
@@ -1955,6 +1999,31 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                           style: F.cap.copyWith(color: p.ink3, height: 1.5),
                         ),
                       ],
+                    ],
+                    if (!_apple && !_chatgpt) ...[
+                      const SizedBox(height: S.x2),
+                      Disclosure(key: const ValueKey('advanced'),
+                          l?.settingsGroupAdvanced ?? 'Advanced', [
+                        if (!_addressFirst) ...[
+                          _address(l),
+                          const SizedBox(height: S.x4),
+                        ],
+                        _apiField(c, p, l),
+                        if (_isLocal) ...[
+                          const SizedBox(height: S.x4),
+                          OsTextField(
+                            controller: _timeout,
+                            label: uiText(c, 'Request timeout (seconds)'),
+                            hint: '300',
+                            keyboard: TextInputType.number,
+                          ),
+                          const SizedBox(height: S.x2),
+                          Text(
+                            uiText(c, 'A local model can be slow to start.'),
+                            style: F.cap.copyWith(color: p.ink3),
+                          ),
+                        ],
+                      ]),
                     ],
                     // Apple on-device needs no endpoint, model list or Save.
                     if (!_apple) ...[
@@ -2033,23 +2102,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
-                    if (_isLocal) ...[
-                      const SizedBox(height: S.x4),
-                      OsTextField(
-                        controller: _timeout,
-                        label: uiText(c, 'Request timeout (seconds)'),
-                        hint: '300',
-                        keyboard: TextInputType.number,
-                      ),
-                      const SizedBox(height: S.x3),
-                      Text(
-                        uiText(
-                          c,
-                          'A local model can take a while to load before its first reply. Default is 5 minutes (300s). Cloud providers always use 2 minutes.',
-                        ),
-                        style: F.cap.copyWith(color: p.ink3, height: 1.5),
-                      ),
-                    ],
                     const SizedBox(height: S.x4),
                     BigButton(
                       l?.actionSave ?? 'Save',

@@ -5,7 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/coach/coach_engine.dart';
-import 'package:openstrap_edge/ui2/screens/coach.dart';
+import 'package:openstrap_edge/ui2/screens/coach_chats.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
 Future<(List<String>, List<String>)> _pump(WidgetTester t,
@@ -17,6 +17,7 @@ Future<(List<String>, List<String>)> _pump(WidgetTester t,
       body: CoachChatList(
         sessions: [CoachSessionMeta('1', 'Sleep this week', 0, 'how did I')],
         locked: locked,
+        editing: true,
         onOpen: opened.add,
         onDelete: (id) async => deleted.add(id),
       ),

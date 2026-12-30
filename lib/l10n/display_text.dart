@@ -244,10 +244,9 @@ String localizedText(AppLocalizations? l, String text) {
     "Forget this bridge" => l.connectedAppsHueForget,
     "No bridge found" => l.connectedAppsNoBridge,
     "Bridge IP address" => l.connectedAppsBridgeIp,
-    "Apple Intelligence on this iPhone" => l.coachAppleTitle,
-    "Needs iOS 26 and Apple Intelligence turned on. No key needed." => l.coachAppleSub,
-    "Checking Apple Intelligence…" => l.coachAppleChecking,
-    "The coach, briefings and journal now use Apple’s small on-device model. It answers from your last two weeks and can’t log things for you; switch it off to use a bigger model instead." => l.coachAppleOnNote,
+    "Apple Intelligence" => l.coachAppleTitle,
+    "Runs on this iPhone. No key." => l.coachAppleSub,
+    "Sees your last two weeks. Can’t log for you." => l.coachAppleOnNote,
     "Ready." => l.coachAppleReady,
     "Turn on Apple Intelligence in Settings to use the on-device model." => l.coachAppleNotEnabled,
     "Apple’s on-device model is still downloading. Try again later." => l.coachAppleNotReady,
@@ -435,7 +434,7 @@ String localizedText(AppLocalizations? l, String text) {
     "This is a change from your usual, not a temperature. Last night's reading is on Vitals." =>
       l.skinTempChangeNotTemperature,
     "A dose is due." => l.supplementADoseIsDue1543e3,
-    "A local model can take a while to load before its first reply. Default is 5 minutes (300s). Cloud providers always use 2 minutes." =>
+    "A local model can be slow to start." =>
       l.supplementALocalModelCanTake62d4a8,
     "A low-confidence overlay: a wrist sensor cannot see slow-wave activity, so deep sleep here is heart-rate flatness inside NREM." =>
       l.supplementALowConfidenceOverlayA9fbabe,
