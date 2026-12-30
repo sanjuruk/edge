@@ -60,6 +60,7 @@ import '../screens/detail_load.dart'
     show About, DetailLoad, LoadCause, SectionValue;
 import '../screens/home_screen.dart' show unitsOf;
 import '../screens/log_workout.dart' show appOf, bumpInsights;
+import '../confirm.dart';
 import '../theme.dart';
 import 'catalogue.dart';
 import '../../gps/route_models.dart' show WorkoutRoute;
@@ -408,34 +409,12 @@ double? parseEnteredDistance(String text, UnitsController? u) {
   return m <= kMaxEnteredDistanceM ? m : null;
 }
 
-Future<bool> confirmDeleteSet(BuildContext context) async {
-  final p = P.of(context);
-  return await showDialog<bool>(
-        context: context,
-        animationStyle: sheetMotion(context),
-        builder: (c) => AlertDialog(
-          backgroundColor: p.card,
-          title: Text(uiText(context, 'Delete set'),
-              style: F.head.copyWith(color: p.ink)),
-          content: Text(uiText(context, 'Delete this set?'),
-              style: F.body.copyWith(color: p.ink2)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(c).pop(false),
-              child: Text(AppLocalizations.of(context)?.actionCancel ?? 'Cancel',
-                  style: F.body.copyWith(color: p.ink2)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(c).pop(true),
-              child: Text(uiText(context, 'Delete'),
-                  style: F.body.copyWith(
-                      color: p.on(C.red), fontWeight: FontWeight.w600)),
-            ),
-          ],
-        ),
-      ) ??
-      false;
-}
+Future<bool> confirmDeleteSet(BuildContext context) => askFirst(
+      context,
+      title: uiText(context, 'Delete this set?'),
+      yes: uiText(context, 'Delete'),
+      destructive: true,
+    );
 
 Future<EditSetResult?> showEditSetDialog(
   BuildContext context, {
@@ -457,9 +436,8 @@ Future<EditSetResult?> showEditSetDialog(
   String? weightError;
   String? repsError;
 
-  final result = await showDialog<EditSetResult>(
-    context: context,
-    animationStyle: sheetMotion(context),
+  return showForm<EditSetResult>(context,
+    fields: [weightCtrl, repsCtrl],
     builder: (dc) => StatefulBuilder(
       builder: (ctx, setDialogState) {
         void submit() {
@@ -518,8 +496,7 @@ Future<EditSetResult?> showEditSetDialog(
           ));
         }
 
-        return AlertDialog(
-          backgroundColor: p.card,
+        return FormDialog(
           title: Text(
             uiText(context, 'Edit set'),
             style: F.head.copyWith(color: p.ink),
@@ -699,14 +676,14 @@ Future<EditSetResult?> showEditSetDialog(
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    TextButton(
+                    FormAction(
                       onPressed: () => Navigator.of(dc).pop(),
                       child: Text(
                         l?.actionCancel ?? 'Cancel',
                         style: F.body.copyWith(color: p.ink2),
                       ),
                     ),
-                    TextButton(
+                    FormAction(
                       onPressed: submit,
                       child: Text(
                         l?.actionSave ?? 'Save',
@@ -725,9 +702,6 @@ Future<EditSetResult?> showEditSetDialog(
       },
     ),
   );
-
-  // Controllers are not disposed: the dialog's exit animation still builds them.
-  return result;
 }
 
 /// Epley 1RM estimate — ALWAYS an estimate, never shown without saying so.
@@ -1738,16 +1712,13 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     final l = AppLocalizations.of(context);
     final u = _u;
     final shown = _machineDistance;
-    // Not disposed here: the dialog is still animating out with the field
-    // attached when this resumes. It goes with the route.
     final prefill = shown == null ? '' : displayFixed(shown, 2);
     final ctrl = TextEditingController(text: prefill);
     String? error;
-    final meters = await showDialog<double>(
-      context: context,
-      animationStyle: sheetMotion(context),
+    final meters = await showForm<double>(context,
+      fields: [ctrl],
       builder: (c) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
+        builder: (ctx, setDialogState) => FormDialog(
           title: Text(l?.workoutDistanceStatLabel ?? 'Distance'),
           content: TextField(
             controller: ctrl,
@@ -1757,11 +1728,11 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                 suffixText: _distanceUnit, errorText: error),
           ),
           actions: [
-            TextButton(
+            FormAction(
               onPressed: () => Navigator.of(c).pop(),
               child: Text(l?.actionCancel ?? 'Cancel'),
             ),
-            TextButton(
+            FormAction(
               onPressed: () {
                 // Unchanged text saves nothing: the field shows a rounded
                 // value, and saving it back would overwrite the exact distance.
@@ -2054,23 +2025,11 @@ class _ActivitySummaryState extends State<ActivitySummary> {
       // shown alongside it was never seen.
       if (!c.mounted) return;
       final l = AppLocalizations.of(c);
-      final go = await showDialog<bool>(
-          context: c,
-          animationStyle: sheetMotion(c),
-          builder: (d) => AlertDialog(
-                content: Text(l?.activitySummaryStravaSteps(name) ??
-                    'Saved. On Strava, tap Choose file and pick $name.'),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(d, false),
-                      child: Text(l?.actionCancel ?? 'Cancel')),
-                  TextButton(
-                      onPressed: () => Navigator.pop(d, true),
-                      child:
-                          Text(l?.activitySummaryOpenStrava ?? 'Open Strava')),
-                ],
-              ));
-      if (go != true) return;
+      final go = await askFirst(c,
+          title: l?.activitySummaryStravaSteps(name) ??
+              'Saved. On Strava, tap Choose file and pick $name.',
+          yes: l?.activitySummaryOpenStrava ?? 'Open Strava');
+      if (!go) return;
       try {
         await launchUrl(Uri.parse('https://www.strava.com/upload/select'),
             mode: LaunchMode.externalApplication);

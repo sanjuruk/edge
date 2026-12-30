@@ -791,6 +791,9 @@ ThemeData buildTheme(Brightness b) {
     fontFamilyFallback: const ['Manrope'],
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),
+    // A field's error or hint wraps at large text instead of being cut off.
+    inputDecorationTheme: const InputDecorationThemeData(
+        errorMaxLines: 4, helperMaxLines: 4),
     timePickerTheme: TimePickerThemeData(
       backgroundColor: p.card,
       shape: const RoundedRectangleBorder(borderRadius: R.rXl),
@@ -840,3 +843,10 @@ ThemeData buildTheme(Brightness b) {
     }),
   );
 }
+
+/// True on iPhone. For the few controls whose shape belongs to the phone and
+/// has no `.adaptive` constructor.
+bool onApple(BuildContext c) => switch (Theme.of(c).platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };

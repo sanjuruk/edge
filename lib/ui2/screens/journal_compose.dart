@@ -223,8 +223,8 @@ class _JournalComposeState extends State<_JournalEditor> {
     final cur = _values[key];
     if (cur == null) return;
     final l = AppLocalizations.of(context);
-    final at = await showTimePicker(
-      context: context,
+    final at = await pickTime(
+      context,
       initialTime: cur.atMinuteOfDay == null
           ? TimeOfDay.now()
           : TimeOfDay(
@@ -347,22 +347,11 @@ class _JournalComposeState extends State<_JournalEditor> {
       canPop: !_dirty || _saving,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final discard = await showDialog<bool>(
-          context: c,
-          animationStyle: sheetMotion(c),
-          builder: (dc) => AlertDialog(
-            title: Text(l?.journalComposeDiscardTitle ?? 'Discard this entry?'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dc, false),
-                child: Text(l?.actionCancel ?? 'Cancel'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(dc, true),
-                child: Text(l?.activityDiscard ?? 'Discard'),
-              ),
-            ],
-          ),
+        final discard = await askFirst(
+          c,
+          title: l?.journalComposeDiscardTitle ?? 'Discard this entry?',
+          yes: l?.activityDiscard ?? 'Discard',
+          destructive: true,
         );
         if (discard == true && c.mounted) Navigator.of(c).pop();
       },
@@ -844,6 +833,8 @@ class OsTextField extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     return Column(
+      // As tall as the field: a dialog around it would fill the screen.
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: F.cap.copyWith(color: p.ink3)),
@@ -869,8 +860,12 @@ class OsTextField extends StatelessWidget {
               maxLength: maxLength,
               keyboardType: keyboard,
               // iOS number pads have no return key: tapping anywhere else is
-              // the only way to put the keyboard away.
-              onTapOutside: (_) => FocusScope.of(c).unfocus(),
+              // the only way to put the keyboard away. Not in a dialog, which
+              // drops down as the keyboard goes: the button under the finger
+              // moved away and the tap did nothing.
+              onTapOutside: ModalRoute.of(c) is RawDialogRoute
+                  ? (_) {}
+                  : (_) => FocusScope.of(c).unfocus(),
               style: F.body.copyWith(color: p.ink),
               cursorColor: p.on(C.domMind),
               decoration: InputDecoration(
@@ -879,6 +874,9 @@ class OsTextField extends StatelessWidget {
                 hintText: hint,
                 hintStyle: F.body.copyWith(color: p.ink3),
                 counterStyle: F.cap.copyWith(color: p.ink3),
+                // The box around it is the fill. A dialog's own fill on top
+                // showed square corners.
+                filled: false,
               ),
             ),
           ),
@@ -1011,10 +1009,9 @@ class _WeightRow extends StatelessWidget {
     final imperial = u?.isImperial ?? false;
     final ctrl = TextEditingController(text: u?.weightField(kg) ?? '');
     final l = AppLocalizations.of(c);
-    return showDialog<({double? value})>(
-      context: c,
-      builder: (dc) => AlertDialog(
-        backgroundColor: P.of(dc).card,
+    return showForm<({double? value})>(c,
+      fields: [ctrl],
+      builder: (dc) => FormDialog(
         title: Text(
           today
               ? (l?.journalComposeWeightToday ?? 'Weight today')
@@ -1037,21 +1034,21 @@ class _WeightRow extends StatelessWidget {
         ),
         actions: [
           if (kg != null)
-            TextButton(
+            FormAction(
               onPressed: () => Navigator.of(dc).pop((value: null)),
               child: Text(
                 l?.journalComposeClear ?? 'Clear',
                 style: F.body.copyWith(color: P.of(dc).ink2),
               ),
             ),
-          TextButton(
+          FormAction(
             onPressed: () => Navigator.of(dc).pop(),
             child: Text(
               l?.actionCancel ?? 'Cancel',
               style: F.body.copyWith(color: P.of(dc).ink2),
             ),
           ),
-          TextButton(
+          FormAction(
             onPressed: () {
               // A typo is not a blank. Nothing is saved from an unreadable
               // field, and the form says which one rather than storing a hole.
@@ -1084,7 +1081,7 @@ class _WeightRow extends StatelessWidget {
           ),
         ],
       ),
-    ).whenComplete(ctrl.dispose);
+    );
   }
 }
 

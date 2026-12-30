@@ -366,55 +366,20 @@ class _CoachScreenState extends State<CoachScreen> {
   /// target, not consent.
   Future<bool> _confirm(ActionRequest req) async {
     final destructive = req.tool.startsWith('delete_');
-    final p = P.of(context);
     final l = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      animationStyle: sheetMotion(context),
-      builder: (d) => AlertDialog(
-        backgroundColor: p.card,
-        scrollable: true,
-        title: Text(
-          uiText(context, req.title),
-          style: F.head.copyWith(color: p.ink),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              coachActionSummary(context, req),
-              style: F.body.copyWith(color: p.ink2, height: 1.4),
-            ),
-            const SizedBox(height: S.x3),
-            Text(
-              destructive
-                  ? (l?.coachDestructiveWarning ??
-                      'This removes data from this device and cannot be undone.')
-                  : (l?.coachSafeWarning ?? 'Nothing is written until you tap below.'),
-              style: F.cap.copyWith(color: p.ink3),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(d).pop(false),
-            child: Text(l?.actionCancel ?? 'Cancel', style: F.body.copyWith(color: p.ink2)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(d).pop(true),
-            child: Text(
-              destructive ? (l?.coachDeleteIt ?? 'Delete it') : (l?.coachSaveIt ?? 'Save it'),
-              style: F.body.copyWith(
-                color: p.on(destructive ? C.red : kCoachAccent),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return askFirst(
+      context,
+      title: uiText(context, req.title),
+      body: coachActionSummary(context, req),
+      note: destructive
+          ? (l?.coachDestructiveWarning ??
+              'This removes data from this device and cannot be undone.')
+          : (l?.coachSafeWarning ?? 'Nothing is written until you tap below.'),
+      yes: destructive
+          ? (l?.coachDeleteIt ?? 'Delete it')
+          : (l?.coachSaveIt ?? 'Save it'),
+      destructive: destructive,
     );
-    return ok ?? false;
   }
 
   // Switching or clearing the session while a reply is in flight would hand
@@ -570,31 +535,14 @@ class _CoachScreenState extends State<CoachScreen> {
                         final title = list
                             .firstWhere((s) => s.id == id, orElse: () => list.first)
                             .title;
-                        final ok = await showDialog<bool>(
-                          context: sheet,
-                          animationStyle: sheetMotion(sheet),
-                          builder: (d) => AlertDialog(
-                            backgroundColor: p.card,
-                            title: Text(
-                              l?.coachDeleteChat(title.isEmpty
-                                      ? (l.coachUntitledChat)
-                                      : title) ??
-                                  'Delete $title',
-                              style: F.head.copyWith(color: p.ink),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(d).pop(false),
-                                child: Text(l?.actionCancel ?? 'Cancel',
-                                    style: F.body.copyWith(color: p.ink2)),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.of(d).pop(true),
-                                child: Text(l?.coachDeleteIt ?? 'Delete it',
-                                    style: F.body.copyWith(color: p.on(C.red))),
-                              ),
-                            ],
-                          ),
+                        final ok = await askFirst(
+                          sheet,
+                          title: l?.coachDeleteChat(title.isEmpty
+                                  ? (l.coachUntitledChat)
+                                  : title) ??
+                              'Delete $title',
+                          yes: l?.coachDeleteIt ?? 'Delete it',
+                          destructive: true,
                         );
                         if (ok != true || _busy || !mounted) return;
                         final wasOpen = id == engine.sessionId;
