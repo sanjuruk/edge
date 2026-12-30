@@ -9,7 +9,7 @@ import 'package:openstrap_edge/compute/manual_session.dart'; import 'package:ope
 import 'package:openstrap_edge/data/day_label.dart'; import 'package:openstrap_edge/data/db.dart';
 import 'package:openstrap_edge/data/local_repository_impl.dart'; import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/models/activity_suggestion.dart'; import 'package:openstrap_edge/ui2/activity/picker.dart';
-import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileAvatar; import 'package:openstrap_edge/data/journal_fields.dart'
+import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton; import 'package:openstrap_edge/data/journal_fields.dart'
     show JournalFieldSpec, JournalMetricValue; import 'package:openstrap_edge/ui2/guides/guide.dart';
 import 'package:openstrap_edge/ui2/guides/guide_catalogue.dart'; import 'package:openstrap_edge/ui2/guides/guide_run.dart';
 import 'package:openstrap_edge/ui2/guides/guide_runner.dart'; import 'package:openstrap_edge/ui2/guides/guide_step_card.dart';
@@ -139,7 +139,7 @@ Future<void> _advance( WidgetTester t, LiveGuideApp app, Guide guide, GuideStep 
     expect( app.state.reanalyzing, isFalse, reason: '${step.id} worker completed before DB reset', ); await path.frames('${step.id}: saved state', count: 4); } }
 Future<Map<String, Object?>> _offPath( WidgetTester t, Guide guide, GuideRun run, GlobalKey captureKey, String directory, ) async {
   final l = lookupAppLocalizations(const Locale('en')); final dimControl = switch (guide.id) {
-    'heart-rate-zones' || 'remove-detected' => find.byType(ProfileAvatar), 'fix-sleep-times' => find.text(l.sleepDetailEditNaps), _ => null, };
+    'heart-rate-zones' || 'remove-detected' => find.byType(ProfileButton), 'fix-sleep-times' => find.text(l.sleepDetailEditNaps), _ => null, };
   // Navigation-target steps make every other card a pointer-blocking skeleton. Other first-step dim controls either stay on the same page or are accepted
   // shortcuts within the guide. Capture their real off-path state via a tab, and record this evidence limitation instead of changing production paint.
   final controlFinder = dimControl ?? find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Tab').at(0);

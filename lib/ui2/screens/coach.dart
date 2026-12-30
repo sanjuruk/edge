@@ -57,7 +57,7 @@ const Color kCoachAccent = C.purple;
 /// Whether the coach has a model behind it — false when there is no
 /// [CoachConfig] above us, which is every golden.
 ///
-/// The header button shows either way: with no model it opens the setup, so a
+/// The coach's button shows either way: with no model it opens the setup, so a
 /// new user can find out there is a coach. [keyUnreadable] counts as configured: the key IS saved, this
 /// process just could not read it through a locked keychain, and hiding the
 /// button there would tell a configured user their coach had vanished.
@@ -92,38 +92,13 @@ void openCoach(BuildContext c, {String? ask}) => go(
         ? CoachScreen(initialMessage: ask, startNewSession: ask != null)
         : CoachSetup(ask: ask));
 
-/// The coach's place in every tab's header, beside the avatar.
-class CoachButton extends StatelessWidget {
-  const CoachButton({super.key});
-
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    final l = AppLocalizations.of(c);
-    final ink = p.on(kCoachAccent);
-    return Pressable(
-      semanticLabel: coachReady(c)
-          ? (l?.homeAskCoach ?? 'Ask the coach')
-          : (l?.homeCoachSetUpChip ?? 'Set up the coach'),
-      onTap: () => openCoach(c),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
-        decoration: BoxDecoration(color: p.card, borderRadius: R.rPill),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.sparkles, size: 16, color: ink),
-          const SizedBox(width: S.x2),
-          Flexible(
-            // Spoken once, by the label above.
-            child: ExcludeSemantics(
-              child: Text(l?.coachNavTitle ?? 'Coach',
-                  style:
-                      F.cap.copyWith(color: ink, fontWeight: FontWeight.w600)),
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
+/// What the coach's round button is called: with no model yet, its tap opens
+/// the setup.
+String askLabel(BuildContext c) {
+  final l = AppLocalizations.of(c);
+  return coachReady(c)
+      ? (l?.homeAskCoach ?? 'Ask the coach')
+      : (l?.homeCoachSetUpChip ?? 'Set up the coach');
 }
 
 /// A question about the screen it sits on, sent to the coach on tap.

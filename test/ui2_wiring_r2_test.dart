@@ -818,28 +818,37 @@ void main() {
   });
 
   // ── the coach is findable before it is set up ──
-  group('the coach in the header', () {
-    Widget frame(bool configured) => MaterialApp(
-        theme: buildTheme(Brightness.light),
-        home: ChangeNotifierProvider<CoachConfig>.value(
-          value: _Coach(configured),
-          child: const Scaffold(
-              body: HomeScreen(data: HomeData(dayId: '2026-05-20'), hour: 20)),
-        ));
-
+  group('the coach beside the tabs', () {
     for (final (configured, says) in [
       (false, 'Set up the coach'),
       (true, 'Ask the coach'),
     ]) {
-      testWidgets('configured $configured: says "$says", beside the avatar',
+      testWidgets('configured $configured: the round button is called "$says"',
           (t) async {
-        await t.pumpWidget(frame(configured));
-        expect(find.byType(CoachButton), findsOneWidget);
-        expect(find.bySemanticsLabel(says), findsOneWidget);
-        expect(find.byType(ProfileButton), findsOneWidget);
-        expect(find.byIcon(LucideIcons.settings), findsNothing);
+        await t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: ChangeNotifierProvider<CoachConfig>.value(
+            value: _Coach(configured),
+            child: Builder(builder: (c) => Text(askLabel(c))),
+          ),
+        ));
+        expect(find.text(says), findsOneWidget);
       });
     }
+
+    testWidgets('the header holds the profile and no second way in', (t) async {
+      await t.pumpWidget(MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: ChangeNotifierProvider<CoachConfig>.value(
+          value: _Coach(true),
+          child: const Scaffold(
+              body: HomeScreen(data: HomeData(dayId: '2026-05-20'), hour: 20)),
+        ),
+      ));
+      expect(find.byType(ProfileButton), findsOneWidget);
+      expect(find.bySemanticsLabel('Ask the coach'), findsNothing);
+      expect(find.byIcon(LucideIcons.settings), findsNothing);
+    });
   });
 
   // ── the breakdown describes today, so it only shows on today ──

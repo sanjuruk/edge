@@ -26,7 +26,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/decimal_text.dart';
 import '../../state/app_state.dart';
 import '../../state/locale_controller.dart';
-import '../screens/coach.dart' show CoachButton, CoachSetup, coachSubtitle;
+import '../screens/coach.dart' show CoachSetup, coachSubtitle;
 import '../screens/detail_load.dart';
 import '../skeleton/guide_plot.dart' show GuideDecoration;
 import '../ui2.dart';
@@ -255,19 +255,6 @@ class ProfileButton extends StatelessWidget {
     onTap: () => openProfile(c),
     child: AvatarCircle(size: 40, accent: accent),
   );
-}
-
-/// The end of every tab's header: the coach, then the profile.
-class ProfileAvatar extends StatelessWidget {
-  final Color accent;
-  const ProfileAvatar({super.key, required this.accent});
-
-  @override
-  Widget build(BuildContext c) => Row(mainAxisSize: MainAxisSize.min, children: [
-        const Flexible(child: CoachButton()),
-        const SizedBox(width: S.x2),
-        ProfileButton(accent: accent),
-      ]);
 }
 
 /// Where the photo sits in its circle, from the stored `photo_align` pair.

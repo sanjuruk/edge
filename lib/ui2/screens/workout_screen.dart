@@ -52,7 +52,7 @@ import '../activity/summary.dart';
 import '../activity/zones.dart' show ZonesDetail;
 import 'slot_scrub.dart';
 import '../charts.dart';
-import '../profile/profile.dart' show ProfileAvatar, SetRow;
+import '../profile/profile.dart' show ProfileButton, SetRow;
 import '../grammar.dart';
 import '../guides/help_entry.dart';
 import '../revision.dart';
@@ -221,7 +221,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           children: [
             for (final w in <Widget>[
               TabHeader(loc?.tabActivity ?? 'Activity',
-                  actions: const ProfileAvatar(accent: C.domMove)),
+                  actions: const ProfileButton()),
               SubTabs(_tabs(loc), tab, (i) => setState(() => tab = i)),
               const SizedBox(height: S.x5),
               // Guide navigation must leave preferences untouched, including

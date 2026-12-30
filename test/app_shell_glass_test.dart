@@ -45,6 +45,7 @@ void main() {
     Map<ShellDomain, String> waiting = const {},
     Widget? banner,
     Brightness brightness = Brightness.light,
+    void Function(ShellDomain)? ask,
   }) =>
       MaterialApp(
         theme: buildTheme(brightness),
@@ -52,6 +53,7 @@ void main() {
           glass: glass,
           waiting: waiting,
           banner: banner,
+          ask: ask == null ? null : (label: 'Ask the coach', onTap: ask),
           builder: (_, d) => Text('page ${d.name}'),
         ),
       );
@@ -142,6 +144,48 @@ void main() {
     await t.tap(find.text('Activity'));
     await t.pumpAndSettle();
     expect(find.text('page activity'), findsOneWidget);
+  }, variant: TargetPlatformVariant.all());
+
+  testWidgets('the round button says which tab it was pressed on', (t) async {
+    fakePhone();
+    final asked = <ShellDomain>[];
+    await t.pumpWidget(app(ask: asked.add));
+    await t.pumpAndSettle();
+    expect(bar['ask'], 'Ask the coach');
+    await send(const MethodCall('ask'));
+    await press(1);
+    await t.pumpAndSettle();
+    await send(const MethodCall('ask'));
+    expect(asked, [ShellDomain.today, ShellDomain.activity]);
+    expect(find.text('page activity'), findsOneWidget,
+        reason: 'the button is not a tab');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('the drawn bar has the same button, in one place on every tab',
+      (t) async {
+    final sem = t.ensureSemantics();
+    for (final scale in [1.0, 3.2]) {
+      t.view.physicalSize = const Size(320 * 3, 640 * 3);
+      t.view.devicePixelRatio = 3;
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearAllTestValues);
+      final asked = <ShellDomain>[];
+      await t.pumpWidget(app(glass: false, ask: asked.add));
+      final button = find.bySemanticsLabel('Ask the coach');
+      final at = t.getRect(button);
+      expect(at.shortestSide, greaterThanOrEqualTo(48));
+      for (final d in ['Today', 'Activity', 'Health']) {
+        await t.tap(find.text(d));
+        await t.pumpAndSettle();
+        expect(t.getRect(button), at);
+        await t.tap(button);
+      }
+      expect(asked, ShellDomain.values);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+    }
+    sem.dispose();
   }, variant: TargetPlatformVariant.all());
 
   testWidgets('Android never asks for the glass bar', (t) async {
