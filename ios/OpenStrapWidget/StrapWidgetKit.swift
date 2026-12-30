@@ -133,6 +133,8 @@ enum SW {
     /// Why the overnight figures are missing, when they are held over from a
     /// night that is not today's. "" when they are today's own.
     let overnightWhy: String
+    /// The band's battery, the last sync, the target, steps and the alarm.
+    var more = More()
 
     /// Has any ring at all been published? False for a snapshot written by an
     /// app version older than the rings — every value would be the empty
@@ -150,7 +152,7 @@ enum SW {
       sleep: RingData(state: 0, value: "7h 17m", sub: "of 7h 45m", why: "", frac: 437.0 / 465,
                       arcs: StageArc.sample),
       hrv: 62, hrvBaseline: 58, rhr: 54, efficiency: 91,
-      overnightWhy: "")
+      overnightWhy: "", more: .placeholder)
   }
 
   static func ring(_ d: UserDefaults?, _ key: String) -> RingData {
@@ -173,7 +175,7 @@ enum SW {
       recovery: ring(d, "recovery"), strain: ring(d, "strain"), sleep: ring(d, "sleep"),
       hrv: i("hrv"), hrvBaseline: i("hrv_baseline"), rhr: i("rhr"),
       efficiency: i("sleep_efficiency"),
-      overnightWhy: d?.string(forKey: "overnight_why") ?? "")
+      overnightWhy: d?.string(forKey: "overnight_why") ?? "", more: More.read(d))
   }
 
   /// Is [s] still today's answer AS OF [date]?
@@ -199,6 +201,13 @@ enum SW {
     else { return s }
     var out = s
     out.strain = RingData(state: 2, value: "", sub: "", why: "", frac: -1)
+    // The target and the steps are that day's too.
+    out.more.aim = -1
+    out.more.aimLabel = ""
+    out.more.aimValue = ""
+    out.more.steps = ""
+    out.more.stepsSub = ""
+    out.more.stepsFrac = -1
     return out
   }
 
@@ -332,6 +341,17 @@ enum SW {
     }
   }
 
+  /// The unfilled ring. A tinted or clear home screen draws every colour as
+  /// one, so there the track is told from the arc by its strength.
+  struct Track: View {
+    let line: CGFloat
+    @Environment(\.widgetRenderingMode) private var mode
+    var body: some View {
+      Circle().stroke(mode == .fullColor ? SW.pal.track : Color.white.opacity(0.22),
+                      lineWidth: line)
+    }
+  }
+
   /// Track circle + progress arc from 12 o'clock, round caps.
   struct Ring: View {
     let frac: Double
@@ -341,7 +361,7 @@ enum SW {
     var body: some View {
       let p = SW.pal
       ZStack {
-        Circle().stroke(p.track, lineWidth: lineWidth)
+        Track(line: lineWidth)
         if frac > 0 {
           // A short arc has no room for the whole run of shades.
           ShadedArc(color: color, from: 0, to: min(frac, 1), line: lineWidth,
@@ -715,7 +735,7 @@ enum SW {
 
     var body: some View {
       ZStack {
-        Circle().stroke(SW.pal.track, lineWidth: line)
+        Track(line: line)
         // Last stage first, so each earlier stage's end cap sits on top.
         ForEach(Array(spans.reversed().enumerated()), id: \.offset) { _, s in
           ShadedArc(color: s.0, from: s.1, to: s.2, line: line, depth: depth,

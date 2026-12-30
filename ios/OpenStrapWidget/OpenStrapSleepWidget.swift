@@ -6,8 +6,8 @@
 //  anything, and the moment they want it — first unlock of the morning — is the
 //  moment a lock-screen widget is on screen anyway.
 //
-//  It is the trio's sleep ring at full size plus the one figure that does not
-//  fit in a third of a card: efficiency. Everything it renders is resolved by
+//  It is the trio's sleep ring at full size over the two figures that do not
+//  fit in a third of a card: the sleep needed and efficiency. Everything it renders is resolved by
 //  `WidgetService.push`, including whether there is a need to measure the night
 //  against at all — a night with no LEARNED need draws an open track and says
 //  "No target yet" rather than filling against a hardcoded 8 h that is not this
@@ -41,39 +41,24 @@ struct SleepProvider: TimelineProvider {
 private struct SleepSmallView: View {
   let snap: SW.Snapshot
 
-  var body: some View {
-    let p = SW.pal
-    let r = snap.sleep
-    VStack(spacing: 6) {
-      SW.NumberDial(label: String(localized: "Sleep"), r: r, symbol: "moon.fill",
-                    accent: p.sleep, size: r.why.isEmpty ? 88 : 56, line: 8)
-      // Efficiency only when the night has one. It is the share of time in bed
-      // actually asleep, and there is no honest placeholder for it.
-      if r.measured, snap.efficiency >= 0 {
-        Text("\(snap.efficiency)% efficient")
-          .font(SW.cap).foregroundStyle(p.ink3).lineLimit(1)
-      } else if !r.why.isEmpty {
-        Text(r.why)
-          .font(.system(size: 11)).foregroundStyle(p.ink3)
-          .multilineTextAlignment(.center).lineLimit(3)
-      }
+  /// What the night is measured against, and how much of it was sleep. In
+  /// Vitals only that is your average, said as one line, never a need.
+  private var figures: [SW.Figure] {
+    var out: [SW.Figure] = []
+    if !SW.vitalsOnly, let need = SW.needText {
+      out.append(SW.Figure(label: SW.word("need", String(localized: "Need")), value: need))
     }
+    if snap.efficiency >= 0 {
+      out.append(SW.Figure(label: SW.word("efficiency", String(localized: "Efficiency")),
+                           value: "\(snap.efficiency)%"))
+    }
+    return out.count == 2 ? out : []
   }
-}
 
-private struct SleepRectangularView: View {
-  let snap: SW.Snapshot
   var body: some View {
-    let r = snap.sleep
-    VStack(alignment: .leading, spacing: 2) {
-      Text("Last night").font(.system(size: 11, weight: .semibold)).widgetAccentable()
-      Text(r.value).font(.system(size: 16, weight: .bold))
-      Text(r.measured
-           ? [r.sub, snap.efficiency >= 0 ? String(localized: "\(snap.efficiency)% efficient") : nil]
-              .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "   ")
-           : r.why)
-        .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2)
-    }
+    SW.SingleFace(name: SW.word("sleep", String(localized: "Sleep")), r: snap.sleep,
+                  symbol: "moon.fill", accent: SW.pal.sleep, figures: figures,
+                  note: snap.sleep.sub)
   }
 }
 
@@ -91,27 +76,8 @@ struct OpenStrapSleepWidgetEntryView: View {
     } else {
       switch family {
       case .accessoryCircular:
-        let r = entry.snap.sleep
-        // An arc only when there is a need to measure the night against.
-        if r.measured, r.frac >= 0 {
-          Gauge(value: min(r.frac, 1)) {
-            Image(systemName: "moon.fill")
-          } currentValueLabel: {
-            Text(r.value).minimumScaleFactor(0.5)
-          }
-          .gaugeStyle(.accessoryCircular)
-          .widgetAccentable()
-        } else {
-          // Measured but unscaled (no learned need) prints the duration with no
-          // ring; absent prints the glyph and the word alone. Neither draws an
-          // arc, because an arc at zero reads as a night with no sleep in it.
-          VStack(spacing: 0) {
-            Image(systemName: "moon.fill").font(.system(size: 13)).widgetAccentable()
-            Text(r.measured ? r.value : String(localized: "SLEEP"))
-              .font(.system(size: 10, weight: .semibold)).minimumScaleFactor(0.6)
-          }
-        }
-      case .accessoryRectangular: SleepRectangularView(snap: entry.snap)
+        LockCircle(kind: .sleep, snap: entry.snap)
+      case .accessoryRectangular: LockRow(kind: .sleep, snap: entry.snap)
       case .accessoryInline:
         Text(entry.snap.sleep.measured
              ? String(localized: "Slept \(entry.snap.sleep.value)")

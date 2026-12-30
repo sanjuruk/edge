@@ -20,45 +20,13 @@ import SwiftUI
 
 private let kAppGroup = AppGroup.identifier
 
-// MARK: - Theme (lib/ui2/theme.dart; mirrors OpenStrapWidget's)
-
-private extension Color {
-  init(_ r: Int, _ g: Int, _ b: Int) {
-    self.init(red: Double(r) / 255, green: Double(g) / 255, blue: Double(b) / 255)
-  }
-}
-
-private struct BattPal {
-  let bg: Color, ink: Color, inkMuted: Color, track: Color
-  static let light = BattPal(bg: Color(0xFF, 0xFF, 0xFF), ink: Color(0x0F, 0x17, 0x2A),
-                             inkMuted: Color(0x62, 0x71, 0x88), track: Color(0xE2, 0xE8, 0xF0))
-  static let dark  = BattPal(bg: Color(0x15, 0x1C, 0x26), ink: Color(0xF1, 0xF5, 0xF9),
-                             inkMuted: Color(0x7F, 0x8D, 0xA0), track: Color(0x43, 0x4E, 0x5F))
-  static var current: BattPal {
-    let isDark = UserDefaults(suiteName: kAppGroup)?.object(forKey: "theme_dark") as? Bool ?? false
-    return isDark ? .dark : .light
-  }
-}
-
-private extension Color {
-  static var battPaper: Color { BattPal.current.bg }
-  static var battInk: Color { BattPal.current.ink }
-  static var battInkMuted: Color { BattPal.current.inkMuted }
-  static var battTrack: Color { BattPal.current.track }
-  // Raw ui2 pigment: a battery bar is non-text UI, so it spends `C.*` directly.
-  static let battLow      = Color(0xF9, 0x73, 0x16)   // C.orange
-  static let battCritical = Color(0xEF, 0x44, 0x44)   // C.red
-  static let battGood     = Color(0x22, 0xC5, 0x5E)   // C.green
-  static let battCharge   = Color(0x3B, 0x82, 0xF6)   // C.blue
-}
-
 // MARK: - Model
 
 /// A battery reading older than this is not the band's current level — we
 /// simply have not talked to it. Shorter than the metrics widget's 26 h
 /// (OpenStrapWidget.swift) on purpose: readiness describes a night that stays
 /// true all day, a battery percentage describes right now.
-private let kBattStaleAfter: TimeInterval = 86_400
+private let kBattStaleAfter = SW.batteryStaleAfter
 
 struct BatteryEntry: TimelineEntry {
   var date: Date
@@ -66,6 +34,8 @@ struct BatteryEntry: TimelineEntry {
   let pct: Int          // -1 = never seen the band
   let charging: Bool
   let updatedAt: Int    // epoch seconds, 0 = unknown
+  /// "about 2 days left"; "" when the app would not say.
+  var left = ""
 
   static let placeholder = BatteryEntry(
     date: Date(), name: "Band", pct: 68, charging: false,
@@ -99,13 +69,10 @@ struct BatteryEntry: TimelineEntry {
   /// Mirrored in OpenStrapBatteryWidgetProvider.kt — keep the two in step.
   var chargingNow: Bool { charging && !stale }
 
-  /// Coral when low, deep-coral when critical, blue while charging, otherwise ink.
-  var color: Color {
-    if !hasData { return .battInkMuted }
-    if chargingNow { return .battCharge }
-    if pct <= 10 { return .battCritical }
-    if pct <= 25 { return .battLow }
-    return .battGood
+  /// Red when low, as Today draws it, else the one green.
+  var low: Bool { !chargingNow && pct >= 0 && pct < SW.batteryLow }
+  func color(_ p: SW.Pal) -> Color {
+    !hasData || stale ? p.ink3 : (low ? p.bad : p.good)
   }
 
   var valueText: String { pct >= 0 ? "\(pct)%" : "" }
@@ -126,7 +93,7 @@ private enum BatteryStore {
     let raw = (d?.string(forKey: "batt_name") ?? "").trimmingCharacters(in: .whitespaces)
     let name = raw.isEmpty ? String(localized: "Band") : raw
     return BatteryEntry(date: Date(), name: name, pct: pct, charging: charging,
-                        updatedAt: at)
+                        updatedAt: at, left: d?.string(forKey: "batt_left") ?? "")
   }
 }
 
@@ -157,107 +124,64 @@ struct BatteryProvider: TimelineProvider {
 
 // MARK: - Views
 
-private func battNumFont(_ size: CGFloat) -> Font { .system(size: size, weight: .bold, design: .rounded) }
-
-/// Linear capsule progress bar (ember fill on a track).
-private struct BattBar: View {
-  let t: Double
-  let color: Color
-  var height: CGFloat = 8
-  var body: some View {
-    GeometryReader { geo in
-      ZStack(alignment: .leading) {
-        Capsule().fill(Color.battTrack)
-        if t > 0 {
-          Capsule().fill(color)
-            .frame(width: max(height, geo.size.width * min(max(t, 0), 1)))
-        }
-      }
-    }
-    .frame(height: height)
-  }
-}
-
-/// Home-screen small: band name + level + linear bar.
+/// The level as a ring, and one line that says what to make of it.
 private struct BatterySmallView: View {
   let e: BatteryEntry
+
+  /// A reading we can no longer vouch for names itself; dimming alone does not
+  /// say anything.
+  private var line: String {
+    if !e.hasData { return String(localized: "Not connected yet") }
+    if e.stale { return String(localized: "Last known level") }
+    if e.chargingNow { return SW.word("batt_charging", String(localized: "Charging")) }
+    if e.low { return SW.word("batt_low", String(localized: "Low battery")) }
+    return e.left.isEmpty ? e.name : e.left.prefix(1).uppercased() + e.left.dropFirst()
+  }
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      HStack(spacing: 6) {
-        Image(systemName: e.symbol).font(.system(size: 14, weight: .semibold)).foregroundColor(e.color)
-        Text(e.name).font(.system(size: 12, weight: .semibold)).foregroundColor(.battInkMuted)
-          .lineLimit(1).minimumScaleFactor(0.7)
+    let p = SW.pal
+    VStack(spacing: 10) {
+      ZStack {
+        // No arc without a reading: a ring at empty reads as "0%".
+        SW.Ring(frac: e.hasData ? e.t : -1, color: e.color(p), lineWidth: 9)
+          .padding(4.5).widgetAccentable()
+        VStack(spacing: 2) {
+          Image(systemName: e.symbol)
+            .font(.system(size: e.hasData ? 13 : 24, weight: .medium)).tone(p.ink3, 0.6)
+          if e.hasData {
+            Text(e.valueText).font(SW.num(24)).tone(p.ink)
+              .lineLimit(1).minimumScaleFactor(0.6)
+          }
+        }
+        .padding(.horizontal, 14)
       }
-      Spacer(minLength: 8)
-      Text(e.valueText).font(battNumFont(30)).foregroundColor(.battInk)
-        .minimumScaleFactor(0.6).lineLimit(1)
-      Spacer(minLength: 8)
-      if e.hasData { BattBar(t: e.t, color: e.color, height: 9) }
-      // Dimming alone does not SAY anything. A reading we can no longer vouch
-      // for names itself, on every family.
-      Text(!e.hasData ? String(localized: "Not connected yet")
-           : (e.stale ? String(localized: "Last known level")
-              : (e.charging ? String(localized: "Charging") : String(localized: "Battery"))))
-        .font(.system(size: 10, weight: .medium)).foregroundColor(.battInkMuted)
-        .padding(.top, 5)
+      .frame(width: 92, height: 92)
+      Text(line).font(.system(size: 13, weight: .semibold)).tone(p.ink)
+        .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 }
 
-// A Gauge with no reading is a bar drawn at empty, which reads as "0% battery"
-// rather than "we haven't heard from the band" — so an unknown level gets the
-// glyph and a word, never a gauge.
-private struct BatteryCircularView: View {
-  let e: BatteryEntry
-  var body: some View {
-    if e.hasData {
-      Gauge(value: e.t) {
-        Image(systemName: e.symbol)
-      } currentValueLabel: {
-        Text(e.valueText)
-      }
-      .gaugeStyle(.accessoryCircularCapacity)
-      .widgetAccentable()
-    } else {
-      Image(systemName: "applewatch.slash").font(.system(size: 18)).widgetAccentable()
-    }
-  }
-}
-
+// An unknown level gets the glyph and a word, never a bar at empty, which
+// reads as "0% battery" rather than "we haven't heard from the band".
 private struct BatteryRectangularView: View {
   let e: BatteryEntry
   var body: some View {
-    VStack(alignment: .leading, spacing: 3) {
-      Label {
-        Text(e.name).lineLimit(1)
-      } icon: {
-        Image(systemName: e.symbol)
-      }
-      .font(.system(size: 13, weight: .semibold))
-      .widgetAccentable()
-
-      if e.hasData {
-        // Linear lock-screen battery bar with the level inline.
-        Gauge(value: e.t) {
-          Text("")
-        } currentValueLabel: {
-          Text("\(e.pct)%")
-        }
-        .gaugeStyle(.accessoryLinearCapacity)
-      } else {
+    if e.hasData {
+      SW.LockBar(symbol: e.symbol, value: e.valueText,
+                 name: e.stale ? String(localized: "Last known")
+                   : (e.left.isEmpty ? e.name : e.left),
+                 frac: e.t)
+    } else {
+      VStack(alignment: .leading, spacing: 3) {
+        Label(e.name, systemImage: e.symbol)
+          .font(.system(size: 13, weight: .semibold)).widgetAccentable()
         Text("Not connected yet").font(.system(size: 12)).foregroundStyle(.secondary)
       }
-      if e.stale {
-        Text("Last known").font(.system(size: 11)).foregroundStyle(.secondary)
-      }
+      .lineLimit(1)
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
-  }
-}
-
-private extension View {
-  @ViewBuilder func battWidgetBackground(_ color: Color) -> some View {
-    containerBackground(color, for: .widget)
   }
 }
 
@@ -270,14 +194,17 @@ struct OpenStrapBatteryEntryView: View {
     // lock-screen complication showed a week-old percentage at full strength.
     // It belongs here, above every family.
     content
+      .compositingGroup()
       .opacity(entry.stale ? 0.5 : 1)
-      .battWidgetBackground(family == .systemSmall ? Color.battPaper : Color.clear)
+      .strapBackground(family)
   }
 
   @ViewBuilder private var content: some View {
     switch family {
     case .systemSmall:          BatterySmallView(e: entry)
-    case .accessoryCircular:    BatteryCircularView(e: entry)
+    case .accessoryCircular:
+      SW.LockRing(symbol: entry.hasData ? entry.symbol : "applewatch.slash",
+                  value: entry.hasData ? "\(entry.pct)" : "", frac: entry.hasData ? entry.t : -1)
     case .accessoryRectangular: BatteryRectangularView(e: entry)
     case .accessoryInline:
       Label(

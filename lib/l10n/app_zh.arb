@@ -5104,5 +5104,10 @@
   "reportEncryptedLine": "报告会加密发送，但标题、描述以及手机型号和安装 ID 等基本信息除外。你自己分享的文件不加密。",
   "dataExportLeftOut": "密码、配对密钥、应用锁、教练聊天和部分设置会留在这部手机上。",
   "coachStarterTraining": "我这周的训练怎么样？",
-  "askCoachMetric": "{metric}：和我平时相比怎么样？"
+  "askCoachMetric": "{metric}：和我平时相比怎么样？",
+  "widgetSynced": "同步 {when}",
+  "widgetAim": "目标 {aim}",
+  "widgetTarget": "目标",
+  "widgetNeed": "所需",
+  "widgetEfficiency": "效率"
 }

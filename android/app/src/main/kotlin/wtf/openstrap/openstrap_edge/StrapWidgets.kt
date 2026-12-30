@@ -213,6 +213,20 @@ internal object StrapWidgets {
         )
     }
 
+    /** A name in the app's language (`word_*`), or [fallback] until the app has
+     *  published one. */
+    fun word(prefs: SharedPreferences, key: String, fallback: String): String =
+        (prefs.getString("word_$key", "") ?: "").ifEmpty { fallback }
+
+    /** Shown instead of a face whose snapshot is missing or too old. */
+    fun noData(context: Context, pal: Pal): RemoteViews =
+        RemoteViews(context.packageName, R.layout.widget_openstrap_nodata).apply {
+            setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
+            setOnClickPendingIntent(R.id.widget_root, openAppIntent(context))
+            setTextColor(R.id.nodata_title, pal.ink)
+            setTextColor(R.id.nodata_body, pal.inkMuted)
+        }
+
     // ── ring renderer ────────────────────────────────────────────────────────
     /** The hue a run starts at, in degrees: `_startHue` in ring_bar.dart. */
     private fun startHue(h: Float): Float = when {
@@ -330,7 +344,7 @@ internal object StrapWidgets {
     }
 
     /** The views of one ring with its number inside. */
-    class NumberDial(val dial: Int, val value: Int, val cap: Int, val word: Int)
+    class NumberDial(val dial: Int, val value: Int, val cap: Int = 0, val word: Int = 0)
 
     /**
      * One ring as Today draws it: the number inside, its name under it. With no
@@ -348,9 +362,11 @@ internal object StrapWidgets {
         iconRes: Int,
         sizeDp: Int,
         pal: Pal,
+        aim: Double = -1.0,
     ) {
         val strokeDp = sizeDp * 0.09f
         val arc = arcBitmap(context, sizeDp, strokeDp, pal.track, r.color(accent, pal), r.frac, r.arcs)
+        if (aim >= 0) aimMark(context, arc, strokeDp, aim, pal.ink)
         views.setImageViewBitmap(at.dial,
             if (r.numeral) arc else withIcon(context, arc, iconRes, pal.inkMuted))
         views.setViewVisibility(at.value, if (r.numeral) View.VISIBLE else View.GONE)
@@ -360,6 +376,9 @@ internal object StrapWidgets {
             views.setTextViewTextSize(at.value, TypedValue.COMPLEX_UNIT_DIP,
                 fitted(r.value, sizeDp * 0.27f, sizeDp - 2 * strokeDp - 12))
         }
+        // A face that names its ring elsewhere, or not at all, has no caption.
+        views.setContentDescription(at.dial, "$label ${r.value}")
+        if (at.cap == 0) return
         views.setTextViewText(at.cap, label)
         views.setTextColor(at.cap, pal.ink2)
         views.setViewVisibility(at.word, if (r.word.isEmpty()) View.GONE else View.VISIBLE)
@@ -367,8 +386,23 @@ internal object StrapWidgets {
         views.setTextColor(at.word, pal.inkMuted)
     }
 
+    /** The target's mark across the ring, [aim] of the way round. */
+    private fun aimMark(context: Context, ring: Bitmap, strokeDp: Float, aim: Double, color: Int) {
+        val d = context.resources.displayMetrics.density
+        val c = ring.width / 2f
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            strokeWidth = 2.5f * d
+            strokeCap = Paint.Cap.ROUND
+        }
+        Canvas(ring).apply {
+            rotate((aim.coerceAtMost(1.0) * 360).toFloat(), c, c)
+            drawLine(c, 1.25f * d, c, strokeDp * d, pen)
+        }
+    }
+
     /** [max], or the size at which [text] is [width] wide. */
-    private fun fitted(text: String, max: Float, width: Float): Float {
+    fun fitted(text: String, max: Float, width: Float): Float {
         val paint = Paint().apply {
             typeface = Typeface.DEFAULT_BOLD
             textSize = max
@@ -397,6 +431,87 @@ internal object StrapWidgets {
     ): Bitmap {
         return withIcon(context, arcBitmap(context, sizeDp, strokeDp, trackColor, color, t, arcs),
             iconRes, color)
+    }
+
+    /** One ring as a bar [widthDp] long, with the target's mark. */
+    fun barBitmap(context: Context, widthDp: Int, r: RingData, accent: Int, aim: Double, pal: Pal): Bitmap {
+        val d = context.resources.displayMetrics.density
+        val w = widthDp * d
+        val bmp = Bitmap.createBitmap(w.toInt(), (12 * d).toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG)
+        val round = 4 * d
+        fun bar(to: Float) = RectF(0f, 2 * d, to, 10 * d)
+        pen.color = pal.track
+        canvas.drawRoundRect(bar(w), round, round, pen)
+        val end = (w * r.frac.coerceAtMost(1.0)).toFloat()
+        if (r.frac >= 0) {
+            val fill = bar(end.coerceAtLeast(2 * round))
+            canvas.save()
+            canvas.clipPath(android.graphics.Path().apply {
+                addRoundRect(fill, round, round, android.graphics.Path.Direction.CW)
+            })
+            if (r.arcs.isEmpty()) {
+                val c = r.color(accent, pal)
+                pen.shader = LinearGradient(0f, 0f, fill.right, 0f,
+                    IntArray(9) { ringShade(c, it / 8f, 1f, true) }, null, Shader.TileMode.CLAMP)
+                canvas.drawRect(fill, pen)
+                pen.shader = null
+            } else {
+                var x = 0f
+                for (a in r.arcs) {
+                    pen.color = a.color
+                    val next = x + (w * a.fraction).toFloat()
+                    canvas.drawRect(x, fill.top, next, fill.bottom, pen)
+                    x = next
+                }
+            }
+            canvas.restore()
+        }
+        if (aim >= 0) {
+            pen.color = pal.ink
+            val x = (w * aim.coerceAtMost(1.0)).toFloat().coerceIn(1.25f * d, w - 1.25f * d)
+            canvas.drawRoundRect(RectF(x - 1.25f * d, 0f, x + 1.25f * d, 12 * d), d, d, pen)
+        }
+        return bmp
+    }
+
+    /** [iconRes] in [color], [sizeDp] square. */
+    fun iconBitmap(context: Context, iconRes: Int, color: Int, sizeDp: Int): Bitmap {
+        val px = (sizeDp * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        ContextCompat.getDrawable(context, iconRes)?.mutate()?.apply {
+            setBounds(0, 0, px, px)
+            setTint(color)
+            draw(Canvas(bmp))
+        }
+        return bmp
+    }
+
+    /** Today's battery glyph, filled to the level, with a bolt while charging. */
+    fun batteryBitmap(context: Context, b: Battery, color: Int): Bitmap {
+        val d = context.resources.displayMetrics.density
+        val bmp = Bitmap.createBitmap((20 * d).toInt(), (11 * d).toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            style = Paint.Style.STROKE
+            strokeWidth = 1.2f * d
+        }
+        canvas.drawRoundRect(RectF(.6f * d, .6f * d, 16.9f * d, 10.4f * d), 3 * d, 3 * d, pen)
+        pen.style = Paint.Style.FILL
+        canvas.drawRoundRect(RectF(17.9f * d, 3.7f * d, 19.4f * d, 7.3f * d), .8f * d, .8f * d, pen)
+        if (b.charging) {
+            canvas.drawPath(android.graphics.Path().apply {
+                moveTo(9.8f * d, 1.8f * d); lineTo(5.6f * d, 6.1f * d); lineTo(8.4f * d, 6.1f * d)
+                lineTo(7.7f * d, 9.2f * d); lineTo(11.9f * d, 4.9f * d); lineTo(9.1f * d, 4.9f * d)
+                close()
+            }, pen)
+        } else {
+            canvas.drawRoundRect(RectF(2.2f * d, 2.2f * d, (2.2f + 13.1f * b.pct / 100f) * d, 8.8f * d),
+                1.4f * d, 1.4f * d, pen)
+        }
+        return bmp
     }
 
     /** The arc split by stage where Dart published [arcs], else one colour to [t]. */

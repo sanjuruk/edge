@@ -30,15 +30,16 @@ class OvernightWidgetProvider : HomeWidgetProvider() {
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
-        val w = StrapWidgets
-        val pal = w.pal(widgetData)
+        val views = build(context, widgetData)
+        for (id in appWidgetIds) appWidgetManager.updateAppWidget(id, views)
+    }
 
-        val views = if (!w.fresh(widgetData)) {
-            RemoteViews(context.packageName, R.layout.widget_openstrap_nodata).apply {
-                setTextColor(R.id.nodata_title, pal.ink)
-                setTextColor(R.id.nodata_body, pal.inkMuted)
-            }
-        } else {
+    internal companion object {
+        /** Also the Recovery widget's 2x2 face in Vitals only. */
+        fun build(context: Context, widgetData: SharedPreferences): RemoteViews {
+            val w = StrapWidgets
+            val pal = w.pal(widgetData)
+            if (!w.fresh(widgetData)) return w.noData(context, pal)
             val hrv = w.readInt(widgetData, "hrv", -1)
             val base = w.readInt(widgetData, "hrv_baseline", -1)
             val rhr = w.readInt(widgetData, "rhr", -1)
@@ -47,7 +48,10 @@ class OvernightWidgetProvider : HomeWidgetProvider() {
             } else {
                 -1.0
             }
-            RemoteViews(context.packageName, R.layout.widget_overnight).apply {
+            val none = w.word(widgetData, "not_measured", "Not measured")
+            return face(context, R.layout.widget_overnight, pal).apply {
+                setTextViewText(R.id.cap_hrv, w.word(widgetData, "hrv", "HRV"))
+                setTextViewText(R.id.cap_rhr, w.word(widgetData, "rhr", "Resting HR"))
                 setImageViewBitmap(
                     R.id.dial_hrv,
                     w.dialBitmap(
@@ -60,11 +64,11 @@ class OvernightWidgetProvider : HomeWidgetProvider() {
                 setTextColor(R.id.cap_rhr, pal.ink2)
                 // The absence is a WORD, in the sentence colour. Never a dash,
                 // and never a zero — a zero RMSSD is a claim about a heart.
-                setTextViewText(R.id.val_hrv, if (hrv >= 0) "$hrv ms" else "Not measured")
+                setTextViewText(R.id.val_hrv, if (hrv >= 0) "$hrv ms" else none)
                 setTextColor(R.id.val_hrv, if (hrv >= 0) pal.ink else pal.ink2)
                 setTextViewText(R.id.sub_hrv, if (base > 0) "base $base ms" else "")
                 setTextColor(R.id.sub_hrv, pal.inkMuted)
-                setTextViewText(R.id.val_rhr, if (rhr >= 0) "$rhr bpm" else "Not measured")
+                setTextViewText(R.id.val_rhr, if (rhr >= 0) "$rhr bpm" else none)
                 setTextColor(R.id.val_rhr, if (rhr >= 0) pal.ink else pal.ink2)
                 // Why, when there is a why — the held-over night's reason
                 // first, then the night's own, and nothing when neither said.
@@ -77,8 +81,5 @@ class OvernightWidgetProvider : HomeWidgetProvider() {
                 setTextColor(R.id.foot, pal.inkMuted)
             }
         }
-        views.setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
-        views.setOnClickPendingIntent(R.id.widget_root, w.openAppIntent(context))
-        for (id in appWidgetIds) appWidgetManager.updateAppWidget(id, views)
     }
 }

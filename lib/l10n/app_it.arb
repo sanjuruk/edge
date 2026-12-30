@@ -5104,5 +5104,10 @@
   "reportEncryptedLine": "La segnalazione viene inviata cifrata, tranne titolo, descrizione e dati di base come modello del telefono e ID di installazione. Un file che condividi tu non è cifrato.",
   "dataExportLeftOut": "Password, chiavi di abbinamento, blocco dell’app, chat del coach e alcune impostazioni restano su questo telefono.",
   "coachStarterTraining": "Com’è andato il mio allenamento questa settimana?",
-  "askCoachMetric": "{metric}: com’è rispetto al solito?"
+  "askCoachMetric": "{metric}: com’è rispetto al solito?",
+  "widgetSynced": "Sincr. {when}",
+  "widgetAim": "Obiettivo {aim}",
+  "widgetTarget": "Obiettivo",
+  "widgetNeed": "Necessario",
+  "widgetEfficiency": "Efficienza"
 }

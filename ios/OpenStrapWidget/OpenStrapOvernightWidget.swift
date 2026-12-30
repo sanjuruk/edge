@@ -82,6 +82,7 @@ private struct Figure: View {
         }
       } else {
         Text("Not measured").font(SW.body).foregroundStyle(p.ink2)
+          .lineLimit(1).minimumScaleFactor(0.7)
       }
     }
   }
@@ -108,7 +109,8 @@ private struct OvernightSmallView: View {
         Spacer(minLength: 0)
       }
       Divider()
-      Figure(label: String(localized: "Resting HR"), value: s.rhr, unit: "bpm", against: "", accent: p.ink)
+      Figure(label: SW.word("rhr", String(localized: "Resting HR")), value: s.rhr, unit: "bpm",
+             against: "", accent: p.ink)
       if !e.hasAny, !e.why.isEmpty {
         Text(e.why).font(.system(size: 11)).foregroundStyle(p.ink3).lineLimit(3)
       }

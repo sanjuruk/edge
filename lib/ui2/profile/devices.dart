@@ -2968,7 +2968,7 @@ class DeviceDetailView extends StatelessWidget {
                                   'Not reported since the last connection')
                               : [
                                   if (s.charging) (l?.devicesCharging ?? 'Charging'),
-                                  ?_timeLeft(forecast, l),
+                                  ?batteryTimeLeft(forecast, l),
                                   ?_chargeHistory(health, l),
                                 ].join(' · '),
                           chevron: false),
@@ -3069,27 +3069,6 @@ class DeviceDetailView extends StatelessWidget {
       ),
     );
   }
-}
-
-/// "about 2 days left" — or null on an abstention, which is most of the time
-/// and is meant to be: the forecaster refuses on the charger, on too few
-/// samples, on too short a span and on an implausible rate, and a battery
-/// number the user can read for themselves is better than a made-up deadline.
-///
-/// Deliberately coarse. The estimate is a median slope through a percentage
-/// that only moves in whole points, so it does not support a time of day, and
-/// printing one would claim a precision this cannot carry. "About" is doing
-/// real work in that sentence.
-String? _timeLeft(BatteryForecast? f, AppLocalizations? l) {
-  final empty = f?.predictedEmptyAt;
-  if (empty == null) return null;
-  final left = empty.difference(DateTime.now());
-  if (left.isNegative) return null;
-  final h = left.inHours;
-  if (h < 1) return l?.devicesBatteryUnderAnHourLeft ?? 'under an hour left';
-  if (h < 36) return l?.devicesBatteryHoursLeft(h) ?? 'about $h h left';
-  final d = (h / 24).round();
-  return l?.devicesBatteryDaysLeft(d) ?? 'about $d days left';
 }
 
 /// "12 charges logged, up to 4,180 mV" — or null when there is no history to

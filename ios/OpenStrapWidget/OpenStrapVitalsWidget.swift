@@ -56,9 +56,9 @@ private enum Vital: CaseIterable {
 
   var label: String {
     switch self {
-    case .rhr: return String(localized: "Resting HR")
+    case .rhr: return SW.word("rhr", String(localized: "Resting HR"))
     case .hrv: return "HRV"
-    case .sleep: return String(localized: "Sleep")
+    case .sleep: return SW.word("sleep", String(localized: "Sleep"))
     }
   }
 
@@ -155,12 +155,14 @@ private struct VitalRow: View {
 private struct VitalColumn: View {
   let kind: Vital
   let entry: VitalsEntry
+  var size: CGFloat = 46
+  var line: CGFloat = 7
 
   var body: some View {
     VStack(spacing: 5) {
-      VitalDial(kind: kind, entry: entry, size: 48, line: 7)
+      VitalDial(kind: kind, entry: entry, size: size, line: line)
       SW.RingText(label: kind.label, r: kind.data(entry), accent: kind.accent(SW.pal),
-                  valueSize: 20)
+                  valueSize: 19)
     }
     .frame(maxWidth: .infinity)
   }
@@ -196,7 +198,29 @@ private struct MediumView: View {
       if let g = gap {
         SW.GapRow(label: g.label, symbol: g.symbol, why: g.data(entry).why)
           .frame(maxWidth: .infinity, alignment: .leading)
+      } else {
+        SW.FootLine(more: entry.snap.more, date: entry.date)
       }
+    }
+  }
+}
+
+/// The main widget's large size under Settings › Vitals only.
+private struct LargeView: View {
+  let entry: VitalsEntry
+  var body: some View {
+    VStack(spacing: 12) {
+      HStack(alignment: .top, spacing: 4) {
+        ForEach(Vital.allCases, id: \.self) { VitalColumn(kind: $0, entry: entry, size: 76, line: 9) }
+      }
+      if let g = Vital.allCases.first(where: { !$0.data(entry).why.isEmpty }) {
+        SW.GapRow(label: g.label, symbol: g.symbol, why: g.data(entry).why)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      Spacer(minLength: 0)
+      MoreTiles(snap: entry.snap, date: entry.date, vitals: false)
+      Spacer(minLength: 0)
+      SW.FootLine(more: entry.snap.more, date: entry.date)
     }
   }
 }
@@ -266,6 +290,8 @@ struct OpenStrapVitalsWidgetEntryView: View {
       switch family {
       case .systemSmall: SmallView(entry: entry)
       case .systemMedium: MediumView(entry: entry)
+      // Reached when the main widget draws this face; not offered here.
+      case .systemLarge: LargeView(entry: entry)
       case .accessoryRectangular: AccessoryRectangularView(entry: entry)
       // Not offered by this widget; reached when the main widget draws the
       // vitals face under Settings › Vitals only.

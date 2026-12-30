@@ -3,6 +3,8 @@ package wtf.openstrap.openstrap_edge
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.SizeF
+import android.util.TypedValue
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
 
@@ -35,60 +37,51 @@ class OpenStrapBatteryWidgetProvider : HomeWidgetProvider() {
         id: Int,
         prefs: SharedPreferences,
     ) {
+        manager.updateAppWidget(id, StrapWidgets.bySize(manager, id, listOf(
+            SizeF(110f, 110f) to build(context, prefs, 68),
+            SizeF(130f, 145f) to build(context, prefs, 90),
+        )))
+    }
+
+    private fun build(context: Context, prefs: SharedPreferences, ringDp: Int): RemoteViews {
         val w = StrapWidgets
         val pal = w.pal(prefs)
-
-        val pct = w.readInt(prefs, "batt_pct", -1)
-        val charging = prefs.getBoolean("batt_charging", false)
-        val at = w.readLong(prefs, "batt_at", 0)
-        val rawName = (prefs.getString("batt_name", "") ?: "").trim()
-        val name = rawName.ifEmpty { "Band" }
-        // Mute window is 24 h MINUS the render cadence: a re-render lands at
-        // most ~6 h after the true 24 h line, and inside that gap a 24-30 h
-        // old figure would otherwise still render as current. Stale must
-        // never render as current, so we cross the line early instead.
-        val stale = at > 0L && (System.currentTimeMillis() / 1000 - at) > 86_400L - 21_600L
+        val pct = w.readInt(prefs, "batt_pct", -1).coerceAtMost(100)
+        val name = (prefs.getString("batt_name", "") ?: "").trim().ifEmpty { "Band" }
+        val stale = batteryStale(prefs)
         // "charging" is a fact about the moment the app last wrote, so it goes
-        // stale with the level it came with — the ⚡ used to sit there for days
-        // after the band came off the puck. Mirrors BatteryEntry.chargingNow in
+        // stale with the level it came with. Mirrors BatteryEntry.chargingNow in
         // OpenStrapBatteryWidget.swift; keep the two in step.
-        val chargingNow = charging && !stale
+        val b = Battery(pct, prefs.getBoolean("batt_charging", false) && !stale)
+        val left = prefs.getString("batt_left", "") ?: ""
 
-        // Colour rules mirror BatteryEntry.color: blue while charging, coral when
-        // low, deep-coral when critical, green otherwise — muted with no/old data.
+        // Red when low, as Today draws it, else the one green.
         val color = when {
             pct < 0 || stale -> pal.inkMuted
-            chargingNow -> w.BLUE
-            pct <= 10 -> w.RED
-            pct <= 25 -> w.ORANGE
-            else -> w.GREEN
+            b.low -> pal.bad
+            else -> pal.good
         }
-        // -1 = never seen the band: track only, and the word instead of a dash
-        // over a ring at empty, which reads as "the band is at 0%".
-        // -1 = never seen the band: track only, an empty centre, and the reason
-        // on the caption line. A dash over a ring at empty reads as "0%".
-        val t = if (pct >= 0) (pct / 100.0).coerceIn(0.0, 1.0) else -1.0
-        val valueText = if (pct >= 0) "$pct%" else ""
-        // Dimming alone does not SAY anything — a reading we can no longer
+        // Dimming alone does not SAY anything: a reading we can no longer
         // vouch for names itself, exactly as it does on iOS.
         val caption = when {
             pct < 0 -> "Not connected yet"
-            stale -> "$name · last known"
-            charging -> "⚡ $name"
-            else -> name
+            stale -> "Last known level"
+            b.charging -> w.word(prefs, "batt_charging", "Charging")
+            b.low -> w.word(prefs, "batt_low", "Low battery")
+            else -> left.replaceFirstChar { it.uppercase() }.ifEmpty { name }
         }
-
-        val views = RemoteViews(context.packageName, R.layout.widget_band_battery)
-        views.setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
-        views.setOnClickPendingIntent(R.id.widget_root, w.openAppIntent(context))
-        views.setImageViewBitmap(
-            R.id.ring_batt,
-            w.ringBitmap(context, 64, 8f, pal.track, color, t),
-        )
-        views.setTextViewText(R.id.val_batt, valueText)
-        views.setTextColor(R.id.val_batt, if (stale) pal.inkMuted else pal.ink)
-        views.setTextViewText(R.id.name_batt, caption)
-        views.setTextColor(R.id.name_batt, pal.ink2)
-        manager.updateAppWidget(id, views)
+        return face(context, R.layout.widget_band_battery, pal).apply {
+            // Never seen the band: the track and its glyph only. A ring at empty
+            // reads as "0%".
+            setImageViewBitmap(R.id.ring_batt, w.ringBitmap(context, ringDp, ringDp * 0.1f,
+                pal.track, color, if (pct >= 0) pct / 100.0 else -1.0))
+            setImageViewBitmap(R.id.icon_batt, w.iconBitmap(context,
+                if (b.charging) R.drawable.ic_widget_strain else R.drawable.ic_widget_band,
+                pal.inkMuted, if (pct >= 0) ringDp / 6 else ringDp / 3))
+            line(R.id.val_batt, if (pct >= 0) "$pct%" else "", if (stale) pal.inkMuted else pal.ink)
+            setTextViewTextSize(R.id.val_batt, TypedValue.COMPLEX_UNIT_DIP, ringDp * 0.25f)
+            line(R.id.name_batt, caption, if (stale) pal.ink2 else pal.ink)
+            size(context, R.id.name_batt, if (ringDp > 80) 13f else 11f)
+        }
     }
 }

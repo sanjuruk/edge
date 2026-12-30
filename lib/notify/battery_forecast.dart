@@ -27,6 +27,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../l10n/app_localizations.dart';
 import '../state/clock_format.dart' show formatClockOf;
 
 /// One battery observation from `band_battery`.
@@ -422,4 +423,26 @@ class BatteryForecaster {
     }
     return '$head, after your usual wake time.';
   }
+}
+
+/// "about 2 days left" — or null on an abstention, which is most of the time
+/// and is meant to be: the forecaster refuses on the charger, on too few
+/// samples, on too short a span and on an implausible rate, and a battery
+/// number the user can read for themselves is better than a made-up deadline.
+///
+/// Deliberately coarse. The estimate is a median slope through a percentage
+/// that only moves in whole points, so it does not support a time of day, and
+/// printing one would claim a precision this cannot carry. "About" is doing
+/// real work in that sentence.
+String? batteryTimeLeft(BatteryForecast? f, AppLocalizations? l,
+    {DateTime? now}) {
+  final empty = f?.predictedEmptyAt;
+  if (empty == null) return null;
+  final left = empty.difference(now ?? DateTime.now());
+  if (left.isNegative) return null;
+  final h = left.inHours;
+  if (h < 1) return l?.devicesBatteryUnderAnHourLeft ?? 'under an hour left';
+  if (h < 36) return l?.devicesBatteryHoursLeft(h) ?? 'about $h h left';
+  final d = (h / 24).round();
+  return l?.devicesBatteryDaysLeft(d) ?? 'about $d days left';
 }

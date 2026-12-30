@@ -645,6 +645,65 @@ void main() {
       expect(written['ring_strain_value'], '12.4');
     });
 
+    TodayData withTarget({int? steps = 6240, int readiness = 74}) =>
+        TodayData.fromJson({
+          'daily': {'readiness': readiness, 'strain': 9.4, 'steps': steps},
+          'step_goal': 8000,
+          'sleep': {'duration_min': 437, 'need_min': 465},
+          'coach': {
+            'strain_target': {'value': 14, 'low': 12, 'high': 16},
+          },
+        });
+
+    test('the target, steps and last sync are published beside the rings',
+        () async {
+      final now = DateTime.now();
+      await WidgetService.push(withTarget(), syncedAt: now);
+      expect(written['strain_aim'], closeTo(14 / 21, .001));
+      expect(written['strain_aim_label'], 'Aim 14');
+      expect(written['strain_aim_value'], '14');
+      expect(written['steps_value'], '6,240');
+      expect(written['steps_sub'], contains('78%'));
+      expect(written['steps_frac'], closeTo(.78, .001));
+      expect(written['sleep_need_text'], '7h 45m');
+      expect(written['synced_at'], now.millisecondsSinceEpoch ~/ 1000);
+      expect(written['synced_today'], startsWith('Synced '));
+      expect(written['synced_dated'], isNot(written['synced_today']));
+      expect(written['word_recovery'], 'Recovery');
+    });
+
+    test('nothing measured is nothing said, never a zero', () async {
+      await WidgetService.push(withTarget(steps: null));
+      expect(written['steps_value'], '');
+      expect(written['steps_sub'], '');
+      expect(written['steps_frac'], -1.0);
+      expect(written['synced_at'], 0);
+      expect(written['synced_today'], '');
+    });
+
+    test('Vitals only publishes steps, but no target and no need', () async {
+      await WidgetService.push(withTarget(), vitalsOnly: true);
+      expect(written['strain_aim'], -1.0);
+      expect(written['strain_aim_label'], '');
+      expect(written['strain_aim_value'], '');
+      expect(written['sleep_need_text'], '');
+      expect(written['steps_value'], '6,240');
+    });
+
+    test('the alarm is published once per change, and off is off', () async {
+      final at = DateTime(2026, 12, 30, 7).millisecondsSinceEpoch ~/ 1000;
+      await WidgetService.pushAlarm(at, false);
+      expect(written['alarm_at'], at);
+      expect(written['alarm_confirmed'], false);
+      expect(written['alarm_time'], contains('7:00'));
+      written.clear();
+      await WidgetService.pushAlarm(at, false);
+      expect(written, isEmpty);
+      await WidgetService.pushAlarm(null, false);
+      expect(written['alarm_at'], 0);
+      expect(written['alarm_time'], '');
+    });
+
     test('a provisional night publishes its own number greyed, the held-over '
         'prior night never', () async {
       await WidgetService.push(TodayData.fromJson({
