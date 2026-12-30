@@ -24,7 +24,7 @@ void main() {
     app.dispose();
   });
 
-  testWidgets('a long greeting takes a second line; day and buttons keep theirs',
+  testWidgets('a long greeting gets smaller, then loses the name; the rest keeps its place',
       (t) async {
     Future<(Rect, double)> at(String title) async {
       await t.pumpWidget(MaterialApp(
@@ -36,7 +36,8 @@ void main() {
               width: 358,
               child: TabHeader(title,
                   sub: 'Tue, Dec 29',
-                  wraps: true,
+                  still: true,
+                  short: 'Good afternoon',
                   onTap: () {},
                   actions: const SizedBox(key: ValueKey('a'), width: 140, height: 40)),
             ),
@@ -51,13 +52,12 @@ void main() {
     }
 
     final short = await at('Hello');
-    for (final long in [
-      'Good afternoon, Alexandra',
-      'Good afternoon, Maximiliana-Konstantina Papadopoulou',
-    ]) {
-      expect(await at(long), short, reason: long);
-      expect(t.widget<Text>(find.text(long)).style!.fontSize, 22);
-    }
+    // The test font is a square a letter: 11 letters take 187 of 206 at 17.
+    expect(await at('Hello, Alex'), short);
+    expect(find.text('Hello, Alex'), findsOneWidget);
+    expect(await at('Hello, Maximiliana-Konstantina Papadopoulou'), short);
+    expect(find.textContaining('Papadopoulou'), findsNothing);
+    expect(find.text('Good afternoon'), findsOneWidget);
   });
 
   testWidgets('large text keeps the whole name and the buttons', (t) async {

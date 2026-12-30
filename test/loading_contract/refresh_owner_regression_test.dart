@@ -372,7 +372,8 @@ void main() {
     expect(recovery, findsOneWidget);
     expect(t.widget<PendingContent>(recovery).pending, false);
     expect(find.text('?'), findsNWidgets(2));
-    expect(find.text('This could not be read'), findsNothing);
+    // The card's headline, once for both.
+    expect(find.text('This could not be read'), findsOneWidget);
     expect(find.text('9.8'), findsOneWidget);
     final retry = repo.hold('home:$loadingYesterday');
     await t.tap(find.text('Try again'));

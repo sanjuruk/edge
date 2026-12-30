@@ -70,15 +70,19 @@ void main() {
     expect(word, findsOneWidget);
     expect(find.text('12'), findsOneWidget);
     expect(find.byKey(row), findsNothing);
-    // With no headline the row is what says it.
+    // A past day has the headline too, in words about a day that is over.
     await _show(t, _d(score: 12));
-    expect(find.byKey(row), findsOneWidget);
+    expect(find.text('Low recovery'), findsOneWidget);
+    expect(find.byKey(row), findsNothing);
   });
 
-  testWidgets('a past day keeps the word under its ring', (t) async {
+  testWidgets('a past day has the same headline, so its rings have the same place', (t) async {
+    await _show(t, _d(), isToday: true);
+    final rings = t.getTopLeft(find.text('Recovery'));
     await _show(t, _d());
-    expect(word, findsNothing);
+    expect(word, findsOneWidget);
     expect(find.text('Good to go'), findsOneWidget);
+    expect(t.getTopLeft(find.text('Recovery')), rings);
   });
 
   testWidgets('a past day is not told to rest today', (t) async {

@@ -1,13 +1,12 @@
 // streak_tile.dart: the Activity-tab streak tile and the Home badge.
 //
 // One Surface after the quick-start tiles. Three states:
-//   none   no streak (0 days): the locked Spark teaser, "No streak yet".
+//   none   no streak (0 days): "No streak yet".
 //   open   the streak is alive and today has no workout yet.
 //   done   today already has a workout.
-// Below 7 days (no tier held) the art is the locked Spark teaser and the
-// next-tier line carries the progress; from 7 days the art is the tier held.
-// The next-tier line is a 32 pt locked teaser, a progress bar, "{tier} in {n}
-// days" at the left and "{n} of {need}" at the right.
+// The mark is Today's calendar icon ([StreakHomeBadge]), larger.
+// The next-tier line is a progress bar, "{tier} in {n} days" at the left and
+// "{n} of {need}" at the right.
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -16,37 +15,15 @@ import '../../l10n/app_localizations.dart';
 import '../grammar.dart';
 import '../skeleton/shown.dart';
 import '../theme.dart';
-import 'award_hero.dart';
 import 'award_tier.dart';
 import 'streak_logic.dart';
 import 'streak_strings.dart';
 
 /// The next-tier progress bar (tile and sheet): the app's own [progressBar] in
-/// the accent. 8 high under the sheet's count, 6 in the tile's compact line.
+/// the icon's green. 8 high under the sheet's count, 6 in the tile's compact line.
 /// [fraction] is NextTier.fraction, 0..1.
 Widget streakBar(BuildContext c, double fraction, {bool compact = false}) =>
-    progressBar(frac: fraction, color: C.orange, height: compact ? 6 : 8);
-
-/// The art for the streak as it stands: the tier held, or the locked Spark
-/// teaser (warm by progress) while no tier is held yet.
-Widget streakArt(StreakData d, double size, {String? label}) {
-  if (d.tier >= 0) {
-    return AwardHero(
-      tier: AwardTier.values[d.tier],
-      size: size,
-      mode: AwardMode.idle,
-      semanticLabel: label,
-    );
-  }
-  return AwardHero(
-    tier: AwardTier.spark,
-    size: size,
-    mode: AwardMode.locked,
-    next: true,
-    warmth: lockWarmth(d.days, AwardTier.spark.days),
-    semanticLabel: label,
-  );
-}
+    progressBar(frac: fraction, color: C.green, height: compact ? 6 : 8);
 
 class StreakTile extends StatelessWidget {
   final StreakData data;
@@ -81,7 +58,7 @@ class StreakTile extends StatelessWidget {
         if (!none && d.doneToday) ...[
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(LucideIcons.check, size: 14, color: p.on(C.orange)),
+            child: Icon(LucideIcons.check, size: 14, color: p.on(C.green)),
           ),
           const SizedBox(width: S.x1),
         ],
@@ -119,7 +96,7 @@ class StreakTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                streakArt(d, 56),
+                StreakHomeBadge(d, size: 32),
                 const SizedBox(width: S.x4),
                 Expanded(
                   child: Column(
@@ -197,55 +174,41 @@ class _NextLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final p = P.of(c);
     final tier = AwardTier.values[next.tier];
-    final style = F.cap.copyWith(color: p.ink3);
-    return Row(
+    final style = F.cap.copyWith(color: P.of(c).ink3);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AwardHero(
-          tier: tier,
-          size: 32,
-          mode: AwardMode.locked,
-          next: true,
-          warmth: lockWarmth(data.days, next.need),
-        ),
-        const SizedBox(width: S.x3),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              streakBar(c, next.fraction, compact: true),
-              const SizedBox(height: S.x2),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: S.x2,
-                children: [
-                  Text(streakNextInText(l, tier, next.left), style: style),
-                  Text(streakNextOfText(l, data.days, next.need), style: style),
-                ],
-              ),
-            ],
-          ),
+        streakBar(c, next.fraction, compact: true),
+        const SizedBox(height: S.x2),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: S.x2,
+          children: [
+            Text(streakNextInText(l, tier, next.left), style: style),
+            Text(streakNextOfText(l, data.days, next.need), style: style),
+          ],
         ),
       ],
     );
   }
 }
 
-/// The mark on Today's streak line: a row icon like the ones around it. Ticked
-/// and green once today counts, quiet while it is still open. The awards keep
-/// their art on the streak's own screens.
+/// The streak's mark: on Today's line a row icon like the ones around it, larger
+/// on the Activity tile and the streak screen. Ticked and green once today
+/// counts, quiet while it is still open. The awards keep their own art.
 class StreakHomeBadge extends StatelessWidget {
   final StreakData data;
-  const StreakHomeBadge(this.data, {super.key});
+  final double size;
+  const StreakHomeBadge(this.data, {super.key, this.size = 20});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     return ExcludeSemantics(
       child: data.doneToday
-          ? Icon(LucideIcons.calendarCheck, size: 20, color: p.on(C.green))
-          : Icon(LucideIcons.calendar, size: 20, color: p.ink3),
+          ? Icon(LucideIcons.calendarCheck, size: size, color: p.on(C.green))
+          : Icon(LucideIcons.calendar, size: size, color: p.ink3),
     );
   }
 }

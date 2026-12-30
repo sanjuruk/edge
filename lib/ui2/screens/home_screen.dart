@@ -1260,9 +1260,9 @@ class RingTrio extends StatelessWidget {
   /// place of the Recovery and Strain scores. Sleep stays.
   final bool noScores;
 
-  /// On today the card opens with the verdict. A past day's word stays under
-  /// its ring, except "Rest today", which would be advice about a day already
-  /// over.
+  /// The card opens with the verdict on every day, so the rings have one place.
+  /// "Rest today" would be advice about a day already over: a past day says
+  /// [pastRest] instead.
   final bool isToday;
 
   /// The illness watch is on the page, so nothing here says all is normal.
@@ -1295,6 +1295,10 @@ class RingTrio extends StatelessWidget {
           ? null
           : readinessBand(d.readiness.value, l).label;
 
+  /// "Rest today" for a day that is over.
+  static String pastRest(AppLocalizations? l) =>
+      l?.findingLowReadinessTitle ?? 'Low recovery';
+
   /// Whether the recovery word is "Rest today".
   static bool restDay(HomeData d) => readinessBand(d.readiness.value).tier == 0;
 
@@ -1323,23 +1327,15 @@ class RingTrio extends StatelessWidget {
       );
     }
     final waiting = Shown.waiting(c, HomeRingKind.recovery);
-    final said = !isToday || noScores || waiting
-        ? null
-        : verdict(Shown.data<HomeData>(c, HomeRingKind.recovery) ?? d, l);
+    final read = Shown.data<HomeData>(c, HomeRingKind.recovery) ?? d;
+    final word = noScores || waiting ? null : verdict(read, l);
+    final said = word != null && !isToday && restDay(read) ? pastRest(l) : word;
     final rings = [
       for (final k in _kinds(noScores))
         // The word is the headline, so its place under the ring says the scale.
         // The same while it loads, so the card opens at its loaded height.
-        if (k == HomeRingKind.recovery &&
-            (said != null || waiting && isToday && !noScores))
+        if (k == HomeRingKind.recovery && (said != null || waiting))
           ring(k).withSub(l?.homeRecoveryOf100 ?? 'of 100')
-        // "Rest today" is advice, and a past day is over.
-        else if (k == HomeRingKind.recovery &&
-            !isToday &&
-            !waiting &&
-            verdict(Shown.data<HomeData>(c, k) ?? d, l) != null &&
-            restDay(Shown.data<HomeData>(c, k) ?? d))
-          ring(k).withSub('')
         else
           ring(k),
     ];
@@ -1371,8 +1367,7 @@ class RingTrio extends StatelessWidget {
       for (final k in pressingRings(info, noScores: noScores))
         // The headline already gives a low recovery its word, over the ring
         // with its number: a panel would say both again.
-        if ((!noScores || k == HomeRingKind.sleep) &&
-            !(k == HomeRingKind.recovery && said != null))
+        if (k == HomeRingKind.sleep || k == HomeRingKind.strain && !noScores)
           _HomeWhyPanel(
               kind: k, data: info, noScores: noScores, onTap: _open(c, k)),
       if (!noScores)
@@ -1406,8 +1401,9 @@ class RingTrio extends StatelessWidget {
       elevation: 2,
       child: Column(children: [
         // Vitals only never has a verdict, so it has no place for one.
-        if (isToday && !noScores) ...[
+        if (!noScores) ...[
           _Verdict(
+              isToday: isToday,
               verdict: said,
               reasons: said == null
                   ? const []
@@ -1475,6 +1471,7 @@ class _Verdict extends StatelessWidget {
 
   /// A card under the rings already has the whole sentence.
   final bool explained;
+  final bool isToday;
 
   /// What moved, longest first: the first that fits on the line is shown.
   final List<String> reasons;
@@ -1485,6 +1482,7 @@ class _Verdict extends StatelessWidget {
       this.state,
       this.failed = false,
       this.explained = false,
+      this.isToday = true,
       this.reasons = const [],
       this.waiting = false});
 
@@ -1524,8 +1522,11 @@ class _Verdict extends StatelessWidget {
                   : recoveryStateWord(state, l) == null
                       ? explained
                           ? l?.homeReadinessNotScored ?? 'Not scored'
-                          : l?.homeReadinessNotScoredTitle ??
-                              'Recovery is not scored today'
+                          : isToday
+                              ? l?.homeReadinessNotScoredTitle ??
+                                  'Recovery is not scored today'
+                              : l?.readinessDetailNotScoredTitle ??
+                                  'Recovery is not scored'
                       : l?.homeOvernightBuilding ??
                           'Last night is still being worked out.',
               style: F.head.copyWith(color: p.ink2))
@@ -1576,20 +1577,24 @@ class _HomeWhyPanel extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final state = _ringOf(kind, data, l, noScores: noScores);
     final title = switch (kind) {
-      HomeRingKind.recovery => l?.homeWhyRecoveryTitle ?? 'Recovery is low',
       HomeRingKind.sleep => noScores
           ? (l?.homeWhySleepShortTitle ?? 'Shorter than your average')
           : (l?.homeWhySleepTitle ?? 'Sleep is short of need'),
       HomeRingKind.strain => l?.homeWhyStrainTitle ?? 'Strain is above target',
-      // Never pressing (see pressingRings): nothing to explain.
-      HomeRingKind.restingHr || HomeRingKind.hrv => '',
+      // Recovery has the headline; the other two are never pressing.
+      HomeRingKind.recovery ||
+      HomeRingKind.restingHr ||
+      HomeRingKind.hrv =>
+        '',
     };
     final body = switch (kind) {
-      HomeRingKind.recovery => _recoveryWhy(data, l),
       HomeRingKind.sleep =>
         noScores ? _sleepShortWhy(data, l) : _sleepWhy(data, l),
       HomeRingKind.strain => _strainWhy(data, l),
-      HomeRingKind.restingHr || HomeRingKind.hrv => '',
+      HomeRingKind.recovery ||
+      HomeRingKind.restingHr ||
+      HomeRingKind.hrv =>
+        '',
     };
     // One tappable node (Pressable merges the texts): the title names the
     // ring, the body gives the reason, each announced once.
@@ -1672,16 +1677,6 @@ class _HomeInfoRow extends StatelessWidget {
         key: key(''),
         child: onTap == null ? panel : Pressable(onTap: onTap, child: panel));
   }
-}
-
-/// The recovery ring is the composite score. The only driver list on hand,
-/// `readiness_glassbox.drivers`, belongs to a different (percentile) score and
-/// can come from a rollup up to seven days old, so blaming it for THIS ring on
-/// THIS night would be a guess. Nothing in the composite names its own drivers,
-/// so the reason is the plain score.
-String _recoveryWhy(HomeData d, AppLocalizations? l) {
-  final v = (d.readiness.value ?? 0).round();
-  return l?.homeWhyRecoveryPlain(v) ?? 'Recovery $v of 100';
 }
 
 /// The strain figure today's plan names: the ceiling on a day to rest, the aim
@@ -3792,6 +3787,7 @@ class _HomeScreenState extends State<HomeScreen>
       DayNav(
         title: hello,
         titleIsDay: true,
+        shortTitle: word,
         day: _day ?? (mask ? todayLabel() : d.dayId),
         // Today too before it has numbers, or a step back is a one-way trip.
         days: _days.isEmpty || _days.contains(todayLabel(widget.now))
@@ -3804,7 +3800,11 @@ class _HomeScreenState extends State<HomeScreen>
             ? _HeaderStatus(
                 _day ?? (mask ? todayLabel(widget.now) : d.dayId),
                 phase: bare ? null : (c) => _phaseLine(c, scored: nightShown))
-            : null,
+            // Its line is kept, so the rings stay where today has them.
+            : Visibility.maintain(
+                visible: false,
+                child: ExcludeSemantics(
+                    child: _HeaderStatus(todayLabel(widget.now)))),
       ),
       if (rebuilt != null) ...[rebuilt, const SizedBox(height: S.x3)],
 
@@ -3812,7 +3812,7 @@ class _HomeScreenState extends State<HomeScreen>
         const _RecoveryStallCard(),
         const YearWrapCard(),
       ],
-      _readActions(c),
+      if (_model.failed) _readActions(c),
       // A failed read with nothing kept for this day: say so, and that the
       // data is safe. The retry is the action just above.
       if (failed && widget.data == null && !Shown.has(c, HomeSection.core))
@@ -3885,6 +3885,7 @@ class _HomeScreenState extends State<HomeScreen>
           ],
         ...watch,
         const SizedBox(height: S.x3),
+        if (!_model.failed && !isToday) _backToToday(c),
         // The first morning is exactly when "when do I get numbers?" is
         // loudest.
         if (firstWeeks) ...[
@@ -3975,6 +3976,7 @@ class _HomeScreenState extends State<HomeScreen>
 
         ...watch,
         const SizedBox(height: S.x3),
+        if (!_model.failed && !isToday) _backToToday(c),
         if (insights.isNotEmpty) ...[
           Section(
             l?.insightsTitle ?? 'Worth knowing',
@@ -4168,7 +4170,18 @@ class _HomeScreenState extends State<HomeScreen>
   /// re-reads when the sync returns. A past day just re-reads.
   Widget _readActions(BuildContext c) => ReadingActions(
     failed: _model.failed,
-    showBack: _day != null && _day != todayLabel(),
+    showBack: false,
+    accent: C.domHome,
+    backLabel: AppLocalizations.of(c)?.homeBackToToday ?? 'Back to today',
+    onBack: () => _goDay(todayLabel()),
+    onRetry: () => _model.refresh(LoadCause.retry),
+  );
+
+  /// The way home from a past day. Under the rings, so stepping onto a day does
+  /// not move them; a failed read has its retry above instead.
+  Widget _backToToday(BuildContext c) => ReadingActions(
+    failed: false,
+    showBack: true,
     accent: C.domHome,
     backLabel: AppLocalizations.of(c)?.homeBackToToday ?? 'Back to today',
     onBack: () => _goDay(todayLabel()),

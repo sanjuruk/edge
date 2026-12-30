@@ -190,7 +190,9 @@ void main() {
     expect(find.text(headerDay(_yesterday)), findsOneWidget);
     expect(find.textContaining('Good morning'), findsNothing);
     expect(find.text('1 day ago'), findsOneWidget);
-    expect(find.textContaining('Synced through'), findsNothing);
+    // Its line is kept, unseen, so the rings stay where today has them.
+    expect(find.textContaining('Synced through').hitTestable(), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Synced through')), findsNothing);
   });
 
   testWidgets("a day step fills the rings from empty, not from the other "
