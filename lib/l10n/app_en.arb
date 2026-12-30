@@ -14322,6 +14322,10 @@
   "@findingIllnessDetail": {
     "description": "Findings log / health-exception copy (lib/compute/findings.dart)."
   },
+  "homePastRecoveryGood": "Good recovery",
+  "@homePastRecoveryGood": {
+    "description": "Headline over the rings of a past day with a high recovery score; the counterpart of findingLowReadinessTitle."
+  },
   "findingLowReadinessTitle": "Low recovery",
   "@findingLowReadinessTitle": {
     "description": "Findings log / health-exception copy (lib/compute/findings.dart)."
