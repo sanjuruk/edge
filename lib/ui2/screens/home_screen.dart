@@ -109,7 +109,6 @@ import 'log_sheet.dart' show logRow;
 import 'metric_detail.dart';
 import 'readiness_detail.dart';
 import 'sleep_detail.dart';
-import 'sleep_live_tap.dart' show SleepLiveTap;
 
 // ═══════════════════ shared plumbing ═══════════════════
 
@@ -4173,12 +4172,6 @@ class _HomeScreenState extends State<HomeScreen>
   List<Widget> _logging(BuildContext c) {
     if (repoOf(c) == null) return const [];
     return [
-      SleepLiveTap(
-        onlyInBed: true,
-        onSaved: reload,
-        // The two time pickers live on the night itself.
-        onTooLong: (r) => go(c, SleepDetail(fixWindow: r)),
-      ),
       logRow(c),
       const SizedBox(height: S.x3),
     ];
