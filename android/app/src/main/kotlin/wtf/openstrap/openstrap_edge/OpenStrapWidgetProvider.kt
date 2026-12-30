@@ -199,7 +199,7 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
         pal: StrapWidgets.Pal,
         tint: Int,
     ): android.graphics.Bitmap =
-        StrapWidgets.dialBitmap(context, sizeDp, strokeDp, pal.track, tint, r.frac, slot.iconRes)
+        StrapWidgets.dialBitmap(context, sizeDp, strokeDp, pal.track, tint, r.frac, slot.iconRes, r.arcs)
 
     /** The line under the number: what Dart published for the ring. */
     internal open fun sub(prefs: SharedPreferences, slot: Slot, r: StrapWidgets.RingData): String = r.sub
