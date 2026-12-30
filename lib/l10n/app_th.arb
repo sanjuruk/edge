@@ -4074,7 +4074,7 @@
   "@coachListModels": {
     "description": "Coach AI settings: button label to fetch the list of available models"
   },
-  "coachLocalDataNote": "ข้อมูลของคุณอยู่บนคอมพิวเตอร์ของคุณเอง เว้นแต่ Ollama หรือ LM Studio จะใช้โมเดลคลาวด์",
+  "coachLocalDataNote": "คำถามและข้อมูลของคุณอยู่บนคอมพิวเตอร์ของคุณเอง เว้นแต่ Ollama หรือ LM Studio จะใช้โมเดลคลาวด์",
   "@coachLocalDataNote": {
     "description": "Coach AI settings: privacy note shown when a local provider is selected"
   },
@@ -14264,7 +14264,7 @@
   "@settingsGroupAdvanced": {
     "description": "Settings group: automation and other rarely changed settings."
   },
-  "settingsCycleTrackingRowSubHealth": "เพิ่มรอบเดือนในหน้าสุขภาพ",
+  "settingsCycleTrackingRowSubHealth": "เพิ่มรอบเดือนในหน้าสุขภาพ เมื่อปิด บันทึกของคุณยังอยู่",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
   },
@@ -14471,7 +14471,7 @@
   "@reportDatabaseRow": {
     "description": "Issue report: switch to attach the database. Off by default."
   },
-  "reportDatabaseWarning": "การนอน อัตราการเต้นหัวใจ คะแนน และการตั้งค่า ลบหลัง 14 วัน สูงสุด 95 MB",
+  "reportDatabaseWarning": "การนอน อัตราการเต้นหัวใจ และข้อมูลสุขภาพอื่นๆ คะแนน และการตั้งค่า ส่งเฉพาะเมื่อเปิดตัวเลือกนี้ เซิร์ฟเวอร์ของเราลบหลัง 14 วัน สูงสุด 95 MB",
   "@reportDatabaseWarning": {
     "description": "Issue report: plain warning under the database switch."
   },
@@ -14527,7 +14527,7 @@
   "@reportFullDatabaseRow": {
     "description": "Issue report: switch to put the whole database in the locally shared file. Off by default; never uploaded."
   },
-  "reportFullDatabaseWarning": "เฉพาะในไฟล์ที่คุณแชร์เอง",
+  "reportFullDatabaseWarning": "ข้อมูลสุขภาพทั้งหมดของคุณ เฉพาะในไฟล์ที่คุณแชร์เอง ไม่ส่งไปยังเซิร์ฟเวอร์ของเรา",
   "@reportFullDatabaseWarning": {
     "description": "Issue report: plain line under the full database switch."
   },
@@ -16335,7 +16335,7 @@
   "settingsLogDayMidnight": "เที่ยงคืน",
   "wellnessDayChanged": "วันเปลี่ยนระหว่างที่หน้านี้เปิดอยู่ โหลดใหม่แล้ว โปรดแก้ไขอีกครั้ง",
   "aiBriefingJournalReasonsTitle": "ใช้บันทึกประจำวันประกอบคำอธิบาย",
-  "aiBriefingJournalReasonsBody": "ส่งบันทึกของเมื่อวานไปยังโมเดลของคุณ",
+  "aiBriefingJournalReasonsBody": "ส่งบันทึกของเมื่อวาน เช่น แอลกอฮอล์ ไปยังโฮสต์ของโมเดลของคุณ เมื่อปิดจะไม่ใส่ในสรุปใหม่",
   "aiBriefingJournalReasonsSaveFailed": "บันทึกการตั้งค่านี้ไม่ได้ ลองอีกครั้ง",
   "settingsHrAlertRowTitle": "แจ้งเตือนอัตราการเต้นของหัวใจ",
   "settingsHrAlertRowSub": "นอกการออกกำลังกาย ขณะเปิดแอป ไม่ใช่การแจ้งเตือนทางการแพทย์",
@@ -16783,7 +16783,7 @@
   "findingPossibleIllnessDetail": "การตรวจสองอย่างที่แยกกันให้ผลตรงกัน: หลายคืนล่าสุดอัตราการเต้นหัวใจขณะพักของคุณสูงกว่าปกติ และอุณหภูมิผิวของคุณก็สูงขึ้นกว่าปกติด้วย นี่อาจเป็นสัญญาณเริ่มเจ็บป่วย แต่ความร้อน แอลกอฮอล์ หรือวันที่หนักก็ทำให้เกิดแบบเดียวกันได้ อุณหภูมิผิวในที่นี้เป็นค่าสัมพัทธ์ ไม่ใช่การวัดไข้ นี่ไม่ใช่การวินิจฉัย หากรู้สึกไม่สบาย เทอร์โมมิเตอร์จะบอกได้มากกว่า",
   "dataExportWhatGroup": "สิ่งที่จะส่งออก",
   "dataExportScopeFull": "ฐานข้อมูลทั้งหมด",
-  "dataExportScopeFullSub": "ทุกอย่าง สำหรับโทรศัพท์เครื่องใหม่",
+  "dataExportScopeFullSub": "ข้อมูลและการตั้งค่าของคุณ สำหรับโทรศัพท์เครื่องใหม่",
   "dataExportScopeFullCsvSub": "ชีตข้อมูลทั้งหมด สำหรับเปิดในสเปรดชีต ไม่ใช่ข้อมูลสำรอง: ไม่มีการตั้งค่า เส้นทาง GPS ข้อมูลเซ็นเซอร์ดิบ และอัตราการเต้นของหัวใจรายนาที",
   "dataExportScopeMetrics": "ตัวชี้วัดที่เลือก",
   "dataExportScopeMetricsSub": "เลือกด้านล่าง",
@@ -16792,7 +16792,7 @@
   "dataExportMetricsGroup": "ตัวชี้วัด",
   "dataExportFormatGroup": "รูปแบบ",
   "dataExportFormatDb": "ฐานข้อมูล (.db)",
-  "dataExportFormatDbSub": "ไม่ได้ล็อก เก็บให้ปลอดภัย",
+  "dataExportFormatDbSub": "ไม่ได้ล็อก ใครที่มีไฟล์ก็อ่านได้",
   "dataExportFormatCsv": "สเปรดชีต (CSV)",
   "dataExportFormatCsvSub": "เปิดใน Excel หรือ Sheets",
   "dataExportFormatEncrypted": "เข้ารหัส",
@@ -17550,8 +17550,8 @@
   "startFailedTitle": "เปิด OpenStrap ไม่สำเร็จ",
   "startFailedBody": "ข้อมูลของคุณยังอยู่ในอุปกรณ์นี้ ไม่มีอะไรถูกลบ",
   "startFailedNoError": "ไม่มีการบันทึกข้อผิดพลาด",
-  "reportEncryptedLine": "รายงานของคุณส่งแบบเข้ารหัส แต่ข้อมูลพื้นฐาน เช่น เวอร์ชันแอปและชื่อเรื่อง ไม่ได้เข้ารหัส",
-  "dataExportLeftOut": "ไม่รวมรหัสผ่าน คีย์จับคู่ แชตกับโค้ช และการตั้งค่าบางอย่าง",
+  "reportEncryptedLine": "รายงานของคุณส่งแบบเข้ารหัส ยกเว้นชื่อเรื่อง คำอธิบาย และข้อมูลพื้นฐาน เช่น รุ่นโทรศัพท์และ ID การติดตั้ง ไฟล์ที่คุณแชร์เองไม่ได้เข้ารหัส",
+  "dataExportLeftOut": "รหัสผ่าน คีย์จับคู่ การล็อกแอป แชตกับโค้ช และการตั้งค่าบางอย่างจะอยู่ในโทรศัพท์เครื่องนี้",
   "coachStarterTraining": "สัปดาห์นี้การฝึกของฉันเป็นอย่างไรบ้าง",
   "askCoachMetric": "{metric}: เทียบกับปกติของฉันแล้วเป็นอย่างไร"
 }

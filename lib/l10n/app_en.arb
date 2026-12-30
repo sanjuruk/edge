@@ -4418,7 +4418,7 @@
   "@coachListModels": {
     "description": "Coach AI settings: button label to fetch the list of available models"
   },
-  "coachLocalDataNote": "Your data stays on your own computer, unless Ollama or LM Studio runs a cloud model there.",
+  "coachLocalDataNote": "Your questions and data stay on your own computer, unless Ollama or LM Studio runs a cloud model there.",
   "@coachLocalDataNote": {
     "description": "Coach AI settings: privacy note shown when a local provider is selected"
   },
@@ -15118,7 +15118,7 @@
   "@settingsGroupAdvanced": {
     "description": "Settings group: automation and other rarely changed settings."
   },
-  "settingsCycleTrackingRowSubHealth": "Adds Cycle to Health",
+  "settingsCycleTrackingRowSubHealth": "Adds Cycle to Health. Turning it off keeps your entries",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
   },
@@ -15334,7 +15334,7 @@
   "@reportDatabaseRow": {
     "description": "Issue report: switch to attach the database. Off by default."
   },
-  "reportDatabaseWarning": "Sleep, heart rate, scores and settings. Deleted after 14 days. Up to 95 MB.",
+  "reportDatabaseWarning": "Sleep, heart rate and other health data, scores and settings. Sent only if this is on. Our server deletes it after 14 days. Up to 95 MB.",
   "@reportDatabaseWarning": {
     "description": "Issue report: plain warning under the database switch."
   },
@@ -15390,7 +15390,7 @@
   "@reportFullDatabaseRow": {
     "description": "Issue report: switch to put the whole database in the locally shared file. Off by default; never uploaded."
   },
-  "reportFullDatabaseWarning": "Only in the file you share yourself.",
+  "reportFullDatabaseWarning": "Your whole health record. Only in the file you share yourself, never sent to our server.",
   "@reportFullDatabaseWarning": {
     "description": "Issue report: plain line under the full database switch."
   },
@@ -18161,7 +18161,7 @@
   "@aiBriefingJournalReasonsTitle": {
     "description": "Switch row on the morning briefing screen: send journal-derived reasons to the model"
   },
-  "aiBriefingJournalReasonsBody": "Sends yesterday’s entry to your model.",
+  "aiBriefingJournalReasonsBody": "Sends yesterday’s entry, such as alcohol, to your model’s host. Off keeps it out of new briefings.",
   "@aiBriefingJournalReasonsBody": {
     "description": "Subtitle under the journal-in-the-why switch"
   },
@@ -19281,7 +19281,7 @@
   "@dataExportScopeFull": {
     "description": "Data > Export screen."
   },
-  "dataExportScopeFullSub": "Everything, for a new phone",
+  "dataExportScopeFullSub": "Your data and settings, for a new phone",
   "@dataExportScopeFullSub": {
     "description": "Data > Export screen."
   },
@@ -19317,7 +19317,7 @@
   "@dataExportFormatDb": {
     "description": "Data > Export screen."
   },
-  "dataExportFormatDbSub": "Not locked. Keep it safe",
+  "dataExportFormatDbSub": "Not locked. Anyone with the file can read it",
   "@dataExportFormatDbSub": {
     "description": "Data > Export screen."
   },
@@ -20907,11 +20907,11 @@
   "@startFailedNoError": {
     "description": "Start-up failure screen: shown in place of the error text when there is none."
   },
-  "reportEncryptedLine": "Your report is sent encrypted. Basic details, such as app version and title, are not.",
+  "reportEncryptedLine": "Your report is sent encrypted, except the title, description and basic details such as phone model and install ID. A file you share yourself is not encrypted.",
   "@reportEncryptedLine": {
     "description": "One line on the report page; the full list is under What is included"
   },
-  "dataExportLeftOut": "Passwords, pairing keys, coach chats and a few settings are not included.",
+  "dataExportLeftOut": "Passwords, pairing keys, app lock, coach chats and a few settings stay on this phone.",
   "@dataExportLeftOut": {
     "description": "Under the export choices: what no export contains"
   },

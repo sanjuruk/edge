@@ -254,7 +254,7 @@ class _AiBriefingScreenState extends State<AiBriefingScreen> {
                                   style: F.head.copyWith(color: p.ink),
                                 ),
                                 Text(
-                                  l?.aiBriefingJournalReasonsBody ?? 'Sends yesterday’s entry to your model.',
+                                  l?.aiBriefingJournalReasonsBody ?? 'Sends yesterday’s entry, such as alcohol, to your model’s host. Off keeps it out of new briefings.',
                                   style: F.cap.copyWith(color: p.ink2),
                                 ),
                               ],

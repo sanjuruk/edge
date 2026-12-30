@@ -1282,7 +1282,7 @@ class MoreSettingsView extends StatelessWidget {
                   // switching it off throws the entries away.
                   SetRow(LucideIcons.droplet,
                       l?.settingsCycleTrackingRowTitle ?? 'Cycle tracking',
-                      sub: l?.settingsCycleTrackingRowSubHealth ?? 'Adds Cycle to Health',
+                      sub: l?.settingsCycleTrackingRowSubHealth ?? 'Adds Cycle to Health. Turning it off keeps your entries',
                       toggle: cycleTracking,
                       onTap: onToggleCycleTracking),
                 ]),

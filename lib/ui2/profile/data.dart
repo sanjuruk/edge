@@ -830,7 +830,7 @@ class _DataScreenState extends State<DataScreen> {
                 ? (l?.dataExportScopeFullCsvSub ??
                     'Every data sheet, to open in a spreadsheet. Not a backup: '
                         'settings and minute-by-minute heart rate are left out')
-                : (l?.dataExportScopeFullSub ?? 'Everything, for a new phone')),
+                : (l?.dataExportScopeFullSub ?? 'Your data and settings, for a new phone')),
         scopeRow(
             ExportScope.metrics,
             LucideIcons.chartLine,
@@ -844,7 +844,7 @@ class _DataScreenState extends State<DataScreen> {
       ]),
       const SizedBox(height: S.x2),
       Text(
-          l?.dataExportLeftOut ?? 'Passwords, pairing keys, coach chats and a few settings are not included.',
+          l?.dataExportLeftOut ?? 'Passwords, pairing keys, app lock, coach chats and a few settings stay on this phone.',
           style: F.cap.copyWith(color: P.of(c).ink3)),
       if (_scope == ExportScope.metrics) ...[
         const SizedBox(height: S.x5),
@@ -859,7 +859,7 @@ class _DataScreenState extends State<DataScreen> {
             ExportFormat.db,
             LucideIcons.database,
             l?.dataExportFormatDb ?? 'Database (.db)',
-            l?.dataExportFormatDbSub ?? 'Not locked. Keep it safe'),
+            l?.dataExportFormatDbSub ?? 'Not locked. Anyone with the file can read it'),
         formatRow(
             ExportFormat.csv,
             LucideIcons.fileSpreadsheet,
