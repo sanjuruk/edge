@@ -20,7 +20,7 @@ bool r2Control(Widget w) => w is Pressable && w.onTap != null || w is GestureDet
   _ => '', }).where((s) => s.isNotEmpty).join(' '); class R2Unit { final Element element; final Rect rect; final String text; final bool control;
   R2Unit(this.element, this.rect, this.text, this.control); }
 List<R2Unit> r2Units(Element page) { final root = laidOutBox(page)!; final units = <R2Unit>[]; void walk(Element e) { final w = e.widget;
-    if (w is ScreenTitle || w is NavBar || w.runtimeType.toString() == '_TabBar') return; final box = laidOutBox(e);
+    if (w is ScreenTitle || w is TabHeader || w is NavBar || w.runtimeType.toString() == '_TabBar') return; final box = laidOutBox(e);
     if (w is Surface || w is Section || r2Control(w) || w is Text || w is RichText || w is CustomPaint || w is Image) { if (box != null) {
         final r = rectInRoot(box, root).intersect(visibleBoundsInRoot(box, root));
         if (!r.isEmpty) units.add(R2Unit(e, r, r2Text(e), onstageElements(e).any((x) => r2Control(x.widget)))); } return; }
