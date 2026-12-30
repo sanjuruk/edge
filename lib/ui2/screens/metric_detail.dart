@@ -2224,8 +2224,8 @@ class DayNav extends StatelessWidget {
   /// The title is the day itself: [title] for today, a past day by its date.
   final bool titleIsDay;
 
-  /// Today's [title] where the whole of it has no room. See [TabHeader.short].
-  final String? shortTitle;
+  /// Today's [title] where the whole of it has no room. See [TabHeader.shorts].
+  final List<String> shortTitles;
   final Widget? status;
 
   const DayNav({
@@ -2235,7 +2235,7 @@ class DayNav extends StatelessWidget {
     required this.onDay,
     this.title,
     this.titleIsDay = false,
-    this.shortTitle,
+    this.shortTitles = const [],
     this.status,
   });
 
@@ -2308,7 +2308,7 @@ class DayNav extends StatelessWidget {
               ])
             : status,
         still: titleIsDay,
-        short: past ? null : shortTitle,
+        shorts: past ? const [] : shortTitles,
         actions: Row(mainAxisSize: MainAxisSize.min, children: [
           if (days.length >= 2)
             ...arrows

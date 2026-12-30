@@ -76,13 +76,21 @@ void main() {
     expect(find.byKey(row), findsNothing);
   });
 
-  testWidgets('a past day has the same headline, so its rings have the same place', (t) async {
+  testWidgets('a past day has a headline too, so its rings have the same place', (t) async {
     await _show(t, _d(), isToday: true);
     final rings = t.getTopLeft(find.text('Recovery'));
     await _show(t, _d());
     expect(word, findsOneWidget);
-    expect(find.text('Good to go'), findsOneWidget);
     expect(t.getTopLeft(find.text('Recovery')), rings);
+  });
+
+  testWidgets('a past day says how it was, not what to do', (t) async {
+    for (final (score, said) in [(72, 'Good recovery'), (50, 'Steady'), (30, 'Low recovery')]) {
+      await _show(t, _d(score: score));
+      expect(find.text(said), findsOneWidget, reason: '$score');
+      expect(find.text('Good to go'), findsNothing);
+      expect(find.text('Take it easy'), findsNothing);
+    }
   });
 
   testWidgets('a past day is not told to rest today', (t) async {
