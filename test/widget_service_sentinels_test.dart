@@ -556,7 +556,9 @@ void main() {
   // `setThemeDark` used to omit this call.
   group('watch sync fires on every mutator', () {
     test('setThemeDark syncs the watch', () async {
-      await WidgetService.setThemeDark(true);
+      await WidgetService.setThemeDark(true, widgets: 'system');
+      expect(written['theme_dark'], true);
+      expect(written['theme_widgets'], 'system');
       expect(iosConfigCalls, contains('syncWatch'));
     });
 

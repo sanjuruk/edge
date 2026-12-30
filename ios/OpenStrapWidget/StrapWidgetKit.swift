@@ -47,6 +47,20 @@ enum SW {
       ink3: c(0x7F8DA0), track: c(0x434E5F),
       good: c(0x22C55E), warn: c(0xF87E28), bad: c(0xF07374),
       sleep: c(0x689EF7), move: c(0xA988F7))
+
+    /// Both at once, for a widget that follows the phone.
+    static let system = Pal(
+      card: both(light.card, dark.card), ink: both(light.ink, dark.ink),
+      ink2: both(light.ink2, dark.ink2), ink3: both(light.ink3, dark.ink3),
+      track: both(light.track, dark.track),
+      good: light.good, warn: light.warn, bad: light.bad,
+      sleep: light.sleep, move: light.move)
+  }
+
+  /// [l] on a light phone, [d] on a dark one.
+  static func both(_ l: Color, _ d: Color) -> Color {
+    let l = UIColor(l), d = UIColor(d)
+    return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? d : l })
   }
 
   static func c(_ hex: Int) -> Color {
@@ -55,12 +69,25 @@ enum SW {
           blue: Double(hex & 0xFF) / 255)
   }
 
-  /// The app mirrors its own resolved appearance into `theme_dark` (including
-  /// an in-app override of the OS), so the widget follows the app rather than
-  /// the system.
+  /// The widgets' own choice in the app's settings; `.unspecified` follows the
+  /// phone. An app that has not written one yet left its own mode in
+  /// `theme_dark`.
+  static var look: UIUserInterfaceStyle {
+    let d = UserDefaults(suiteName: appGroup)
+    switch d?.string(forKey: "theme_widgets") {
+    case "light": return .light
+    case "dark": return .dark
+    case "system": return .unspecified
+    default: return d?.object(forKey: "theme_dark") as? Bool ?? false ? .dark : .light
+    }
+  }
+
   static var pal: Pal {
-    (UserDefaults(suiteName: appGroup)?.object(forKey: "theme_dark") as? Bool ?? false)
-      ? .dark : .light
+    switch look {
+    case .light: return .light
+    case .dark: return .dark
+    default: return .system
+    }
   }
 
   /// Readiness tier → its accent. The CUT-OFFS are not here: Dart publishes
@@ -255,11 +282,16 @@ enum SW {
   /// starts at a neighbouring hue and ends deeper; with [run] false only the
   /// shade moves.
   static func ringShade(_ c: Color, _ x: Double, _ depth: Double, run: Bool = true) -> Color {
+    guard look == .unspecified else { return shade(UIColor(c), x, depth, run) }
+    let ui = UIColor(c)
+    return Color(uiColor: UIColor { UIColor(shade(ui.resolvedColor(with: $0), x, depth, run)) })
+  }
+
+  private static func shade(_ ui: UIColor, _ x: Double, _ depth: Double, _ run: Bool) -> Color {
     let to = min(max(x, 0), 1)
     let at = (to < 0.6 ? to / 0.6 - 1 : (to - 0.6) / 0.4) * depth
-    let ui = UIColor(c)
     var h: CGFloat = 0, s: CGFloat = 0, v: CGFloat = 0, a: CGFloat = 0
-    guard ui.getHue(&h, saturation: &s, brightness: &v, alpha: &a) else { return c }
+    guard ui.getHue(&h, saturation: &s, brightness: &v, alpha: &a) else { return Color(uiColor: ui) }
     if at > 0 {
       return Color(hue: Double(h), saturation: min(Double(s) * (1 + 0.25 * at), 1),
                    brightness: Double(v) * (1 - 0.16 * at)).opacity(Double(a))
@@ -273,7 +305,7 @@ enum SW {
     var r0: CGFloat = 0, g0: CGFloat = 0, b0: CGFloat = 0
     var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0
     guard ui.getRed(&r0, green: &g0, blue: &b0, alpha: nil),
-          start.getRed(&r1, green: &g1, blue: &b1, alpha: nil) else { return c }
+          start.getRed(&r1, green: &g1, blue: &b1, alpha: nil) else { return Color(uiColor: ui) }
     func mix(_ p: CGFloat, _ q: CGFloat) -> Double { Double(p) + Double(q - p) * part }
     return Color(red: mix(r0, r1), green: mix(g0, g1), blue: mix(b0, b1)).opacity(Double(a))
   }
@@ -558,18 +590,20 @@ enum SW {
   }
 
   /// `ring_sleep_arcs` or `ring_sleep_stages` ("lightARGB,darkARGB,fraction;…")
-  /// for the app's theme.
+  /// for the widgets' theme.
   /// The colours are Home's (`Hypnogram.cols`), solved in Dart for each theme;
   /// nothing here re-derives a stage colour. Empty when missing or malformed.
   static func stageArcs(_ raw: String) -> [StageArc] {
     guard !raw.isEmpty else { return [] }
-    let dark = UserDefaults(suiteName: appGroup)?.object(forKey: "theme_dark") as? Bool ?? false
+    let look = look
     var out: [StageArc] = []
     for part in raw.split(separator: ";") {
       let f = part.split(separator: ",")
-      guard f.count == 3, let argb = UInt32(f[dark ? 1 : 0]), let frac = Double(f[2])
+      guard f.count == 3, let l = UInt32(f[0]), let d = UInt32(f[1]), let frac = Double(f[2])
       else { return [] }
-      out.append(StageArc(color: c(Int(argb & 0xFFFFFF)), fraction: frac))
+      let day = c(Int(l & 0xFFFFFF)), night = c(Int(d & 0xFFFFFF))
+      out.append(StageArc(color: look == .light ? day : look == .dark ? night : both(day, night),
+                          fraction: frac))
     }
     return out
   }

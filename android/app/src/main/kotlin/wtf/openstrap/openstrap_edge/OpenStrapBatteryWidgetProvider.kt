@@ -20,8 +20,8 @@ import android.widget.RemoteViews
 class OpenStrapBatteryWidgetProvider : FaceWidgetProvider() {
     override val needsNight = false
 
-    override fun faces(context: Context, prefs: SharedPreferences) =
-        oneRing(context) { build(context, prefs, it) }
+    override fun faces(context: Context, prefs: SharedPreferences, side: Float?) =
+        oneRing(context, side) { build(context, prefs, it) }
 
     private fun build(context: Context, prefs: SharedPreferences, room: Room): RemoteViews {
         val w = StrapWidgets

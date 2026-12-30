@@ -963,10 +963,13 @@ class WidgetService {
   /// (Ember on Paper vs Char) so those native surfaces match — including when the
   /// user overrides the OS in-app. Reloads the home widget immediately; the Live
   /// Activity picks it up on its next (frequent) content-state update.
-  static Future<void> setThemeDark(bool dark) async {
+  /// [widgets] is the home-screen widgets' own choice: 'system', 'light' or
+  /// 'dark'. Under 'system' they follow the phone without the app running.
+  static Future<void> setThemeDark(bool dark, {required String widgets}) async {
     try {
       await init();
       await HomeWidget.saveWidgetData<bool>('theme_dark', dark);
+      await HomeWidget.saveWidgetData<String>('theme_widgets', widgets);
       await _reloadSnapshotWidgets();
       // The battery widget shares the Ember/Char surface — retheme it too.
       await HomeWidget.updateWidget(

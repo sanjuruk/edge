@@ -244,11 +244,22 @@ internal enum class Room(val oneRow: Boolean, val ringDp: Int, val textDp: Int) 
 
 /** The faces of a widget with one ring: beside its figures in one row of cells,
  *  over them in two, on a card that stays about square. */
-internal fun oneRing(context: Context, make: (Room) -> RemoteViews): List<Pair<SizeF, RemoteViews>> =
+internal fun oneRing(context: Context, side: Float?, make: (Room) -> RemoteViews): List<Pair<SizeF, RemoteViews>> =
     listOf(SizeF(110f, 40f) to make(Room.LOW), SizeF(110f, 84f) to make(Room.NARROW),
         SizeF(160f, 84f) to make(Room.ROW),
         SizeF(110f, 130f) to make(Room.SHORT)) +
-        StrapWidgets.growing(context, 130f, 145f, 172f) { make(Room.SQUARE) }
+        twoRows(context, side, 130f, { make(Room.SHORT) }) { make(Room.SQUARE) }
+
+/** The two faces two rows of cells have: [square] where the card is at least
+ *  145dp, else [small]. The card is a square of [side] when that is known. */
+internal fun twoRows(
+    context: Context, side: Float?, widthDp: Float, small: () -> RemoteViews, square: () -> RemoteViews,
+): List<Pair<SizeF, RemoteViews>> = when {
+    side == null -> StrapWidgets.growing(context, widthDp, 145f, 172f, square)
+    side < 145f -> listOf(SizeF(110f, side) to StrapWidgets.square(context, side, small()))
+    else -> listOf(SizeF(widthDp, 145f) to square(),
+        SizeF(widthDp, side) to StrapWidgets.square(context, side, square()))
+}
 
 /** The ring beside its figures, or beside [word] over [foot]. [draw] puts the
  *  ring in at the size it is given. */
@@ -371,8 +382,9 @@ abstract class FaceWidgetProvider : HomeWidgetProvider() {
     /** False for the battery, which has its own age and its own words for it. */
     internal open val needsNight = true
 
-    /** The faces, smallest first; only asked for while the snapshot is fresh. */
-    internal abstract fun faces(context: Context, prefs: SharedPreferences): List<Pair<SizeF, RemoteViews>>
+    /** The faces, smallest first, with the side of a square card where there is
+     *  one (StrapWidgets.side); only asked for while the snapshot is fresh. */
+    internal abstract fun faces(context: Context, prefs: SharedPreferences, side: Float?): List<Pair<SizeF, RemoteViews>>
 
     override fun onUpdate(
         context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, widgetData: SharedPreferences,
@@ -385,16 +397,29 @@ abstract class FaceWidgetProvider : HomeWidgetProvider() {
     ) = render(context, appWidgetManager, appWidgetId, HomeWidgetPlugin.getData(context))
 
     private fun render(context: Context, manager: AppWidgetManager, id: Int, prefs: SharedPreferences) {
-        manager.updateAppWidget(id,
-            if (!needsNight || StrapWidgets.fresh(prefs)) StrapWidgets.bySize(manager, id, faces(context, prefs))
-            else StrapWidgets.noData(context, StrapWidgets.pal(prefs)))
+        val w = StrapWidgets
+        val side = w.side(manager, id)
+        fun draw(dark: Boolean) = StrapWidgets.Themed(prefs, dark).let {
+            if (!needsNight || w.fresh(it)) faces(context, it, side) else w.noData(context, w.pal(it), side)
+        }
+        if (!w.followsPhone(prefs)) return manager.updateAppWidget(id, w.bySize(manager, id, draw(w.fixedDark(prefs))))
+        val day = draw(false)
+        val night = draw(true)
+        try {
+            manager.updateAppWidget(id, w.bySize(manager, id,
+                day.zip(night) { d, n -> d.first to w.dayNight(context, d.second, n.second) }))
+        } catch (_: IllegalArgumentException) {
+            // Android limits a widget's pictures by the screen's size, and both
+            // themes can pass it on a very small one. Show the phone's theme of now.
+            manager.updateAppWidget(id, w.bySize(manager, id, if (w.phoneDark(context)) night else day))
+        }
     }
 
     /** Settings › Vitals only: no face may show a score. */
     protected fun vitalsOnly(prefs: SharedPreferences) = prefs.getBoolean("vitals_only", false)
 
-    internal fun vitalsFaces(context: Context, prefs: SharedPreferences) = VitalsWidgetProvider().let {
-        oneRing(context) { room -> overnight(context, prefs, room) } +
+    internal fun vitalsFaces(context: Context, prefs: SharedPreferences, side: Float?) = VitalsWidgetProvider().let {
+        oneRing(context, side) { room -> overnight(context, prefs, room) } +
             (SizeF(250f, 96f) to it.build(context, prefs, OpenStrapWidgetProvider.Face.WIDE)) +
             StrapWidgets.growing(context, 320f, 145f, 172f) { it.build(context, prefs, OpenStrapWidgetProvider.Face.TALL) }
     }
@@ -402,8 +427,8 @@ abstract class FaceWidgetProvider : HomeWidgetProvider() {
 
 /** The rings with HRV, resting heart rate, steps and the band's battery. */
 class DetailWidgetProvider : FaceWidgetProvider() {
-    override fun faces(context: Context, prefs: SharedPreferences) =
-        if (vitalsOnly(prefs)) vitalsFaces(context, prefs)
+    override fun faces(context: Context, prefs: SharedPreferences, side: Float?) =
+        if (vitalsOnly(prefs)) vitalsFaces(context, prefs, side)
         // Too low for two lines under the rings, it is the rings.
         else listOf(SizeF(250f, 40f) to OpenStrapWidgetProvider().build(context, prefs, OpenStrapWidgetProvider.Face.STRIP),
             SizeF(250f, 96f) to build(context, prefs, 42),
@@ -478,9 +503,9 @@ class DetailWidgetProvider : FaceWidgetProvider() {
 
 /** Recovery with strain and sleep as bars; at 2x2, one ring and two figures. */
 class RecoveryWidgetProvider : FaceWidgetProvider() {
-    override fun faces(context: Context, prefs: SharedPreferences): List<Pair<SizeF, RemoteViews>> {
-        if (vitalsOnly(prefs)) return vitalsFaces(context, prefs)
-        return oneRing(context) { small(context, prefs, it) } +
+    override fun faces(context: Context, prefs: SharedPreferences, side: Float?): List<Pair<SizeF, RemoteViews>> {
+        if (vitalsOnly(prefs)) return vitalsFaces(context, prefs, side)
+        return oneRing(context, side) { small(context, prefs, it) } +
             (SizeF(250f, 96f) to lead(context, prefs, 62, 130)) +
             StrapWidgets.growing(context, 320f, 145f, 172f) { lead(context, prefs, 98, 190) }
     }
@@ -539,8 +564,8 @@ class RecoveryWidgetProvider : FaceWidgetProvider() {
 
 /** Strain against the day's target. In Vitals only it is the steps. */
 class StrainWidgetProvider : FaceWidgetProvider() {
-    override fun faces(context: Context, prefs: SharedPreferences) =
-        oneRing(context) { build(context, prefs, it) }
+    override fun faces(context: Context, prefs: SharedPreferences, side: Float?) =
+        oneRing(context, side) { build(context, prefs, it) }
 
     private fun build(context: Context, prefs: SharedPreferences, room: Room): RemoteViews {
         val w = StrapWidgets
@@ -566,8 +591,8 @@ class StrainWidgetProvider : FaceWidgetProvider() {
  * it was sleep. Vitals only says "94% of 7h 45m avg" as one line, never a need.
  */
 class SleepWidgetProvider : FaceWidgetProvider() {
-    override fun faces(context: Context, prefs: SharedPreferences) =
-        oneRing(context) { build(context, prefs, it) }
+    override fun faces(context: Context, prefs: SharedPreferences, side: Float?) =
+        oneRing(context, side) { build(context, prefs, it) }
 
     private fun build(context: Context, prefs: SharedPreferences, room: Room): RemoteViews {
         val w = StrapWidgets

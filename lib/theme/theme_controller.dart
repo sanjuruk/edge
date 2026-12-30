@@ -32,10 +32,15 @@ class ThemeController extends ChangeNotifier {
   @visibleForTesting
   static const window = MethodChannel('openstrap/window');
 
+  static const String _kWidgetChoice = 'widget_theme_choice';
+
   AppThemeChoice _choice;
   Brightness _platform;
 
-  ThemeController._(this._choice, this._platform) {
+  /// Null until someone picks one.
+  AppThemeChoice? _widgetChoice;
+
+  ThemeController._(this._choice, this._platform, [this._widgetChoice]) {
     _syncWidget();
   }
 
@@ -51,7 +56,8 @@ class ThemeController extends ChangeNotifier {
     final choice = _parse(prefs.getString(_kChoice));
     final platform =
         WidgetsBinding.instance.platformDispatcher.platformBrightness;
-    final c = ThemeController._(choice, platform);
+    final c = ThemeController._(
+        choice, platform, _parseWidget(prefs.getString(_kWidgetChoice)));
     c._applySystemChrome();
     window.setMethodCallHandler((_) async => c._resendSystemChrome());
     return c;
@@ -63,7 +69,23 @@ class ThemeController extends ChangeNotifier {
         _ => AppThemeChoice.system,
       };
 
+  static AppThemeChoice? _parseWidget(String? s) =>
+      s == null ? null : _parse(s);
+
   AppThemeChoice get choice => _choice;
+
+  /// The home-screen widgets' own choice. The app's until one is picked, so
+  /// widgets placed before there was a choice look the same.
+  AppThemeChoice get widgetChoice => _widgetChoice ?? _choice;
+
+  Future<void> setWidgetChoice(AppThemeChoice choice) async {
+    if (_widgetChoice == choice) return;
+    _widgetChoice = choice;
+    _syncWidget();
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kWidgetChoice, choice.name);
+  }
 
   /// The brightness actually being rendered.
   Brightness get effective => switch (_choice) {
@@ -94,8 +116,10 @@ class ThemeController extends ChangeNotifier {
   Future<void> reloadFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     final next = _parse(prefs.getString(_kChoice));
-    if (next == _choice) return;
+    final widgets = _parseWidget(prefs.getString(_kWidgetChoice));
+    if (next == _choice && widgets == _widgetChoice) return;
     _choice = next;
+    _widgetChoice = widgets;
     _syncWidget();
     _applySystemChrome();
     notifyListeners();
@@ -113,8 +137,9 @@ class ThemeController extends ChangeNotifier {
   }
 
   void _syncWidget() {
-    // Keep the iOS widget + Live Activity in the same mode (best-effort).
-    WidgetService.setThemeDark(isDark);
+    // The Live Activity and the watch take the app's mode, the widgets their
+    // own (best-effort).
+    WidgetService.setThemeDark(isDark, widgets: widgetChoice.name);
   }
 
   /// Status-bar (and Android nav-bar) icon brightness must oppose the surface.

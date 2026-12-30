@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -126,8 +127,36 @@ internal object StrapWidgets {
         else -> pal.inkMuted
     }
 
-    /// The app mirrors its in-app appearance into `theme_dark` (see
-    /// WidgetService.setThemeDark) — same source of truth as the iOS widgets.
+    /** The widgets' own choice in the app's settings is to follow the phone. An
+     *  app that has not written one yet left its own mode in `theme_dark`. */
+    fun followsPhone(prefs: SharedPreferences) = prefs.getString("theme_widgets", "") == "system"
+
+    /** [prefs] with the widgets' theme in place of the app's. */
+    class Themed(private val base: SharedPreferences, private val dark: Boolean) : SharedPreferences by base {
+        override fun getBoolean(key: String?, defValue: Boolean) =
+            if (key == "theme_dark") dark else base.getBoolean(key, defValue)
+    }
+
+    /** Whether the widgets are dark where they do not follow the phone. */
+    fun fixedDark(prefs: SharedPreferences) = when (prefs.getString("theme_widgets", "")) {
+        "light" -> false
+        "dark" -> true
+        else -> prefs.getBoolean("theme_dark", false)
+    }
+
+    fun phoneDark(context: Context) = context.resources.configuration.uiMode and
+        Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    /** [day] on a light phone and [night] on a dark one. */
+    fun dayNight(context: Context, day: RemoteViews, night: RemoteViews) =
+        RemoteViews(context.packageName, R.layout.widget_system).apply {
+            removeAllViews(R.id.day_box)
+            addView(R.id.day_box, day)
+            removeAllViews(R.id.night_box)
+            addView(R.id.night_box, night)
+        }
+
+    /// Through [Themed], so this is the widgets' theme and not the app's.
     fun pal(prefs: SharedPreferences): Pal =
         if (prefs.getBoolean("theme_dark", false)) DARK else LIGHT
 
@@ -219,9 +248,9 @@ internal object StrapWidgets {
         (prefs.getString("word_$key", "") ?: "").ifEmpty { fallback }
 
     /** Shown instead of a face whose snapshot is missing or too old. */
-    fun noData(context: Context, pal: Pal): RemoteViews =
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) noDataCard(context, pal)
-        else RemoteViews(growing(context, 110f, 40f, 172f) { noDataCard(context, pal) }.toMap())
+    fun noData(context: Context, pal: Pal, side: Float?): List<Pair<SizeF, RemoteViews>> =
+        (growing(context, 110f, 40f, 172f) { noDataCard(context, pal) } +
+            listOfNotNull(side?.let { SizeF(110f, it) to square(context, it, noDataCard(context, pal)) }))
 
     private fun noDataCard(context: Context, pal: Pal): RemoteViews =
         RemoteViews(context.packageName, R.layout.widget_openstrap_nodata).apply {
@@ -355,9 +384,32 @@ internal object StrapWidgets {
     fun capped(context: Context, heightDp: Float, view: RemoteViews): RemoteViews {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return view
         return RemoteViews(context.packageName, R.layout.widget_frame).apply {
+            removeAllViews(R.id.card_box)
             addView(R.id.card_box, view)
             setViewLayoutHeight(R.id.card_box, heightDp, TypedValue.COMPLEX_UNIT_DIP)
         }
+    }
+
+    /** [view] on a card [side] wide and tall, in the middle of its cells. */
+    fun square(context: Context, side: Float, view: RemoteViews): RemoteViews =
+        capped(context, side, view).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                setViewLayoutWidth(R.id.card_box, side, TypedValue.COMPLEX_UNIT_DIP)
+        }
+
+    /**
+     * The side of the square that fits a widget two cells wide with the phone
+     * upright, as an iPhone's small widget is. Cells differ by launcher, so it
+     * is read from the widget. Null when it is wider or lower than that, or the
+     * launcher has not said.
+     */
+    fun side(manager: AppWidgetManager, id: Int): Float? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        @Suppress("DEPRECATION") // the typed getter needs Android 13
+        val upright = manager.getAppWidgetOptions(id)
+            .getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            ?.maxByOrNull { it.height } ?: return null
+        return minOf(upright.width, upright.height).takeIf { it >= 130f && upright.width <= 220f }
     }
 
     /** One face from [widthDp] by [fromDp] up, on a card that stops growing at

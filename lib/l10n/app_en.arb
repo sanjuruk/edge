@@ -15110,6 +15110,10 @@
   "@settingsThemeRowTitle": {
     "description": "App settings > Appearance: the row that cycles light, dark and system theme."
   },
+  "settingsWidgetsRowTitle": "Widgets",
+  "@settingsWidgetsRowTitle": {
+    "description": "App settings > Appearance: the row that cycles light, dark and system for the home-screen widgets."
+  },
   "settingsGroupData": "Data",
   "@settingsGroupData": {
     "description": "Settings group: export, health app sync, phone steps."

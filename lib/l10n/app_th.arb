@@ -14253,6 +14253,7 @@
   "settingsGroupAppearance": "รูปลักษณ์",
   "settingsGroupWorkouts": "การออกกำลังกาย",
   "settingsThemeRowTitle": "ธีม",
+  "settingsWidgetsRowTitle": "วิดเจ็ต",
   "@settingsGroupApp": {
     "description": "Settings group: notifications, units, appearance, time format, cycle tracking."
   },

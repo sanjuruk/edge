@@ -10,6 +10,6 @@ import android.content.SharedPreferences
  * Recovery widget uses too in Vitals only.
  */
 class OvernightWidgetProvider : FaceWidgetProvider() {
-    override fun faces(context: Context, prefs: SharedPreferences) =
-        oneRing(context) { overnight(context, prefs, it) }
+    override fun faces(context: Context, prefs: SharedPreferences, side: Float?) =
+        oneRing(context, side) { overnight(context, prefs, it) }
 }

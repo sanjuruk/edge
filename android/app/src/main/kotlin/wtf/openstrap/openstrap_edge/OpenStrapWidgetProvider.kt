@@ -28,7 +28,7 @@ import android.widget.RemoteViews
  */
 open class OpenStrapWidgetProvider : FaceWidgetProvider() {
 
-    override fun faces(context: Context, prefs: SharedPreferences): List<Pair<SizeF, RemoteViews>> {
+    override fun faces(context: Context, prefs: SharedPreferences, side: Float?): List<Pair<SizeF, RemoteViews>> {
         val f = face(prefs)
         fun up(w: Float, from: Float, to: Float, face: Face) =
             StrapWidgets.growing(context, w, from, to) { f.build(context, prefs, face) }
@@ -41,7 +41,7 @@ open class OpenStrapWidgetProvider : FaceWidgetProvider() {
             SizeF(160f, 84f) to overnight(context, prefs, Room.ROW),
         )
         return one + (SizeF(110f, 110f) to f.build(context, prefs, Face.SMALL)) +
-            up(150f, 145f, 172f, Face.SQUARE) +
+            twoRows(context, side, 150f, { f.build(context, prefs, Face.SMALL) }) { f.build(context, prefs, Face.SQUARE) } +
             (SizeF(250f, 96f) to f.build(context, prefs, Face.WIDE)) +
             up(320f, 145f, 172f, Face.TALL) +
             up(250f, 340f, if (f.numbersInside) 400f else 345f, Face.LARGE)
@@ -84,12 +84,6 @@ open class OpenStrapWidgetProvider : FaceWidgetProvider() {
     internal fun build(context: Context, prefs: SharedPreferences, face: Face): RemoteViews {
         val w = StrapWidgets
         val pal = w.pal(prefs)
-
-        // `has_data` alone was never enough: it is frozen when the app pushes,
-        // so a phone that stops syncing keeps a week-old readiness on the home
-        // screen looking exactly like this morning's. StrapWidgets.fresh() ages
-        // `updated_at` here, on every render.
-        if (!w.fresh(prefs)) return w.noData(context, pal)
 
         val small = face == Face.SMALL || face == Face.SQUARE
         if (numbersInside) {
