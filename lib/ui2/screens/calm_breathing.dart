@@ -744,7 +744,9 @@ class _Setup extends StatelessWidget {
                           const SizedBox(height: S.x1),
                           Text(
                             b.description,
-                            style: F.cap.copyWith(color: p.ink3, height: 1.4),
+                            style: F.cap.copyWith(
+                                color: b.key == pattern.key ? p.ink2 : p.ink3,
+                                height: 1.4),
                           ),
                         ],
                       ),
@@ -1235,7 +1237,7 @@ class _SweepResult extends StatelessWidget {
               Text(
                 l?.calmBreathingHowStronglyEachPace ??
                     'How strongly your heart rate followed each pace',
-                style: F.cap.copyWith(color: p.ink3),
+                style: F.over.copyWith(color: p.ink3),
               ),
               const SizedBox(height: S.x3),
               for (var i = 0; i < kPaceSweepRates.length; i++)

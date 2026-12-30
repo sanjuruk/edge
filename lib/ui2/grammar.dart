@@ -1653,7 +1653,7 @@ class ActionCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration:
                   BoxDecoration(color: p.wash(color), borderRadius: R.rMd),
-              child: Icon(icon, size: 20, color: p.on(color)),
+              child: Icon(icon, size: 20, color: p.glass(color).ink),
             ),
         const SizedBox(width: S.x3),
         Expanded(
@@ -2810,7 +2810,6 @@ class ChoiceTiles<T> extends StatelessWidget {
                 selected: on,
                 child: Pressable(
                   onTap: () => onPick(key),
-                  semanticLabel: label,
                   child: Container(
                     constraints: const BoxConstraints(minHeight: S.tap),
                     alignment: Alignment.center,
@@ -2827,7 +2826,7 @@ class ChoiceTiles<T> extends StatelessWidget {
                     child: Text(label,
                         textAlign: TextAlign.center,
                         style: F.cap.copyWith(
-                            color: on ? p.on(color) : p.ink2,
+                            color: on ? p.glass(color).ink : p.ink2,
                             fontWeight:
                                 on ? FontWeight.w600 : FontWeight.w500,
                           ),

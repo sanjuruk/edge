@@ -490,36 +490,33 @@ void main() {
 
     testWidgets('a red night yesterday shows', (t) async {
       await pump(t, '2026-05-19');
-      expect(find.textContaining('add up to a raised resting heart rate'), findsOneWidget);
+      expect(find.text('Resting heart rate is clearly up'), findsOneWidget);
       expect(find.textContaining('in a row'), findsNothing);
       expect(find.textContaining('running above'), findsNothing);
     });
 
     testWidgets('a red night four days back does not', (t) async {
       await pump(t, '2026-05-16');
-      expect(find.textContaining('add up to a raised resting heart rate'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
     });
 
     testWidgets('an undated verdict renders nothing', (t) async {
       await pump(t, null);
-      expect(find.textContaining('add up to a raised resting heart rate'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
     });
 
     testWidgets('the card expires when the calendar moves on', (t) async {
       // Same cached payload (built for the 20th), but it is now the 21st.
       await pump(t, '2026-05-19', now: DateTime(2026, 5, 21, 9));
-      expect(find.textContaining('add up to a raised resting heart rate'), findsNothing);
+      expect(find.text('Resting heart rate is clearly up'), findsNothing);
     });
 
-    // "Last night" and the gate read the same clock: an amber verdict about
-    // the clock's own day is last night, one about the day before is named.
-    testWidgets('amber names the night by the same clock the gate uses',
-        (t) async {
+    // The words name no night, so they stay true for either one.
+    testWidgets('amber says less than red, in the words Home uses', (t) async {
       await pump(t, '2026-05-20', state: 'amber');
-      expect(find.textContaining('Last night sat outside'), findsOneWidget);
-      await pump(t, '2026-05-20', state: 'amber', now: DateTime(2026, 5, 21, 9));
-      expect(find.textContaining('Last night sat outside'), findsNothing);
-      expect(find.textContaining('May 20 sat outside'), findsOneWidget);
+      expect(find.text('Resting heart rate is up'), findsOneWidget);
+      expect(find.text('Above your usual over recent nights. A pattern, not a cause.'),
+          findsOneWidget);
     });
   });
 

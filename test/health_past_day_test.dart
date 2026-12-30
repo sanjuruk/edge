@@ -71,6 +71,7 @@ void main() {
     ));
     await t.pumpAndSettle();
     expect(find.textContaining('0.9'), findsOneWidget);
+    expect(find.text('Back to today'), findsNothing);
 
     await t.tap(find.bySemanticsLabel('Previous day'));
     await t.pumpAndSettle();
@@ -86,10 +87,9 @@ void main() {
     expect(find.text('Skin temperature'), findsNothing);
     expect(find.text('Resting heart rate'), findsNothing);
 
-    for (var i = 0; i < 2; i++) {
-      await t.tap(find.bySemanticsLabel('Next day'));
-      await t.pumpAndSettle();
-    }
+    await t.tap(find.text('Back to today'));
+    await t.pumpAndSettle();
     expect(find.textContaining('0.9'), findsOneWidget);
+    expect(find.text('Back to today'), findsNothing);
   });
 }

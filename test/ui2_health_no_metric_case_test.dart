@@ -58,8 +58,8 @@ void main() {
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await _pump(t, const Locale('de'));
-    expect(find.text('Kein Wert: Ruhepuls'), findsOneWidget);
-    expect(find.text('Kein Wert: ruhepuls'), findsNothing);
+    expect(find.text('Kein Wert: Schlaf'), findsOneWidget);
+    expect(find.text('Kein Wert: schlaf'), findsNothing);
   });
 
   testWidgets('english still lowercases it', (t) async {
@@ -67,6 +67,6 @@ void main() {
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await _pump(t, const Locale('en'));
-    expect(find.text('No resting heart rate'), findsOneWidget);
+    expect(find.text('No sleep'), findsOneWidget);
   });
 }

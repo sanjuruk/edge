@@ -117,17 +117,7 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
           ];
         } else {
           body = [
-            Text(
-                l?.focusTimerMeta ??
-                    'You get a notification at about the end time. Your band buzzes only if the app is still running and the band is connected.',
-                style: F.body.copyWith(color: p.ink2)),
-            if (Theme.of(c).platform == TargetPlatform.android) ...[
-              const SizedBox(height: S.x2),
-              Text(
-                  l?.focusTimerAndroidDelay ??
-                      'Battery saving may delay the notification.',
-                  style: F.cap.copyWith(color: p.ink2)),
-            ],
+            const SizedBox(height: S.x2),
             if (t.cancelFailed) ...[
               const SizedBox(height: S.x3),
               Text(
@@ -137,8 +127,18 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
               const SizedBox(height: S.x3),
               BigButton(l?.focusTimerRetry ?? 'Try again',
                   soft: true, onTap: t.stop),
+              const SizedBox(height: S.x4),
             ],
-            const SizedBox(height: S.x4),
+            if (Theme.of(c).platform == TargetPlatform.android) ...[
+              Text(
+                  l?.focusTimerAndroidDelay ??
+                      'Battery saving may delay the notification.',
+                  style: F.cap.copyWith(color: p.ink2)),
+              const SizedBox(height: S.x4),
+            ],
+            Text(l?.focusTimerMinutesLabel ?? 'Minutes',
+                style: F.head.copyWith(color: p.ink)),
+            const SizedBox(height: S.x3),
             ChoiceTiles<int>(
               options: [
                 for (final m in _presets)
@@ -147,8 +147,8 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
               selected: _pick,
               onPick: (v) => setState(() => _pick = v),
             ),
-            // own row: five equal tiles broke "Custom" mid-word
             const SizedBox(height: S.x2),
+            // Its own line: a word beside four numbers broke in half.
             ChoiceTiles<int>(
               options: [(_custom, l?.focusTimerCustom ?? 'Custom')],
               selected: _pick,
@@ -173,6 +173,11 @@ class _FocusTimerScreenState extends State<FocusTimerScreen> {
                   ? null
                   : () => t.start(Motion.tick * (60 * _length!)),
             ),
+            const SizedBox(height: S.x3),
+            Text(
+                l?.focusTimerMeta ??
+                    'Sends a notification at about the end time. Your band buzzes only while the app is still running and the band is connected.',
+                style: F.cap.copyWith(color: p.ink3)),
           ];
         }
         return detailScaffold(c, l?.focusTimerTitle ?? 'Focus timer', body);

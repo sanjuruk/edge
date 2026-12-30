@@ -9,6 +9,7 @@ import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/theme/theme_controller.dart';
 import 'package:openstrap_edge/ui2/profile/connected_apps.dart';
 import 'package:openstrap_edge/ui2/profile/health_store.dart';
+import 'package:openstrap_edge/ui2/profile/profile.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,12 +45,19 @@ void main() {
   testWidgets('the health store row is on Connections and opens its screen',
       (t) async {
     final app = AppState.forTesting();
+    // Named after the machine the tests run on, not the test's platform.
+    final store = app.healthStoreName;
     addTearDown(app.dispose);
     await pump(t, app: app);
-    expect(find.text('Health Connect'), findsOneWidget);
-    expect(find.text('Off. Nothing is written to Health Connect'),
+    expect(find.text(store), findsOneWidget);
+    // Said once: the value beside the name, not a line under it as well.
+    expect(
+        find.descendant(
+            of: find.ancestor(
+                of: find.text(store), matching: find.byType(SetRow)),
+            matching: find.text('Off')),
         findsOneWidget);
-    await t.tap(find.text('Health Connect'));
+    await t.tap(find.text(store));
     await t.pumpAndSettle();
     expect(find.byType(HealthStoreScreen), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
@@ -60,10 +68,10 @@ void main() {
       ..healthState = HealthLinkState.ready;
     addTearDown(app.dispose);
     await pump(t, app: app);
-    await t.tap(find.text('Health Connect'));
+    await t.tap(find.text(app.healthStoreName));
     await t.pumpAndSettle();
 
-    await t.tap(find.text('Write to Health Connect'));
+    await t.tap(find.text('Write to ${app.healthStoreName}'));
     await t.pumpAndSettle();
     expect(app.healthSyncEnabled, isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
@@ -72,6 +80,6 @@ void main() {
       (t) async {
     await pump(t);
     expect(find.byType(ConnectedApps), findsOneWidget);
-    expect(find.text('Health Connect'), findsNothing);
+    expect(find.text(HealthExporter.storeName), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

@@ -305,13 +305,12 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
       child: Icon(
         LucideIcons.circlePlus,
         size: 22,
-        color: P.of(c).on(C.domFood),
+        color: P.of(c).tint,
       ),
     );
     final list = ListView(
-      padding: widget.page
-          ? pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x16))
-          : const EdgeInsets.fromLTRB(S.x4, S.x4, S.x4, S.x16),
+      padding: pagePad(c,
+          EdgeInsets.fromLTRB(S.x4, widget.page ? 0 : S.x4, S.x4, S.x16)),
       children: [
         if (!widget.page)
           ScreenTitle(l?.nutritionTitle ?? 'Nutrition', trailing: logFood),
@@ -383,7 +382,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
         else if (!day.logged)
           StatusCard(
             l?.nutritionEmptyTodayTitle ?? 'Nothing logged today',
-            l?.nutritionEmptyTodayBody ?? 'Log what you ate. Calories and protein are optional.',
+            '',
             fix: l?.nutritionLogOccasionFix ?? 'Log food',
             icon: LucideIcons.utensils,
             onFix: _logFood,
@@ -549,7 +548,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                     (
                       l?.nutritionLabelBalance ?? 'Balance',
                       '${balance.balance.round()} ${uiText(c, 'kcal')}',
-                      C.teal,
+                      C.blue,
                     ),
                   ], section: _model.key),
                   const SizedBox(height: S.x3),
@@ -983,7 +982,7 @@ class DayEnergyCard extends StatelessWidget {
                       ? (l?.nutritionLabelBalanceAtLeast ?? 'Balance at least')
                       : (l?.nutritionLabelBalance ?? 'Balance'),
                   '${(k.value! - burned!.value!).round()} ${uiText(c, 'kcal')}',
-                  C.teal,
+                  C.blue,
                 ),
             ], section: section),
           ],
@@ -1055,12 +1054,8 @@ class MealRow extends StatelessWidget {
                     _mealLabel(c, meal),
                     style: F.body.copyWith(color: p.ink),
                   ),
-                  Text(
-                    entries.isEmpty && held
-                        ? ''
-                        : entries.isEmpty
-                        ? (l?.nutritionNotLogged ?? 'Not logged')
-                        : total == null
+                  if (entries.isNotEmpty) Text(
+                    total == null
                         ? (l?.nutritionLoggedNoEnergy(entries.length) ??
                             '${entries.length} logged · energy not recorded')
                         : '${anyUnknown ? (l?.nutritionAtLeastPrefix ?? 'at least ') : ''}'
@@ -1172,14 +1167,6 @@ class _WaterRow extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(l?.nutritionWaterLabel ?? 'Water', style: F.body.copyWith(color: p.ink)),
-            Text(
-              held
-                  ? ''
-                  : ml == null
-                  ? (l?.nutritionNotLogged ?? 'Not logged')
-                  : (l?.nutritionTapToChange ?? 'Tap − or + to change'),
-              style: F.over.copyWith(color: p.ink3),
-            ),
           ]),
         ),
         _WaterStep(LucideIcons.minus, onDown),

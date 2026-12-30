@@ -214,6 +214,14 @@ Future<void> _frames(WidgetTester t) async {
   }
 }
 
+/// The working behind a number opens on tap.
+Future<void> _tapOpen(WidgetTester t, String title) async {
+  await t.ensureVisible(find.text(title));
+  await t.pumpAndSettle();
+  await t.tap(find.text(title));
+  await t.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -230,9 +238,12 @@ void main() {
       testWidgets('recovery paints its cards — $where', (t) async {
         await _openRecovery(t, dark: dark, scale: scale, repo: _Repo());
 
-        expect(find.text('What charged and drained you'), findsOneWidget);
+        expect(find.text('What moved your Recovery'), findsOneWidget);
         expect(find.text('Sleep need tonight'), findsOneWidget);
+        expect(find.byType(DriverBreakdown), findsNothing);
+        await _tapOpen(t, 'What moved your Recovery');
         expect(find.byType(DriverBreakdown), findsOneWidget);
+        await _tapOpen(t, 'Sleep need tonight');
         _expectCardPainted(t);
       }, timeout: const Timeout(Duration(seconds: 60)));
 
@@ -306,8 +317,17 @@ void main() {
     });
     await _openRecovery(t, dark: false, scale: 1, repo: _Repo());
     expect(find.text('Sleep need tonight'), findsNothing);
-    expect(find.text('What charged and drained you'), findsNothing);
+    expect(find.text('What moved your Recovery'), findsNothing);
     expect(find.byType(DriverBreakdown), findsNothing);
+  }, timeout: const Timeout(Duration(seconds: 60)));
+
+  testWidgets('before the first night the need says what to do', (t) async {
+    await _openRecovery(t,
+        dark: false, scale: 1, repo: _Repo(insights: const {}));
+    expect(
+        find.text('Wear your device tonight and open the app in the morning.'),
+        findsOneWidget);
+    expect(find.text('No reason was recorded.'), findsNothing);
   }, timeout: const Timeout(Duration(seconds: 60)));
 
   testWidgets('withheld rollup: says it is being rebuilt, not cold start',
@@ -341,6 +361,7 @@ void main() {
         dark: false, scale: 1.0, repo: _Repo(), locale: const Locale('ru'));
 
     // need 28800 s, debt 1.4 h.
+    await _tapOpen(t, lookupAppLocalizations(const Locale('ru')).wellnessSleepNeedTonight);
     expect(find.text('8 ч 00 мин'), findsOneWidget);
     expect(find.text('1 ч 24 мин'), findsOneWidget);
     expect(find.textContaining(RegExp(r'\d+h \d+m')), findsNothing);

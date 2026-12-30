@@ -69,6 +69,18 @@ class _JournalComposeState extends State<_JournalEditor> {
   // water, caffeine and alcohol stay on the calendar day (see settings copy)
   late final String _intakeDay = widget.date ?? dayLabelOf(_now);
   static const _intakeKeys = {'water_ml', 'caffeine_mg', 'alcohol_units'};
+
+  /// Tags that ask what a field above them already asks.
+  static const _tagFields = {
+    'caffeine': 'caffeine_mg',
+    'alcohol': 'alcohol_units',
+    'stress': 'stress',
+    'screens late': 'screens_min',
+  };
+
+  /// One question once. A tag already on the day stays, so it can be removed.
+  bool _offerTag(String t) =>
+      _tags.contains(t) || !_specs.any((s) => s.key == _tagFields[t]);
   final _note = TextEditingController();
 
   List<JournalFieldSpec> _specs = const [];
@@ -361,30 +373,26 @@ class _JournalComposeState extends State<_JournalEditor> {
         bottom: false,
         child: Column(
           children: [
-            NavBar(l?.journalComposeTitle ?? 'Journal',
-                sub: displayDay(_date, l), onBack: () => Navigator.of(c).maybePop()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: S.x4),
+              child: NavBar(l?.journalComposeTitle ?? 'Journal',
+                  sub: displayDay(_date, l),
+                  onBack: () => Navigator.of(c).maybePop()),
+            ),
             Expanded(
               child: Shown.failed(c, _model.key)
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(S.x6),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              l?.journalComposeLoadFailed ??
-                                  "Could not open this day's journal.",
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: S.x4),
-                            BigButton(
-                              l?.journalComposeTryAgain ?? 'Try again',
-                              icon: LucideIcons.refreshCw,
-                              onTap: () => _load(LoadCause.retry),
-                            ),
-                          ],
+                  ? ListView(
+                      padding: const EdgeInsets.all(S.x4),
+                      children: [
+                        StatusCard(
+                          l?.journalComposeLoadFailed ??
+                              "Could not open this day's journal.",
+                          '',
+                          fix: l?.journalComposeTryAgain ?? 'Try again',
+                          icon: LucideIcons.databaseZap,
+                          onFix: () => _load(LoadCause.retry),
                         ),
-                      ),
+                      ],
                     )
                   // The form is this editor's own state, filled only by this
                   // day's read, so while that read is held the placeholder
@@ -496,10 +504,10 @@ class _JournalComposeState extends State<_JournalEditor> {
                             spacing: S.x2,
                             runSpacing: S.x2,
                             children: [
-                              // Tags from the assistant or a band tap too, or
-                              // they are saved unseen and cannot be removed.
+                              // Tags from the assistant or a band tap too, or they are
+                              // saved unseen and cannot be removed.
                               for (final t in {
-                                ...kJournalPresetTags,
+                                ...kJournalPresetTags.where(_offerTag),
                                 ..._loadedTags,
                                 ..._tags,
                               })
@@ -703,18 +711,22 @@ class FieldStepper extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  spec.custom ? spec.label : uiText(c, spec.label),
+                  fieldName,
+                  // A blank row says so to a screen reader only: drawn, it was
+                  // the same two words on every line of the page.
+                  semanticsLabel: v == null
+                      ? '$fieldName, ${l?.journalComposeNotLogged ?? 'Not logged'}'
+                      : null,
                   style: F.body.copyWith(color: p.ink),
                 ),
-                Text(
-                  v == null
-                      ? (l?.journalComposeNotLogged ?? 'Not logged')
-                      // A custom field keeps the unit the user typed.
-                      : spec.custom || spec.unit.isEmpty
-                          ? spec.formatWithUnit(v)
-                          : '${spec.format(v)} ${uiText(c, spec.unit)}',
-                  style: F.over.copyWith(color: p.ink3),
-                ),
+                if (v != null)
+                  Text(
+                    // A custom field keeps the unit the user typed.
+                    spec.custom || spec.unit.isEmpty
+                        ? spec.formatWithUnit(v)
+                        : '${spec.format(v)} ${uiText(c, spec.unit)}',
+                    style: F.over.copyWith(color: p.ink3),
+                  ),
                 if (v != null && v > 0 && onTime != null)
                   Pressable(
                     semanticLabel:
@@ -806,6 +818,7 @@ class OsTextField extends StatelessWidget {
     this.keyboard,
     this.fieldKey,
     this.maxLength,
+    this.autofocus = false,
   });
 
   /// Keys the drawn field box, which is then one guide unit (a Help guide can
@@ -820,6 +833,9 @@ class OsTextField extends StatelessWidget {
   /// Stops input at this many characters and shows the count under the field.
   final int? maxLength;
 
+  /// For a dialog that asks for this one thing.
+  final bool autofocus;
+
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
@@ -828,7 +844,7 @@ class OsTextField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: F.cap.copyWith(color: p.ink3)),
+        Text(label, style: F.cap.copyWith(color: p.ink2)),
         const SizedBox(height: S.x2),
         _guided(Container(
           decoration: BoxDecoration(
@@ -845,6 +861,7 @@ class OsTextField extends StatelessWidget {
             textField: true,
             child: TextField(
               controller: controller,
+              autofocus: autofocus,
               maxLines: lines,
               minLines: 1,
               maxLength: maxLength,
@@ -861,15 +878,15 @@ class OsTextField extends StatelessWidget {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
+                // The box around it is the fill. A dialog's own fill on top
+                // showed square corners.
+                filled: false,
                 // Inside the field, so a tap anywhere in the box starts typing.
                 contentPadding: const EdgeInsets.symmetric(
                     horizontal: S.x3, vertical: S.x3),
                 hintText: hint,
                 hintStyle: F.body.copyWith(color: p.ink3),
                 counterStyle: F.cap.copyWith(color: p.ink3),
-                // The box around it is the fill. A dialog's own fill on top
-                // showed square corners.
-                filled: false,
               ),
             ),
           ),
@@ -942,14 +959,11 @@ class _WeightRow extends StatelessWidget {
                   children: [
                     Text(l?.journalComposeWeightLabel ?? 'Weight',
                         style: F.body.copyWith(color: p.ink)),
-                    Text(
-                      v == null
-                          ? (l?.journalComposeNotEntered ?? 'Not entered')
-                          : (l?.journalComposeEnteredNotMeasured(
-                                  u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v)) ??
-                              '${u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v)} · entered, not measured'),
-                      style: F.over.copyWith(color: p.ink3),
-                    ),
+                    if (v != null)
+                      Text(
+                        u == null ? '${v.toStringAsFixed(1)} kg' : u.weight(v),
+                        style: F.over.copyWith(color: p.ink3),
+                      ),
                   ],
                 ),
               ),
@@ -1069,7 +1083,7 @@ class _WeightRow extends StatelessWidget {
             },
             child: Text(
               l?.actionSave ?? 'Save',
-              style: F.body.copyWith(color: P.of(dc).on(C.blue)),
+              style: F.body.copyWith(color: P.of(dc).tint),
             ),
           ),
         ],

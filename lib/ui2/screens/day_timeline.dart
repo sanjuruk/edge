@@ -1157,8 +1157,7 @@ class _ZoomState extends State<_DayGraphZoom> {
               'for this stretch.';
     } else {
       note = l?.dayTimelineZoomPerMinute ??
-          '1-minute averages. Drag the handles to zoom; two hours or less '
-              'shows every second while it is still kept.';
+          'Drag the handles to zoom in.';
     }
     final card =
         dayGraphCard(c, g, zoomed: zoomed, fine: _fine, footnote: note);
@@ -1297,8 +1296,7 @@ List<Widget> timelineBody(BuildContext c, TimelineData d,
     const SizedBox(height: S.x4),
     Text(
       l?.dayTimelinePatternsNote ??
-          'Patterns in your own logs, not causes. Two things next to each other '
-              'here happened near each other, which is all this page claims.',
+          'Things that happened near each other, not causes.',
       style: F.over.copyWith(color: p.ink3, height: 1.5),
     ),
   ];

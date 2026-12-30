@@ -238,6 +238,9 @@ class Prefs {
   /// before this shipped. Advanced on every launch so the sheet is one-time.
   static const String whatsNewSeenVersion = 'ui.whats_new_seen_version';
 
+  /// The user has read what "Stay awake" cannot do and turned it on.
+  static const String stayAwakeExplained = 'ui.stay_awake_explained';
+
   /// The finished year whose wrap was watched, so its card leaves Home.
   static const String yearWrapWatched = 'ui.year_wrap_watched';
 }
