@@ -48,8 +48,6 @@ import 'investigate.dart';
 import 'metric_detail.dart';
 import 'naps.dart';
 import 'rough_night.dart';
-import '../../state/live_sleep_policy.dart' show LiveSleepResult;
-import 'sleep_live_tap.dart';
 
 /// Nights of history before a personal normal is claimed at all. Below this the
 /// quartiles of three or four nights are noise wearing a band's clothing.
@@ -577,6 +575,9 @@ num? sleepScrubTempSmoothed(Object? timeline, int t,
   return n.isOdd ? vals[n ~/ 2] : (vals[n ~/ 2 - 1] + vals[n ~/ 2]) / 2;
 }
 
+/// When tonight matters more than last night: the Sleep tab leads with it.
+bool isEvening(DateTime now) => now.hour >= 19 || now.hour < 4;
+
 class SleepDetail extends StatefulWidget {
   final SleepData? data;
 
@@ -602,23 +603,14 @@ class SleepDetail extends StatefulWidget {
       this.embedded = false,
       this.footer = const [],
       this.todayFooter = const [],
-      this.fixWindow,
   });
-
-  /// An in-bed stretch too long to save as it is: the pickers open on it.
-  final LiveSleepResult? fixWindow;
 
   @override
   State<SleepDetail> createState() => _SleepDetailState();
 }
 
 class _SleepDetailState extends State<SleepDetail> with RevisionReload {
-  /// The wake tap's message lives in the tap's own state, and saving the night
-  /// rebuilds this screen in another shape: the key carries it over.
-  final _liveTapKey = GlobalKey();
-
-  /// Once on top, tonight stays there for this visit, so ending the sleep does
-  /// not move the card, and its message, away from the tap.
+  /// Once on top, tonight stays there for this visit.
   bool _tonightOnTop = false;
 
   /// A pushed copy lives for one look. The tab is kept alive by the shell, so
@@ -765,7 +757,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _model.refresh(LoadCause.initial);
-        if (widget.fixWindow case final r?) _fixLive(r);
       });
     }
   }
@@ -857,7 +848,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       ]);
     }
 
-    if (isEvening(DateTime.now()) || _inBed(c)) _tonightOnTop = true;
+    if (isEvening(DateTime.now())) _tonightOnTop = true;
 
     if (!d.hasNight) {
       // "No night" also covers a night the user REJECTED outright (edge#248):
@@ -1436,7 +1427,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   /// recordings by default: the night may not have synced yet. [endsOn] is the
   /// day the window must end on when the seed is a placeholder, not a night.
   Future<bool> _editWindow(String day, int t0, int t1,
-      {bool requireSubstrate = false, bool moveFromDay = true, DateTime? endsOn,
+      {bool requireSubstrate = false, DateTime? endsOn,
   }) async {
     final onset = DateTime.fromMillisecondsSinceEpoch(t0 * 1000);
     final wake = DateTime.fromMillisecondsSinceEpoch(t1 * 1000);
@@ -1472,8 +1463,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         await app.setSleepOverride(key, newOnset, newWake,
             requireSubstrate: requireSubstrate,
         );
-        // Not for a live tap: its day never held a row, and may hold another night's.
-        if (key != day && moveFromDay) await app.clearSleepOverride(day);
+        if (key != day) await app.clearSleepOverride(day);
         return null;
       },
       applied: (n) =>
@@ -1481,35 +1471,6 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           near(n['onset_ts'], newOnset) &&
           near(n['wake_ts'], newWake),
     );
-  }
-
-  bool _inBed(BuildContext c) {
-    try {
-      return c.select<AppState, bool>((a) => a.sleepLiveStart != null);
-    } catch (_) {
-      return false; // a fixture without the app state
-    }
-  }
-
-  Widget _liveTap(Widget? idle) => SleepLiveTap(
-        key: _liveTapKey,
-        idle: idle,
-        onSaved: () => _model.refresh(LoadCause.background),
-        onTooLong: _fixLive,
-      );
-
-  /// Probably a start that was never closed: let the user fix the times. The
-  /// start is kept when nothing was saved (picker dismissed, write refused),
-  /// so the bedtime isn't lost with the failed save.
-  Future<void> _fixLive(LiveSleepResult r) async {
-    final app = context.read<AppState>();
-    final start = app.sleepLiveStart;
-    final saved = await _editWindow(r.dayId, r.onsetSec, r.wakeSec,
-        requireSubstrate: false, moveFromDay: false);
-    // A bedtime tapped while the edit saved is a new one: keep it.
-    if (saved && mounted && app.sleepLiveStart == start) {
-      app.cancelSleepLive();
-    }
   }
 
   /// "I was asleep" on a night with no window: the edit pickers, seeded with
@@ -2953,9 +2914,9 @@ builder: (c, _, _) => Scrubber(
 
   // ── TONIGHT ───────────────────────────────────────────────────────────────
 
-  /// What to do before the next night: the target bedtime, the alarm and the
-  /// "Going to bed" tap. Vitals only has no need or target to show, so there
-  /// it is the alarm and the tap.
+  /// What to do before the next night: the target bedtime and the
+  /// alarm. Vitals only has no need or target to show, so there it is the
+  /// alarm.
   Widget _tonight(BuildContext c, P p, SleepData? d) {
     final l = AppLocalizations.of(c);
     final alarm = alarmArmOfContext(c);
@@ -2967,16 +2928,19 @@ builder: (c, _, _) => Scrubber(
             section: SleepSection.history,
             child: d == null ? const Text('—') : _target(c, p, d),
           );
+    // Vitals only and no band: neither a target nor an alarm to show.
+    if (target == null && !paired) return const SizedBox.shrink();
     return Section(
       l?.sleepDetailTonightSection ?? 'Tonight',
       Surface(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // No app state (golden, widget test): no store to write a tap to.
-          if (alarm == null) ?target else Fast(child: _liveTap(target)),
+          ?target,
           // The alarm buzzes the band; without one it has nothing to arm.
           if (paired) ...[
-            const SizedBox(height: S.x3),
-            Divider(color: p.line, height: 1),
+            if (target != null) ...[
+              const SizedBox(height: S.x3),
+              Divider(color: p.line, height: 1),
+            ],
             Fast(child: alarmDoor(c, alarm.$1, alarm.$2, inCard: true)),
           ],
         ]),

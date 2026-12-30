@@ -279,10 +279,6 @@ const _notComponents = {
   // Its share screen: a full screen around AthleteCard, which the gallery
   // holds; pumped by test/ui2/athlete_share_test.dart.
   'AthleteShareScreen',
-  // The Sleep tab's bedtime/wake taps: they write the pending start and the
-  // sleep window through AppState and the database.
-  // sleep_live_tap_widget_test.dart pumps it against a test store.
-  'SleepLiveTap',
   // The year wrap and its way in from Home: one reads the stored year, the
   // other is a full-screen story. year_wrap_card_test.dart and
   // year_wrap_story_test.dart pump them.

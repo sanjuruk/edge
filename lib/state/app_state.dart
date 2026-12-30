@@ -86,7 +86,6 @@ import '../compute/inputs/measurement_inputs.dart'
         profileWithWeighing,
         profileWithoutStaleWeighing;
 import '../compute/profile.dart';
-import '../health/health_nap_export.dart' show HealthNapExporter;
 import '../data/backup_extras.dart';
 import '../data/day_label.dart';
 import '../data/journal_fields.dart'
@@ -111,7 +110,6 @@ import 'back_to_sleep.dart';
 import '../ui2/activity/live.dart' show LiveDraft;
 import 'workout_controller.dart';
 import 'smart_wake.dart';
-import 'live_sleep_policy.dart';
 import 'prefs.dart';
 import 'vitals_only.dart';
 import '../ble/adapters/signals.dart' show InputSignal;
@@ -147,6 +145,7 @@ import '../notify/notification_prefs.dart';
 import '../gestures/gesture_settings.dart';
 import '../health/auto_workout_import.dart';
 import '../health/health_export.dart';
+import '../health/health_nap_export.dart' show HealthNapExporter;
 import '../health/health_permission_status.dart';
 import '../health/phone_pedometer.dart';
 import '../import/noop_import.dart';
@@ -4076,135 +4075,6 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  /// Pending "going to bed" tap, epoch seconds, or null. A pref, not a table:
-  /// it is one number that lives until the wake tap or a cancel.
-  static const kSleepLiveStartPref = 'sleep_live_start_ts';
-  int? get sleepLiveStart {
-    final v = Prefs.getInt(kSleepLiveStartPref, 0);
-    return v > 0 ? v : null;
-  }
-
-  /// "Going to bed". A second tap while one is pending keeps the first. True
-  /// once the platform acknowledged the write; on a refusal the start is not
-  /// kept (it would show now and be gone after a restart) and this is false.
-  Future<bool> startSleepLive([DateTime? now]) async {
-    if (sleepLiveStart != null) return true;
-    // setIntAcked updates the cache before its first await, so the screen
-    // shows the start at once.
-    final startedAt = (now ?? DateTime.now()).millisecondsSinceEpoch ~/ 1000;
-    final write = Prefs.setIntAcked(kSleepLiveStartPref, startedAt);
-    notifyListeners();
-    final ok = await write;
-    // Clear only the start this call wrote; a newer one survives.
-    if (!ok && sleepLiveStart == startedAt) {
-      Prefs.setInt(kSleepLiveStartPref, 0);
-      notifyListeners();
-    }
-    return ok;
-  }
-
-  void cancelSleepLive() {
-    Prefs.setInt(kSleepLiveStartPref, 0);
-    notifyListeners();
-  }
-
-  /// Drops a pending start that a saved night already used: the process can
-  /// die between the override write and the clear in [endSleepLive], and the
-  /// stale start would then be reused by the next wake tap. A start is stale
-  /// when an override row begins at exactly that second.
-  Future<void> dropCommittedSleepLive() async {
-    final start = sleepLiveStart;
-    if (start == null) return;
-    final day = await LocalDb.sleepOverrideDayAt(start);
-    if (day == null) {
-      final naps = await LocalDb.napEdits(
-          dayLabelOf(DateTime.fromMillisecondsSinceEpoch(start * 1000)));
-      if (naps.any((n) => _isKeptNap(n) && n['start_ts'] == start) &&
-          sleepLiveStart == start) {
-        cancelSleepLive();
-        await reanalyzeForNapEdit();
-      }
-      return;
-    }
-    if (sleepLiveStart != start) return;
-    // The process may have died before the re-derive: apply the saved window
-    // first, and keep the start pending if that does not land.
-    if (await _reanalyzeForOverride(day) && sleepLiveStart == start) {
-      cancelSleepLive();
-    }
-  }
-
-  /// "I'm awake". Writes the existing manual override on the wake day, with no
-  /// substrate required (the band usually hasn't synced yet), and clears the
-  /// pending start only once the row is stored, and only if it is still the
-  /// start this tap used. A mis-tap or an implausibly long stretch writes
-  /// nothing and keeps the start for the UI to resolve. So does a stretch on a
-  /// day whose night it does not overlap, unless that night is [replacing], the
-  /// (onset, wake) the user agreed to lose: the day holds one window, and a nap
-  /// or a second half would wipe it. Null when no start is
-  /// pending.
-  Future<LiveSleepResult?> endSleepLive(
-      [DateTime? now, (int, int)? replacing]) async {
-    final start = sleepLiveStart;
-    if (start == null) return null;
-    final nowSec = (now ?? DateTime.now()).millisecondsSinceEpoch ~/ 1000;
-    final r = LiveSleepPolicy.resolve(start, nowSec);
-    if (r.verdict != LiveSleepVerdict.ok) return r;
-    final saved = await _savedNight(r.dayId);
-    if (LiveSleepPolicy.isNap(r.onsetSec, r.wakeSec, nightEndSec: saved?.$2)) {
-      // The start stays pending until the user removes the other one or cancels.
-      final verdict = await _saveLiveNap(r);
-      if (verdict != LiveSleepVerdict.ok) return r.refused(verdict);
-      if (sleepLiveStart == start) cancelSleepLive();
-      try {
-        await reanalyzeForNapEdit();
-      } catch (e) {
-        _log('[sleep] nap saved, refresh failed: $e');
-        return r.asNap().withReanalysisFailed();
-      }
-      return r.asNap();
-    }
-    if (saved != null &&
-        saved != replacing &&
-        (r.onsetSec >= saved.$2 || r.wakeSec <= saved.$1)) {
-      return r.withDayHasNight(saved.$1, saved.$2);
-    }
-    // Under the nap lock, so a nap being saved right now is seen. The
-    // re-derive stays outside it.
-    final stored = await HealthNapExporter.shared.synchronized(() async {
-      if (await _overlapsNap(r.onsetSec, r.wakeSec)) return false;
-      await _storeSleepOverride(r.dayId, r.onsetSec, r.wakeSec,
-          requireSubstrate: false);
-      return true;
-    });
-    if (!stored) return r.refused(LiveSleepVerdict.napOverlap);
-    final rederived = await _reanalyzeForOverride(r.dayId);
-    // A new bedtime recorded while the write was in flight stays.
-    if (sleepLiveStart == start) cancelSleepLive();
-    if (!rederived) return r.withReanalysisFailed();
-    try {
-      final n = await repo?.getDaySleep(r.dayId);
-      if (n?['has_sleep'] == true) return r.withScored();
-    } catch (_) {}
-    return r;
-  }
-
-  /// The (onset, wake) seconds of the main sleep [day] already has, or null.
-  Future<(int, int)?> _savedNight(String day) async {
-    final row = await LocalDb.getSleepOverride(day);
-    if (row?['source'] == 'rejected') return null;
-    final sleep = row == null ? await repo?.getDaySleep(day) : null;
-    final onset = ((row?['onset_ts'] ?? sleep?['onset_ts']) as num?)?.toInt();
-    final wake = ((row?['offset_ts'] ?? sleep?['wake_ts']) as num?)?.toInt();
-    if (onset == null || wake == null) return null;
-    // Before today is derived the repo answers with the previous night.
-    if (row == null &&
-        dayLabelOf(DateTime.fromMillisecondsSinceEpoch(wake * 1000)) != day) {
-      return null;
-    }
-    return (onset, wake);
-  }
-
   /// A nap the user logged or confirmed, not one they removed.
   static bool _isKeptNap(Map<String, dynamic> n) =>
       n['source'] == 'manual' || n['source'] == 'confirmed';
@@ -4224,49 +4094,6 @@ class AppState extends ChangeNotifier {
       }
     }
     return false;
-  }
-
-  /// Whether a night the user stored on either day [r] touches, or a scored
-  /// one, covers part of its time.
-  Future<bool> _overlapsNight(LiveSleepResult r) async {
-    final startDay =
-        dayLabelOf(DateTime.fromMillisecondsSinceEpoch(r.onsetSec * 1000));
-    for (final day in {startDay, r.dayId}) {
-      final n = await LocalDb.getSleepOverride(day);
-      if (n != null &&
-          n['source'] != 'rejected' &&
-          (n['onset_ts'] as num) < r.wakeSec &&
-          (n['offset_ts'] as num) > r.onsetSec) {
-        return true;
-      }
-    }
-    return LocalDb.napOverlapsMainSleep(r.onsetSec, r.wakeSec);
-  }
-
-  /// Not ok when another logged or confirmed nap, or the night, covers part of
-  /// the same time, and nothing is written. The very same window is already
-  /// saved.
-  Future<LiveSleepVerdict> _saveLiveNap(LiveSleepResult r) async {
-    return HealthNapExporter.shared.synchronized(() async {
-      for (final n in await LocalDb.napEdits(r.dayId)) {
-        if (_isKeptNap(n) &&
-            n['start_ts'] == r.onsetSec &&
-            n['end_ts'] == r.wakeSec) {
-          return LiveSleepVerdict.ok;
-        }
-      }
-      if (await _overlapsNap(r.onsetSec, r.wakeSec)) return LiveSleepVerdict.napOverlap;
-      // A night can be stored while the nap was being told apart from one.
-      if (await _overlapsNight(r)) return LiveSleepVerdict.nightOverlap;
-      await LocalDb.putNapEdit(
-          dayId: r.dayId,
-          startTs: r.onsetSec,
-          endTs: r.wakeSec,
-          source: 'manual');
-      await HealthNapExporter.exportConfirmedNap(
-          dayId: r.dayId, startTs: r.onsetSec, endTs: r.wakeSec);
-      return LiveSleepVerdict.ok;
-    });
   }
 
   /// Confirm the HR-led fallback's proposal for [date] (Approach 2): accept the

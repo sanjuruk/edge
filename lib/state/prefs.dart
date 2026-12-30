@@ -21,6 +21,10 @@ class Prefs {
   static Future<void> ensureLoaded() async {
     try {
       _sp ??= await SharedPreferences.getInstance();
+      // Left by the removed "Going to bed" button when no wake tap followed.
+      if (_sp!.containsKey('sleep_live_start_ts')) {
+        await _sp!.remove('sleep_live_start_ts');
+      }
     } catch (_) {/* reads fall back to defaults */}
   }
 
