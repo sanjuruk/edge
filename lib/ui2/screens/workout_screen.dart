@@ -62,10 +62,9 @@ import '../streak/streak_logic.dart';
 import '../streak/streak_sheet.dart';
 import '../streak/streak_tile.dart';
 import '../streak/streak_unlock.dart';
-import '../../models/activity_suggestion.dart' show ActivityKind;
 import '../trend.dart';
 import 'detail_load.dart';
-import 'detected_activities.dart' show PendingReview, reviewText;
+import 'detected_activities.dart' show DetectedActivitiesScreen, DetectedButton;
 import 'home_screen.dart'
     show
         hm,
@@ -434,6 +433,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                   : _openHistory(c)),
         _logPast(c),
       ]),
+      beside: DetectedButton(
+          onTap: () => _push(c, const DetectedActivitiesScreen())),
       action: loc?.workoutTabHistory ?? 'History',
       onAction: () => _openHistory(c),
     );
@@ -860,26 +861,17 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   }
 
   /// The same entry as one row: under the numbers on History, where as the
-  /// full card it sat below a month of sessions (#1340), and on For you. The
-  /// band's own finds wait on the screen behind it, so it says when there are
-  /// any.
+  /// full card it sat below a month of sessions (#1340), and on For you.
   Widget _logPastRow(BuildContext c, [_WorkoutData? d]) =>
       RowGroup([_logPast(c), if (d != null) ..._strengthRow(c, d)]);
 
-  Widget _logPast(BuildContext c) => PendingReview(
-        ActivityKind.workout,
-        (c, n) {
-          final loc = AppLocalizations.of(c);
-          return SetRow(LucideIcons.calendarPlus,
-              loc?.workoutLogPastFix ?? 'Log a past workout',
-              sub: n > 0
-                  ? reviewText(c, n)
-                  : (loc?.workoutLogPastRowLine ??
-                      'For a session the band missed'),
-              trailing: n > 0 ? const ReviewDot() : null,
-              onTap: () => _push(c, const LogWorkout()));
-        },
-      );
+  Widget _logPast(BuildContext c) {
+    final loc = AppLocalizations.of(c);
+    return SetRow(LucideIcons.calendarPlus,
+        loc?.workoutLogPastFix ?? 'Log a past workout',
+        sub: loc?.workoutLogPastRowLine ?? 'For a session the band missed',
+        onTap: () => _push(c, const LogWorkout()));
+  }
 
   /// The list under it holds a month of sessions; the sets go back further, so
   /// this shows after a longer break too.

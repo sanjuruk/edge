@@ -918,12 +918,16 @@ class Section extends StatelessWidget {
   final Widget child;
   final VoidCallback? onAction;
 
+  /// A small control before [action].
+  final Widget? beside;
+
   const Section(
     this.title,
     this.child, {
     super.key,
     this.action,
     this.onAction,
+    this.beside,
     this.wrapTitle = false,
   });
 
@@ -966,7 +970,17 @@ class Section extends StatelessWidget {
           child: large
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [heading, ?link],
+                  children: [
+                    heading,
+                    if (beside case final beside?)
+                      Row(children: [
+                        beside,
+                        const SizedBox(width: S.x3),
+                        if (link != null) Flexible(child: link),
+                      ])
+                    else
+                      ?link,
+                  ],
                 )
               // spaceBetween owns the gap, so the action sits on the right edge
               // however short the title is. The TITLE is the half that gives:
@@ -975,7 +989,13 @@ class Section extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Flexible(child: heading),
-                    if (link != null) Flexible(child: link),
+                    if (beside case final beside?)
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        beside,
+                        ?link,
+                      ])
+                    else if (link != null)
+                      Flexible(child: link),
                   ],
                 ),
         ),
