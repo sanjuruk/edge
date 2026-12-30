@@ -13,6 +13,9 @@ struct OpenStrapWidgetBundle: WidgetBundle {
     var body: some Widget {
         OpenStrapWidget()
         OpenStrapVitalsWidget()
+        OpenStrapDetailWidget()
+        OpenStrapRecoveryWidget()
+        OpenStrapStrainWidget()
         OpenStrapSleepWidget()
         OpenStrapOvernightWidget()
         OpenStrapBatteryWidget()

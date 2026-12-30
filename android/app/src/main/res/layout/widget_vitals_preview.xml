@@ -38,11 +38,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="RESTING HR"
+                android:text="Resting HR"
                 android:textColor="@color/widget_preview_muted"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView
@@ -84,9 +83,8 @@
                 android:layout_marginTop="4dp"
                 android:text="HRV"
                 android:textColor="@color/widget_preview_muted"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView
@@ -126,11 +124,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="SLEEP"
+                android:text="Sleep"
                 android:textColor="@color/widget_preview_muted"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView

@@ -1,14 +1,27 @@
 package wtf.openstrap.openstrap_edge
 
 import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.SweepGradient
+import android.graphics.Typeface
+import android.os.Build
+import android.util.SizeF
 import android.text.format.DateUtils
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 
 /**
@@ -114,8 +127,36 @@ internal object StrapWidgets {
         else -> pal.inkMuted
     }
 
-    /// The app mirrors its in-app appearance into `theme_dark` (see
-    /// WidgetService.setThemeDark) — same source of truth as the iOS widgets.
+    /** The widgets' own choice in the app's settings is to follow the phone. An
+     *  app that has not written one yet left its own mode in `theme_dark`. */
+    fun followsPhone(prefs: SharedPreferences) = prefs.getString("theme_widgets", "") == "system"
+
+    /** [prefs] with the widgets' theme in place of the app's. */
+    class Themed(private val base: SharedPreferences, private val dark: Boolean) : SharedPreferences by base {
+        override fun getBoolean(key: String?, defValue: Boolean) =
+            if (key == "theme_dark") dark else base.getBoolean(key, defValue)
+    }
+
+    /** Whether the widgets are dark where they do not follow the phone. */
+    fun fixedDark(prefs: SharedPreferences) = when (prefs.getString("theme_widgets", "")) {
+        "light" -> false
+        "dark" -> true
+        else -> prefs.getBoolean("theme_dark", false)
+    }
+
+    fun phoneDark(context: Context) = context.resources.configuration.uiMode and
+        Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    /** [day] on a light phone and [night] on a dark one. */
+    fun dayNight(context: Context, day: RemoteViews, night: RemoteViews) =
+        RemoteViews(context.packageName, R.layout.widget_system).apply {
+            removeAllViews(R.id.day_box)
+            addView(R.id.day_box, day)
+            removeAllViews(R.id.night_box)
+            addView(R.id.night_box, night)
+        }
+
+    /// Through [Themed], so this is the widgets' theme and not the app's.
     fun pal(prefs: SharedPreferences): Pal =
         if (prefs.getBoolean("theme_dark", false)) DARK else LIGHT
 
@@ -164,8 +205,20 @@ internal object StrapWidgets {
         val why: String,
         /** What to sweep, 0..1 — negative when there is nothing honest to sweep. */
         val frac: Double,
+        /** The sweep split by sleep stage. Empty: one colour. */
+        val arcs: List<StageArc> = emptyList(),
     ) {
         val measured: Boolean get() = state == 0
+
+        /** A score still settling is a number too, drawn grey over its word. */
+        val numeral: Boolean get() = value.firstOrNull()?.isDigit() == true
+
+        /** What stands under the name of a ring that is not a reading. */
+        val word: String get() = when {
+            measured -> ""
+            state == 1 && sub.isNotEmpty() -> sub
+            else -> value
+        }
 
         /** Arc and numeral share one colour, and the colour IS the signal that
          *  this is not a reading. */
@@ -185,10 +238,96 @@ internal object StrapWidgets {
             prefs.getString("ring_${key}_sub", "") ?: "",
             prefs.getString("ring_${key}_why", "") ?: "",
             readDouble(prefs, "ring_${key}_frac", -1.0),
+            stageArcs(prefs, "ring_${key}_stages"),
         )
     }
 
+    /** A name in the app's language (`word_*`), or [fallback] until the app has
+     *  published one. */
+    fun word(prefs: SharedPreferences, key: String, fallback: String): String =
+        (prefs.getString("word_$key", "") ?: "").ifEmpty { fallback }
+
+    /** Shown instead of a face whose snapshot is missing or too old. */
+    fun noData(context: Context, pal: Pal, side: Float?): List<Pair<SizeF, RemoteViews>> =
+        (growing(context, 110f, 40f, 172f) { noDataCard(context, pal) } +
+            listOfNotNull(side?.let { SizeF(110f, it) to square(context, it, noDataCard(context, pal)) }))
+
+    private fun noDataCard(context: Context, pal: Pal): RemoteViews =
+        RemoteViews(context.packageName, R.layout.widget_openstrap_nodata).apply {
+            setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
+            setOnClickPendingIntent(R.id.widget_root, openAppIntent(context))
+            setTextColor(R.id.nodata_title, pal.ink)
+            setTextColor(R.id.nodata_body, pal.inkMuted)
+        }
+
     // ── ring renderer ────────────────────────────────────────────────────────
+    /** The hue a run starts at, in degrees: `_startHue` in ring_bar.dart. */
+    private fun startHue(h: Float): Float = when {
+        h < 12 || h >= 330 -> (h + 345) % 360
+        h < 70 -> h + 14
+        h < 160 -> maxOf(70f, h - 70)
+        h < 190 -> h - 28
+        h < 245 -> h - 18
+        else -> h + 24
+    }
+
+    /** `ringShade` (lib/ui2/ring_bar.dart): [color] at [x] of the way along
+     *  an arc. It starts at a neighbouring hue and ends deeper; with [run]
+     *  false only the shade moves. */
+    private fun ringShade(color: Int, x: Float, depth: Float, run: Boolean): Int {
+        val to = x.coerceIn(0f, 1f)
+        val at = (if (to < .6f) to / .6f - 1 else (to - .6f) / .4f) * depth
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        val (h, s, v) = hsv
+        if (at > 0) {
+            hsv[1] = (s * (1 + .25f * at)).coerceAtMost(1f)
+            hsv[2] = v * (1 - .16f * at)
+            return Color.HSVToColor(Color.alpha(color), hsv)
+        }
+        val turn = run && s >= .35f
+        val start = if (turn) {
+            Color.HSVToColor(floatArrayOf(startHue(h), maxOf(.45f, s * .8f), v + (1 - v) * .7f))
+        } else Color.WHITE
+        val part = if (turn) -at else -.25f * at
+        fun mix(a: Int, b: Int) = Math.round(a + (b - a) * part)
+        return Color.argb(Color.alpha(color), mix(Color.red(color), Color.red(start)),
+            mix(Color.green(color), Color.green(start)), mix(Color.blue(color), Color.blue(start)))
+    }
+
+    /** A round-ended arc whose colour runs by [ringShade] along it. The ends
+     *  are discs of their own, so a full ring shows where it stops. */
+    private fun shadedArc(canvas: Canvas, rect: RectF, stroke: Float, start: Float,
+                          sweep: Float, color: Int, depth: Float,
+                          run: Boolean, startCap: Boolean = true) {
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG)
+        val r = rect.width() / 2
+        fun end(x: Float) {
+            val a = Math.toRadians((start + sweep * x).toDouble())
+            pen.shader = null
+            pen.style = Paint.Style.FILL
+            pen.color = ringShade(color, x, depth, run)
+            canvas.drawCircle(rect.centerX() + (kotlin.math.cos(a) * r).toFloat(),
+                rect.centerY() + (kotlin.math.sin(a) * r).toFloat(), stroke / 2, pen)
+        }
+        // False where another arc's end lies over this one's start.
+        if (startCap) end(0f)
+        pen.shader = SweepGradient(rect.centerX(), rect.centerY(),
+            IntArray(9) { ringShade(color, it / 8f, depth, run) },
+            FloatArray(9) { sweep / 360 * it / 8 }).apply {
+            setLocalMatrix(Matrix().apply { setRotate(start, rect.centerX(), rect.centerY()) })
+        }
+        pen.style = Paint.Style.STROKE
+        pen.strokeWidth = stroke
+        val band = Paint(pen)
+        canvas.drawArc(rect, start, sweep, false, band)
+        end(1f)
+        // The band again over the inner half of the end, which would show as a
+        // dot. Never the first half: a full ring's end lies over its start.
+        val last = sweep.coerceAtMost(180f)
+        canvas.drawArc(rect, start + sweep - last, last, false, band)
+    }
+
     /** Track circle + progress arc from 12 o'clock, round caps — the iOS Ring. */
     fun ringBitmap(
         context: Context,
@@ -212,19 +351,158 @@ internal object StrapWidgets {
         val rect = RectF(inset, inset, px - inset, px - inset)
         paint.color = trackColor
         canvas.drawArc(rect, 0f, 360f, false, paint)
-        val frac = t.coerceIn(0.0, 1.0)
+        val frac = t.coerceIn(0.0, 1.0).toFloat()
         if (frac > 0) {
-            paint.color = color
-            canvas.drawArc(rect, -90f, (360.0 * frac).toFloat(), false, paint)
+            shadedArc(canvas, rect, stroke, -90f, 360 * frac, color,
+                (frac / .2f).coerceAtMost(1f), run = true)
         }
         return bmp
     }
 
     /**
-     * The dial: the arc with the ring's ICON at its centre, as on Home. The
-     * number lives UNDER the dial, not inside it — inside is where "7h 45m"
-     * overflows its own circle at the first accessibility step, and nothing
-     * about that string gets shorter.
+     * One RemoteViews per size a face is drawn at, smallest first. Android 12+
+     * lets the launcher pick by live size; below that the widget's own size
+     * picks the largest that fits.
+     */
+    fun bySize(
+        manager: AppWidgetManager,
+        id: Int,
+        faces: List<Pair<SizeF, RemoteViews>>,
+    ): RemoteViews {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return RemoteViews(faces.toMap())
+        val o = manager.getAppWidgetOptions(id)
+        val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+        return (faces.lastOrNull { it.first.width <= w && it.first.height <= h } ?: faces.first()).second
+    }
+
+    /**
+     * [view] on a card at most [heightDp] tall. A cell is about twice as tall as
+     * it is wide on most phones, so a face that fills two rows is mostly empty.
+     * Before Android 12 the height cannot be set, and the card fills its cells.
+     */
+    fun capped(context: Context, heightDp: Float, view: RemoteViews): RemoteViews {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return view
+        return RemoteViews(context.packageName, R.layout.widget_frame).apply {
+            removeAllViews(R.id.card_box)
+            addView(R.id.card_box, view)
+            setViewLayoutHeight(R.id.card_box, heightDp, TypedValue.COMPLEX_UNIT_DIP)
+        }
+    }
+
+    /** [view] on a card [side] wide and tall, in the middle of its cells. */
+    fun square(context: Context, side: Float, view: RemoteViews): RemoteViews =
+        capped(context, side, view).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+                setViewLayoutWidth(R.id.card_box, side, TypedValue.COMPLEX_UNIT_DIP)
+        }
+
+    /**
+     * The side of the square that fits a widget two cells wide with the phone
+     * upright, as an iPhone's small widget is. Cells differ by launcher, so it
+     * is read from the widget. Null when it is wider or lower than that, or the
+     * launcher has not said.
+     */
+    fun side(manager: AppWidgetManager, id: Int): Float? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        @Suppress("DEPRECATION") // the typed getter needs Android 13
+        val upright = manager.getAppWidgetOptions(id)
+            .getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            ?.maxByOrNull { it.height } ?: return null
+        return minOf(upright.width, upright.height).takeIf { it >= 130f && upright.width <= 220f }
+    }
+
+    /** One face from [widthDp] by [fromDp] up, on a card that stops growing at
+     *  [toDp]. [make] draws it once for each. */
+    fun growing(
+        context: Context, widthDp: Float, fromDp: Float, toDp: Float, make: () -> RemoteViews,
+    ): List<Pair<SizeF, RemoteViews>> = listOf(
+        SizeF(widthDp, fromDp) to make(),
+        SizeF(widthDp, toDp) to capped(context, toDp, make()),
+    )
+
+    /** The views of one ring with its number inside. */
+    class NumberDial(val dial: Int, val value: Int, val cap: Int = 0, val word: Int = 0)
+
+    /**
+     * One ring as Today draws it: the number inside, its name under it. With no
+     * number the ring holds its icon, and the word for it goes under the name.
+     * The number's size follows the ring, not the phone's text size, so
+     * "10h 45m" never runs over the arc.
+     */
+    fun numberDial(
+        context: Context,
+        views: RemoteViews,
+        at: NumberDial,
+        label: String,
+        r: RingData,
+        accent: Int,
+        iconRes: Int,
+        sizeDp: Int,
+        pal: Pal,
+        aim: Double = -1.0,
+    ) {
+        val strokeDp = sizeDp * 0.09f
+        val arc = arcBitmap(context, sizeDp, strokeDp, pal.track, r.color(accent, pal), r.frac, r.arcs)
+        if (aim >= 0) aimMark(context, arc, strokeDp, aim, pal.ink)
+        views.setImageViewBitmap(at.dial,
+            if (r.numeral) arc else withIcon(context, arc, iconRes, pal.inkMuted))
+        views.setViewVisibility(at.value, if (r.numeral) View.VISIBLE else View.GONE)
+        if (r.numeral) {
+            val lines = ringLines(r.value)
+            val max = sizeDp * if (lines.size > 1) 0.18f else 0.27f
+            views.setTextViewText(at.value, lines.joinToString("\n"))
+            views.setTextColor(at.value, if (r.measured) pal.ink else pal.inkMuted)
+            views.setTextViewTextSize(at.value, TypedValue.COMPLEX_UNIT_DIP,
+                lines.minOf { fitted(it, max, sizeDp - 2 * strokeDp - 12) })
+        }
+        // A face that names its ring elsewhere, or not at all, has no caption.
+        views.setContentDescription(at.dial, "$label ${r.value}")
+        if (at.cap == 0) return
+        views.setTextViewText(at.cap, label)
+        views.setTextColor(at.cap, pal.ink2)
+        views.setViewVisibility(at.word, if (r.word.isEmpty()) View.GONE else View.VISIBLE)
+        views.setTextViewText(at.word, r.word)
+        views.setTextColor(at.word, pal.inkMuted)
+    }
+
+    /** The target's mark across the ring, [aim] of the way round. */
+    private fun aimMark(context: Context, ring: Bitmap, strokeDp: Float, aim: Double, color: Int) {
+        val d = context.resources.displayMetrics.density
+        val c = ring.width / 2f
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            strokeWidth = 2.5f * d
+            strokeCap = Paint.Cap.ROUND
+        }
+        Canvas(ring).apply {
+            rotate((aim.coerceAtMost(1.0) * 360).toFloat(), c, c)
+            drawLine(c, 1.25f * d, c, strokeDp * d, pen)
+        }
+    }
+
+    /** [value] as a ring holds it: "7 Std. 17 Min." is too wide for one line,
+     *  so the minutes go under the hours. "7h 17m" stays as it is. */
+    internal fun ringLines(value: String): List<String> {
+        val words = value.split(' ')
+        val i = words.indexOfLast { it.firstOrNull()?.isDigit() == true }
+        if (value.length <= 7 || i <= 0 || words.take(i).none { w -> w.any { it.isLetter() } }) return listOf(value)
+        return listOf(words.take(i).joinToString(" "), words.drop(i).joinToString(" "))
+    }
+
+    /** [max], or the size at which [text] is [width] wide. */
+    fun fitted(text: String, max: Float, width: Float): Float {
+        val paint = Paint().apply {
+            typeface = Typeface.DEFAULT_BOLD
+            textSize = max
+        }
+        val w = paint.measureText(text)
+        return if (w <= width) max else max * width / w
+    }
+
+    /**
+     * The dial with the ring's ICON at its centre, for a face that sets the
+     * number beside it or under it.
      *
      * The icon is drawn into the same bitmap rather than stacked as a second
      * RemoteViews child: one view per dial, and the tint cannot drift from the
@@ -238,13 +516,108 @@ internal object StrapWidgets {
         color: Int,
         t: Double,
         iconRes: Int,
+        arcs: List<StageArc> = emptyList(),
     ): Bitmap {
-        return withIcon(context, ringBitmap(context, sizeDp, strokeDp, trackColor, color, t),
+        return withIcon(context, arcBitmap(context, sizeDp, strokeDp, trackColor, color, t, arcs),
             iconRes, color)
     }
 
+    /** One ring as a bar [widthDp] long, with the target's mark. */
+    fun barBitmap(context: Context, widthDp: Int, r: RingData, accent: Int, aim: Double, pal: Pal): Bitmap {
+        val d = context.resources.displayMetrics.density
+        val w = widthDp * d
+        val bmp = Bitmap.createBitmap(w.toInt(), (12 * d).toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG)
+        val round = 4 * d
+        fun bar(to: Float) = RectF(0f, 2 * d, to, 10 * d)
+        pen.color = pal.track
+        canvas.drawRoundRect(bar(w), round, round, pen)
+        val end = (w * r.frac.coerceAtMost(1.0)).toFloat()
+        if (r.frac >= 0) {
+            val fill = bar(end.coerceAtLeast(2 * round))
+            canvas.save()
+            canvas.clipPath(android.graphics.Path().apply {
+                addRoundRect(fill, round, round, android.graphics.Path.Direction.CW)
+            })
+            if (r.arcs.isEmpty()) {
+                val c = r.color(accent, pal)
+                pen.shader = LinearGradient(0f, 0f, fill.right, 0f,
+                    IntArray(9) { ringShade(c, it / 8f, 1f, true) }, null, Shader.TileMode.CLAMP)
+                canvas.drawRect(fill, pen)
+                pen.shader = null
+            } else {
+                var x = 0f
+                for (a in r.arcs) {
+                    pen.color = a.color
+                    val next = x + (w * a.fraction).toFloat()
+                    canvas.drawRect(x, fill.top, next, fill.bottom, pen)
+                    x = next
+                }
+            }
+            canvas.restore()
+        }
+        if (aim >= 0) {
+            pen.color = pal.ink
+            val x = (w * aim.coerceAtMost(1.0)).toFloat().coerceIn(1.25f * d, w - 1.25f * d)
+            canvas.drawRoundRect(RectF(x - 1.25f * d, 0f, x + 1.25f * d, 12 * d), d, d, pen)
+        }
+        return bmp
+    }
+
+    /** [iconRes] in [color], [sizeDp] square. */
+    fun iconBitmap(context: Context, iconRes: Int, color: Int, sizeDp: Int): Bitmap {
+        val px = (sizeDp * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        ContextCompat.getDrawable(context, iconRes)?.mutate()?.apply {
+            setBounds(0, 0, px, px)
+            setTint(color)
+            draw(Canvas(bmp))
+        }
+        return bmp
+    }
+
+    /** Today's battery glyph, filled to the level, with a bolt while charging. */
+    fun batteryBitmap(context: Context, b: Battery, color: Int): Bitmap {
+        val d = context.resources.displayMetrics.density
+        val bmp = Bitmap.createBitmap((20 * d).toInt(), (11 * d).toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            style = Paint.Style.STROKE
+            strokeWidth = 1.2f * d
+        }
+        canvas.drawRoundRect(RectF(.6f * d, .6f * d, 16.9f * d, 10.4f * d), 3 * d, 3 * d, pen)
+        pen.style = Paint.Style.FILL
+        canvas.drawRoundRect(RectF(17.9f * d, 3.7f * d, 19.4f * d, 7.3f * d), .8f * d, .8f * d, pen)
+        if (b.charging) {
+            canvas.drawPath(android.graphics.Path().apply {
+                moveTo(9.8f * d, 1.8f * d); lineTo(5.6f * d, 6.1f * d); lineTo(8.4f * d, 6.1f * d)
+                lineTo(7.7f * d, 9.2f * d); lineTo(11.9f * d, 4.9f * d); lineTo(9.1f * d, 4.9f * d)
+                close()
+            }, pen)
+        } else {
+            canvas.drawRoundRect(RectF(2.2f * d, 2.2f * d, (2.2f + 13.1f * b.pct / 100f) * d, 8.8f * d),
+                1.4f * d, 1.4f * d, pen)
+        }
+        return bmp
+    }
+
+    /** The arc split by stage where Dart published [arcs], else one colour to [t]. */
+    private fun arcBitmap(
+        context: Context,
+        sizeDp: Int,
+        strokeDp: Float,
+        trackColor: Int,
+        color: Int,
+        t: Double,
+        arcs: List<StageArc>,
+    ): Bitmap =
+        if (arcs.isNotEmpty()) stageRing(context, sizeDp, strokeDp, trackColor, arcs)
+        else ringBitmap(context, sizeDp, strokeDp, trackColor, color, t)
+
     /** [iconRes] tinted [color], centred in [bmp] at a third of its width. */
-    private fun withIcon(context: Context, bmp: Bitmap, iconRes: Int, color: Int): Bitmap {
+    fun withIcon(context: Context, bmp: Bitmap, iconRes: Int, color: Int): Bitmap {
         val icon = ContextCompat.getDrawable(context, iconRes) ?: return bmp
         val px = bmp.width
         val side = (px * 0.34f).toInt().coerceAtLeast(1)
@@ -307,7 +680,10 @@ internal object StrapWidgets {
         } + listOf(if (twoSided) Triple(-1.0, 1.0, pal.good) else Triple(-3.0, 1.0, pal.good))
         for ((from, to, color) in zones) {
             val a0 = gaugeAngle(from)
-            bar.color = color
+            // A gauge has no start or end: its colours deepen from top to bottom.
+            bar.shader = LinearGradient(0f, rect.top, 0f, rect.bottom,
+                ringShade(color, 0f, .5f, false), ringShade(color, 1f, .5f, false),
+                Shader.TileMode.CLAMP)
             canvas.drawArc(rect, a0.toFloat(), (gaugeAngle(to) - a0).toFloat(), false, bar)
         }
         val a = Math.toRadians(gaugeAngle(z))
@@ -350,7 +726,8 @@ internal object StrapWidgets {
         val filled = Math.round(segments * t.coerceIn(0.0, 1.0)).toInt()
         val gap = 360f / segments
         for (i in 0 until segments) {
-            paint.color = if (i < filled) color else trackColor
+            paint.color = if (i >= filled) trackColor
+                else ringShade(color, if (filled < 2) .5f else i / (filled - 1f), .5f, false)
             canvas.drawArc(rect, -90f + gap * i, gap * 0.3f, false, paint)
         }
         return withIcon(context, bmp, iconRes, color)
@@ -359,10 +736,10 @@ internal object StrapWidgets {
     /** One stage of the sleep ring: its colour and its share of a lap. */
     class StageArc(val color: Int, val fraction: Double)
 
-    /** `ring_sleep_arcs` ("lightARGB,darkARGB,fraction;…") for this theme,
+    /** [key] ("lightARGB,darkARGB,fraction;…") for this theme,
      *  or empty when it is missing or malformed. */
-    fun stageArcs(prefs: SharedPreferences): List<StageArc> {
-        val raw = prefs.getString("ring_sleep_arcs", "") ?: ""
+    fun stageArcs(prefs: SharedPreferences, key: String): List<StageArc> {
+        val raw = prefs.getString(key, "") ?: ""
         if (raw.isEmpty()) return emptyList()
         val dark = prefs.getBoolean("theme_dark", false)
         return raw.split(';').mapNotNull { part ->
@@ -390,6 +767,15 @@ internal object StrapWidgets {
         arcs: List<StageArc>,
         iconRes: Int,
         iconColor: Int,
+    ): Bitmap = withIcon(context, stageRing(context, sizeDp, strokeDp, trackColor, arcs),
+        iconRes, iconColor)
+
+    private fun stageRing(
+        context: Context,
+        sizeDp: Int,
+        strokeDp: Float,
+        trackColor: Int,
+        arcs: List<StageArc>,
     ): Bitmap {
         val density = context.resources.displayMetrics.density
         val px = (sizeDp * density).toInt().coerceAtLeast(1)
@@ -415,11 +801,20 @@ internal object StrapWidgets {
             at = end
         }
         // Last stage first, so each earlier stage's end cap sits on top.
+        // Half the run of a one-colour ring: here the colour is the stage.
+        val depth = (if (spans.size == 1) 1f else .5f) * (at / .2).coerceAtMost(1.0).toFloat()
+        val closed = spans.size > 1 && at > .999
         for ((color, start, sweep) in spans.asReversed()) {
-            paint.color = color
-            canvas.drawArc(rect, -90f + start, sweep, false, paint)
+            shadedArc(canvas, rect, stroke, -90f + start, sweep, color, depth, spans.size == 1,
+                startCap = !(closed && start == 0f))
         }
-        return withIcon(context, bmp, iconRes, iconColor)
+        // A full lap ends over its own start, as Home's does: the half of the
+        // round end that is past 12 o'clock.
+        if (closed) {
+            canvas.clipRect(rect.centerX(), 0f, px.toFloat(), px.toFloat())
+            shadedArc(canvas, rect, stroke, -90.04f, .04f, spans.last().first, depth, false)
+        }
+        return bmp
     }
 
     /** Tap anywhere on a widget → open the app. */

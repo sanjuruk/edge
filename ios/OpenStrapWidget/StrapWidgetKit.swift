@@ -19,6 +19,7 @@
 
 import WidgetKit
 import SwiftUI
+import UIKit
 
 enum SW {
   static let appGroup = AppGroup.identifier
@@ -42,9 +43,24 @@ enum SW {
       sleep: c(0x689EF7), move: c(0xA988F7))
     static let dark = Pal(
       card: c(0x151C26), ink: c(0xF1F5F9), ink2: c(0x94A3B8),
-      ink3: c(0x7F8DA0), track: c(0x232D3B),
+      // Lighter than the app's: iOS lights dark widget cards from above.
+      ink3: c(0x7F8DA0), track: c(0x434E5F),
       good: c(0x22C55E), warn: c(0xF87E28), bad: c(0xF07374),
       sleep: c(0x689EF7), move: c(0xA988F7))
+
+    /// Both at once, for a widget that follows the phone.
+    static let system = Pal(
+      card: both(light.card, dark.card), ink: both(light.ink, dark.ink),
+      ink2: both(light.ink2, dark.ink2), ink3: both(light.ink3, dark.ink3),
+      track: both(light.track, dark.track),
+      good: light.good, warn: light.warn, bad: light.bad,
+      sleep: light.sleep, move: light.move)
+  }
+
+  /// [l] on a light phone, [d] on a dark one.
+  static func both(_ l: Color, _ d: Color) -> Color {
+    let l = UIColor(l), d = UIColor(d)
+    return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? d : l })
   }
 
   static func c(_ hex: Int) -> Color {
@@ -53,12 +69,25 @@ enum SW {
           blue: Double(hex & 0xFF) / 255)
   }
 
-  /// The app mirrors its own resolved appearance into `theme_dark` (including
-  /// an in-app override of the OS), so the widget follows the app rather than
-  /// the system.
+  /// The widgets' own choice in the app's settings; `.unspecified` follows the
+  /// phone. An app that has not written one yet left its own mode in
+  /// `theme_dark`.
+  static var look: UIUserInterfaceStyle {
+    let d = UserDefaults(suiteName: appGroup)
+    switch d?.string(forKey: "theme_widgets") {
+    case "light": return .light
+    case "dark": return .dark
+    case "system": return .unspecified
+    default: return d?.object(forKey: "theme_dark") as? Bool ?? false ? .dark : .light
+    }
+  }
+
   static var pal: Pal {
-    (UserDefaults(suiteName: appGroup)?.object(forKey: "theme_dark") as? Bool ?? false)
-      ? .dark : .light
+    switch look {
+    case .light: return .light
+    case .dark: return .dark
+    default: return .system
+    }
   }
 
   /// Readiness tier → its accent. The CUT-OFFS are not here: Dart publishes
@@ -80,8 +109,8 @@ enum SW {
   static func num(_ size: CGFloat) -> Font {
     .system(size: size, weight: .bold).monospacedDigit()
   }
-  /// `F.over` — the uppercase label over every ring.
-  static let over = Font.system(size: 11, weight: .semibold)
+  /// The quiet label beside or under every number.
+  static let over = Font.system(size: 12, weight: .medium)
   /// `F.cap` / `F.body`.
   static let cap = Font.system(size: 13)
   static let body = Font.system(size: 15)
@@ -109,6 +138,8 @@ enum SW {
     let sub: String     // what it is out of, the band, or the nights banked
     let why: String     // absent rings only
     let frac: Double    // negative = nothing honest to sweep
+    /// The sweep split by sleep stage. Empty: one colour.
+    var arcs: [StageArc] = []
 
     var measured: Bool { state == 0 }
     var calibrating: Bool { state == 1 }
@@ -129,6 +160,8 @@ enum SW {
     /// Why the overnight figures are missing, when they are held over from a
     /// night that is not today's. "" when they are today's own.
     let overnightWhy: String
+    /// The band's battery, the last sync, the target, steps and the alarm.
+    var more = More()
 
     /// Has any ring at all been published? False for a snapshot written by an
     /// app version older than the rings — every value would be the empty
@@ -143,9 +176,10 @@ enum SW {
       hasData: true, updatedAt: Int(Date().timeIntervalSince1970), tier: 3,
       recovery: RingData(state: 0, value: "72", sub: "Good to go", why: "", frac: 0.72),
       strain: RingData(state: 0, value: "12.4", sub: "of 21", why: "", frac: 12.4 / 21),
-      sleep: RingData(state: 0, value: "7h 17m", sub: "of 7h 45m", why: "", frac: 437.0 / 465),
+      sleep: RingData(state: 0, value: "7h 17m", sub: "of 7h 45m", why: "", frac: 437.0 / 465,
+                      arcs: StageArc.sample),
       hrv: 62, hrvBaseline: 58, rhr: 54, efficiency: 91,
-      overnightWhy: "")
+      overnightWhy: "", more: .placeholder)
   }
 
   static func ring(_ d: UserDefaults?, _ key: String) -> RingData {
@@ -154,7 +188,8 @@ enum SW {
       value: d?.string(forKey: "ring_\(key)_value") ?? "",
       sub: d?.string(forKey: "ring_\(key)_sub") ?? "",
       why: d?.string(forKey: "ring_\(key)_why") ?? "",
-      frac: d?.object(forKey: "ring_\(key)_frac") as? Double ?? -1)
+      frac: d?.object(forKey: "ring_\(key)_frac") as? Double ?? -1,
+      arcs: stageArcs(d?.string(forKey: "ring_\(key)_stages") ?? ""))
   }
 
   static func read() -> Snapshot {
@@ -167,7 +202,7 @@ enum SW {
       recovery: ring(d, "recovery"), strain: ring(d, "strain"), sleep: ring(d, "sleep"),
       hrv: i("hrv"), hrvBaseline: i("hrv_baseline"), rhr: i("rhr"),
       efficiency: i("sleep_efficiency"),
-      overnightWhy: d?.string(forKey: "overnight_why") ?? "")
+      overnightWhy: d?.string(forKey: "overnight_why") ?? "", more: More.read(d))
   }
 
   /// Is [s] still today's answer AS OF [date]?
@@ -193,6 +228,13 @@ enum SW {
     else { return s }
     var out = s
     out.strain = RingData(state: 2, value: "", sub: "", why: "", frac: -1)
+    // The target and the steps are that day's too.
+    out.more.aim = -1
+    out.more.aimLabel = ""
+    out.more.aimValue = ""
+    out.more.steps = ""
+    out.more.stepsSub = ""
+    out.more.stepsFrac = -1
     return out
   }
 
@@ -224,6 +266,124 @@ enum SW {
 
   // MARK: - Views
 
+  /// The hue a run starts at, in degrees: `_startHue` in ring_bar.dart.
+  static func startHue(_ h: Double) -> Double {
+    switch h {
+    case ..<12, 330...: return (h + 345).truncatingRemainder(dividingBy: 360)
+    case ..<70: return h + 14
+    case ..<160: return max(70, h - 70)
+    case ..<190: return h - 28
+    case ..<245: return h - 18
+    default: return h + 24
+    }
+  }
+
+  /// `ringShade` (lib/ui2/ring_bar.dart): [c] at [x] of the way along an arc. It
+  /// starts at a neighbouring hue and ends deeper; with [run] false only the
+  /// shade moves.
+  static func ringShade(_ c: Color, _ x: Double, _ depth: Double, run: Bool = true) -> Color {
+    guard look == .unspecified else { return shade(UIColor(c), x, depth, run) }
+    let ui = UIColor(c)
+    return Color(uiColor: UIColor { UIColor(shade(ui.resolvedColor(with: $0), x, depth, run)) })
+  }
+
+  private static func shade(_ ui: UIColor, _ x: Double, _ depth: Double, _ run: Bool) -> Color {
+    let to = min(max(x, 0), 1)
+    let at = (to < 0.6 ? to / 0.6 - 1 : (to - 0.6) / 0.4) * depth
+    var h: CGFloat = 0, s: CGFloat = 0, v: CGFloat = 0, a: CGFloat = 0
+    guard ui.getHue(&h, saturation: &s, brightness: &v, alpha: &a) else { return Color(uiColor: ui) }
+    if at > 0 {
+      return Color(hue: Double(h), saturation: min(Double(s) * (1 + 0.25 * at), 1),
+                   brightness: Double(v) * (1 - 0.16 * at)).opacity(Double(a))
+    }
+    let turn = run && s >= 0.35
+    let start = turn
+      ? UIColor(hue: CGFloat(startHue(Double(h) * 360) / 360), saturation: max(0.45, s * 0.8),
+                brightness: v + (1 - v) * 0.7, alpha: 1)
+      : UIColor(red: 1, green: 1, blue: 1, alpha: 1)
+    let part = turn ? -at : -0.25 * at
+    var r0: CGFloat = 0, g0: CGFloat = 0, b0: CGFloat = 0
+    var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0
+    guard ui.getRed(&r0, green: &g0, blue: &b0, alpha: nil),
+          start.getRed(&r1, green: &g1, blue: &b1, alpha: nil) else { return Color(uiColor: ui) }
+    func mix(_ p: CGFloat, _ q: CGFloat) -> Double { Double(p) + Double(q - p) * part }
+    return Color(red: mix(r0, r1), green: mix(g0, g1), blue: mix(b0, b1)).opacity(Double(a))
+  }
+
+  /// A round-ended arc on the frame edge whose colour runs by `ringShade`.
+  /// The ends are drawn on their own, so a full ring shows where it stops. One
+  /// flat colour where the system recolours the widget or Increase Contrast is
+  /// on.
+  struct ShadedArc: View {
+    let color: Color
+    let from: Double
+    let to: Double
+    let line: CGFloat
+    var depth: Double = 1
+    /// Starts at a neighbouring hue; false where the colour itself is read.
+    var run = true
+    /// The shade at each end; equal for a bead that is one step of a longer run.
+    var x0: Double = 0
+    var x1: Double = 1
+    /// False where another arc's end lies over this one's start.
+    var startCap = true
+    /// Shaded from top to bottom instead: a gauge has no start or end.
+    var down = false
+    /// Where trim 0 sits, in degrees clockwise from 3 o'clock.
+    var turn: Double = -90
+
+    @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    private func shade(_ x: Double) -> Color {
+      mode == .fullColor && contrast != .increased ? SW.ringShade(color, x, depth, run: run) : color
+    }
+
+    private func end(_ at: Double, _ x: Double) -> some View {
+      Circle()
+        .trim(from: max(at - 0.0001, 0), to: max(at, 0.0001))
+        .stroke(shade(x), style: StrokeStyle(lineWidth: line, lineCap: .round))
+    }
+
+    var body: some View {
+      if down {
+        Circle()
+          .trim(from: from, to: to)
+          .rotation(.degrees(turn))
+          .stroke(LinearGradient(colors: [shade(0), shade(1)],
+                                 startPoint: .top, endPoint: .bottom),
+                  style: StrokeStyle(lineWidth: line, lineCap: .round))
+      } else {
+        let stops = (0...8).map { i -> Gradient.Stop in
+          let t = Double(i) / 8
+          return Gradient.Stop(color: shade(x0 + (x1 - x0) * t), location: from + (to - from) * t)
+        }
+        let paint = AngularGradient(gradient: Gradient(stops: stops), center: .center)
+        let style = StrokeStyle(lineWidth: line, lineCap: .butt)
+        ZStack {
+          if startCap { end(from, x0) }
+          Circle().trim(from: from, to: to).stroke(paint, style: style)
+          end(to, x1)
+          // The band again over the inner half of the end, which would show as
+          // a dot. Never the first half: a full ring's end lies over its start.
+          Circle().trim(from: max(from, to - 0.5), to: to).stroke(paint, style: style)
+        }
+        .rotationEffect(.degrees(turn))
+      }
+    }
+  }
+
+  /// The unfilled ring. A tinted or clear home screen draws every colour as
+  /// one, so there the track is told from the arc by its strength.
+  struct Track: View {
+    let line: CGFloat
+    @Environment(\.widgetRenderingMode) private var mode
+    var body: some View {
+      Circle().stroke(mode == .fullColor ? SW.pal.track : Color.white.opacity(0.22),
+                      lineWidth: line)
+    }
+  }
+
   /// Track circle + progress arc from 12 o'clock, round caps.
   struct Ring: View {
     let frac: Double
@@ -233,22 +393,64 @@ enum SW {
     var body: some View {
       let p = SW.pal
       ZStack {
-        Circle().stroke(p.track, lineWidth: lineWidth)
+        Track(line: lineWidth)
         if frac > 0 {
-          Circle()
-            .trim(from: 0, to: min(frac, 1))
-            .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-            .rotationEffect(.degrees(-90))
+          // A short arc has no room for the whole run of shades.
+          ShadedArc(color: color, from: 0, to: min(frac, 1), line: lineWidth,
+                    depth: min(1, frac / 0.2))
         }
       }
     }
   }
 
-  /// The dial: the arc with the ring's ICON at its centre, exactly as on Home.
-  ///
-  /// The number lives UNDER the dial, not inside it — inside is where "7h 45m"
-  /// overflows its own circle at the first accessibility step, and nothing
-  /// about that string gets shorter.
+  /// The ring as Home draws it: the number inside, its name under it. With no
+  /// reading the icon takes the middle and the word goes under the name.
+  struct NumberDial: View {
+    let label: String
+    let r: RingData
+    let symbol: String
+    let accent: Color
+    var size: CGFloat = 78
+    var line: CGFloat = 7
+
+    /// A score still settling is a number too, drawn grey over its word.
+    private var numeral: Bool { r.value.first?.isNumber ?? false }
+
+    var body: some View {
+      let p = SW.pal
+      VStack(spacing: 3) {
+        ZStack {
+          RingArcs(r: r, color: r.color(accent, p), line: line)
+            .padding(line / 2)
+          if numeral {
+            let lines = SW.ringLines(r.value)
+            Text(lines.joined(separator: "\n"))
+              .font(SW.num(size * (lines.count > 1 ? 0.18 : 0.27)))
+              .foregroundStyle(r.measured ? p.ink : p.ink3)
+              .multilineTextAlignment(.center)
+              .lineLimit(lines.count).minimumScaleFactor(0.5)
+              .padding(.horizontal, line + 5)
+          } else {
+            Image(systemName: symbol)
+              .font(.system(size: size * 0.26, weight: .medium)).foregroundStyle(p.ink3)
+          }
+        }
+        .frame(width: size, height: size)
+        Text(label).font(SW.over).foregroundStyle(p.ink2).lineLimit(1)
+        if !r.measured {
+          Text(r.calibrating && !r.sub.isEmpty ? r.sub : r.value)
+            .font(.system(size: 12)).foregroundStyle(p.ink3)
+            .lineLimit(1).minimumScaleFactor(0.7)
+        }
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(label)
+      .accessibilityValue([r.value, r.sub, r.why].filter { !$0.isEmpty }.joined(separator: ", "))
+    }
+  }
+
+  /// The small dial: the arc with the ring's ICON at its centre, for a row
+  /// that sets the number beside it.
   struct Dial: View {
     let r: RingData
     let symbol: String
@@ -260,7 +462,7 @@ enum SW {
       let p = SW.pal
       let tint = r.color(accent, p)
       ZStack {
-        Ring(frac: r.frac, color: tint, lineWidth: line)
+        RingArcs(r: r, color: tint, line: line)
         Image(systemName: symbol)
           .font(.system(size: size * 0.32, weight: .medium))
           .foregroundStyle(tint)
@@ -283,9 +485,11 @@ enum SW {
     var body: some View {
       let p = SW.pal
       VStack(alignment: align, spacing: 1) {
-        Text(label.uppercased()).font(SW.over).tracking(0.5).foregroundStyle(p.ink3)
+        Text(label).font(SW.over).foregroundStyle(p.ink2)
+          .lineLimit(1).minimumScaleFactor(0.8)
         Text(r.value)
-          .font(r.measured ? SW.num(valueSize) : SW.body)
+          // One size for the words beside the small dials: at 15 only some fit.
+          .font(r.measured ? SW.num(valueSize) : (showSub ? SW.body : SW.cap))
           .foregroundStyle(r.measured ? p.ink : p.ink2)
           .lineLimit(1).minimumScaleFactor(0.65)
         if showSub && !r.sub.isEmpty {
@@ -329,6 +533,12 @@ enum SW {
   struct StageArc {
     let color: Color
     let fraction: Double
+
+    /// The gallery's night: deep, light, REM, awake, in Home's colours.
+    static let sample = [StageArc(color: c(0x4C66EE), fraction: 0.18),
+                         StageArc(color: c(0x4E9CF8), fraction: 0.5),
+                         StageArc(color: c(0x74D4F2), fraction: 0.2),
+                         StageArc(color: c(0xFFB199), fraction: 0.06)]
   }
 
   /// What the Vitals widget reads on top of the shared snapshot. Published by
@@ -357,9 +567,7 @@ enum SW {
       hrv: RingData(state: 0, value: "62 ms", sub: "Normal for you", why: "", frac: -1),
       rhrGauge: .oneSided, hrvGauge: .twoSided, rhrZ: -0.2, hrvZ: 0.3,
       rhrDashes: 0, hrvDashes: 0,
-      sleepArcs: [StageArc(color: c(0x3B6FD8), fraction: 0.18),
-                  StageArc(color: c(0x2FB5A8), fraction: 0.2),
-                  StageArc(color: c(0x6AA3D9), fraction: 0.52)],
+      sleepArcs: StageArc.sample,
       sleepTileSub: "94% of 7h 45m avg", sleepTileFrac: 0.94, sleepTileDashes: 0)
   }
 
@@ -385,18 +593,21 @@ enum SW {
       sleepTileDashes: i("ring_sleep_tile_dashes"))
   }
 
-  /// `ring_sleep_arcs` ("lightARGB,darkARGB,fraction;…") for the app's theme.
+  /// `ring_sleep_arcs` or `ring_sleep_stages` ("lightARGB,darkARGB,fraction;…")
+  /// for the widgets' theme.
   /// The colours are Home's (`Hypnogram.cols`), solved in Dart for each theme;
   /// nothing here re-derives a stage colour. Empty when missing or malformed.
   static func stageArcs(_ raw: String) -> [StageArc] {
     guard !raw.isEmpty else { return [] }
-    let dark = UserDefaults(suiteName: appGroup)?.object(forKey: "theme_dark") as? Bool ?? false
+    let look = look
     var out: [StageArc] = []
     for part in raw.split(separator: ";") {
       let f = part.split(separator: ",")
-      guard f.count == 3, let argb = UInt32(f[dark ? 1 : 0]), let frac = Double(f[2])
+      guard f.count == 3, let l = UInt32(f[0]), let d = UInt32(f[1]), let frac = Double(f[2])
       else { return [] }
-      out.append(StageArc(color: c(Int(argb & 0xFFFFFF)), fraction: frac))
+      let day = c(Int(l & 0xFFFFFF)), night = c(Int(d & 0xFFFFFF))
+      out.append(StageArc(color: look == .light ? day : look == .dark ? night : both(day, night),
+                          fraction: frac))
     }
     return out
   }
@@ -451,10 +662,9 @@ enum SW {
       let angle = (-90 + min(max(z, -3), 3) / 3 * 150) * .pi / 180
       ZStack {
         ForEach(Array(zones.enumerated()), id: \.offset) { _, zone in
-          Circle()
-            .trim(from: Self.at(zone.0), to: Self.at(zone.1))
-            .stroke(zone.2, style: StrokeStyle(lineWidth: line, lineCap: .round))
-            .rotationEffect(.degrees(120)) // trim 0 at 7 o'clock, the arc's start
+          // trim 0 at 7 o'clock, the arc's start
+          ShadedArc(color: zone.2, from: Self.at(zone.0), to: Self.at(zone.1), line: line,
+                    depth: 0.5, run: false, down: true, turn: 120)
         }
         ZStack {
           Circle().fill(p.card).frame(width: line * 2.1, height: line * 2.1)
@@ -486,11 +696,10 @@ enum SW {
       let gap = 1.0 / Double(max(segments, 1))
       ZStack {
         ForEach(0..<max(segments, 1), id: \.self) { i in
-          Circle()
-            .trim(from: gap * Double(i), to: gap * Double(i) + gap * 0.3)
-            .stroke(i < lit ? color : p.track,
-                    style: StrokeStyle(lineWidth: line, lineCap: .round))
-            .rotationEffect(.degrees(-90))
+          let x = lit < 2 ? 0.5 : Double(i) / Double(lit - 1)
+          ShadedArc(color: i < lit ? color : p.track, from: gap * Double(i),
+                    to: gap * Double(i) + gap * 0.3, line: line,
+                    depth: i < lit ? 0.5 : 0, run: false, x0: x, x1: x)
         }
         Image(systemName: symbol)
           .font(.system(size: size * 0.32, weight: .medium))
@@ -512,6 +721,37 @@ enum SW {
     var size: CGFloat = 48
     var line: CGFloat = 7
 
+    var body: some View {
+      ZStack {
+        StageRing(arcs: arcs, line: line)
+        Image(systemName: symbol)
+          .font(.system(size: size * 0.32, weight: .medium))
+          .foregroundStyle(iconColor)
+      }
+      .frame(width: size, height: size)
+    }
+  }
+
+  /// [r]'s arc: split by stage where Dart published one, else one colour.
+  struct RingArcs: View {
+    let r: RingData
+    let color: Color
+    let line: CGFloat
+
+    var body: some View {
+      if r.measured && !r.arcs.isEmpty {
+        StageRing(arcs: r.arcs, line: line)
+      } else {
+        Ring(frac: r.frac, color: color, lineWidth: line)
+      }
+    }
+  }
+
+  /// The track, then each stage's share of the sweep from 12 o'clock.
+  struct StageRing: View {
+    let arcs: [StageArc]
+    let line: CGFloat
+
     private var spans: [(Color, Double, Double)] {
       var at = 0.0
       var out: [(Color, Double, Double)] = []
@@ -523,22 +763,32 @@ enum SW {
       return out
     }
 
+    /// More than one stage, over a full lap.
+    private var closed: Bool { spans.count > 1 && (spans.last?.2 ?? 0) > 0.999 }
+
+    /// Half the run of a one-colour ring: here the colour is the stage.
+    private var depth: Double {
+      (spans.count == 1 ? 1 : 0.5) * min(1, (spans.last?.2 ?? 0) / 0.2)
+    }
+
     var body: some View {
-      let p = SW.pal
       ZStack {
-        Circle().stroke(p.track, lineWidth: line)
+        Track(line: line)
         // Last stage first, so each earlier stage's end cap sits on top.
         ForEach(Array(spans.reversed().enumerated()), id: \.offset) { _, s in
-          Circle()
-            .trim(from: s.1, to: s.2)
-            .stroke(s.0, style: StrokeStyle(lineWidth: line, lineCap: .round))
-            .rotationEffect(.degrees(-90))
+          ShadedArc(color: s.0, from: s.1, to: s.2, line: line, depth: depth,
+                    run: spans.count == 1, startCap: !(closed && s.1 == 0))
         }
-        Image(systemName: symbol)
-          .font(.system(size: size * 0.32, weight: .medium))
-          .foregroundStyle(iconColor)
+        // A full lap ends over its own start, as Home's does: the half of the
+        // round end that is past 12 o'clock.
+        if closed, let s = spans.last {
+          ShadedArc(color: s.0, from: 0.9999, to: 1, line: line, depth: depth,
+                    run: false, x0: 1)
+            .mask {
+              HStack(spacing: 0) { Color.clear; Rectangle() }.padding(-line)
+            }
+        }
       }
-      .frame(width: size, height: size)
     }
   }
 
