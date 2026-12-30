@@ -10094,7 +10094,7 @@
   "streakTitle": "Серия",
   "streakUnit": "{n, plural, one{день серии} few{дня серии} many{дней серии} other{дня серии}}",
   "@streakUnit": {"placeholders": {"n": {"type": "int"}}},
-  "streakDays": "Тренировки {n, plural, one{{n} день} few{{n} дня} many{{n} дней} other{{n} дня}} подряд",
+  "streakDays": "{n, plural, one{{n} день} few{{n} дня} many{{n} дней} other{{n} дня}} серии",
   "streakNone": "Начните первую серию",
   "streakAgain": "Начните новую серию",
   "streakNoneSub": "Потренируйтесь сегодня. За {days} дней вы получите награду «{tier}».",
