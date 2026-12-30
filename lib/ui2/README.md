@@ -280,10 +280,10 @@ seven is kept. No other metric, card or screen gets a streak.
 ### Chrome
 
 ```dart
-SubTabs(List<String> items, int index, ValueChanged<int> onTap,
-        {Color color = C.green})
-TabHeader(String title, {required Widget actions, Widget? status})   // every tab; the list under it has no top padding
-InfoButton(String title, String body)   // ⓘ: a method or caveat one tap away; showInfo(action:) when it must be read first
+SubTabs(List<String> items, int index, ValueChanged<int> onTap)
+PickPill(String text, {required bool picked, required VoidCallback onTap})
+WeekdayRow({required Set<int> picked, required Color color,
+            required ValueChanged<int> onTap})
 ScreenTitle(String title, {Widget? trailing})
 TabHeader(String title, {required Widget actions, String? sub, Widget? status})
                        // every tab; the list under it has no top padding
@@ -316,7 +316,7 @@ LineChart(List<double> d, Color color,
            AxisSpec? axis})
 Bars(List<double> d, Color color,
      {int highlight = -1, double t = 1, AxisSpec? axis})
-Ring(double v, Color color, Color track, {double stroke = 10, double t = 1})  // glass unless Increase Contrast is on
+Ring(double v, Color color, Color track, {double stroke = 10, double t = 1})
 MacroRing(double v, Color color, Color track)
 Hypnogram(List<SleepStage> stages, P p, {double t = 1})  // awake/rem/light/deep
 ZoneRows(List<double> minutes, {List<num>? lowerBpm, String? title, footnote, bool compact})
