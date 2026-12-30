@@ -216,11 +216,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         // this whole tab on device). Padding the siblings is ordinary layout
         // and cannot do either.
         return ListView(
-          padding: const EdgeInsets.fromLTRB(0, S.x2, 0, S.x16),
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, S.x16),
           children: [
             for (final w in <Widget>[
-              ScreenTitle(loc?.tabActivity ?? 'Activity',
-                  trailing: const ProfileAvatar(accent: C.domMove)),
+              TabHeader(loc?.tabActivity ?? 'Activity',
+                  actions: const ProfileAvatar(accent: C.domMove)),
               SubTabs(_tabs(loc), tab, (i) => setState(() => tab = i)),
               const SizedBox(height: S.x5),
               // Guide navigation must leave preferences untouched, including

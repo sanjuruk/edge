@@ -3356,24 +3356,13 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   /// Morning / afternoon / evening / night. One split at 18:00 greeted 00:30
-  /// and 15:40 alike with "Good morning" beside a sun.
-  ({String word, IconData icon, Color color}) _greeting(int h, AppLocalizations? l,
-  ) {
-    if (h < 5) {
-      return (word: l?.homeGreetingStillUp ?? 'Still up', icon: LucideIcons.moon, color: C.indigo,
-      );
-    }
-    if (h < 12) {
-      return (word: l?.homeGreetingMorning ?? 'Good morning', icon: LucideIcons.sun, color: C.yellow,
-      );
-    }
-    if (h < 18) {
-      return (word: l?.homeGreetingAfternoon ?? 'Good afternoon', icon: LucideIcons.sun, color: C.orange,
-      );
-    }
-    return (word: l?.homeGreetingEvening ?? 'Good evening', icon: LucideIcons.moon, color: C.indigo,
-    );
-  }
+  /// and 15:40 alike with "Good morning".
+  String _greeting(int h, AppLocalizations? l) => switch (h) {
+        < 5 => l?.homeGreetingStillUp ?? 'Still up',
+        < 12 => l?.homeGreetingMorning ?? 'Good morning',
+        < 18 => l?.homeGreetingAfternoon ?? 'Good afternoon',
+        _ => l?.homeGreetingEvening ?? 'Good evening',
+      };
 
   @override
   Widget build(BuildContext c) => ShownScope(source: _model, builder: _build);
@@ -3391,20 +3380,10 @@ class _HomeScreenState extends State<HomeScreen>
 
     if (d == null) {
       return _refreshable(ListView(padding: pad, children: [
-        const SizedBox(height: S.x8),
-        // No day on screen ⇒ no `todayId`, so this renders the dated form.
         // Shown here TOO: a first run, a failed read and a sync in flight are
-        // exactly when "how far are we?" is worth answering, and the header
-        // this line normally sits under does not exist on this path.
-        Align(alignment: Alignment.centerLeft, child: syncedThroughLine(c, null, l),
-            ),
-        // The battery reading lives on AppState.device, independent of
-        // HomeData — a load failure or first run must not hide it too.
-        if (batteryLine(c) case final battery?) ...[
-          const SizedBox(height: 2),
-          Align(alignment: Alignment.centerLeft, child: battery),
-        ],
-        const SizedBox(height: S.x3),
+        // exactly when "how far are we?" is worth answering. No day on screen
+        // means no `todayId`, so the line renders its dated form.
+        _header(c, g, null, null, l),
         // Stepping to a neighbouring day keeps the stepper on screen.
         ...dayNavRow(_day, _days, _goDay),
         const _RecoveryStallCard(),
@@ -3481,14 +3460,22 @@ class _HomeScreenState extends State<HomeScreen>
             recoveryNightsLeft != null);
 
     final stale = staleInsightsCard(d.insightsStale, _syncOf(c), l);
-    // Above the greeting, not below it: if the app had to rebuild the database
-    // to start, that outranks anything else this screen has to say today.
+    // First under the header: if the app had to rebuild the database to start,
+    // that outranks anything else this screen has to say today.
     final rebuild = dbRebuildOf(c);
     final rebuilt = dbRebuiltCard(rebuild, l,
         rebuild == null ? null : () => unawaited(shareRebuiltDb(c, rebuild)));
 
     return _refreshable(ListView(padding: pad, children: [
-      if (rebuilt != null) ...[const SizedBox(height: S.x3), rebuilt],
+      _header(
+          c,
+          g,
+          d.name,
+          _day ?? (mask ? todayLabel(widget.now) : d.dayId),
+          l,
+          // A past day is already dated by the switcher.
+          dated: isToday),
+      if (rebuilt != null) ...[rebuilt, const SizedBox(height: S.x3)],
 
       // ── the one observation Home is allowed to make ──
       //
@@ -3501,55 +3488,6 @@ class _HomeScreenState extends State<HomeScreen>
       // exactly the morning you would most want to be told.
       if (_bodyWatch(c, d, todayLabel(widget.now)) case final watch?)
         Slow(section: HomeSection.core, child: Column(children: watch)),
-      // ── greeting ──
-      Padding(
-        padding: const EdgeInsets.only(top: S.x3, bottom: S.x5),
-        child: _headerRow(c,
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(
-                  child: Text(
-                    d.name == null || d.name!.isEmpty
-                        ? g.word
-                        : '${g.word}, ${d.name}',
-                    style: F.t2.copyWith(color: p.ink),
-                  ),
-                ),
-                const SizedBox(width: S.x2),
-                Icon(g.icon, size: 17, color: p.on(g.color)),
-              ],
-                      ),
-              const SizedBox(height: 2),
-              // A past day is already dated by the switcher.
-              if (isToday)
-                Text(prettyDay(_day ?? (mask ? todayLabel(widget.now) : d.dayId), l),
-                    style: F.cap.copyWith(color: p.ink3)),
-              // How far the band's data reaches, always — the question "am I
-              // looking at today, or at last night?" used to be answerable
-              // only by opening Profile > Devices.
-              // Builders: only these two lines follow sync batches and
-              // battery ticks, not the whole Home build.
-              Builder(builder: (c) => syncedThroughLine(c, _day ?? (mask ? todayLabel(widget.now) : d.dayId), l,
-                        ),
-                      ),
-              // Its own line, not squeezed into the sync line's row: at
-              // accessibility text sizes that row has no slack left, and
-              // `Expanded` would only shrink the sync text into extra wrapped
-              // lines to make room rather than ever actually overflow.
-              Builder(builder: (c) {
-                final battery = batteryLine(c);
-                return battery == null
-                    ? const SizedBox.shrink()
-                    : Padding(
-                        padding: const EdgeInsets.only(top: 2), child: battery,
-                                );
-              },
-                      ),
-            ],
-                  ),
-          ),
-      ),
-
       if (bare) ...[
         const _RecoveryStallCard(),
         const YearWrapCard(),
@@ -4210,22 +4148,34 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
 
-  /// The greeting beside the header buttons, or under them at large text,
-  /// where side by side it broke a name over four lines.
-  Widget _headerRow(BuildContext c, Widget greeting) {
-    const actions = ProfileAvatar(accent: C.domHome);
-    return bigText(c)
-        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Align(alignment: AlignmentDirectional.centerEnd, child: actions),
-            const SizedBox(height: S.x2),
-            greeting,
-          ])
-        : Row(children: [
-            Expanded(child: greeting),
-            const SizedBox(width: S.x3),
-            actions,
-          ]);
-  }
+  /// The same header as every other tab. A long name makes the greeting
+  /// smaller and then leaves, so the buttons and the rings hold their place.
+  Widget _header(BuildContext c, String greeting, String? name, String? dayId,
+          AppLocalizations? l,
+          {bool dated = false}) =>
+      TabHeader(
+        name == null || name.isEmpty ? greeting : '$greeting, $name',
+        short: greeting,
+        still: true,
+        sub: dated ? prettyDay(dayId, l) : null,
+        actions: const ProfileAvatar(accent: C.domHome),
+        // Builders: only these two lines follow sync batches and battery
+        // ticks, not the whole Home build.
+        status: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // How far the band's data reaches, always: "am I looking at today,
+          // or at last night?" used to need Profile > Devices.
+          Builder(builder: (c) => syncedThroughLine(c, dayId, l)),
+          // Its own line: at accessibility text sizes the sync line has no
+          // slack left for it.
+          Builder(
+            builder: (c) => switch (batteryLine(c)) {
+              null => const SizedBox.shrink(),
+              final battery =>
+                Padding(padding: const EdgeInsets.only(top: 2), child: battery),
+            },
+          ),
+        ]),
+      );
 
   /// In bed, and what the user can log or start. Today only: both are about
   /// now.

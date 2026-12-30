@@ -1042,6 +1042,12 @@ Map<String, Widget> extraCases() => {
       ),
       'screen_title': const ScreenTitle('Sleep and recovery',
           trailing: Pill('Estimated', C.yellow)),
+      'tab_header': TabHeader('Today',
+          sub: 'Mon, Dec 28',
+          actions: const ProfileAvatar(accent: C.domHome),
+          status: Builder(
+              builder: (c) => Text('Synced through 8:12',
+                  style: F.cap.copyWith(color: P.of(c).ink3)))),
       // Static on purpose: the gallery shows the control, and its position is
       // a fixture like every other value here.
       'scrubber': Builder(builder: (c) {
