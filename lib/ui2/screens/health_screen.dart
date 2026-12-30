@@ -40,7 +40,6 @@ import '../../state/vitals_only.dart';
 import '../profile/profile.dart' show SetRow, settingsGroup;
 import '../profile/wearable_numbers.dart'
     show WearableCells, kHealthWearableRows;
-import '../skeleton/reading_actions.dart';
 import '../athlete/athlete_emblem.dart';
 import '../ui2.dart';
 import 'against_usual.dart';
@@ -873,7 +872,6 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             if (vitalsFailed != null) _loadVitals(LoadCause.retry);
           })
         : null;
-    final today = todayLabel(widget.now);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_vDay == null) ...[
         healthFailed ??
