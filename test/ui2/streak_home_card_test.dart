@@ -41,6 +41,6 @@ void main() {
       ),
     ));
     expect(t.takeException(), isNull);
-    expect(find.text('12 day workout streak'), findsOneWidget);
+    expect(find.text('12 day streak'), findsOneWidget);
   });
 }
