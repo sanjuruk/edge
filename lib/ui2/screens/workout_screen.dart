@@ -45,6 +45,8 @@ import '../activity/favorites.dart';
 import '../activity/ghost.dart' show GhostCandidate;
 import '../activity/live.dart';
 import '../activity/picker.dart';
+import '../activity/setup.dart' show ActivitySetup;
+import '../activity/start_row.dart';
 import '../activity/strength_progress.dart';
 import '../activity/summary.dart';
 import '../activity/zones.dart' show ZonesDetail;
@@ -217,11 +219,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                         ),
                       ]),
                 )
-              // Held, the page's own cards with nothing read are the
-              // placeholder.
+              // Held, the page's own cards are the placeholder, with a week
+              // of strain so the chart does not push the page down later.
               : detailRegion<_WorkoutData>(c, _model.key,
                   value: Shown.waiting(c, _model.key) ? null : d,
-                  shape: () => const _WorkoutData(),
+                  shape: () =>
+                      const _WorkoutData(strain7: [0, 0, 0, 0, 0, 0, 0]),
                   body: (d) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children:
@@ -260,19 +263,33 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   List<Widget> _forYou(BuildContext c, _WorkoutData d) {
     final p = P.of(c);
     final loc = AppLocalizations.of(c);
+    // Held under the placeholder, so the cards below do not move when it
+    // arrives.
+    final streak = _streak ??
+        (Shown.placeholder(c, _model.key)
+            ? streakFromStarts(
+                [(startTs: DateTime.now().millisecondsSinceEpoch ~/ 1000, minutes: 1)])
+            : null);
     return [
       if (!VitalsOnlyMode.instance.on) ...[
         _strainCard(c, d),
         const SizedBox(height: S.x3),
       ],
-      BigButton(loc?.workoutStartSessionLabel ?? 'Start a session',
-          onTap: () => _openPicker(c, d)),
+      StartRow(
+        startActivities(
+            starred: FavoriteActivities.instance.activities,
+            mostUsed: d.mostUsed),
+        onPick: (a) => Navigator.of(c).push(MaterialPageRoute(
+            builder: (_) =>
+                ActivitySetup(a, weightKg: d.weightKg, host: _host(d)))),
+        onMore: () => _openPicker(c, d),
+      ),
+      if (streak != null) ...[
+        const SizedBox(height: S.x3),
+        StreakTile(streak, onTap: () => openStreak(c, streak)),
+      ],
       _againstUsual(c, d),
       _sessions(c, d),
-      if (_streak != null) ...[
-        const SizedBox(height: S.x3),
-        StreakTile(_streak!, onTap: () => openStreak(c, _streak!)),
-      ],
       if (VitalsOnlyMode.instance.on)
         Section(
           loc?.workoutTimeInZonesTitle ?? 'Time in zones',

@@ -11,9 +11,9 @@ void main() { setUpAll(() => r2OpenDb('guide_r2_interaction.db')); tearDownAll(L
     // # catches: retaining the old large-card dim exception or leaking a real tap.
     testWidgets('r3 $id navigation target makes Start card a noninteractive placeholder', (t) async {
       final m = await pumpR2Scene(t, r2Scenes.firstWhere((s) => s.guide == id && s.step == 'open-history')); try {
-        await settleLiveGuide(t, frames: 18); await t.tap(find.text(r2Locale.workoutStartSessionLabel));
+        await settleLiveGuide(t, frames: 18); await t.tap(find.text(r2Locale.workoutStartMore));
         await settleLiveGuide(t, frames: 16); expect(find.byType(ActivityPicker), findsNothing); expect(m.run.currentStep?.id, 'open-history'); m.removeOverlay(); await t.pump();
-        await t.tap(find.text(r2Locale.workoutStartSessionLabel)); await settleLiveGuide(t, frames: 16);
+        await t.tap(find.text(r2Locale.workoutStartMore)); await settleLiveGuide(t, frames: 16);
         expect(find.byType(ActivityPicker), findsOneWidget, reason: 'the original control works after the guide ends'); } finally { await disposeR2(t, m); } }); }
   // WHY: passing input through must preserve the exact real callback count.
   // # catches: W2 redirected advance, forwarding a synthetic tap in addition to the original pointer,
@@ -41,7 +41,7 @@ void main() { setUpAll(() => r2OpenDb('guide_r2_interaction.db')); tearDownAll(L
         if (n is ScrollUpdateNotification && n.dragDetails != null && n.metrics.axis == Axis.vertical) {
           dragDistance += n.scrollDelta!.abs(); } return false; }, child: const AppMainShell())); try {
       await app.runner.start(r2Guide('log-past-workout'), band: null); await settleLiveGuide(t, frames: 18);
-      final control = find.ancestor(of: find.text(r2Locale.workoutStartSessionLabel),
+      final control = find.ancestor(of: find.text(r2Locale.workoutStartMore),
         matching: find.byWidgetPredicate((w) => w is Pressable && w.onTap != null)).first; dragDistance = 0; await t.dragFrom(t.getRect(control).center, const Offset(0, -140));
       expect(dragDistance, greaterThan(20), reason: 'real scroll updates caused by this pointer drag');
       expect(find.byType(ActivityPicker), findsNothing, reason: 'a drag must not be duplicated as a tap'); } finally { app.runner.exit();
