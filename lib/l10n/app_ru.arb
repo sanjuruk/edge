@@ -10097,6 +10097,7 @@
   "streakNone": "Начните первую серию",
   "streakAgain": "Начните новую серию",
   "streakNoneSub": "Потренируйтесь сегодня. За {days} дней вы получите награду «{tier}».",
+  "@streakNoneSub": {"placeholders": {"tier": {"type": "String"}, "days": {"type": "int"}}},
   "streakOpen": "Сегодня ещё не засчитано",
   "streakDone": "Сегодня выполнено",
   "streakNextIn": "{tier} через {n, plural, one{{n} день} few{{n} дня} many{{n} дней} other{{n} дня}}",
