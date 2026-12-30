@@ -4732,7 +4732,7 @@
   "strengthProgressSpacing": "Un espacio por sesión, a intervalos iguales, sin importar cuántos días pasen entre ellas.",
   "streakTitle": "Racha",
   "streakUnit": "{n, plural, one{día de racha} other{días de racha}}",
-  "streakDays": "Racha de {n, plural, one{{n} día} other{{n} días}} de entrenamiento",
+  "streakDays": "Racha de {n, plural, one{{n} día} other{{n} días}}",
   "streakNone": "Empieza tu primera racha",
   "streakAgain": "Empieza una nueva racha",
   "streakNoneSub": "Entrena hoy. A los {days} días consigues {tier}.",

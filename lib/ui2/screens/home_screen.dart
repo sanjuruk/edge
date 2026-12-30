@@ -4127,11 +4127,11 @@ class _HomeScreenState extends State<HomeScreen>
       failed: _model.failed, query: _day ?? todayLabel(widget.now),
       userInitiated: _model.cause.requested,
       label: AppLocalizations.of(context)?.tabToday ?? 'Today',
-      child: RefreshIndicator.adaptive(onRefresh: _pullToSync, child: TabBack(
+      child: TabBack(
           onBack: _day == null || _day == todayLabel(widget.now)
               ? null
               : () => _goDay(todayLabel(widget.now)),
-          child: list)));
+          child: RefreshIndicator.adaptive(onRefresh: _pullToSync, child: list)));
 
   Future<void> _pullToSync() async {
     AppState? app;
