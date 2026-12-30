@@ -495,7 +495,7 @@ Widget syncedThroughLine(BuildContext c, String? todayId,
 }
 
 /// Under the greeting: how far the band's data reaches, or what the app is doing
-/// right now, and the band's battery. Always the same height, so a sync starting
+/// right now. Always the same height, so a sync starting
 /// or ending never moves the rings under a finger.
 class _HeaderStatus extends StatelessWidget {
   /// The day on screen, for [syncedThroughLabel].
@@ -511,18 +511,17 @@ class _HeaderStatus extends StatelessWidget {
     final running = phase?.call(c);
     final style = F.cap.copyWith(color: p.ink3);
     final idle = syncedThroughLine(c, day, l);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (running == null)
-        idle
-      else
-        // The idle line keeps its space under the running one, so the rings
-        // stay where they are at any text size.
-        Stack(children: [
-          Visibility.maintain(visible: false, child: idle),
-          _running(c, running, style),
-        ]),
-      const SizedBox(height: 3),
-      BandBattery(deviceBatteryOf(c)),
+    if (running == null) return idle;
+    // The idle line keeps its space under the running one, so the rings stay
+    // where they are at any text size. It is not true now, so nobody hears it.
+    return Stack(children: [
+      Visibility(
+          visible: false,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: idle),
+      _running(c, running, style),
     ]);
   }
 
@@ -538,8 +537,14 @@ class _HeaderStatus extends StatelessWidget {
     return Row(children: [
       SizedBox.square(
         dimension: 12,
-        child: CircularProgressIndicator.adaptive(
-            strokeWidth: 2, valueColor: AlwaysStoppedAnimation(p.ink3)),
+        // iPhone's spinner is 20 points wide whatever box it is given.
+        child: FittedBox(
+          child: SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator.adaptive(
+                strokeWidth: 3, valueColor: AlwaysStoppedAnimation(p.ink3)),
+          ),
+        ),
       ),
       const SizedBox(width: S.x2),
       Flexible(
@@ -3739,7 +3744,7 @@ class _HomeScreenState extends State<HomeScreen>
     return _refreshable(ListView(padding: tabPad(c), children: [
       DayNav(
         title: name.isEmpty ? word : '$word, $name',
-        titleIsDay: true,
+        titleIsNow: true,
         shortTitles: name.isEmpty
             ? const []
             : [_shortNamed(hour, name, word, l), word],
@@ -3751,15 +3756,14 @@ class _HomeScreenState extends State<HomeScreen>
         onDay: _goDay,
         // A bare day has the full card for the running phase, under the rings.
         // How far the sync got is about now, not about a day gone by.
-        status: isToday
-            ? _HeaderStatus(
-                _day ?? (mask ? todayLabel(widget.now) : d.dayId),
-                phase: bare ? null : (c) => _phaseLine(c, scored: nightShown))
-            // Its line is kept, so the rings stay where today has them.
-            : Visibility.maintain(
-                visible: false,
-                child: ExcludeSemantics(
-                    child: _HeaderStatus(todayLabel(widget.now)))),
+        status: _HeaderStatus(
+            isToday
+                ? _day ?? (mask ? todayLabel(widget.now) : d.dayId)
+                : todayLabel(widget.now),
+            phase: bare || !isToday
+                ? null
+                : (c) => _phaseLine(c, scored: nightShown)),
+        end: BandBattery(deviceBatteryOf(c)),
       ),
       if (rebuilt != null) ...[rebuilt, const SizedBox(height: S.x3)],
 
@@ -3840,7 +3844,6 @@ class _HomeScreenState extends State<HomeScreen>
           ],
         ...watch,
         const SizedBox(height: S.x3),
-        if (!_model.failed && !isToday) _backToToday(c),
         // The first morning is exactly when "when do I get numbers?" is
         // loudest.
         if (firstWeeks) ...[
@@ -3931,7 +3934,6 @@ class _HomeScreenState extends State<HomeScreen>
 
         ...watch,
         const SizedBox(height: S.x3),
-        if (!_model.failed && !isToday) _backToToday(c),
         if (insights.isNotEmpty) ...[
           Section(
             l?.insightsTitle ?? 'Worth knowing',
@@ -4094,17 +4096,6 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _readActions(BuildContext c) => ReadingActions(
     failed: _model.failed,
     showBack: false,
-    accent: C.domHome,
-    backLabel: AppLocalizations.of(c)?.homeBackToToday ?? 'Back to today',
-    onBack: () => _goDay(todayLabel()),
-    onRetry: () => _model.refresh(LoadCause.retry),
-  );
-
-  /// The way home from a past day. Under the rings, so stepping onto a day does
-  /// not move them; a failed read has its retry above instead.
-  Widget _backToToday(BuildContext c) => ReadingActions(
-    failed: false,
-    showBack: true,
     accent: C.domHome,
     backLabel: AppLocalizations.of(c)?.homeBackToToday ?? 'Back to today',
     onBack: () => _goDay(todayLabel()),
