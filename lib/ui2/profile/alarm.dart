@@ -400,7 +400,7 @@ class AlarmScreenView extends StatelessWidget {
                 child: Icon(
                   LucideIcons.plus,
                   size: 22,
-                  color: p.on(C.domSleep),
+                  color: p.tint,
                 ),
               ),
             ),
@@ -853,7 +853,7 @@ class _SmartWakeWindowNote extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: S.x1 / 2),
-          child: Icon(LucideIcons.moon, size: 14, color: p.on(C.purple)),
+          child: Icon(LucideIcons.moon, size: 14, color: p.on(C.green)),
         ),
         const SizedBox(width: S.x2),
         Expanded(
@@ -951,7 +951,7 @@ class _AlarmRow extends StatelessWidget {
                         l?.alarmSmartWakeTag(alarm.smartWindowMinutes) ??
                             'Smart wake · ${alarm.smartWindowMinutes} min',
                         style: F.over.copyWith(
-                          color: alarm.enabled ? p.on(C.purple) : p.ink3,
+                          color: alarm.enabled ? p.on(C.green) : p.ink3,
                         ),
                       ),
                     ],
@@ -1106,7 +1106,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
       lastDate: lastDate,
       theme: (t) => t.copyWith(
           colorScheme: t.colorScheme.copyWith(
-                primary: p.fill(C.domSleep),
+                primary: p.fill(C.green),
                 onPrimary: p.inkOnFill,
                 surface: p.card,
                 onSurface: p.ink,
@@ -1114,15 +1114,15 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
           datePickerTheme: t.datePickerTheme.copyWith(
                 dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>(
                     (states) => states.contains(WidgetState.selected)
-                        ? p.fill(C.domSleep)
+                        ? p.fill(C.green)
                         : null),
                 todayForegroundColor: WidgetStateColor.resolveWith((states) =>
                     states.contains(WidgetState.selected)
                         ? p.inkOnFill
-                        : p.on(C.domSleep)),
-                todayBorder: BorderSide(color: p.on(C.domSleep)),
+                        : p.on(C.green)),
+                todayBorder: BorderSide(color: p.on(C.green)),
                 confirmButtonStyle:
-                    TextButton.styleFrom(foregroundColor: p.on(C.domSleep)),
+                    TextButton.styleFrom(foregroundColor: p.on(C.green)),
               ),
       ),
     );
@@ -1228,14 +1228,11 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
               horizontal: S.x2 + 2,
               vertical: S.x1 + 2,
             ),
-            decoration: BoxDecoration(
-              color: selected ? p.wash(C.domSleep) : p.card2,
-              borderRadius: R.rPill,
-            ),
+            decoration: p.choice(selected),
             child: Text(
               text,
               style: F.cap.copyWith(
-                color: selected ? p.on(C.domSleep) : p.ink2,
+                color: p.choiceInk(selected),
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
@@ -1281,7 +1278,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                   child: Text(
                     l?.actionSave ?? 'Save',
                     style: F.body.copyWith(
-                      color: p.on(C.domSleep),
+                      color: p.on(C.green),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1340,7 +1337,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                                 repeatSummary,
                                 textAlign: TextAlign.end,
                                 style: F.cap.copyWith(
-                                  color: p.on(C.domSleep),
+                                  color: p.on(C.green),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -1350,49 +1347,13 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                         const SizedBox(height: S.x3),
                         // 7 circular weekday buttons on ONE even horizontal
                         // row (Apple Sleep Schedule style — never wraps).
-                        Row(
-                          children: [
-                            for (var d = 1; d <= 7; d++)
-                              Expanded(
-                                child: Center(
-                                  child: Semantics(
-                                    selected: isRecurring && _days.contains(d),
-                                    child: Pressable(
-                                      semanticLabel: weekdayShortName(d, l),
-                                      onTap: () => setState(() {
-                                        _days.contains(d)
-                                            ? _days.remove(d)
-                                            : _days.add(d);
-                                        _error = null;
-                                      }),
-                                      child: Container(
-                                        width: 36,
-                                        height: 36,
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color:
-                                              isRecurring && _days.contains(d)
-                                                  ? p.fill(C.domSleep)
-                                                  : p.card2,
-                                        ),
-                                        child: Text(
-                                          MaterialLocalizations.of(c)
-                                              .narrowWeekdays[d % 7],
-                                          style: F.cap.copyWith(
-                                            color: isRecurring &&
-                                                    _days.contains(d)
-                                                ? p.inkOnFill
-                                                : p.ink2,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
+                        WeekdayRow(
+                          picked: isRecurring ? _days.toSet() : const {},
+                          color: C.green,
+                          onTap: (d) => setState(() {
+                            _days.contains(d) ? _days.remove(d) : _days.add(d);
+                            _error = null;
+                          }),
                         ),
                         const SizedBox(height: S.x3),
                         Wrap(
@@ -1454,7 +1415,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                               child: Text(
                                 onceLabel,
                                 textAlign: TextAlign.end,
-                                style: F.body.copyWith(color: p.on(C.domSleep)),
+                                style: F.body.copyWith(color: p.on(C.green)),
                               ),
                             ),
                             const SizedBox(width: S.x1),
@@ -1502,7 +1463,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                                   null,
                               onTapOutside: (_) => FocusScope.of(c).unfocus(),
                               style: F.body.copyWith(color: p.ink),
-                              cursorColor: p.on(C.domSleep),
+                              cursorColor: p.on(C.green),
                               decoration: InputDecoration(
                                 isDense: true,
                                 hintText: l?.alarmLabelHint ??
@@ -1527,7 +1488,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                           Row(
                             children: [
                               Icon(LucideIcons.moon,
-                                  size: 16, color: p.on(C.purple)),
+                                  size: 16, color: p.on(C.green)),
                               const SizedBox(width: S.x2),
                               Expanded(
                                 child: Text(
@@ -1541,7 +1502,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                           ),
                           const SizedBox(height: S.x2),
                           ChoiceTiles<int>(
-                            color: C.purple,
+                            color: C.green,
                             selected: _smartWindow,
                             options: [
                               (0, l?.stateOff ?? 'Off'),

@@ -764,7 +764,7 @@ class _DataScreenState extends State<DataScreen> {
             ? LucideIcons.check
             : (radio ? LucideIcons.circle : LucideIcons.square),
         size: 17,
-        color: on ? p.on(C.blue) : p.ink3);
+        color: on ? p.tint : p.ink3);
 
     // SetRow's label is title + sub only; the tick is a picture. Merged so a
     // screen reader hears "Full database, checked" as one control.

@@ -955,7 +955,7 @@ class Section extends StatelessWidget {
                       child: Text(
                         action!,
                         style: F.cap.copyWith(
-                          color: p.on(C.blue),
+                          color: p.tint,
                           fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
@@ -1858,7 +1858,8 @@ class StatusCard extends StatelessWidget {
             const SizedBox(height: S.x3),
             _Cta(
               presentationText(AppLocalizations.of(c), fix),
-              p.on(C.blue),
+              // Advice is not a link, so it does not look like one.
+              onFix == null ? p.ink2 : p.tint,
               arrow: onFix != null,
             ),
           ],
@@ -2674,11 +2675,13 @@ class ChoiceTiles<T> extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: S.x2, vertical: S.x2,
                         ),
-                    decoration: BoxDecoration(
-                      color: on ? p.wash(color) : p.card,
-                      borderRadius: R.rMd,
-                      border: Border.all(color: on ? p.on(color) : p.line),
-                    ),
+                    decoration: on
+                        ? p.picked(color, radius: R.rMd)
+                        : BoxDecoration(
+                            color: p.card,
+                            borderRadius: R.rMd,
+                            border: Border.all(color: p.line),
+                          ),
                     child: Text(label,
                         textAlign: TextAlign.center,
                         style: F.cap.copyWith(
@@ -2708,7 +2711,6 @@ class SubTabs extends StatefulWidget {
   final List<String> items;
   final int index;
   final ValueChanged<int> onTap;
-  final Color color;
 
   /// Indices that are shown but not tappable — a device that physically cannot
   /// supply this metric (final-plan §6.3). Drawn, because an option that
@@ -2721,7 +2723,6 @@ class SubTabs extends StatefulWidget {
     this.index,
     this.onTap, {
     super.key,
-    this.color = C.green,
     this.disabled = const {},
   });
 
@@ -2746,7 +2747,9 @@ class _SubTabsState extends State<SubTabs> {
             .offset
             .clamp(position.minScrollExtent, position.maxScrollExtent)
             .toDouble();
-        _scroll.jumpTo(offset);
+        // The trailing pad alone is no reason to scroll: a row that fits stays
+        // at its start, or its first chip shows cut off.
+        _scroll.jumpTo(position.maxScrollExtent <= S.x10 ? 0 : offset);
       }
     });
   }
@@ -2790,7 +2793,6 @@ class _SubTabsState extends State<SubTabs> {
     final items = widget.items;
     final index = widget.index;
     final disabled = widget.disabled;
-    final color = widget.color;
     return SizedBox(
       height: MediaQuery.textScalerOf(c).scale(S.tap),
       // The fifth tab is off the edge on every phone we ship to — at 360 pt
@@ -2798,6 +2800,7 @@ class _SubTabsState extends State<SubTabs> {
       // set overflows even a 430 pt screen. ScrollHint draws nothing at all
       // while the row fits, and scales with how much is left to scroll.
       child: ScrollHint(
+        pad: S.x10,
         child: SingleChildScrollView(
           controller: _scroll,
           scrollDirection: Axis.horizontal,
@@ -2835,26 +2838,26 @@ class _SubTabsState extends State<SubTabs> {
                         padding: const EdgeInsets.symmetric(horizontal: S.x4),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          // THREE STATES, THREE LOOKS. A disabled pill used to compute
-                          // `on == false` and render exactly like a selectable-but-
-                          // unselected one — transparent, same ink — so the user
-                          // tapped it and nothing happened. An inert `card2` slot
-                          // reads as filled-but-dead against both the accent wash of
-                          // the active pill and the empty ground of a live one, and
-                          // `ink3` is solved for 4.5:1 ON `card2` (see theme.dart), so
-                          // this cue costs no contrast the way dimming would.
+                          // THREE STATES, THREE LOOKS. What can be tapped is a
+                          // filled pill, the chosen one in ink; a disabled one
+                          // has no pill at all, so it does not look like a
+                          // button that ignores you.
                   color: off
-                      ? p.card2
+                      ? const Color(0x00000000)
                       : on
-                          ? p.wash(color)
-                          : const Color(0x00000000),
+                          ? p.ink
+                          : p.card2,
                   borderRadius: R.rPill,
                 ),
                 child: Text(
                   items[i],
                   style: F.cap.copyWith(
-                    color: on ? p.on(color) : p.ink3,
-                    fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                    color: on
+                        ? p.bg
+                        : off
+                            ? p.ink3
+                            : p.ink2,
+                    fontWeight: off ? FontWeight.w500 : FontWeight.w600,
                   ),
                 ),
                       ),
@@ -2917,7 +2920,11 @@ class Pill extends StatelessWidget {
   final Color color;
   final IconData? icon;
   final bool wrap;
-  const Pill(this.text, this.color, {super.key, this.icon, this.wrap = false});
+
+  /// A choice that is on: the look of a picked tile. See [PickPill].
+  final bool picked;
+  const Pill(this.text, this.color,
+      {super.key, this.icon, this.wrap = false, this.picked = false});
 
   @override
   Widget build(BuildContext c) {
@@ -2925,7 +2932,9 @@ class Pill extends StatelessWidget {
     final ink = p.on(color);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: 5),
-      decoration: BoxDecoration(color: p.wash(color), borderRadius: R.rPill),
+      decoration: picked
+          ? p.picked(color)
+          : BoxDecoration(color: p.wash(color), borderRadius: R.rPill),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -2945,6 +2954,27 @@ class Pill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A small chip that turns a choice on or off.
+class PickPill extends StatelessWidget {
+  final String text;
+  final bool picked;
+  final VoidCallback onTap;
+  const PickPill(this.text,
+      {super.key, required this.picked, required this.onTap});
+
+  @override
+  Widget build(BuildContext c) => MergeSemantics(
+        child: Semantics(
+          selected: picked,
+          child: Pressable(
+            onTap: onTap,
+            child: Pill(text, picked ? C.green : C.n400,
+                icon: picked ? LucideIcons.check : null, picked: picked),
+          ),
+        ),
+      );
 }
 
 /// The primary commitment button: a pill of light green glass, as wide as its

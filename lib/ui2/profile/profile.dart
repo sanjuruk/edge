@@ -1016,7 +1016,7 @@ Future<void> pickLanguage(BuildContext c) async {
                 selected: ctrl.code == code,
                 title: Text(languageLabel(sheet, code), style: F.body.copyWith(color: p.ink)),
                 trailing: ctrl.code == code
-                    ? Icon(LucideIcons.check, size: 18, color: p.on(C.blue))
+                    ? Icon(LucideIcons.check, size: 18, color: p.tint)
                     : null,
                 onTap: () async {
                   await ctrl.setCode(code);

@@ -365,7 +365,7 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
                   ? (l?.activityZonesEditYourOwnLink ?? 'Edit your own zones')
                   : (l?.activityZonesSetYourOwnLink ?? 'Set your own zones'),
               style: F.body.copyWith(
-                  color: p.on(C.red), fontWeight: FontWeight.w600),
+                  color: p.tint, fontWeight: FontWeight.w600),
             ),
           ),
         ),

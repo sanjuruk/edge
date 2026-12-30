@@ -579,14 +579,17 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: S.x4, vertical: S.x3),
-                        decoration: BoxDecoration(
-                          color: m == _meal ? p.fill(C.domFood) : p.card2,
-                          borderRadius: R.rSm,
-                        ),
-                        child: Text(
-                          _mealLabel(c, m),
-                          style: F.cap.copyWith(
-                            color: m == _meal ? p.inkOnFill : p.ink2,
+                        decoration: p.choice(m == _meal, radius: R.rSm),
+                        child: Center(
+                          // Smaller rather than broken inside a word.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _mealLabel(c, m),
+                              style: F.cap.copyWith(
+                                color: p.choiceInk(m == _meal),
+                              ),
+                            ),
                           ),
                         ),
                       ),
