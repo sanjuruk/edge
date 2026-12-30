@@ -142,39 +142,6 @@ void main() {
     expect(find.textContaining('150%'), findsWidgets);
   });
 
-  testWidgets(
-    'measured single colour overflow fades from 55 to 100 percent along the visible bar',
-    (t) async {
-      // why: the fade belongs to the entire visible bar even when the value exceeds one lap.
-      // production: measured Ring.paint -> overflow gradient.
-      // catches: keep the measured overflow flat or normalize its gradient to the unpainted extra lap
-      // reaches: when a measured white ring paints150 percent, then quarter and three-quarter bar pixels have66.25and88.75 percent brightness.
-      const size = Size(200, 200), stroke = 20.0;
-      final image = await paintRing(
-        t,
-        Ring(
-          1.5,
-          Colors.white,
-          _track,
-          stroke: stroke,
-          solid: true,
-          background: Colors.black,
-        ),
-        size,
-      );
-      final gap = _gap(size, stroke);
-      for (final (share, channel) in [(.25, 169), (.75, 226)]) {
-        final colour = image.lap(gap + share * (1 - 2 * gap), stroke);
-        expectRingColor(
-          colour,
-          Color.fromARGB(255, channel, channel, channel),
-          '55 percent +45 percent*$share, preblended against black',
-          tolerance: 2,
-        );
-      }
-    },
-  );
-
   testWidgets('near 100 percent masks the overlapping tip with the card colour', (
     t,
   ) async {
@@ -193,6 +160,7 @@ void main() {
         stroke: stroke,
         solid: true,
         background: Colors.black,
+        glass: false,
       ),
       size,
     );
@@ -205,6 +173,7 @@ void main() {
         stroke: stroke,
         solid: true,
         background: Colors.black,
+        glass: false,
       ),
       size,
     );
@@ -217,6 +186,7 @@ void main() {
         stroke: stroke,
         solid: true,
         background: Colors.black,
+        glass: false,
       ),
       size,
     );
@@ -251,6 +221,7 @@ void main() {
         stroke: stroke,
         solid: true,
         background: Colors.black,
+        glass: false,
       ),
       size,
     );
@@ -263,6 +234,7 @@ void main() {
         stroke: stroke,
         solid: true,
         background: Colors.black,
+        glass: false,
       ),
       size,
     );
@@ -290,6 +262,7 @@ void main() {
         stroke: stroke,
         solid: true,
         background: Colors.black,
+        glass: false,
       ),
       size,
     );

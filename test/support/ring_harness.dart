@@ -509,7 +509,11 @@ class DrawnRing {
 
   Offset get centre => size.center(Offset.zero);
 
-  Iterable<Invocation> named(Symbol m) => calls.where((c) => c.memberName == m);
+  // The round ends are filled half circles, so only a stroked arc counts as one.
+  Iterable<Invocation> named(Symbol m) => calls.where((c) =>
+      c.memberName == m &&
+      (m != #drawArc ||
+          (c.positionalArguments[4] as Paint).style == PaintingStyle.stroke));
 
   // A Paint keeps its colour as 32-bit floats, so compare 8-bit channels.
   static bool _is(Paint p, Color c) => p.color.toARGB32() == c.toARGB32();

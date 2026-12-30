@@ -681,12 +681,8 @@ class Ring extends CustomPainter
   /// calibrating" and "this is missing" into one look.
   final bool solid;
 
-  /// The surface the ring sits on: the border that keeps 99% apart from 100%.
+  /// The surface the ring sits on: the border before a bar that is nearly full.
   final Color? background;
-
-  /// The arc in sections, end to end from 12 o'clock and [v] long in all, when it
-  /// is not one colour ([strainSections]). Null draws all of it in [color].
-  final List<RingArc>? sections;
 
   /// The day's target, drawn on top of the arc. Null draws none.
   final RingTarget? target;
@@ -702,26 +698,31 @@ class Ring extends CustomPainter
   final Color? ink;
   final double plus;
 
+  /// The colour runs from a neighbouring hue to its own along the arc, over a
+  /// sunken track.
+  final bool glass;
+
   Ring(this.v, this.color, this.track,
       {this.stroke = 10,
       this.t = 1,
       this.solid = false,
       this.background,
-      this.sections,
       this.target,
       this.trace,
       this.opacity = 1,
       this.ink,
-      this.plus = 1});
+      this.plus = 1,
+      bool? glass})
+      : glass = glass ?? !flatRings;
 
   @override
   void paint(Canvas cv, Size s) {
     final progress = t.clamp(0.0, 1.0);
-    final arcs = shortTail(sections ?? [RingArc(color, v)], progress);
+    final arcs = shortTail([RingArc(color, v)], progress);
     _fadedAsOne(cv, s, stroke, opacity, () {
       paintRingBar(cv, s, stroke: stroke, track: track,
           colors: [for (final a in arcs) a.color],
-          fractions: [for (final a in arcs) a.fraction], t: t, solid: solid, background: background,
+          fractions: [for (final a in arcs) a.fraction], t: t, solid: solid, glass: glass, background: background,
           ink: ink, plus: plus);
       trace?._paint(cv, s, stroke,
           [for (final a in arcs) RingArc(a.color, a.fraction * progress)],
@@ -800,8 +801,8 @@ class Ring extends CustomPainter
       o.track != track ||
       o.stroke != stroke ||
       o.background != background ||
+      o.glass != glass ||
       o.target != target ||
-      !listEquals(o.sections, sections) ||
       o.trace != trace ||
       o.opacity != opacity ||
       o.ink != ink ||
@@ -927,43 +928,6 @@ class RingTarget {
       Object.hash(at, low, high, tick, zone, zoneDrawn, tickGrown, opacity);
 }
 
-/// Strain purple under, inside and past the day's target range: lightest to
-/// deepest in both themes, on the sleep lanes' solver. Each clears 4.5:1 on every
-/// surface, and neighbours are at least 1.4:1 apart so the joins can be seen; on
-/// a light card the first step is wider, or the blend between them would vanish.
-({Color under, Color zone, Color over}) strainShades(P p) =>
-    _strainShades[p.dark] ??= (
-      under: Hypnogram._shade(p, C.purple, p.dark ? 9.4 : 4.6),
-      zone: Hypnogram._shade(p, C.purple, p.dark ? 6.6 : 7.1),
-      over: Hypnogram._shade(p, C.purple, p.dark ? 4.6 : 10.1),
-    );
-final _strainShades = <bool, ({Color under, Color zone, Color over})>{};
-
-/// The strain arc, [fraction] of a lap long, split at a target from [low] to
-/// [high]. Inside the range the part under it moves 60% of the way to the zone's
-/// shade, easing over 1.2 strain across each edge, so the two sit close together
-/// until the arc leaves the range and the deeper part should stand out.
-///
-/// [tint] fades the split in from [plain], the arc's colour on a day with no
-/// target, when the target arrives after the reading.
-List<RingArc> strainSections(P p, double fraction, double low, double high,
-    {required Color plain, double tint = 1}) {
-  double past(double edge) {
-    final x = ((fraction - edge) * 21 / 1.2 + .5).clamp(0.0, 1.0);
-    return x * x * (3 - 2 * x);
-  }
-
-  final shades = strainShades(p);
-  Color shade(Color c) => tint >= 1 ? c : Color.lerp(plain, c, tint)!;
-  final under = Color.lerp(
-      shades.under, shades.zone, .6 * past(low) * (1 - past(high)))!;
-  return [
-    RingArc(shade(under), min(fraction, low)),
-    RingArc(shade(shades.zone), max(0, min(fraction, high) - low)),
-    RingArc(shade(shades.over), max(0, fraction - high)),
-  ];
-}
-
 /// One coloured arc of a [StageRing]: [fraction] of the FULL circle.
 class RingArc {
   final Color color;
@@ -1021,6 +985,9 @@ class StageRing extends CustomPainter implements GuideRing {
   final Color? ink;
   final double plus;
 
+  /// See [Ring.glass].
+  final bool glass;
+
   StageRing(this.arcs, this.track,
       {this.stroke = 10,
       this.t = 1,
@@ -1028,7 +995,9 @@ class StageRing extends CustomPainter implements GuideRing {
       this.trace,
       this.opacity = 1,
       this.ink,
-      this.plus = 1});
+      this.plus = 1,
+      bool? glass})
+      : glass = glass ?? !flatRings;
 
   @override
   void paint(Canvas cv, Size s) => _fadedAsOne(cv, s, stroke, opacity, () {
@@ -1057,6 +1026,7 @@ class StageRing extends CustomPainter implements GuideRing {
         colors: arcs.map((a) => a.color).toList(),
         fractions: arcs.map((a) => a.fraction).toList(),
         t: t,
+        glass: glass,
         background: background,
         ink: ink,
         plus: plus);
@@ -1065,6 +1035,7 @@ class StageRing extends CustomPainter implements GuideRing {
   @override
   bool shouldRepaint(covariant StageRing o) =>
       o.track != track ||
+      o.glass != glass ||
       o.background != background ||
       o.stroke != stroke ||
       o.t != t ||
@@ -1095,8 +1066,12 @@ class DashedRing extends CustomPainter implements GuideRing {
   final double stroke;
   final int segments;
 
+  /// See [Ring.glass].
+  final bool glass;
+
   DashedRing(this.v, this.color, this.track,
-      {this.stroke = 10, this.segments = 24});
+      {this.stroke = 10, this.segments = 24, bool? glass})
+      : glass = glass ?? !flatRings;
 
   @override
   void paint(Canvas cv, Size s) {
@@ -1118,7 +1093,13 @@ class DashedRing extends CustomPainter implements GuideRing {
         -pi / 2 + gap * i,
         dashSweep,
         false,
-        paint..color = i < filled ? color : track,
+        paint
+          ..color = i >= filled
+              ? track
+              : glass
+                  ? ringShade(color, filled < 2 ? .5 : i / (filled - 1),
+                      depth: .5, run: false)
+                  : color,
       );
     }
   }
@@ -1129,6 +1110,7 @@ class DashedRing extends CustomPainter implements GuideRing {
       o.color != color ||
       o.track != track ||
       o.segments != segments ||
+      o.glass != glass ||
       o.stroke != stroke;
 }
 
@@ -1139,38 +1121,25 @@ class MacroRing extends CustomPainter implements GuideRing {
   final double v;
   final Color color, track;
 
-  MacroRing(this.v, this.color, this.track);
+  /// See [Ring.glass].
+  final bool glass;
+
+  MacroRing(this.v, this.color, this.track, {bool? glass})
+      : glass = glass ?? !flatRings;
 
   @override
   void paint(Canvas cv, Size s) {
-    final c = Offset(s.width / 2, s.height / 2);
-    final r = min(s.width, s.height) / 2 - 4;
-    if (r <= 0) return;
-    cv.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..color = track,
-    );
-    final sweep = 2 * pi * v.clamp(0, 1);
-    if (sweep <= 0) return;
-    cv.drawArc(
-      Rect.fromCircle(center: c, radius: r),
-      -pi / 2,
-      sweep,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..strokeCap = StrokeCap.round
-        ..color = color,
-    );
+    // One px inside the box, so the round ends are never cut.
+    cv.save();
+    cv.translate(1, 1);
+    paintRingBar(cv, Size(s.width - 2, s.height - 2), stroke: 6, track: track,
+        colors: [color], fractions: [v.clamp(0, 1)], t: 1, glass: glass);
+    cv.restore();
   }
 
   @override
-  bool shouldRepaint(covariant MacroRing o) => o.v != v;
+  bool shouldRepaint(covariant MacroRing o) =>
+      o.v != v || o.glass != glass || o.color != color || o.track != track;
 }
 
 /// The four sleep lanes, top to bottom: awake, REM, light, deep.

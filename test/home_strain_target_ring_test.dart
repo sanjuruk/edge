@@ -12,7 +12,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:openstrap_edge/ui2/ui2.dart';
 import 'support/ring_harness.dart';
 
 void _expectTick(
@@ -303,172 +302,21 @@ Future<void> _targetOpacity(WidgetTester t, double opacity) async {
 }
 
 void _targetMotionTests() {
-  group('strain sections and independent target motion', () {
-    testWidgets('strain sections keep three legible shades and no plan keeps one hue', (
-      t,
-    ) async {
-      // why: target-relative sections must be visible in both themes, not fixed mock-up hexes.
-      // production: RingTrio -> strain dial -> Ring.paint.
-      // catches: paint the whole strain arc in the usual purple despite its range
-      // reaches: when strain passes the upper bound, then under, zone and over pixels have ordered lightness and solved contrast.
+  group('one strain color and independent target motion', () {
+    testWidgets('the arc is the same purple with a target, past it or without',
+        (t) async {
+      // The tick and the zone say where the target is; the arc says how much.
+      // catches: an arc coloured by its place against the target
       for (final theme in Brightness.values) {
-        await showTargetRings(t, targetRingDay(17), theme: theme);
-        final p = targetPalette(t),
-            colors = await strainRingPixels(t, [4 / 21, 11 / 21, 16 / 21]);
-        expect(
-          colors[0].computeLuminance(),
-          greaterThan(colors[1].computeLuminance()),
-        );
-        expect(
-          colors[1].computeLuminance(),
-          greaterThan(colors[2].computeLuminance()),
-        );
-        expect(P.contrast(colors[0], colors[1]), greaterThanOrEqualTo(1.4));
-        expect(P.contrast(colors[1], colors[2]), greaterThanOrEqualTo(1.4));
-        final edges = await strainRingPixels(t, [
-          9.2 / 21,
-          10.8 / 21,
-          13.2 / 21,
-          14.8 / 21,
-        ]);
-        for (final (actual, expected) in [
-          (edges[0], colors[0]),
-          (edges[1], colors[1]),
-          (edges[2], colors[1]),
-          (edges[3], colors[2]),
-        ]) {
-          expectRingColor(
-            actual,
-            expected,
-            'section boundaries lie at 10/21 and 14/21, clear of overlapping caps',
-          );
-        }
-        for (final color in colors) {
-          expect(HSVColor.fromColor(color).hue, inInclusiveRange(250.0, 290.0));
-        }
-        await showTargetRings(t, targetRingDay(12.8), theme: theme);
-        expectRingColor(
-          (await strainRingPixels(t, [11 / 21])).single,
-          colors[1],
-          'zone shade stays the same inside the range',
-        );
-        for (final color in colors) {
-          for (final surface in [p.bg, p.card, p.card2]) {
-            expect(P.contrast(color, surface), greaterThanOrEqualTo(4.5));
-          }
-        }
         await showTargetRings(t, targetRingDay(17, target: null), theme: theme);
-        final plain = await strainRingPixels(t, [4 / 21, 11 / 21, 16 / 21]);
-        for (final color in plain) {
-          expectRingColor(color, plain.first, 'no plan is one hue');
+        final plain = await strainRingPixels(t, [4 / 21, 7 / 21, 16 / 21]);
+        await showTargetRings(t, targetRingDay(17), theme: theme);
+        final aimed = await strainRingPixels(t, [4 / 21, 7 / 21, 16 / 21]);
+        for (final (i, color) in plain.indexed) {
+          expectRingColor(aimed[i], color, 'point $i, $theme');
         }
-        expectRingColor(
-          plain[1],
-          p.mark(C.purple),
-          "main's ring pigment when there's no target",
-        );
-        expect(drawnHomeRings(t)[1].lines(p.ink), isEmpty);
       }
     });
-
-    testWidgets(
-      'under section blends sixty percent inside the range with smooth edges',
-      (t) async {
-        // why: an abrupt in-range switch and a permanently light under section both contradict the signed sections rule.
-        // production: RingTrio strain sections -> painted under-range pixels.
-        // catches: use an on off range test instead of the 1.2 strain smoothstep blend
-        // reaches: when strain crosses either range edge, then the under shade follows the signed smoothstep product.
-        await showTargetRings(t, targetRingDay(17));
-        final zone = (await strainRingPixels(t, [11 / 21])).single;
-        await showTargetRings(t, targetRingDay(9.2));
-        final base = (await strainRingPixels(t, [4 / 21])).single;
-        expect(
-          base.toARGB32(),
-          isNot(zone.toARGB32()),
-          reason: 'the outside colour is a discriminating anchor',
-        );
-        // At9.7 the smooth/linear weights are .09375/.15; at 13.7,.50625/.45.
-        // More than two levels in at least one RGB channel keeps linear wrongs
-        // outside the one-channel raster tolerance.
-        for (final (smoothWeight, linearWeight) in [
-          (.09375, .15),
-          (.50625, .45),
-        ]) {
-          final smoothColour = ringChannels(
-            Color.lerp(base, zone, smoothWeight)!,
-          );
-          final linearColour = ringChannels(
-            Color.lerp(base, zone, linearWeight)!,
-          );
-          expect(
-            [
-              for (var i = 1; i < 4; i++)
-                (smoothColour[i] - linearColour[i]).abs(),
-            ].reduce(max),
-            greaterThan(2),
-          );
-        }
-        // Independent arithmetic from strainSegs in the signed mock-up.
-        double smooth(double x) {
-          final k = x.clamp(0.0, 1.0);
-          return k * k * (3 - 2 * k);
-        }
-
-        for (final v in [
-          9.4,
-          9.7,
-          10.0,
-          10.3,
-          10.6,
-          12.0,
-          13.4,
-          13.7,
-          14.0,
-          14.3,
-          14.6,
-        ]) {
-          await showTargetRings(t, targetRingDay(v));
-          final blend =
-              .6 * smooth((v - 9.4) / 1.2) * (1 - smooth((v - 13.4) / 1.2));
-          expectRingColor(
-            (await strainRingPixels(t, [4 / 21])).single,
-            Color.lerp(base, zone, blend)!,
-            'strain $v, blend $blend',
-          );
-        }
-        {
-          const plan = {'value': 10.0, 'low': 8.0, 'high': 12.0};
-          await showTargetRings(
-            t,
-            targetRingDay(15, target: plan),
-            theme: Brightness.light,
-          );
-          final zone = (await strainRingPixels(t, [9 / 21])).single;
-          await showTargetRings(
-            t,
-            targetRingDay(6, target: plan),
-            theme: Brightness.light,
-          );
-          final base = (await strainRingPixels(t, [3 / 21])).single;
-          expect(base.computeLuminance(), greaterThan(zone.computeLuminance()));
-          await showTargetRings(
-            t,
-            targetRingDay(10, target: plan),
-            theme: Brightness.light,
-          );
-          expectRingColor(
-            (await strainRingPixels(t, [3 / 21])).single,
-            Color.lerp(base, zone, .6)!,
-            'shifted in-range sixty percent blend',
-          );
-          expectRingColor(
-            (await strainRingPixels(t, [9 / 21])).single,
-            zone,
-            'stable light-theme zone',
-          );
-        }
-      },
-    );
 
     testWidgets(
       'target geometry uses round ends a full stroke card gap and 1.1 stroke clearance',
@@ -801,7 +649,7 @@ void _targetMotionTests() {
     );
 
     testWidgets(
-      'reduced motion lands target geometry and section colours on the first frame',
+      'reduced motion lands target geometry on the first frame',
       (t) async {
         // why: the target controllers must honor the same accessibility gate as the reading.
         // production: MediaQuery.disableAnimations -> RingTrio target entry and update.
@@ -814,15 +662,6 @@ void _targetMotionTests() {
           settle: false,
         );
         expect(_tickLength(t), closeTo(7, 1e-9));
-        final colors = await strainRingPixels(t, [4 / 21, 11 / 21, 16 / 21]);
-        expect(
-          colors[0].computeLuminance(),
-          greaterThan(colors[1].computeLuminance()),
-        );
-        expect(
-          colors[1].computeLuminance(),
-          greaterThan(colors[2].computeLuminance()),
-        );
         await showTargetRings(
           t,
           targetRingDay(
