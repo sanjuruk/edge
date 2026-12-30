@@ -179,16 +179,16 @@ void main() {
       ),
     ));
     await _settle(t);
-    // Today: the title greets, and the picker under it gives the date.
-    expect(find.textContaining('Morning, '), findsOneWidget);
+    // Today: the title greets. The phone already says the date.
+    expect(find.textContaining('orning, '), findsOneWidget);
     expect(find.text('Today'), findsNothing);
-    expect(find.text(headerDay(_today)), findsOneWidget);
+    expect(find.text(headerDay(_today)), findsNothing);
 
     await t.tap(find.bySemanticsLabel('Previous day'));
     await _settle(t);
-    // A past day: the title gives the date, and the picker how far back it is.
+    // A past day: the title gives the date, and the line under it how far back it is.
     expect(find.text(headerDay(_yesterday)), findsOneWidget);
-    expect(find.textContaining('Morning, '), findsNothing);
+    expect(find.textContaining('orning, '), findsNothing);
     expect(find.text('1 day ago'), findsOneWidget);
     // Its line is kept, unseen, so the rings stay where today has them.
     expect(find.textContaining('Synced through').hitTestable(), findsNothing);

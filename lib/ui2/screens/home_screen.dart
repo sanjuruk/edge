@@ -105,6 +105,7 @@ import '../profile/wearable_numbers.dart'
 import '../ui2.dart';
 import 'against_usual.dart';
 import 'insights_card.dart';
+import 'band_battery.dart';
 import '../skeleton/async_section.dart';
 import '../guides/help_entry.dart';
 import '../yearwrap/wrap_entry.dart';
@@ -482,36 +483,6 @@ bool lowBattery(double pct, bool charging) =>
     // near it.
     !charging && pct < NotificationPrefs.batteryPctDefault;
 
-/// "78%" with a battery glyph, next to the sync line — the one place that
-/// already used a battery icon as an unrelated recovery-ring metaphor, but
-/// this is the actual reading. Mirrors devices.dart's `SourceRow` battery
-/// chip (same icon swap, same 13px size) rather than inventing a new look.
-Widget? batteryLine(BuildContext c) {
-  final battery = deviceBatteryOf(c);
-  if (battery == null) return null;
-  final (pct, charging) = battery;
-  final p = P.of(c);
-  final color = lowBattery(pct, charging) ? p.on(C.red) : p.ink3;
-  return Semantics(
-    label: '${AppLocalizations.of(c)?.devicesBattery ?? 'Battery'} '
-        '${pct.round()}%',
-    excludeSemantics: true,
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(
-        charging
-            ? LucideIcons.batteryCharging
-            : lowBattery(pct, charging)
-                ? LucideIcons.batteryLow
-                : LucideIcons.battery,
-        size: 13,
-        color: color,
-      ),
-      const SizedBox(width: 3),
-      Text('${pct.round()}%', style: F.cap.copyWith(color: color)),
-    ]),
-  );
-}
-
 /// The status line as Home renders it, so the loading / failed / bare paths
 /// show it too. It answers "how far are we?", and the moment that question is
 /// loudest is the one where there is no day to show.
@@ -525,9 +496,9 @@ Widget syncedThroughLine(BuildContext c, String? todayId,
   );
 }
 
-/// The one line under the tab's name: how far the band's data reaches and its
-/// battery, or what the app is doing right now. Always one line, so a sync
-/// starting or ending never moves the rings under a finger.
+/// Under the greeting: how far the band's data reaches, or what the app is doing
+/// right now, and the band's battery. Always the same height, so a sync starting
+/// or ending never moves the rings under a finger.
 class _HeaderStatus extends StatelessWidget {
   /// The day on screen, for [syncedThroughLabel].
   final String? day;
@@ -541,17 +512,19 @@ class _HeaderStatus extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final running = phase?.call(c);
     final style = F.cap.copyWith(color: p.ink3);
-    // The idle line keeps its space under the running one, so the rings stay
-    // where they are at any text size.
-    final battery = batteryLine(c);
-    final idle = Row(children: [
-      Flexible(child: syncedThroughLine(c, day, l)),
-      if (battery != null) ...[const SizedBox(width: S.x3), battery],
-    ]);
-    if (running == null) return idle;
-    return Stack(children: [
-      Visibility.maintain(visible: false, child: idle),
-      _running(c, running, style),
+    final idle = syncedThroughLine(c, day, l);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (running == null)
+        idle
+      else
+        // The idle line keeps its space under the running one, so the rings
+        // stay where they are at any text size.
+        Stack(children: [
+          Visibility.maintain(visible: false, child: idle),
+          _running(c, running, style),
+        ]),
+      const SizedBox(height: 3),
+      BandBattery(deviceBatteryOf(c)),
     ]);
   }
 
@@ -1245,8 +1218,8 @@ class RingTrio extends StatelessWidget {
   final bool noScores;
 
   /// The card opens with the verdict on every day, so the rings have one place.
-  /// "Rest today" would be advice about a day already over: a past day says
-  /// [pastRest] instead.
+  /// "Good to go" and "Rest today" are advice for a day still ahead: a past day
+  /// says [pastWord] instead.
   final bool isToday;
 
   /// The illness watch is on the page, so nothing here says all is normal.
@@ -1279,9 +1252,15 @@ class RingTrio extends StatelessWidget {
           ? null
           : readinessBand(d.readiness.value, l).label;
 
-  /// "Rest today" for a day that is over.
-  static String pastRest(AppLocalizations? l) =>
-      l?.findingLowReadinessTitle ?? 'Low recovery';
+  /// The verdict for a day that is over: how the recovery was, not what to do.
+  static String pastWord(HomeData d, AppLocalizations? l) {
+    final band = readinessBand(d.readiness.value, l);
+    return switch (band.tier) {
+      3 => l?.homePastRecoveryGood ?? 'Good recovery',
+      2 => band.label,
+      _ => l?.findingLowReadinessTitle ?? 'Low recovery',
+    };
+  }
 
   /// Whether the recovery word is "Rest today".
   static bool restDay(HomeData d) => readinessBand(d.readiness.value).tier == 0;
@@ -1313,7 +1292,7 @@ class RingTrio extends StatelessWidget {
     final waiting = Shown.waiting(c, HomeRingKind.recovery);
     final read = Shown.data<HomeData>(c, HomeRingKind.recovery) ?? d;
     final word = noScores || waiting ? null : verdict(read, l);
-    final said = word != null && !isToday && restDay(read) ? pastRest(l) : word;
+    final said = word != null && !isToday ? pastWord(read, l) : word;
     final rings = [
       for (final k in _kinds(noScores))
         // The word is the headline, so its place under the ring says the scale.
@@ -1392,7 +1371,7 @@ class RingTrio extends StatelessWidget {
               reasons: said == null
                   ? const []
                   : verdictReasons(l, d, overnightAgainstUsual(d, l),
-                      watching: watching),
+                      watching: watching, past: !isToday),
               // Held at its loaded height while the score is read.
               state: d.recoveryState,
               failed: d.failedRings.contains(HomeRingKind.recovery),
@@ -1479,13 +1458,13 @@ class _Verdict extends StatelessWidget {
       final t = Text(text,
           key: key,
           maxLines: big ? null : 1,
-          style: style ?? F.t1.copyWith(color: p.ink));
+          style: style ?? F.t2.copyWith(color: p.ink));
       return big
           ? t
           // The line keeps its height whatever it says.
           : SizedBox(
               height: MediaQuery.textScalerOf(c)
-                  .scale(F.t1.fontSize! * F.t1.height!),
+                  .scale(F.t2.fontSize! * F.t2.height!),
               child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
@@ -3639,9 +3618,8 @@ class _HomeScreenState extends State<HomeScreen>
         _ => l?.homeGreetingEvening ?? 'Good evening',
       };
 
-  /// With a name, English drops "Good": the line is shared with the day arrows,
-  /// and the whole of it made a long name small.
-  String _named(int h, String name, String word, AppLocalizations? l) =>
+  /// The name with English's "Good" dropped, for a line too narrow for all of it.
+  String _shortNamed(int h, String name, String word, AppLocalizations? l) =>
       switch (h) {
         < 5 => '$word, $name',
         < 12 => l?.homeGreetingMorningNamed(name) ?? 'Morning, $name',
@@ -3711,13 +3689,11 @@ class _HomeScreenState extends State<HomeScreen>
         !RingTrio.has(d, noScores: VitalsOnlyMode.instance.on) &&
         noBandCard(c, l) == null;
 
-    final word = _greeting(widget.hour ?? DateTime.now().hour, l);
+    final hour = widget.hour ?? DateTime.now().hour;
+    final word = _greeting(hour, l);
     // The app knows the name before the day is read, so the title does not
     // change once the numbers arrive.
     final name = _nameOf(c) ?? d.name ?? '';
-    final hello = name.isEmpty
-        ? word
-        : _named(widget.hour ?? DateTime.now().hour, name, word, l);
 
     void open(HomeRingKind k) => go(
         c,
@@ -3781,9 +3757,11 @@ class _HomeScreenState extends State<HomeScreen>
 
     return _refreshable(ListView(padding: tabPad(c), children: [
       DayNav(
-        title: hello,
+        title: name.isEmpty ? word : '$word, $name',
         titleIsDay: true,
-        shortTitle: word,
+        shortTitles: name.isEmpty
+            ? const []
+            : [_shortNamed(hour, name, word, l), word],
         day: _day ?? (mask ? todayLabel() : d.dayId),
         // Today too before it has numbers, or a step back is a one-way trip.
         days: _days.isEmpty || _days.contains(todayLabel(widget.now))

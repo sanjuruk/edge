@@ -3211,6 +3211,7 @@
   "activityZonesNameMaxEffort": "Esfuerzo máximo",
   "findingIllnessTitle": "La frecuencia cardíaca en reposo ha estado elevada",
   "findingIllnessDetail": "Las últimas noches sitúan tu frecuencia cardíaca en reposo por encima de lo habitual, por una noche muy alta o por varias ligeramente elevadas. Una sola señal: un patrón, no una causa.",
+  "homePastRecoveryGood": "Recuperación buena",
   "findingLowReadinessTitle": "Recuperación baja",
   "findingLowReadinessDetail": "La recuperación estuvo en su franja más baja. En conjunto, las señales de esa noche quedaron muy por debajo de lo habitual.",
   "findingLowReadinessScoredDetail": "La recuperación fue de {score}, su franja más baja. En conjunto, las señales de esa noche quedaron muy por debajo de lo habitual.",
