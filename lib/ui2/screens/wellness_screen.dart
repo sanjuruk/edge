@@ -524,8 +524,6 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                   child: Column(
                     children: [
                       MetricRow(
-                        LucideIcons.bedDouble,
-                        C.blue,
                         l?.wellnessTonightsNeed ?? 'Tonight\'s need',
                         _hm(needSec / 60),
                       ),
@@ -533,29 +531,21 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                       // missing row rather than "+0 min".
                       if (debtH != null)
                         MetricRow(
-                          LucideIcons.trendingDown,
-                          C.orange,
                           l?.wellnessSleepDebt ?? 'Sleep debt',
                           _hm(debtH * 60),
                         ),
                       if (strainMin != null)
                         MetricRow(
-                          LucideIcons.flame,
-                          C.purple,
                           l?.wellnessAddedForStrain ?? 'Added for strain',
                           _hm(strainMin),
                         ),
                       if (napMin != null)
                         MetricRow(
-                          LucideIcons.sun,
-                          C.yellow,
                           l?.wellnessCreditedFromNaps ?? 'Credited from naps',
                           _hm(napMin),
                         ),
                       if (wakeMin != null)
                         MetricRow(
-                          LucideIcons.sunrise,
-                          C.orange,
                           l?.wellnessTargetWake ?? 'Target wake',
                           formatMinuteOfDay(wakeMin.round()),
                         ),

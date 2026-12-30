@@ -1933,16 +1933,26 @@ class DeepDiveCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: S.x2),
+                // One child, value and unit: as two, the free space also went
+                // between them and the number stood alone in mid-card.
                 Flexible(
-                  child: Text(
-                    value,
-                    style: F.n24.copyWith(color: p.ink),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(value,
+                          style: F.n24.copyWith(color: p.ink), maxLines: 1),
+                      const SizedBox(width: S.x1),
+                      // The unit gives, not the number: "complete cycles" is
+                      // the long half, and longer still in other languages.
+                      Flexible(
+                        child: Text(uiText(c, unit),
+                            style: F.cap.copyWith(color: p.ink3)),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: S.x1),
-                Text(uiText(c, unit), style: F.cap.copyWith(color: p.ink3)),
               ],
             ),
           if (preview != null) ...[const SizedBox(height: S.x3), preview!],
@@ -1956,107 +1966,24 @@ class DeepDiveCard extends StatelessWidget {
 
 // ══════════════════ ROWS — for lists, not cards ══════════════════
 
-/// Which way is good news for THIS metric.
-///
-/// Resting heart rate falling is good, HRV rising is good, and skin
-/// temperature moving is neither — it is a deviation signal, and calling a
-/// rise "worse" would be a claim this project does not make. Metrics with no
-/// settled direction get [neither] and an arrow with no hue: the direction is
-/// still stated, the judgement is not invented.
-enum Rising { good, bad, neither }
-
-/// Which way a series is going, or null when there is no basis for saying.
-enum Trend { rising, falling, steady }
-
-/// The direction of the newest few days against the ones before them.
-///
-/// THE RULE, so it is one rule and not a feeling: the mean of the newest 3
-/// recorded values against the mean of up to 14 before them, and the move
-/// only counts as a direction if it clears HALF A STANDARD DEVIATION of that
-/// baseline (Cohen's small effect, 1988). Inside that, a day-to-day wobble
-/// and a trend look identical, and an arrow would be pointing at a coin flip
-/// — so it reads [Trend.steady].
-///
-/// Null is a different answer from steady: fewer than 3 + 4 recorded values
-/// is not a weak comparison, it is no comparison, and the row draws nothing
-/// rather than a flat arrow that would read as a measured "no change".
-///
-/// A baseline with zero spread (a quantized series that really did sit still)
-/// does NOT abstain — any move off it is a real move. Abstaining on a zero
-/// spread is the readiness bug this codebase has already paid for once.
-Trend? trendOf(List<double?> series) {
-  final v = [
-    for (final x in series)
-      if (x != null && x.isFinite) x,
-  ];
-  const recentN = 3, baseMax = 14, baseMin = 4;
-  if (v.length < recentN + baseMin) return null;
-  double mean(Iterable<double> l) =>
-      l.fold<double>(0, (a, b) => a + b) / l.length;
-  final recent = v.sublist(v.length - recentN);
-  final base = v.sublist(
-      math.max(0, v.length - recentN - baseMax), v.length - recentN,
-  );
-  final mb = mean(base);
-  final delta = mean(recent) - mb;
-  final sd = math.sqrt(
-      base.map((x) => (x - mb) * (x - mb)).fold<double>(0, (a, b) => a + b) /
-          (base.length - 1),
-  );
-  if (delta.abs() <= 0.5 * sd) return Trend.steady;
-  return delta > 0 ? Trend.rising : Trend.falling;
-}
-
-/// Whether this move is good news — hue only, never direction.
-///
-/// Steady is not good or bad news, and a metric with no settled direction has
-/// no news at all: both draw in ink.
-Color _trendHue(P p, Trend trend, Rising rising) {
-  if (trend == Trend.steady || rising == Rising.neither) return p.ink3;
-  final good = (trend == Trend.rising) == (rising == Rising.good);
-  return good ? p.on(C.green) : p.on(C.orange);
-}
-
-/// What the arrow says, in words, for the screen reader — including the case
-/// where there is no arrow, so an empty slot is not a silent hole.
-String _trendWord(Trend? t) => switch (t) {
-      Trend.rising => 'trending up',
-      Trend.falling => 'trending down',
-      Trend.steady => 'steady',
-      null => 'no trend yet, not enough days recorded',
-    };
-
-/// A metric in a list: name → value → trend.
+/// A metric in a list: name, where it sits against your usual, and the value.
 class MetricRow extends StatelessWidget {
-  final IconData icon;
-  final Color color;
   final String name, sub, value, unit;
 
-  /// DENSE — one slot per calendar day, `null` for a day with no record. A
-  /// compacted list draws a gap as continuity.
-  ///
-  /// Read for a DIRECTION, not drawn: the trailing slot used to hold a 52 pt
-  /// sparkline, which at that size showed a shape nobody could read a number
-  /// off. See [trendOf] for what counts as a direction.
-  final List<double?> series;
-
-  /// Which way is good news here. Defaults to [Rising.neither] — a caller that
-  /// has not said gets a direction and no judgement, never a guess.
-  final Rising rising;
+  /// The reading on its own range. Null draws no track: a row with no usual
+  /// range yet says nothing about one.
+  final UsualMark? usual;
 
   final String? status;
   final VoidCallback? onTap;
 
   const MetricRow(
-    this.icon,
-    this.color,
     this.name,
     this.value, {
     super.key,
     this.sub = '',
     this.unit = '',
-    this.series = const [],
-    this.rising = Rising.neither,
+    this.usual,
     this.status,
     this.onTap,
   });
@@ -2064,23 +1991,33 @@ class MetricRow extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
+    final l = AppLocalizations.of(c);
     final displayUnit = uiText(c, unit);
+    final usual = this.usual;
+    // Inside the range the track says it; the words are for what left it.
+    final out = usual != null && usual.side != Side.inside;
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           name,
-          style: F.body.copyWith(color: p.ink),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
+          maxLines: bigText(c) ? null : 2,
+          overflow: bigText(c) ? null : TextOverflow.ellipsis,
         ),
-        if (sub.isNotEmpty) Text(sub, style: F.over.copyWith(color: p.ink3)),
+        if (out)
+          Text(usual.words(l),
+              style: F.cap.copyWith(
+                  color: usual.rising == Rising.neither
+                      ? p.ink3
+                      : usual.ink(p))),
+        if (sub.isNotEmpty) Text(sub, style: F.cap.copyWith(color: p.ink3)),
       ],
     );
     final big = bigText(c);
     final valueText = Text(
       value,
-      style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
+      style: F.n17.copyWith(color: p.ink, fontWeight: FontWeight.w700),
       // At large text the value has a line of its own (see below), and a
       // value that is a WORD ('What applies to you' → a phrase) can still be
       // wider than that line. It wraps there rather than overflowing the row.
@@ -2089,110 +2026,97 @@ class MetricRow extends StatelessWidget {
     );
     final amount = Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        // NOT Flexible on the one-line row. Sharing the row's flex with the
-        // name gave the value a quarter of the width and no more, so
-        // 'Respiratory rate' shipped reading `1… br/min` — a truncated
-        // measurement, which this row is supposed to never do. It is the name
-        // that gives way there. On the large-text layout the value is alone
-        // on its line, so flexing there only lets a too-long one wrap.
+        // NOT Flexible on the one-line row: a truncated measurement is the one
+        // thing this row must never show, so it is the name that gives way.
         if (big) Flexible(child: valueText) else valueText,
         if (unit.isNotEmpty) ...[
           const SizedBox(width: 2),
-          Text(displayUnit, style: F.over.copyWith(color: p.ink3)),
+          Text(displayUnit, style: F.cap.copyWith(color: p.ink3)),
         ],
       ],
     );
-    // `status` is a word — 'ON TRACK' needs 92 pt at 1.0× and was being
-    // silently clipped inside a 52 pt box before any scaling at all — so it
-    // gets measured space rather than the arrow's fixed slot.
-    final trend = trendOf(series);
-    // NO ARROW AND NO EXPLANATION IN THE ROW: a metric with too little history
-    // has nothing to say here, and a horizontal arrow would say "no change",
-    // which is a measurement it has not made. The reason goes to the screen
-    // reader and the row stays quiet — see [_trendWord].
-    final trailing = status != null
-        ? Text(
+    final said = status == null
+        ? null
+        : Text(
             status!,
-            style: F.over.copyWith(color: p.on(C.green)),
+            style: F.cap
+                .copyWith(color: p.on(C.green), fontWeight: FontWeight.w600),
             textAlign: TextAlign.end,
-          )
-        : trend == null
-        ? const SizedBox.shrink()
-        : Icon(
-            switch (trend) {
-              Trend.rising => LucideIcons.arrowUpRight,
-              Trend.falling => LucideIcons.arrowDownRight,
-              Trend.steady => LucideIcons.arrowRight,
-            },
-            size: 18,
-            // THE GLYPH CARRIES THE DIRECTION and the hue only carries the
-            // judgement, because roughly one man in twelve cannot read the
-            // hue at all. Green/orange is the pair TrendCard already spends on
-            // this judgement — red in this system is the heart's category
-            // colour, not a verdict.
-            color: _trendHue(p, trend, rising),
           );
     return Pressable(
       onTap: onTap,
-      // WHAT THE ROW SHOWS IS WHAT IT SAYS. `status` REPLACES the arrow in the
-      // trailing slot, so announcing the trend under it described a glyph that
-      // is not on screen — a row reading 'ON TRACK' told a screen reader
-      // 'trending up'.
-      semanticLabel:
-          '$name, $value $displayUnit ${status ?? (series.isEmpty ? '' : uiText(c, _trendWord(trend)))}${sub.isEmpty ? '' : ', $sub'}'
-              .replaceAll(RegExp(r'\s+'), ' ')
-              .replaceAll(' ,', ',')
-              .trim(),
-      // The label above says all of it; read again from here it came twice.
-      child: ExcludeSemantics(child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: S.x2),
-        child: big
-            // A dense row cannot stay one line at accessibility sizes without
-            // truncating the measurement, and a truncated measurement is worse
-            // than a taller row.
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, size: 18, color: p.on(color)),
-                  const SizedBox(width: S.x3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        title,
-                        const SizedBox(height: S.x1),
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: S.x3,
-                          runSpacing: S.x1,
-                          children: [amount, trailing],
-                        ),
-                      ],
+      // WHAT THE ROW SHOWS IS WHAT IT SAYS, in words where it draws.
+      semanticLabel: [
+        name,
+        '$value $displayUnit'.trim(),
+        ?status,
+        if (usual != null) usual.words(l),
+        if (sub.isNotEmpty) sub,
+      ].join(', '),
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: S.x2),
+            child: big
+                // A dense row cannot stay one line at accessibility sizes without
+                // truncating the measurement, and a truncated measurement is
+                // worse than a taller row.
+                ? Row(children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          title,
+                          // No line for a value that is not there.
+                          if (value.isNotEmpty ||
+                              usual != null ||
+                              said != null) ...[
+                            const SizedBox(height: S.x1),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: S.x3,
+                              runSpacing: S.x1,
+                              children: [
+                                if (value.isNotEmpty) amount,
+                                if (usual != null) UsualTrack(usual),
+                                ?said,
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              )
-            // THE ROW RULE, and it holds for every label→value row in the app:
-            // the name is the only flexible part, so the measurement keeps its
-            // natural width and every row in a list ends on one right edge.
-            // Two flex children split the width by ratio instead, which left
-            // each value block starting and ending at its own x — a column of
-            // readings that did not read as a column.
-            : Row(
-                children: [
-                  Icon(icon, size: 18, color: p.on(color)),
-                  const SizedBox(width: S.x3),
-                  Expanded(child: title),
-                  const SizedBox(width: S.x2),
-                  amount,
-                  const SizedBox(width: S.x3),
-                  trailing,
-                ],
-              ),
-      )),
+                  ])
+                // THE ROW RULE, and it holds for every label→value row in the
+                // app: the name is the only flexible part, so the measurement
+                // keeps its natural width and every row in a list ends on one
+                // right edge. With a track the value has a least width, so the
+                // tracks of a list stand in one column too.
+                : Row(children: [
+                    Expanded(child: title),
+                    const SizedBox(width: S.x2),
+                    if (usual != null) ...[
+                      UsualTrack(usual),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 96),
+                        child: Padding(
+                          padding:
+                              const EdgeInsetsDirectional.only(start: S.x3),
+                          child: amount,
+                        ),
+                      ),
+                    ] else
+                      amount,
+                    if (said != null) ...[const SizedBox(width: S.x3), said],
+                  ]),
+          ),
+        ),
+      ),
     );
   }
 }

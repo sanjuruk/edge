@@ -1454,8 +1454,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     // printing the number anyway would dress noise as an effect.
     final sign = e.delta >= 0 ? '+' : '−';
     return MetricRow(
-      a?.icon ?? LucideIcons.activity,
-      a?.color ?? C.purple,
       loc?.workoutAfterActivity(a?.displayName(c) ?? e.type) ??
           'After ${a?.name ?? e.type}',
       e.exceedsMdc

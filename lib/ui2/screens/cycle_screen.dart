@@ -462,8 +462,6 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
         Surface(
           pad: const EdgeInsets.symmetric(horizontal: S.x4),
           child: MetricRow(
-            LucideIcons.circleDot,
-            C.pink,
             l?.cycleWhatAppliesToYou ?? 'What applies to you',
             // The answer is a sentence, so it goes on the sub line, which wraps.
             '',

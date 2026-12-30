@@ -483,10 +483,6 @@ class _DayStepsDetailState extends DetailState<DayStepsDetail, DayStepsData> {
         children: [
           for (final s in mergeAdjacent(d.spans))
             MetricRow(
-              // The device is the icon and the colour, and it is said in words
-              // on the line below — the same three channels the chart uses.
-              s.fromBand ? LucideIcons.watch : LucideIcons.smartphone,
-              s.fromBand ? C.green : C.blue,
               '${clockOfTs(s.startTs)} – ${clockOfTs(s.endTs)}',
               // No `steps` unit on the row. A clock range is already a long
               // name, and at 3× text the unit pushed the measurement out of

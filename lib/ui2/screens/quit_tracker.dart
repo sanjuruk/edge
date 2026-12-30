@@ -223,7 +223,7 @@ class _QuitTrackerState extends DetailState<QuitTracker, QuitNights> {
         ),
         const SizedBox(height: S.x4),
         Surface(
-          child: MetricRow(LucideIcons.calendarDays, C.domMind,
+          child: MetricRow(
               l?.quitDateLabel ?? 'Quit date', _dateText(l, _picked ?? _today),
               status: '', onTap: _pickDate),
         ),
@@ -295,8 +295,6 @@ class _QuitTrackerState extends DetailState<QuitTracker, QuitNights> {
       final diff = before == null || now == null ? null : now - before;
       final sign = diff == null || diff == 0 ? '' : (diff < 0 ? '−' : '+');
       return MetricRow(
-        icon,
-        color,
         name,
         diff == null ? '' : '$sign${amount(diff.abs())}',
         unit: diff == null ? '' : unit,

@@ -64,7 +64,7 @@ void main() {
     final sem = t.ensureSemantics();
     await _show(
         t,
-        MetricRow(LucideIcons.heart, C.red, 'HRV', '64',
+        MetricRow('HRV', '64',
             unit: 'ms', sub: 'last night', onTap: () {}));
     expect(t.getSemantics(find.byType(MetricRow)).label,
         'HRV, 64 ms, last night');

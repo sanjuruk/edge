@@ -45,7 +45,7 @@ const _metrics = <(String, String)>[
 /// The one row on Trends that opens the chart.
 Widget customChartEntry(BuildContext c) {
   final l = AppLocalizations.of(c);
-  return MetricRow(LucideIcons.chartSpline, C.blue,
+  return MetricRow(
       l?.customChartTitle ?? 'Compare two metrics', '',
       sub: l?.customChartEntrySub ?? 'Put any two on one chart',
       onTap: () => go(c, const CustomChartScreen()));
