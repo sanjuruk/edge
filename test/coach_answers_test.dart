@@ -135,8 +135,9 @@ void main() {
   }
 
   test('figures that nothing supplied are sent back once', () async {
+    // 45, not 30: the prompt holds today's date, so its day number is known.
     final items = await ask(engine((n) async => switch (n) {
-          1 => _say('You slept 7 hours and 30 minutes.'),
+          1 => _say('You slept 7 hours and 45 minutes.'),
           2 => _say(null, tool: true),
           _ => _say('You slept well.'),
         }));
@@ -144,7 +145,7 @@ void main() {
     expect((sent[1]['messages'] as List).last,
         {'role': 'user', 'content': kCoachReadFirst});
     // Neither the made-up answer nor the nudge stays in the chat.
-    expect(jsonEncode(sent[2]), isNot(contains('30 minutes')));
+    expect(jsonEncode(sent[2]), isNot(contains('45 minutes')));
     expect(jsonEncode(sent[2]), isNot(contains(kCoachReadFirst)));
     expect(items.where((i) => i.kind == CoachItemKind.assistant).map((i) => i.text),
         ['You slept well.']);
