@@ -37,6 +37,7 @@ import '../../l10n/date_text.dart';
 // only three of them and they are read together.
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:io' show File;
 import 'dart:ui' as ui show TextDirection;
 
@@ -114,6 +115,11 @@ import 'sleep_live_tap.dart' show SleepLiveTap;
 
 /// Page padding. The bottom inset clears the shell's floating nav.
 const pad = EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x16 + S.x8);
+
+/// [base] for a tab's own list, whose end clears the glass bar it scrolls
+/// under. Under a solid bar the inset is zero and this is [base].
+EdgeInsets tabPad(BuildContext c, [EdgeInsets base = pad]) => base.copyWith(
+    bottom: math.max(base.bottom, MediaQuery.paddingOf(c).bottom + S.x6));
 
 /// Push a detail screen. Every drill-down in ui2 goes through here.
 ///
@@ -3379,7 +3385,7 @@ class _HomeScreenState extends State<HomeScreen>
     final g = _greeting(widget.hour ?? DateTime.now().hour, l);
 
     if (d == null) {
-      return _refreshable(ListView(padding: pad, children: [
+      return _refreshable(ListView(padding: tabPad(c), children: [
         // Shown here TOO: a first run, a failed read and a sync in flight are
         // exactly when "how far are we?" is worth answering. No day on screen
         // means no `todayId`, so the line renders its dated form.
@@ -3466,7 +3472,7 @@ class _HomeScreenState extends State<HomeScreen>
     final rebuilt = dbRebuiltCard(rebuild, l,
         rebuild == null ? null : () => unawaited(shareRebuiltDb(c, rebuild)));
 
-    return _refreshable(ListView(padding: pad, children: [
+    return _refreshable(ListView(padding: tabPad(c), children: [
       _header(
           c,
           g,

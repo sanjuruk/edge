@@ -760,7 +760,10 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
     // SELECT, not watch: a bool that flips twice a workout, not the ~1 Hz
     // AppState tick.
     final live = context.select<AppState, bool>((a) => a.activeWorkout != null);
+    final guiding = context
+        .select<GuideRunner?, bool>((g) => g?.activeRun != null);
     return PendingReview(ActivityKind.workout, (context, n) => AppShell(
+      glass: GlassBar.available && !guiding,
       waiting: {if (n > 0) ShellDomain.activity: reviewText(context, n)},
       initial: _domain,
       selection: _selection,

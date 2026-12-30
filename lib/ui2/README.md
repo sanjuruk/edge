@@ -459,10 +459,11 @@ title instead of truncating it.
 ```dart
 AppShell({required Widget Function(BuildContext, ShellDomain) builder,
           ShellDomain initial = ShellDomain.today,
-          void Function(ShellDomain)? onSelect})
+          void Function(ShellDomain)? onSelect,
+          bool glass = false})   // the iPhone's own bar, iOS 26 and later
 
 enum ShellDomain { today, sleep, activity, health }
-  // .label · .icon · .accent
+  // .label · .icon · .symbol, the SF Symbol of the glass bar
 ```
 
 Tabs build lazily and are kept alive after first visit. **There is no fifth
