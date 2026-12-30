@@ -1474,13 +1474,13 @@ class _Verdict extends StatelessWidget {
       final t = Text(text,
           key: key,
           maxLines: big ? null : 1,
-          style: style ?? F.t1.copyWith(color: p.ink));
+          style: style ?? F.t2.copyWith(color: p.ink));
       return big
           ? t
           // The line keeps its height whatever it says.
           : SizedBox(
               height: MediaQuery.textScalerOf(c)
-                  .scale(F.t1.fontSize! * F.t1.height!),
+                  .scale(F.t2.fontSize! * F.t2.height!),
               child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,

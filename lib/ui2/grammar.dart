@@ -3088,16 +3088,14 @@ class TabHeader extends StatelessWidget {
       this.still = false,
       this.short});
 
-  /// The title in [lines] of [width]: whole if it can be at [F.head] or above,
-  /// else [short]. One line shrinks to fit; two step down with no word broken.
+  /// The title in [lines] of [width]: whole if it fits, else [short]. What still
+  /// does not fit shrinks.
   Widget _heldTitle(BuildContext c, double width, int lines) {
     final ink = P.of(c).ink;
     if (lines > 1) {
       for (final text in [title, ?short]) {
-        for (final style in const [F.t1, F.t2, F.head]) {
-          if (textFits(c, text, style, width, lines: lines)) {
-            return Text(text, maxLines: lines, style: style.copyWith(color: ink));
-          }
+        if (textFits(c, text, F.head, width, lines: lines)) {
+          return Text(text, maxLines: lines, style: F.head.copyWith(color: ink));
         }
       }
     }
@@ -3106,7 +3104,7 @@ class TabHeader extends StatelessWidget {
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
         child: Text(whole ? title : short ?? title,
-            maxLines: 1, style: F.t1.copyWith(color: ink)));
+            maxLines: 1, style: F.head.copyWith(color: ink)));
   }
 
   /// The day under a held title: always one line.
@@ -3134,9 +3132,9 @@ class TabHeader extends StatelessWidget {
             child: held == null
                 ? Text(title,
                     maxLines: big ? null : 1,
-                    style: F.t1.copyWith(color: p.ink))
+                    style: F.head.copyWith(color: p.ink))
                 : SizedBox(
-                    height: _lineOf(c, F.t1) * lines,
+                    height: _lineOf(c, F.head) * lines,
                     child: Align(
                       alignment: AlignmentDirectional.bottomStart,
                       child: _heldTitle(c, held, lines),
