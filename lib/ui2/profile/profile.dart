@@ -44,6 +44,7 @@ import 'settings.dart';
 /// One row in a settings list. Shared by all three profile screens.
 class SetRow extends StatelessWidget {
   final IconData? icon;
+  /// Not drawn: rows are in ink. The callers drop it as their screens move.
   final Color color;
   final String title, sub, value;
   final bool danger, chevron;
@@ -99,7 +100,8 @@ class SetRow extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final accent = danger ? C.red : color;
+    // Ink, not a color per row: color in this app is for the data.
+    final tint = danger ? p.on(C.red) : p.ink2;
     final large = bigText(c);
     final style = F.cap.copyWith(
         color: p.ink3, fontWeight: large ? FontWeight.w600 : null);
@@ -112,18 +114,15 @@ class SetRow extends StatelessWidget {
       semanticLabel: external
           ? '$label. ${AppLocalizations.of(c)?.rowOpensOutsideApp ?? 'Opens outside the app'}'
           : label,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: S.x3),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(vertical: S.x2),
         child: Row(children: [
-          Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration:
-                BoxDecoration(color: p.wash(accent), borderRadius: R.rSm),
+          SizedBox(
+            width: 20,
             child: glyph != null
-                ? glyph!(p.on(accent))
-                : Icon(icon, size: 16, color: p.on(accent)),
+                ? glyph!(tint)
+                : Icon(icon, size: 20, color: tint),
           ),
           const SizedBox(width: S.x3),
           Expanded(
@@ -132,8 +131,9 @@ class SetRow extends StatelessWidget {
               // The row's label already says the title and the line under it.
               ExcludeSemantics(
                 child: Text(title,
-                    style:
-                        F.body.copyWith(color: danger ? p.on(C.red) : p.ink)),
+                    style: F.body.copyWith(
+                        color: danger ? p.on(C.red) : p.ink,
+                        fontWeight: FontWeight.w600)),
               ),
               if (value.isNotEmpty && toggle == null && large) rendered,
               if (sub.isNotEmpty)
@@ -180,9 +180,8 @@ class SetRow extends StatelessWidget {
   }
 }
 
-/// The app's on/off switch: a pill with a sliding knob, green when on. Purely
-/// visual — the row's own [Pressable] carries the tap, so this takes no
-/// `onTap`. Same look as the inline toggles on the workout-setup screen.
+/// The phone's own on/off switch. Purely visual: the row's own [Pressable]
+/// carries the tap, so this takes no `onTap`.
 class OnOffSwitch extends StatelessWidget {
   const OnOffSwitch({super.key, required this.on, this.enabled = true});
   final bool on;
@@ -192,58 +191,44 @@ class OnOffSwitch extends StatelessWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    return Semantics(
-      toggled: on,
-      enabled: enabled,
-      child: AnimatedContainer(
-        duration: motion(c, Motion.base),
-        width: 44,
-        height: 26,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: on ? p.fill(C.green) : p.track,
-          borderRadius: R.rPill,
-          // Off, the track (a light grey) and the white knob can wash out in
-          // the light theme; an outline keeps the switch legible when off.
-          border: on ? null : Border.all(color: p.ink3),
-        ),
-        child: AnimatedAlign(
-          duration: motion(c, Motion.base),
-          alignment: on ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              color: p.inkOnFill,
-              shape: BoxShape.circle,
-              // And outline the knob too, so a white knob on a near-white track
-              // still reads as a knob when off.
-              border: on ? null : Border.all(color: p.ink3),
+  Widget build(BuildContext c) => Semantics(
+        toggled: on,
+        enabled: enabled,
+        child: ExcludeSemantics(
+          child: ExcludeFocus(
+            child: IgnorePointer(
+              // Not every page that shows one stands on a Material.
+              child: Material(
+                type: MaterialType.transparency,
+                child: Switch.adaptive(
+                  value: on,
+                  // Enabled in looks only; no tap gets here.
+                  onChanged: (_) {},
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }
 
-/// A titled card of [SetRow]s, hairline-separated.
-Widget settingsGroup(BuildContext c, String title, List<Widget> rows) {
+/// A titled card of [SetRow]s, hairline-separated. No [title] on a page whose
+/// own name already says it.
+Widget settingsGroup(BuildContext c, String? title, List<Widget> rows) {
   final p = P.of(c);
-  return Section(
-    title,
-    Surface(
-      pad: const EdgeInsets.symmetric(horizontal: S.x4),
-      child: Column(children: [
-        for (var i = 0; i < rows.length; i++) ...[
-          rows[i],
-          if (i < rows.length - 1) Divider(color: p.line, height: 1),
-        ],
-      ]),
-    ),
+  final card = Surface(
+    pad: const EdgeInsets.symmetric(horizontal: S.x4),
+    child: Column(children: [
+      for (var i = 0; i < rows.length; i++) ...[
+        rows[i],
+        if (i < rows.length - 1) Divider(color: p.line, height: 1),
+      ],
+    ]),
   );
+  return title == null
+      ? Padding(padding: const EdgeInsets.only(top: S.x3), child: card)
+      : Section(title, card);
 }
 
 /// Push a screen, keeping the enclosing domain accent. Returns when it pops,
