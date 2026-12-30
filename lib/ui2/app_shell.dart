@@ -1,12 +1,11 @@
-// The four-tab shell.
+// The three-tab shell.
 //
-// Today · Sleep · Activity · Health. Stable: the contents personalise, the
-// mental map does not. The bar has no colour of its own: colour belongs to the
-// data. On iOS 26 and later it is the system's glass bar with the page
-// scrolling under it, elsewhere a solid one. Profile is not a tab; every tab's
-// header carries the avatar into it.
+// Today · Activity · Health. Sleep is a ring on Today, and opens from it.
+// Stable: the contents personalise, the mental map does not. The bar has no
+// color of its own: color belongs to the data. On iOS 26 and later it is the
+// system's glass bar with the page scrolling under it, elsewhere a solid one. Profile is not a tab; every tab's header carries the avatar into it.
 //
-// There is no fifth tab, and the type system is what says so — [ShellDomain]
+// There is no fourth tab, and the type system is what says so — [ShellDomain]
 // is a closed enum and [AppShell] takes a builder keyed by it, so "just add a
 // tab for X" is a change to this file with a reviewer attached, not something
 // a screen can do on its own. Anything that feels like another destination is
@@ -20,12 +19,11 @@ import 'glass_bar.dart';
 import 'grammar.dart';
 import 'theme.dart';
 
-/// The four primary destinations, in bar order.
+/// The three primary destinations, in bar order.
 enum ShellDomain {
   today('Today', LucideIcons.house, 'house'),
-  sleep('Sleep', LucideIcons.moon, 'moon'),
   activity('Activity', LucideIcons.dumbbell, 'dumbbell'),
-  health('Health', LucideIcons.heartPulse, 'heart');
+  health('Health', LucideIcons.heart, 'heart');
 
   const ShellDomain(this.label, this.icon, this.symbol);
 
@@ -41,7 +39,6 @@ enum ShellDomain {
     final l = AppLocalizations.of(c);
     return switch (this) {
           ShellDomain.today => l?.tabToday,
-          ShellDomain.sleep => l?.tabSleep,
           ShellDomain.activity => l?.tabActivity,
           ShellDomain.health => l?.tabHealth,
         } ??
@@ -105,8 +102,11 @@ class _AppShellState extends State<AppShell> {
     if (widget.initial != ShellDomain.today) ShellDomain.today,
   ];
 
-  // One primary scroll controller per tab, so a re-tap can scroll that tab up.
-  final _scroll = {for (final d in ShellDomain.values) d: ScrollController()};
+  /// One per tab: they are all alive at once, and the route's own controller
+  /// would move every one of them.
+  late final Map<ShellDomain, ScrollController> _scroll = {
+    for (final d in ShellDomain.values) d: ScrollController(),
+  };
 
   @override
   void initState() {
@@ -177,16 +177,27 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _tap(ShellDomain d) {
-    final s = _scroll[d]!;
-    if (d == _current && s.hasClients) {
-      final duration = motion(context, Motion.base);
-      if (duration == Duration.zero) {
-        s.jumpTo(0);
-      } else {
-        s.animateTo(0, duration: duration, curve: Curves.easeOut);
-      }
+    if (d != _current) {
+      tick();
+    } else {
+      _toTop(d);
     }
     _select(d);
+  }
+
+  /// A tap on the tab already on screen goes back to its top, as both systems'
+  /// own apps do.
+  void _toTop(ShellDomain d) {
+    final s = _scroll[d]!;
+    for (final at in s.positions) {
+      if (at.pixels <= at.minScrollExtent) continue;
+      if (Motion.enabled(context)) {
+        at.animateTo(at.minScrollExtent,
+            duration: Motion.toTop, curve: Curves.easeOutCubic);
+      } else {
+        at.jumpTo(at.minScrollExtent);
+      }
+    }
   }
 
   void _back() {
@@ -206,13 +217,14 @@ class _AppShellState extends State<AppShell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      // The iOS status bar tap scrolls whatever the Scaffold finds here.
+      // Also above the Scaffold, which is what answers a tap on the iPhone's
+      // status bar: the tab on screen goes to its top, not the hidden ones.
       child: PrimaryScrollController(
         controller: _scroll[_current]!,
         child: Scaffold(
         backgroundColor: p.bg,
         // The glass needs the page under it. The body's bottom padding is then
-        // the bar's height, which [tabPad] adds to a list.
+        // the bar's height, which [tabPad] adds to each tab's list.
         extendBody: widget.glass,
         body: SafeArea(
           bottom: false,
@@ -228,7 +240,10 @@ class _AppShellState extends State<AppShell> {
                       if (_built.contains(d))
                         PrimaryScrollController(
                           controller: _scroll[d]!,
-                          child: widget.builder(c, d),
+                          // Every platform, not only the phones' default set.
+                          automaticallyInheritForPlatforms:
+                              TargetPlatform.values.toSet(),
+                          child: Builder(builder: (c) => widget.builder(c, d)),
                         )
                       else
                         const SizedBox.shrink(),
@@ -261,8 +276,7 @@ class _AppShellState extends State<AppShell> {
           else
             _TabBar(current: _current, onTap: _tap, waiting: widget.waiting),
         ]),
-        ),
-      ),
+      )),
     );
   }
 }
@@ -349,7 +363,8 @@ class _Tab extends StatelessWidget {
               ]),
             ),
               const SizedBox(height: 3),
-              // Shrinks rather than splitting one long word across two lines.
+              // A third of the bar is all a name has: at the largest text
+              // sizes it shrinks to fit rather than breaking mid-word.
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(

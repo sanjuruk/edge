@@ -1,26 +1,25 @@
-// The Sleep tab.
+// Sleep, opened from the sleep ring on Today.
 //
-// Sleep used to be spread over the Home ring, a Health row that opened a
-// generic chart, Wellness's "Recovery" sub-tab (need, debt, bedtime), Health's
-// Body clock and the alarm in Settings. This tab is the Sleep screen itself,
-// with those pieces under the night. The screens are the same ones; only
-// where they live changed.
+// The night itself, then what goes with it: tonight's plan, the body clock and
+// the alarm. Every way into sleep (the ring, a notification, a widget, a
+// chart's past day) opens this one screen.
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../ui2.dart';
 import '../guides/help_entry.dart';
 import 'circadian_detail.dart';
-import 'home_screen.dart' show tabPad;
+import '../ui2.dart';
 import 'metric_detail.dart' show detailLinkRow;
 import 'sleep_detail.dart';
 import 'wellness_screen.dart';
 import '../../state/vitals_only.dart';
 
-class SleepTab extends StatelessWidget {
-  const SleepTab({super.key});
+class SleepScreen extends StatelessWidget {
+  /// The night to open. Null is last night.
+  final String? day;
+  const SleepScreen({super.key, this.day});
 
   @override
   Widget build(BuildContext c) {
@@ -31,13 +30,13 @@ class SleepTab extends StatelessWidget {
     return ListenableBuilder(
       listenable: VitalsOnlyMode.instance,
       builder: (c, _) => SleepDetail(
-      embedded: true,
+      day: day,
       todayFooter: [
         if (!VitalsOnlyMode.instance.on)
-        Section(
-          l?.sleepTabPlanTitle ?? 'Your sleep plan',
-          const WellnessScreen(sleepPlanOnly: true),
-        ),
+          Section(
+            l?.sleepTabPlanTitle ?? 'Your sleep plan',
+            const WellnessScreen(sleepPlanOnly: true),
+          ),
       ],
       footer: [
         const SizedBox(height: S.x5),
@@ -49,13 +48,7 @@ class SleepTab extends StatelessWidget {
                 'Natural bedtime, weekend shift and schedule consistency',
             () => Navigator.of(c).push(MaterialPageRoute<void>(
                 builder: (_) => const CircadianDetail()))),
-        Padding(
-          // What the glass bar needs beyond the room this list ends with.
-          padding: EdgeInsets.only(
-              bottom: tabPad(c, const EdgeInsets.only(bottom: S.x16)).bottom -
-                  S.x16),
-          child: const HelpEntry(topic: GuideTopic.sleep),
-        ),
+        const HelpEntry(topic: GuideTopic.sleep),
       ],
     ),
     );

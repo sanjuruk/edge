@@ -27,7 +27,7 @@ class _M0Shell { final nav = GlobalKey<NavigatorState>(); final routes = GuideRo
         ShellDomain.health => Column(children: [Pressable(key: _m0OnHealth, onTap: () {}, child: const Text('Only on Health'))]),
         _ => const SizedBox.shrink(), }), ))); await t.pump(); if (parkHealth) {
       // Visit Health so its screen stays mounted (parked) under the IndexedStack, then come back.
-      await t.tap(_m0Tab(3)); await t.pump(const Duration(milliseconds: 300)); await t.tap(_m0Tab(2)); await t.pump(const Duration(milliseconds: 300)); }
+      await t.tap(_m0Tab(2)); await t.pump(const Duration(milliseconds: 300)); await t.tap(_m0Tab(1)); await t.pump(const Duration(milliseconds: 300)); }
     final guide = Guide(id: 't2', title: fnText((_) => 'Tier 2'), start: GuideStart.activity,
       variants: [GuideVariant(steps: [GuideStep(id: 'step', target: target, anchor: GuideTarget.key(_m0Anchor),
         action: action, caption: fnText((_) => 'Tap the thing.'))])]); run = GuideRun(guide: guide, variant: guide.variants.single);
@@ -56,10 +56,10 @@ class _M0Shell { final nav = GlobalKey<NavigatorState>(); final routes = GuideRo
       final shell = _M0Shell(); await shell.pump(t, target: GuideTarget.key(_m0OnHealth), parkHealth: true);
       final overlay = t.state<LiveGuideOverlayState>(find.byType(LiveGuideOverlay)); expect(shell.run.state, isA<GuideAtStep>());
       expect(overlay.targetRect, isNull, reason: 'the target is not on this tab'); final outline = liveGuideFocus; expect(outline, findsOneWidget); final ring = t.getRect(outline);
-      final health = t.getRect(_m0Tab(3)), current = t.getRect(_m0Tab(2)); expect(ring.contains(health.center), isTrue, reason: 'the outline is on the Health tab');
+      final health = t.getRect(_m0Tab(2)), current = t.getRect(_m0Tab(1)); expect(ring.contains(health.center), isTrue, reason: 'the outline is on the Health tab');
       expect(ring.contains(current.center), isFalse, reason: 'never the tab the user is on');
       expect((ring.center - health.center).distance, lessThan((ring.center - current.center).distance)); expect(find.byKey(LiveGuideOverlay.tapPillKey), findsOneWidget);
-      final label = t.widget<Pressable>(find.descendant(of: _m0Tab(3), matching: find.byType(Pressable))).semanticLabel!;
+      final label = t.widget<Pressable>(find.descendant(of: _m0Tab(2), matching: find.byType(Pressable))).semanticLabel!;
       expect(find.bySemanticsLabel('Guide: open the $label tab'), findsOneWidget); } finally { semantics.dispose(); } }); }
 // Tier 2 review fix F2 (r2-review-opus-tier2.md): a page drag handed off from skeleton ink.
 const _m1Control = ValueKey('t2-control'); void _tests1() {

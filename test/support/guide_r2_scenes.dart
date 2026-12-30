@@ -9,6 +9,7 @@ import 'package:openstrap_edge/ui2/guides/guide.dart'; import 'package:openstrap
 import 'package:openstrap_edge/ui2/guides/guide_run.dart'; import 'package:openstrap_edge/ui2/guides/guide_runner.dart';
 import 'package:openstrap_edge/ui2/guides/guide_target.dart'; import 'package:openstrap_edge/ui2/guides/live_guide_overlay.dart';
 import 'package:openstrap_edge/ui2/profile/alarm.dart'; import 'package:openstrap_edge/ui2/screens/log_workout.dart'; import 'package:openstrap_edge/ui2/screens/naps.dart';
+import 'package:openstrap_edge/ui2/screens/sleep_screen.dart' show SleepScreen;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'; import 'package:openstrap_edge/coach/coach_config.dart';
 import 'package:openstrap_edge/ui2/profile/profile.dart';
 import 'package:openstrap_edge/ui2/screens/coach.dart' show CoachSetup; import 'package:path/path.dart' as p; import 'package:sqflite_common_ffi/sqflite_ffi.dart'; import 'live_guide_harness.dart';
@@ -74,8 +75,7 @@ Future<R2Mounted> pumpR2Scene(WidgetTester t, R2Scene scene, {Size size = r2Size
     if (scene.history) { await settleLiveGuide(t, frames: 12);
       await t.tap(find.text(r2Locale.workoutTabHistory)); } final mounted = R2Mounted(app, run, null);
     addTearDown(() { mounted.removeOverlay(); run.dispose(); }); return mounted; }
-  final index = [GuideStart.today, GuideStart.sleep, GuideStart.activity, GuideStart.health, GuideStart.settings].indexOf(guide.start);
-  await t.tap(r2Tab(index)); await settleLiveGuide(t); if (scene.page != null) {
+  await r2GoToStart(t, app, guide.start); if (scene.page != null) {
     // Pin the review's pending data at entry: unrelated remembered moment follow-ups must not select another day in this activity-only fixture.
     final page = scene.page!();
     app.navigator.push(MaterialPageRoute<void>(builder: (_) => page)); await settleLiveGuide(t);
@@ -91,6 +91,15 @@ Future<R2Mounted> pumpR2Scene(WidgetTester t, R2Scene scene, {Size size = r2Size
   if (scene.priorTaps > 0) { await settleLiveGuide(t); expect(run.currentStep?.id, scene.step, reason: '${scene.id}: the earlier taps reach the step'); }
   final initial = run.variant.steps.firstWhere((s) => s.id == scene.step).target .resolve(app.runner.routes.page!, r2Locale);
   final mounted = R2Mounted(app, run, entry, initialTarget: initial); addTearDown(() { mounted.removeOverlay(); run.dispose(); }); return mounted; }
+/// Takes the app to where a guide starts, without a run: a tab, or the pushed Sleep screen.
+Future<void> r2GoToStart(WidgetTester t, LiveGuideApp app, GuideStart start) async {
+  if (start == GuideStart.sleep) {
+    app.navigator.push(MaterialPageRoute<void>(builder: (_) => const SleepScreen()));
+  } else {
+    await t.tap(r2Tab([GuideStart.today, GuideStart.activity, GuideStart.health].indexOf(start)));
+  }
+  await settleLiveGuide(t);
+}
 Future<void> disposeR2(WidgetTester t, R2Mounted mounted) async { mounted.removeOverlay();
   await settleLiveGuide(t); // reads a tap started finish before the page goes
   await t.pumpWidget(const SizedBox()); mounted.app.dispose(); await t.pump(); }

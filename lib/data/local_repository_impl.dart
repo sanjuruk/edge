@@ -534,7 +534,7 @@ class LocalRepositoryImpl extends LocalRepository {
     // run an hour past its wake (#448), and that is the right call for
     // READINESS: mid-drain the stager closes the window wherever the sync
     // stopped, so a partial night's score is not this morning's. Sleep is a
-    // different question. The Sleep tab reads that same stored row with no
+    // different question. The Sleep screen reads that same stored row with no
     // gate at all, so Home was the one surface saying "still being worked out"
     // for an hour after waking — or twelve, when the band stopped at wake.
     //
@@ -1134,7 +1134,7 @@ class LocalRepositoryImpl extends LocalRepository {
       ),
       'resp': _respObj(b),
       // 'spo2' (oxygen dips) moved to _daySleep()/getDaySleep — it's an
-      // overnight signal, grouped with the Sleep tab's nocturnal numbers now,
+      // overnight signal, grouped with the Sleep screen's nocturnal numbers now,
       // not shown on the Heart tab anymore.
       // Illness watch (CUSUM/NightSignal) — carries `note` (need_baseline) while
       // baseline is short, so the card can say "Need N more nights".

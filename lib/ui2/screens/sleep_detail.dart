@@ -39,7 +39,6 @@ import '../../models/activity_suggestion.dart' show ActivityKind;
 import '../../models/metric.dart';
 import '../profile/alarm.dart' show alarmDoor;
 import '../profile/devices.dart' show DeviceFilter;
-import '../profile/profile.dart' show ProfileAvatar;
 import '../ui2.dart';
 import 'coach.dart' show AskCoachRow;
 import 'detected_activities.dart' show PendingReview, reviewText;
@@ -575,7 +574,7 @@ num? sleepScrubTempSmoothed(Object? timeline, int t,
   return n.isOdd ? vals[n ~/ 2] : (vals[n ~/ 2 - 1] + vals[n ~/ 2]) / 2;
 }
 
-/// When tonight matters more than last night: the Sleep tab leads with it.
+/// When tonight matters more than last night: the Sleep screen leads with it.
 bool isEvening(DateTime now) => now.hour >= 19 || now.hour < 4;
 
 class SleepDetail extends StatefulWidget {
@@ -585,10 +584,7 @@ class SleepDetail extends StatefulWidget {
   /// passed before this existed and what the stepper starts from.
   final String? day;
 
-  /// The Sleep tab's root rather than a pushed screen: a tab header with the
-  /// profile avatar instead of a back arrow, pull to re-read, and [footer]
-  /// (alarm and body clock) under the night.
-  final bool embedded;
+  /// What goes under the night: the body clock and the guide.
   final List<Widget> footer;
 
   /// Rendered above [footer], and only while the night on screen is the
@@ -600,7 +596,6 @@ class SleepDetail extends StatefulWidget {
       {super.key,
       this.data,
       this.day,
-      this.embedded = false,
       this.footer = const [],
       this.todayFooter = const [],
   });
@@ -613,10 +608,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   /// Once on top, tonight stays there for this visit.
   bool _tonightOnTop = false;
 
-  /// A pushed copy lives for one look. The tab is kept alive by the shell, so
-  /// it has to re-read when a sync or a derive lands.
+  /// The morning sync often lands while this screen is open, so it re-reads
+  /// when a sync or a derive does.
   @override
-  bool get revisionReloads => widget.embedded && widget.data == null;
+  bool get revisionReloads => widget.data == null;
 
   @override
   void reload() => _model.refresh(LoadCause.background);
@@ -663,18 +658,17 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       {String sub = '',
   }) {
     final nav = _model.dates;
+    final day = _day ?? nav.latestDay ?? nav.day;
     final content = <Widget>[
-      ...dayNavRow(_day ?? nav.latestDay ?? nav.day, nav.days, _goDay),
+      ...dayNavRow(day, nav.days, _goDay),
       ReadingActions(
         failed: _failed ||
             _model.section(SleepSection.observation) is SectionFailed,
-        showBack: _day != null,
+        // The day bar above carries the way back.
+        showBack: false,
         accent: C.domSleep,
         backLabel: AppLocalizations.of(c)?.homeBackToToday ?? 'Back to today',
-        onBack: () {
-          final latest = nav.latestDay;
-          if (latest != null) _goDay(latest);
-        },
+        onBack: () {},
         onRetry: () => _model.refresh(LoadCause.retry),
       ),
       ...body,
@@ -682,35 +676,15 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     Widget status(Widget child) => LoadingStatus(pending: _model.loading, failed: _failed,
       query: _model.request, userInitiated: _model.cause.requested, label: title, child: child,
     );
-    if (!widget.embedded) {
-      return status(detailScaffold(c, title, content, sub: sub));
-    }
-    final p = P.of(c);
-    return status(RefreshIndicator(
-      onRefresh: () => _model.refresh(LoadCause.pullToRefresh),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(S.x4, S.x4, S.x4, S.x16),
-        children: [
-          ScreenTitle(title,
-              trailing: const ProfileAvatar(accent: C.domSleep),
-            ),
-          if (sub.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(left: S.x1, bottom: S.x2),
-              child: Text(sub, style: F.over.copyWith(color: p.ink3)),
-            ),
-          ...content,
-          if (!_failed && (Shown.data<SleepData>(c, SleepSection.night)?.isLatestNight ?? _day == null))
-            Slow(section: SleepSection.night, child: Fast(child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: widget.todayFooter,
-            ))),
-          for (final item in widget.footer) Fast(child: item),
-        ],
-      ),
-    ),
-    );
+    return status(detailScaffold(c, title, [
+      ...content,
+      if (!_failed && (Shown.data<SleepData>(c, SleepSection.night)?.isLatestNight ?? _day == null))
+        Slow(section: SleepSection.night, child: Fast(child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: widget.todayFooter,
+        ))),
+      for (final item in widget.footer) Fast(child: item),
+    ], sub: sub, onRefresh: () => _model.refresh(LoadCause.pullToRefresh)));
   }
 
   Widget _values(Widget child) => Slow(section: SleepSection.night, child: child);

@@ -90,7 +90,7 @@ class GuideDestination {
 /// unknown routes return through its Back control, never a forced pop.
 const guideNavigationTree = <GuideNode, GuideDestination>{
   GuideNode.today: GuideDestination(null, ['HomeScreen']),
-  GuideNode.sleep: GuideDestination(null, ['SleepTab', 'SleepDetail']),
+  GuideNode.sleep: GuideDestination(GuideNode.today, ['SleepScreen', 'SleepDetail']),
   GuideNode.activity: GuideDestination(null, ['WorkoutScreen']),
   GuideNode.activityOverview: GuideDestination(GuideNode.activity),
   GuideNode.activityHistory: GuideDestination(GuideNode.activity),
@@ -315,7 +315,6 @@ class GuideNavigation {
           e.findAncestorWidgetOfExactType<AppShell>() != null) {
         found = [
           GuideNode.today,
-          GuideNode.sleep,
           GuideNode.activity,
           GuideNode.health,
           GuideNode.settings,
@@ -357,10 +356,9 @@ class GuideNavigation {
 
   static int? tabIndex(GuideNode node) => switch (tabOf(node)) {
     GuideNode.today => 0,
-    GuideNode.sleep => 1,
-    GuideNode.activity => 2,
-    GuideNode.health => 3,
-    GuideNode.settings => 4,
+    GuideNode.activity => 1,
+    GuideNode.health => 2,
+    GuideNode.settings => 3,
     _ => null,
   };
   static int? subTabIndex(GuideNode node) => switch (node) {
@@ -384,6 +382,8 @@ class GuideNavigation {
       }
     }
     final label = switch (hop.node) {
+      GuideNode.sleep => ScreenLabel.homeRingSleep,
+      GuideNode.activityHistory => ScreenLabel.workoutTabHistory,
       GuideNode.dayStrain => ScreenLabel.homeRingStrain,
       GuideNode.zones => ScreenLabel.dayStrainHowSet,
       GuideNode.naps => ScreenLabel.sleepDetailEditNaps,

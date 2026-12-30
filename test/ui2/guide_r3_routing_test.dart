@@ -63,14 +63,14 @@ LiveGuideOverlayState _overlay(WidgetTester t) => t.state(find.byType(LiveGuideO
       await app.runner.start(r2Guide('log-past-workout'), band: null); await settleLiveGuide(t, frames: 18);
       final target = _overlay(t).targetRect!; await t.tapAt(target.intersect(t.getRect(find.byType(SubTabs))).center);
       await settleLiveGuide(t, frames: 18); expect(app.runner.activeRun!.currentStep!.id, 'log-past');
-      await t.tapAt(t.getRect(r2Tab(3)).center); await settleLiveGuide(t, frames: 18);
+      await t.tapAt(t.getRect(r2Tab(2)).center); await settleLiveGuide(t, frames: 18);
       expect(app.runner.activeRun!.state, isA<GuideOffPath>()); expect(find.text('1 tap back'), findsOneWidget);
-      expect(t.getRect(liveGuideFocus).contains(t.getRect(r2Tab(2)).center), isTrue); await t.tapAt(t.getRect(r2Tab(2)).center);
+      expect(t.getRect(liveGuideFocus).contains(t.getRect(r2Tab(1)).center), isTrue); await t.tapAt(t.getRect(r2Tab(1)).center);
       await settleLiveGuide(t, frames: 18); expect(app.runner.activeRun!.currentStep!.id, 'log-past'); } finally { app.runner.exit();
       await t.pumpWidget(const SizedBox()); app.dispose(); await t.pump(); } });
   // WHY: Activity keeps its sub-tab; a guide started while History is parked must not open off the path.
   testWidgets('start with History parked walks to Overview by itself', (t) async {
-    final app = await pumpLiveGuideApp(t); try { await t.tapAt(t.getRect(r2Tab(2)).center); await settleLiveGuide(t, frames: 18);
+    final app = await pumpLiveGuideApp(t); try { await t.tapAt(t.getRect(r2Tab(1)).center); await settleLiveGuide(t, frames: 18);
       final tabs = find.byType(SubTabs); final items = t.widget<SubTabs>(tabs).items;
       // History sits partly past the edge of the strip: tap the part on screen.
       await t.tapAt(t.getRect(find.descendant(of: tabs, matching: find.widgetWithText(Pressable, items[1])).first).intersect(t.getRect(tabs)).center); await settleLiveGuide(t, frames: 18);

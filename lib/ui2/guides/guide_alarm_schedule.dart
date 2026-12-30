@@ -1,6 +1,6 @@
 // GUIDE #2: set an alarm, or a different time each day.
 //
-//   Sleep tab, the "Tonight" card  ->  "Alarm"  ->  Alarm screen
+//   Sleep screen, the "Tonight" card  ->  "Alarm"  ->  Alarm screen
 //   "Alarms": tap "Add alarm" to pick time, recurring days or one-time date.
 //
 // Also: Profile -> Settings -> "The band" -> "Alarm" (footer 0).

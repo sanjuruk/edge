@@ -45,7 +45,7 @@ import '../profile/devices.dart'
         signalDisplayName,
         signalWinners,
         unanimousWinner;
-import 'sleep_detail.dart';
+import 'sleep_screen.dart';
 
 // ═══════════════════ the vocabulary ═══════════════════
 
@@ -728,7 +728,7 @@ Widget metricDayScreen(String key, String day) => switch (key) {
       'deep' ||
       'rem' ||
       'efficiency' =>
-        SleepDetail(day: day),
+        SleepScreen(day: day),
       'steps' => DayStepsDetail(day: day),
       _ => Investigate(key, day: day),
     };
@@ -2172,8 +2172,12 @@ class _StepGoalGaugeState extends State<_StepGoalGauge> {
 /// in one function is the reason the back affordance is in the same place on
 /// all of them.
 Widget detailScaffold(BuildContext c, String title, List<Widget> body,
-    {String sub = '', Widget? trailing}) {
+    {String sub = '', Widget? trailing, RefreshCallback? onRefresh}) {
   final p = P.of(c);
+  final list = ListView(
+      physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
+      padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x12)),
+      children: body);
   return Scaffold(
     backgroundColor: p.bg,
     body: SafeArea(
@@ -2187,9 +2191,9 @@ Widget detailScaffold(BuildContext c, String title, List<Widget> body,
               onBack: () => Navigator.of(c).maybePop()),
         ),
         Expanded(
-          child: ListView(
-              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x12)),
-              children: body),
+          child: onRefresh == null
+              ? list
+              : RefreshIndicator.adaptive(onRefresh: onRefresh, child: list),
         ),
       ]),
     ),

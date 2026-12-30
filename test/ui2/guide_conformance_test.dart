@@ -1,6 +1,6 @@
 // CONFORMANCE BATTERY: every shipped guide's steps resolve on their REAL screens in every shipped language.
 //
-// Live guides run on the user's own screens, so the battery mounts the real screen class (HomeScreen, DayStrainDetail, SleepTab, WorkoutScreen, ...) under
+// Live guides run on the user's own screens, so the battery mounts the real screen class (HomeScreen, DayStrainDetail, SleepScreen, WorkoutScreen, ...) under
 // the real app providers with the harness's fake repository (test/support/live_guide_harness.dart). There are no demo builders and no
 // `data:` seams: what the user would see is what is resolved.
 //
@@ -21,7 +21,7 @@ import 'package:openstrap_edge/ui2/activity/zones.dart' show ZonesDetail; import
 import 'package:openstrap_edge/ui2/guides/guide_catalogue.dart'; import 'package:openstrap_edge/ui2/guides/guide_target.dart';
 import 'package:openstrap_edge/ui2/profile/alarm.dart' show AlarmScreenView; import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/screens/log_workout.dart' show LogWorkout;
-import 'package:openstrap_edge/ui2/screens/sleep_tab.dart' show SleepTab; import 'package:path/path.dart' as p; import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:openstrap_edge/ui2/screens/sleep_screen.dart' show SleepScreen; import 'package:path/path.dart' as p; import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'; import '../support/guide_r2_scenes.dart' show coachPickProvider; import 'package:openstrap_edge/coach/coach_config.dart' show CoachConfig;
 import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileHome;
 import '../support/guide_search.dart'; import '../support/live_guide_harness.dart';
@@ -42,13 +42,13 @@ final List<_Scene> _scenes = [
   _Scene('heart-rate-zones', 'open-strain', HomeScreen, () => _tab(const HomeScreen()), (l) => l.homeRingStrain),
   _Scene('heart-rate-zones', 'open-zones', DayStrainDetail, () => const DayStrainDetail(), (l) => l.dayStrainHowSet),
   _Scene('heart-rate-zones', 'set-own-zones', ZonesDetail, () => const ZonesDetail(), (l) => l.activityZonesSetYourOwnLink),
-  _Scene('alarm-schedule', 'open-alarm', SleepTab, () => _tab(const SleepTab()), (l) => l.settingsAlarmRowTitle),
+  _Scene('alarm-schedule', 'open-alarm', SleepScreen, () => _tab(const SleepScreen()), (l) => l.settingsAlarmRowTitle),
   _Scene('alarm-schedule', 'add-alarm', AlarmScreenView, () => const AlarmScreenView(connected: true), (l) => l.alarmAdd),
-  _Scene('add-nap', 'open-naps', SleepTab, () => _tab(const SleepTab()), (l) => l.sleepDetailEditNaps),
+  _Scene('add-nap', 'open-naps', SleepScreen, () => _tab(const SleepScreen()), (l) => l.sleepDetailEditNaps),
   _Scene('add-nap', 'log-nap', NapsScreen, () => const NapsScreen(), (l) => l.napsLogANap),
   _Scene('remove-detected', 'open-detected', WorkoutScreen, () => _tab(const WorkoutScreen()), (l) => l.workoutLogPastFix),
   _Scene('remove-detected', 'discard', LogWorkout, () => const LogWorkout(), (l) => l.activityNotAWorkout),
-  _Scene('fix-sleep-times', 'change-times', SleepTab, () => _tab(const SleepTab()), (l) => l.sleepDetailSetTimesMyself),
+  _Scene('fix-sleep-times', 'change-times', SleepScreen, () => _tab(const SleepScreen()), (l) => l.sleepDetailSetTimesMyself),
   _Scene('delete-workout', 'open-history', WorkoutScreen, () => _tab(const WorkoutScreen()), (l) => l.workoutTabHistory),
   _Scene('delete-workout', 'delete-session', WorkoutScreen, () => _tab(const WorkoutScreen()), (l) => l.workoutDeleteSessionLabel, printed: false, prepare: _tapHistory),
   _Scene('start-workout', 'start-card', WorkoutScreen, () => _tab(const WorkoutScreen()), (l) => l.workoutStartSessionLabel),
