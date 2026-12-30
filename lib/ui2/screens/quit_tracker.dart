@@ -132,8 +132,8 @@ class _QuitTrackerState extends DetailState<QuitTracker, QuitNights> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await pickDate(
+      context,
       initialDate: DateTime.parse(_picked ?? _today),
       firstDate: DateTime(1950),
       lastDate: DateTime.parse(_today),

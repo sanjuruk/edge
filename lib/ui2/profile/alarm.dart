@@ -1100,20 +1100,19 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
     final initial = _onceDate.isBefore(today)
         ? today
         : (_onceDate.isAfter(lastDate) ? lastDate : _onceDate);
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await pickDate(
+      context,
       initialDate: initial,
       firstDate: today,
       lastDate: lastDate,
-      builder: (ctx, child) => Theme(
-        data: Theme.of(ctx).copyWith(
-          colorScheme: Theme.of(ctx).colorScheme.copyWith(
+      theme: (t) => t.copyWith(
+          colorScheme: t.colorScheme.copyWith(
                 primary: p.fill(C.domSleep),
                 onPrimary: p.inkOnFill,
                 surface: p.card,
                 onSurface: p.ink,
               ),
-          datePickerTheme: Theme.of(ctx).datePickerTheme.copyWith(
+          datePickerTheme: t.datePickerTheme.copyWith(
                 dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>(
                     (states) => states.contains(WidgetState.selected)
                         ? p.fill(C.domSleep)
@@ -1126,8 +1125,6 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                 confirmButtonStyle:
                     TextButton.styleFrom(foregroundColor: p.on(C.domSleep)),
               ),
-        ),
-        child: child!,
       ),
     );
     if (picked == null || !mounted) return;

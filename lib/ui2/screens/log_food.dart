@@ -300,8 +300,8 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await pickDate(
+      context,
       initialDate: DateTime.tryParse(_date) ?? now,
       firstDate: DateTime(2000),
       lastDate: now,
@@ -310,8 +310,8 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await pickTime(
+      context,
       initialTime: _time ?? TimeOfDay.now(),
     );
     if (picked != null && mounted) setState(() => _time = picked);

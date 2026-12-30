@@ -2122,8 +2122,8 @@ class NotificationSettingsView extends StatelessWidget {
   static String _hhmm(int minuteOfDay) => formatClockMinute(minuteOfDay);
 
   static Future<int?> _pickMinute(BuildContext c, int current) async {
-    final picked = await showTimePicker(
-      context: c,
+    final picked = await pickTime(
+      c,
       initialTime: TimeOfDay(hour: (current ~/ 60) % 24, minute: current % 60),
     );
     return picked == null ? null : picked.hour * 60 + picked.minute;
