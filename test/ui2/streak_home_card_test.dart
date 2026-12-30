@@ -1,4 +1,4 @@
-// The streak line is drawn from the workout list, not the load model, so
+// The awards line is drawn from the workout list, not the load model, so
 // it must declare itself Fast: under a ShownScope an unkeyed region asserts in
 // debug and the line loses its number.
 import 'package:flutter/material.dart';
@@ -20,12 +20,12 @@ String _d(int back) {
 }
 
 void main() {
-  testWidgets('the streak line shows its number under a ShownScope', (t) async {
+  testWidgets('the awards line shows its number under a ShownScope', (t) async {
     final data = buildStreak(
       minutesByDay: {for (var b = 0; b < 12; b++) _d(b): 30},
       workoutsByDay: {for (var b = 0; b < 12; b++) _d(b): 1},
       today: _d(0),
-      weekday: 1,
+      weekday: 2,
     );
     final source = _Source();
     addTearDown(source.dispose);
@@ -41,6 +41,6 @@ void main() {
       ),
     ));
     expect(t.takeException(), isNull);
-    expect(find.text('12 day streak'), findsOneWidget);
+    expect(find.text('2 workouts this week'), findsOneWidget);
   });
 }

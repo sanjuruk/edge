@@ -235,7 +235,7 @@ const _notComponents = {
   // shell and routing. The glass bar is the phone's own tab bar, which a test
   // can't draw; app_shell_glass_test.dart checks what is sent to it.
   'AppShell', 'GlassTabBar', 'Domain', 'GalleryScreen',
-  // The streak screen: a pushed page around StreakSheetBody, which the
+  // The awards page: a pushed page around StreakSheetBody, which the
   // gallery holds (streak_gallery_screens.dart); pumped by
   // test/ui2/streak_screen_test.dart.
   'StreakScreen',

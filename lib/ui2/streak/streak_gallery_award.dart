@@ -1,7 +1,6 @@
-// streak_gallery_award.dart: gallery cases for the five streak awards.
+// streak_gallery_award.dart: gallery cases for the five workout awards.
 //
-// One case per award and theme: locked, next, earned, and earned with today's
-// mark at the two sizes the app uses. Nothing here reads a database or Provider.
+// One case per award and theme: locked, next and earned. Nothing here reads a database or Provider.
 
 import 'package:flutter/material.dart';
 
@@ -29,8 +28,7 @@ Widget _case(AwardTier t, bool dark) => Theme(
           StreakBadge(t, size: 60, look: BadgeLook.locked),
           StreakBadge(t, size: 60, look: BadgeLook.next, progress: .6),
           StreakBadge(t, size: 60),
-          StreakBadge(t, size: 52, progress: .4, today: true),
-          StreakBadge(t, size: 30, progress: .4, today: false),
+          StreakBadge(t, size: 30, progress: .4),
         ],
       ),
     ),

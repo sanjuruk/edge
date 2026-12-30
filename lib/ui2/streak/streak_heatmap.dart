@@ -9,7 +9,7 @@
 // tints that carry order, not a value; the rows above the map in the sheet and
 // the one semantics label are the text channel.
 
-import 'package:flutter/foundation.dart' show listEquals, setEquals;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../data/day_label.dart';
@@ -46,23 +46,20 @@ List<Color> streakHeatPalette(P p, {bool card = false}) {
 class _HeatGrid {
   final DateTime start; // the Monday of the first column
   final List<int> levels; // one per day drawn, oldest first
-  final Set<int> kept; // indexes of kept days in the current run
-  const _HeatGrid(this.start, this.levels, this.kept);
+  const _HeatGrid(this.start, this.levels);
 
   factory _HeatGrid.of(StreakData d) {
     final today = DateTime.parse(d.today);
     final n = (kStreakWeeks - 1) * 7 + today.weekday;
     final start = DateTime(today.year, today.month, today.day - (n - 1));
     final levels = <int>[];
-    final kept = <int>{};
     for (var i = 0; i < n; i++) {
       final label = dayLabelOf(
         DateTime(start.year, start.month, start.day + i),
       );
       levels.add(heatLevelOf(d.minutes[label] ?? 0));
-      if (d.keptDays.contains(label)) kept.add(i);
     }
-    return _HeatGrid(start, levels, kept);
+    return _HeatGrid(start, levels);
   }
 
   DateTime get end =>
@@ -82,7 +79,7 @@ class StreakHeatMap extends StatelessWidget {
   /// [kHeatCardW].
   final double? width;
 
-  /// The share-card variant: dark palette, raw accent, no outlined days.
+  /// The share-card variant: dark palette, raw accent.
   final bool card;
 
   const StreakHeatMap(this.data, {super.key, this.width, this.card = false});
@@ -124,7 +121,6 @@ class StreakHeatMap extends StatelessWidget {
                       size: Size(w, pitch * 7),
                       painter: _HeatPainter(
                         grid.levels,
-                        card ? const {} : grid.kept,
                         pal,
                         pitch,
                       ),
@@ -155,37 +151,21 @@ class _HeatPainter extends CustomPainter implements GuidePlot {
   Color get guideLineColor => C.orange;
 
   final List<int> levels;
-  final Set<int> kept;
   final List<Color> pal;
   final double pitch;
-  const _HeatPainter(this.levels, this.kept, this.pal, this.pitch);
+  const _HeatPainter(this.levels, this.pal, this.pitch);
 
   @override
   void paint(Canvas canvas, Size size) {
     final cell = pitch * .84;
     final radius = Radius.circular(pitch * .16);
-    final sw = pitch * .11 < 1 ? 1.0 : pitch * .11;
     final fill = Paint();
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = sw
-      ..color = pal[4];
     for (var d = 0; d < levels.length; d++) {
       final x = (d ~/ 7) * pitch, y = (d % 7) * pitch;
-      if (kept.contains(d)) {
-        // An empty cell with a level-4 outline: missed, but kept in the run.
-        final r = RRect.fromRectAndRadius(
-          Rect.fromLTWH(x + sw / 2, y + sw / 2, cell - sw, cell - sw),
-          radius,
-        );
-        canvas.drawRRect(r, fill..color = pal[0]);
-        canvas.drawRRect(r, edge);
-      } else {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(x, y, cell, cell), radius),
-          fill..color = pal[levels[d]],
-        );
-      }
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(x, y, cell, cell), radius),
+        fill..color = pal[levels[d]],
+      );
     }
   }
 
@@ -193,7 +173,6 @@ class _HeatPainter extends CustomPainter implements GuidePlot {
   bool shouldRepaint(_HeatPainter o) =>
       o.pitch != pitch ||
       !listEquals(o.levels, levels) ||
-      !setEquals(o.kept, kept) ||
       !listEquals(o.pal, pal);
 }
 

@@ -35,7 +35,7 @@ Widget _app(Widget home) => MaterialApp(
 void main() {
   setUp(() async {
     debugResetStreakGate();
-    SharedPreferences.setMockInitialValues({'streak.tier_shown': 0});
+    SharedPreferences.setMockInitialValues({'awards.shown': 0});
     await Prefs.ensureLoaded();
     await Prefs.reload();
   });
@@ -51,13 +51,13 @@ void main() {
     expect(maybeShowStreakUnlock(covered, d), isTrue, reason: 'held back, caller must ask again');
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byType(StreakUnlockSheet), findsNothing);
-    expect(Prefs.getInt('streak.tier_shown', -2), 0, reason: 'the marker is not spent on a held-back tier');
+    expect(Prefs.getInt('awards.shown', -2), 0, reason: 'the marker is not spent on a held-back tier');
     expect(hasPendingStreakTier(d), isTrue);
 
     expect(maybeShowStreakUnlock(open, d), isFalse);
     await t.pump(const Duration(milliseconds: 600));
     expect(find.byType(StreakUnlockSheet), findsOneWidget);
-    expect(Prefs.getInt('streak.tier_shown', -2), 1);
+    expect(Prefs.getInt('awards.shown', -2), 1);
     // Close it so the next test starts with no sheet up.
     Navigator.of(t.element(find.byType(StreakUnlockSheet))).pop();
     await t.pump(const Duration(milliseconds: 600));
@@ -74,9 +74,8 @@ void main() {
         constraints: BoxConstraints(maxHeight: height),
         child: StreakUnlockSheet(
           tier: AwardTier.fire,
-          days: 39,
-          next: nextTierOf(39),
-          levels: List.filled(14, 2),
+          workouts: 39,
+          next: const NextTier(2, 60, 21, 39 / 60),
           onShare: () {},
           onDone: () {},
         ),

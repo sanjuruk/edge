@@ -1,9 +1,9 @@
 // streak_unlock_gate.dart: decides when the unlock sheet is shown.
 //
-// One persisted int (Prefs.streakTierShown) holds the highest tier already
-// shown. The sheet plays once per tier, only for a tier above it, and on the
-// first run of the feature the value is seeded silently from history so an
-// existing streak does not celebrate retroactively.
+// One persisted int (Prefs.awardShown) holds the highest award already given.
+// The sheet plays once per award, only for one above it, and on the first run
+// the value is seeded silently from the workouts so far, and from the streak
+// this replaced, so nobody loses an award or is congratulated for an old one.
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -23,16 +23,21 @@ void debugResetStreakGate() => _session = -2;
 
 void _remember(int v) {
   if (v > _session) _session = v;
-  Prefs.setInt(Prefs.streakTierShown, v);
+  Prefs.setInt(Prefs.awardShown, v);
 }
 
 /// Reads the marker, or null when the feature has never run here.
 int? streakTierShown() {
   const unset = -2;
-  final v = Prefs.getInt(Prefs.streakTierShown, unset);
+  final v = Prefs.getInt(Prefs.awardShown, unset);
   final m = v > _session ? v : _session;
   return m == unset ? null : m;
 }
+
+/// The highest award ever given here, -1 for none. Before the first run it is
+/// what the old streak had earned.
+int earnedAward() =>
+    streakTierShown() ?? Prefs.getInt(Prefs.streakTierShown, -1);
 
 /// The tier to celebrate now, or null. Seeds the marker silently on first run.
 /// Pure over [shown] so it can be tested; [markShown] persists.
@@ -41,7 +46,7 @@ AwardTier? tierToCelebrate(StreakData d, {int? shown, void Function(int)? markSh
   final seen = shown ?? streakTierShown();
   if (seen == null) {
     // First run: whatever the history already earned is "seen".
-    mark(d.bestTier > d.tier ? d.bestTier : d.tier);
+    mark(d.tier);
     return null;
   }
   if (d.tier > seen) return AwardTier.at(d.tier);

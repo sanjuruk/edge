@@ -1,9 +1,11 @@
-// streak_gallery_screens.dart: the gallery cases for the streak screens.
+// streak_gallery_screens.dart: the gallery cases for the awards screens.
 //
 // The lead merges [streakScreensGalleryCases] into the component gallery, so
 // the tile, the heat map, the share card and the sheet body are swept at every
 // text scale like the rest of the grammar. Nothing here touches the database
 // or Provider: the data is built from a fixed calendar with [buildStreak].
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -19,48 +21,33 @@ import 'streak_tile.dart';
 /// A fixed "today" (a Saturday) so every case draws the same calendar.
 const kStreakFixtureToday = '2026-12-19';
 
-/// A streak of [run] counted days ending today (or yesterday when
-/// [doneToday] is false), with [missEvery] > 0 dropping every n-th day of the
-/// run so the heat map has kept days, and a trail of older sporadic workouts
-/// behind it. Built through [buildStreak], so the numbers are the real rule's.
-StreakData streakFixture({
-  required int run,
-  bool doneToday = true,
-  int missEvery = 0,
-  bool history = true,
-  String today = kStreakFixtureToday,
-}) {
+/// [total] finished workouts, [week] of them since Monday and the rest spread
+/// over the weeks before. Built through [buildStreak], so the numbers are the
+/// real rule's.
+StreakData awardsFixture(int total, {int week = 3, int earned = -1}) {
+  const today = kStreakFixtureToday;
+  final weekday = DateTime.parse(today).weekday;
   final minutes = <String, int>{};
   final workouts = <String, int>{};
   void add(int back) {
     final label = dayLabelBefore(today, back)!;
     minutes[label] = 12 + (back * 17) % 70;
-    workouts[label] = 1 + back % 2;
+    workouts[label] = (workouts[label] ?? 0) + 1;
   }
 
-  var k = doneToday ? 0 : 1;
-  var counted = 0;
-  final first = k;
-  while (counted < run) {
-    final miss =
-        missEvery > 0 && k > first && (k - first) % missEvery == missEvery - 1;
-    if (!miss) {
-      add(k);
-      counted++;
-    }
-    k++;
+  final now = math.min(week, total);
+  for (var i = 0; i < now; i++) {
+    add((i * 2) % weekday);
   }
-  if (history) {
-    // three quiet days so the run really ends, then every third day or so
-    for (var b = k + 3; b < 200; b++) {
-      if ((b * 7 + 3) % 5 < 2) add(b);
-    }
+  for (var i = 0; i < total - now; i++) {
+    add(weekday + i * 5 ~/ 2);
   }
   return buildStreak(
     minutesByDay: minutes,
     workoutsByDay: workouts,
     today: today,
-    weekday: DateTime.parse(today).weekday,
+    weekday: weekday,
+    earned: earned,
   );
 }
 
@@ -83,58 +70,58 @@ Widget _scaled(double scale, Widget child) => Builder(
 );
 
 Map<String, Widget> streakScreensGalleryCases() {
-  final none = streakFixture(run: 0, history: false);
-  final spark4 = streakFixture(run: 4, doneToday: false);
-  final done12 = streakFixture(run: 12);
-  final month = streakFixture(run: 45, missEvery: 9);
-  final year = streakFixture(run: 400);
-  final almost = streakFixture(run: 59, doneToday: false, missEvery: 8);
+  final none = awardsFixture(0);
+  final few = awardsFixture(4, week: 1);
+  final some = awardsFixture(48);
+  final quiet = awardsFixture(48, week: 0);
+  final many = awardsFixture(1240, week: 5);
   void tap() {}
   return {
-    'streak line, no streak': StreakLine(none, onTap: tap),
-    'streak line, Spark teaser, today open': StreakLine(spark4, onTap: tap),
-    'streak line, done today': StreakLine(done12, onTap: tap),
-    'streak line, top tier': StreakLine(year, onTap: tap),
-    'streak line, long strings': _in(
+    'awards line, no workout': StreakLine(none, onTap: tap),
+    'awards line, before the first award': StreakLine(few, onTap: tap),
+    'awards line, a week with workouts': StreakLine(some, onTap: tap),
+    'awards line, a week without': StreakLine(quiet, onTap: tap),
+    'awards line, last award': StreakLine(many, onTap: tap),
+    'awards line, long strings': _in(
       const Locale('de'),
-      StreakLine(almost, onTap: tap),
+      StreakLine(some, onTap: tap),
     ),
-    'streak line, largest text': _scaled(3.1, StreakLine(month, onTap: tap)),
-    'streak home badge': Row(
+    'awards line, largest text': _scaled(3.1, StreakLine(some, onTap: tap)),
+    'awards badge': Row(
       children: [
-        StreakHomeBadge(spark4),
+        StreakHomeBadge(few),
         const SizedBox(width: S.x4),
-        StreakHomeBadge(month),
+        StreakHomeBadge(some),
       ],
     ),
-    'streak heat map, sheet': Builder(
+    'workout heat map, sheet': Builder(
       builder: (c) =>
-          ColoredBox(color: P.of(c).card, child: StreakHeatMap(month)),
+          ColoredBox(color: P.of(c).card, child: StreakHeatMap(some)),
     ),
-    'streak heat map, card': ColoredBox(
+    'workout heat map, card': ColoredBox(
       color: C.n900,
       child: Padding(
         padding: const EdgeInsets.all(S.x4),
-        child: StreakHeatMap(month, width: kHeatCardW, card: true),
+        child: StreakHeatMap(some, width: kHeatCardW, card: true),
       ),
     ),
-    'streak card': StreakCard(month),
-    'streak card, long strings': _in(const Locale('de'), StreakCard(year)),
-    'streak sheet body': Builder(
+    'awards card': StreakCard(some),
+    'awards card, long strings': _in(const Locale('de'), StreakCard(many)),
+    'awards page': Builder(
       builder: (c) => ColoredBox(
         color: P.of(c).card,
         child: Padding(
           padding: const EdgeInsets.all(S.x5),
-          child: StreakSheetBody(month, onShare: (_) {}),
+          child: StreakSheetBody(some, onShare: (_) {}),
         ),
       ),
     ),
-    'streak sheet body, no tier yet': Builder(
+    'awards page, before the first award': Builder(
       builder: (c) => ColoredBox(
         color: P.of(c).card,
         child: Padding(
           padding: const EdgeInsets.all(S.x5),
-          child: StreakSheetBody(spark4, onShare: (_) {}),
+          child: StreakSheetBody(few, onShare: (_) {}),
         ),
       ),
     ),

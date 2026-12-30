@@ -1,4 +1,4 @@
-// An open streak screen re-reads the streak when the app comes back to the
+// An open awards page re-reads the workouts when the app comes back to the
 // foreground, so a page left open overnight does not keep yesterday's numbers.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,7 +48,7 @@ void main() {
   testWidgets('coming back to the foreground shows the new count', (t) async {
     final repo = _StreakRepo()..starts = _run(12);
     final snapshot = (await loadStreak(repo))!;
-    expect(snapshot.days, 12);
+    expect(snapshot.total, 12);
     await mountLoadingTab(t, repo, StreakScreen(snapshot));
     expect(find.text('12'), findsOneWidget);
 

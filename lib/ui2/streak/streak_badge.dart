@@ -7,7 +7,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../charts.dart' show Ring;
 import '../ring_bar.dart' show ringShade;
@@ -26,50 +25,22 @@ class StreakBadge extends StatelessWidget {
   /// How much of the ring is filled, 0 to 1.
   final double progress;
 
-  /// Today's mark at the corner: ticked, still open, or none when null.
-  final bool? today;
-
   const StreakBadge(
     this.tier, {
     super.key,
     required this.size,
     this.look = BadgeLook.earned,
     this.progress = 1,
-    this.today,
   });
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final dot = math.max(12.0, size * .34);
-    final done = today ?? false;
     return SizedBox.square(
       dimension: size,
-      child: Stack(clipBehavior: Clip.none, children: [
-        Positioned.fill(
-          child: CustomPaint(
-            painter: StreakBadgePainter(tier, p, look: look, progress: progress),
-          ),
-        ),
-        if (today != null)
-          PositionedDirectional(
-            end: -dot * .22,
-            bottom: -dot * .22,
-            child: Container(
-              width: dot,
-              height: dot,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: done ? p.mark(C.green) : p.card,
-                border: Border.all(
-                    color: done ? p.card : p.ink3, width: dot * .1),
-              ),
-              child: done
-                  ? Icon(LucideIcons.check, size: dot * .62, color: p.card)
-                  : null,
-            ),
-          ),
-      ]),
+      child: CustomPaint(
+        painter: StreakBadgePainter(tier, p, look: look, progress: progress),
+      ),
     );
   }
 }

@@ -273,6 +273,7 @@ const Map<String, String> kPrefTypes = {
   'workout.show_map': 'bool',
   'workout.live_map': 'bool',
   'log_day_rollover_min': 'int',
+  'awards.shown': 'int',
   'streak.tier_shown': 'int',
   'hr_alert.target': 'int',
 };

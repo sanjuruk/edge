@@ -94,7 +94,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   final _model = DetailLoad<_WorkoutData>('workout');
   String _units = 'metric';
 
-  /// The activity streak, read beside the workout data (see `streak_loader`).
+  /// The workout awards, read beside the workout data (see `streak_loader`).
   /// Null until it loads, and stays null if the database cannot be read, in
   /// which case the tile is simply not drawn.
   StreakData? _streak;
@@ -158,14 +158,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
 
   bool _unlockDeferred = false;
 
-  /// The streak rolls over at midnight with no database change to say so, so it
+  /// The week rolls over at midnight with no database change to say so, so it
   /// is re-read when the app comes back to the foreground.
   AppLifecycleListener? _lifecycle;
 
-  /// Reads the streak, then offers the unlock sheet when a new tier was
+  /// Reads the awards, then offers the unlock sheet when a new tier was
   /// reached. A reload (a workout just saved) comes through here too.
   void _loadStreak() {
-    if (widget.history) return; // the tab behind it has the streak
+    if (widget.history) return; // the tab behind it has them
     loadStreak(context.read<AppState>().repo).then((d) {
       if (!mounted || d == null) return;
       setState(() => _streak = d);

@@ -1,11 +1,9 @@
 // The award in a ring: what the mark says, the invitation, and the celebration.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:openstrap_edge/ui2/streak/award_tier.dart';
 import 'package:openstrap_edge/ui2/streak/streak_badge.dart';
 import 'package:openstrap_edge/ui2/streak/streak_gallery_screens.dart';
-import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
 import 'package:openstrap_edge/ui2/streak/streak_sheet.dart';
 import 'package:openstrap_edge/ui2/streak/streak_tile.dart';
 import 'package:openstrap_edge/ui2/streak/streak_unlock_sheet.dart';
@@ -33,42 +31,25 @@ StreakBadgePainter _painter(WidgetTester t) => t
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('the ring runs toward the next award, the corner is today',
-      (t) async {
-    Future<void> at(int run, bool done) => t.pumpWidget(_app(StreakHomeBadge(
-        streakFixture(run: run, doneToday: done, history: false))));
-    await at(0, false);
-    expect((_badge(t).look, _badge(t).progress, _badge(t).today),
-        (BadgeLook.next, 0, null));
-    await at(5, false);
-    expect((_badge(t).tier, _badge(t).look, _badge(t).progress, _badge(t).today),
-        (AwardTier.spark, BadgeLook.next, 5 / 7, false));
-    await at(12, true);
-    expect((_badge(t).tier, _badge(t).look, _badge(t).progress, _badge(t).today),
-        (AwardTier.spark, BadgeLook.earned, 12 / 30, true));
-    expect(find.byIcon(LucideIcons.check), findsOneWidget);
-    await at(400, true);
-    expect((_badge(t).tier, _badge(t).progress), (AwardTier.phoenix, 1));
+  testWidgets('the ring runs toward the next award', (t) async {
+    Future<void> at(int total, {int earned = -1}) => t.pumpWidget(
+        _app(StreakHomeBadge(awardsFixture(total, earned: earned))));
+    for (final (total, earned, want) in [
+      (0, -1, (AwardTier.spark, BadgeLook.next, 0.0)),
+      (5, -1, (AwardTier.spark, BadgeLook.next, 5 / 7)),
+      (12, -1, (AwardTier.spark, BadgeLook.earned, 12 / 30)),
+      (12, 1, (AwardTier.fire, BadgeLook.earned, 12 / 60)),
+      (400, -1, (AwardTier.phoenix, BadgeLook.earned, 1.0)),
+    ]) {
+      await at(total, earned: earned);
+      expect((_badge(t).tier, _badge(t).look, _badge(t).progress), want);
+    }
   });
 
-  testWidgets('after a streak has ended the line invites to a new one',
-      (t) async {
-    final d = buildStreak(
-      minutesByDay: {for (final n in ['01', '02', '03']) '2026-12-$n': 30},
-      workoutsByDay: {for (final n in ['01', '02', '03']) '2026-12-$n': 1},
-      today: '2026-12-19',
-      weekday: 6,
-    );
-    expect((d.days, d.best), (0, 3));
-    await t.pumpWidget(_app(StreakLine(d)));
-    expect(find.text('Start a new streak'), findsOneWidget);
-    expect(find.text('Start your first streak'), findsNothing);
-  });
-
-  testWidgets('the streak page: whole words on a narrow phone, an invitation at 0',
+  testWidgets('the awards page: whole words on a narrow phone, an invitation at 0',
       (t) async {
     for (final (width, scale) in [(390.0, 1.0), (360.0, 1.3), (320.0, 1.3)]) {
-      for (final run in [9, 365]) {
+      for (final total in [9, 1365]) {
         await t.pumpWidget(MaterialApp(
           theme: buildTheme(Brightness.light),
           home: MediaQuery(
@@ -77,28 +58,29 @@ void main() {
               child: Center(
                 child: SizedBox(
                   width: width - 32,
-                  child: StreakSheetBody(streakFixture(run: run)),
+                  child: StreakSheetBody(awardsFixture(total)),
                 ),
               ),
             ),
           ),
         ));
-        final why = '$run at $width, $scale';
-        expect(t.getSize(find.text('day streak')).height,
+        final why = '$total at $width, $scale';
+        expect(t.getSize(find.text('workouts')).height,
             lessThan(F.head.fontSize! * scale * 2),
             reason: why);
         expect(t.takeException(), isNull, reason: why);
       }
     }
     await t.pumpWidget(_app(SingleChildScrollView(
-        child: StreakSheetBody(streakFixture(run: 0, history: false)))));
-    expect(find.text('Do a workout today. At 7 days you earn Spark.'),
-        findsOneWidget);
-    expect(find.text('Today still open'), findsNothing);
+        child: StreakSheetBody(awardsFixture(0)))));
+    expect(find.text('7 workouts earn you Spark.'), findsOneWidget);
   });
 
   Widget sheet() => StreakUnlockSheet(
-      tier: AwardTier.fire, days: 30, next: nextTierOf(30), onDone: () {});
+      tier: AwardTier.fire,
+      workouts: 30,
+      next: awardsFixture(30).next,
+      onDone: () {});
 
   testWidgets('the celebration closes the ring, lights the award and stops',
       (t) async {

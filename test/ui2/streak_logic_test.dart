@@ -1,298 +1,136 @@
+// The workout awards: every finished workout counts, and nothing goes back.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openstrap_edge/data/day_label.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
+import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/ui2/streak/award_tier.dart';
 import 'package:openstrap_edge/ui2/streak/streak_loader.dart';
 import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
 import 'package:openstrap_edge/ui2/streak/streak_unlock_gate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-// a active, m missed, r rest-today, o today still open
-List<StreakDay> cells(String s) => [
-      for (final ch in s.split(''))
-        switch (ch) {
-          'a' => StreakDay.active,
-          'm' => StreakDay.missed,
-          'r' => StreakDay.rest,
-          'o' => StreakDay.open,
-          _ => throw ArgumentError(ch),
-        },
-    ];
+typedef _Start = ({int startTs, int? minutes});
+
+// A Tuesday.
+final _now = DateTime(2026, 12, 22, 20);
+
+_Start _at(int daysBack, {int hour = 7, int minute = 0, int? minutes = 30}) => (
+      startTs: DateTime(2026, 12, 22 - daysBack, hour, minute)
+              .millisecondsSinceEpoch ~/
+          1000,
+      minutes: minutes,
+    );
+
+StreakData _of(List<_Start> starts, {int earned = -1}) =>
+    streakFromStarts(starts, now: _now, earned: earned);
 
 void main() {
-  group('streakOf', () {
-    test('no days is no streak', () {
-      expect(streakOf(const []).days, 0);
-      expect(streakOf(cells('mmm')).days, 0);
+  group('the count', () {
+    test('rest days cost nothing', () {
+      // One workout every tenth day: as a streak this never got past 1.
+      final d = _of([for (var i = 0; i < 30; i++) _at(i * 10)]);
+      expect((d.total, d.tier), (30, 1));
     });
 
-    test('a plain run counts its days', () {
-      expect(streakOf(cells('aaa')).days, 3);
+    test('two workouts on one day are two', () {
+      final d = _of([_at(0), _at(0, hour: 18)]);
+      expect((d.total, d.thisWeek, d.activeDays), (2, 2, 1));
     });
 
-    test('today still open never breaks the run', () {
-      expect(streakOf(cells('aaao')).days, 3);
-      expect(streakOf(cells('aaaa')).days, 4);
+    test('the week starts on Monday', () {
+      final d = _of([_at(0), _at(1), _at(2)]); // Tuesday, Monday, Sunday
+      expect((d.total, d.thisWeek), (3, 2));
     });
 
-    test('one missed day after an active day is kept, not counted', () {
-      final r = streakOf(cells('aamaa'));
-      expect(r.days, 4);
-      expect(r.kept, [2]);
+    test('one workout recorded by the band and by a watch counts once', () {
+      final d = _of([
+        _at(0, minutes: 60),
+        _at(0, minute: 3, minutes: 55), // the watch, started a little later
+        _at(0, hour: 8, minutes: 10), // right after it: another one
+      ]);
+      expect(d.total, 2);
     });
 
-    test('two misses inside a week end the run', () {
-      // read back: aa, miss kept (index 4), a, miss at index 2 is under 7 days
-      // from the kept one, so the run stops there.
-      expect(streakOf(cells('aamamaa')).days, 3);
+    test('a workout with no duration still counts', () {
+      final d = _of([_at(0, minutes: null)]);
+      expect((d.total, d.minutes['2026-12-22']), (1, 1));
     });
 
-    test('two misses in a row end the run', () {
-      expect(streakOf(cells('aammaa')).days, 2);
-    });
+    test('a workout in the future does not', () => expect(_of([_at(-3)]).total, 0));
 
-    test('a miss with no active day before it ends the run', () {
-      expect(streakOf(cells('maaa')).days, 3);
-      expect(streakOf(cells('mmaaa')).days, 3);
-    });
-
-    test('one miss a week is free', () {
-      // misses 7 days apart (indexes 2 and 9): both kept.
-      final r = streakOf(cells('aamaaaaaamaaa'));
-      expect(r.kept.length, 2);
-      expect(r.days, 11);
-    });
-
-    test('rest days: free, ordinary, break', () {
-      final c = cells('aaraa');
-      expect(streakOf(c, rest: StreakRestMode.free).days, 4);
-      expect(streakOf(c, rest: StreakRestMode.free).kept, [2]);
-      expect(streakOf(c, rest: StreakRestMode.ordinary).days, 4);
-      expect(streakOf(c, rest: StreakRestMode.breaks).days, 2);
-    });
-
-    test('a free rest day does not use the weekly allowance', () {
-      // rest at 2 (free), missed at 4 is the first allowance use, so it is kept.
-      final r = streakOf(cells('aaraamaa'));
-      expect(r.kept, containsAll([2, 5]));
-      expect(r.days, 6);
-    });
-
-    test('from points at the first cell of the run', () {
-      expect(streakOf(cells('mmaaa')).from, 2);
+    test('older workouts count, but stay off the 26-week map', () {
+      final d = _of([_at(0), _at(400)]);
+      expect((d.total, d.workouts, d.minutes.length), (2, 1, 1));
     });
   });
 
-  group('tiers', () {
-    test('tier index', () {
-      expect(tierIndexOf(0), -1);
-      expect(tierIndexOf(6), -1);
-      expect(tierIndexOf(7), 0);
-      expect(tierIndexOf(29), 0);
-      expect(tierIndexOf(30), 1);
-      expect(tierIndexOf(60), 2);
-      expect(tierIndexOf(179), 2);
-      expect(tierIndexOf(180), 3);
-      expect(tierIndexOf(365), 4);
-      expect(tierIndexOf(900), 4);
-    });
-
-    test('next tier and progress from the tier held', () {
-      final a = nextTierOf(0)!;
-      expect((a.tier, a.need, a.left), (0, 7, 7));
-      expect(a.fraction, 0);
-      final b = nextTierOf(11)!;
-      expect((b.tier, b.need, b.left), (1, 30, 19));
-      expect(b.fraction, closeTo(4 / 23, 1e-9));
-      expect(nextTierOf(365), isNull);
-    });
-
-    test('heat levels are fixed bands', () {
-      expect([0, 1, 19, 20, 39, 40, 59, 60, 200].map(heatLevelOf).toList(),
-          [0, 1, 1, 2, 2, 3, 3, 4, 4]);
-    });
+  test('awards at 7, 30, 60, 180 and 365', () {
+    expect([for (final n in [0, 6, 7, 29, 30, 60, 180, 364, 365, 900]) tierIndexOf(n)],
+        [-1, -1, 0, 0, 1, 2, 3, 3, 4, 4]);
+    final d = _of([for (var i = 0; i < 48; i++) _at(i)]);
+    final n = d.next!;
+    expect((n.tier, n.need, n.left, n.fraction), (2, 60, 12, 48 / 60));
+    expect(_of([for (var i = 0; i < 365; i++) _at(i)]).next, isNull);
   });
 
-  group('buildStreak', () {
-    String day(String today, int back) => dayLabelBefore(today, back)!;
-
-    StreakData build(
-      String today,
-      int weekday,
-      Set<int> backs, {
-      int minutes = 30,
-    }) {
-      final m = {for (final b in backs) day(today, b): minutes};
-      final w = {for (final b in backs) day(today, b): 1};
-      return buildStreak(
-        minutesByDay: m,
-        workoutsByDay: w,
-        today: today,
-        weekday: weekday,
-      );
+  group('an award once earned', () {
+    Future<void> stored(Map<String, Object> v) async {
+      debugResetStreakGate();
+      SharedPreferences.setMockInitialValues(v);
+      await Prefs.ensureLoaded();
+      await Prefs.reload();
     }
 
-    test('no sessions', () {
-      final d = build('2026-12-22', 1, {});
-      expect(d.days, 0);
-      expect(d.hasAnySession, false);
-      expect(d.tier, -1);
-      expect(d.next!.need, 7);
+    test('stays when workouts are deleted', () async {
+      await stored({'awards.shown': 1});
+      final d = (await loadStreak(_Repo([for (var i = 0; i < 28; i++) _at(i)]),
+          now: _now))!;
+      expect((d.total, d.tier, d.next!.left), (28, 1, 32));
+      expect(tierToCelebrate(d), isNull);
     });
 
-    test('seven days ending today earn the first tier', () {
-      final d = build('2026-12-22', 1, {0, 1, 2, 3, 4, 5, 6});
-      expect(d.days, 7);
-      expect(d.tier, 0);
-      expect(d.doneToday, true);
+    test('as a streak stays too, and is not celebrated again', () async {
+      await stored({'streak.tier_shown': 2});
+      final repo = _Repo([for (var i = 0; i < 40; i++) _at(i)]);
+      expect((await loadStreak(repo, now: _now))!.tier, 2);
+      expect(tierToCelebrate((await loadStreak(repo, now: _now))!), isNull);
+      expect(Prefs.getInt('awards.shown', -2), 2);
     });
 
-    test('today open: yesterday back counts', () {
-      final d = build('2026-12-22', 1, {1, 2, 3, 4, 5, 6, 7});
-      expect(d.days, 7);
-      expect(d.doneToday, false);
-    });
-
-    test('a kept missed day is reported as a date', () {
-      final d = build('2026-12-22', 1, {0, 1, 3, 4});
-      expect(d.days, 4);
-      expect(d.keptDays, {day('2026-12-22', 2)});
-    });
-
-    test('best streak survives a later break', () {
-      // 10 days a month ago, then nothing recent but yesterday.
-      final backs = {for (var i = 40; i < 50; i++) i, 1};
-      final d = build('2026-12-22', 1, backs);
-      expect(d.best, 10);
-      expect(d.days, 1);
-      expect(d.bestTier, 0);
-      expect(d.tier, -1);
-    });
-
-    test('window counts follow the weekday', () {
-      // 25 whole weeks plus the days of this week so far (Saturday = 6).
-      final d = build('2026-12-26', 6, {0});
-      expect(d.windowDays, 181);
-      expect(d.activeDays, 1);
-      expect(d.workouts, 1);
-    });
-
-    test('minutes outside the window are dropped, sessions after today ignored',
-        () {
-      final today = '2026-12-22';
-      final d = buildStreak(
-        minutesByDay: {
-          today: 40,
-          day(today, 400): 60,
-          '2027-01-05': 30,
-        },
-        workoutsByDay: {today: 1, day(today, 400): 1, '2027-01-05': 1},
-        today: today,
-        weekday: 1,
-      );
-      expect(d.minutes.containsKey(day(today, 400)), false);
-      expect(d.minutes.containsKey('2027-01-05'), false);
-      expect(d.minutes[today], 40);
-      expect(d.days, 1);
-    });
-
-    test('a week with one miss keeps the run', () {
-      final d = build('2026-12-22', 1, {0, 1, 2, 4, 5, 6, 7});
-      expect(d.days, 7);
-      expect(d.tier, 0);
+    test('old workouts are not celebrated on the first run', () async {
+      // Never a long streak, but plenty of workouts.
+      await stored({'streak.tier_shown': -1});
+      final repo = _Repo([for (var i = 0; i < 70; i++) _at(i * 3)]);
+      expect(tierToCelebrate((await loadStreak(repo, now: _now))!), isNull);
+      expect(Prefs.getInt('awards.shown', -2), 2);
+      // The next one is.
+      repo.rows.addAll([for (var i = 0; i < 110; i++) _at(300 + i)]);
+      expect(tierToCelebrate((await loadStreak(repo, now: _now))!),
+          AwardTier.comet);
     });
   });
 
-  group('streakFromStarts', () {
-    int ts(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
-
-    test('groups workouts by local day and counts them', () {
-      final now = DateTime(2026, 12, 22, 20);
-      final starts = [
-        for (var b = 0; b < 7; b++)
-          (startTs: ts(DateTime(2026, 12, 22 - b, 7)), minutes: 30),
-        (startTs: ts(DateTime(2026, 12, 22, 18)), minutes: null),
-      ];
-      final d = streakFromStarts(starts, now: now);
-      expect(d.days, 7);
-      expect(d.tier, 0);
-      expect(d.workouts, 8);
-      // a workout with no duration still counts as a minute
-      expect(d.minutes['2026-12-22'], 31);
-    });
-
-    test('nothing stored is no streak', () {
-      final d = streakFromStarts(const [], now: DateTime(2026, 12, 22));
-      expect(d.days, 0);
-      expect(d.hasAnySession, false);
-    });
+  test('a jump over several awards shows the highest only', () {
+    final d = _of([for (var i = 0; i < 70; i++) _at(i)]);
+    expect(tierToCelebrate(d, shown: -1), AwardTier.thunder);
+    expect(tierToCelebrate(d, shown: 2), isNull);
   });
 
-  group('unlock gate', () {
-    StreakData data(int days, {int best = 0}) => StreakData(
-          days: days,
-          best: best > days ? best : days,
-          tier: tierIndexOf(days),
-          bestTier: tierIndexOf(best > days ? best : days),
-          doneToday: true,
-          hasAnySession: true,
-          minutes: const {},
-          keptDays: const {},
-          today: '2026-12-22',
-          activeDays: 0,
-          windowDays: 181,
-          workouts: 0,
-        );
-
-    test('first run seeds silently from history', () {
-      int? marked;
-      final t = tierToCelebrate(data(40), markShown: (v) => marked = v);
-      expect(t, isNull);
-      expect(marked, 1);
-    });
-
-    test('a tier above the marker plays once', () {
-      expect(tierToCelebrate(data(7), shown: -1), AwardTier.spark);
-      expect(tierToCelebrate(data(30), shown: 0), AwardTier.fire);
-      expect(tierToCelebrate(data(30), shown: 1), isNull);
-    });
-
-    test('a jump over several tiers shows the highest only', () {
-      expect(tierToCelebrate(data(70), shown: -1), AwardTier.thunder);
-    });
-
-    test('a streak that fell back does not replay', () {
-      expect(tierToCelebrate(data(3, best: 70), shown: 2), isNull);
-    });
+  test('no repository, or one that throws, leaves the line out', () async {
+    expect(await loadStreak(null), isNull);
+    expect(await loadStreak(_ThrowingRepo()), isNull);
   });
 
-  group('loadStreak', () {
-    test('no repository, or one that throws, leaves the tile out', () async {
-      expect(await loadStreak(null), isNull);
-      expect(await loadStreak(_ThrowingRepo()), isNull);
-    });
-
-    test('reads through the repository', () async {
-      final now = DateTime(2026, 12, 22, 12);
-      final repo = _FakeRepo([
-        for (var b = 0; b < 7; b++)
-          (
-            startTs: DateTime(2026, 12, 22 - b, 7).millisecondsSinceEpoch ~/ 1000,
-            minutes: 30,
-          ),
-      ]);
-      final d = await loadStreak(repo, now: now);
-      expect(d!.days, 7);
-      expect(d.tier, 0);
-    });
+  test('heat levels', () {
+    expect([for (final m in [0, 1, 19, 20, 39, 40, 59, 60]) heatLevelOf(m)],
+        [0, 1, 1, 2, 2, 3, 3, 4]);
   });
 }
 
-class _FakeRepo extends LocalRepository {
-  final List<({int startTs, int? minutes})> rows;
-  _FakeRepo(this.rows);
+class _Repo extends LocalRepository {
+  final List<_Start> rows;
+  _Repo(this.rows);
   @override
-  Future<List<({int startTs, int? minutes})>> workoutStartsForStreak() async =>
-      rows;
+  Future<List<_Start>> workoutStartsForStreak() async => rows;
 }
 
 class _ThrowingRepo extends LocalRepository {}

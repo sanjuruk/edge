@@ -18478,11 +18478,11 @@ class LocalDb {
     return (r.first['c'] as num?)?.toInt() ?? 0;
   }
 
-  /// The activity streak's input: when each finished workout started and how
+  /// The workout awards' input: when each finished workout started and how
   /// long it ran, and nothing else. Two narrow columns instead of the full
-  /// session payload, because the streak walks the whole history. Band and
+  /// session payload, because the awards walk the whole history. Band and
   /// manual sessions come from `sessions` (finished only, and never a private
-  /// one: private means hidden from summaries and exports, and the streak card
+  /// one: private means hidden from summaries and exports, and the share card
   /// is both), workouts another app
   /// recorded from `imported_workout` (a row without a source is skipped, the
   /// same rule the Activity list uses). Epoch SECONDS; `minutes` is null when
