@@ -51,7 +51,7 @@ final List<_Scene> _scenes = [
   _Scene('fix-sleep-times', 'change-times', SleepScreen, () => _tab(const SleepScreen()), (l) => l.sleepDetailSetTimesMyself),
   _Scene('delete-workout', 'open-history', WorkoutScreen, () => _tab(const WorkoutScreen()), (l) => l.workoutTabHistory),
   _Scene('delete-workout', 'delete-session', WorkoutScreen, () => _tab(const WorkoutScreen()), (l) => l.workoutDeleteSessionLabel, printed: false, prepare: _tapHistory),
-  _Scene('start-workout', 'start-card', WorkoutScreen, () => _tab(const WorkoutScreen()), (l) => l.workoutStartSessionLabel),
+  _Scene('start-workout', 'start-card', WorkoutScreen, () => _tab(const WorkoutScreen()), (l) => l.workoutStartMore),
   _Scene('start-workout', 'choose-activity', ActivityPicker, () => const ActivityPicker(weightKg: 70), (l) => l.activityPickerSearchLabel, printed: false),
   _Scene('start-workout', 'start', ActivitySetup, () => ActivitySetup(quickStart.first, weightKg: 70), (l) => l.activitySetupStart),
   _Scene('start-workout', 'finish', Scaffold, () => liveFor(quickStart.first, weightKg: 70), (l) => l.activityLiveFinishSessionLabel, printed: false),

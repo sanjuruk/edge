@@ -56,12 +56,13 @@ import '../guides/help_entry.dart';
 import '../pairing/pair_help.dart';
 import '../screens/slot_scrub.dart';
 import '../activity/catalogue.dart';
-import '../activity/favorites.dart' show FavoriteStarButton;
+import '../activity/favorites.dart' show FavoriteStarButton, startActivities;
 import '../activity/live.dart';
 import '../activity/picker.dart' show ActivityPicker, ActivityRow;
 import '../activity/poster.dart'
     show PosterCard, PosterFormat, PosterStatRow, kPosterMapH, kPosterMapW;
 import '../activity/setup.dart' show ActivitySetup;
+import '../activity/start_row.dart' show StartRow;
 import '../activity/tiles.dart';
 import '../pairing/whoop_firmware_warning.dart';
 import '../activity/share.dart' show ShareSheet, shareOrigin;
@@ -2006,6 +2007,7 @@ Map<String, Widget> _listCases() => {
           ],
         ),
       ),
+      'start_row': StartRow(startActivities(), onPick: (_) {}, onMore: () {}),
       'legend': const Surface(
         child: Legend([
           ('Deep', C.indigo),
