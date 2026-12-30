@@ -2318,7 +2318,6 @@ class _LiveStrengthState extends State<LiveStrength> {
   // ── the stage ──
 
   Widget _stage(BuildContext c, P p, LiveShellState shell) {
-    final l = AppLocalizations.of(c);
     final empty = plan.isEmpty;
     return ColoredBox(
       color: p.stage,
@@ -2360,7 +2359,9 @@ class _LiveStrengthState extends State<LiveStrength> {
                     onNext: () => goExercise(index + 1),
                     child: _arena(c, p, shell),
                   ),
-                if (shell.paused)
+                // Over the figure. With no exercise the big clock is here, so
+                // the word stands in the header instead.
+                if (shell.paused && !empty)
                   Positioned.fill(
                     child: Center(
                       child: Container(
@@ -2368,11 +2369,7 @@ class _LiveStrengthState extends State<LiveStrength> {
                             horizontal: S.x6, vertical: S.x3),
                         decoration:
                             BoxDecoration(color: p.bg, borderRadius: R.rLg),
-                        child: Text(
-                            LiveDraft.current?.pausedByAuto == true
-                                ? (l?.activityLiveAutoPaused ?? 'Auto-paused')
-                                : (l?.activityLivePaused ?? 'Paused'),
-                            style: F.t1.copyWith(color: p.ink)),
+                        child: _pausedWord(c, p),
                       ),
                     ),
                   ),
@@ -2382,6 +2379,15 @@ class _LiveStrengthState extends State<LiveStrength> {
         ),
       ]),
     );
+  }
+
+  Widget _pausedWord(BuildContext c, P p) {
+    final l = AppLocalizations.of(c);
+    return Text(
+        LiveDraft.current?.pausedByAuto == true
+            ? (l?.activityLiveAutoPaused ?? 'Auto-paused')
+            : (l?.activityLivePaused ?? 'Paused'),
+        style: F.t1.copyWith(color: p.ink));
   }
 
   /// Minimise, the session clock with the totals under it, pause.
@@ -2399,7 +2405,10 @@ class _LiveStrengthState extends State<LiveStrength> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              if (plan.isNotEmpty) Flexible(child: _clock(p, F.t1)),
+              if (plan.isNotEmpty)
+                Flexible(child: _clock(p, F.t1))
+              else if (shell.paused)
+                Flexible(child: _pausedWord(c, p)),
               if (widget.private) ...[
                 const SizedBox(width: S.x2),
                 Icon(LucideIcons.lock, size: 15, color: p.stageInk2),
