@@ -2,7 +2,7 @@
 //
 // A pushed page in the app's detail frame (back bar with the title, share icon
 // once a tier is held) that opens from the Activity tile or the Home card.
-// Top to bottom: the streak's icon and number, next-tier bar, three rows (Best streak,
+// Top to bottom: the award in its ring and the number, the next award, three rows (Best streak,
 // Active days, Tiers earned), the 26-week heat map and the tier shelf. No
 // cards inside it; rows and spacing do the structure. [StreakSheetBody] is the
 // content; the name is from when this was a bottom sheet.
@@ -18,8 +18,8 @@ import '../../state/app_state.dart';
 import '../grammar.dart';
 import '../screens/metric_detail.dart' show detailScaffold;
 import '../theme.dart';
-import 'award_hero.dart';
 import 'award_tier.dart';
+import 'streak_badge.dart';
 import 'streak_card.dart';
 import 'streak_heatmap.dart';
 import 'streak_loader.dart';
@@ -172,7 +172,7 @@ class StreakSheetBody extends StatelessWidget {
         // the mark, then the number
         Padding(
           padding: const EdgeInsets.only(top: S.x6),
-          child: Center(child: StreakHomeBadge(d, size: 56)),
+          child: Center(child: StreakHomeBadge(d, size: 96)),
         ),
         const SizedBox(height: S.x4),
         streakCount(c, d.days, F.n48, center: true),
@@ -181,12 +181,11 @@ class StreakSheetBody extends StatelessWidget {
         const SizedBox(height: S.x5),
         // next tier
         if (next != null) ...[
-          streakBar(c, next.fraction),
           Padding(
             padding: const EdgeInsets.only(top: S.x2, bottom: S.x1),
             child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: S.x2,
+              alignment: WrapAlignment.center,
+              spacing: S.x3,
               children: [
                 Text(
                   streakNextInText(l, AwardTier.values[next.tier], next.left),
@@ -316,8 +315,8 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// All five tiers: earned ones lit, the next one a warm teaser with its
-/// countdown, the rest cold with the days they need.
+/// All five tiers: earned ones filled, the next one outlined with its
+/// countdown, the rest grey with the days they need.
 class _Shelf extends StatelessWidget {
   final StreakData d;
   const _Shelf(this.d);
@@ -381,12 +380,15 @@ class _ShelfCell extends StatelessWidget {
       child: ExcludeSemantics(
         child: Column(
           children: [
-            AwardHero(
-              tier: tier,
-              size: 48,
-              mode: earned ? AwardMode.idle : AwardMode.locked,
-              next: next,
-              warmth: next ? lockWarmth(d.days, tier.days) : 0,
+            StreakBadge(
+              tier,
+              size: 60,
+              look: earned
+                  ? BadgeLook.earned
+                  : next
+                  ? BadgeLook.next
+                  : BadgeLook.locked,
+              progress: earned ? 1 : d.days / tier.days,
             ),
             const SizedBox(height: S.x1),
             FittedBox(

@@ -61,7 +61,7 @@ Map<String, Object?> r2Manifest(WidgetTester t, R2Mounted mounted, R2Scene scene
     // The demo night is automatic, so the button reads "Set the times myself".
     'fix-sleep-times/change-times' => r2Locale.sleepDetailSetTimesMyself,
     'delete-workout/open-history' => r2Locale.workoutTabHistory,
-    'delete-workout/delete-session' => r2Locale.workoutDeleteSessionLabel, 'start-workout/start-card' => r2Locale.workoutStartSessionLabel,
+    'delete-workout/delete-session' => r2Locale.workoutDeleteSessionLabel, 'start-workout/start-card' => r2Locale.workoutStartMore,
     'start-workout/choose-activity' => r2Locale.activityPickerSearchLabel, 'start-workout/start' => r2Locale.activitySetupStart,
     'start-workout/finish' => r2Locale.activityLiveFinishSessionLabel, 'log-past-workout/open-history' => r2Locale.workoutTabHistory,
     'log-past-workout/log-past' => r2Locale.workoutLogPastFix, 'log-past-workout/log-it' => r2Locale.logWorkoutLogIt,
