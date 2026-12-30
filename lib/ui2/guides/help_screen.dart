@@ -153,7 +153,7 @@ class _HelpScreenState extends State<HelpScreen> {
     }
     if (result is GuideStartNoVariant) {
       final bands = result.reason.available.map((g) => g == BandGeneration.whoop4 ? 'WHOOP 4' : 'WHOOP 5').join(', ');
-      showDialog<void>(context: context, animationStyle: sheetMotion(context), builder: (_) => AlertDialog(
+      showForm<void>(context, builder: (_) => FormDialog(
         key: HelpScreen.noVariantKey, content: Text(l.guideNoVariantBody(bands)),
       ));
     }
