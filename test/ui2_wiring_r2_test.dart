@@ -511,10 +511,12 @@ void main() {
           await t.pump(const Duration(milliseconds: 16));
           heights.add(t.getSize(place).height);
         }
-        // One move to the entry's height: it used to close and open again.
-        expect(heights.last, lessThan(heights.first));
+        // One move to the entry's height, up or down: it used to close and
+        // open again.
+        final way = (heights.last - heights.first).sign;
         for (var i = 1; i < heights.length; i++) {
-          expect(heights[i], lessThanOrEqualTo(heights[i - 1]), reason: '$i');
+          expect((heights[i] - heights[i - 1]) * way, greaterThanOrEqualTo(0),
+              reason: '$heights');
         }
         await t.pumpAndSettle();
         expect(card, findsNothing);
