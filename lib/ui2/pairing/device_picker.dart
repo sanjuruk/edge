@@ -809,7 +809,7 @@ class DevicePickerView extends StatelessWidget {
                 if (onSkip != null) ...[
                   const SizedBox(height: S.x5),
                   BigButton(l?.pairingSkipForNow ?? 'Skip for now',
-                      color: C.blue, soft: true, onTap: onSkip),
+                      soft: true, onTap: onSkip),
                   const SizedBox(height: S.x2),
                   Text(
                     l?.pairingSkipNote ??

@@ -289,7 +289,6 @@ class _PhoneImportState extends State<PhoneImport> {
                           BigButton(
                             l?.phoneImportReadRhr ?? 'Read resting heart rate',
                             icon: LucideIcons.heartPulse,
-                            color: C.blue,
                             soft: true,
                             onTap: _busy ? null : () => _run(_seedRhr),
                           ),
@@ -376,7 +375,6 @@ class _PhoneImportState extends State<PhoneImport> {
                             l?.phoneImportReadFrom(storeName) ??
                                 'Read from $storeName',
                             icon: LucideIcons.stethoscope,
-                            color: C.teal,
                             soft: true,
                             onTap: _busy ? null : () => _run(_syncMeasurements),
                           ),

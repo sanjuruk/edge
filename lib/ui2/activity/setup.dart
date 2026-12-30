@@ -600,7 +600,6 @@ class _ActivitySetupState extends State<ActivitySetup> {
                 ],
                 BigButton(_startLabel(l),
                     icon: LucideIcons.play,
-                    color: a.color,
                     onTap: _starting ? null : _start),
                   ]),
                 ),

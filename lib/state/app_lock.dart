@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
 
 import '../l10n/app_localizations.dart';
+import '../ui2/grammar.dart' show BigButton;
 import '../ui2/theme.dart';
 import 'prefs.dart';
 
@@ -376,10 +377,7 @@ class _LockScreenState extends State<_LockScreen> {
     return Scaffold(
       backgroundColor: p.bg,
       body: Center(
-        child: FilledButton(
-          onPressed: _unlock,
-          child: Text(l?.appLockUnlock ?? 'Unlock'),
-        ),
+        child: BigButton(l?.appLockUnlock ?? 'Unlock', onTap: _unlock),
       ),
     );
   }

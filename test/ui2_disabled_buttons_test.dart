@@ -13,18 +13,23 @@ void main() {
             ]),
           ),
         ));
-    double dim() => t
-        .widget<Opacity>(find.descendant(
-            of: find.byType(BigButton), matching: find.byType(Opacity)))
-        .opacity;
-    Color? cta() => t.widget<Text>(find.text('Go')).style?.color;
+    // A waiting pill loses its glass but keeps its hue and a readable label.
+    Decoration? pill() => t
+        .widget<Container>(find.descendant(
+            of: find.byType(BigButton), matching: find.byType(Container)))
+        .decoration;
+    Decoration? cta() => t
+        .widget<Container>(find
+            .ancestor(of: find.text('Go'), matching: find.byType(Container))
+            .first)
+        .decoration;
 
     await show(() {});
-    expect(dim(), 1);
+    final pressable = pill();
     final live = cta();
 
     await show(null);
-    expect(dim(), 0.4);
+    expect(pill(), isNot(pressable));
     expect(cta(), isNot(live));
   });
 }

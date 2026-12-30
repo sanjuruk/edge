@@ -629,7 +629,6 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
               l?.logFoodIAte(_mealLabel(c, _meal)) ??
                   'I ate ${_mealLabel(c, _meal).toLowerCase()}',
               icon: LucideIcons.check,
-              color: C.domFood,
               onTap: () => _write(_base(label: _mealLabel(c, _meal))),
             ),
             if (_hasHistory)
@@ -806,7 +805,6 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
               const SizedBox(height: S.x4),
               BigButton(
                 l?.actionSave ?? 'Save',
-                color: C.domFood,
                 // Solid once it is the only save on the sheet.
                 soft: !_typed,
                 onTap: () {
@@ -888,7 +886,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                 BigButton(
                   l?.logFoodRemoveEntry ?? 'Remove this entry',
                   icon: LucideIcons.trash2,
-                  color: C.red,
+                  danger: true,
                   soft: true,
                   onTap: () => _remove(_editing!),
                 ),
@@ -973,10 +971,9 @@ Future<bool?> _askLookupConsent(BuildContext c) => showModalBottomSheet<bool>(
                 ),
                 const SizedBox(height: S.x5),
                 BigButton(l?.logFoodAllowLookups ?? 'Allow lookups',
-                    color: C.domFood, onTap: () => Navigator.of(s).pop(true)),
+                    onTap: () => Navigator.of(s).pop(true)),
                 const SizedBox(height: S.x3),
                 BigButton(l?.logFoodNotNow ?? 'Not now',
-                    color: C.domFood,
                     soft: true,
                     onTap: () => Navigator.of(s).pop(false)),
               ],

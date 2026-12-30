@@ -1222,7 +1222,6 @@ class WelcomeView extends StatelessWidget {
             if (onContinue == null) ...[
               BigButton(l?.welcomeSetUpMyBand ?? 'Set up my band',
                   icon: LucideIcons.bluetooth,
-                  color: C.green,
                   onTap: busy ? null : onNew),
               const SizedBox(height: S.x3),
             ],
@@ -1280,7 +1279,6 @@ class WelcomeView extends StatelessWidget {
               const SizedBox(height: S.x4),
               BigButton(l?.actionContinue ?? 'Continue',
                   icon: LucideIcons.arrowRight,
-                  color: C.green,
                   onTap: busy ? null : onContinue),
             ],
           ],

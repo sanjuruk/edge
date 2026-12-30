@@ -261,7 +261,7 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
             ],
             const SizedBox(height: S.x2),
             BigButton(l?.actionSave ?? 'Save',
-                color: C.red, onTap: () => Navigator.of(s).pop(true)),
+                danger: true, onTap: () => Navigator.of(s).pop(true)),
           ],
         ),
         ),

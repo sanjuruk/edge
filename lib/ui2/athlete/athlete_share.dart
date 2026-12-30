@@ -425,7 +425,6 @@ class _AthleteShareScreenState extends State<AthleteShareScreen> {
                   BigButton(
                     l?.activityShareTitle ?? 'Share',
                     icon: LucideIcons.share2,
-                    color: core,
                     onTap: _ready ? _share : null,
                   ),
                 ],

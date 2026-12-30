@@ -380,7 +380,6 @@ class _JournalComposeState extends State<_JournalEditor> {
                             BigButton(
                               l?.journalComposeTryAgain ?? 'Try again',
                               icon: LucideIcons.refreshCw,
-                              color: C.domMind,
                               onTap: () => _load(LoadCause.retry),
                             ),
                           ],
@@ -559,14 +558,13 @@ class _JournalComposeState extends State<_JournalEditor> {
                         // overwrite it with this blank form.
                         if (!read)
                           BigButton('',
-                              icon: LucideIcons.check, color: C.domMind)
+                              icon: LucideIcons.check)
                         else
                           BigButton(
                             _saving
                                 ? (l?.journalComposeSavingLabel ?? 'Saving')
                                 : (l?.actionSave ?? 'Save'),
                             icon: LucideIcons.check,
-                            color: C.domMind,
                             onTap: _saving ? null : _save,
                           ),
                       ],
@@ -1545,7 +1543,6 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                   AppLocalizations.of(c)?.journalComposeAddToJournal ??
                       'Add to journal',
                   icon: LucideIcons.check,
-                  color: C.domMind,
                   onTap: last == null || (last.tags.isEmpty && last.note.isEmpty)
                       ? null
                       : () => Navigator.of(c)

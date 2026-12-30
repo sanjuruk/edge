@@ -394,7 +394,6 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
               ? (l?.napsWorking ?? 'Working…')
               : (l?.napsLogANap ?? 'Log a nap'),
           icon: LucideIcons.plus,
-          color: C.domHealth,
           onTap: _busy || day == null ? null : () => _log(day),
         ),
         const SizedBox(height: S.x3),

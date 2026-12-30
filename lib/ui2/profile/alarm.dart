@@ -512,7 +512,6 @@ class AlarmScreenView extends StatelessWidget {
                               BigButton(
                                 l?.alarmAdd ?? 'Add alarm',
                                 icon: LucideIcons.plus,
-                                color: C.domSleep,
                                 onTap: () => _openEditor(c, null, currentNow),
                               ),
                             ],
@@ -588,7 +587,6 @@ class AlarmScreenView extends StatelessWidget {
                   BigButton(
                     l?.alarmTestTheBuzz ?? 'Test the buzz',
                     icon: LucideIcons.vibrate,
-                    color: C.blue,
                     soft: true,
                     onTap: () => _run(
                       c,
@@ -602,7 +600,7 @@ class AlarmScreenView extends StatelessWidget {
                   BigButton(
                     l?.alarmTurnOffAll ?? 'Turn off all alarms',
                     icon: LucideIcons.bellOff,
-                    color: C.red,
+                    danger: true,
                     soft: true,
                     onTap: () async {
                       // One stray tap under "Test the buzz" would otherwise
@@ -1592,7 +1590,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
               BigButton(
                 l?.napsDeleteLabel ?? 'Delete',
                 icon: LucideIcons.trash2,
-                color: C.red,
+                danger: true,
                 soft: true,
                 onTap: _delete,
               ),

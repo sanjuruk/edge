@@ -640,7 +640,6 @@ class _CalmBreathingState extends State<CalmBreathing>
                   icon: (_running || _quiet != null)
                       ? LucideIcons.square
                       : LucideIcons.play,
-                  color: C.domMind,
                   soft: _running || _quiet != null,
                   onTap: _quiet == 'post'
                       ? _endWindows

@@ -1581,13 +1581,12 @@ class ActionCard extends StatelessWidget {
     // title, which is the right loser; above it, it takes its own line.
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
-      decoration: BoxDecoration(
-          color: onTap == null ? p.card2 : p.fill(color), borderRadius: R.rSm),
+      // Green like every other button; [color] is the card's own subject.
+      decoration: onTap == null ? p.glassOff(C.green) : p.glassBox(C.green),
       child: Text(
         cta,
-        style: F.cap.copyWith(
-            color: onTap == null ? p.ink3 : p.inkOnFill,
-            fontWeight: FontWeight.w600),
+        style: F.cap
+            .copyWith(color: p.glass(C.green).ink, fontWeight: FontWeight.w600),
       ),
     );
     final head = Row(
@@ -2615,7 +2614,7 @@ Future<bool> confirmRemove(
                   ? uiText(s, remove)
                   : AppLocalizations.of(s)?.voiceCuesRemove ?? 'Remove',
               icon: icon,
-              color: C.red,
+              danger: true,
               onTap: () => Navigator.of(s).pop(true),
             ),
             const SizedBox(height: S.x3),
@@ -2948,12 +2947,17 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// The primary commitment button. [soft] is the secondary form.
+/// The primary commitment button: a pill of light green glass, as wide as its
+/// label. [soft] is the second choice, in the same glass without the color.
 class BigButton extends StatelessWidget {
   final String label;
   final IconData? icon;
-  final Color color;
+
+  /// The second choice on a screen: clear glass, no color.
   final bool soft;
+
+  /// Removes something the user cannot get back.
+  final bool danger;
 
   /// Shows a small spinner in place of [icon] (work in progress).
   final bool busy;
@@ -2966,46 +2970,56 @@ class BigButton extends StatelessWidget {
     this.label, {
     super.key,
     this.icon,
-    this.color = C.green,
     this.soft = false,
+    this.danger = false,
     this.busy = false,
-    this.height = 52,
+    this.height = 48,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final ink = soft ? p.on(color) : p.inkOnFill;
-    return Pressable(
-      onTap: onTap,
-      semanticLabel: label,
-      // A dead button must not look live. Busy keeps full strength: the
-      // spinner is the state.
-      child: Opacity(
-        opacity: onTap == null && !busy ? 0.4 : 1,
+    final off = onTap == null && !busy;
+    // One finish for all of them; only the hue says which kind it is.
+    final hue = soft
+        ? C.n400
+        : danger
+            ? C.red
+            : C.green;
+    // A button that waits keeps its hue and a readable label.
+    final ink = soft
+        ? off
+            ? p.ink2
+            : p.glass(hue, label: danger ? C.red : p.ink).ink
+        : p.glass(hue).ink;
+    final strong = MediaQuery.highContrastOf(c);
+    return Align(
+      // As tall as the pill; as wide as the page, so the pill sits centered.
+      heightFactor: 1,
+      child: Pressable(
+        onTap: onTap,
         child: Container(
-          // A minimum, never a fixed height — at accessibility text sizes the
-          // label is taller than 52 and a fixed box would clip it.
-          constraints: BoxConstraints(minHeight: height),
-          width: double.infinity,
+          // Minimums, never a fixed size: large text needs a taller pill, and
+          // two buttons in a column keep about the same width.
+          constraints: BoxConstraints(minWidth: 168, minHeight: height),
           padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: soft ? p.wash(color) : p.fill(color),
-            borderRadius: R.rMd,
-            boxShadow: soft ? null : p.el(2),
-          ),
+          decoration: off
+              ? p.glassOff(hue, strong: strong)
+              : p.glassBox(hue, strong: strong, outline: ink),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (busy) ...[
                 SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: ink),
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: ink),
                 ),
                 const SizedBox(width: S.x2),
-              ] else if (icon != null) ...[
+              // At the largest text sizes the word needs the icon's room.
+              ] else if (icon != null &&
+                  MediaQuery.textScalerOf(c).scale(1) < 2) ...[
                 Icon(icon, size: 18, color: ink),
                 const SizedBox(width: S.x2),
               ],
