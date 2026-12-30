@@ -353,7 +353,7 @@ bool bandRecordTimeUnknownOf(BuildContext c) {
 /// directly above it, whatever the hour. Null (no day on screen yet) ⇒ always
 /// dated, which is the honest answer when we do not know what "today" is.
 ///
-/// Bare clock time for the day on screen, the full "Fri 4 Sep, 07:12"
+/// Bare clock time for the day on screen, the full "Fri, Sep 4, 07:12"
 /// otherwise — a lone "07:12" against a strap not worn since Friday is the
 /// most misleading thing this line could say.
 String syncedThroughLabel(DateTime? at, String? todayId,
@@ -369,7 +369,7 @@ String syncedThroughLabel(DateTime? at, String? todayId,
 }
 
 /// A record time as the sync lines print it: the bare clock on the day the
-/// screen is showing, the full "Fri 4 Sep, 07:12" otherwise (see
+/// screen is showing, the full "Fri, Sep 4, 07:12" otherwise (see
 /// [syncedThroughLabel] for why the day comes from [todayId], not the clock).
 String syncWhenLabel(DateTime at, String? todayId, [AppLocalizations? l]) {
   final today = todayId == null ? null : DateTime.tryParse(todayId);
@@ -1088,27 +1088,11 @@ String clockOfTs(num? ts) {
   return formatClockOf(DateTime.fromMillisecondsSinceEpoch(ts.round() * 1000));
 }
 
-const _monthsShort = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-
-/// Abbreviated month for "Thu 4 Sep" date chips.
-String monthShortName(int month, AppLocalizations? l) {
-  if (l == null) return _monthsShort[month - 1];
-  return [
-    l.homeMonthJanuaryShort, l.homeMonthFebruaryShort, l.homeMonthMarchShort,
-    l.homeMonthAprilShort, l.homeMonthMayShort, l.homeMonthJuneShort,
-    l.homeMonthJulyShort, l.homeMonthAugustShort, l.homeMonthSeptemberShort,
-    l.homeMonthOctoberShort, l.homeMonthNovemberShort, l.homeMonthDecemberShort,
-  ][month - 1];
-}
-
 const _weekdaysShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-/// Abbreviated weekday for `DateTime.weekday` (1 = Monday), e.g. "Thu 4 Sep"
-/// date chips. Reuses the `wellness*` short-day keys — they're already
-/// translated everywhere and mean the same three letters here.
+/// Abbreviated weekday for `DateTime.weekday` (1 = Monday). Reuses the
+/// `wellness*` short-day keys — they're already translated everywhere and mean
+/// the same three letters here.
 String weekdayShortName(int weekday, AppLocalizations? l) {
   if (l == null) return _weekdaysShort[weekday - 1];
   return [
