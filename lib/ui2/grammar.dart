@@ -1989,16 +1989,28 @@ class DeepDiveCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: S.x2),
+                // One child, value and unit: as two, the free space also went
+                // between them and the number stood alone in mid-card.
                 Flexible(
-                  child: Text(
-                    value,
-                    style: F.n24.copyWith(color: p.ink),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          value,
+                          style: F.n24.copyWith(color: p.ink),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: S.x1),
+                      Text(uiText(c, unit),
+                          style: F.cap.copyWith(color: p.ink3)),
+                    ],
                   ),
                 ),
-                const SizedBox(width: S.x1),
-                Text(uiText(c, unit), style: F.cap.copyWith(color: p.ink3)),
               ],
             ),
           if (preview != null) ...[const SizedBox(height: S.x3), preview!],
@@ -2184,17 +2196,22 @@ class MetricRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           title,
-                          const SizedBox(height: S.x1),
-                          Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: S.x3,
-                            runSpacing: S.x1,
-                            children: [
-                              amount,
-                              if (usual != null) UsualTrack(usual),
-                              ?said,
-                            ],
-                          ),
+                          // No line for a value that is not there.
+                          if (value.isNotEmpty ||
+                              usual != null ||
+                              said != null) ...[
+                            const SizedBox(height: S.x1),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: S.x3,
+                              runSpacing: S.x1,
+                              children: [
+                                if (value.isNotEmpty) amount,
+                                if (usual != null) UsualTrack(usual),
+                                ?said,
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),

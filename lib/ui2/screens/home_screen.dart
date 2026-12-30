@@ -2354,7 +2354,8 @@ class _RingColumn extends StatelessWidget {
   Widget build(BuildContext c) => Pressable(
         onTap: onTap,
         semanticLabel: Shown.waiting(c, r.kind) ? r.label : r.spoken,
-        child: Column(children: [
+        // The label says all of it: read as well, each number came twice.
+        child: ExcludeSemantics(child: Column(children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 108),
             child: AspectRatio(
@@ -2368,7 +2369,7 @@ class _RingColumn extends StatelessWidget {
           const SizedBox(height: S.x2),
           _RingText(r, align: TextAlign.center, inside: true),
         ],
-    ),
+    )),
       );
 }
 
@@ -2383,7 +2384,7 @@ class _RingRow extends StatelessWidget {
   Widget build(BuildContext c) => Pressable(
         onTap: onTap,
         semanticLabel: Shown.waiting(c, r.kind) ? r.label : r.spoken,
-        child: Padding(
+        child: ExcludeSemantics(child: Padding(
           padding: const EdgeInsets.symmetric(vertical: S.x2),
           child: Row(children: [
             SizedBox(
@@ -2398,7 +2399,7 @@ class _RingRow extends StatelessWidget {
             Expanded(child: _RingText(r, align: TextAlign.start)),
           ],
       ),
-        ),
+        )),
       );
 }
 
@@ -4470,6 +4471,7 @@ class _HomeScreenState extends State<HomeScreen>
           cards.every((w) => w is SignalCard) &&
           !bigText(c) &&
           box.maxWidth >= S.x16 * 5;
+      final perLine = bigText(c) ? 1 : 2;
       return Column(children: [
       if (three)
         SignalScope(
@@ -4488,9 +4490,11 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
         )
-      else for (var i = 0; i < cards.length; i += 2) ...[
+      // At large text half a phone is too narrow for a name like "Respiratory
+      // rate", which broke in the middle of a word: one tile to a line.
+      else for (var i = 0; i < cards.length; i += perLine) ...[
         if (i > 0) const SizedBox(height: S.x3),
-        if (i + 1 >= cards.length)
+        if (perLine == 1 || i + 1 >= cards.length)
           cards[i]
         else
           // Not a Table, as above. A Table also drops the screen reader's

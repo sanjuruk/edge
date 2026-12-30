@@ -312,6 +312,9 @@ class AvatarCircle extends StatelessWidget {
           : ExcludeSemantics(
               child: Text(
                 initial.characters.first.toUpperCase(),
+                // The circle does not grow with the text, so neither does
+                // the letter: scaled, it slid out of the bottom.
+                textScaler: TextScaler.noScaling,
                 // The header's 40 pt circle keeps body; the 88 pt
                 // picker takes the display step.
                 style: (size > 60 ? F.display : F.body).copyWith(
@@ -1074,11 +1077,20 @@ class _ProfileHomeState extends State<ProfileHome> {
   WrapSource? _year;
   int _yearRead = 0;
 
+  /// The row holds its place while the year is read, so the settings under it
+  /// do not move down as it arrives. A year with nothing in it takes it away.
+  bool _yearLoading = true;
+
   Future<void> _readYear() async {
     final read = ++_yearRead;
     final app = context.read<AppState>();
     final wrap = await loadWrap(app.repo, yearInProfile(DateTime.now()));
-    if (mounted && read == _yearRead) setState(() => _year = wrap);
+    if (mounted && read == _yearRead) {
+      setState(() {
+        _year = wrap;
+        _yearLoading = false;
+      });
+    }
   }
 
   Future<void> _readVersion() async {
@@ -1119,8 +1131,9 @@ class _ProfileHomeState extends State<ProfileHome> {
           onEdit: () => _open(c, const EditProfile()),
           onConnections: () => _open(c, const ConnectedApps()),
           onVersionTap: () => _tapVersion(c),
-          year: _year?.year.year,
-          onYear: () => openWrap(c, _year!),
+          year: _year?.year.year ??
+              (_yearLoading ? yearInProfile(DateTime.now()).year : null),
+          onYear: _year == null ? null : () => openWrap(c, _year!),
           onHelp: () => _open(c, helpScreenFor(c)),
         ),
       );
