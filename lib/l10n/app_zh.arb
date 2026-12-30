@@ -142,7 +142,7 @@
   "dataFromYourPhoneSub": "静息心率、血压、血糖和体温",
   "dataRebuildGroup": "重建",
   "dataReanalyzeEverything": "重新分析全部",
-  "dataReanalyzeEverythingSub": "根据已存储的数据重新为每一天评分。长途飞行后，以及导入日期顺序错乱后需要执行此操作",
+  "dataReanalyzeEverythingSub": "重新计算每一天的分数。长途飞行或导入后有用",
   "dataThatDidNotWork": "未成功",
   "dataFailed": "失败：{error}",
   "dataNothingExportedFailed": "未导出任何内容（{failed} 失败）。",
@@ -2816,7 +2816,7 @@
   "notifWorkoutIdleBody": "已有 {minutes} 分钟没有记录到高于静息水平的运动。如果训练已结束，请在“锻炼”标签页中结束它。",
   "dataStorageGroup": "存储",
   "dataKeepHistory": "保留原始读数",
-  "dataKeepHistorySub": "每天逐秒读数的压缩副本，在应用清除原始数据后仍会保留。超过此期限的日子保留其评分，但在评分改进后无法重新计算",
+  "dataKeepHistorySub": "更早的日子保留评分，但无法重新计算",
   "dataKeepDays": "{days} 天",
   "@dataKeepDays": {
     "placeholders": {
@@ -2846,7 +2846,7 @@
   "dataKeepShorterConfirm": "删除较早的读数",
   "dataKeepShorterCancel": "保留",
   "dataCompact": "压缩数据库",
-  "dataCompactSub": "清除上面设置不再保留的数据，然后把未使用的空间还给手机。需要约为数据库两倍大小的可用空间",
+  "dataCompactSub": "清除上面不再保留的内容并释放空间。需要约两倍数据库大小的可用空间",
   "dataCompactPruning": "正在清除旧数据…",
   "dataCompactVacuuming": "正在压缩…",
   "dataCompactFreed": "已释放 {freed} MB。数据库现在为 {size} MB。",

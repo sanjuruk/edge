@@ -142,7 +142,7 @@
   "dataFromYourPhoneSub": "Frequência cardíaca em repouso, pressão arterial, glicose e temperatura corporal",
   "dataRebuildGroup": "Reconstruir",
   "dataReanalyzeEverything": "Reanalisar tudo",
-  "dataReanalyzeEverythingSub": "Pontua todos os dias de novo a partir do que está guardado. Necessário depois de um voo longo e depois de uma importação que trouxe dias fora de ordem",
+  "dataReanalyzeEverythingSub": "Recalcula todos os dias. Útil após um voo longo ou uma importação",
   "dataThatDidNotWork": "Não funcionou",
   "dataFailed": "Falhou: {error}",
   "dataNothingExportedFailed": "Nada foi exportado ({failed} falharam).",
@@ -2840,7 +2840,7 @@
   "notifWorkoutIdleBody": "Nada acima do esforço de repouso foi registrado nos últimos {minutes} minutos. Se a sessão acabou, encerre pela aba Treino.",
   "dataStorageGroup": "Armazenamento",
   "dataKeepHistory": "Manter leituras brutas",
-  "dataKeepHistorySub": "Uma cópia compactada das leituras segundo a segundo de cada dia, mantida depois que o app as apaga. Um dia mais antigo que isso mantém as pontuações, mas não pode ser repontuado quando a pontuação melhorar",
+  "dataKeepHistorySub": "Dias mais antigos mantêm as pontuações, mas não podem ser recalculados",
   "dataKeepDays": "{days} dias",
   "@dataKeepDays": {
     "placeholders": {
@@ -2870,7 +2870,7 @@
   "dataKeepShorterConfirm": "Apagar leituras mais antigas",
   "dataKeepShorterCancel": "Manter",
   "dataCompact": "Compactar o banco de dados",
-  "dataCompactSub": "Apaga o que os ajustes acima não guardam mais e devolve o espaço livre ao celular. Precisa de espaço livre de cerca de duas vezes o tamanho do banco de dados",
+  "dataCompactSub": "Apaga o que você não guarda mais acima e libera o espaço. Precisa de cerca do dobro do tamanho do banco livre",
   "dataCompactPruning": "Apagando dados antigos…",
   "dataCompactVacuuming": "Compactando…",
   "dataCompactFreed": "{freed} MB liberados. O banco de dados agora tem {size} MB.",

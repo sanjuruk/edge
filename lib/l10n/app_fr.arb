@@ -142,7 +142,7 @@
   "dataFromYourPhoneSub": "Fréquence cardiaque au repos, tension artérielle, glycémie et température corporelle",
   "dataRebuildGroup": "Reconstruction",
   "dataReanalyzeEverything": "Réanalyser tout",
-  "dataReanalyzeEverythingSub": "Note à nouveau chaque jour à partir de ce qui est stocké. Nécessaire après un long vol, et après une importation arrivée avec des jours désordonnés",
+  "dataReanalyzeEverythingSub": "Recalcule chaque jour. Utile après un long vol ou un import",
   "dataThatDidNotWork": "Cela n’a pas fonctionné",
   "dataFailed": "Échec : {error}",
   "dataNothingExportedFailed": "Rien exporté ({failed} en échec).",
@@ -2816,7 +2816,7 @@
   "notifWorkoutIdleBody": "Rien au-dessus du repos n'a été enregistré depuis {minutes} minutes. Si la séance est finie, terminez-la depuis l'onglet Entraînement.",
   "dataStorageGroup": "Stockage",
   "dataKeepHistory": "Conserver les mesures brutes",
-  "dataKeepHistorySub": "Une copie compressée des mesures seconde par seconde de chaque jour, conservée après que l'app les a effacées. Un jour plus ancien garde ses scores mais ne peut pas être recalculé quand le calcul s'améliore",
+  "dataKeepHistorySub": "Les jours plus anciens gardent leurs scores mais ne peuvent plus être recalculés",
   "dataKeepDays": "{days} jours",
   "@dataKeepDays": {
     "placeholders": {
@@ -2846,7 +2846,7 @@
   "dataKeepShorterConfirm": "Supprimer les anciennes mesures",
   "dataKeepShorterCancel": "Les garder",
   "dataCompact": "Compacter la base de données",
-  "dataCompactSub": "Efface ce que les réglages ci-dessus ne gardent plus, puis rend l'espace inutilisé au téléphone. Nécessite un espace libre d'environ deux fois la taille de la base",
+  "dataCompactSub": "Efface ce que vous ne gardez plus ci-dessus et libère l’espace. Demande environ deux fois la taille de la base en espace libre",
   "dataCompactPruning": "Effacement des anciennes données…",
   "dataCompactVacuuming": "Compactage…",
   "dataCompactFreed": "{freed} Mo libérés. La base fait maintenant {size} Mo.",

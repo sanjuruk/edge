@@ -142,7 +142,7 @@
   "dataFromYourPhoneSub": "Frecuencia cardíaca en reposo, presión arterial, glucosa y temperatura corporal",
   "dataRebuildGroup": "Reconstruir",
   "dataReanalyzeEverything": "Reanalizar todo",
-  "dataReanalyzeEverythingSub": "Puntúa cada día de nuevo a partir de lo almacenado. Necesario después de un vuelo largo y después de una importación que llegó con días desordenados",
+  "dataReanalyzeEverythingSub": "Vuelve a puntuar cada día. Útil tras un vuelo largo o una importación",
   "dataThatDidNotWork": "Eso no funcionó",
   "dataFailed": "Error: {error}",
   "dataNothingExportedFailed": "Nada exportado ({failed} fallaron).",
@@ -2846,7 +2846,7 @@
   "notifWorkoutIdleBody": "No se ha registrado nada por encima del reposo en {minutes} minutos. Si la sesión terminó, finalízala desde la pestaña Entrenamiento.",
   "dataStorageGroup": "Almacenamiento",
   "dataKeepHistory": "Conservar lecturas sin procesar",
-  "dataKeepHistorySub": "Una copia comprimida de las lecturas segundo a segundo de cada día, que se conserva después de que la app las borre. Los días más antiguos mantienen sus puntuaciones, pero no se pueden recalcular cuando mejore el cálculo",
+  "dataKeepHistorySub": "Los días más antiguos conservan sus puntuaciones, pero no se pueden recalcular",
   "dataKeepDays": "{days} días",
   "@dataKeepDays": {
     "placeholders": {
@@ -2876,7 +2876,7 @@
   "dataKeepShorterConfirm": "Borrar lecturas antiguas",
   "dataKeepShorterCancel": "Conservarlas",
   "dataCompact": "Compactar la base de datos",
-  "dataCompactSub": "Borra lo que los ajustes de arriba ya no conservan y devuelve el espacio libre al teléfono. Necesita un espacio libre de unas dos veces el tamaño de la base de datos",
+  "dataCompactSub": "Borra lo que ya no conservas arriba y libera el espacio. Necesita libre cerca del doble del tamaño de la base de datos",
   "dataCompactPruning": "Borrando datos antiguos…",
   "dataCompactVacuuming": "Compactando…",
   "dataCompactFreed": "Se liberaron {freed} MB. La base de datos ocupa ahora {size} MB.",
