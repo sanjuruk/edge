@@ -54,6 +54,7 @@ const _mustTravel = {
   // Settings › Vitals only: the user's choice, restored with the rest.
   'ui.vitals_only',
   'ui.whats_new_seen_version', 'ui.year_wrap_watched',
+  'ui.watch_dismissed',
   // Stay awake's explanation has been read: the user's own, like the setting.
   'ui.stay_awake_explained',
   'sleep.bedtime_guard_enabled', 'sleep_hmm_stages',
