@@ -292,12 +292,10 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
   /// screen to the conservative reading rather than trapping her in a state she
   /// tapped once.
   Future<void> _pickRepro() async {
-    final p = P.of(context);
     final l = AppLocalizations.of(context);
     final picked = await showModalBottomSheet<String>(
       context: context,
       sheetAnimationStyle: sheetMotion(context),
-      backgroundColor: p.card,
       shape: const RoundedRectangleBorder(borderRadius: R.rXl),
       builder: (c) => SafeArea(
         child: ListView(

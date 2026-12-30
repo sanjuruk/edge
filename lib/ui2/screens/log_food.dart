@@ -67,7 +67,6 @@ class LogFoodSheet extends StatefulWidget {
     // Drag-to-close pops straight past the unsaved-input guard.
     enableDrag: false,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: P.of(c).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),
@@ -930,7 +929,6 @@ String _productLabel(OffProduct p) {
 Future<bool?> _askLookupConsent(BuildContext c) => showModalBottomSheet<bool>(
       context: c,
       sheetAnimationStyle: sheetMotion(c),
-      backgroundColor: P.of(c).card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
       ),

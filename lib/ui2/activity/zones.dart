@@ -208,7 +208,6 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
       isScrollControlled: true,
       useSafeArea: true,
       sheetAnimationStyle: sheetMotion(c),
-      backgroundColor: P.of(c).card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
       ),

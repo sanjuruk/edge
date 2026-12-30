@@ -12024,10 +12024,6 @@
   "@ecgContinue": {
     "description": "WHOOP MG ECG: Continue"
   },
-  "ecgCancel": "ยกเลิก",
-  "@ecgCancel": {
-    "description": "WHOOP MG ECG: Cancel"
-  },
   "ecgDelete": "ลบค่าที่วัด",
   "@ecgDelete": {
     "description": "WHOOP MG ECG: Delete reading"

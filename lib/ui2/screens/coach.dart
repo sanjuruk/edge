@@ -1513,7 +1513,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
   Future<void> _welcome() => showModalBottomSheet<void>(
         context: context,
         sheetAnimationStyle: sheetMotion(context),
-        backgroundColor: P.of(context).card,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
         ),
@@ -2140,7 +2139,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
     context: context,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(context),
-    backgroundColor: P.of(context).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),

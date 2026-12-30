@@ -21,7 +21,6 @@ Future<String?> showExercisePicker(
   context: context,
   isScrollControlled: true,
   sheetAnimationStyle: sheetMotion(context),
-  backgroundColor: P.of(context).card,
   shape: const RoundedRectangleBorder(borderRadius: R.rXl),
   builder: (_) => FractionallySizedBox(
     heightFactor: .92,

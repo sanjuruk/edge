@@ -634,18 +634,10 @@ class AlarmScreenView extends StatelessWidget {
     AlarmItem? existing,
     DateTime currentNow,
   ) async {
-    final p = P.of(c);
     final l = AppLocalizations.of(c);
-    final result = await showModalBottomSheet<_AlarmEditorResult>(
-      context: c,
-      backgroundColor: p.bg,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: sheetMotion(c),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
-      ),
+    final result = await showPageSheet<_AlarmEditorResult>(
+      c,
+      handle: true,
       builder: (_) => _AlarmEditorSheet(
         existing: existing,
         nowProvider: now != null ? () => now! : clock.now,

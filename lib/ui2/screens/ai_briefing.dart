@@ -264,9 +264,13 @@ class _AiBriefingScreenState extends State<AiBriefingScreen> {
                               ],
                             ),
                           ),
-                          Switch.adaptive(
-                            value: _journalReasons!,
-                            onChanged: _setJournalReasons,
+                          Semantics(
+                            label: l?.aiBriefingJournalReasonsTitle ??
+                                'Include journal in the why',
+                            child: Switch.adaptive(
+                              value: _journalReasons!,
+                              onChanged: _setJournalReasons,
+                            ),
                           ),
                         ],
                       )),

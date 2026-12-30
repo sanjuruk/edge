@@ -2497,7 +2497,6 @@
   "ecgAnalyzeCloudTitle": "Enviar esta leitura ao seu modelo?",
   "ecgAnalyzeCloudBody": "O resumo da leitura e a forma de onda completa (todas as amostras que a pulseira gravou, 100 por segundo) serão enviados para {host} como {model}. Nenhum quadro bruto, nenhum número de série da pulseira.",
   "ecgContinue": "Continuar",
-  "ecgCancel": "Cancelar",
   "ecgDelete": "Apagar leitura",
   "ecgAvgHr": "Frequência cardíaca média",
   "ecgQuality": "Qualidade do sinal",

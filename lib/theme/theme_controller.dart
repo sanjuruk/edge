@@ -117,9 +117,10 @@ class ThemeController extends ChangeNotifier {
     WidgetService.setThemeDark(isDark);
   }
 
-  void _applySystemChrome() {
-    // Status-bar (and Android nav-bar) icon brightness must oppose the surface.
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+  /// Status-bar (and Android nav-bar) icon brightness must oppose the surface.
+  /// The app root carries it too, so a page with a style of its own (the year
+  /// story) gives this one back when it closes.
+  SystemUiOverlayStyle get systemChrome => SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
@@ -127,8 +128,10 @@ class ThemeController extends ChangeNotifier {
           isDark ? const Color(0xFF14110D) : const Color(0xFFF4F1EC),
       systemNavigationBarIconBrightness:
           isDark ? Brightness.light : Brightness.dark,
-    ));
-  }
+    );
+
+  void _applySystemChrome() =>
+      SystemChrome.setSystemUIOverlayStyle(systemChrome);
 
   /// A new window starts with white status icons. [SystemChrome] drops a style
   /// equal to the last one it sent, so an empty one goes first.

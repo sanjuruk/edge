@@ -3053,14 +3053,8 @@ TextScaler _numberScale(BuildContext c) =>
     MediaQuery.textScalerOf(c).clamp(maxScaleFactor: 1.3);
 
 Future<T?> _liveSheet<T>(BuildContext c, WidgetBuilder body) =>
-    showModalBottomSheet<T>(
-      context: c,
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: sheetMotion(c),
-      backgroundColor: P.of(c).bg,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl))),
+    showPageSheet<T>(
+      c,
       builder: (s) => SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(S.x4, S.x5, S.x4,
             S.x5 + MediaQuery.viewPaddingOf(s).bottom),

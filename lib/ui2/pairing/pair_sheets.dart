@@ -125,6 +125,7 @@ Future<bool> showReplaceBandConfirm(BuildContext c, {String? mainBandName}) asyn
   final name = mainBandName ?? l.pairCurrentBandFallback;
   final ok = await showDialog<bool>(
     context: c,
+    animationStyle: sheetMotion(c),
     builder: (d) {
       final p = P.of(d);
       return Dialog(

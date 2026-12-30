@@ -1252,7 +1252,8 @@ class WelcomeView extends StatelessWidget {
             ),
             if (busy) ...[
               const SizedBox(height: S.x6),
-              Center(child: CircularProgressIndicator(color: p.on(C.blue))),
+              Center(child: CircularProgressIndicator.adaptive(
+                          valueColor: AlwaysStoppedAnimation(p.tint))),
               if (progress != null) ...[
                 const SizedBox(height: S.x3),
                 Center(

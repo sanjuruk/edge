@@ -395,8 +395,8 @@ class PairingView extends StatelessWidget {
             ],
             if (busy) ...[
               const SizedBox(height: S.x8),
-              Center(child: CircularProgressIndicator(
-                  color: p.on(C.blue),
+              Center(child: CircularProgressIndicator.adaptive(
+                  valueColor: AlwaysStoppedAnimation(p.tint),
                   semanticsLabel: _title(c, phase, blocker))),
             ],
             ..._advice(c, phase, detail),

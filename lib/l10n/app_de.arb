@@ -2614,7 +2614,6 @@
   "ecgAnalyzeCloudTitle": "Diese Aufnahme an dein Modell senden?",
   "ecgAnalyzeCloudBody": "Die Zusammenfassung und die vollständige Kurve (jeder vom Band aufgezeichnete Messwert, 100 pro Sekunde) werden an {host} ({model}) gesendet. Keine BLE-Rohpakete, keine Seriennummer des Bands.",
   "ecgContinue": "Weiter",
-  "ecgCancel": "Abbrechen",
   "ecgDelete": "Aufnahme löschen",
   "ecgAvgHr": "Durchschnittliche Herzfrequenz",
   "ecgQuality": "Signalqualität",

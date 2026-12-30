@@ -2061,7 +2061,6 @@ class NotificationSettingsView extends StatelessWidget {
     final on = {...current};
     await showModalBottomSheet<void>(
       context: c,
-      backgroundColor: p.card,
       showDragHandle: true,
       isScrollControlled: true,
       sheetAnimationStyle: sheetMotion(c),
