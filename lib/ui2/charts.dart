@@ -947,8 +947,9 @@ class RingArc {
 const double kShortTail = .5 / 21;
 
 /// [arcs] with a last arc too short to stand alone in the colour before it. Its
-/// own colour comes in between one and one and a half times [kShortTail], so an
-/// arc that grows past the limit never steps. Only the last arc: one between two
+/// own colour comes in just past [kShortTail], so an arc that grows past the
+/// limit never steps. That stretch is short because a mix of two stages is a
+/// grey that belongs to neither, and a night can come to rest on it. Only the last arc: one between two
 /// others is a real, bounded stretch however short. [t] is the draw-in progress.
 List<RingArc> shortTail(List<RingArc> arcs, [double t = 1]) {
   final last = arcs.lastIndexWhere((a) => a.fraction > 0);
@@ -957,7 +958,7 @@ List<RingArc> shortTail(List<RingArc> arcs, [double t = 1]) {
       : arcs.lastIndexWhere((a) => a.fraction > 0, last - 1);
   if (before < 0) return arcs;
   final own = ((arcs[last].fraction * t.clamp(0.0, 1.0) - kShortTail) /
-          (kShortTail * .5))
+          (kShortTail * .05))
       .clamp(0.0, 1.0);
   if (own == 1) return arcs;
   final k = own * own * (3 - 2 * own);
@@ -1201,45 +1202,29 @@ class Hypnogram extends CustomPainter implements GuidePlot {
   final List<SleepStage> stages;
   final double t;
 
-  /// The surface's palette. A painter is the one place in this library that
-  /// used to spend RAW pigment: `C.sky` measures **1.67:1** on a white card, so
-  /// the Light lane — the lane most of a night is spent in — was very nearly
-  /// invisible in the light theme. A lane's colour IS the information, so it
-  /// goes through the same solver every label does.
+  /// The surface's palette, for the faint risers between the lanes.
   final P p;
 
   Hypnogram(this.stages, this.p, {this.t = 1});
 
-  static const pigment = <SleepStage, Color>{
-    SleepStage.awake: C.orange,
-    SleepStage.rem: C.teal,
-    SleepStage.light: C.sky,
-    SleepStage.deep: C.blue,
-  };
-
-  /// Contrast each lane is drawn at against the worst DARK surface, lightest
-  /// lane first: awake is the palest mark and deep the darkest.
+  /// The lane colours as drawn, the same in both themes so a stage keeps its
+  /// identity when the phone switches. The blues run dark to pale from deep to
+  /// REM; awake is the one warm colour.
   ///
-  /// The light theme draws the same colours, so a stage keeps its identity when
-  /// the phone switches. On a white card only deep clears 3:1 and awake is
-  /// 1.4:1: a deliberate exception (#1436), because the chart names every lane
-  /// and prints its total beside it.
-  static const _ramp = [11.0, 8.2, 6.2, 4.6];
-
-  /// The lane colours as drawn. Each keeps its hue and is pushed lighter or
-  /// darker until it hits its step on the ramp, so the four lanes differ by
-  /// lightness as well as hue and by lane position on top of that.
-  /// These are marks: a word in a lane's hue goes through [P.on] ([pigment]).
-  static final _cols = Map<SleepStage, Color>.unmodifiable({
-    for (final s in SleepStage.values)
-      s: _shade(const P(true), pigment[s]!, _ramp[s.index]),
-  });
+  /// On a white card only deep and light are near 3:1 or above it: a deliberate
+  /// exception (#1436), because the chart names every lane and prints its total
+  /// beside it. These are marks: a word in a lane's hue goes through [P.on].
+  static const _cols = <SleepStage, Color>{
+    SleepStage.awake: C.sleepAwake,
+    SleepStage.rem: C.sleepRem,
+    SleepStage.light: C.sleepLight,
+    SleepStage.deep: C.sleepDeep,
+  };
   static Map<SleepStage, Color> cols(P p) => _cols;
 
-  /// Any [hue] shaded to [lane]'s step on the ramp, so another ring drawn
-  /// beside the sleep ring (the no-scores gauges) sits at the same lightness.
-  static Color shadeAs(P p, Color hue, SleepStage lane) =>
-      _shade(const P(true), hue, _ramp[lane.index]);
+  /// Any [hue] at about the lightness of the sleep ring's main (Light) arc, so
+  /// another ring drawn beside it (the no-scores gauges) reads as one set.
+  static Color shadeAsLight(Color hue) => _shade(const P(true), hue, 6.2);
 
   static double _worst(P p, Color c) => [p.bg, p.card, p.card2]
       .map((b) => P.contrast(c, b))
