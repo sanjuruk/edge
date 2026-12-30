@@ -63,10 +63,11 @@ void main() {
   });
   tearDownAll(LocalDb.close);
 
-  Future<void> pump(WidgetTester t, List<ActivitySuggestion> items) async {
+  Future<void> pump(WidgetTester t, List<ActivitySuggestion> items,
+      {double width = 390}) async {
     SharedPreferences.setMockInitialValues({});
     await Prefs.reload();
-    t.view.physicalSize = const Size(390, 3000);
+    t.view.physicalSize = Size(width, 3000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final app = AppState.forTesting()..repo = _Repo(items);
@@ -140,6 +141,18 @@ void main() {
     await pump(t, [_found('w', ActivityKind.workout)]);
     expect(find.text('For a session the band missed'), findsOneWidget);
     expect(find.text('1 to review'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('small phone, text at twice the size: it fits, 44 pt to tap',
+      (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(t, [_found('n', ActivityKind.nap)], width: 320);
+    expect(t.takeException(), isNull);
+    expect(t.getSize(button).shortestSide, greaterThanOrEqualTo(44));
+    expect(t.getRect(button).right, lessThan(320));
+    expect(t.getRect(find.text('History')).right, lessThan(320));
     await t.pumpWidget(const SizedBox());
   });
 }
