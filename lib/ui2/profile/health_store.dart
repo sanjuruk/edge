@@ -100,7 +100,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
               padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
               children: [
                 settingsGroup(c, l?.settingsGroupWrite ?? 'Write', [
-                  SetRow(LucideIcons.heartPulse, C.red,
+                  SetRow(LucideIcons.heartPulse,
                       l?.settingsWriteToHealthStoreRowTitle(store) ??
                           'Write to $store',
                       sub: healthStoreSub(c, app.healthSyncEnabled,
@@ -145,7 +145,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
                   else
                     settingsGroup(
                         c, l?.settingsGroupPermissions ?? 'Permissions', [
-                      SetRow(LucideIcons.externalLink, C.blue,
+                      SetRow(LucideIcons.externalLink,
                           l?.settingsHealthManageStoreRowTitle(store) ??
                               'Manage in $store',
                           sub: l?.settingsHealthManageStoreRowSub(store) ??
@@ -167,7 +167,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
                               false,
                             _ => true,
                           }))
-                      SetRow(LucideIcons.sliders, C.blue,
+                      SetRow(LucideIcons.sliders,
                           l?.settingsHealthRequestPermsTitle ??
                               'Request permissions',
                           sub: l?.settingsHealthRequestPermsSub(store) ??
@@ -177,7 +177,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
                         if (!c.mounted) return;
                         await app.refreshHealthPermissions();
                       }),
-                      SetRow(LucideIcons.settings, C.blue,
+                      SetRow(LucideIcons.settings,
                           l?.settingsHealthOpenSystemTitle ?? 'Open Health app',
                           sub: l?.settingsHealthOpenSystemSub(store) ??
                               'To change a $store choice: Settings → Health → Data Access & Devices',
@@ -204,7 +204,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
     final name = sdnn ? '${_typeLabel(l, t)} (SDNN)' : _typeLabel(l, t);
     // Allowed is the normal state: plain text. Badges are for the exceptions.
     if (a == HealthWriteAuth.authorized) {
-      return SetRow(_typeIcon(t), _typeColor(t), name,
+      return SetRow(_typeIcon(t), name,
           value: l?.healthPermAuthorized ?? 'Allowed', chevron: false);
     }
     final (color, icon, label) = switch (a) {
@@ -229,7 +229,7 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
     // At large text the chip would squeeze the type name off the row, so the
     // status goes under the name instead.
     final big = bigText(c);
-    return SetRow(_typeIcon(t), _typeColor(t), name,
+    return SetRow(_typeIcon(t), name,
         value: big ? label : '',
         trailing: big ? null : Container(
           padding:
@@ -258,19 +258,6 @@ class _HealthStoreScreenState extends State<HealthStoreScreen>
         HealthPermType.steps => LucideIcons.footprints,
         HealthPermType.workout => LucideIcons.medal,
         HealthPermType.weight => LucideIcons.scale,
-      };
-
-  static Color _typeColor(HealthPermType t) => switch (t) {
-        HealthPermType.sleep => C.indigo,
-        HealthPermType.restingHr => C.red,
-        HealthPermType.hrv || HealthPermType.hrvRmssd => C.blue,
-        HealthPermType.respRate => C.teal,
-        HealthPermType.heartRate => C.red,
-        HealthPermType.activeEnergy => C.orange,
-        HealthPermType.basalEnergy => C.yellow,
-        HealthPermType.steps => C.teal,
-        HealthPermType.workout => C.purple,
-        HealthPermType.weight => C.sky,
       };
 
   static String _typeLabel(AppLocalizations? l, HealthPermType t) =>

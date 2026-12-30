@@ -2381,7 +2381,6 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
                   child: Column(children: [
                     SetRow(
                       LucideIcons.clock,
-                      C.blue,
                       l?.logFoodTimeLabel ?? 'Time',
                       value: formatMinuteOfDay(minute),
                       chevron: false,
@@ -2402,7 +2401,6 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
                       Divider(color: p.line, height: 1),
                       SetRow(
                         LucideIcons.bellRing,
-                        C.orange,
                         l?.wellnessRemindMe ?? 'Remind me',
                         toggle: remindMe,
                         onTap: () => setSheet(() => remindMe = !remindMe),

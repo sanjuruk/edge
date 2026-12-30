@@ -413,7 +413,6 @@ class _ShareSheetState extends State<ShareSheet> {
                     child: Column(children: [
                       SetRow(
                           LucideIcons.imagePlus,
-                          r.activity.color,
                           _photo == null
                               ? (l?.activityShareAddPhoto ?? 'Add a photo')
                               : (l?.activityShareChangePhoto ??
@@ -421,7 +420,7 @@ class _ShareSheetState extends State<ShareSheet> {
                           onTap: _pickPhoto),
                       if (_photo != null) ...[
                         Divider(color: p.line, height: 1),
-                        SetRow(LucideIcons.trash2, C.red,
+                        SetRow(LucideIcons.trash2,
                             l?.activityShareRemovePhoto ?? 'Remove the photo',
                             chevron: false,
                             onTap: () {
@@ -444,7 +443,6 @@ class _ShareSheetState extends State<ShareSheet> {
                       pad: const EdgeInsets.symmetric(horizontal: S.x4),
                       child: SetRow(
                         LucideIcons.map,
-                        r.activity.color,
                         l?.activityShareDrawMap ?? 'Draw the real map',
                         sub: l?.activityShareMapHint ??
                             'Sends the route area to CARTO to get the streets',

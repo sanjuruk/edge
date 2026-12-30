@@ -844,7 +844,6 @@ class PairSensorView extends StatelessWidget {
           child: Column(children: [
             SetRow(
               LucideIcons.heartPulse,
-              C.green,
               // A sensor that advertised no name is shown as what it is, not
               // as an invented one.
               s.label ?? entryLabel,
@@ -867,7 +866,6 @@ class PairSensorView extends StatelessWidget {
             ),
             SetRow(
               LucideIcons.trash2,
-              C.red,
               l?.pairSensorForgetThisSensor ?? 'Forget this sensor',
               sub: l?.pairSensorForgetThisSensorSub ??
                   'Removes the source. The readings it already took stay.',
@@ -918,7 +916,6 @@ class PairSensorView extends StatelessWidget {
         : '${cand.rssi} dBm';
     return SetRow(
       LucideIcons.heartPulse,
-      C.blue,
       cand.label ?? entryLabel,
       sub: busyRemoteId == id
           ? (l?.pairSensorPairing ?? 'Pairing…')

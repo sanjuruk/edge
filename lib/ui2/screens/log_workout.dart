@@ -532,24 +532,24 @@ class _LogWorkoutState extends State<LogWorkout> {
                 ],
                 settingsGroup(c, l?.logWorkoutWhenGroup ?? 'When', [
                   if (!retime)
-                    SetRow(_activity.icon, _activity.color,
+                    SetRow(_activity.icon,
                         l?.logWorkoutActivityLabel ?? 'Activity',
                         value: _activity.displayName(c),
                         onTap: locked ? null : _pickActivity,
                         chevron: !saved,
                       ),
-                  SetRow(LucideIcons.calendar, C.blue,
+                  SetRow(LucideIcons.calendar,
                       l?.logWorkoutDateLabel ?? 'Date',
                       value: dayLabel(_start, now: widget.now, l: l),
                       chevron: !saved,
                       onTap: locked ? null : _pickDate),
-                  SetRow(LucideIcons.play, C.green,
+                  SetRow(LucideIcons.play,
                       l?.logWorkoutStartedLabel ?? 'Started',
                       value:
                           formatMinuteOfDay(_start.hour * 60 + _start.minute),
                       chevron: !saved,
                       onTap: locked ? null : () => _pickTime(isStart: true)),
-                  SetRow(LucideIcons.square, C.orange,
+                  SetRow(LucideIcons.square,
                       l?.logWorkoutEndedLabel ?? 'Ended',
                       value: formatMinuteOfDay(_end.hour * 60 + _end.minute),
                       sub: _end.day != _start.day
@@ -557,7 +557,7 @@ class _LogWorkoutState extends State<LogWorkout> {
                           : '',
                       chevron: !saved,
                       onTap: locked ? null : () => _pickTime(isStart: false)),
-                  SetRow(LucideIcons.timer, C.purple,
+                  SetRow(LucideIcons.timer,
                       l?.logWorkoutLengthLabel ?? 'Length',
                       value: mins > 0
                           ? (l?.activityLengthMinutes(mins) ?? '$mins min')
@@ -705,7 +705,6 @@ class _TypeSheetState extends State<_TypeSheet> {
                         final a = items[i];
                         return SetRow(
                           a.icon,
-                          a.color,
                           a.displayName(c),
                           chevron: false,
                           onTap: () => Navigator.of(c).pop(a));

@@ -44,8 +44,6 @@ import 'settings.dart';
 /// One row in a settings list. Shared by all three profile screens.
 class SetRow extends StatelessWidget {
   final IconData? icon;
-  /// Not drawn: rows are in ink. The callers drop it as their screens move.
-  final Color color;
   final String title, sub, value;
   final bool danger, chevron;
 
@@ -71,7 +69,7 @@ class SetRow extends StatelessWidget {
   /// the extra param. Sized and tinted the same as the [Icon] it replaces.
   final Widget Function(Color tint)? glyph;
 
-  const SetRow(IconData this.icon, this.color, this.title,
+  const SetRow(IconData this.icon, this.title,
       {super.key,
       this.sub = '',
       this.value = '',
@@ -84,7 +82,7 @@ class SetRow extends StatelessWidget {
       this.onTap})
       : glyph = null;
 
-  const SetRow.brand(this.glyph, this.color, this.title,
+  const SetRow.brand(this.glyph, this.title,
       {super.key,
       this.sub = '',
       this.value = '',
@@ -883,7 +881,6 @@ class _PhotoSheetState extends State<_PhotoSheet> {
                 children: [
                   SetRow(
                     LucideIcons.imagePlus,
-                    C.purple,
                     has
                         ? (l?.activityShareChangePhoto ?? 'Change photo')
                         : (l?.activityShareAddPhoto ?? 'Add a photo'),
@@ -893,7 +890,6 @@ class _PhotoSheetState extends State<_PhotoSheet> {
                     Divider(color: p.line, height: 1),
                     SetRow(
                       LucideIcons.trash2,
-                      C.red,
                       l?.activityShareRemovePhoto ?? 'Remove the photo',
                       chevron: false,
                       onTap: _saving ? null : _remove,
@@ -1206,7 +1202,7 @@ class ProfileHomeView extends StatelessWidget {
                   // where "is my band all right?" is asked from every tab.
                   Builder(builder: (c) {
                     final battery = deviceBatteryOf(c);
-                    return SetRow(LucideIcons.watch, C.blue,
+                    return SetRow(LucideIcons.watch,
                         l?.profileMyDevices ?? 'My devices',
                         sub: [
                           if (s != null)
@@ -1218,13 +1214,13 @@ class ProfileHomeView extends StatelessWidget {
                         ].join(' · '),
                         onTap: onDevices);
                   }),
-                  SetRow(LucideIcons.userPen, C.purple,
+                  SetRow(LucideIcons.userPen,
                       l?.profileEditProfile ?? 'Edit profile',
                       sub: l?.profileEditProfileSub ??
                           'Sex, age, height, weight',
                       onTap: onEdit),
                   if (year case final y?)
-                    SetRow(LucideIcons.calendar, C.orange,
+                    SetRow(LucideIcons.calendar,
                         l?.wrapTitle('$y') ?? 'Your $y',
                         onTap: onYear),
                 ]),
@@ -1233,11 +1229,11 @@ class ProfileHomeView extends StatelessWidget {
                 settingsGroup(c, l?.profileSettingsRow ?? 'Settings', [
                   // Always shown: Heart rate alert (any HR sensor) lives in
                   // this section even without a paired band.
-                  SetRow(LucideIcons.sparkles, C.purple,
+                  SetRow(LucideIcons.sparkles,
                       l?.coachNavTitle ?? 'Coach',
                       sub: coachSubtitle(c) ?? l?.coachNotSetUp ?? 'Not set up',
                       onTap: () => goto(c, const CoachSetup())),
-                  SetRow(LucideIcons.watch, C.blue,
+                  SetRow(LucideIcons.watch,
                         settingsSectionTitle(c, SettingsSection.band),
                         sub: hasBand
                             ? (l?.profileSettingsDeviceSub ??
@@ -1248,23 +1244,23 @@ class ProfileHomeView extends StatelessWidget {
                                 : (l?.settingsHrAlertRowTitle ??
                                     'Heart rate alert')),
                         onTap: () => onSection?.call(SettingsSection.band)),
-                  SetRow(LucideIcons.smartphone, C.indigo,
+                  SetRow(LucideIcons.smartphone,
                       settingsSectionTitle(c, SettingsSection.app),
                       sub: l?.profileSettingsAppSub ??
                           'Language, notifications, units, appearance',
                       onTap: () => onSection?.call(SettingsSection.app)),
-                  SetRow(LucideIcons.plug, C.purple,
+                  SetRow(LucideIcons.plug,
                       l?.profileConnectedApps ?? 'Connections',
                       sub: l?.profileConnectedAppsSub ??
                           'Health apps, intervals.icu, weather, calendar, '
                               'Hue',
                       onTap: onConnections),
-                  SetRow(LucideIcons.chartLine, C.teal,
+                  SetRow(LucideIcons.chartLine,
                       settingsSectionTitle(c, SettingsSection.analytics),
                       sub: l?.profileSettingsAnalyticsSub ??
                           'Sleep staging, steps, re-analysing',
                       onTap: () => onSection?.call(SettingsSection.analytics)),
-                  SetRow(LucideIcons.database, C.green,
+                  SetRow(LucideIcons.database,
                       settingsSectionTitle(c, SettingsSection.data),
                       sub: l?.profileSettingsDataSub ??
                           'Export, backup, import',
@@ -1273,37 +1269,37 @@ class ProfileHomeView extends StatelessWidget {
                           ? (Shown.has(c, 'profile-storage') ? '' : Figure.absent)
                           : formatBytes(s!.storageBytes!),
                       onTap: () => onSection?.call(SettingsSection.data)),
-                  SetRow(LucideIcons.shield, C.orange,
+                  SetRow(LucideIcons.shield,
                       settingsSectionTitle(c, SettingsSection.privacy),
                       sub: l?.profileSettingsPrivacySub ??
                           'Crash reports, barcode lookups, updates',
                       onTap: () => onSection?.call(SettingsSection.privacy)),
-                  SetRow(LucideIcons.workflow, C.n500,
+                  SetRow(LucideIcons.workflow,
                       settingsSectionTitle(c, SettingsSection.advanced),
                       sub: l?.settingsTaskerShortcutsRowTitle ??
                           'Tasker and Shortcuts',
                       onTap: () => onSection?.call(SettingsSection.advanced)),
                 ]),
                 settingsGroup(c, l?.profileCommunityGroup ?? 'Community', [
-                  SetRow.brand(brandGlyph('assets/icons/github.svg'), C.n500,
+                  SetRow.brand(brandGlyph('assets/icons/github.svg'),
                       l?.profileGithubTitle ?? 'GitHub',
                       sub: l?.profileGithubSub ??
                           'Source code. A star helps.',
                       external: true,
                       onTap: () => open3rdPartyLink(kGithubUrl)),
-                  SetRow.brand(brandGlyph('assets/icons/reddit.svg'), C.orange,
+                  SetRow.brand(brandGlyph('assets/icons/reddit.svg'),
                       l?.profileRedditTitle ?? 'Reddit',
                       sub: l?.profileRedditSub ??
                           'r/OpenStrap',
                       external: true,
                       onTap: () => open3rdPartyLink(kRedditUrl)),
                   SetRow.brand(brandGlyph('assets/icons/discord.svg'),
-                      C.indigo, l?.profileDiscordTitle ?? 'Discord',
+                      l?.profileDiscordTitle ?? 'Discord',
                       sub: l?.profileDiscordSub ??
                           'Chat with users and builders',
                       external: true,
                       onTap: () => open3rdPartyLink(kDiscordUrl)),
-                  SetRow(LucideIcons.heartHandshake, C.pink,
+                  SetRow(LucideIcons.heartHandshake,
                       l?.profileSponsorTitle ?? 'Sponsor',
                       sub: l?.profileSponsorSub ??
                           'Help fund the project',
@@ -1314,16 +1310,16 @@ class ProfileHomeView extends StatelessWidget {
                 // the version still unlock the Developer group (in Advanced).
                 settingsGroup(c, l?.settingsGroupAbout ?? 'About', [
                   if (version.isNotEmpty)
-                    SetRow(LucideIcons.info, C.n500,
+                    SetRow(LucideIcons.info,
                         l?.settingsVersionRowTitle ?? 'Version',
                         value: version, chevron: false, onTap: onVersionTap),
-                  SetRow(LucideIcons.circleHelp, C.blue,
+                  SetRow(LucideIcons.circleHelp,
                       l?.profileHelpRow ?? 'Help',
                       onTap: onHelp),
-                  SetRow(LucideIcons.messageSquareWarning, C.orange,
+                  SetRow(LucideIcons.messageSquareWarning,
                       l?.settingsReportIssueRowTitle ?? 'Report an issue',
                       onTap: () => goto(c, const ReportIssueScreen())),
-                  SetRow(LucideIcons.scale, C.n500,
+                  SetRow(LucideIcons.scale,
                       l?.settingsNoticesLicencesRowTitle ??
                           'Notices and licences',
                       sub: l?.settingsNoticesLicencesRowSub ??
