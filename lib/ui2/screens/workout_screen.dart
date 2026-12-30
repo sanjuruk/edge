@@ -70,6 +70,7 @@ import 'home_screen.dart'
         hm,
         metricOf,
         staleInsightsCard,
+        strainWhy,
         staleReasonOf,
         tabPad,
         thousands,
@@ -322,18 +323,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     final p = P.of(c);
     final loc = AppLocalizations.of(c);
     final now = d.strain7.isEmpty ? null : d.strain7.last;
-    final aim = (d.strainTarget?['value'] as num?)?.toDouble();
+    final target = strainWhy(d.strainTarget, loc);
+    final high = d.strainTarget?['high'];
+    final past = now != null && high is num && now > high;
     final end = d.weekEnd ?? DateTime.now();
     final title = loc?.dayStrainTitle ?? 'Day strain';
-    final aimed = aim == null
-        ? null
-        : now != null && now >= aim
-            ? loc?.activityStrainPast(displayFixed(aim, 1)) ??
-                'Past your aim of ${displayFixed(aim, 1)}'
-            : loc?.activityStrainToGo(displayFixed(aim - (now ?? 0), 1),
-                    displayFixed(aim, 1)) ??
-                '${displayFixed(aim - (now ?? 0), 1)} to go to your aim of '
-                    '${displayFixed(aim, 1)}';
     return Surface(
       onTap: () => _push(c, const DayStrainDetail()),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -342,7 +336,13 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           child: Figure(now == null ? Figure.absent : displayFixed(now, 1),
               style: F.n48.copyWith(color: p.ink)),
         ),
-        Text([title, ?aimed].join(' · '),
+        Text(
+            [
+              past
+                  ? loc?.homeWhyStrainTitle ?? 'Strain is above target'
+                  : title,
+              ?target,
+            ].join(' · '),
             style: F.body.copyWith(color: p.ink2)),
         if (d.strain7.any((v) => v != null)) ...[
           const SizedBox(height: S.x5),

@@ -4927,8 +4927,6 @@
   "planStrainUnder": "消耗保持低于",
   "planBedBy": "就寝时间",
   "planSleepNeed": "所需睡眠",
-  "activityStrainToGo": "距离目标{aim}还差{left}",
-  "activityStrainPast": "已达到目标{aim}",
   "activitySessions": "训练",
   "activityZoneMinutes": "区间分钟数",
   "usualSoFar": "今天到目前为止",
