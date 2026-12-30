@@ -283,10 +283,10 @@ const _notComponents = {
   // other is a full-screen story. year_wrap_card_test.dart and
   // year_wrap_story_test.dart pump them.
   'YearWrapCard', 'WrapPlayer',
-  // The coach's three ways in and the tab header they sit in: each reads
+  // The coach's question about the screen it sits on: it reads
   // CoachConfig and opens a route. ui2_wiring_r2_test.dart and
-  // ui2/coach_flow_test.dart pump them.
-  'CoachButton', 'AskCoachRow', 'ProfileAvatar',
+  // ui2/coach_flow_test.dart pump it.
+  'AskCoachRow',
   // A loader with no look of its own; layout_access_test.dart pumps it.
   'PendingReview',
   // profile routes

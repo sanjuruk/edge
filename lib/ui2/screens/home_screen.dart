@@ -4148,7 +4148,7 @@ class _HomeScreenState extends State<HomeScreen>
         short: greeting,
         still: true,
         sub: dated ? prettyDay(dayId, l) : null,
-        actions: const ProfileAvatar(accent: C.domHome),
+        actions: const ProfileButton(),
         // Builders: only these two lines follow sync batches and battery
         // ticks, not the whole Home build.
         status: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

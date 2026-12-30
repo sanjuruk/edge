@@ -37,6 +37,7 @@ import 'ui2/profile/profile.dart';
 import 'ui2/screens/ai_briefing.dart';
 import 'ui2/screens/athlete_type.dart';
 import 'ui2/screens/calm_breathing.dart';
+import 'ui2/screens/coach.dart' show askLabel, openCoach;
 import 'ui2/screens/what_changed.dart';
 import 'ui2/screens/health_screen.dart';
 import 'ui2/screens/home_screen.dart';
@@ -795,6 +796,10 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
     return PendingReview(ActivityKind.workout, (context, n) => AppShell(
       glass: GlassBar.available && !guiding,
       waiting: {if (n > 0) ShellDomain.activity: reviewText(context, n)},
+      ask: (
+        label: askLabel(context),
+        onTap: (_) => openCoach(context),
+      ),
       initial: _domain,
       selection: _selection,
       banner: live ? const _LiveSessionBar() : null,

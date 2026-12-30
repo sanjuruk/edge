@@ -470,7 +470,7 @@ Tabs build lazily and are kept alive after first visit. **There is no fourth
 tab.** Anything that feels like one is a section or a pushed screen inside
 the domain that owns it: Sleep opens from its ring on Today;
 Nutrition is pushed from Activity; habits,
-medication and cycle each from their own row on Health. Profile is `ProfileAvatar` in every
+medication and cycle each from their own row on Health. Profile is `ProfileButton` in every
 tab's header.
 
 ### The catalogue — Health › All measures

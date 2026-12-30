@@ -50,15 +50,22 @@ class GlassTab {
       {'symbol': symbol, 'label': label, 'waiting': waiting};
 }
 
+/// The button beside the tabs that opens the coach, the same on every tab.
+typedef ShellAsk = ({String label, VoidCallback onTap});
+
 class GlassTabBar extends StatefulWidget {
   final List<GlassTab> tabs;
   final int selected;
   final ValueChanged<int> onTap;
+
+  /// The round button beside the tabs, or null for none.
+  final ShellAsk? ask;
   const GlassTabBar(
       {super.key,
       required this.tabs,
       required this.selected,
-      required this.onTap});
+      required this.onTap,
+      this.ask});
 
   /// The system bar's height above the home indicator.
   static const double height = 49;
@@ -83,14 +90,19 @@ class _GlassTabBarState extends State<GlassTabBar> {
       'dark': p.dark,
       'tint': p.ink.toARGB32(),
       'dot': p.fill(C.red).toARGB32(),
+      'ask': widget.ask?.label,
     };
   }
 
   void _created(int id) {
     final channel = _channel = MethodChannel('${GlassBar.viewType}/$id');
     channel.setMethodCallHandler((call) async {
-      if (mounted && call.method == 'select') {
-        widget.onTap(call.arguments as int);
+      if (!mounted) return;
+      switch (call.method) {
+        case 'select':
+          widget.onTap(call.arguments as int);
+        case 'ask':
+          widget.ask?.onTap();
       }
     });
     // What changed while the view was being made.

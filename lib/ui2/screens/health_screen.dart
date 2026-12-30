@@ -36,7 +36,7 @@ import '../../notify/athlete_type_watch.dart' show loadAthleteReadings;
 import '../../state/app_state.dart';
 import '../../state/units_controller.dart';
 import '../../state/vitals_only.dart';
-import '../profile/profile.dart' show ProfileAvatar, SetRow, settingsGroup;
+import '../profile/profile.dart' show ProfileButton, SetRow, settingsGroup;
 import '../profile/wearable_numbers.dart'
     show WearableCells, kHealthWearableRows;
 import '../athlete/athlete_emblem.dart';
@@ -732,7 +732,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         listenable: VitalsOnlyMode.instance,
         builder: (c, _) => ListView(padding: tabPad(c), children: [
       TabHeader(l?.healthTitle ?? 'Health',
-          actions: const ProfileAvatar(accent: C.domHealth)),
+          actions: const ProfileButton()),
       SubTabs(_tabsOf(l), _tab, _select),
       const SizedBox(height: S.x5),
       switch (_tab) {
