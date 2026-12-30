@@ -43,7 +43,6 @@ import 'ui2/screens/health_screen.dart';
 import 'ui2/screens/home_screen.dart';
 import 'ui2/screens/journal_compose.dart';
 import 'ui2/screens/log_workout.dart';
-import 'models/activity_suggestion.dart' show ActivityKind;
 import 'ui2/screens/detected_activities.dart';
 import 'ui2/screens/nutrition_screen.dart';
 import 'ui2/screens/sleep_screen.dart';
@@ -788,9 +787,12 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
     final live = context.select<AppState, bool>((a) => a.activeWorkout != null);
     final guiding = context
         .select<GuideRunner?, bool>((g) => g?.activeRun != null);
-    return PendingReview(ActivityKind.workout, (context, n) => AppShell(
+    return PendingItems((context, waiting) => AppShell(
       glass: GlassBar.available && !guiding,
-      waiting: {if (n > 0) ShellDomain.activity: reviewText(context, n)},
+      waiting: {
+        if (waiting.isNotEmpty)
+          ShellDomain.activity: reviewText(context, waiting.length),
+      },
       initial: _domain,
       selection: _selection,
       banner: live ? const _LiveSessionBar() : null,

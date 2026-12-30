@@ -353,7 +353,7 @@ bool bandRecordTimeUnknownOf(BuildContext c) {
 /// directly above it, whatever the hour. Null (no day on screen yet) ⇒ always
 /// dated, which is the honest answer when we do not know what "today" is.
 ///
-/// Bare clock time for the day on screen, the full "Fri 4 Sep, 07:12"
+/// Bare clock time for the day on screen, the full "Fri, Sep 4, 07:12"
 /// otherwise — a lone "07:12" against a strap not worn since Friday is the
 /// most misleading thing this line could say.
 String syncedThroughLabel(DateTime? at, String? todayId,
@@ -369,7 +369,7 @@ String syncedThroughLabel(DateTime? at, String? todayId,
 }
 
 /// A record time as the sync lines print it: the bare clock on the day the
-/// screen is showing, the full "Fri 4 Sep, 07:12" otherwise (see
+/// screen is showing, the full "Fri, Sep 4, 07:12" otherwise (see
 /// [syncedThroughLabel] for why the day comes from [todayId], not the clock).
 String syncWhenLabel(DateTime at, String? todayId, [AppLocalizations? l]) {
   final today = todayId == null ? null : DateTime.tryParse(todayId);
@@ -1088,27 +1088,11 @@ String clockOfTs(num? ts) {
   return formatClockOf(DateTime.fromMillisecondsSinceEpoch(ts.round() * 1000));
 }
 
-const _monthsShort = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-
-/// Abbreviated month for "Thu 4 Sep" date chips.
-String monthShortName(int month, AppLocalizations? l) {
-  if (l == null) return _monthsShort[month - 1];
-  return [
-    l.homeMonthJanuaryShort, l.homeMonthFebruaryShort, l.homeMonthMarchShort,
-    l.homeMonthAprilShort, l.homeMonthMayShort, l.homeMonthJuneShort,
-    l.homeMonthJulyShort, l.homeMonthAugustShort, l.homeMonthSeptemberShort,
-    l.homeMonthOctoberShort, l.homeMonthNovemberShort, l.homeMonthDecemberShort,
-  ][month - 1];
-}
-
 const _weekdaysShort = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-/// Abbreviated weekday for `DateTime.weekday` (1 = Monday), e.g. "Thu 4 Sep"
-/// date chips. Reuses the `wellness*` short-day keys — they're already
-/// translated everywhere and mean the same three letters here.
+/// Abbreviated weekday for `DateTime.weekday` (1 = Monday). Reuses the
+/// `wellness*` short-day keys — they're already translated everywhere and mean
+/// the same three letters here.
 String weekdayShortName(int weekday, AppLocalizations? l) {
   if (l == null) return _weekdaysShort[weekday - 1];
   return [
@@ -2349,7 +2333,8 @@ class _RingColumn extends StatelessWidget {
   Widget build(BuildContext c) => Pressable(
         onTap: onTap,
         semanticLabel: Shown.waiting(c, r.kind) ? r.label : r.spoken,
-        child: Column(children: [
+        // The label says all of it: read as well, each number came twice.
+        child: ExcludeSemantics(child: Column(children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 108),
             child: AspectRatio(
@@ -2363,7 +2348,7 @@ class _RingColumn extends StatelessWidget {
           const SizedBox(height: S.x2),
           _RingText(r, align: TextAlign.center, inside: true),
         ],
-    ),
+    )),
       );
 }
 
@@ -2378,7 +2363,7 @@ class _RingRow extends StatelessWidget {
   Widget build(BuildContext c) => Pressable(
         onTap: onTap,
         semanticLabel: Shown.waiting(c, r.kind) ? r.label : r.spoken,
-        child: Padding(
+        child: ExcludeSemantics(child: Padding(
           padding: const EdgeInsets.symmetric(vertical: S.x2),
           child: Row(children: [
             SizedBox(
@@ -2393,7 +2378,7 @@ class _RingRow extends StatelessWidget {
             Expanded(child: _RingText(r, align: TextAlign.start)),
           ],
       ),
-        ),
+        )),
       );
 }
 
@@ -3654,6 +3639,16 @@ class _HomeScreenState extends State<HomeScreen>
         _ => l?.homeGreetingEvening ?? 'Good evening',
       };
 
+  /// With a name, English drops "Good": the line is shared with the day arrows,
+  /// and the whole of it made a long name small.
+  String _named(int h, String name, String word, AppLocalizations? l) =>
+      switch (h) {
+        < 5 => '$word, $name',
+        < 12 => l?.homeGreetingMorningNamed(name) ?? 'Morning, $name',
+        < 18 => l?.homeGreetingAfternoonNamed(name) ?? 'Afternoon, $name',
+        _ => l?.homeGreetingEveningNamed(name) ?? 'Evening, $name',
+      };
+
   @override
   Widget build(BuildContext c) => ShownScope(source: _model, builder: _build);
 
@@ -3720,7 +3715,9 @@ class _HomeScreenState extends State<HomeScreen>
     // The app knows the name before the day is read, so the title does not
     // change once the numbers arrive.
     final name = _nameOf(c) ?? d.name ?? '';
-    final hello = name.isEmpty ? word : '$word, $name';
+    final hello = name.isEmpty
+        ? word
+        : _named(widget.hour ?? DateTime.now().hour, name, word, l);
 
     void open(HomeRingKind k) => go(
         c,
@@ -4483,6 +4480,7 @@ class _HomeScreenState extends State<HomeScreen>
           cards.every((w) => w is SignalCard) &&
           !bigText(c) &&
           box.maxWidth >= S.x16 * 5;
+      final perLine = bigText(c) ? 1 : 2;
       return Column(children: [
       if (three)
         SignalScope(
@@ -4501,9 +4499,11 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
         )
-      else for (var i = 0; i < cards.length; i += 2) ...[
+      // At large text half a phone is too narrow for a name like "Respiratory
+      // rate", which broke in the middle of a word: one tile to a line.
+      else for (var i = 0; i < cards.length; i += perLine) ...[
         if (i > 0) const SizedBox(height: S.x3),
-        if (i + 1 >= cards.length)
+        if (perLine == 1 || i + 1 >= cards.length)
           cards[i]
         else
           // Not a Table, as above. A Table also drops the screen reader's

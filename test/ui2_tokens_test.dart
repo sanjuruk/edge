@@ -292,7 +292,10 @@ const _notComponents = {
   // ui2/coach_flow_test.dart pump it.
   'AskCoachRow',
   // A loader with no look of its own; layout_access_test.dart pumps it.
-  'PendingReview',
+  'PendingReview', 'PendingItems',
+  // These read the database; detected_button_test.dart, log_due_today_test.dart
+  // and layout_access_test.dart pump them.
+  'DetectedButton', 'DueToday', 'CheckDot', 'MedicationRow',
   // profile routes
   'ProfileHome', 'ProfileHomeView', 'MoreSettings', 'MoreSettingsView',
   'NotificationSettings', 'NotificationSettingsView', 'EditProfile',

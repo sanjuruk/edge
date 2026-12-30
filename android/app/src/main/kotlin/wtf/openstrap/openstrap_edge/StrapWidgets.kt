@@ -176,6 +176,8 @@ internal object StrapWidgets {
         val why: String,
         /** What to sweep, 0..1 — negative when there is nothing honest to sweep. */
         val frac: Double,
+        /** The sweep split by sleep stage. Empty: one colour. */
+        val arcs: List<StageArc> = emptyList(),
     ) {
         val measured: Boolean get() = state == 0
 
@@ -207,6 +209,7 @@ internal object StrapWidgets {
             prefs.getString("ring_${key}_sub", "") ?: "",
             prefs.getString("ring_${key}_why", "") ?: "",
             readDouble(prefs, "ring_${key}_frac", -1.0),
+            stageArcs(prefs, "ring_${key}_stages"),
         )
     }
 
@@ -249,7 +252,7 @@ internal object StrapWidgets {
      *  are discs of their own, so a full ring shows where it stops. */
     private fun shadedArc(canvas: Canvas, rect: RectF, stroke: Float, start: Float,
                           sweep: Float, color: Int, depth: Float,
-                          run: Boolean) {
+                          run: Boolean, startCap: Boolean = true) {
         val pen = Paint(Paint.ANTI_ALIAS_FLAG)
         val r = rect.width() / 2
         fun end(x: Float) {
@@ -260,7 +263,8 @@ internal object StrapWidgets {
             canvas.drawCircle(rect.centerX() + (kotlin.math.cos(a) * r).toFloat(),
                 rect.centerY() + (kotlin.math.sin(a) * r).toFloat(), stroke / 2, pen)
         }
-        end(0f)
+        // False where another arc's end lies over this one's start.
+        if (startCap) end(0f)
         pen.shader = SweepGradient(rect.centerX(), rect.centerY(),
             IntArray(9) { ringShade(color, it / 8f, depth, run) },
             FloatArray(9) { sweep / 360 * it / 8 }).apply {
@@ -346,7 +350,7 @@ internal object StrapWidgets {
         pal: Pal,
     ) {
         val strokeDp = sizeDp * 0.09f
-        val arc = ringBitmap(context, sizeDp, strokeDp, pal.track, r.color(accent, pal), r.frac)
+        val arc = arcBitmap(context, sizeDp, strokeDp, pal.track, r.color(accent, pal), r.frac, r.arcs)
         views.setImageViewBitmap(at.dial,
             if (r.numeral) arc else withIcon(context, arc, iconRes, pal.inkMuted))
         views.setViewVisibility(at.value, if (r.numeral) View.VISIBLE else View.GONE)
@@ -389,10 +393,24 @@ internal object StrapWidgets {
         color: Int,
         t: Double,
         iconRes: Int,
+        arcs: List<StageArc> = emptyList(),
     ): Bitmap {
-        return withIcon(context, ringBitmap(context, sizeDp, strokeDp, trackColor, color, t),
+        return withIcon(context, arcBitmap(context, sizeDp, strokeDp, trackColor, color, t, arcs),
             iconRes, color)
     }
+
+    /** The arc split by stage where Dart published [arcs], else one colour to [t]. */
+    private fun arcBitmap(
+        context: Context,
+        sizeDp: Int,
+        strokeDp: Float,
+        trackColor: Int,
+        color: Int,
+        t: Double,
+        arcs: List<StageArc>,
+    ): Bitmap =
+        if (arcs.isNotEmpty()) stageRing(context, sizeDp, strokeDp, trackColor, arcs)
+        else ringBitmap(context, sizeDp, strokeDp, trackColor, color, t)
 
     /** [iconRes] tinted [color], centred in [bmp] at a third of its width. */
     private fun withIcon(context: Context, bmp: Bitmap, iconRes: Int, color: Int): Bitmap {
@@ -514,10 +532,10 @@ internal object StrapWidgets {
     /** One stage of the sleep ring: its colour and its share of a lap. */
     class StageArc(val color: Int, val fraction: Double)
 
-    /** `ring_sleep_arcs` ("lightARGB,darkARGB,fraction;…") for this theme,
+    /** [key] ("lightARGB,darkARGB,fraction;…") for this theme,
      *  or empty when it is missing or malformed. */
-    fun stageArcs(prefs: SharedPreferences): List<StageArc> {
-        val raw = prefs.getString("ring_sleep_arcs", "") ?: ""
+    fun stageArcs(prefs: SharedPreferences, key: String): List<StageArc> {
+        val raw = prefs.getString(key, "") ?: ""
         if (raw.isEmpty()) return emptyList()
         val dark = prefs.getBoolean("theme_dark", false)
         return raw.split(';').mapNotNull { part ->
@@ -545,6 +563,15 @@ internal object StrapWidgets {
         arcs: List<StageArc>,
         iconRes: Int,
         iconColor: Int,
+    ): Bitmap = withIcon(context, stageRing(context, sizeDp, strokeDp, trackColor, arcs),
+        iconRes, iconColor)
+
+    private fun stageRing(
+        context: Context,
+        sizeDp: Int,
+        strokeDp: Float,
+        trackColor: Int,
+        arcs: List<StageArc>,
     ): Bitmap {
         val density = context.resources.displayMetrics.density
         val px = (sizeDp * density).toInt().coerceAtLeast(1)
@@ -572,10 +599,18 @@ internal object StrapWidgets {
         // Last stage first, so each earlier stage's end cap sits on top.
         // Half the run of a one-colour ring: here the colour is the stage.
         val depth = (if (spans.size == 1) 1f else .5f) * (at / .2).coerceAtMost(1.0).toFloat()
+        val closed = spans.size > 1 && at > .999
         for ((color, start, sweep) in spans.asReversed()) {
-            shadedArc(canvas, rect, stroke, -90f + start, sweep, color, depth, spans.size == 1)
+            shadedArc(canvas, rect, stroke, -90f + start, sweep, color, depth, spans.size == 1,
+                startCap = !(closed && start == 0f))
         }
-        return withIcon(context, bmp, iconRes, iconColor)
+        // A full lap ends over its own start, as Home's does: the half of the
+        // round end that is past 12 o'clock.
+        if (closed) {
+            canvas.clipRect(rect.centerX(), 0f, px.toFloat(), px.toFloat())
+            shadedArc(canvas, rect, stroke, -90.04f, .04f, spans.last().first, depth, false)
+        }
+        return bmp
     }
 
     /** Tap anywhere on a widget → open the app. */

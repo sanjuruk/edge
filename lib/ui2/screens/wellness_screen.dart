@@ -50,7 +50,7 @@ import 'home_screen.dart'
         staleInsightsCard,
         staleReasonOf,
         syncOf,
-        weekdayShortName;
+        weekdayShortName, repoOf;
 import '../profile/profile.dart' show OnOffSwitch, SetRow;
 import 'journal_compose.dart';
 import 'metric_detail.dart' show detailScaffold;
@@ -663,7 +663,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                           ),
                         ),
                       ),
-                      _Check(
+                      CheckDot(
                         name: h.label,
                         on: (data.todayFields[h.key]?.value ?? 0) >= 1,
                         // onTap stays non-null even mid-write. `_setField`
@@ -1739,7 +1739,7 @@ class MedRow extends StatelessWidget {
                   child: Icon(LucideIcons.ellipsis, size: 18, color: p.ink3),
                 ),
               ),
-            _Check(on: taken, onTap: null),
+            CheckDot(on: taken, onTap: null),
           ],
         ),
       ),
@@ -1754,8 +1754,9 @@ class MedRow extends StatelessWidget {
   };
 }
 
-class _Check extends StatelessWidget {
-  const _Check({this.name, required this.on, required this.onTap});
+/// A round tick. With no [onTap] it only shows: the row around it is the button.
+class CheckDot extends StatelessWidget {
+  const CheckDot({super.key, this.name, required this.on, required this.onTap});
   final String? name;
   final bool on;
   final VoidCallback? onTap;
@@ -2418,4 +2419,51 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
       ),
     ),
   );
+}
+
+/// Health's door to Medication, with the doses taken of those due in the last
+/// seven days. No figure while nothing has come due, or when the read fails.
+class MedicationRow extends StatefulWidget {
+  const MedicationRow({super.key});
+
+  @override
+  State<MedicationRow> createState() => _MedicationRowState();
+}
+
+class _MedicationRowState extends State<MedicationRow> with RevisionReload {
+  ({int taken, int of})? _week;
+
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
+
+  @override
+  Future<void> reload() async {
+    final t = beginRead(#week);
+    ({int taken, int of})? week;
+    try {
+      if (repoOf(context) != null) {
+        week = await MedDb.adherenceWindow(await LocalDb.instance,
+            days: 7, now: DateTime.now());
+      }
+    } catch (_) {/* no figure to show */}
+    if (stillNewest(#week, t) && week != _week) setState(() => _week = week);
+  }
+
+  @override
+  Widget build(BuildContext c) {
+    final l = AppLocalizations.of(c);
+    final w = _week;
+    return SetRow(LucideIcons.pill, l?.wellnessTabMedication ?? 'Medication',
+        value: w == null || w.of == 0
+            ? ''
+            : '${w.taken} / ${w.of} ${l?.wellnessDosesUnit ?? 'doses'}',
+        onTap: () async {
+      await Navigator.of(c).push(MaterialPageRoute<void>(
+          builder: (_) => const WellnessScreen()));
+      if (mounted) unawaited(reload());
+    });
+  }
 }

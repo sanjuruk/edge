@@ -918,12 +918,16 @@ class Section extends StatelessWidget {
   final Widget child;
   final VoidCallback? onAction;
 
+  /// A small control before [action].
+  final Widget? beside;
+
   const Section(
     this.title,
     this.child, {
     super.key,
     this.action,
     this.onAction,
+    this.beside,
     this.wrapTitle = false,
   });
 
@@ -966,7 +970,17 @@ class Section extends StatelessWidget {
           child: large
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [heading, ?link],
+                  children: [
+                    heading,
+                    if (beside case final beside?)
+                      Row(children: [
+                        beside,
+                        const SizedBox(width: S.x3),
+                        if (link != null) Flexible(child: link),
+                      ])
+                    else
+                      ?link,
+                  ],
                 )
               // spaceBetween owns the gap, so the action sits on the right edge
               // however short the title is. The TITLE is the half that gives:
@@ -975,7 +989,13 @@ class Section extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Flexible(child: heading),
-                    if (link != null) Flexible(child: link),
+                    if (beside case final beside?)
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        beside,
+                        ?link,
+                      ])
+                    else if (link != null)
+                      Flexible(child: link),
                   ],
                 ),
         ),
@@ -1989,16 +2009,26 @@ class DeepDiveCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: S.x2),
+                // One child, value and unit: as two, the free space also went
+                // between them and the number stood alone in mid-card.
                 Flexible(
-                  child: Text(
-                    value,
-                    style: F.n24.copyWith(color: p.ink),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(value,
+                          style: F.n24.copyWith(color: p.ink), maxLines: 1),
+                      const SizedBox(width: S.x1),
+                      // The unit gives, not the number: "complete cycles" is
+                      // the long half, and longer still in other languages.
+                      Flexible(
+                        child: Text(uiText(c, unit),
+                            style: F.cap.copyWith(color: p.ink3)),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: S.x1),
-                Text(uiText(c, unit), style: F.cap.copyWith(color: p.ink3)),
               ],
             ),
           if (preview != null) ...[const SizedBox(height: S.x3), preview!],
@@ -2184,17 +2214,22 @@ class MetricRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           title,
-                          const SizedBox(height: S.x1),
-                          Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: S.x3,
-                            runSpacing: S.x1,
-                            children: [
-                              amount,
-                              if (usual != null) UsualTrack(usual),
-                              ?said,
-                            ],
-                          ),
+                          // No line for a value that is not there.
+                          if (value.isNotEmpty ||
+                              usual != null ||
+                              said != null) ...[
+                            const SizedBox(height: S.x1),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: S.x3,
+                              runSpacing: S.x1,
+                              children: [
+                                if (value.isNotEmpty) amount,
+                                if (usual != null) UsualTrack(usual),
+                                ?said,
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),

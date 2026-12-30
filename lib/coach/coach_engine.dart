@@ -25,6 +25,7 @@ import '../data/day_label.dart';
 import '../data/db.dart';
 import '../state/prefs.dart';
 import '../data/local_repository.dart';
+import '../l10n/date_text.dart' show localizedDate;
 import '../models/metric.dart' show Metric;
 import '../models/payloads.dart' show todayHeadlineOf;
 import '../sync/reset_gate.dart';
@@ -1090,12 +1091,14 @@ class CoachEngine {
   /// question, not a tool result, not an earlier answer that had read data.
   /// Single digits are left out, since they are mostly list numbers and "1 or 2
   /// easy days". A reading said another way is still that reading: rounded, or
-  /// minutes and seconds told as hours and minutes.
+  /// minutes and seconds told as hours and minutes. The prompt gives today's
+  /// date: said as a date it is fine, its bare day number is not a reading.
   bool _figuresFromNowhere(String answer) {
     final figure = RegExp(r'\d+(?:[.,:]\d+)*');
     Iterable<String> of(String s) =>
         figure.allMatches(s).map((m) => m[0]!).where((n) => n.length > 1);
-    final known = {...of(_today())};
+    final today = _today();
+    final known = {today.substring(0, 4)};
     var grounded = false; // a tool answered since the last question
     for (final m in _history) {
       final role = m['role'];
@@ -1107,7 +1110,9 @@ class CoachEngine {
     final values = [for (final n in known) ?double.tryParse(n)];
     final rounded = {for (final v in values) '${v.round()}'};
     // "7 hours and 30 minutes", "7h 30m", "7 Std. 30 Min", "7小时30分".
-    final rest = answer.replaceAllMapped(
+    final rest = withoutDate(answer, DateTime.parse(today),
+            languageCode ?? appLanguageCode())
+        .replaceAllMapped(
         RegExp(r'(\d{1,2})[^\d.,:\n]{1,12}?(\d{1,2})(?!\d|[.,:]\d)'), (m) {
       final minutes = int.parse(m[1]!) * 60 + int.parse(m[2]!);
       return values.any((v) =>
@@ -1116,6 +1121,38 @@ class CoachEngine {
           : m[0]!;
     });
     return of(rest).any((n) => !known.contains(n) && !rounded.contains(n));
+  }
+
+  /// [text] without the places that write out [date]: "2026-12-30", "12/30",
+  /// "30.12.", "December 30th", "30 de diciembre", "12月30日", "the 30th".
+  @visibleForTesting
+  static String withoutDate(String text, DateTime date, String code) {
+    String two(int v) => '$v'.padLeft(2, '0');
+    final months = {
+      for (final c in {code, 'en'})
+        // With the day beside it: "MMMM" alone gives the name as a title does,
+        // which is another word in Russian.
+        for (final p in const ['d MMMM', 'd MMM', 'LLLL', 'LLL'])
+          RegExp.escape(localizedDate(date, c, pattern: p)
+              .replaceFirst(RegExp(r'^\d+ '), '')
+              .replaceFirst(RegExp(r'\.$'), '')),
+    }.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    final month = '(?:${months.join('|')})(?![a-zà-ÿа-я])';
+    final d = '(?<!\\d)0?${date.day}';
+    final m = '(?<!\\d)0?${date.month}';
+    const nth = '(?:st|nd|rd|th|er|º|ª)';
+    return text.replaceAll(
+        RegExp(
+            '${date.year}-${two(date.month)}-${two(date.day)}'
+            '|$m/$d(?!\\d)|$d/$m(?!\\d)|$d\\.$m\\.'
+            '|$m月$d日'
+            '|$d$nth?\\.?\\s*(?:de |of )?$month'
+            '|$month\\.?\\s*$d$nth?(?![\\d.:])'
+            '|$d(?:st|nd|rd|th)(?![a-z])',
+            caseSensitive: false,
+            unicode: true),
+        ' ');
   }
 
   static final Set<String> _toolNames = {

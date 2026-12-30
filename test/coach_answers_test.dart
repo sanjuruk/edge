@@ -12,6 +12,7 @@ import 'package:openstrap_edge/coach/coach_engine.dart';
 import 'package:openstrap_edge/coach/coach_prompt.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/l10n/app_localizations_en.dart';
+import 'package:openstrap_edge/l10n/date_text.dart';
 import 'package:openstrap_edge/ui2/screens/coach_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -136,7 +137,7 @@ void main() {
 
   test('figures that nothing supplied are sent back once', () async {
     final items = await ask(engine((n) async => switch (n) {
-          1 => _say('You slept 7 hours and 30 minutes.'),
+          1 => _say('You slept 7 hours and 45 minutes.'),
           2 => _say(null, tool: true),
           _ => _say('You slept well.'),
         }));
@@ -144,7 +145,7 @@ void main() {
     expect((sent[1]['messages'] as List).last,
         {'role': 'user', 'content': kCoachReadFirst});
     // Neither the made-up answer nor the nudge stays in the chat.
-    expect(jsonEncode(sent[2]), isNot(contains('30 minutes')));
+    expect(jsonEncode(sent[2]), isNot(contains('45 minutes')));
     expect(jsonEncode(sent[2]), isNot(contains(kCoachReadFirst)));
     expect(items.where((i) => i.kind == CoachItemKind.assistant).map((i) => i.text),
         ['You slept well.']);
@@ -158,6 +159,47 @@ void main() {
     expect(sent, hasLength(2));
     expect(items.last.unread, isTrue);
     expect(CoachItem.fromJson(items.last.toJson()).unread, isTrue);
+  });
+
+  test('today\'s day number is not a reading, today\'s date is not a claim',
+      () async {
+    final now = DateTime.now();
+    // Single digits are never checked, so early in a month this is 64.
+    final n = now.day < 10 ? 64 : now.day;
+    final made = await ask(engine((_) async => _say('Your HRV was $n ms.')));
+    expect(sent, hasLength(2));
+    expect(made.last.unread, isTrue);
+    sent.clear();
+    final dated = await ask(engine((_) async =>
+        _say('It is ${localizedDate(now, 'en')}. Nothing is planned.')));
+    expect(sent, hasLength(1));
+    expect(dated.last.unread, isFalse);
+  });
+
+  test('a date is found however it is written, a figure is left', () {
+    final d = DateTime(2026, 12, 30);
+    String left(String s, [String code = 'en']) =>
+        CoachEngine.withoutDate(s, d, code).replaceAll('2026', '');
+    final digit = RegExp(r'\d');
+    for (final s in ['2026-12-30', '12/30', '30/12/2026', 'December 30th',
+        'Dec. 30', '30th of December', 'the 30th', 'DECEMBER 30, 2026']) {
+      expect(left(s), isNot(contains(digit)), reason: s);
+    }
+    for (final code in ['de', 'en', 'es', 'fr', 'hi', 'it', 'pt', 'ru', 'th',
+        'zh']) {
+      for (final p in [null, 'd MMMM', 'd MMM']) {
+        final s = localizedDate(d, code, pattern: p);
+        // Chinese writes the month as a number, never "30 十二月".
+        if (code == 'zh' && p != null) continue;
+        expect(left(s, code), isNot(contains(digit)), reason: '$code $s');
+      }
+    }
+    expect(left('El 30 de diciembre', 'es'), isNot(contains(digit)));
+    expect(left('Am 30.12.', 'de'), isNot(contains(digit)));
+    for (final s in ['HRV 30 ms', '7 hours and 30 minutes', '30 m walk',
+        '12.30 km', '130/80', '30 decent steps']) {
+      expect(left(s), s);
+    }
   });
 
   test('an answer in words is the model\'s to give without reading', () async {
