@@ -542,25 +542,7 @@ class EcgCaptureBody extends StatelessWidget {
     Widget body(String t) =>
         Text(t, style: F.body.copyWith(color: p.ink2, height: 1.4));
     Widget button(String label, VoidCallback? onTap, {bool primary = true}) =>
-        Pressable(
-          semanticLabel: label,
-          onTap: onTap,
-          child: Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: S.x3),
-            decoration: BoxDecoration(
-              color: primary ? p.fill(C.domHealth) : p.card2,
-              borderRadius: R.rMd,
-            ),
-            child: Text(
-              label,
-              style: F.body.copyWith(
-                color: primary ? p.inkOnFill : p.ink,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        );
+        BigButton(label, soft: !primary, onTap: onTap);
 
     final capturing = isCapturingPhase(s.phase);
     final armed = switch (s.phase) {
@@ -1139,7 +1121,6 @@ class _EcgDetailScreenState extends State<EcgDetailScreen> {
           BigButton(
             l?.ecgShareReport ?? 'Share as PDF for your doctor',
             icon: LucideIcons.fileText,
-            color: C.blue,
             soft: true,
             busy: _sharing,
             onTap: _sharing ? null : () => _share(c),

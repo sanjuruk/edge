@@ -718,7 +718,6 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
         BigButton(
           l?.wellnessAddAHabit ?? 'Add a habit',
           icon: LucideIcons.plus,
-          color: C.domMind,
           soft: true,
           onTap: () => _addHabit(c),
         ),
@@ -1001,7 +1000,6 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
           BigButton(
             l?.wellnessAddAMedication ?? 'Add a medication',
             icon: LucideIcons.plus,
-            color: C.domMind,
             soft: true,
             onTap: () => _addMed(c),
           ),
@@ -1528,7 +1526,6 @@ Future<List<int>?> pickHabitDays(
                 const SizedBox(height: S.x5),
                 BigButton(
                   l?.actionSave ?? 'Save',
-                  color: C.domMind,
                   // Nothing selected can't be saved: an empty result is stored
                   // as "every day", which is the opposite of what the cleared
                   // chips show. Clear stays available to pick a new subset.
@@ -1709,7 +1706,6 @@ Future<MedSchedule?> pickMedSchedule(
               const SizedBox(height: S.x4),
               BigButton(
                 l?.actionSave ?? 'Save',
-                color: C.domMind,
                 onTap: picked.isEmpty
                     ? null
                     : () => Navigator.of(sheet).pop(
@@ -2495,7 +2491,6 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
                 const SizedBox(height: S.x4),
                 BigButton(
                   l?.actionSave ?? 'Save',
-                  color: C.domMind,
                   onTap: () => Navigator.of(sheet)
                       .pop((on: remindMe, minuteOfDay: minute)),
                 ),

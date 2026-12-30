@@ -272,12 +272,13 @@ class _ProfileSetupViewState extends State<ProfileSetupView> {
             ),
             const SizedBox(height: S.x5),
             BigButton(l?.actionContinue ?? 'Continue',
-                color: C.green, onTap: (_sex == null || _saving) ? null : _continue),
+                onTap: (_sex == null || _saving) ? null : _continue),
             if (_sex == null) ...[
               const SizedBox(height: S.x2),
               Text(l?.profileSetupPickOneToContinue ??
                       'Pick one option above to continue.',
-                  style: F.cap.copyWith(color: p.ink3)),
+                  textAlign: TextAlign.center,
+                  style: F.cap.copyWith(color: p.ink2)),
             ],
           ],
         ),

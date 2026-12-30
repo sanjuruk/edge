@@ -904,7 +904,6 @@ class _DataScreenState extends State<DataScreen> {
       if (canSaveExportAs) ...[
         BigButton(l?.dataExportSaveTo ?? 'Save to…',
             icon: LucideIcons.save,
-            color: C.blue,
             onTap: _busy || !ready
                 ? null
                 : () => _run(() => _export(saveAs: true))),
@@ -912,7 +911,6 @@ class _DataScreenState extends State<DataScreen> {
       ],
       BigButton(l?.dataExportShare ?? 'Share',
           icon: LucideIcons.share2,
-          color: C.blue,
           soft: canSaveExportAs,
           onTap:
               _busy || !ready ? null : () => _run(() => _export(saveAs: false))),

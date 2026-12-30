@@ -1535,7 +1535,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                 const SizedBox(height: S.x5),
                 BigButton(
                   uiText(s, 'Got it'),
-                  color: kCoachAccent,
                   onTap: () => Navigator.of(s).pop(),
                 ),
               ],
@@ -1681,7 +1680,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
               ? uiText(c, 'Cancel sign-in')
               : uiText(c, 'Continue with ChatGPT'),
           icon: _signingIn ? LucideIcons.x : LucideIcons.logIn,
-          color: kCoachAccent,
           soft: _signingIn,
           onTap: _signingIn ? _chatgptAuth.cancelSignIn : _signInChatGpt,
         ),
@@ -1690,7 +1688,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
         BigButton(
           uiText(c, 'Manage usage'),
           icon: LucideIcons.externalLink,
-          color: kCoachAccent,
           soft: true,
           onTap: () => launchUrl(Uri.parse(kChatGptUsageUrl),
               mode: LaunchMode.externalApplication),
@@ -1947,7 +1944,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                         BigButton(
                           uiText(c, 'Sign in with OpenRouter'),
                           icon: LucideIcons.logIn,
-                          color: kCoachAccent,
                           soft: true,
                           onTap: _loading ? null : _signInOpenRouter,
                         ),
@@ -1992,7 +1988,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     BigButton(
                       _loading ? (l?.coachAsking ?? 'Asking…') : (l?.coachListModels ?? 'List models'),
                       icon: LucideIcons.refreshCw,
-                      color: kCoachAccent,
                       soft: true,
                       onTap: _loading ||
                               (_chatgpt &&
@@ -2085,7 +2080,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     BigButton(
                       l?.actionSave ?? 'Save',
                       icon: LucideIcons.check,
-                      color: kCoachAccent,
                       onTap: _save,
                     ),
                     ], // end of the bring-your-own-model fields
@@ -2169,7 +2163,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
             BigButton(
               uiText(s, 'OpenAI Terms of Use'),
               icon: LucideIcons.externalLink,
-              color: kCoachAccent,
               soft: true,
               onTap: () => launchUrl(Uri.parse(kOpenAiTermsUrl),
                   mode: LaunchMode.externalApplication),
@@ -2178,7 +2171,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
             BigButton(
               uiText(s, 'OpenAI Usage Policies'),
               icon: LucideIcons.externalLink,
-              color: kCoachAccent,
               soft: true,
               onTap: () => launchUrl(Uri.parse(kOpenAiUsagePoliciesUrl),
                   mode: LaunchMode.externalApplication),
@@ -2186,7 +2178,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
             const SizedBox(height: S.x5),
             BigButton(
               uiText(s, 'I’ve read them, continue'),
-              color: kCoachAccent,
               onTap: () => Navigator.of(s).pop(true),
             ),
             const SizedBox(height: S.x3),

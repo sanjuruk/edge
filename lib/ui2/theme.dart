@@ -204,6 +204,53 @@ class P {
   Color wash(Color accent, {double strength = 1}) =>
       accent.withValues(alpha: (dark ? .18 : .11) * strength.clamp(0.0, 1.0));
 
+  /// [accent] as light glass for a button: a sheen from the top, a rim, and
+  /// ink ([label], or the accent) that clears [_aa] on every part of it. Opaque, so it reads the same
+  /// over any page and with Reduce Transparency on.
+  ({List<Color> fill, Color rim, Color ink}) glass(Color accent, {Color? label}) {
+    Color tint(double a) =>
+        Color.alphaBlend(accent.withValues(alpha: a), card);
+    final fill = dark
+        ? [tint(.38), tint(.24), tint(.28)]
+        : [tint(.12), tint(.26), tint(.22)];
+    return (
+      fill: fill,
+      rim: tint(dark ? .55 : .42),
+      // The stop nearest the ink's own lightness is the hardest to read on.
+      ink: _solve(label ?? accent, dark ? ink : C.n900, fill[dark ? 0 : 1], dark),
+    );
+  }
+
+  /// [glass] waiting for something: the same hue without the sheen or the lift,
+  /// so it is plainly there and plainly not ready.
+  BoxDecoration glassOff(Color accent, {bool strong = false}) {
+    final g = glass(accent);
+    return BoxDecoration(
+      color: Color.lerp(g.fill[dark ? 1 : 0], card, .35),
+      border: strong
+          ? Border.all(color: g.ink, width: 1.5)
+          : Border.all(color: g.rim),
+      borderRadius: R.rPill,
+    );
+  }
+
+  /// The surface of [glass]: every pressable that stands for a page's action
+  /// wears this one. [strong] draws the full outline of Increase Contrast.
+  BoxDecoration glassBox(Color accent, {bool strong = false, Color? outline}) {
+    final g = glass(accent);
+    return BoxDecoration(
+      gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: g.fill),
+      border: strong
+          ? Border.all(color: outline ?? g.ink, width: 1.5)
+          : Border.all(color: g.rim),
+      borderRadius: R.rPill,
+      boxShadow: el(1),
+    );
+  }
+
   List<BoxShadow> el(int level) {
     if (level <= 0) return const [];
     if (dark) {

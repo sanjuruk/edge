@@ -1938,7 +1938,7 @@ class _YourBandCard extends StatelessWidget {
           paired
               ? BigButton(l.pairUnpairBand,
                   icon: LucideIcons.unlink,
-                  color: C.red,
+                  danger: true,
                   soft: true,
                   onTap: onUnpair)
               : BigButton(l.pairBandTitle,

@@ -507,7 +507,6 @@ class _ShareSheetState extends State<ShareSheet> {
               child: BigButton(
                 l?.activityShareTitle ?? 'Share',
                 icon: LucideIcons.share2,
-                color: r.activity.color,
                 onTap: (_hasRoute && _photo == null && _mapBusy) ? null : _share,
               ),
             ),

@@ -232,7 +232,6 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                     a: ui.b1,
                     child: BigButton(
                       l?.actionDone ?? 'Done',
-                      color: C.orange,
                       onTap: w.onDone,
                     ),
                   ),
@@ -246,7 +245,6 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                         l?.streakShare ?? 'Share',
                         icon: LucideIcons.share,
                         soft: true,
-                        color: C.orange,
                         onTap: w.onShare,
                       ),
                     ),

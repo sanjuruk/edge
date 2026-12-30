@@ -287,7 +287,6 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
               BigButton(
                 l?.journalFieldStartTracking ?? 'Start tracking it',
                 icon: LucideIcons.check,
-                color: C.domMind,
                 onTap: _save,
               ),
             ],

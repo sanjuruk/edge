@@ -284,8 +284,10 @@ SubTabs(List<String> items, int index, ValueChanged<int> onTap,
         {Color color = C.green})
 ScreenTitle(String title, {Widget? trailing})
 Pill(String text, Color color, {IconData? icon})
-BigButton(String label, {IconData? icon, Color color = C.green,
-                         bool soft = false, VoidCallback? onTap})
+BigButton(String label, {IconData? icon, bool soft = false,
+                         bool danger = false, VoidCallback? onTap})
+// one pill of glass: green goes on, soft (grey) is the second choice,
+// danger (red) cannot be undone
 NavBar(String title, {String sub = '', Widget? trailing,
                       VoidCallback? onBack})
 ```

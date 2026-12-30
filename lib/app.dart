@@ -473,10 +473,8 @@ class _InitFailed extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: app.retryInit,
-                  child: const Text('Try again'),
-                ),
+                BigButton(AppLocalizations.of(c)?.homeTryAgain ?? 'Try again',
+                    onTap: app.retryInit),
               ],
             ),
           ),

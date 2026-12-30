@@ -693,7 +693,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
               ],
               const SizedBox(height: S.x2),
               BigButton(l?.actionSave ?? 'Save',
-                  color: C.domFood, onTap: () {
+                  onTap: () {
                     final bad = [
                       for (final g in specs)
                         if (Typed.of(ctrls[g.$1]!.text).bad) g.$2
