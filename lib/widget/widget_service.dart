@@ -970,7 +970,7 @@ class WidgetService {
         dark = Hypnogram.cols(const P(true));
     String argb(Color c) => c.toARGB32().toString();
     return [
-      for (final a in m.oneLap)
+      for (final a in m.arcs)
         if (a.kind != SleepArcKind.solid)
           () {
             final s = switch (a.kind) {

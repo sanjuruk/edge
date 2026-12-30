@@ -406,7 +406,7 @@
   "journalFieldStartTracking": "ट्रैक करना शुरू करें",
   "aiBriefingForDay": "{day} के लिए",
   "aiBriefingNoModelTitle": "कोई मॉडल सेट नहीं किया गया है",
-  "aiBriefingNoModelBody": "ब्रीफिंग आपके चुने हुए मॉडल द्वारा लिखी जाती है। जब तक आप कोई मॉडल नहीं चुनते, तब तक न कुछ जनरेट होगा और न ही कहीं कुछ भेजा गया है।",
+  "aiBriefingNoModelBody": "सुबह का सारांश पाने के लिए मॉडल चुनें। अब तक कुछ नहीं भेजा गया।",
   "aiBriefingChooseModel": "मॉडल चुनें",
   "aiBriefingNothingTitle": "आज के लिए कुछ नहीं लिखा गया",
   "aiBriefingNothingBody": "ब्रीफिंग एक समय-सारणी के अनुसार बनती हैं, या यहाँ माँग पर भी बनाई जा सकती हैं।",
@@ -911,6 +911,7 @@
   "coachFaultKey": "आपके AI प्रदाता ने आपकी कुंजी स्वीकार नहीं की। उसे सेटिंग्स में जाँचें।\n\n{detail}",
   "readinessDetailWeights": "भार",
   "readinessDetailWeightsBody": "हर एक की तुलना आपके अपने इतिहास से होती है। इन्हें जोड़ने पर स्कोर नहीं बनता।",
+  "homeStrainOf21Target": "21 में से, लक्ष्य {aim}",
   "homeWhySleptOnly": "{sleep} की नींद के बाद।",
   "askCoachMetric": "{metric}: यह मेरे सामान्य स्तर के मुकाबले कैसा है?",
   "supplementNothingCountedSteps": "इस दिन कदम गिनने वाला कुछ नहीं था।",
@@ -1420,42 +1421,6 @@
   "homeSleepGapFallback": "स्कोर करने लायक लंबी रात दर्ज नहीं हुई।",
   "homeSleepPctOf": "{target} का {pct}%",
   "homeSleepPctOfDefault": "{target} का {pct}% (डिफ़ॉल्ट)",
-  "homeSleepPctCompact": "{target} का {pct}%",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{target} का {pct}% · डिफ़ॉल्ट लक्ष्य",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "डिफ़ॉल्ट {target} का {pct}%",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "रिकवरी कम है",
   "homeWhyRecoveryPlain": "रिकवरी {score}/100",
   "@homeWhyRecoveryPlain": {
@@ -1467,12 +1432,9 @@
   },
   "homeWhySleepTitle": "नींद की कमी",
   "homeWhySleepBody": "आपकी मापी गई नींद ज़रूरत से कम थी।",
-  "homeWhySleepDetail": "{asleep} सोए, आपकी {need} की ज़रूरत से {gap} कम।",
+  "homeWhySleepDetail": "आपकी {need} की ज़रूरत से {gap} कम",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -1482,12 +1444,9 @@
     }
   },
   "homeWhyStrainTitle": "लक्ष्य से अधिक स्ट्रेन",
-  "homeWhyStrainBody": "स्ट्रेन {strain}, आज के लक्ष्य {range} से ऊपर।",
+  "homeWhyStrainBody": "आज का लक्ष्य: {range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -1519,15 +1478,10 @@
   "homeSeeWhatWasMissing": "देखें क्या कमी थी",
   "homeAtAGlance": "एक नज़र में",
   "homeTodaysPlan": "आज की योजना",
-  "homeBreakdownTitle": "आपके दिन का विवरण",
   "homeBreakdownSubtitle": "घंटे-दर-घंटे",
-  "homeIllnessRedTitle": "हाल की रातें मिलकर बढ़ी हुई आराम-हृदय गति दिखाती हैं",
-  "homeIllnessAmberSameNight": "पिछली रात आपकी सामान्य सीमा से बाहर रही",
-  "homeIllnessAmberOtherNight": "{day} को समाप्त हुई रात आपकी सामान्य सीमा से बाहर रही",
-  "homeIllnessBodyNoZ": "हाल की रातों में आपकी आराम की हृदय गति सामान्य से ऊपर रही है। यह एक पैटर्न है, कारण नहीं।",
-  "homeIllnessBodyAbove": "हाल की रातों ने आपकी आराम की हृदय गति को सामान्य से ऊपर कर दिया है। वह रात भी उससे ऊपर थी। यह एक पैटर्न है, कारण नहीं।",
-  "homeIllnessBodyBelow": "हाल की रातों ने मिलकर आपकी आराम की हृदय गति को सामान्य से ऊपर कर दिया है, हालाँकि वह रात अकेली उससे नीचे थी। यह एक पैटर्न है, कारण नहीं।",
-  "homeIllnessAdvice": "अगर यह कुछ दिन और जारी रहे तो ध्यान देने लायक है।",
+  "homeIllnessRedTitle": "विश्राम हृदय गति साफ़ तौर पर बढ़ी हुई है",
+  "homeIllnessAmberSameNight": "विश्राम हृदय गति बढ़ी हुई है",
+  "homeIllnessBodyNoZ": "हाल की रातों में आपके सामान्य से ऊपर। यह एक पैटर्न है, कारण नहीं।",
   "homeHeartRate": "हृदय गति",
   "homeRestingSub": "आराम",
   "homeNoRestingHr": "आराम की हृदय गति नहीं मिली",
@@ -1540,22 +1494,18 @@
   "homeCaloriesEstimated": "अनुमानित",
   "homeCaloriesTotal": "कुल {total}",
   "homeNoEnergyEstimate": "कोई ऊर्जा अनुमान नहीं",
-  "homeStepsLeft": "{left} कदम बाकी",
-  "homeMovement": "मूवमेंट",
-  "homeGoalSteps": "लक्ष्य {goal}",
   "homeStepGoalMet": "कदम लक्ष्य पूरा हुआ",
   "homeStrainTargetMet": "स्ट्रेन लक्ष्य पूरा हुआ",
   "homeStrainTargetMetRange": "स्ट्रेन लक्ष्य पूरा हुआ ({low}–{high})",
   "homeAimForStrain": "{aim} स्ट्रेन का लक्ष्य रखें",
   "homeTraining": "ट्रेनिंग",
-  "homeSleepNeedRow": "{duration} नींद",
-  "homeTonight": "आज रात",
-  "homeNeed": "अभी तय नहीं",
-  "homeBedTime": "{time} बजे सोएं",
   "homeNoPlanTitle": "आज के लिए अभी कोई योजना नहीं",
   "homeNoPlanWhyStale": "जिस क्रॉस-डे रोलअप से यह आती है वह फिर से बनाया जा रहा है।",
   "homeNoPlanWhyNone": "कदम, स्ट्रेन या नींद के लक्ष्य के लिए अभी पर्याप्त डेटा नहीं है।",
   "homeGreetingStillUp": "अभी तक जाग रहे हैं",
+  "homeGreetingMorningNamed": "सुप्रभात, {name}",
+  "homeGreetingAfternoonNamed": "नमस्कार, {name}",
+  "homeGreetingEveningNamed": "शुभ संध्या, {name}",
   "homeGreetingMorning": "सुप्रभात",
   "homeGreetingAfternoon": "नमस्कार",
   "homeGreetingEvening": "शुभ संध्या",
@@ -4018,7 +3968,7 @@
   "settingsLogDayMidnight": "आधी रात",
   "wellnessDayChanged": "यह खुला था तभी दिन बदल गया। फिर से लोड कर दिया है; अपना बदलाव दोबारा लागू करें।",
   "aiBriefingJournalReasonsTitle": "\"क्यों\" में जर्नल शामिल करें",
-  "aiBriefingJournalReasonsBody": "आपकी रिकवरी समझाते समय ब्रीफिंग कल आपके दर्ज किए गए विवरण, जैसे शराब, का ज़िक्र कर सकती है। वह प्रविष्टि आपके चुने हुए मॉडल होस्ट को भेजी जाती है। बंद: वह नई ब्रीफिंग में नहीं जोड़ी जाती।",
+  "aiBriefingJournalReasonsBody": "कल की प्रविष्टि, जैसे शराब, आपके मॉडल के होस्ट को भेजता है। बंद होने पर यह नई ब्रीफ़िंग में नहीं जुड़ती।",
   "aiBriefingJournalReasonsSaveFailed": "यह सेटिंग सेव नहीं हो सकी। फिर कोशिश करें।",
   "settingsHrAlertRowTitle": "हृदय गति अलर्ट",
   "settingsHrAlertRowSub": "वर्कआउट के बाहर आपकी हृदय गति लक्ष्य के बराबर या उससे ऊपर होने पर सूचना देता है। यह केवल तब काम करता है जब हृदय गति सेंसर जुड़ा हो और ऐप चल रहा हो। यह आपका तय किया हुआ रिमाइंडर है, मेडिकल अलर्ट नहीं।",
@@ -4067,7 +4017,7 @@
   "homeSleepPctOfAverage": "आपके {avg} औसत का {pct}%",
   "homeSleepPctOfAverageCompact": "{avg} औसत का {pct}%",
   "homeWhySleepShortTitle": "आपके औसत से कम",
-  "homeWhySleepShortBody": "{asleep} नींद, आपके {avg} औसत से {gap} कम।",
+  "homeWhySleepShortBody": "आपके {avg} औसत से {gap} कम",
   "wellnessHrvLastNight": "पिछली रात का HRV",
   "wellnessOvernightHrv": "रात का HRV",
   "wellnessNoHrvTitle": "पिछली रात HRV की कोई रीडिंग नहीं",
@@ -4987,6 +4937,9 @@
   "usualAllYours": "आपके माप अपनी सामान्य सीमा में हैं",
   "usualRestNormal": "बाकी सब अपनी सामान्य सीमा में है।",
   "homeWhyAfterSleep": "{line}, {sleep} की नींद के बाद।",
+  "planStepsToGo": "बाकी कदम",
+  "planStrainAim": "लक्षित स्ट्रेन",
+  "planStrainUnder": "स्ट्रेन इससे नीचे रखें",
   "planBedBy": "सोने का समय",
   "planSleepNeed": "ज़रूरी नींद",
   "activityStrainToGo": "आपके {aim} के लक्ष्य तक {left} बाकी",
@@ -5136,6 +5089,7 @@
   "wrapLongestShort": "सबसे लंबा वर्कआउट",
   "wrapCountIn": "{kind, select, run{{n, plural, one{दौड़\n{span} में} other{दौड़ें\n{span} में}}} ride{{n, plural, one{साइकिल राइड\n{span} में} other{साइकिल राइड\n{span} में}}} swim{{n, plural, one{तैराकी\n{span} में} other{तैराकी\n{span} में}}} walk{{n, plural, one{सैर\n{span} में} other{सैर\n{span} में}}} dog{{n, plural, one{बार कुत्ते के साथ सैर\n{span} में} other{बार कुत्ते के साथ सैर\n{span} में}}} other{{n, plural, one{वर्कआउट\n{span} में} other{वर्कआउट\n{span} में}}}}",
   "wrapYearHead": "{x}, {year}",
+  "homeRecoveryOf100": "100 में से",
   "infoAbout": "जानकारी: {title}",
   "healthWithinUsual": "{total} में से {n} माप आपकी सामान्य सीमा में",
   "dayStrainHistory": "स्ट्रेन इतिहास",

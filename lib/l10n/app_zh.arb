@@ -406,7 +406,7 @@
   "journalFieldStartTracking": "开始记录",
   "aiBriefingForDay": "针对 {day}",
   "aiBriefingNoModelTitle": "尚未设置模型",
-  "aiBriefingNoModelBody": "简报由你选择的模型撰写。在你选择模型之前，没有内容可生成，也没有任何数据被发送到任何地方。",
+  "aiBriefingNoModelBody": "选择一个模型即可获得晨间摘要。尚未发送任何内容。",
   "aiBriefingChooseModel": "选择模型",
   "aiBriefingNothingTitle": "今天还没有生成内容",
   "aiBriefingNothingBody": "简报会按计划自动生成，也可以在此按需生成。",
@@ -911,6 +911,7 @@
   "coachFaultKey": "你的 AI 服务商不接受你的密钥。请在设置中检查。\n\n{detail}",
   "readinessDetailWeights": "权重",
   "readinessDetailWeightsBody": "每一项都与你自己的历史比较，加起来并不等于分数。",
+  "homeStrainOf21Target": "满分 21，目标 {aim}",
   "homeWhySleptOnly": "睡了 {sleep}。",
   "askCoachMetric": "{metric}：和我平时相比怎么样？",
   "supplementNothingCountedSteps": "这一天没有设备计步。",
@@ -1420,42 +1421,6 @@
   "homeSleepGapFallback": "没有记录到时长足以评分的夜晚。",
   "homeSleepPctOf": "{target} 的 {pct}%",
   "homeSleepPctOfDefault": "{target} 的 {pct}%（默认）",
-  "homeSleepPctCompact": "{target} 的 {pct}%",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{target} 的 {pct}% · 默认目标",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "默认 {target} 的 {pct}%",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "恢复状态偏低",
   "homeWhyRecoveryPlain": "恢复 {score}/100",
   "@homeWhyRecoveryPlain": {
@@ -1467,12 +1432,9 @@
   },
   "homeWhySleepTitle": "睡眠不足",
   "homeWhySleepBody": "已评分的睡眠时长低于你的需求。",
-  "homeWhySleepDetail": "睡了 {asleep}，比所需的 {need} 少 {gap}。",
+  "homeWhySleepDetail": "比所需的 {need} 少 {gap}",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -1482,12 +1444,9 @@
     }
   },
   "homeWhyStrainTitle": "负荷超过目标",
-  "homeWhyStrainBody": "消耗 {strain}，高于今天的目标 {range}。",
+  "homeWhyStrainBody": "今天的目标：{range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -1499,7 +1458,7 @@
   "homeRecoveryStallCall": "拨打紧急电话",
   "homeRecoveryStallCallFailed": "无法打开拨号界面。请用其他手机拨打急救电话。",
   "homeLoadFailedTitle": "今日数据读取失败",
-  "homeLoadFailedBody": "没有删除任何内容。",
+  "homeLoadFailedBody": "没有任何内容被删除。",
   "homeDayLoadFailedTitle": "{day}的数据读取失败",
   "wellnessLoadFailedTitle": "无法读取",
   "wellnessLoadFailedBody": "没有删除任何内容。",
@@ -1519,15 +1478,10 @@
   "homeSeeWhatWasMissing": "查看缺失的内容",
   "homeAtAGlance": "概览",
   "homeTodaysPlan": "今日计划",
-  "homeBreakdownTitle": "今日详情",
   "homeBreakdownSubtitle": "逐小时查看",
-  "homeIllnessRedTitle": "最近几晚累计显示静息心率偏高",
-  "homeIllnessAmberSameNight": "昨晚超出了你的正常范围",
-  "homeIllnessAmberOtherNight": "{day}前一晚的数值超出了你的正常范围",
-  "homeIllnessBodyNoZ": "近期夜间的数据显示你的静息心率高于平时。这是一种趋势，不是原因。",
-  "homeIllnessBodyAbove": "近期夜间的数据显示你的静息心率高于平时，那一晚也高于平时。这是一种趋势，不是原因。",
-  "homeIllnessBodyBelow": "近期夜间的数据合起来显示你的静息心率高于平时，尽管那一晚单独看低于平时。这是一种趋势，不是原因。",
-  "homeIllnessAdvice": "如果持续几天，值得留意。",
+  "homeIllnessRedTitle": "静息心率明显升高",
+  "homeIllnessAmberSameNight": "静息心率升高",
+  "homeIllnessBodyNoZ": "最近几晚高于你的平时水平。这是规律，不是原因。",
   "homeHeartRate": "心率",
   "homeRestingSub": "静息",
   "homeNoRestingHr": "暂无静息心率",
@@ -1540,22 +1494,18 @@
   "homeCaloriesEstimated": "估算值",
   "homeCaloriesTotal": "共 {total}",
   "homeNoEnergyEstimate": "暂无能量估算",
-  "homeStepsLeft": "还差 {left} 步",
-  "homeMovement": "运动",
-  "homeGoalSteps": "目标 {goal}",
   "homeStepGoalMet": "已达成步数目标",
   "homeStrainTargetMet": "已达成消耗目标",
   "homeStrainTargetMetRange": "已达成消耗目标（{low}–{high}）",
   "homeAimForStrain": "目标消耗值 {aim}",
   "homeTraining": "训练",
-  "homeSleepNeedRow": "需睡眠 {duration}",
-  "homeTonight": "今晚",
-  "homeNeed": "待计算",
-  "homeBedTime": "建议 {time} 就寝",
   "homeNoPlanTitle": "今日暂无计划",
   "homeNoPlanWhyStale": "你的趋势正在更新，同步后大约需要一分钟。",
   "homeNoPlanWhyNone": "数据还不足以给出步数、消耗或睡眠目标。",
   "homeGreetingStillUp": "还没睡",
+  "homeGreetingMorningNamed": "早上好, {name}",
+  "homeGreetingAfternoonNamed": "下午好, {name}",
+  "homeGreetingEveningNamed": "晚上好, {name}",
   "homeGreetingMorning": "早上好",
   "homeGreetingAfternoon": "下午好",
   "homeGreetingEvening": "晚上好",
@@ -4018,7 +3968,7 @@
   "settingsLogDayMidnight": "午夜",
   "wellnessDayChanged": "页面打开期间日期已变更。已重新加载，请再应用一次修改。",
   "aiBriefingJournalReasonsTitle": "在原因中包含日志",
-  "aiBriefingJournalReasonsBody": "解释恢复情况时，简报可以提到你昨天记录的内容，例如饮酒。该条目会发送到你配置的模型主机。关闭时：不会加入新的简报。",
+  "aiBriefingJournalReasonsBody": "将昨天的记录（例如饮酒）发送到你的模型主机。关闭后，不会加入新的简报。",
   "aiBriefingJournalReasonsSaveFailed": "无法保存该设置，请重试。",
   "settingsHrAlertRowTitle": "心率提醒",
   "settingsHrAlertRowSub": "当你不在锻炼中且心率达到或超过目标值时通知你。仅在心率传感器已连接且应用正在运行时有效。这是你自己设定的提醒，不是医疗警报。",
@@ -4072,7 +4022,7 @@
   "homeSleepPctOfAverage": "你平均 {avg} 的 {pct}%",
   "homeSleepPctOfAverageCompact": "平均 {avg} 的 {pct}%",
   "homeWhySleepShortTitle": "比你的平均短",
-  "homeWhySleepShortBody": "睡了 {asleep}，比你平均 {avg} 少 {gap}。",
+  "homeWhySleepShortBody": "比你平均的 {avg} 少 {gap}",
   "wellnessHrvLastNight": "昨晚的 HRV",
   "wellnessOvernightHrv": "夜间 HRV",
   "wellnessNoHrvTitle": "昨晚没有 HRV 读数",
@@ -4987,6 +4937,9 @@
   "usualAllYours": "你的各项体征都在平常范围",
   "usualRestNormal": "其余各项都在平常范围。",
   "homeWhyAfterSleep": "睡了{sleep}，{line}。",
+  "planStepsToGo": "剩余步数",
+  "planStrainAim": "目标消耗",
+  "planStrainUnder": "消耗保持低于",
   "planBedBy": "就寝时间",
   "planSleepNeed": "所需睡眠",
   "activityStrainToGo": "距离目标{aim}还差{left}",
@@ -5136,6 +5089,7 @@
   "wrapLongestShort": "最长的一次训练",
   "wrapCountIn": "{n, plural, other{{kind, select, run{次跑步\n{span}内} ride{次骑行\n{span}内} swim{次游泳\n{span}内} walk{次步行\n{span}内} dog{次遛狗\n{span}内} other{次训练\n{span}内}}}}",
   "wrapYearHead": "{x}，{year}",
+  "homeRecoveryOf100": "满分 100",
   "infoAbout": "说明：{title}",
   "healthWithinUsual": "{total}项中有{n}项处于平常范围",
   "dayStrainHistory": "应力历史",

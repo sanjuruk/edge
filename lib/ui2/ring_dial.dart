@@ -7,7 +7,6 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'charts.dart';
 import 'ring_bar.dart' show kFullLap;
 import 'skeleton/async_section.dart';
-import 'skeleton/guide_plot.dart' show mutedGuideColor;
 import 'skeleton/skeleton.dart' show pulsedPlaceholder;
 import 'sleep_ring_model.dart';
 import 'theme.dart';
@@ -244,8 +243,9 @@ class _RingDialState extends State<RingDial> with TickerProviderStateMixin {
   /// where the stages slide out one from under another.
   Map<SleepArcKind, double>? _fromNight;
 
-  /// The ring and pulse the placeholder was last drawn with.
-  RingReading? _inkOf;
+  /// Whether a placeholder resolved into this ring, and the pulse and fade it
+  /// was last drawn with.
+  bool _fromInkRing = false;
   double _inkPulse = 1, _inkFade = 1;
 
   @override
@@ -308,7 +308,7 @@ class _RingDialState extends State<RingDial> with TickerProviderStateMixin {
             _dim.value = 0;
           }
         } else {
-          _inkOf = _drawn;
+          _fromInkRing = true;
           _inkPulse = frame.pulse;
           _inkFade = frame.fade;
           _dim.value = 0;
@@ -632,16 +632,13 @@ class _RingDialState extends State<RingDial> with TickerProviderStateMixin {
         : _hue(c, p, text: true);
   }
 
-  /// The placeholder ring becomes the track: from the ink it was drawn in, at
-  /// the brightness its pulse had reached, to the settled colour.
+  /// The placeholder ring becomes the track: from the shade it was drawn in,
+  /// at the brightness its pulse had reached, to the settled colour.
   Color _track(BuildContext c, P p) {
-    final ink = _inkOf;
-    if (ink == null || _handoff.value == 1 || !Motion.enabled(c)) return p.track;
+    if (!_fromInkRing || _handoff.value == 1 || !Motion.enabled(c)) return p.track;
     // Ink that had not finished fading in was still partly the card.
     final start = Color.lerp(
-        p.card,
-        pulsedPlaceholder(mutedGuideColor(ink.arc(p)), _inkPulse),
-        _inkFade)!;
+        p.card, pulsedPlaceholder(p.track, _inkPulse), _inkFade)!;
     return Color.lerp(start, p.track, _handoff.value)!;
   }
 

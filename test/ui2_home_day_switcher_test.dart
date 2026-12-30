@@ -63,6 +63,12 @@ class _Repo extends LocalRepository {
       {'has_sleep': true, 'duration_min': 250};
 }
 
+/// Today has no stored day yet: just after midnight, or before the first sync.
+class _TodayNotStored extends _Repo {
+  @override
+  Future<List<String>> availableDays() async => [_yesterday];
+}
+
 Future<void> _settle(WidgetTester t, {int n = 40}) async {
   for (var i = 0; i < n; i++) {
     await t.pump(const Duration(milliseconds: 20));
@@ -138,6 +144,55 @@ void main() {
     await t.tap(find.bySemanticsLabel('Next day'));
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
+  });
+
+  testWidgets('the forward arrow returns to a today with nothing stored yet',
+      (t) async {
+    final app = AppState.forTesting();
+    addTearDown(app.dispose);
+    app.repo = _TodayNotStored();
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: ChangeNotifierProvider<AppState>.value(
+        value: app,
+        child: const Scaffold(body: HomeScreen(hour: 9)),
+      ),
+    ));
+    await _settle(t);
+    await t.tap(find.bySemanticsLabel('Previous day'));
+    await _settle(t);
+    expect(find.text('Back to today'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Next day'));
+    await _settle(t);
+    expect(find.text('Back to today'), findsNothing);
+  });
+
+  testWidgets('a past day is dated once, with no word of the sync', (t) async {
+    final app = AppState.forTesting();
+    addTearDown(app.dispose);
+    app.repo = _Repo();
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: ChangeNotifierProvider<AppState>.value(
+        value: app,
+        child: const Scaffold(body: HomeScreen(hour: 9)),
+      ),
+    ));
+    await _settle(t);
+    // Today: the title greets, and the picker under it gives the date.
+    expect(find.textContaining('Morning, '), findsOneWidget);
+    expect(find.text('Today'), findsNothing);
+    expect(find.text(headerDay(_today)), findsOneWidget);
+
+    await t.tap(find.bySemanticsLabel('Previous day'));
+    await _settle(t);
+    // A past day: the title gives the date, and the picker how far back it is.
+    expect(find.text(headerDay(_yesterday)), findsOneWidget);
+    expect(find.textContaining('Morning, '), findsNothing);
+    expect(find.text('1 day ago'), findsOneWidget);
+    // Its line is kept, unseen, so the rings stay where today has them.
+    expect(find.textContaining('Synced through').hitTestable(), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Synced through')), findsNothing);
   });
 
   testWidgets("a day step fills the rings from empty, not from the other "
@@ -351,6 +406,8 @@ void main() {
     await _settle(t);
     expect(find.text('42'), findsNothing);
     expect(find.text('Try again'), findsOneWidget);
+    // An unread day is not a day without a plan.
+    expect(find.text('No plan for today yet'), findsNothing);
   });
 
   testWidgets('"Back to today" follows today instead of pinning a date',
@@ -409,6 +466,8 @@ void main() {
     final row = find.text('Breakdown of your day');
     await t.scrollUntilVisible(row, 300,
         scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(row);
+    await t.pump();
     await t.tap(row);
     await _settle(t);
     expect(t.widget<DayTimelineScreen>(find.byType(DayTimelineScreen)).day,
@@ -572,7 +631,8 @@ void main() {
     await t.tap(find.bySemanticsLabel('Previous day'));
     await _settle(t);
 
-    final title = find.text('Some of this day\'s data is missing');
+    // One thing is missing that the Sleep card has not already said.
+    final title = find.text('No resting heart rate');
     await t.scrollUntilVisible(title, 300,
         scrollable: find.byType(Scrollable).first);
     expect(title, findsOneWidget);

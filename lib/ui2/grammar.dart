@@ -1006,6 +1006,19 @@ class Section extends StatelessWidget {
 }
 
 // ══════════════════ A · SIGNAL ══════════════════
+/// Three [SignalCard]s sharing one line: the icon stands above the number and
+/// the name sits under it, so a third of a phone holds all three.
+class SignalScope extends InheritedWidget {
+  final bool compact;
+  const SignalScope({super.key, required this.compact, required super.child});
+
+  static bool compactOf(BuildContext c) =>
+      c.dependOnInheritedWidgetOfExactType<SignalScope>()?.compact ?? false;
+
+  @override
+  bool updateShouldNotify(SignalScope old) => old.compact != compact;
+}
+
 /// One number. Glanceable. Lives in grids.
 class SignalCard extends StatelessWidget {
   final IconData icon;
@@ -1044,7 +1057,16 @@ class SignalCard extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final waiting = section != null && Shown.waiting(c, section!);
+    final compact = SignalScope.compactOf(c);
+    final name = Text(
+      label,
+      style: F.cap.copyWith(color: p.ink2),
+      // Two: a half-width tile cannot hold "Frecuencia respiratoria" on one.
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
     return Surface(
+      pad: EdgeInsets.all(compact ? S.x3 : S.x4),
       onTap: waiting ? null : onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1052,24 +1074,24 @@ class SignalCard extends StatelessWidget {
           Row(
             children: [
               Icon(icon, size: 16, color: p.on(color)),
-              const SizedBox(width: S.x2),
-              Expanded(
-                child: Text(
-                  label,
-                  style: F.cap.copyWith(color: p.ink2),
-                  // Two: a half-width tile cannot hold "Frecuencia
-                  // respiratoria" on one.
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              // As tall as the ring that can arrive beside the name, so the
+              // card keeps its height when it does.
+              const SizedBox(width: S.x2, height: S.x5),
+              Expanded(child: compact ? const SizedBox.shrink() : name),
               ?trailing,
             ],
           ),
           const SizedBox(height: S.x3),
           // The unit shrinks with its number: in some languages it is the
           // longer of the two.
-          FittedBox(
+          // Side by side the line keeps its height, so the names below stay
+          // level however far one number shrank.
+          SizedBox(
+            height: compact
+                ? MediaQuery.textScalerOf(c).scale(F.n24.fontSize!) *
+                    F.n24.height!
+                : null,
+            child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
             child: Row(
@@ -1090,7 +1112,8 @@ class SignalCard extends StatelessWidget {
                 ],
               ],
             ),
-          ),
+          )),
+          if (compact) ...[const SizedBox(height: S.x1), name],
           if (sub.isNotEmpty) ...[
             const SizedBox(height: S.x1),
             Slow(section: section,

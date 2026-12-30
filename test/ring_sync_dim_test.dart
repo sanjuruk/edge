@@ -19,7 +19,7 @@ Matcher get _dimmed => everyElement(inInclusiveRange(.4499, .5501));
 Matcher get _full => everyElement(closeTo(1, 1e-9));
 
 void main() {
-  testWidgets('a Sync dims every ring like a pull to refresh', (t) async {
+  testWidgets('a Sync dims every ring like a requested read', (t) async {
     // catches: a different dim level, easing curve or pulse for Sync.
     Future<List<List<double>>> frames(LoadCause cause) async {
       final source = HomeRingSource()..publish(homeRingDay());
@@ -37,7 +37,7 @@ void main() {
       return result;
     }
 
-    final pull = await frames(LoadCause.pullToRefresh);
+    final asked = await frames(LoadCause.retry);
     final sync = await frames(LoadCause.sync);
     expect(sync.first, hasLength(3));
     expect(sync.first, _full);
@@ -46,7 +46,7 @@ void main() {
       expect(
         frame,
         pairwiseCompare<double, double>(
-          pull[i],
+          asked[i],
           (a, b) => (a - b).abs() < 1e-9,
           'the same dim',
         ),

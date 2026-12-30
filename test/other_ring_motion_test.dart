@@ -116,7 +116,7 @@ Future<_Repo> _ready(
 void main() {
   setUpAll(loadFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  testWidgets('a Home Sync keeps Vitals gauge centre icons in their reading ink', (
+  testWidgets('a Home Sync keeps Vitals gauge centres in their reading ink', (
     t,
   ) async {
     // why: a background Sync read must leave no visible flash in accepted readings.
@@ -134,21 +134,20 @@ void main() {
     await mountRingCaller(t, _live(RingPlace.homeSteps), app: app);
     await t.pump();
     Color icon(HomeRingKind kind) => t
-        .widget<Icon>(
-          find.descendant(
-            of: find.byKey(ValueKey(kind)),
-            matching: find.byType(Icon),
-          ),
+        .widget<Figure>(
+          find
+              .descendant(
+                of: find.descendant(
+                  of: find.byKey(ValueKey(kind)),
+                  matching: find.byType(LayoutBuilder),
+                ),
+                matching: find.byType(Figure),
+              )
+              .first,
         )
+        .style!
         .color!;
     final p = P.of(t.element(find.byType(RingTrio)));
-    for (final kind in [HomeRingKind.restingHr, HomeRingKind.hrv]) {
-      expect(
-        icon(kind).toARGB32(),
-        p.ink3.toARGB32(),
-        reason: 'a day with no accepted reading has a muted centre',
-      );
-    }
     repo.gate!.complete();
     await t.pumpAndSettle();
     expect(
@@ -158,7 +157,7 @@ void main() {
           .whereType<BaselineGauge>(),
       hasLength(2),
     );
-    final inks = [p.on(C.red).toARGB32(), p.on(C.green).toARGB32()];
+    final inks = [p.ink.toARGB32(), p.ink.toARGB32()];
     List<int> icons() => [
       for (final kind in [HomeRingKind.restingHr, HomeRingKind.hrv])
         icon(kind).toARGB32(),

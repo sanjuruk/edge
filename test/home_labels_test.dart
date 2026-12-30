@@ -33,9 +33,6 @@ import 'package:openstrap_edge/ui2/screens/screens.dart';
 const _newKeys = [
   'homeSleepPctOf',
   'homeSleepPctOfDefault',
-  'homeSleepPctCompact',
-  'homeSleepPctDefaultCompact',
-  'homeSleepPctDefaultTight',
   'homeWhyRecoveryTitle',
   'homeWhyRecoveryPlain',
   'homeWhySleepTitle',
@@ -50,8 +47,6 @@ const _plainerKeys = [
   'homeCoachSetUpChip',
   'homeDbRebuiltTitle',
   'homeGapNoReason',
-  'homeIllnessBodyAbove',
-  'homeIllnessBodyBelow',
   'homeIllnessBodyNoZ',
   'homeInsightsRebuildingAlgoVersion',
   'homeInsightsRebuildingTitle',
@@ -170,40 +165,11 @@ void main() {
       expect(l.homeWorkoutHoldBody, 'Today fills in when you finish the workout.');
       expect(l.homeNothingTodayBody('Saturday'), 'Last scored night: Saturday.');
       expect(l.homeIllnessBodyNoZ,
-          'Your resting heart rate has been above your usual over recent nights. A pattern, not a cause.');
+          'Above your usual over recent nights. A pattern, not a cause.');
     });
-
-    test(
-        'WHY: the illness texts no longer print a z multiple, so the getters '
-        'take no argument', () {
-      final above = _get('homeIllnessBodyAbove',
-          () => (l as dynamic).homeIllnessBodyAbove as Object);
-      final below = _get('homeIllnessBodyBelow',
-          () => (l as dynamic).homeIllnessBodyBelow as Object);
-      expect(above, isA<String>(),
-          reason: 'still a method that wants {z}: the placeholder must go');
-      expect(below, isA<String>());
-      expect(above, 'Recent nights put your resting heart rate above your usual. '
-          'That night was above it too. A pattern, not a cause.');
-    });
-
-    for (final f in files) {
-      final name = f.uri.pathSegments.last;
-      test('WHY: $name drops the {z} placeholder and the x-multiple', () {
-        final j = _arb(f);
-        for (final k in ['homeIllnessBodyAbove', 'homeIllnessBodyBelow']) {
-          expect(j[k], isA<String>(), reason: '$k in $name');
-          expect(_placeholders(j[k] as String), isEmpty,
-              reason: '$k in $name still has a placeholder');
-          expect(j[k], isNot(contains('×')), reason: '$k in $name');
-          expect((j['@$k'] as Map?)?['placeholders'], isNull,
-              reason: '@$k in $name still declares placeholders');
-        }
-      });
-    }
 
     test('WHY: every locale keeps the same placeholders as English on all '
-        'eleven plainer keys', () {
+        'plainer keys', () {
       for (final f in files) {
         final j = _arb(f);
         for (final k in _plainerKeys) {

@@ -1755,7 +1755,7 @@
   "@aiBriefingNoModelTitle": {
     "description": "Status card title when no coach model is configured."
   },
-  "aiBriefingNoModelBody": "สรุปเขียนโดยโมเดลที่คุณเลือก จนกว่าจะเลือกโมเดล จะยังสร้างสรุปไม่ได้และไม่มีการส่งข้อมูลไปที่ใด",
+  "aiBriefingNoModelBody": "เลือกโมเดลเพื่อรับสรุปตอนเช้า ยังไม่มีการส่งข้อมูล",
   "@aiBriefingNoModelBody": {
     "description": "Status card body when no coach model is configured."
   },
@@ -4223,6 +4223,15 @@
   "readinessDetailWeightsBody": "แต่ละค่าเทียบกับประวัติของคุณเอง ผลรวมไม่เท่ากับคะแนน",
   "@readinessDetailWeightsBody": {
     "description": "Under the list of weights on Recovery."
+  },
+  "homeStrainOf21Target": "จาก 21 เป้าหมาย {aim}",
+  "@homeStrainOf21Target": {
+    "description": "Spoken after the strain figure on Today's ring when the day has a target. aim is the target strain, one decimal.",
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
   },
   "homeWhySleptOnly": "หลังนอน {sleep}",
   "@homeWhySleptOnly": {
@@ -6798,42 +6807,6 @@
       }
     }
   },
-  "homeSleepPctCompact": "{pct}% ของ {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct}% ของ {target} · เป้าหมายเริ่มต้น",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct}% ของ {target} เริ่มต้น",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Recovery ต่ำ",
   "@homeWhyRecoveryTitle": {
     "description": "Title of the Home card row that explains a low recovery score."
@@ -6855,13 +6828,10 @@
   "@homeWhySleepBody": {
     "description": "Body of the short-sleep row when the time asleep or the need is not available to quote."
   },
-  "homeWhySleepDetail": "นอนหลับ {asleep} น้อยกว่าที่คุณต้องการ {need} อยู่ {gap}",
+  "homeWhySleepDetail": "น้อยกว่าที่คุณต้องการ {need} อยู่ {gap}",
   "@homeWhySleepDetail": {
-    "description": "Body of the short-sleep row: time asleep and how far under the need it was.",
+    "description": "Body of the short-sleep row: how far under the need the night was.",
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -6874,13 +6844,10 @@
   "@homeWhyStrainTitle": {
     "description": "Title of the Home card row shown when strain is above today's target range."
   },
-  "homeWhyStrainBody": "Strain {strain} เกินเป้าหมายของวันนี้ที่ {range}",
+  "homeWhyStrainBody": "เป้าหมายวันนี้: {range}",
   "@homeWhyStrainBody": {
-    "description": "Body of the high-strain row: today's strain and the target range.",
+    "description": "Body of the high-strain row: today's target range.",
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -7035,10 +7002,6 @@
   "@homeTodaysPlan": {
     "description": "Section title on Home for the day's remaining plan items."
   },
-  "homeBreakdownTitle": "รายละเอียดวันของคุณ",
-  "@homeBreakdownTitle": {
-    "description": "Link row title: opens the hour-by-hour breakdown of the day."
-  },
   "homeBreakdownSubtitle": "รายชั่วโมง",
   "@homeBreakdownSubtitle": {
     "description": "Link row subtitle under the breakdown-of-your-day title."
@@ -7051,39 +7014,17 @@
   "@homeBriefingSubtitleEmpty": {
     "description": "Link row subtitle under the briefing title when nothing has been generated for today yet."
   },
-  "homeIllnessRedTitle": "หลายคืนล่าสุดแสดงอัตราการเต้นหัวใจขณะพักสูงขึ้น",
+  "homeIllnessRedTitle": "อัตราหัวใจขณะพักสูงขึ้นชัดเจน",
   "@homeIllnessRedTitle": {
     "description": "Illness watch headline in the red state: accumulated evidence of a raised resting heart rate, which one very high night can produce. Must not claim consecutive nights."
   },
-  "homeIllnessAmberSameNight": "เมื่อคืนอยู่นอกช่วงปกติของคุณ",
+  "homeIllnessAmberSameNight": "อัตราหัวใจขณะพักสูงขึ้น",
   "@homeIllnessAmberSameNight": {
     "description": "Illness watch headline when last night sat outside the normal range (amber state, same night)."
   },
-  "homeIllnessAmberOtherNight": "คืนก่อนหน้า {day} อยู่นอกช่วงปกติของคุณ",
-  "@homeIllnessAmberOtherNight": {
-    "description": "Illness watch headline naming a specific past night that sat outside the normal range.",
-    "placeholders": {
-      "day": {
-        "type": "String",
-        "example": "Saturday, 20 May"
-      }
-    }
-  },
-  "homeIllnessBodyNoZ": "ข้อมูลช่วงคืนล่าสุดแสดงอัตราการเต้นหัวใจขณะพักสูงกว่าปกติ เป็นรูปแบบ ไม่ใช่สาเหตุ",
+  "homeIllnessBodyNoZ": "สูงกว่าปกติของคุณในหลายคืนที่ผ่านมา เป็นรูปแบบ ไม่ใช่สาเหตุ",
   "@homeIllnessBodyNoZ": {
     "description": "Illness watch body text when no standardised-deviation figure is available."
-  },
-  "homeIllnessBodyAbove": "ข้อมูลช่วงคืนล่าสุดแสดงอัตราการเต้นหัวใจขณะพักสูงกว่าปกติ คืนนั้นก็สูงกว่าเช่นกัน เป็นรูปแบบ ไม่ใช่สาเหตุ",
-  "@homeIllnessBodyAbove": {
-    "description": "Illness watch body text when the flagged night's heart rate sat above baseline, with the deviation amount."
-  },
-  "homeIllnessBodyBelow": "ข้อมูลช่วงคืนล่าสุดรวมกันแสดงอัตราการเต้นหัวใจขณะพักสูงกว่าปกติ แม้คืนนั้นเพียงคืนเดียวจะต่ำกว่า เป็นรูปแบบ ไม่ใช่สาเหตุ",
-  "@homeIllnessBodyBelow": {
-    "description": "Illness watch body text when the flagged night's heart rate sat below baseline, with the deviation amount."
-  },
-  "homeIllnessAdvice": "ควรสังเกตหากเป็นต่อเนื่องเกินสองสามวัน",
-  "@homeIllnessAdvice": {
-    "description": "Illness watch advice line."
   },
   "homeHeartRate": "อัตราการเต้นหัวใจ",
   "@homeHeartRate": {
@@ -7144,30 +7085,6 @@
   "@homeNoEnergyEstimate": {
     "description": "Title of the empty-state card when there is no energy estimate."
   },
-  "homeStepsLeft": "เหลือ {left} ก้าว",
-  "@homeStepsLeft": {
-    "description": "Plan row title: number of steps left to reach the goal.",
-    "placeholders": {
-      "left": {
-        "type": "String",
-        "example": "2,300"
-      }
-    }
-  },
-  "homeMovement": "การเคลื่อนไหว",
-  "@homeMovement": {
-    "description": "Plan row category label: Movement."
-  },
-  "homeGoalSteps": "เป้าหมาย {goal}",
-  "@homeGoalSteps": {
-    "description": "Plan row meta text: the step goal total.",
-    "placeholders": {
-      "goal": {
-        "type": "String",
-        "example": "10,000"
-      }
-    }
-  },
   "homeStepGoalMet": "ถึงเป้าหมายก้าวแล้ว",
   "@homeStepGoalMet": {
     "description": "Plan row title when the step goal has been met."
@@ -7191,34 +7108,6 @@
   "@homeTraining": {
     "description": "Plan row category label: Training."
   },
-  "homeSleepNeedRow": "นอน {duration}",
-  "@homeSleepNeedRow": {
-    "description": "Plan row title: computed sleep need for tonight.",
-    "placeholders": {
-      "duration": {
-        "type": "String",
-        "example": "7h 45m"
-      }
-    }
-  },
-  "homeTonight": "คืนนี้",
-  "@homeTonight": {
-    "description": "Plan row category label: Tonight."
-  },
-  "homeNeed": "ต้องการ",
-  "@homeNeed": {
-    "description": "Plan row meta text when no bedtime has been computed yet."
-  },
-  "homeBedTime": "เข้านอน {time}",
-  "@homeBedTime": {
-    "description": "Plan row meta text: the recommended bedtime.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "10:40 PM"
-      }
-    }
-  },
   "homeNoPlanTitle": "ยังไม่มีแผนสำหรับวันนี้",
   "@homeNoPlanTitle": {
     "description": "Title of the empty-state card when there is no plan for today yet."
@@ -7235,6 +7124,9 @@
   "@homeGreetingStillUp": {
     "description": "Home greeting for very late night hours (before 5am)."
   },
+  "homeGreetingMorningNamed": "สวัสดีตอนเช้า, {name}",
+  "homeGreetingAfternoonNamed": "สวัสดีตอนบ่าย, {name}",
+  "homeGreetingEveningNamed": "สวัสดีตอนเย็น, {name}",
   "homeGreetingMorning": "สวัสดีตอนเช้า",
   "@homeGreetingMorning": {
     "description": "Home greeting for morning hours."
@@ -16431,7 +16323,7 @@
   "settingsLogDayMidnight": "เที่ยงคืน",
   "wellnessDayChanged": "วันเปลี่ยนระหว่างที่หน้านี้เปิดอยู่ โหลดใหม่แล้ว โปรดแก้ไขอีกครั้ง",
   "aiBriefingJournalReasonsTitle": "ใช้บันทึกประจำวันประกอบคำอธิบาย",
-  "aiBriefingJournalReasonsBody": "ให้สรุปประจำวันกล่าวถึงสิ่งที่คุณบันทึกเมื่อวาน เช่น แอลกอฮอล์ เมื่ออธิบาย Recovery รายการนั้นจะถูกส่งไปยังโฮสต์โมเดลที่คุณตั้งค่าไว้ ปิด: จะไม่ถูกเพิ่มในสรุปใหม่",
+  "aiBriefingJournalReasonsBody": "ส่งบันทึกของเมื่อวาน เช่น แอลกอฮอล์ ไปยังโฮสต์ของโมเดลของคุณ เมื่อปิดจะไม่ใส่ในสรุปใหม่",
   "aiBriefingJournalReasonsSaveFailed": "บันทึกการตั้งค่านี้ไม่ได้ ลองอีกครั้ง",
   "settingsHrAlertRowTitle": "แจ้งเตือนอัตราการเต้นของหัวใจ",
   "settingsHrAlertRowSub": "แจ้งเตือนเมื่ออัตราการเต้นของหัวใจถึงหรือสูงกว่าเป้าหมายที่ตั้งไว้ขณะไม่ได้ออกกำลังกาย ใช้ได้เฉพาะเมื่อเซ็นเซอร์วัดชีพจรเชื่อมต่ออยู่และแอปกำลังทำงาน เป็นการเตือนที่คุณตั้งเอง ไม่ใช่การแจ้งเตือนทางการแพทย์",
@@ -16556,12 +16448,9 @@
     }
   },
   "homeWhySleepShortTitle": "สั้นกว่าค่าเฉลี่ยของคุณ",
-  "homeWhySleepShortBody": "หลับ {asleep} น้อยกว่าค่าเฉลี่ย {avg} ของคุณ {gap}",
+  "homeWhySleepShortBody": "น้อยกว่าค่าเฉลี่ย {avg} ของคุณ {gap}",
   "@homeWhySleepShortBody": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -17586,6 +17475,9 @@
   "usualAllYours": "ค่าต่าง ๆ ของคุณอยู่ในช่วงปกติ",
   "usualRestNormal": "ค่าอื่น ๆ อยู่ในช่วงปกติ",
   "homeWhyAfterSleep": "{line} หลังนอน {sleep}",
+  "planStepsToGo": "ก้าวที่เหลือ",
+  "planStrainAim": "เป้าหมาย Strain",
+  "planStrainUnder": "รักษา Strain ให้ต่ำกว่า",
   "planBedBy": "เข้านอนก่อน",
   "planSleepNeed": "การนอนที่ต้องการ",
   "activityStrainToGo": "อีก {left} ถึงเป้าหมาย {aim}",
@@ -17735,6 +17627,7 @@
   "wrapLongestShort": "ออกกำลังนานที่สุด",
   "wrapCountIn": "{n, plural, other{{kind, select, run{ครั้งที่วิ่ง\nใน {span}} ride{ครั้งที่ปั่นจักรยาน\nใน {span}} swim{ครั้งที่ว่ายน้ำ\nใน {span}} walk{ครั้งที่เดิน\nใน {span}} dog{ครั้งที่พาหมาเดินเล่น\nใน {span}} other{ครั้งที่ออกกำลังกาย\nใน {span}}}}}",
   "wrapYearHead": "{x} ปี {year}",
+  "homeRecoveryOf100": "จาก 100",
   "infoAbout": "ข้อมูล: {title}",
   "healthWithinUsual": "{n} จาก {total} ค่าอยู่ในช่วงปกติของคุณ",
   "dayStrainHistory": "ประวัติ Strain",

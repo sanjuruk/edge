@@ -406,7 +406,7 @@
   "journalFieldStartTracking": "Commencer le suivi",
   "aiBriefingForDay": "Pour {day}",
   "aiBriefingNoModelTitle": "Aucun modèle n'est configuré",
-  "aiBriefingNoModelBody": "Un briefing est rédigé par un modèle que vous choisissez. Tant que vous n'en avez pas choisi un, il n'y a rien à générer et rien n'a été envoyé où que ce soit.",
+  "aiBriefingNoModelBody": "Choisissez un modèle pour recevoir un résumé le matin. Rien n’a été envoyé.",
   "aiBriefingChooseModel": "Choisir un modèle",
   "aiBriefingNothingTitle": "Rien n'a été rédigé pour aujourd'hui",
   "aiBriefingNothingBody": "Les briefings sont générés selon un planning, ou à la demande ici.",
@@ -911,6 +911,7 @@
   "coachFaultKey": "Votre fournisseur d’IA n’a pas accepté votre clé. Vérifiez-la dans les réglages.\n\n{detail}",
   "readinessDetailWeights": "Poids",
   "readinessDetailWeightsBody": "Chacun est comparé à votre propre historique. Leur somme ne donne pas le score.",
+  "homeStrainOf21Target": "sur 21, objectif {aim}",
   "homeWhySleptOnly": "Après {sleep} de sommeil.",
   "askCoachMetric": "{metric} : où en suis-je par rapport à d’habitude ?",
   "supplementNothingCountedSteps": "Rien n'a compté les pas ce jour-là.",
@@ -1420,42 +1421,6 @@
   "homeSleepGapFallback": "Aucune nuit assez longue pour être évaluée n'a été enregistrée.",
   "homeSleepPctOf": "{pct} % de {target}",
   "homeSleepPctOfDefault": "{pct} % de {target} (par défaut)",
-  "homeSleepPctCompact": "{pct} % de {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct} % de {target} · objectif par défaut",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct} % de {target} par défaut",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Récupération faible",
   "homeWhyRecoveryPlain": "Récupération {score} sur 100",
   "@homeWhyRecoveryPlain": {
@@ -1467,12 +1432,9 @@
   },
   "homeWhySleepTitle": "Sommeil insuffisant",
   "homeWhySleepBody": "Votre sommeil évalué était inférieur à votre besoin.",
-  "homeWhySleepDetail": "{asleep} de sommeil, {gap} de moins que vos {need} nécessaires.",
+  "homeWhySleepDetail": "{gap} de moins que vos {need} nécessaires",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -1482,12 +1444,9 @@
     }
   },
   "homeWhyStrainTitle": "Effort au-dessus de l’objectif",
-  "homeWhyStrainBody": "Effort {strain}, au-dessus de l’objectif du jour de {range}.",
+  "homeWhyStrainBody": "Objectif du jour : {range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -1519,15 +1478,10 @@
   "homeSeeWhatWasMissing": "Voir ce qui manquait",
   "homeAtAGlance": "En un coup d'œil",
   "homeTodaysPlan": "Plan du jour",
-  "homeBreakdownTitle": "Détail de votre journée",
   "homeBreakdownSubtitle": "Heure par heure",
-  "homeIllnessRedTitle": "Prises ensemble, vos dernières nuits indiquent une fréquence cardiaque au repos élevée",
-  "homeIllnessAmberSameNight": "Cette nuit se situait hors de votre plage normale",
-  "homeIllnessAmberOtherNight": "La nuit qui s'est terminée le {day} se situait hors de votre plage normale",
-  "homeIllnessBodyNoZ": "Votre fréquence cardiaque au repos a été au-dessus de l’habituel ces dernières nuits. Une tendance, pas une cause.",
-  "homeIllnessBodyAbove": "Les nuits récentes ont fait monter votre fréquence cardiaque au repos au-dessus de l’habituel. Cette nuit-là aussi était au-dessus. Une tendance, pas une cause.",
-  "homeIllnessBodyBelow": "Ensemble, les nuits récentes ont fait monter votre fréquence cardiaque au repos au-dessus de l’habituel, même si cette nuit-là seule était en dessous. Une tendance, pas une cause.",
-  "homeIllnessAdvice": "À surveiller si cela continue plusieurs jours.",
+  "homeIllnessRedTitle": "Votre pouls au repos a nettement augmenté",
+  "homeIllnessAmberSameNight": "Votre pouls au repos a augmenté",
+  "homeIllnessBodyNoZ": "Au-dessus de votre habitude ces dernières nuits. Une tendance, pas une cause.",
   "homeHeartRate": "Fréquence cardiaque",
   "homeRestingSub": "Au repos",
   "homeNoRestingHr": "Pas de fréquence cardiaque au repos",
@@ -1540,22 +1494,18 @@
   "homeCaloriesEstimated": "Estimé",
   "homeCaloriesTotal": "{total} au total",
   "homeNoEnergyEstimate": "Pas d'estimation d'énergie",
-  "homeStepsLeft": "{left} pas restants",
-  "homeMovement": "Mouvement",
-  "homeGoalSteps": "Objectif {goal}",
   "homeStepGoalMet": "Objectif de pas atteint",
   "homeStrainTargetMet": "Objectif d'effort atteint",
   "homeStrainTargetMetRange": "Objectif d'effort atteint ({low}–{high})",
   "homeAimForStrain": "Visez un effort de {aim}",
   "homeTraining": "Entraînement",
-  "homeSleepNeedRow": "{duration} de sommeil",
-  "homeTonight": "Ce soir",
-  "homeNeed": "À calculer",
-  "homeBedTime": "Coucher à {time}",
   "homeNoPlanTitle": "Pas encore de plan pour aujourd'hui",
   "homeNoPlanWhyStale": "Vos tendances sont en cours de mise à jour. Cela prend une minute après une synchronisation.",
   "homeNoPlanWhyNone": "Pas encore assez de données pour des objectifs de pas, d’effort ou de sommeil.",
   "homeGreetingStillUp": "Encore debout",
+  "homeGreetingMorningNamed": "Bonjour, {name}",
+  "homeGreetingAfternoonNamed": "Bon après-midi, {name}",
+  "homeGreetingEveningNamed": "Bonsoir, {name}",
   "homeGreetingMorning": "Bonjour",
   "homeGreetingAfternoon": "Bon après-midi",
   "homeGreetingEvening": "Bonsoir",
@@ -4018,7 +3968,7 @@
   "settingsLogDayMidnight": "Minuit",
   "wellnessDayChanged": "Le jour a changé pendant que c'était ouvert. Rechargé ; applique à nouveau ta modification.",
   "aiBriefingJournalReasonsTitle": "Inclure le journal dans le pourquoi",
-  "aiBriefingJournalReasonsBody": "Permet au résumé de mentionner ce que tu as noté hier, comme l'alcool, pour expliquer ta récupération. Cette entrée est envoyée à l'hôte du modèle configuré. Désactivé : elle n'est pas ajoutée aux nouveaux résumés.",
+  "aiBriefingJournalReasonsBody": "Envoie l’entrée d’hier, comme l’alcool, à l’hôte de votre modèle. Désactivé, elle n’est pas ajoutée aux nouveaux résumés.",
   "aiBriefingJournalReasonsSaveFailed": "Impossible d'enregistrer ce réglage. Réessaie.",
   "settingsHrAlertRowTitle": "Alerte de fréquence cardiaque",
   "settingsHrAlertRowSub": "Vous prévient lorsque votre fréquence cardiaque atteint ou dépasse un objectif en dehors d’un entraînement. Fonctionne uniquement tant qu’un capteur de fréquence cardiaque est connecté et que l’app est active. Un rappel que vous définissez, pas une alerte médicale.",
@@ -4067,7 +4017,7 @@
   "homeSleepPctOfAverage": "{pct} % de ta moyenne de {avg}",
   "homeSleepPctOfAverageCompact": "{pct} % de {avg} en moy.",
   "homeWhySleepShortTitle": "Plus court que ta moyenne",
-  "homeWhySleepShortBody": "{asleep} de sommeil, {gap} sous ta moyenne de {avg}.",
+  "homeWhySleepShortBody": "{gap} sous votre moyenne de {avg}",
   "wellnessHrvLastNight": "VFC cette nuit",
   "wellnessOvernightHrv": "VFC nocturne",
   "wellnessNoHrvTitle": "Aucune mesure de VFC cette nuit",
@@ -4987,6 +4937,9 @@
   "usualAllYours": "Vos mesures sont à leur niveau habituel",
   "usualRestNormal": "Tout le reste est à son niveau habituel.",
   "homeWhyAfterSleep": "{line}, après {sleep} de sommeil.",
+  "planStepsToGo": "Pas restants",
+  "planStrainAim": "Effort visé",
+  "planStrainUnder": "Effort à garder sous",
   "planBedBy": "Au lit avant",
   "planSleepNeed": "Besoin de sommeil",
   "activityStrainToGo": "Encore {left} pour atteindre l’objectif de {aim}",
@@ -5136,6 +5089,7 @@
   "wrapLongestShort": "plus longue séance",
   "wrapCountIn": "{kind, select, run{{n, plural, one{course en\n{span}} other{courses en\n{span}}}} ride{{n, plural, one{sortie vélo en\n{span}} other{sorties vélo en\n{span}}}} swim{{n, plural, one{séance de natation en\n{span}} other{séances de natation en\n{span}}}} walk{{n, plural, one{marche en\n{span}} other{marches en\n{span}}}} dog{{n, plural, one{balade avec le chien en\n{span}} other{balades avec le chien en\n{span}}}} other{{n, plural, one{séance en\n{span}} other{séances en\n{span}}}}}",
   "wrapYearHead": "{x} en {year}",
+  "homeRecoveryOf100": "sur 100",
   "infoAbout": "Infos : {title}",
   "healthWithinUsual": "{n} mesures sur {total} dans ta plage habituelle",
   "dayStrainHistory": "Historique de l'effort",

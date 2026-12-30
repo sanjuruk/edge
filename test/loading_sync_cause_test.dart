@@ -135,8 +135,8 @@ void main() {
     app.bumpInsights(); // the revision the Sync's derive fires
     await loadingFrames(t);
     expect(duringSync.isCompleted, isFalse);
-    expect(_masked, findsNothing,
-        reason: 'Sync revisions use background presentation even while syncing');
+    expect(_masked, findsNothing);
+    expect(find.text('73'), findsOneWidget);
 
     duringSync.complete(repo.today());
     app.syncing.complete();
