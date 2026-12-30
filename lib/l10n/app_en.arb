@@ -4569,6 +4569,151 @@
   "@coachStarterTrain": {
     "description": "Coach screen: a question to start from."
   },
+  "insightsTitle": "Worth knowing",
+  "@insightsTitle": {
+    "description": "Today, insights: section title."
+  },
+  "insightRestingHrUp": "Resting HR up {change} bpm for {days} nights",
+  "@insightRestingHrUp": {
+    "description": "Today, insights: what has been away from the usual for some days in a row.",
+    "placeholders": {
+      "change": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightRestingHrDown": "Resting HR down {change} bpm for {days} nights",
+  "@insightRestingHrDown": {
+    "description": "Today, insights: what has been away from the usual for some days in a row.",
+    "placeholders": {
+      "change": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightHrvDown": "HRV down {change} ms for {days} nights",
+  "@insightHrvDown": {
+    "description": "Today, insights: what has been away from the usual for some days in a row.",
+    "placeholders": {
+      "change": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightHrvUp": "HRV up {change} ms for {days} nights",
+  "@insightHrvUp": {
+    "description": "Today, insights: what has been away from the usual for some days in a row.",
+    "placeholders": {
+      "change": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightBreathingUp": "Breathing rate up {change} a minute for {days} nights",
+  "@insightBreathingUp": {
+    "description": "Today, insights: what has been away from the usual for some days in a row.",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightSleepShort": "Sleeping {change} less for {days} nights",
+  "@insightSleepShort": {
+    "description": "Today, insights: what has been away from the usual for some days in a row.",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightSleepLate": "Falling asleep {change} later for {days} nights",
+  "@insightSleepLate": {
+    "description": "Today, insights: what has been away from the usual for some days in a row.",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStrainUp": "Strain up {change} for {days} days",
+  "@insightStrainUp": {
+    "description": "Today, insights: what has been away from the usual for some days in a row.",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightStepsDown": "{change} fewer steps a day for {days} days",
+  "@insightStepsDown": {
+    "description": "Today, insights: what has been away from the usual for some days in a row.",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "insightEasyToday": "Keep today easy",
+  "@insightEasyToday": {
+    "description": "Today, insights: the one thing to do about it."
+  },
+  "insightEasierSoon": "Plan an easier day next",
+  "@insightEasierSoon": {
+    "description": "Today, insights: the one thing to do about it."
+  },
+  "insightBedEarlier": "Go to bed a little earlier tonight",
+  "@insightBedEarlier": {
+    "description": "Today, insights: the one thing to do about it."
+  },
+  "insightBedBy": "Be in bed by {time}",
+  "@insightBedBy": {
+    "description": "Today, insights: the one thing to do about it.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightWalk": "Add a short walk today",
+  "@insightWalk": {
+    "description": "Today, insights: the one thing to do about it."
+  },
+  "insightKeepGoing": "Keep your routine",
+  "@insightKeepGoing": {
+    "description": "Today, insights: the one thing to do about it."
+  },
+  "insightWatch": "See if it settles over the next nights",
+  "@insightWatch": {
+    "description": "Today, insights: the one thing to do about it."
+  },
   "readinessDetailWeights": "Weights",
   "@readinessDetailWeights": {
     "description": "Link beside 'What went into it' on Recovery, and the title of the sheet it opens: how much each input counted."

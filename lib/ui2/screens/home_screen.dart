@@ -52,8 +52,10 @@ import '../streak/streak_sheet.dart';
 import '../streak/streak_tile.dart';
 import '../streak/streak_unlock.dart';
 
+import '../../ai/briefing_engine.dart' show collectInsightDays;
 import '../../ai/briefing.dart'
     show Briefing, BriefingPeriod, BriefingStore, currentBriefingPeriod, resolveBriefingToShow;
+import '../../ai/insights.dart' show DayValues, Insight;
 import '../../compute/findings.dart'
     show
         isRecentFindingDate,
@@ -100,6 +102,7 @@ import '../profile/wearable_numbers.dart'
     show WearableCellsCard, WearableReading, kHomeWearableRows;
 import '../ui2.dart';
 import 'against_usual.dart';
+import 'insights_card.dart';
 import '../skeleton/async_section.dart';
 import '../guides/help_entry.dart';
 import '../yearwrap/wrap_entry.dart';
@@ -2560,6 +2563,9 @@ class HomeData {
   final Metric resp, spo2;
   final Map<String, dynamic>? skinTemp;
 
+  /// The last weeks of the series insights are read from. Today only.
+  final Map<String, DayValues> insightDays;
+
   /// The day's 0–21 strain, read from the same `getToday` bundle the Workout
   /// tab reads. Nothing on this screen computes it.
   final Metric strain;
@@ -2687,6 +2693,7 @@ class HomeData {
     this.resp = Metric.empty,
     this.spo2 = Metric.empty,
     this.skinTemp,
+    this.insightDays = const {},
   });
 
   /// The three illness fields, replaced together. Test-facing sugar, and they
@@ -2734,6 +2741,7 @@ class HomeData {
         resp: resp,
         spo2: spo2,
         skinTemp: skinTemp,
+        insightDays: insightDays,
       );
 
   /// A day OTHER than today, for the Home day switcher.
@@ -2874,6 +2882,8 @@ class HomeData {
     final rmssd = (today['hrv'] as Map?)?['rmssd'] as num?;
     Map<String, dynamic>? absentDiag;
     final spo2 = VitalsOnlyMode.instance.on ? await _spo2On(repo, todayDay) : Metric.empty;
+    // Before the first paint, so an insight never lands under a finger.
+    final insightDays = await collectInsightDays(repo, todayDay);
     HomeData assemble() {
     final daily = today['daily'];
     final sleep = today['sleep'];
@@ -2997,6 +3007,7 @@ class HomeData {
       resp: respFromProvisional ? metricOf(provResp) : settledResp,
       respProvisional: respFromProvisional && greyWhileSettling,
       spo2: spo2,
+      insightDays: insightDays,
       // Withheld with the rest of the night when it is not today's.
       skinTemp: skinFromProvisional ? provSkinBlock : settledSkin,
       skinTempProvisional: skinFromProvisional && greyWhileSettling,
@@ -3731,6 +3742,16 @@ class _HomeScreenState extends State<HomeScreen>
                 ])),
           ];
 
+    // Nothing while the night is still settling: a run ends on last night.
+    final insights = !isToday || mask || failed || !nightShown
+        ? const <Insight>[]
+        : homeInsights(d,
+            today: d.dayId ?? todayLabel(widget.now),
+            hour: widget.hour ?? DateTime.now().hour,
+            watching: watching,
+            scores: !VitalsOnlyMode.instance.on,
+            l: l);
+
     final stale = staleInsightsCard(d.insightsStale, _syncOf(c), l);
     // Right under the header: if the app had to rebuild the database
     // to start, that outranks anything else this screen has to say today.
@@ -3932,6 +3953,18 @@ class _HomeScreenState extends State<HomeScreen>
         ...watch,
         const SizedBox(height: S.x3),
         if (!_model.failed && !isToday) _backToToday(c),
+        if (insights.isNotEmpty) ...[
+          Section(
+            l?.insightsTitle ?? 'Worth knowing',
+            Slow(
+              section: HomeSection.core,
+              child: InsightRows(insights,
+                  bedtime: VitalsOnlyMode.instance.on ? null : d.bedtime.value),
+            ),
+            key: const ValueKey('home-insights'),
+          ),
+          const SizedBox(height: S.x3),
+        ],
         // ── at a glance ──
         // First, in the first weeks too: resting HR, steps and the night's
         // sleep are real from night one, so they lead and the "what arrives
