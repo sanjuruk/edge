@@ -100,6 +100,7 @@ import '../profile/wearable_numbers.dart'
     show WearableCellsCard, WearableReading, kHomeWearableRows;
 import '../ui2.dart';
 import 'against_usual.dart';
+import 'band_battery.dart';
 import '../skeleton/async_section.dart';
 import '../guides/help_entry.dart';
 import '../yearwrap/wrap_entry.dart';
@@ -477,36 +478,6 @@ bool lowBattery(double pct, bool charging) =>
     // near it.
     !charging && pct < NotificationPrefs.batteryPctDefault;
 
-/// "78%" with a battery glyph, next to the sync line — the one place that
-/// already used a battery icon as an unrelated recovery-ring metaphor, but
-/// this is the actual reading. Mirrors devices.dart's `SourceRow` battery
-/// chip (same icon swap, same 13px size) rather than inventing a new look.
-Widget? batteryLine(BuildContext c) {
-  final battery = deviceBatteryOf(c);
-  if (battery == null) return null;
-  final (pct, charging) = battery;
-  final p = P.of(c);
-  final color = lowBattery(pct, charging) ? p.on(C.red) : p.ink3;
-  return Semantics(
-    label: '${AppLocalizations.of(c)?.devicesBattery ?? 'Battery'} '
-        '${pct.round()}%',
-    excludeSemantics: true,
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(
-        charging
-            ? LucideIcons.batteryCharging
-            : lowBattery(pct, charging)
-                ? LucideIcons.batteryLow
-                : LucideIcons.battery,
-        size: 13,
-        color: color,
-      ),
-      const SizedBox(width: 3),
-      Text('${pct.round()}%', style: F.cap.copyWith(color: color)),
-    ]),
-  );
-}
-
 /// The status line as Home renders it, so the loading / failed / bare paths
 /// show it too. It answers "how far are we?", and the moment that question is
 /// loudest is the one where there is no day to show.
@@ -520,9 +491,9 @@ Widget syncedThroughLine(BuildContext c, String? todayId,
   );
 }
 
-/// The one line under the tab's name: how far the band's data reaches and its
-/// battery, or what the app is doing right now. Always one line, so a sync
-/// starting or ending never moves the rings under a finger.
+/// Under the greeting: how far the band's data reaches, or what the app is doing
+/// right now, and the band's battery. Always the same height, so a sync starting
+/// or ending never moves the rings under a finger.
 class _HeaderStatus extends StatelessWidget {
   /// The day on screen, for [syncedThroughLabel].
   final String? day;
@@ -536,17 +507,19 @@ class _HeaderStatus extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final running = phase?.call(c);
     final style = F.cap.copyWith(color: p.ink3);
-    // The idle line keeps its space under the running one, so the rings stay
-    // where they are at any text size.
-    final battery = batteryLine(c);
-    final idle = Row(children: [
-      Flexible(child: syncedThroughLine(c, day, l)),
-      if (battery != null) ...[const SizedBox(width: S.x3), battery],
-    ]);
-    if (running == null) return idle;
-    return Stack(children: [
-      Visibility.maintain(visible: false, child: idle),
-      _running(c, running, style),
+    final idle = syncedThroughLine(c, day, l);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (running == null)
+        idle
+      else
+        // The idle line keeps its space under the running one, so the rings
+        // stay where they are at any text size.
+        Stack(children: [
+          Visibility.maintain(visible: false, child: idle),
+          _running(c, running, style),
+        ]),
+      const SizedBox(height: 3),
+      const BandBattery(),
     ]);
   }
 

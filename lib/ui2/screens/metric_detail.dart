@@ -2293,13 +2293,20 @@ class DayNav extends StatelessWidget {
       final arrows = [previous, next, const SizedBox(width: S.x1)];
       return TabHeader(
         past ? headerDay(day, l) : title,
-        sub: past
-            ? l?.readinessDetailDaysAgo(behind) ??
-                '$behind day${behind == 1 ? '' : 's'} ago'
-            : headerDay(day ?? todayLabel(), l),
+        // A title that is the day needs no second date under it.
+        sub: titleIsDay ? null : headerDay(day ?? todayLabel(), l),
         onTap: days.length < 2 ? null : choose,
         tapLabel: spoken,
-        status: status,
+        // Over the room kept for today's line, so nothing below moves.
+        status: past
+            ? Stack(children: [
+                ?status,
+                Text(
+                    l?.readinessDetailDaysAgo(behind) ??
+                        '$behind day${behind == 1 ? '' : 's'} ago',
+                    style: F.cap.copyWith(color: p.ink3)),
+              ])
+            : status,
         still: titleIsDay,
         short: past ? null : shortTitle,
         actions: Row(mainAxisSize: MainAxisSize.min, children: [

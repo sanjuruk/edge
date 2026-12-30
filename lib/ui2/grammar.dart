@@ -3137,7 +3137,19 @@ class TabHeader extends StatelessWidget {
                     height: _lineOf(c, F.head) * lines,
                     child: Align(
                       alignment: AlignmentDirectional.bottomStart,
-                      child: _heldTitle(c, held, lines),
+                      child: sub != null
+                          ? _heldTitle(c, held, lines)
+                          // The arrow's room is always kept, so a title does
+                          // not change size when the days have been read.
+                          : Row(mainAxisSize: MainAxisSize.min, children: [
+                              Flexible(
+                                  child: _heldTitle(
+                                      c, math.max(0, held - 20), lines)),
+                              const SizedBox(width: S.x1),
+                              if (onTap != null)
+                                Icon(LucideIcons.chevronDown,
+                                    size: 16, color: p.ink3),
+                            ]),
                     ),
                   ),
           ),
