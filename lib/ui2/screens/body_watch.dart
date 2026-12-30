@@ -64,8 +64,8 @@ class SlideAway extends StatelessWidget {
           },
           child: Dismissible(
             key: ValueKey('watch-${watch.night}-${watch.state}'),
-            movementDuration: motion(c, const Duration(milliseconds: 200)),
-            resizeDuration: motion(c, const Duration(milliseconds: 300)),
+            movementDuration: motion(c, Motion.base),
+            resizeDuration: motion(c, Motion.slow),
             onDismissed: (_) => watch.dismiss(),
             child: card,
           ),

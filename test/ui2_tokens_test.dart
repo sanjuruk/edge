@@ -210,6 +210,9 @@ void main() {
 /// this list fails the test above, so the choice has to be made rather than
 /// drifted into.
 const _notComponents = {
+  // Lets a card be slid off; the card is the component. Pumped on both tabs by
+  // ui2_wiring_r2_test.dart.
+  'SlideAway',
   // Draws whatever it is given, once; draw_in_test.dart pumps it.
   'DrawIn',
   // Ghost run: live panel and summary cards read old routes through a loader
