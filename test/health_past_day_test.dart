@@ -12,6 +12,8 @@ import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
+import 'support/step_day.dart';
+
 String _ago(int n) {
   final d = DateTime.now();
   return dayLabelOf(DateTime(d.year, d.month, d.day - n));
@@ -71,9 +73,9 @@ void main() {
     ));
     await t.pumpAndSettle();
     expect(find.textContaining('0.9'), findsOneWidget);
-    expect(find.text('Back to today'), findsNothing);
+    expect(find.bySemanticsLabel('Back to today'), findsNothing);
 
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await t.pumpAndSettle();
     expect(find.text('57'), findsOneWidget);
     expect(find.text('7h 12m'), findsOneWidget);
@@ -81,15 +83,15 @@ void main() {
     expect(find.textContaining('0.9'), findsNothing);
 
     // No night here: no reading, and today's is not lent to it.
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await t.pumpAndSettle();
     expect(find.text('Wear time'), findsOneWidget);
     expect(find.text('Skin temperature'), findsNothing);
     expect(find.text('Resting heart rate'), findsNothing);
 
-    await t.tap(find.text('Back to today'));
+    await t.tap(find.bySemanticsLabel('Back to today'));
     await t.pumpAndSettle();
     expect(find.textContaining('0.9'), findsOneWidget);
-    expect(find.text('Back to today'), findsNothing);
+    expect(find.bySemanticsLabel('Back to today'), findsNothing);
   });
 }

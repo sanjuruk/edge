@@ -12,6 +12,7 @@
 import '../../l10n/decimal_text.dart';
 import '../../l10n/date_text.dart';
 import '../../l10n/display_text.dart';
+import 'day_calendar.dart';
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
@@ -2212,25 +2213,29 @@ Future<String?> chooseDay(
 /// The day stepper every single-day screen wears: under the nav bar of a pushed
 /// screen, or, with a [title], as the header of a tab.
 ///
-/// [days] is `availableDays()` — NEWEST FIRST, and only days that derived. Both
-/// arrows and the picker walk that list, so there is no way to steer onto a day
-/// this install has no record of. With fewer than two days there is nowhere to
-/// go: a pushed screen draws nothing rather than two dead arrows, and a tab
-/// keeps its name and the day.
+/// [days] is `availableDays()` — NEWEST FIRST, and only days that derived. The
+/// arrows and both pickers walk that list, so there is no way to steer onto a
+/// day this install has no record of. A tab has no arrows: its day opens the
+/// calendar. With fewer than two days there is nowhere to go: a pushed screen
+/// draws nothing rather than two dead arrows, and a tab keeps its name and the
+/// day.
 class DayNav extends StatelessWidget {
   final String? day;
   final List<String> days;
   final ValueChanged<String> onDay;
 
-  /// The tab's name. Null under a nav bar.
+  /// The tab's line under the day. Null under a nav bar.
   final String? title;
 
-  /// The title is the day itself: [title] for today, a past day by its date.
-  final bool titleIsDay;
+  /// [title] is about now, such as a greeting: on a past day the header says
+  /// which day it is instead.
+  final bool titleIsNow;
 
-  /// Today's [title] where the whole of it has no room. See [TabHeader.shorts].
+  /// [title] where the whole of it has no room. See [TabHeader.shorts].
   final List<String> shortTitles;
-  final Widget? status;
+
+  /// Shown on today only. See [TabHeader.status].
+  final Widget? status, end;
 
   const DayNav({
     super.key,
@@ -2238,9 +2243,10 @@ class DayNav extends StatelessWidget {
     required this.days,
     required this.onDay,
     this.title,
-    this.titleIsDay = false,
+    this.titleIsNow = false,
     this.shortTitles = const [],
     this.status,
+    this.end,
   });
 
   @override
@@ -2275,15 +2281,7 @@ class DayNav extends StatelessWidget {
           child: Pressable(
             onTap: to == null ? null : () => onDay(to),
             semanticLabel: label,
-            child: title == null
-                ? Icon(icon, size: 20, color: p.ink)
-                : Container(
-                    width: 40,
-                    height: 40,
-                    decoration:
-                        BoxDecoration(color: p.card, shape: BoxShape.circle),
-                    child: Icon(icon, size: 20, color: p.ink),
-                  ),
+            child: Icon(icon, size: 20, color: p.ink),
           ),
         ));
     final previous = arrow(LucideIcons.chevronLeft,
@@ -2293,35 +2291,49 @@ class DayNav extends StatelessWidget {
 
     if (title != null) {
       final behind = _dayBehind(day) ?? 0;
-      final past = titleIsDay && behind > 0;
-      final arrows = [previous, next, const SizedBox(width: S.x1)];
+      final past = behind > 0;
+      final other = past && titleIsNow;
       return TabHeader(
-        past ? headerDay(day, l) : title,
-        // A title that is the day needs no second date under it.
-        sub: titleIsDay ? null : headerDay(day ?? todayLabel(), l),
-        onTap: days.length < 2 ? null : choose,
+        switch (behind) {
+          <= 0 => l?.healthToday ?? 'Today',
+          1 => l?.logWorkoutYesterday ?? 'Yesterday',
+          _ => headerDay(day, l),
+        },
+        line: !other
+            ? title
+            : behind == 1
+                ? headerDay(day, l)
+                : l?.readinessDetailDaysAgo(behind) ?? '$behind days ago',
+        shorts: other ? const [] : shortTitles,
+        onTap: days.length < 2
+            ? null
+            : () async {
+                final picked = await showDayCalendar(c, days, day);
+                if (picked != null && picked != day) onDay(picked);
+              },
         tapLabel: spoken,
-        // Over the room kept for today's line, so nothing below moves.
-        status: past
-            ? Stack(children: [
-                ?status,
-                Text(
-                    l?.readinessDetailDaysAgo(behind) ??
-                        '$behind day${behind == 1 ? '' : 's'} ago',
-                    style: F.cap.copyWith(color: p.ink3)),
-              ])
-            : status,
-        still: titleIsDay,
-        shorts: past ? const [] : shortTitles,
+        status: status,
+        end: end,
+        now: !past,
         actions: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (days.length >= 2)
-            ...arrows
-          else if (titleIsDay)
-            // Their place is held until the days are read, so the title has
-            // its size from the first frame.
-            Visibility.maintain(
-                visible: false,
-                child: Row(mainAxisSize: MainAxisSize.min, children: arrows)),
+          if (past) ...[
+            Pressable(
+              onTap: () => onDay(todayLabel()),
+              semanticLabel: l?.homeBackToToday ?? 'Back to today',
+              // Never higher than the profile beside it, or large text would
+              // move the page on a past day.
+              child: ExcludeSemantics(
+                child: SizedBox(
+                  height: S.tap,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Pill(l?.healthToday ?? 'Today', C.green),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: S.x2),
+          ],
           const ProfileButton(),
         ]),
       );
