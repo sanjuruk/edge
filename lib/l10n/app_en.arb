@@ -8798,6 +8798,8 @@
   "@workoutStartSessionLabel": {
     "description": "Hero start card label on For You tab"
   },
+  "workoutStartMore": "More",
+  "@workoutStartMore": {"description": "Tile beside three activities on the Activity tab; opens the full list of activities to start."},
   "workoutThisWeek": "This week",
   "@workoutThisWeek": {
     "description": "Section header and stat label for the current week"

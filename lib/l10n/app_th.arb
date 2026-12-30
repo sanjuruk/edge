@@ -8284,6 +8284,7 @@
   "@workoutStartSessionLabel": {
     "description": "Hero start card label on For You tab"
   },
+  "workoutStartMore": "เพิ่มเติม",
   "workoutThisWeek": "สัปดาห์นี้",
   "@workoutThisWeek": {
     "description": "Section header and stat label for the current week"
