@@ -4415,13 +4415,6 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
         ],
-        // The activity streak: today only, and only once any workout exists.
-        // A line of its own, so the numbers above keep their row.
-        if (_streak case final streak?
-            when isToday && streak.hasAnySession) ...[
-          const SizedBox(height: S.x3),
-          StreakHomeCard(streak, onTap: () => openStreak(c, streak)),
-        ],
         // The glance also renders for a day the switcher stepped back onto,
         // where "today's" names the wrong day.
         if (StatusCard.together(
