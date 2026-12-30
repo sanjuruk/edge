@@ -1,6 +1,6 @@
-// The Today streak card is drawn from the workout list, not the load model, so
+// The streak line is drawn from the workout list, not the load model, so
 // it must declare itself Fast: under a ShownScope an unkeyed region asserts in
-// debug and the card loses its number.
+// debug and the line loses its number.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
@@ -20,7 +20,7 @@ String _d(int back) {
 }
 
 void main() {
-  testWidgets('the Home streak card shows its number under a ShownScope', (t) async {
+  testWidgets('the streak line shows its number under a ShownScope', (t) async {
     final data = buildStreak(
       minutesByDay: {for (var b = 0; b < 12; b++) _d(b): 30},
       workoutsByDay: {for (var b = 0; b < 12; b++) _d(b): 1},
@@ -36,11 +36,11 @@ void main() {
       home: Scaffold(
         body: ShownScope(
           source: source,
-          builder: (_) => StreakHomeCard(data, onTap: () {}),
+          builder: (_) => StreakLine(data, onTap: () {}),
         ),
       ),
     ));
     expect(t.takeException(), isNull);
-    expect(find.text('12'), findsOneWidget);
+    expect(find.text('12 day workout streak'), findsOneWidget);
   });
 }

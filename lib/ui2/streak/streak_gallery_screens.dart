@@ -91,15 +91,15 @@ Map<String, Widget> streakScreensGalleryCases() {
   final almost = streakFixture(run: 59, doneToday: false, missEvery: 8);
   void tap() {}
   return {
-    'streak tile, no streak': StreakTile(none, onTap: tap),
-    'streak tile, Spark teaser, today open': StreakTile(spark4, onTap: tap),
-    'streak tile, done today': StreakTile(done12, onTap: tap),
-    'streak tile, top tier': StreakTile(year, onTap: tap),
-    'streak tile, long strings': _in(
+    'streak line, no streak': StreakLine(none, onTap: tap),
+    'streak line, Spark teaser, today open': StreakLine(spark4, onTap: tap),
+    'streak line, done today': StreakLine(done12, onTap: tap),
+    'streak line, top tier': StreakLine(year, onTap: tap),
+    'streak line, long strings': _in(
       const Locale('de'),
-      StreakTile(almost, onTap: tap),
+      StreakLine(almost, onTap: tap),
     ),
-    'streak tile, largest text': _scaled(3.1, StreakTile(month, onTap: tap)),
+    'streak line, largest text': _scaled(3.1, StreakLine(month, onTap: tap)),
     'streak home badge': Row(
       children: [
         StreakHomeBadge(spark4),

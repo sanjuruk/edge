@@ -38,7 +38,7 @@ String streakLockedDaysText(AppLocalizations? l, int need) =>
 
 /// "{n} day streak" as one phrase, for a screen reader.
 String streakDaysText(AppLocalizations? l, int n) =>
-    l?.streakDays(n) ?? '$n day streak';
+    l?.streakDays(n) ?? '$n day workout streak';
 
 /// Screen reader label of a locked tier. [days] is the current streak.
 String streakLockedA11y(

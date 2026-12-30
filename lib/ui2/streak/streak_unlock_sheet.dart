@@ -45,6 +45,7 @@ double _smooth(double x) => x * x * (3 - 2 * x);
 class _Ui {
   final double t;
   const _Ui(this.t);
+  double get name => _smooth(_seg(t, _closed + 100, _lit));
   double get roll => _ease(_seg(t, 1250, 1530));
   double get label => _smooth(_seg(t, 1450, 1730));
   double get shift => -8 * _smooth(_seg(t, 1570, 2110));
@@ -162,6 +163,17 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                             padding: const EdgeInsets.only(
                                 top: S.x16, bottom: S.x5),
                             child: _Badge(w.tier, badge, t),
+                          ),
+                          Opacity(
+                            opacity: ui.name,
+                            child: Transform.translate(
+                              offset: Offset(0, ui.shift),
+                              child: Text(
+                                awardTierName(l, w.tier),
+                                style: F.t2.copyWith(color: p.ink),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
                           ),
                           _NumberGroup(
                             days: w.days,
