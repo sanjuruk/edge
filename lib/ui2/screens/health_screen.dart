@@ -731,8 +731,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     return ListenableBuilder(
         listenable: VitalsOnlyMode.instance,
         builder: (c, _) => ListView(padding: tabPad(c), children: [
-      TabHeader(l?.healthTitle ?? 'Health',
-          actions: const ProfileButton()),
+      TabHeader(l?.healthToday ?? 'Today',
+          line: l?.healthTitle ?? 'Health', actions: const ProfileButton()),
       SubTabs(_tabsOf(l), _tab, _select),
       const SizedBox(height: S.x5),
       switch (_tab) {
