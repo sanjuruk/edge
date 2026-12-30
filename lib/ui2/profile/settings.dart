@@ -1409,9 +1409,8 @@ class MoreSettingsView extends StatelessWidget {
                     SetRow(LucideIcons.refreshCcw, C.blue,
                         l?.dataReanalyzeEverything ?? 'Re-analyze everything',
                         sub: l?.dataReanalyzeEverythingSub ??
-                            'Scores every day again from what is stored. Needed '
-                                'after a long-haul flight, and after an import that '
-                                'landed days out of order',
+                            'Scores every day again. Useful after a long '
+                                'flight or an import',
                         value: reanalyzeProgress,
                         chevron: false,
                         onTap: reanalyzing ? null : onReanalyze),

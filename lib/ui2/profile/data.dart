@@ -1154,10 +1154,8 @@ class _DataScreenState extends State<DataScreen> {
                         l?.dataKeepHistory ?? 'Keep raw readings',
                         chevron: false,
                         sub: l?.dataKeepHistorySub ??
-                            "A compressed copy of each day's second-by-second "
-                                'readings, kept after the app clears them. A day '
-                                "older than this keeps its scores but can't be "
-                                're-scored when scoring improves',
+                            'Older days keep their scores but can’t be '
+                                're-scored',
                         valueSection: _storage.policy.key,
                         value: policy == null
                             ? Figure.absent
@@ -1167,9 +1165,8 @@ class _DataScreenState extends State<DataScreen> {
                         l?.dataCompact ?? 'Compact database',
                         chevron: false,
                         sub: l?.dataCompactSub ??
-                            'Clears what the settings above no longer keep, then '
-                                'gives the unused space back to the phone. Needs '
-                                "free space of about twice the database's size",
+                            'Clears what you no longer keep above and frees the '
+                                'space. Needs about twice the database’s size free',
                         valueSection: _storage.disk.key,
                         value: disk == null
                             ? Figure.absent
@@ -1189,9 +1186,8 @@ class _DataScreenState extends State<DataScreen> {
                     SetRow(LucideIcons.refreshCcw, C.blue,
                         l?.dataReanalyzeEverything ?? 'Re-analyze everything',
                         sub: l?.dataReanalyzeEverythingSub ??
-                            'Scores every day again from what is stored. Needed '
-                                'after a long-haul flight, and after an import that '
-                                'landed days out of order',
+                            'Scores every day again. Useful after a long '
+                                'flight or an import',
                         value: app.reanalyzeProgress,
                         onTap: _busy || app.reanalyzing
                             ? null

@@ -88,7 +88,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
 
   /// Read on every use, never captured once: the shell keeps this tab alive in
   /// its IndexedStack, so a field initialiser would still be yesterday after
-  /// midnight and an occasion logged at 00:05 would land on the wrong day.
+  /// midnight and a meal logged at 00:05 would land on the wrong day.
   String get _date => todayLabel();
   final _model = DetailLoad<_NutritionData>('nutrition');
 
@@ -269,7 +269,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
     final v = day.protein.value;
     if (v == null) {
       return GoalTrajectory(label, l?.nutritionNotRecorded ?? 'Not recorded',
-          goal, l?.nutritionAddNumbersFix ?? 'Add the numbers to an occasion',
+          goal, l?.nutritionAddNumbersFix ?? 'Add the numbers to a meal',
           0, C.red, rateDown: false);
     }
     // Rounded up: 99.6 of 100 g is still 1 g to go, never "reached".
@@ -384,7 +384,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
           StatusCard(
             l?.nutritionEmptyTodayTitle ?? 'Nothing logged today',
             l?.nutritionEmptyTodayBody ?? 'Log what you ate. Calories and protein are optional.',
-            fix: l?.nutritionLogOccasionFix ?? 'Log an eating occasion',
+            fix: l?.nutritionLogOccasionFix ?? 'Log food',
             icon: LucideIcons.utensils,
             onFix: _logFood,
           )
@@ -395,7 +395,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
           protein,
         ],
         Section(
-          l?.nutritionOccasionsSection ?? 'Occasions',
+          l?.nutritionOccasionsSection ?? 'Meals',
           Surface(
             pad: const EdgeInsets.symmetric(horizontal: S.x4),
             child: Column(
@@ -449,10 +449,10 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
           StatusCard(
             l?.nutritionFloorTitle ?? 'Some of today\'s energy is missing',
             l?.nutritionFloorBody(day.kcal.unknown, day.entries.length) ??
-                '${day.kcal.unknown} of ${day.entries.length} occasions were '
+                '${day.kcal.unknown} of ${day.entries.length} meals were '
                     'logged without an energy figure, so the number above is '
                     'the least you ate rather than what you ate.',
-            fix: l?.nutritionAddNumbersFix ?? 'Add the numbers to an occasion',
+            fix: l?.nutritionAddNumbersFix ?? 'Add the numbers to a meal',
             icon: LucideIcons.circleDashed,
             onFix: () => _addNumbers(day.entries, (e) => e.kcal),
           ),
@@ -464,7 +464,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                 '${w.daysExcluded} of the last ${w.span} days could not be '
                     'counted',
             l?.nutritionDayCountsRule ??
-                'A day counts once every occasion carries an energy figure '
+                'A day counts once every meal carries an energy figure '
                     'and the log reaches the evening.',
             icon: LucideIcons.circleDashed,
           ),
@@ -512,7 +512,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                   held
                       ? ''
                       : l?.nutritionDayCountsRuleFull(w.span) ??
-                          'A day counts once every occasion carries a figure '
+                          'A day counts once every meal carries a figure '
                               'and the log reaches the evening. None of the '
                               'last ${w.span} days has.',
                   icon: LucideIcons.chartNoAxesColumn,
@@ -845,7 +845,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
         // completeness is a sentence the user can see is false.
         (m?.floorDays ?? 0) > 0
             ? (l?.nutritionFloorAverageBody(nutrient) ??
-                'Every complete day had an occasion logged without a '
+                'Every complete day had a meal logged without a '
                     '$nutrient figure, so the average would only be a lower '
                     'bound.')
             : data.week.counted.isNotEmpty
@@ -855,12 +855,12 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                         'counted, but none of them carried a $nutrient '
                         'figure.')
                 : (l?.nutritionDayCountsRuleFull(data.week.span) ??
-                    'A day counts once every occasion carries a figure and '
+                    'A day counts once every meal carries a figure and '
                         'the log reaches the evening. None of the last '
                         '${data.week.span} days has.'),
         fix: (m?.floorDays ?? 0) > 0 || data.week.counted.isNotEmpty
-            ? (l?.nutritionAddNumbersFix ?? 'Add the numbers to an occasion')
-            : (l?.nutritionLogOccasionFix ?? 'Log an eating occasion'),
+            ? (l?.nutritionAddNumbersFix ?? 'Add the numbers to a meal')
+            : (l?.nutritionLogOccasionFix ?? 'Log food'),
         icon: LucideIcons.target,
         onFix: (m?.floorDays ?? 0) > 0 || data.week.counted.isNotEmpty
             ? () => _addNumbers(
@@ -958,14 +958,14 @@ class DayEnergyCard extends StatelessWidget {
               Text(
                 k.value == null
                     ? (l?.nutritionOccasionsUnit(day.entries.length) ??
-                        'occasion${day.entries.length == 1 ? '' : 's'}')
+                        'meal${day.entries.length == 1 ? '' : 's'}')
                     : uiText(c, 'kcal'),
                 style: F.cap.copyWith(color: p.ink3),
               ),
               if (k.value != null)
                 Text(
                   '· ${l?.nutritionOccasionsCount(day.entries.length) ??
-                      '${day.entries.length} occasion'
+                      '${day.entries.length} meal'
                           '${day.entries.length == 1 ? '' : 's'}'}',
                   style: F.cap.copyWith(color: p.ink2),
                 ),
@@ -1131,7 +1131,7 @@ class _Mean extends StatelessWidget {
       sub: mean.value == null
           ? (floors > 0
                 ? (l?.nutritionEveryDayNoFigure(label.toUpperCase()) ??
-                    'EVERY COMPLETE DAY HAD AN OCCASION WITH NO '
+                    'EVERY COMPLETE DAY HAD A MEAL WITH NO '
                         '${label.toUpperCase()} FIGURE')
                 : (l?.nutritionNoDayRecorded(label.toUpperCase()) ??
                     'NO COMPLETE DAY RECORDED ${label.toUpperCase()}'))

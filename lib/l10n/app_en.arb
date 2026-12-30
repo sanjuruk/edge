@@ -614,7 +614,7 @@
   "@dataReanalyzeEverything": {
     "description": "Row title."
   },
-  "dataReanalyzeEverythingSub": "Scores every day again from what is stored. Needed after a long-haul flight, and after an import that landed days out of order",
+  "dataReanalyzeEverythingSub": "Scores every day again. Useful after a long flight or an import",
   "@dataReanalyzeEverythingSub": {
     "description": "Row sub."
   },
@@ -3430,7 +3430,7 @@
   "@logWorkoutNoActivityByName": {
     "description": "Empty-state message when the activity search finds no matches"
   },
-  "logFoodTitle": "Log an eating occasion",
+  "logFoodTitle": "Log food",
   "@logFoodTitle": {
     "description": "Heading of the log-food bottom sheet"
   },
@@ -3962,11 +3962,11 @@
   "@nutritionEmptyTodayBody": {
     "description": "Nutrition Today tab: body text under the empty-today title"
   },
-  "nutritionLogOccasionFix": "Log an eating occasion",
+  "nutritionLogOccasionFix": "Log food",
   "@nutritionLogOccasionFix": {
     "description": "Nutrition screen: call-to-action button text to log an eating occasion (used in two empty/low-data states)"
   },
-  "nutritionOccasionsSection": "Occasions",
+  "nutritionOccasionsSection": "Meals",
   "@nutritionOccasionsSection": {
     "description": "Nutrition Today tab: section header above the meal rows"
   },
@@ -3978,7 +3978,7 @@
   "@nutritionFloorTitle": {
     "description": "Nutrition Today tab: title warning that today's energy total is a lower bound"
   },
-  "nutritionFloorBody": "{unknown} of {total} occasions were logged without an energy figure, so the number above is the least you ate rather than what you ate.",
+  "nutritionFloorBody": "{unknown} of {total} meals were logged without an energy figure, so the number above is the least you ate rather than what you ate.",
   "@nutritionFloorBody": {
     "description": "Nutrition Today tab: body explaining how many occasions lack an energy figure",
     "placeholders": {
@@ -3990,7 +3990,7 @@
       }
     }
   },
-  "nutritionAddNumbersFix": "Add the numbers to an occasion",
+  "nutritionAddNumbersFix": "Add the numbers to a meal",
   "@nutritionAddNumbersFix": {
     "description": "Nutrition screen: call-to-action to add missing energy numbers to an occasion (used in two places)"
   },
@@ -4006,7 +4006,7 @@
       }
     }
   },
-  "nutritionDayCountsRule": "A day counts once every occasion carries an energy figure and the log reaches the evening.",
+  "nutritionDayCountsRule": "A day counts once every meal carries an energy figure and the log reaches the evening.",
   "@nutritionDayCountsRule": {
     "description": "Nutrition Today tab: short rule explaining what makes a day count for averages"
   },
@@ -4183,7 +4183,7 @@
       }
     }
   },
-  "nutritionFloorAverageBody": "Every complete day had an occasion logged without a {nutrient} figure, so the average would only be a lower bound.",
+  "nutritionFloorAverageBody": "Every complete day had a meal logged without a {nutrient} figure, so the average would only be a lower bound.",
   "@nutritionFloorAverageBody": {
     "description": "Nutrition Goals tab: explanation that every complete day lacked this nutrient's figure",
     "placeholders": {
@@ -4207,7 +4207,7 @@
       }
     }
   },
-  "nutritionDayCountsRuleFull": "A day counts once every occasion carries a figure and the log reaches the evening. None of the last {span} days has.",
+  "nutritionDayCountsRuleFull": "A day counts once every meal carries a figure and the log reaches the evening. None of the last {span} days has.",
   "@nutritionDayCountsRuleFull": {
     "description": "Nutrition Goals tab: full rule explaining what makes a day count, when none of the recent days qualify",
     "placeholders": {
@@ -4265,7 +4265,7 @@
   "@nutritionAtLeast": {
     "description": "Nutrition Today card: pill label shown when the energy total is a floor, not an exact total"
   },
-  "nutritionOccasionsUnit": "{n, plural, one{occasion} other{occasions}}",
+  "nutritionOccasionsUnit": "{n, plural, one{meal} other{meals}}",
   "@nutritionOccasionsUnit": {
     "description": "Nutrition Today card: unit word next to the raw occasion count when no energy figure exists",
     "placeholders": {
@@ -4274,7 +4274,7 @@
       }
     }
   },
-  "nutritionOccasionsCount": "{n, plural, one{{n} occasion} other{{n} occasions}}",
+  "nutritionOccasionsCount": "{n, plural, one{{n} meal} other{{n} meals}}",
   "@nutritionOccasionsCount": {
     "description": "Nutrition Today card: '· N occasions' note shown alongside the energy total",
     "placeholders": {
@@ -4328,7 +4328,7 @@
   "@nutritionNotRecorded": {
     "description": "Nutrition Week tab: nutrient mean value when no complete day recorded this nutrient"
   },
-  "nutritionEveryDayNoFigure": "EVERY COMPLETE DAY HAD AN OCCASION WITH NO {label} FIGURE",
+  "nutritionEveryDayNoFigure": "EVERY COMPLETE DAY HAD A MEAL WITH NO {label} FIGURE",
   "@nutritionEveryDayNoFigure": {
     "description": "Nutrition Week tab: all-caps subtext when every complete day lacked this nutrient's figure",
     "placeholders": {
@@ -16316,7 +16316,7 @@
   "@dataKeepHistory": {
     "description": "Row title: how long the compressed raw-reading archive is kept."
   },
-  "dataKeepHistorySub": "A compressed copy of each day's second-by-second readings, kept after the app clears them. A day older than this keeps its scores but can't be re-scored when scoring improves",
+  "dataKeepHistorySub": "Older days keep their scores but can’t be re-scored",
   "@dataKeepHistorySub": {
     "description": "Row sub for the archive window setting."
   },
@@ -16367,7 +16367,7 @@
   "@dataCompact": {
     "description": "Row title: compact the database file."
   },
-  "dataCompactSub": "Clears what the settings above no longer keep, then gives the unused space back to the phone. Needs free space of about twice the database's size",
+  "dataCompactSub": "Clears what you no longer keep above and frees the space. Needs about twice the database’s size free",
   "@dataCompactSub": {
     "description": "Row sub for Compact database."
   },

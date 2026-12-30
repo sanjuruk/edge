@@ -142,7 +142,7 @@
   "dataFromYourPhoneSub": "आराम हृदय गति, रक्तचाप, ग्लूकोज़ और शरीर का तापमान",
   "dataRebuildGroup": "पुनर्निर्माण",
   "dataReanalyzeEverything": "सब कुछ फिर से विश्लेषण करें",
-  "dataReanalyzeEverythingSub": "संग्रहीत डेटा से हर दिन को फिर से स्कोर करता है। लंबी उड़ान के बाद, और क्रम से बाहर आए इंपोर्ट के बाद आवश्यक",
+  "dataReanalyzeEverythingSub": "हर दिन का स्कोर फिर से निकालता है। लंबी उड़ान या इम्पोर्ट के बाद उपयोगी",
   "dataThatDidNotWork": "यह काम नहीं किया",
   "dataFailed": "विफल: {error}",
   "dataNothingExportedFailed": "कुछ भी निर्यात नहीं हुआ ({failed} विफल)।",
@@ -2820,7 +2820,7 @@
   "notifWorkoutIdleBody": "{minutes} मिनट से आराम से ऊपर की कोई मेहनत दर्ज नहीं हुई है। अगर सेशन खत्म हो गया है, तो उसे वर्कआउट टैब से खत्म करें।",
   "dataStorageGroup": "स्टोरेज",
   "dataKeepHistory": "कच्ची रीडिंग रखें",
-  "dataKeepHistorySub": "हर दिन की सेकंड-दर-सेकंड रीडिंग की एक संपीड़ित कॉपी, जो ऐप के उन्हें हटाने के बाद भी रहती है। इससे पुराने दिन अपने स्कोर रखते हैं, पर स्कोरिंग बेहतर होने पर दोबारा नहीं आंके जा सकते",
+  "dataKeepHistorySub": "पुराने दिनों के स्कोर रहते हैं, पर दोबारा नहीं निकाले जा सकते",
   "dataKeepDays": "{days} दिन",
   "@dataKeepDays": {
     "placeholders": {
@@ -2850,7 +2850,7 @@
   "dataKeepShorterConfirm": "पुरानी रीडिंग हटाएं",
   "dataKeepShorterCancel": "उन्हें रखें",
   "dataCompact": "डेटाबेस छोटा करें",
-  "dataCompactSub": "ऊपर की सेटिंग जो अब नहीं रखतीं उसे हटाता है, फिर खाली जगह फ़ोन को लौटाता है। डेटाबेस के आकार से लगभग दोगुनी खाली जगह चाहिए",
+  "dataCompactSub": "ऊपर जो अब नहीं रखना है उसे हटाकर जगह खाली करता है। डेटाबेस के आकार की लगभग दोगुनी ख़ाली जगह चाहिए",
   "dataCompactPruning": "पुराना डेटा हटाया जा रहा है…",
   "dataCompactVacuuming": "छोटा किया जा रहा है…",
   "dataCompactFreed": "{freed} MB खाली हुआ। डेटाबेस अब {size} MB है।",
