@@ -75,38 +75,18 @@ void main() {
     addTearDown(t.view.reset);
   }
 
-  // The tier shelf further down has small awards of its own.
-  Finder hero() => find.byType(AwardHero).first;
-
-  test('the hero size on a phone, a small phone, a tablet and on its side', () {
-    expect(streakHeroSize(const Size(390, 844)), closeTo(280.8, .01));
-    expect(streakHeroSize(const Size(320, 568)), closeTo(230.4, .01));
-    expect(streakHeroSize(const Size(820, 1180)), 320);
-    expect(streakHeroSize(const Size(844, 390)), 234);
-  });
-
-  testWidgets('the award is the hero: big, centred, above the count',
-      (t) async {
-    screen(t, const Size(390, 844));
-    await _open(t, _run(40));
-    final award = t.widget<AwardHero>(hero());
-    expect(award.tier, AwardTier.fire);
-    expect(award.mode, AwardMode.idle);
-    final box = t.getRect(hero());
-    expect(box.width, closeTo(280.8, .01));
-    expect(box.center.dx, closeTo(195, .5));
-    expect(t.getTopLeft(find.text('40')).dy, greaterThan(box.bottom));
-  });
-
-  testWidgets('no tier yet: the locked teaser is the hero', (t) async {
-    screen(t, const Size(390, 844));
-    await _open(t, _run(3));
-    final award = t.widget<AwardHero>(hero());
-    expect(award.tier, AwardTier.spark);
-    expect(award.mode, AwardMode.locked);
-    expect(award.warmth, greaterThan(0));
-    expect(award.size, closeTo(280.8, .01));
-  });
+  for (final days in [40, 3]) {
+    testWidgets('$days days: the calendar icon, centred, above the count',
+        (t) async {
+      screen(t, const Size(390, 844));
+      await _open(t, _run(days));
+      final box = t.getRect(find.byIcon(LucideIcons.calendarCheck));
+      expect(box.center.dx, closeTo(195, .5));
+      expect(t.getTopLeft(find.text('$days')).dy, greaterThan(box.bottom));
+      // The awards stay on the shelf, one for each tier.
+      expect(find.byType(AwardHero), findsNWidgets(AwardTier.values.length));
+    });
+  }
 
   for (final (name, size) in [
     ('320 wide', const Size(320, 568)),

@@ -2,12 +2,10 @@
 //
 // A pushed page in the app's detail frame (back bar with the title, share icon
 // once a tier is held) that opens from the Activity tile or the Home card.
-// Top to bottom: number and shield, next-tier bar, three rows (Best streak,
+// Top to bottom: the streak's icon and number, next-tier bar, three rows (Best streak,
 // Active days, Tiers earned), the 26-week heat map and the tier shelf. No
 // cards inside it; rows and spacing do the structure. [StreakSheetBody] is the
 // content; the name is from when this was a bottom sheet.
-
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -106,18 +104,13 @@ class _ShareButton extends StatelessWidget {
           width: S.tap,
           height: S.tap,
           child: Center(
-            child: Icon(LucideIcons.share, size: 20, color: p.on(C.orange)),
+            child: Icon(LucideIcons.share, size: 20, color: p.on(C.green)),
           ),
         ),
       ),
     );
   }
 }
-
-/// The award's width on the streak screen: its hero, about 72% of the width.
-/// On a short screen (a phone on its side) the height holds it back.
-double streakHeroSize(Size screen) =>
-    math.min(screen.width * .72, screen.height * .6).clamp(220.0, 320.0);
 
 class StreakSheetBody extends StatelessWidget {
   final StreakData data;
@@ -176,29 +169,11 @@ class StreakSheetBody extends StatelessWidget {
               ],
             ),
           ),
-        // the award, then the number
+        // the mark, then the number
         Padding(
-          padding: const EdgeInsets.only(top: S.x6, bottom: S.x3),
-          child: Center(
-            child: Semantics(
-              image: true,
-              label: tier == null
-                  ? streakLockedA11y(l, AwardTier.spark, d.days, next: true)
-                  : streakTierA11y(l, tier, d.days),
-              child: ExcludeSemantics(
-                child: streakArt(d, streakHeroSize(MediaQuery.sizeOf(c))),
-              ),
-            ),
-          ),
+          padding: const EdgeInsets.only(top: S.x6),
+          child: Center(child: StreakHomeBadge(d, size: 56)),
         ),
-        if (tier != null)
-          ExcludeSemantics(
-            child: Text(
-              awardTierName(l, tier),
-              textAlign: TextAlign.center,
-              style: F.t2.copyWith(color: p.ink),
-            ),
-          ),
         const SizedBox(height: S.x4),
         streakCount(c, d.days, F.n48, center: true),
         const SizedBox(height: S.x2),
@@ -283,7 +258,7 @@ class _Status extends StatelessWidget {
         if (done) ...[
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(LucideIcons.check, size: 14, color: p.on(C.orange)),
+            child: Icon(LucideIcons.check, size: 14, color: p.on(C.green)),
           ),
           const SizedBox(width: S.x1),
         ],
