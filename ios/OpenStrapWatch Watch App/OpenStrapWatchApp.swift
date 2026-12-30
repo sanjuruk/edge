@@ -6,6 +6,7 @@
 // compute, no BLE — the band is the sensor and the phone does the analytics.
 
 import SwiftUI
+import UIKit
 
 @main
 struct OpenStrapWatchApp: App {
@@ -181,10 +182,7 @@ struct WatchGlanceView: View {
       ZStack {
         Circle().stroke(p.divider, lineWidth: 11)
         if frac > 0 {
-          Circle()
-            .trim(from: 0, to: min(frac, 1))
-            .stroke(arc, style: StrokeStyle(lineWidth: 11, lineCap: .round))
-            .rotationEffect(.degrees(-90))
+          ShadedArc(color: arc, to: min(frac, 1), line: 11)
         }
         VStack(spacing: -2) {
           if m.readiness >= 0 {
@@ -243,6 +241,84 @@ struct WatchGlanceView: View {
 
 // MARK: - Components
 
+/// The hue a run starts at, in degrees: `_startHue` in ring_bar.dart.
+private func startHue(_ h: Double) -> Double {
+  switch h {
+  case ..<12, 330...: return (h + 345).truncatingRemainder(dividingBy: 360)
+  case ..<70: return h + 14
+  case ..<160: return max(70, h - 70)
+  case ..<190: return h - 28
+  case ..<245: return h - 18
+  default: return h + 24
+  }
+}
+
+/// `ringShade` (lib/ui2/ring_bar.dart): [c] at [x] of the way along an arc. It
+/// starts at a neighbouring hue and ends deeper; with [run] false only the
+/// shade moves.
+private func ringShade(_ c: Color, _ x: Double, _ depth: Double, run: Bool = true) -> Color {
+  let to = min(max(x, 0), 1)
+  let at = (to < 0.6 ? to / 0.6 - 1 : (to - 0.6) / 0.4) * depth
+  let ui = UIColor(c)
+  var h: CGFloat = 0, s: CGFloat = 0, v: CGFloat = 0, a: CGFloat = 0
+  guard ui.getHue(&h, saturation: &s, brightness: &v, alpha: &a) else { return c }
+  if at > 0 {
+    return Color(hue: Double(h), saturation: min(Double(s) * (1 + 0.25 * at), 1),
+                 brightness: Double(v) * (1 - 0.16 * at)).opacity(Double(a))
+  }
+  let turn = run && s >= 0.35
+  let start = turn
+    ? UIColor(hue: CGFloat(startHue(Double(h) * 360) / 360), saturation: max(0.45, s * 0.8),
+              brightness: v + (1 - v) * 0.7, alpha: 1)
+    : UIColor(red: 1, green: 1, blue: 1, alpha: 1)
+  let part = turn ? -at : -0.25 * at
+  var r0: CGFloat = 0, g0: CGFloat = 0, b0: CGFloat = 0
+  var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0
+  guard ui.getRed(&r0, green: &g0, blue: &b0, alpha: nil),
+        start.getRed(&r1, green: &g1, blue: &b1, alpha: nil) else { return c }
+  func mix(_ p: CGFloat, _ q: CGFloat) -> Double { Double(p) + Double(q - p) * part }
+  return Color(red: mix(r0, r1), green: mix(g0, g1), blue: mix(b0, b1)).opacity(Double(a))
+}
+
+/// An arc from 12 o'clock whose colour runs by `ringShade`, as on the
+/// phone. The ends are drawn on their own, so a full ring shows where it stops.
+/// One flat colour with Increase Contrast.
+private struct ShadedArc: View {
+  let color: Color
+  let to: Double
+  let line: CGFloat
+  @Environment(\.colorSchemeContrast) private var contrast
+
+  /// A short arc has no room for the whole run of shades.
+  private func shade(_ x: Double) -> Color {
+    contrast == .increased ? color : ringShade(color, x, min(1, to / 0.2))
+  }
+
+  private func end(_ at: Double) -> some View {
+    Circle()
+      .trim(from: max(at - 0.0001, 0), to: max(at, 0.0001))
+      .stroke(shade(at == 0 ? 0 : 1), style: StrokeStyle(lineWidth: line, lineCap: .round))
+  }
+
+  var body: some View {
+    let stops = (0...8).map { i -> Gradient.Stop in
+      let t = Double(i) / 8
+      return Gradient.Stop(color: shade(t), location: to * t)
+    }
+    let paint = AngularGradient(gradient: Gradient(stops: stops), center: .center)
+    let style = StrokeStyle(lineWidth: line, lineCap: .butt)
+    ZStack {
+      end(0)
+      Circle().trim(from: 0, to: to).stroke(paint, style: style)
+      end(to)
+      // The band again over the inner half of the end, which would show as a
+      // dot. Never the first half: a full ring's end lies over its start.
+      Circle().trim(from: max(0, to - 0.5), to: to).stroke(paint, style: style)
+    }
+    .rotationEffect(.degrees(-90))
+  }
+}
+
 /// An absent metric is an empty slot — no number, no arc, the card dimmed.
 /// A 54pt circle cannot carry the phone's what/why/fix, but a dash over a ring
 /// drawn at zero is a measurement we do not have, which is worse than silence.
@@ -259,10 +335,7 @@ private struct MetricCard: View {
       ZStack {
         Circle().stroke(accent.opacity(0.18), lineWidth: 6)
         if fraction > 0 {
-          Circle()
-            .trim(from: 0, to: fraction)
-            .stroke(accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-            .rotationEffect(.degrees(-90))
+          ShadedArc(color: accent, to: min(fraction, 1), line: 6)
         }
         Text(value)
           .font(.system(size: 15, weight: .bold, design: .rounded))
