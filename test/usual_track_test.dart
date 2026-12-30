@@ -1,8 +1,11 @@
 // A reading in a list sits on your own usual range: the dot shows where, the
 // words say it when it is outside, and the value is never cut.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
+
+import 'support/bundled_fonts.dart';
 
 const _usual = UsualRange(50, 60);
 
@@ -72,4 +75,41 @@ void main() {
       expect(find.byType(UsualTrack), findsOneWidget);
     });
   }
+
+  testWidgets('a long name keeps its words whole on a narrow phone', (t) async {
+    await t.runAsync(loadFonts);
+    Future<void> show(double width, double scale) => t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width - 64,
+                child: const Material(
+                  child: MetricRow('Respiratory rate', '13.5',
+                      unit: 'br/min',
+                      usual: UsualMark(13.5, UsualRange(13, 15))),
+                ),
+              ),
+            ),
+          ),
+        ));
+    final name = find.text('Respiratory rate');
+    for (final (width, scale) in [(390.0, 1.0), (360.0, 1.3), (320.0, 1.3)]) {
+      await show(width, scale);
+      expect(t.takeException(), isNull);
+      final line = t.renderObject<RenderParagraph>(name);
+      expect(line.getMinIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(line.constraints.maxWidth),
+          reason: '$width at $scale');
+    }
+    // Beside the track where there is room, above it where there is not.
+    await show(390, 1);
+    expect(t.getCenter(find.byType(UsualTrack)).dx,
+        greaterThan(t.getRect(name).right));
+    await show(360, 1.3);
+    expect(t.getTopLeft(find.byType(UsualTrack)).dy,
+        greaterThan(t.getRect(name).bottom - 1));
+  });
 }
