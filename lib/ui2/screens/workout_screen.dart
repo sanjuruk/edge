@@ -221,8 +221,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
             for (final w in <Widget>[
               ScreenTitle(loc?.tabActivity ?? 'Activity',
                   trailing: const ProfileAvatar(accent: C.domMove)),
-              SubTabs(_tabs(loc), tab, (i) => setState(() => tab = i),
-                  color: C.domMove),
+              SubTabs(_tabs(loc), tab, (i) => setState(() => tab = i)),
               const SizedBox(height: S.x5),
               // Guide navigation must leave preferences untouched, including
               // layout samples saved when the tab first opens.
@@ -1131,8 +1130,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           for (final a in types) a.displayName(c),
         ],
         type == null ? 0 : 1 + types.indexWhere((a) => a.name == type.name),
-        (i) => setState(() => _type = i == 0 ? null : types[i - 1]),
-        color: C.domMove);
+        (i) => setState(() => _type = i == 0 ? null : types[i - 1]));
   }
 
   String _emptyLine(BuildContext c) {
@@ -1166,8 +1164,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           loc?.historyPeriod12m ?? '12 months',
         ],
         _period.index,
-        (i) => _setPeriod(HistoryPeriod.values[i]),
-        color: C.domMove);
+        (i) => _setPeriod(HistoryPeriod.values[i]));
   }
 
   /// Delete one session — recorded or imported. For an IMPORTED session the
@@ -1457,8 +1454,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     // printing the number anyway would dress noise as an effect.
     final sign = e.delta >= 0 ? '+' : '−';
     return MetricRow(
-      a?.icon ?? LucideIcons.activity,
-      a?.color ?? C.purple,
       loc?.workoutAfterActivity(a?.displayName(c) ?? e.type) ??
           'After ${a?.name ?? e.type}',
       e.exceedsMdc

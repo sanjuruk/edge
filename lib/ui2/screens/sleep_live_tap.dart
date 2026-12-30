@@ -161,7 +161,6 @@ class _SleepLiveTapState extends State<SleepLiveTap> {
               BigButton(
                 l?.sleepLiveStart ?? 'Going to bed',
                 icon: LucideIcons.bedDouble,
-                color: C.domSleep,
                 soft: !isEvening(DateTime.now()),
                 onTap: _busy ? null : () => _start(app, l),
               ),
@@ -174,7 +173,6 @@ class _SleepLiveTapState extends State<SleepLiveTap> {
             BigButton(
               l?.sleepLiveEnd ?? 'I’m awake',
               icon: LucideIcons.sunrise,
-              color: C.domSleep,
               busy: _busy,
               onTap: _busy ? null : () => _wake(app, l),
             ),

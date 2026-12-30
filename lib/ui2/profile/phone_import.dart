@@ -289,7 +289,6 @@ class _PhoneImportState extends State<PhoneImport> {
                           BigButton(
                             l?.phoneImportReadRhr ?? 'Read resting heart rate',
                             icon: LucideIcons.heartPulse,
-                            color: C.blue,
                             soft: true,
                             onTap: _busy ? null : () => _run(_seedRhr),
                           ),
@@ -300,8 +299,6 @@ class _PhoneImportState extends State<PhoneImport> {
                   if (seed != null || _storedRhr != null) ...[
                     const SizedBox(height: S.x3),
                     MetricRow(
-                      LucideIcons.heartPulse,
-                      C.blue,
                       l?.phoneImportWhatPhoneSays ?? 'What your phone says',
                       '${(seed?.baseline ?? _storedRhr!).round()}',
                       unit: 'bpm',
@@ -376,7 +373,6 @@ class _PhoneImportState extends State<PhoneImport> {
                             l?.phoneImportReadFrom(storeName) ??
                                 'Read from $storeName',
                             icon: LucideIcons.stethoscope,
-                            color: C.teal,
                             soft: true,
                             onTap: _busy ? null : () => _run(_syncMeasurements),
                           ),
@@ -388,8 +384,6 @@ class _PhoneImportState extends State<PhoneImport> {
                     if (_latest[kind] case final row?) ...[
                       const SizedBox(height: S.x3),
                       MetricRow(
-                        LucideIcons.clipboardList,
-                        C.teal,
                         labels[kind]!,
                         // Stored in °C; shown in the user's unit.
                         _formatValue(kind == kKindBodyTemp && row['value'] is num

@@ -195,14 +195,14 @@ class PairingModeSection extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: S.x2),
               child: Row(children: [
-                Icon(LucideIcons.externalLink, size: 14, color: p.on(C.blue)),
+                Icon(LucideIcons.externalLink, size: 14, color: p.tint),
                 const SizedBox(width: S.x2),
                 Flexible(
                   child: Text(
                       '${l.pairResetOfficialLink} · ${Uri.parse(url).host}',
                       key: ValueKey('pairing-mode-link-${entry.id}'),
                       style: F.cap.copyWith(
-                          color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                          color: p.tint, fontWeight: FontWeight.w600)),
                 ),
               ]),
             ),

@@ -406,7 +406,6 @@ class _ShareSheetState extends State<ShareSheet> {
                       setState(() => _format = PosterFormat.values[i]);
                       _ensureMap();
                     },
-                    color: r.activity.color,
                   ),
                   const SizedBox(height: S.x6),
                   Surface(
@@ -507,7 +506,6 @@ class _ShareSheetState extends State<ShareSheet> {
               child: BigButton(
                 l?.activityShareTitle ?? 'Share',
                 icon: LucideIcons.share2,
-                color: r.activity.color,
                 onTap: (_hasRoute && _photo == null && _mapBusy) ? null : _share,
               ),
             ),

@@ -726,7 +726,6 @@ class PairSensorView extends StatelessWidget {
                         ? (l?.pairSensorSearching ?? 'Searching…')
                         : (l?.pairSensorSearchForSensors ?? 'Search for sensors'),
                     icon: LucideIcons.bluetooth,
-                    color: C.blue,
                     onTap: scanning || busy ? null : onScan,
                   ),
                 ],

@@ -179,16 +179,10 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                             (JournalFieldKind.duration,
                                 l?.journalFieldKindMinutes ?? 'Minutes'),
                           ])
-                            Semantics(
-                              selected: _kind == kind,
-                              child: Pressable(
-                                onTap: () => _selectKind(kind),
-                                child: Pill(
-                                  chipLabel,
-                                  _kind == kind ? C.domMind : C.n400,
-                                  icon: _kind == kind ? LucideIcons.check : null,
-                                ),
-                              ),
+                            PickPill(
+                              chipLabel,
+                              picked: _kind == kind,
+                              onTap: () => _selectKind(kind),
                             ),
                         ],
                       ),
@@ -208,27 +202,21 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                           runSpacing: S.x2,
                           children: [
                             for (final st in const [1.0, 5.0, 15.0, 50.0, 100.0])
-                              Semantics(
-                                selected: _step == st,
-                                child: Pressable(
-                                  onTap: () => setState(() {
-                                    _step = st;
-                                    // The ceiling must stay above the step or
-                                    // the field can only ever hold 0 — and it
-                                    // must be one of the chips below, or the
-                                    // selected state lies. Anything not an exact
-                                    // multiple of the new step snaps back to the
-                                    // step-derived default.
-                                    if (_max < st || _max % st != 0) {
-                                      _max = st * 20;
-                                    }
-                                  }),
-                                  child: Pill(
-                                    st.round().toString(),
-                                    _step == st ? C.domMind : C.n400,
-                                    icon: _step == st ? LucideIcons.check : null,
-                                  ),
-                                ),
+                              PickPill(
+                                st.round().toString(),
+                                picked: _step == st,
+                                onTap: () => setState(() {
+                                  _step = st;
+                                  // The ceiling must stay above the step or
+                                  // the field can only ever hold 0 — and it
+                                  // must be one of the chips below, or the
+                                  // selected state lies. Anything not an exact
+                                  // multiple of the new step snaps back to the
+                                  // step-derived default.
+                                  if (_max < st || _max % st != 0) {
+                                    _max = st * 20;
+                                  }
+                                }),
                               ),
                           ],
                         ),
@@ -246,33 +234,19 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                               _step * 50,
                               _step * 100,
                             ])
-                              Semantics(
-                                selected: _max == m,
-                                child: Pressable(
-                                  onTap: () => setState(() => _max = m),
-                                  child: Pill(
-                                    m.round().toString(),
-                                    _max == m ? C.domMind : C.n400,
-                                    icon: _max == m ? LucideIcons.check : null,
-                                  ),
-                                ),
+                              PickPill(
+                                m.round().toString(),
+                                picked: _max == m,
+                                onTap: () => setState(() => _max = m),
                               ),
                           ],
                         ),
                         const SizedBox(height: S.x4),
-                        Semantics(
-                          toggled: _hasTime,
-                          // iOS dims a switch that leaves this out.
-                          enabled: true,
-                          child: Pressable(
-                            onTap: () =>
-                                setState(() => _hasTime = !_hasTime),
-                            child: Pill(
-                              l?.journalFieldAskLastTime ?? 'Ask when the last one was',
-                              _hasTime ? C.domMind : C.n400,
-                              icon: _hasTime ? LucideIcons.check : null,
-                            ),
-                          ),
+                        PickPill(
+                          l?.journalFieldAskLastTime ?? 'Ask when the last one was',
+                          picked: _hasTime,
+                          onTap: () =>
+                              setState(() => _hasTime = !_hasTime),
                         ),
                       ],
                     ],
@@ -287,7 +261,6 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
               BigButton(
                 l?.journalFieldStartTracking ?? 'Start tracking it',
                 icon: LucideIcons.check,
-                color: C.domMind,
                 onTap: _save,
               ),
             ],

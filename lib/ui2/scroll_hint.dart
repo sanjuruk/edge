@@ -28,6 +28,8 @@
 // the 40 pt tail, both nearly nothing to bite on. Fade alone was measured on
 // that config and rejected there; the chevron is what carries it.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -48,7 +50,11 @@ const double _tail = S.x10;
 class ScrollHint extends StatefulWidget {
   final Widget child;
 
-  const ScrollHint({super.key, required this.child});
+  /// Empty room after the last item. Scrolling into it shows nothing new, so
+  /// it is no reason for the hint.
+  final double pad;
+
+  const ScrollHint({super.key, required this.child, this.pad = 0});
 
   @override
   State<ScrollHint> createState() => _ScrollHintState();
@@ -66,7 +72,7 @@ class _ScrollHintState extends State<ScrollHint> {
   // microtask, never inside layout, so calling setState from it is safe.
   void _sync(ScrollMetrics m) {
     if (m.axis != Axis.horizontal || !m.hasContentDimensions) return;
-    final after = m.extentAfter;
+    final after = math.max(0.0, m.extentAfter - widget.pad);
     if ((after - _after).abs() < 0.5) return;
     setState(() => _after = after);
   }

@@ -132,7 +132,7 @@ class _PairBandViewState extends State<PairBandView> {
                 TextLinkButton(l.pairStrapOnlyLink, onTap: _strapOnly),
                 if (widget.onSkip != null) ...[
                   BigButton(l.pairingSkipForNow,
-                      color: C.blue, soft: true, onTap: widget.onSkip),
+                      soft: true, onTap: widget.onSkip),
                   const SizedBox(height: S.x2),
                   Text(l.pairingSkipNote,
                       style: F.cap.copyWith(color: p.ink3)),

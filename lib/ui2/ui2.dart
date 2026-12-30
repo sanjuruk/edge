@@ -24,3 +24,4 @@ export 'confirm.dart';
 export 'theme.dart';
 export 'trend.dart';
 export 'whats_new.dart';
+export 'weekday_row.dart';

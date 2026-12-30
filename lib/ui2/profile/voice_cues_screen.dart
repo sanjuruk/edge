@@ -388,7 +388,7 @@ class _VoiceCuesScreenState extends State<VoiceCuesScreen> {
             onTap: () => _install(v),
             child: Text(l?.voiceCuesDownload ?? 'Download',
                 style: F.cap
-                    .copyWith(color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                    .copyWith(color: p.tint, fontWeight: FontWeight.w600)),
           )
         else ...[
           if (outdated)
@@ -396,7 +396,7 @@ class _VoiceCuesScreenState extends State<VoiceCuesScreen> {
               onTap: () => _install(v),
               child: Text(l?.voiceCuesUpdate ?? 'Update',
                   style: F.cap.copyWith(
-                      color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                      color: p.tint, fontWeight: FontWeight.w600)),
             ),
           if (active && _store.enabled)
             Text(l?.voiceCuesInUse ?? 'In use',

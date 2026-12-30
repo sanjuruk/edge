@@ -30,7 +30,7 @@ class PairStepRow extends StatelessWidget {
               BoxDecoration(color: p.wash(C.blue), shape: BoxShape.circle),
           child: Text('$number',
               style: F.cap
-                  .copyWith(color: p.on(C.blue), fontWeight: FontWeight.w700)),
+                  .copyWith(color: p.tint, fontWeight: FontWeight.w700)),
         ),
         SizedBox(width: compact ? S.x2 : S.x3),
         Expanded(
@@ -61,7 +61,7 @@ class TextLinkButton extends StatelessWidget {
             child: Text(text,
                 textAlign: TextAlign.center,
                 style: F.body.copyWith(
-                    color: P.of(c).on(C.blue), fontWeight: FontWeight.w600)),
+                    color: P.of(c).tint, fontWeight: FontWeight.w600)),
           ),
         ),
       );

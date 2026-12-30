@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../compute/findings.dart' show kReadinessEasyBelow, kReadinessGoodFrom;
 import '../l10n/app_localizations.dart';
 import 'charts.dart';
+import 'skeleton/guide_plot.dart';
 import 'theme.dart';
 
 /// Days of your own history before a usual range is drawn.
@@ -149,6 +150,124 @@ String usualWord(AppLocalizations? l, Side s) => switch (s) {
       Side.above => l?.trendAboveUsual ?? 'Above usual',
       Side.below => l?.trendBelowUsual ?? 'Below usual',
     };
+
+/// Whether a move is good news. Direction is never coloured on its own.
+enum Rising { good, bad, neither }
+
+/// One reading against its usual range: what [UsualTrack] draws and what a row
+/// says about it.
+@immutable
+class UsualMark {
+  final double value;
+  final UsualRange range;
+  final Rising rising;
+
+  /// Where the reading sits, when the caller knows better than the bare number
+  /// (an estimate whose own error reaches the range is not outside it).
+  final Side? called;
+
+  /// The words for [side], when "Above usual" is not how to say it.
+  final String? word;
+
+  const UsualMark(this.value, this.range,
+      {this.rising = Rising.neither, this.called, this.word});
+
+  Side get side => called ?? range.side(value);
+
+  String words(AppLocalizations? l) => word ?? usualWord(l, side);
+
+  /// Outside the range on its better side, or on its worse one. Null inside,
+  /// and where neither side is better.
+  bool? get good => side == Side.inside || rising == Rising.neither
+      ? null
+      : (side == Side.above) == (rising == Rising.good);
+
+  /// Ink inside the range. Outside it, green or orange where the direction has
+  /// a better side, and still ink where it has none.
+  Color ink(P p) => switch (good) {
+        null => p.ink,
+        true => p.on(C.green),
+        false => p.on(C.orange),
+      };
+}
+
+/// THE mark for "against your usual": a dot on your own range.
+///
+/// The range is always the middle third of the track, so every row of a list
+/// reads the same way whatever it measures. A reading further out than one more
+/// range-width sits at the end. The words beside it say which side; the hue is
+/// never the only sign.
+class UsualTrack extends StatelessWidget {
+  final UsualMark mark;
+  const UsualTrack(this.mark, {super.key});
+
+  static const double width = 88;
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return ExcludeSemantics(
+      // The dot leaves the middle of the range for where the reading sits.
+      child: DrawIn((c, t) => CustomPaint(
+            size: const Size(width, 16),
+            painter: UsualTrackPainter(mark,
+                line: p.line,
+                band: p.mark(C.green).withValues(alpha: p.dark ? .38 : .30),
+                dot: mark.ink(p),
+                halo: p.card,
+                t: t),
+          )),
+    );
+  }
+}
+
+class UsualTrackPainter extends CustomPainter implements GuidePlot {
+  @override
+  Color get guideLineColor => dot;
+  final UsualMark mark;
+  final Color line, band, dot, halo;
+
+  /// 0 draws the dot mid-range, 1 at its reading.
+  final double t;
+  const UsualTrackPainter(this.mark,
+      {required this.line,
+      required this.band,
+      required this.dot,
+      required this.halo,
+      this.t = 1});
+
+  /// 0–1 along the track; the range covers a third to two thirds.
+  static double at(double v, UsualRange r) {
+    final w = r.hi - r.lo;
+    if (!(w > 0)) return v < r.lo ? 0 : (v > r.hi ? 1 : .5);
+    return ((v - r.lo) / w / 3 + 1 / 3).clamp(0.0, 1.0);
+  }
+
+  @override
+  void paint(Canvas cv, Size s) {
+    final y = s.height / 2;
+    RRect bar(double a, double b, double h) => RRect.fromRectAndRadius(
+        Rect.fromLTRB(a, y - h / 2, b, y + h / 2), Radius.circular(h / 2));
+    cv.drawRRect(bar(0, s.width, 3), Paint()..color = line);
+    cv.drawRRect(
+        bar(s.width / 3, s.width * 2 / 3, 8), Paint()..color = band);
+    const r = 5.5;
+    final to = at(mark.value, mark.range);
+    final x = r + (.5 + (to - .5) * t) * (s.width - 2 * r);
+    cv.drawCircle(Offset(x, y), r + 2, Paint()..color = halo);
+    cv.drawCircle(Offset(x, y), r, Paint()..color = dot);
+  }
+
+  @override
+  bool shouldRepaint(covariant UsualTrackPainter o) =>
+      o.t != t ||
+      o.mark.value != mark.value ||
+      o.mark.range != mark.range ||
+      o.line != line ||
+      o.band != band ||
+      o.dot != dot ||
+      o.halo != halo;
+}
 
 /// "Usual range 52–60 bpm" — the band in words, for footnotes and speech.
 String usualRangeText(AppLocalizations? l, String lo, String hi, String unit) {

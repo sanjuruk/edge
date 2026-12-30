@@ -69,15 +69,13 @@ class _Pill extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: 9),
-          decoration: BoxDecoration(
-            color: selected ? Color.alphaBlend(p.wash(C.blue), p.card) : null,
-            borderRadius: R.rPill,
-            border: Border.all(
-                color: selected ? p.on(C.blue).withValues(alpha: .7) : p.line),
-          ),
+          decoration: selected
+              ? p.picked(C.green)
+              : BoxDecoration(
+                  borderRadius: R.rPill, border: Border.all(color: p.line)),
           child: Text(text,
               style: F.cap.copyWith(
-                  color: selected ? p.ink : p.ink2,
+                  color: selected ? p.tint : p.ink2,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
         ),
       ),

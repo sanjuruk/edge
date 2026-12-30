@@ -560,7 +560,7 @@ class _IconChoice extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: R.rMd,
           border: Border.all(
-              color: selected ? p.on(C.indigo) : p.line, width: selected ? 2 : 1),
+              color: selected ? p.tint : p.line, width: selected ? 2 : 1),
         ),
         child: ClipRRect(
           borderRadius: R.rSm,
@@ -2615,7 +2615,6 @@ class _EditProfileViewState extends State<EditProfileView> {
           BigButton(
             importLabel(_lastImport, l),
             icon: LucideIcons.scale,
-            color: C.purple,
             soft: true,
             onTap: _importing ? null : _import,
           ),
@@ -2791,7 +2790,6 @@ class _AutomationSettingsState extends State<AutomationSettings> {
                                   icon: _copied
                                       ? LucideIcons.check
                                       : LucideIcons.copy,
-                                  color: C.indigo,
                                   soft: true,
                                   onTap: _copy),
                             ],

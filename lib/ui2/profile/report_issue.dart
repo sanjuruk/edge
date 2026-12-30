@@ -331,14 +331,10 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                 const SizedBox(height: S.x2),
                 Wrap(spacing: S.x2, runSpacing: S.x2, children: [
                   for (final e in names.entries)
-                    Pressable(
+                    PickPill(
+                      e.value,
+                      picked: e.key == _category,
                       onTap: () => setState(() => _category = e.key),
-                      semanticLabel: e.key == _category
-                          ? '${e.value}${l.settingsSelectedSuffix}'
-                          : e.value,
-                      child: Pill(e.value,
-                          e.key == _category ? C.green : C.n500,
-                          icon: e.key == _category ? LucideIcons.check : null),
                     ),
                 ]),
                 const SizedBox(height: S.x5),

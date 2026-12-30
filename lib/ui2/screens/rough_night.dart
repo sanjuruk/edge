@@ -833,7 +833,6 @@ class _RoughNightCardState extends State<RoughNightCard> {
           Expanded(
             child: BigButton(
               l?.roughNightDrinkYes ?? 'Yes',
-              color: C.indigo,
               soft: true,
               onTap: _locked ? null : () => _log(const {'alcohol'}),
             ),
@@ -842,7 +841,6 @@ class _RoughNightCardState extends State<RoughNightCard> {
           Expanded(
             child: BigButton(
               l?.roughNightDrinkNo ?? 'No',
-              color: C.indigo,
               soft: true,
               onTap: _locked ? null : () => _answers.sayNo(widget.night.day),
             ),
@@ -877,7 +875,6 @@ class _RoughNightCardState extends State<RoughNightCard> {
         BigButton(
           l?.roughNightTellWhatHappened ?? 'Tell it what happened',
           icon: LucideIcons.messageSquarePlus,
-          color: C.indigo,
           soft: true,
           onTap: () => _setAsk('on'),
         )
@@ -907,17 +904,11 @@ class _RoughNightCardState extends State<RoughNightCard> {
       runSpacing: S.x2,
       children: [
         for (final t in n.ask)
-          Semantics(
-            selected: _picked.contains(t),
-            child: Pressable(
-              onTap: () => setState(
-                () => _picked.contains(t) ? _picked.remove(t) : _picked.add(t),
-              ),
-              child: Pill(
-                journalTagText(c, t),
-                _picked.contains(t) ? C.domMind : C.n400,
-                icon: _picked.contains(t) ? LucideIcons.check : null,
-              ),
+          PickPill(
+            journalTagText(c, t),
+            picked: _picked.contains(t),
+            onTap: () => setState(
+              () => _picked.contains(t) ? _picked.remove(t) : _picked.add(t),
             ),
           ),
         ],
@@ -929,7 +920,6 @@ class _RoughNightCardState extends State<RoughNightCard> {
           ? (l?.roughNightSaving ?? 'Saving')
           : (l?.roughNightLogIt ?? 'Log it for that night'),
       icon: LucideIcons.check,
-      color: C.domMind,
       onTap: _answers.busy || _picked.isEmpty
           ? null
           : () => _log(_picked, _dismiss),

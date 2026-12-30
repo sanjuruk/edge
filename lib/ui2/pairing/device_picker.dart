@@ -809,7 +809,7 @@ class DevicePickerView extends StatelessWidget {
                 if (onSkip != null) ...[
                   const SizedBox(height: S.x5),
                   BigButton(l?.pairingSkipForNow ?? 'Skip for now',
-                      color: C.blue, soft: true, onTap: onSkip),
+                      soft: true, onTap: onSkip),
                   const SizedBox(height: S.x2),
                   Text(
                     l?.pairingSkipNote ??
@@ -850,7 +850,7 @@ class _SearchField extends StatelessWidget {
             child: TextField(
               controller: controller,
               style: F.body.copyWith(color: p.ink),
-              cursorColor: p.on(C.blue),
+              cursorColor: p.tint,
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
@@ -902,7 +902,7 @@ class _NearbySection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: S.x3),
               child: Row(children: [
-                Icon(LucideIcons.bluetoothSearching, size: 18, color: p.on(C.blue)),
+                Icon(LucideIcons.bluetoothSearching, size: 18, color: p.tint),
                 const SizedBox(width: S.x3),
                 Expanded(
                   child: Text(

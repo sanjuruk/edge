@@ -379,7 +379,6 @@ class _DetectedActivitiesScreenState extends State<DetectedActivitiesScreen>
           l?.activityMergeCount(joined.$2 - joined.$1 + 1) ??
               'Merge ${joined.$2 - joined.$1 + 1} workouts',
           icon: LucideIcons.merge,
-          color: C.domMove,
           onTap: _busy ? null : () => _merge(_slice(items, joined)),
         );
     final rows = <Widget>[

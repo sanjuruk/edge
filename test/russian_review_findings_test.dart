@@ -201,8 +201,6 @@ void main() {
                     child: Column(
                       children: [
                         const MetricRow(
-                          Icons.favorite,
-                          C.red,
                           'Pulse',
                           '72',
                           unit: 'bpm',

@@ -161,7 +161,6 @@ class _WhatsNewSheet extends StatelessWidget {
             const SizedBox(height: S.x4),
             BigButton(
               l?.actionDone ?? 'Done',
-              color: C.domMind,
               onTap: () => Navigator.of(s).pop(),
             ),
           ],

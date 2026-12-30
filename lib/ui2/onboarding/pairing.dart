@@ -312,7 +312,7 @@ class PairingView extends StatelessWidget {
             ],
             const SizedBox(height: S.x4),
             BigButton(_cta(c, phase),
-                icon: LucideIcons.refreshCw, color: C.green, onTap: onPair),
+                icon: LucideIcons.refreshCw, onTap: onPair),
             const SizedBox(height: S.x4),
             // The maker's page sits in the steps above when they are general
             // ones; the card does not offer it twice.
@@ -340,7 +340,7 @@ class PairingView extends StatelessWidget {
       // Never disabled, not even mid-scan: waiting out a scan you
       // already know will fail is exactly the trap this exists for.
       BigButton(AppLocalizations.of(c)?.pairingSkipForNow ?? 'Skip for now',
-          color: C.blue, soft: true, onTap: onSkip),
+          soft: true, onTap: onSkip),
       const SizedBox(height: S.x2),
       Text(
         AppLocalizations.of(c)?.pairingSkipNote ??
@@ -391,7 +391,7 @@ class PairingView extends StatelessWidget {
               const SizedBox(height: S.x3),
               Text(blocked!.fix!,
                   style: F.body.copyWith(
-                      color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                      color: p.tint, fontWeight: FontWeight.w600)),
             ],
             if (busy) ...[
               const SizedBox(height: S.x8),
@@ -403,7 +403,6 @@ class PairingView extends StatelessWidget {
             const SizedBox(height: S.x8),
             BigButton(_cta(c, phase),
                 icon: LucideIcons.radio,
-                color: C.blue,
                 onTap: busy ? null : onPair),
             // A failure with no reset steps (the iOS accessory picker, an
             // unknown model) still needs Discord and the report form. No

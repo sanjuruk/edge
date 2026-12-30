@@ -380,7 +380,6 @@ class _JournalComposeState extends State<_JournalEditor> {
                             BigButton(
                               l?.journalComposeTryAgain ?? 'Try again',
                               icon: LucideIcons.refreshCw,
-                              color: C.domMind,
                               onTap: () => _load(LoadCause.retry),
                             ),
                           ],
@@ -504,21 +503,13 @@ class _JournalComposeState extends State<_JournalEditor> {
                                 ..._loadedTags,
                                 ..._tags,
                               })
-                                Semantics(
-                                  selected: _tags.contains(t),
-                                  child: Pressable(
-                                    onTap: () => setState(
-                                      () => _tags.contains(t)
-                                          ? _tags.remove(t)
-                                          : _tags.add(t),
-                                    ),
-                                    child: Pill(
-                                      journalTagText(c, t),
-                                      _tags.contains(t) ? C.domMind : C.n400,
-                                      icon: _tags.contains(t)
-                                          ? LucideIcons.check
-                                          : null,
-                                    ),
+                                PickPill(
+                                  journalTagText(c, t),
+                                  picked: _tags.contains(t),
+                                  onTap: () => setState(
+                                    () => _tags.contains(t)
+                                        ? _tags.remove(t)
+                                        : _tags.add(t),
                                   ),
                                 ),
                             ],
@@ -559,14 +550,13 @@ class _JournalComposeState extends State<_JournalEditor> {
                         // overwrite it with this blank form.
                         if (!read)
                           BigButton('',
-                              icon: LucideIcons.check, color: C.domMind)
+                              icon: LucideIcons.check)
                         else
                           BigButton(
                             _saving
                                 ? (l?.journalComposeSavingLabel ?? 'Saving')
                                 : (l?.actionSave ?? 'Save'),
                             icon: LucideIcons.check,
-                            color: C.domMind,
                             onTap: _saving ? null : _save,
                           ),
                       ],
@@ -739,7 +729,7 @@ class FieldStepper extends StatelessWidget {
                               'Add the time of the last one')
                           : (l?.journalComposeLastAt(formatMinuteOfDay(atMin!)) ??
                               'Last at ${formatMinuteOfDay(atMin!)}'),
-                      style: F.over.copyWith(color: p.on(C.blue)),
+                      style: F.over.copyWith(color: p.tint),
                     ),
                   ),
               ],
@@ -992,7 +982,7 @@ class _WeightRow extends StatelessWidget {
             ),
             child: Text(
               l?.journalComposeSeeTheTrend ?? 'See the trend',
-              style: F.over.copyWith(color: p.on(C.blue)),
+              style: F.over.copyWith(color: p.tint),
             ),
           ),
         ],
@@ -1545,7 +1535,6 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                   AppLocalizations.of(c)?.journalComposeAddToJournal ??
                       'Add to journal',
                   icon: LucideIcons.check,
-                  color: C.domMind,
                   onTap: last == null || (last.tags.isEmpty && last.note.isEmpty)
                       ? null
                       : () => Navigator.of(c)

@@ -600,7 +600,6 @@ class _ActivitySetupState extends State<ActivitySetup> {
                 ],
                 BigButton(_startLabel(l),
                     icon: LucideIcons.play,
-                    color: a.color,
                     onTap: _starting ? null : _start),
                   ]),
                 ),
@@ -710,15 +709,14 @@ class _ActivitySetupState extends State<ActivitySetup> {
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(
               horizontal: S.x4, vertical: S.x2),
-          decoration: BoxDecoration(
-              color: on ? p.fill(C.purple) : p.card2, borderRadius: R.rPill),
+          decoration: p.choice(on),
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
             child: Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: F.cap.copyWith(color: on ? p.inkOnFill : p.ink)),
+                style: F.cap.copyWith(color: p.choiceInk(on, off: p.ink))),
           ),
         ),
       ),
@@ -735,10 +733,9 @@ class _ActivitySetupState extends State<ActivitySetup> {
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: S.x3),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-              color: on ? p.fill(C.green) : p.card2, borderRadius: R.rPill),
+          decoration: p.choice(on),
           child: Text(label,
-              style: F.cap.copyWith(color: on ? p.inkOnFill : p.ink)),
+              style: F.cap.copyWith(color: p.choiceInk(on, off: p.ink))),
         ),
       ));
 

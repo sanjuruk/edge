@@ -185,7 +185,7 @@ class _FirmwareFlashScreenState extends State<FirmwareFlashScreen> {
                   if (!_accepted)
                     BigButton(
                         l?.flashAccept ?? 'I understand and accept the risk',
-                        color: C.red,
+                        danger: true,
                         onTap: () => setState(() => _accepted = true))
                   else
                     ..._body(c, l, f, p),
@@ -241,7 +241,7 @@ class _FirmwareFlashScreenState extends State<FirmwareFlashScreen> {
         const SizedBox(height: S.x3),
         BigButton(l?.flashSend ?? 'Send to strap',
             icon: LucideIcons.upload,
-            color: C.red,
+            danger: true,
             onTap: f.blocker == null ? _stage : null),
       ],
       if (f.phase == FlashPhase.staging) ...[

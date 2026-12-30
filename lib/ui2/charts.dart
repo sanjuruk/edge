@@ -1157,6 +1157,23 @@ extension SleepStageX on SleepStage {
       };
 }
 
+/// Draws a mark in once, when it first shows: [builder] gets 0…1. A rebuild
+/// with new numbers does not replay it. Reduced motion gives 1 at once.
+class DrawIn extends StatelessWidget {
+  final Widget Function(BuildContext c, double t) builder;
+  const DrawIn(this.builder, {super.key});
+
+  @override
+  Widget build(BuildContext c) => Motion.enabled(c)
+      ? TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: Motion.reveal,
+          curve: Curves.easeOutCubic,
+          builder: (c, t, _) => builder(c, t),
+        )
+      : builder(c, 1);
+}
+
 /// Hypnogram — conventional lanes, minimum 2pt wide so a 30 s arousal in an
 /// eight-hour night is still a visible mark rather than a rounding error.
 ///

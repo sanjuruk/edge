@@ -178,7 +178,6 @@ class _RoutineSheetState extends State<_RoutineSheet> {
                 ],
                 BigButton(
                   l?.actionSave ?? 'Save',
-                  color: C.purple,
                   soft: _keys.isEmpty,
                   onTap: _keys.isEmpty
                       ? null
@@ -191,7 +190,7 @@ class _RoutineSheetState extends State<_RoutineSheet> {
                   BigButton(
                     l?.activityRoutineDelete ?? 'Delete routine',
                     icon: LucideIcons.trash2,
-                    color: C.red,
+                    danger: true,
                     soft: true,
                     onTap: _delete,
                   ),

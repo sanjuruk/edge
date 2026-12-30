@@ -955,7 +955,7 @@ class Section extends StatelessWidget {
                       child: Text(
                         action!,
                         style: F.cap.copyWith(
-                          color: p.on(C.blue),
+                          color: p.tint,
                           fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
@@ -1581,13 +1581,12 @@ class ActionCard extends StatelessWidget {
     // title, which is the right loser; above it, it takes its own line.
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
-      decoration: BoxDecoration(
-          color: onTap == null ? p.card2 : p.fill(color), borderRadius: R.rSm),
+      // Green like every other button; [color] is the card's own subject.
+      decoration: onTap == null ? p.glassOff(C.green) : p.glassBox(C.green),
       child: Text(
         cta,
-        style: F.cap.copyWith(
-            color: onTap == null ? p.ink3 : p.inkOnFill,
-            fontWeight: FontWeight.w600),
+        style: F.cap
+            .copyWith(color: p.glass(C.green).ink, fontWeight: FontWeight.w600),
       ),
     );
     final head = Row(
@@ -1859,7 +1858,8 @@ class StatusCard extends StatelessWidget {
             const SizedBox(height: S.x3),
             _Cta(
               presentationText(AppLocalizations.of(c), fix),
-              p.on(C.blue),
+              // Advice is not a link, so it does not look like one.
+              onFix == null ? p.ink2 : p.tint,
               arrow: onFix != null,
             ),
           ],
@@ -1933,16 +1933,26 @@ class DeepDiveCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: S.x2),
+                // One child, value and unit: as two, the free space also went
+                // between them and the number stood alone in mid-card.
                 Flexible(
-                  child: Text(
-                    value,
-                    style: F.n24.copyWith(color: p.ink),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(value,
+                          style: F.n24.copyWith(color: p.ink), maxLines: 1),
+                      const SizedBox(width: S.x1),
+                      // The unit gives, not the number: "complete cycles" is
+                      // the long half, and longer still in other languages.
+                      Flexible(
+                        child: Text(uiText(c, unit),
+                            style: F.cap.copyWith(color: p.ink3)),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: S.x1),
-                Text(uiText(c, unit), style: F.cap.copyWith(color: p.ink3)),
               ],
             ),
           if (preview != null) ...[const SizedBox(height: S.x3), preview!],
@@ -1956,107 +1966,24 @@ class DeepDiveCard extends StatelessWidget {
 
 // ══════════════════ ROWS — for lists, not cards ══════════════════
 
-/// Which way is good news for THIS metric.
-///
-/// Resting heart rate falling is good, HRV rising is good, and skin
-/// temperature moving is neither — it is a deviation signal, and calling a
-/// rise "worse" would be a claim this project does not make. Metrics with no
-/// settled direction get [neither] and an arrow with no hue: the direction is
-/// still stated, the judgement is not invented.
-enum Rising { good, bad, neither }
-
-/// Which way a series is going, or null when there is no basis for saying.
-enum Trend { rising, falling, steady }
-
-/// The direction of the newest few days against the ones before them.
-///
-/// THE RULE, so it is one rule and not a feeling: the mean of the newest 3
-/// recorded values against the mean of up to 14 before them, and the move
-/// only counts as a direction if it clears HALF A STANDARD DEVIATION of that
-/// baseline (Cohen's small effect, 1988). Inside that, a day-to-day wobble
-/// and a trend look identical, and an arrow would be pointing at a coin flip
-/// — so it reads [Trend.steady].
-///
-/// Null is a different answer from steady: fewer than 3 + 4 recorded values
-/// is not a weak comparison, it is no comparison, and the row draws nothing
-/// rather than a flat arrow that would read as a measured "no change".
-///
-/// A baseline with zero spread (a quantized series that really did sit still)
-/// does NOT abstain — any move off it is a real move. Abstaining on a zero
-/// spread is the readiness bug this codebase has already paid for once.
-Trend? trendOf(List<double?> series) {
-  final v = [
-    for (final x in series)
-      if (x != null && x.isFinite) x,
-  ];
-  const recentN = 3, baseMax = 14, baseMin = 4;
-  if (v.length < recentN + baseMin) return null;
-  double mean(Iterable<double> l) =>
-      l.fold<double>(0, (a, b) => a + b) / l.length;
-  final recent = v.sublist(v.length - recentN);
-  final base = v.sublist(
-      math.max(0, v.length - recentN - baseMax), v.length - recentN,
-  );
-  final mb = mean(base);
-  final delta = mean(recent) - mb;
-  final sd = math.sqrt(
-      base.map((x) => (x - mb) * (x - mb)).fold<double>(0, (a, b) => a + b) /
-          (base.length - 1),
-  );
-  if (delta.abs() <= 0.5 * sd) return Trend.steady;
-  return delta > 0 ? Trend.rising : Trend.falling;
-}
-
-/// Whether this move is good news — hue only, never direction.
-///
-/// Steady is not good or bad news, and a metric with no settled direction has
-/// no news at all: both draw in ink.
-Color _trendHue(P p, Trend trend, Rising rising) {
-  if (trend == Trend.steady || rising == Rising.neither) return p.ink3;
-  final good = (trend == Trend.rising) == (rising == Rising.good);
-  return good ? p.on(C.green) : p.on(C.orange);
-}
-
-/// What the arrow says, in words, for the screen reader — including the case
-/// where there is no arrow, so an empty slot is not a silent hole.
-String _trendWord(Trend? t) => switch (t) {
-      Trend.rising => 'trending up',
-      Trend.falling => 'trending down',
-      Trend.steady => 'steady',
-      null => 'no trend yet, not enough days recorded',
-    };
-
-/// A metric in a list: name → value → trend.
+/// A metric in a list: name, where it sits against your usual, and the value.
 class MetricRow extends StatelessWidget {
-  final IconData icon;
-  final Color color;
   final String name, sub, value, unit;
 
-  /// DENSE — one slot per calendar day, `null` for a day with no record. A
-  /// compacted list draws a gap as continuity.
-  ///
-  /// Read for a DIRECTION, not drawn: the trailing slot used to hold a 52 pt
-  /// sparkline, which at that size showed a shape nobody could read a number
-  /// off. See [trendOf] for what counts as a direction.
-  final List<double?> series;
-
-  /// Which way is good news here. Defaults to [Rising.neither] — a caller that
-  /// has not said gets a direction and no judgement, never a guess.
-  final Rising rising;
+  /// The reading on its own range. Null draws no track: a row with no usual
+  /// range yet says nothing about one.
+  final UsualMark? usual;
 
   final String? status;
   final VoidCallback? onTap;
 
   const MetricRow(
-    this.icon,
-    this.color,
     this.name,
     this.value, {
     super.key,
     this.sub = '',
     this.unit = '',
-    this.series = const [],
-    this.rising = Rising.neither,
+    this.usual,
     this.status,
     this.onTap,
   });
@@ -2064,23 +1991,33 @@ class MetricRow extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
+    final l = AppLocalizations.of(c);
     final displayUnit = uiText(c, unit);
+    final usual = this.usual;
+    // Inside the range the track says it; the words are for what left it.
+    final out = usual != null && usual.side != Side.inside;
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           name,
-          style: F.body.copyWith(color: p.ink),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
+          maxLines: bigText(c) ? null : 2,
+          overflow: bigText(c) ? null : TextOverflow.ellipsis,
         ),
-        if (sub.isNotEmpty) Text(sub, style: F.over.copyWith(color: p.ink3)),
+        if (out)
+          Text(usual.words(l),
+              style: F.cap.copyWith(
+                  color: usual.rising == Rising.neither
+                      ? p.ink3
+                      : usual.ink(p))),
+        if (sub.isNotEmpty) Text(sub, style: F.cap.copyWith(color: p.ink3)),
       ],
     );
     final big = bigText(c);
     final valueText = Text(
       value,
-      style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
+      style: F.n17.copyWith(color: p.ink, fontWeight: FontWeight.w700),
       // At large text the value has a line of its own (see below), and a
       // value that is a WORD ('What applies to you' → a phrase) can still be
       // wider than that line. It wraps there rather than overflowing the row.
@@ -2089,110 +2026,97 @@ class MetricRow extends StatelessWidget {
     );
     final amount = Row(
       mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.end,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        // NOT Flexible on the one-line row. Sharing the row's flex with the
-        // name gave the value a quarter of the width and no more, so
-        // 'Respiratory rate' shipped reading `1… br/min` — a truncated
-        // measurement, which this row is supposed to never do. It is the name
-        // that gives way there. On the large-text layout the value is alone
-        // on its line, so flexing there only lets a too-long one wrap.
+        // NOT Flexible on the one-line row: a truncated measurement is the one
+        // thing this row must never show, so it is the name that gives way.
         if (big) Flexible(child: valueText) else valueText,
         if (unit.isNotEmpty) ...[
           const SizedBox(width: 2),
-          Text(displayUnit, style: F.over.copyWith(color: p.ink3)),
+          Text(displayUnit, style: F.cap.copyWith(color: p.ink3)),
         ],
       ],
     );
-    // `status` is a word — 'ON TRACK' needs 92 pt at 1.0× and was being
-    // silently clipped inside a 52 pt box before any scaling at all — so it
-    // gets measured space rather than the arrow's fixed slot.
-    final trend = trendOf(series);
-    // NO ARROW AND NO EXPLANATION IN THE ROW: a metric with too little history
-    // has nothing to say here, and a horizontal arrow would say "no change",
-    // which is a measurement it has not made. The reason goes to the screen
-    // reader and the row stays quiet — see [_trendWord].
-    final trailing = status != null
-        ? Text(
+    final said = status == null
+        ? null
+        : Text(
             status!,
-            style: F.over.copyWith(color: p.on(C.green)),
+            style: F.cap
+                .copyWith(color: p.on(C.green), fontWeight: FontWeight.w600),
             textAlign: TextAlign.end,
-          )
-        : trend == null
-        ? const SizedBox.shrink()
-        : Icon(
-            switch (trend) {
-              Trend.rising => LucideIcons.arrowUpRight,
-              Trend.falling => LucideIcons.arrowDownRight,
-              Trend.steady => LucideIcons.arrowRight,
-            },
-            size: 18,
-            // THE GLYPH CARRIES THE DIRECTION and the hue only carries the
-            // judgement, because roughly one man in twelve cannot read the
-            // hue at all. Green/orange is the pair TrendCard already spends on
-            // this judgement — red in this system is the heart's category
-            // colour, not a verdict.
-            color: _trendHue(p, trend, rising),
           );
     return Pressable(
       onTap: onTap,
-      // WHAT THE ROW SHOWS IS WHAT IT SAYS. `status` REPLACES the arrow in the
-      // trailing slot, so announcing the trend under it described a glyph that
-      // is not on screen — a row reading 'ON TRACK' told a screen reader
-      // 'trending up'.
-      semanticLabel:
-          '$name, $value $displayUnit ${status ?? (series.isEmpty ? '' : uiText(c, _trendWord(trend)))}${sub.isEmpty ? '' : ', $sub'}'
-              .replaceAll(RegExp(r'\s+'), ' ')
-              .replaceAll(' ,', ',')
-              .trim(),
-      // The label above says all of it; read again from here it came twice.
-      child: ExcludeSemantics(child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: S.x2),
-        child: big
-            // A dense row cannot stay one line at accessibility sizes without
-            // truncating the measurement, and a truncated measurement is worse
-            // than a taller row.
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, size: 18, color: p.on(color)),
-                  const SizedBox(width: S.x3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        title,
-                        const SizedBox(height: S.x1),
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: S.x3,
-                          runSpacing: S.x1,
-                          children: [amount, trailing],
-                        ),
-                      ],
+      // WHAT THE ROW SHOWS IS WHAT IT SAYS, in words where it draws.
+      semanticLabel: [
+        name,
+        '$value $displayUnit'.trim(),
+        ?status,
+        if (usual != null) usual.words(l),
+        if (sub.isNotEmpty) sub,
+      ].join(', '),
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: S.x2),
+            child: big
+                // A dense row cannot stay one line at accessibility sizes without
+                // truncating the measurement, and a truncated measurement is
+                // worse than a taller row.
+                ? Row(children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          title,
+                          // No line for a value that is not there.
+                          if (value.isNotEmpty ||
+                              usual != null ||
+                              said != null) ...[
+                            const SizedBox(height: S.x1),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: S.x3,
+                              runSpacing: S.x1,
+                              children: [
+                                if (value.isNotEmpty) amount,
+                                if (usual != null) UsualTrack(usual),
+                                ?said,
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              )
-            // THE ROW RULE, and it holds for every label→value row in the app:
-            // the name is the only flexible part, so the measurement keeps its
-            // natural width and every row in a list ends on one right edge.
-            // Two flex children split the width by ratio instead, which left
-            // each value block starting and ending at its own x — a column of
-            // readings that did not read as a column.
-            : Row(
-                children: [
-                  Icon(icon, size: 18, color: p.on(color)),
-                  const SizedBox(width: S.x3),
-                  Expanded(child: title),
-                  const SizedBox(width: S.x2),
-                  amount,
-                  const SizedBox(width: S.x3),
-                  trailing,
-                ],
-              ),
-      )),
+                  ])
+                // THE ROW RULE, and it holds for every label→value row in the
+                // app: the name is the only flexible part, so the measurement
+                // keeps its natural width and every row in a list ends on one
+                // right edge. With a track the value has a least width, so the
+                // tracks of a list stand in one column too.
+                : Row(children: [
+                    Expanded(child: title),
+                    const SizedBox(width: S.x2),
+                    if (usual != null) ...[
+                      UsualTrack(usual),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 96),
+                        child: Padding(
+                          padding:
+                              const EdgeInsetsDirectional.only(start: S.x3),
+                          child: amount,
+                        ),
+                      ),
+                    ] else
+                      amount,
+                    if (said != null) ...[const SizedBox(width: S.x3), said],
+                  ]),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -2615,7 +2539,7 @@ Future<bool> confirmRemove(
                   ? uiText(s, remove)
                   : AppLocalizations.of(s)?.voiceCuesRemove ?? 'Remove',
               icon: icon,
-              color: C.red,
+              danger: true,
               onTap: () => Navigator.of(s).pop(true),
             ),
             const SizedBox(height: S.x3),
@@ -2675,11 +2599,13 @@ class ChoiceTiles<T> extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: S.x2, vertical: S.x2,
                         ),
-                    decoration: BoxDecoration(
-                      color: on ? p.wash(color) : p.card,
-                      borderRadius: R.rMd,
-                      border: Border.all(color: on ? p.on(color) : p.line),
-                    ),
+                    decoration: on
+                        ? p.picked(color, radius: R.rMd)
+                        : BoxDecoration(
+                            color: p.card,
+                            borderRadius: R.rMd,
+                            border: Border.all(color: p.line),
+                          ),
                     child: Text(label,
                         textAlign: TextAlign.center,
                         style: F.cap.copyWith(
@@ -2709,7 +2635,6 @@ class SubTabs extends StatefulWidget {
   final List<String> items;
   final int index;
   final ValueChanged<int> onTap;
-  final Color color;
 
   /// Indices that are shown but not tappable — a device that physically cannot
   /// supply this metric (final-plan §6.3). Drawn, because an option that
@@ -2722,7 +2647,6 @@ class SubTabs extends StatefulWidget {
     this.index,
     this.onTap, {
     super.key,
-    this.color = C.green,
     this.disabled = const {},
   });
 
@@ -2747,7 +2671,9 @@ class _SubTabsState extends State<SubTabs> {
             .offset
             .clamp(position.minScrollExtent, position.maxScrollExtent)
             .toDouble();
-        _scroll.jumpTo(offset);
+        // The trailing pad alone is no reason to scroll: a row that fits stays
+        // at its start, or its first chip shows cut off.
+        _scroll.jumpTo(position.maxScrollExtent <= S.x10 ? 0 : offset);
       }
     });
   }
@@ -2791,7 +2717,6 @@ class _SubTabsState extends State<SubTabs> {
     final items = widget.items;
     final index = widget.index;
     final disabled = widget.disabled;
-    final color = widget.color;
     return SizedBox(
       height: MediaQuery.textScalerOf(c).scale(S.tap),
       // The fifth tab is off the edge on every phone we ship to — at 360 pt
@@ -2799,6 +2724,7 @@ class _SubTabsState extends State<SubTabs> {
       // set overflows even a 430 pt screen. ScrollHint draws nothing at all
       // while the row fits, and scales with how much is left to scroll.
       child: ScrollHint(
+        pad: S.x10,
         child: SingleChildScrollView(
           controller: _scroll,
           scrollDirection: Axis.horizontal,
@@ -2836,26 +2762,26 @@ class _SubTabsState extends State<SubTabs> {
                         padding: const EdgeInsets.symmetric(horizontal: S.x4),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          // THREE STATES, THREE LOOKS. A disabled pill used to compute
-                          // `on == false` and render exactly like a selectable-but-
-                          // unselected one — transparent, same ink — so the user
-                          // tapped it and nothing happened. An inert `card2` slot
-                          // reads as filled-but-dead against both the accent wash of
-                          // the active pill and the empty ground of a live one, and
-                          // `ink3` is solved for 4.5:1 ON `card2` (see theme.dart), so
-                          // this cue costs no contrast the way dimming would.
+                          // THREE STATES, THREE LOOKS. What can be tapped is a
+                          // filled pill, the chosen one in ink; a disabled one
+                          // has no pill at all, so it does not look like a
+                          // button that ignores you.
                   color: off
-                      ? p.card2
+                      ? const Color(0x00000000)
                       : on
-                          ? p.wash(color)
-                          : const Color(0x00000000),
+                          ? p.ink
+                          : p.card2,
                   borderRadius: R.rPill,
                 ),
                 child: Text(
                   items[i],
                   style: F.cap.copyWith(
-                    color: on ? p.on(color) : p.ink3,
-                    fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                    color: on
+                        ? p.bg
+                        : off
+                            ? p.ink3
+                            : p.ink2,
+                    fontWeight: off ? FontWeight.w500 : FontWeight.w600,
                   ),
                 ),
                       ),
@@ -2918,7 +2844,11 @@ class Pill extends StatelessWidget {
   final Color color;
   final IconData? icon;
   final bool wrap;
-  const Pill(this.text, this.color, {super.key, this.icon, this.wrap = false});
+
+  /// A choice that is on: the look of a picked tile. See [PickPill].
+  final bool picked;
+  const Pill(this.text, this.color,
+      {super.key, this.icon, this.wrap = false, this.picked = false});
 
   @override
   Widget build(BuildContext c) {
@@ -2926,7 +2856,9 @@ class Pill extends StatelessWidget {
     final ink = p.on(color);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: 5),
-      decoration: BoxDecoration(color: p.wash(color), borderRadius: R.rPill),
+      decoration: picked
+          ? p.picked(color)
+          : BoxDecoration(color: p.wash(color), borderRadius: R.rPill),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -2948,12 +2880,38 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// The primary commitment button. [soft] is the secondary form.
+/// A small chip that turns a choice on or off.
+class PickPill extends StatelessWidget {
+  final String text;
+  final bool picked;
+  final VoidCallback onTap;
+  const PickPill(this.text,
+      {super.key, required this.picked, required this.onTap});
+
+  @override
+  Widget build(BuildContext c) => MergeSemantics(
+        child: Semantics(
+          selected: picked,
+          child: Pressable(
+            onTap: onTap,
+            child: Pill(text, picked ? C.green : C.n400,
+                icon: picked ? LucideIcons.check : null, picked: picked),
+          ),
+        ),
+      );
+}
+
+/// The primary commitment button: a pill of light green glass, as wide as its
+/// label. [soft] is the second choice, in the same glass without the color.
 class BigButton extends StatelessWidget {
   final String label;
   final IconData? icon;
-  final Color color;
+
+  /// The second choice on a screen: clear glass, no color.
   final bool soft;
+
+  /// Removes something the user cannot get back.
+  final bool danger;
 
   /// Shows a small spinner in place of [icon] (work in progress).
   final bool busy;
@@ -2966,46 +2924,56 @@ class BigButton extends StatelessWidget {
     this.label, {
     super.key,
     this.icon,
-    this.color = C.green,
     this.soft = false,
+    this.danger = false,
     this.busy = false,
-    this.height = 52,
+    this.height = 48,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final ink = soft ? p.on(color) : p.inkOnFill;
-    return Pressable(
-      onTap: onTap,
-      semanticLabel: label,
-      // A dead button must not look live. Busy keeps full strength: the
-      // spinner is the state.
-      child: Opacity(
-        opacity: onTap == null && !busy ? 0.4 : 1,
+    final off = onTap == null && !busy;
+    // One finish for all of them; only the hue says which kind it is.
+    final hue = soft
+        ? C.n400
+        : danger
+            ? C.red
+            : C.green;
+    // A button that waits keeps its hue and a readable label.
+    final ink = soft
+        ? off
+            ? p.ink2
+            : p.glass(hue, label: danger ? C.red : p.ink).ink
+        : p.glass(hue).ink;
+    final strong = MediaQuery.highContrastOf(c);
+    return Align(
+      // As tall as the pill; as wide as the page, so the pill sits centered.
+      heightFactor: 1,
+      child: Pressable(
+        onTap: onTap,
         child: Container(
-          // A minimum, never a fixed height — at accessibility text sizes the
-          // label is taller than 52 and a fixed box would clip it.
-          constraints: BoxConstraints(minHeight: height),
-          width: double.infinity,
+          // Minimums, never a fixed size: large text needs a taller pill, and
+          // two buttons in a column keep about the same width.
+          constraints: BoxConstraints(minWidth: 168, minHeight: height),
           padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: soft ? p.wash(color) : p.fill(color),
-            borderRadius: R.rMd,
-            boxShadow: soft ? null : p.el(2),
-          ),
+          decoration: off
+              ? p.glassOff(hue, strong: strong)
+              : p.glassBox(hue, strong: strong, outline: ink),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (busy) ...[
                 SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: ink),
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: ink),
                 ),
                 const SizedBox(width: S.x2),
-              ] else if (icon != null) ...[
+              // At the largest text sizes the word needs the icon's room.
+              ] else if (icon != null &&
+                  MediaQuery.textScalerOf(c).scale(1) < 2) ...[
                 Icon(icon, size: 18, color: ink),
                 const SizedBox(width: S.x2),
               ],
