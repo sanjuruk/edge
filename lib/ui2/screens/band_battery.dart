@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../skeleton/guide_plot.dart' show GuideDecoration;
 import '../ui2.dart';
 import 'home_screen.dart' show lowBattery;
 
@@ -73,7 +74,7 @@ class BandBattery extends StatelessWidget {
   }
 }
 
-class _Battery extends CustomPainter {
+class _Battery extends CustomPainter implements GuideDecoration {
   final double level;
   final Color color;
   const _Battery(this.level, this.color);
