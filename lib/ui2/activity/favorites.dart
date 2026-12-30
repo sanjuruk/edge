@@ -64,6 +64,17 @@ List<Activity> resolveFavoriteActivities(List<String> keys) {
   return out;
 }
 
+/// The three activities Activity offers to start: starred ones first (in
+/// order), then the ones done most, then defaults from [quickStart].
+List<Activity> startActivities(
+    {List<Activity> starred = const [], List<Activity> mostUsed = const []}) {
+  final seen = <String>{};
+  return [
+    for (final a in [...starred, ...mostUsed, ...quickStart])
+      if (seen.add(a.typeKey)) a,
+  ].take(3).toList();
+}
+
 class FavoriteActivities extends ChangeNotifier {
   FavoriteActivities._();
   static final FavoriteActivities instance = FavoriteActivities._();

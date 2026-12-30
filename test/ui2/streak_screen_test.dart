@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
-import 'package:openstrap_edge/ui2/streak/award_hero.dart';
 import 'package:openstrap_edge/ui2/streak/award_tier.dart';
+import 'package:openstrap_edge/ui2/streak/streak_badge.dart';
 import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
 import 'package:openstrap_edge/ui2/streak/streak_sheet.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
@@ -41,8 +41,6 @@ Future<void> _open(WidgetTester t, StreakData d, {double textScale = 1}) async {
   await _settle(t);
 }
 
-// The award art loops forever, so the page never "settles": pump the route
-// transition by time instead.
 Future<void> _settle(WidgetTester t) async {
   await t.pump();
   await t.pump(const Duration(milliseconds: 700));
@@ -76,15 +74,20 @@ void main() {
   }
 
   for (final days in [40, 3]) {
-    testWidgets('$days days: the calendar icon, centred, above the count',
+    testWidgets('$days days: the award in its ring, centred, above the count',
         (t) async {
       screen(t, const Size(390, 844));
       await _open(t, _run(days));
-      final box = t.getRect(find.byIcon(LucideIcons.calendarCheck));
+      final box = t.getRect(find.byType(StreakBadge).first);
+      final badge = t.widget<StreakBadge>(find.byType(StreakBadge).first);
+      expect(badge.tier, days == 40 ? AwardTier.fire : AwardTier.spark);
+      expect(badge.look, days == 40 ? BadgeLook.earned : BadgeLook.next);
+      expect(badge.progress, closeTo(days == 40 ? 40 / 60 : 3 / 7, 1e-9));
       expect(box.center.dx, closeTo(195, .5));
       expect(t.getTopLeft(find.text('$days')).dy, greaterThan(box.bottom));
-      // The awards stay on the shelf, one for each tier.
-      expect(find.byType(AwardHero), findsNWidgets(AwardTier.values.length));
+      // And one for each tier on the shelf.
+      expect(
+          find.byType(StreakBadge), findsNWidgets(1 + AwardTier.values.length));
     });
   }
 

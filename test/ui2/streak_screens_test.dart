@@ -215,7 +215,6 @@ void main() {
       );
       expect(find.text('3'), findsOneWidget);
       expect(find.text('Spark in 4 days'), findsOneWidget);
-      expect(find.text('3 of 7'), findsOneWidget);
       expect(find.text('Today still open'), findsOneWidget);
     });
 
@@ -226,8 +225,8 @@ void main() {
           Brightness.light,
         ),
       );
-      expect(find.text('No streak yet'), findsOneWidget);
-      expect(find.text('Record a workout today (not private) to start one'), findsOneWidget);
+      expect(find.text('Start your first streak'), findsOneWidget);
+      expect(find.text('Do a workout today. At 7 days you earn Spark.'), findsOneWidget);
       expect(find.textContaining(' in '), findsNothing);
     });
 

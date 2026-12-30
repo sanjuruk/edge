@@ -178,7 +178,7 @@ void main() {
       (t) async {
     await _pump(t, const WorkoutScreen());
     double y(String s) => t.getTopLeft(find.text(s).first).dy;
-    expect(y('Start a session'), lessThan(y('Sessions')));
+    expect(y('More'), lessThan(y('Sessions')));
     expect(y('Sessions'), lessThan(y('Training load')));
     await t.pumpWidget(const SizedBox());
   });
