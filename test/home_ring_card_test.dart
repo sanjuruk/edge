@@ -115,6 +115,7 @@ Future<void> _rings(WidgetTester t, HomeData d,
     double w = 390,
     double scale = 1.0,
     bool noScores = false,
+    bool isToday = false,
     Locale? locale}) async {
   _surface(t, w, scale: scale);
   await t.pumpWidget(MaterialApp(
@@ -124,7 +125,8 @@ Future<void> _rings(WidgetTester t, HomeData d,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
         body: SingleChildScrollView(
-            child: RingTrio(d: d, onOpen: onOpen, noScores: noScores))),
+            child: RingTrio(
+                d: d, onOpen: onOpen, noScores: noScores, isToday: isToday))),
   ));
   await t.pump();
 }
@@ -364,9 +366,14 @@ void main() {
     });
 
     testWidgets('WHY: a low recovery is the headline, not a panel', (t) async {
-      await _rings(t, _rec2Sleep3);
-      expect(_whyOrder(t), ['sleep']);
-      expect(find.text('Take it easy'), findsOneWidget);
+      for (final (isToday, word) in [
+        (true, 'Take it easy'),
+        (false, 'Low recovery'), // advice is for a day still ahead
+      ]) {
+        await _rings(t, _rec2Sleep3, isToday: isToday);
+        expect(_whyOrder(t), ['sleep']);
+        expect(find.text(word), findsOneWidget);
+      }
     });
 
     testWidgets('WHY: a pressing strain gets the strain panel', (t) async {
