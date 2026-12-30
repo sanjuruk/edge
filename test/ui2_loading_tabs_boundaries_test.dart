@@ -175,17 +175,19 @@ void main() {
         child: ExcludeFocus(child: screen()),
           ),
         );
-      final previous = find.byWidgetPredicate((w) => w is Pressable && w.semanticLabel == 'Previous day',
-        );
-      expect(previous, findsOneWidget);
       final gate = repo.hold(nextKey);
-      await t.tap(previous);
+      // A tab has no arrows: its calendar picks the day, and "Today" returns.
+      if (sleep) {
+        await t.tap(find.bySemanticsLabel('Previous day'));
+      } else {
+        selectLoadingDay(t, loadingYesterday);
+      }
       await loadingFrames(t);
       expect(repo.reads, contains(nextKey));
       expect(gate.isCompleted, isFalse);
       expect(find.byWidgetPredicate((w) => w is PendingContent && w.pending), findsWidgets,
         );
-      final next = find.byWidgetPredicate((w) => w is Pressable && w.semanticLabel == 'Next day',
+      final next = find.byWidgetPredicate((w) => w is Pressable && w.semanticLabel == (sleep ? 'Next day' : 'Back to today'),
         );
       final gesture = find.descendant(of: next, matching: find.byType(GestureDetector),
         );

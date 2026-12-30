@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openstrap_edge/ui2/grammar.dart' show Pressable;
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/skeleton/async_section.dart';
 
@@ -23,7 +24,10 @@ void main() {
           await loadingFrames(t);
           expect(repo.reads, contains('home:$loadingYesterday'));
           expect(find.text('41'), findsOneWidget);
-          final back = find.text('Back to today');
+          final back = find.descendant(
+              of: find.byWidgetPredicate((w) =>
+                  w is Pressable && w.semanticLabel == 'Back to today'),
+              matching: find.text('Today'));
           expect(back.hitTestable(), findsOneWidget);
           expect(find.bySemanticsLabel('Back to today'), findsOneWidget);
           final ringBounds = t.getRect(find.byType(RingTrio));

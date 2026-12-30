@@ -13,6 +13,8 @@ import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
+import 'support/step_day.dart';
+
 const _day = '2026-08-16';
 
 /// The Vitals read, with a hand on its clock.
@@ -106,10 +108,10 @@ void main() {
     // The user steps back to an earlier day. Its read parks mid-flight.
     final parked = Completer<void>();
     // The first step is the newest stored day, which today's read already has.
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
     repo.hold = parked;
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
     expect(find.bySemanticsLabel(RegExp(r'^(Loading|Updating)$')), findsOneWidget,
         reason: 'the day should still be loading — nothing to race yet');
