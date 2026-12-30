@@ -26,7 +26,7 @@ void main() {
   testWidgets('a row with no series says nothing about a trend', (t) async {
     final handle = t.ensureSemantics();
     await _host(t,
-        const MetricRow(LucideIcons.moon, C.purple, 'Sleep debt', '1h 10m'));
+        const MetricRow('Sleep debt', '1h 10m'));
     expect(find.bySemanticsLabel(RegExp('no trend', caseSensitive: false)),
         findsNothing);
     handle.dispose();

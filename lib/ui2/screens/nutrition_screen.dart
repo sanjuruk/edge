@@ -801,8 +801,6 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
               ),
               const SizedBox(height: S.x4),
               MetricRow(
-                LucideIcons.flame,
-                C.purple,
                 l?.nutritionEstimatedExpenditure ?? 'Estimated expenditure',
                 held
                     ? ''
@@ -1119,8 +1117,6 @@ class _Mean extends StatelessWidget {
     final n = mean.days;
     final floors = mean.floorDays;
     return MetricRow(
-      LucideIcons.chartNoAxesColumn,
-      color,
       label,
       mean.value == null
           ? (floors > 0

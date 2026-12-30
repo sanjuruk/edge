@@ -147,15 +147,8 @@ String _axisName(AppLocalizations? l, AthleteAxis a) => switch (a) {
     };
 
 Widget _row(AppLocalizations? l, AthleteAxis a, AthleteResult r) {
-  final (icon, color) = switch (a) {
-    AthleteAxis.engine => (LucideIcons.gauge, C.orange),
-    AthleteAxis.rebound => (LucideIcons.heartPulse, C.red),
-    AthleteAxis.durability => (LucideIcons.timer, C.blue),
-  };
   final high = r.axes[a]?.high;
   return MetricRow(
-    icon,
-    color,
     _axisName(l, a),
     switch (high) {
       null => '',
