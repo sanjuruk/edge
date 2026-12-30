@@ -2223,6 +2223,9 @@ class DayNav extends StatelessWidget {
 
   /// The title is the day itself: [title] for today, a past day by its date.
   final bool titleIsDay;
+
+  /// Today's [title] where the whole of it has no room. See [TabHeader.short].
+  final String? shortTitle;
   final Widget? status;
 
   const DayNav({
@@ -2232,6 +2235,7 @@ class DayNav extends StatelessWidget {
     required this.onDay,
     this.title,
     this.titleIsDay = false,
+    this.shortTitle,
     this.status,
   });
 
@@ -2286,6 +2290,7 @@ class DayNav extends StatelessWidget {
     if (title != null) {
       final behind = _dayBehind(day) ?? 0;
       final past = titleIsDay && behind > 0;
+      final arrows = [previous, next, const SizedBox(width: S.x1)];
       return TabHeader(
         past ? headerDay(day, l) : title,
         sub: past
@@ -2295,9 +2300,17 @@ class DayNav extends StatelessWidget {
         onTap: days.length < 2 ? null : choose,
         tapLabel: spoken,
         status: status,
-        wraps: titleIsDay && !past,
+        still: titleIsDay,
+        short: past ? null : shortTitle,
         actions: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (days.length >= 2) ...[previous, next, const SizedBox(width: S.x1)],
+          if (days.length >= 2)
+            ...arrows
+          else if (titleIsDay)
+            // Their place is held until the days are read, so the title has
+            // its size from the first frame.
+            Visibility.maintain(
+                visible: false,
+                child: Row(mainAxisSize: MainAxisSize.min, children: arrows)),
           const ProfileButton(),
         ]),
       );

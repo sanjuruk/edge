@@ -13,8 +13,7 @@
 // Pressing means: recovery under 37 (severity 3 under 26, 2 for 26-36), sleep
 // under 85% of need (3 under 70%), strain above the top of today's target. A
 // ring with no value, a provisional or in-progress recovery is NEVER pressing
-// (never fabricate). The recovery why copy is the plain score: no driver list
-// belongs to the composite ring, so none is blamed.
+// (never fabricate). A low recovery has the card's headline, so it gets no panel.
 //
 // Ported/adapted from the fork's ui2_home_card_test, ui2_home_card_fix_test,
 // ui2_home_card_r3_test, ui2_home_update_note_test and home_help_strip_why_test.
@@ -27,7 +26,7 @@
 // built with a LOCAL DateTime, so it reads the same on any host zone.
 //
 // Keys pinned (ValueKey<String>):
-//   home-why:<recovery|sleep|strain>        the panel (tappable, opens that ring)
+//   home-why:<sleep|strain>                 the panel (tappable, opens that ring)
 //   home-why-icon:<kind>                    32 pt circle with the RING'S own icon
 //   home-why-title:<kind> / home-why-body:<kind>
 //   home-update-note / home-update-note-icon
@@ -79,7 +78,9 @@ HomeData _data({
 
 // 10 -> recovery severity 3; 30 -> severity 2; 66% of 528 min is sleep sev 3.
 HomeData get _healthy => _data();
-HomeData get _lowRecovery => _data(recovery: 10);
+HomeData get _shortSleep => _data(sleep: 350, need: 528);
+HomeData get _sleepAndStrain =>
+    _data(sleep: 350, need: 528, strain: 15, target: _target);
 HomeData get _recAndSleep => _data(recovery: 10, sleep: 350, need: 528);
 HomeData get _rec2Sleep3 => _data(recovery: 30, sleep: 350, need: 528);
 HomeData get _allThree =>
@@ -322,17 +323,15 @@ void main() {
     });
 
     testWidgets('WHY: one pressing ring gets exactly its own panel', (t) async {
-      await _rings(t, _lowRecovery);
+      await _rings(t, _shortSleep);
       expect(_anyWhy, findsOneWidget);
-      expect(_why('recovery'), findsOneWidget);
-      expect(find.text('Recovery is low'), findsOneWidget);
+      expect(_why('sleep'), findsOneWidget);
     });
 
-    testWidgets('WHY: two pressing show recovery then sleep, capped at two',
+    testWidgets('WHY: two pressing show sleep then strain, in order of how pressing',
         (t) async {
-      await _rings(t, _allThree);
-      expect(_whyOrder(t), ['recovery', 'sleep']);
-      expect(_why('strain'), findsNothing);
+      await _rings(t, _sleepAndStrain);
+      expect(_whyOrder(t), ['sleep', 'strain']);
       expect(find.text('Sleep is short of need'), findsOneWidget);
       // Derived from the data: 5h 50m asleep against an 8h 48m need. The ring
       // above already has the time asleep.
@@ -364,10 +363,10 @@ void main() {
       expect(body, contains('10,5–14,5'));
     });
 
-    testWidgets('WHY: panels order by how pressing, not by ring order',
-        (t) async {
+    testWidgets('WHY: a low recovery is the headline, not a panel', (t) async {
       await _rings(t, _rec2Sleep3);
-      expect(_whyOrder(t), ['sleep', 'recovery']);
+      expect(_whyOrder(t), ['sleep']);
+      expect(find.text('Take it easy'), findsOneWidget);
     });
 
     testWidgets('WHY: a pressing strain gets the strain panel', (t) async {
@@ -380,48 +379,43 @@ void main() {
 
     testWidgets("WHY: the icon is the ring's own in a circle, never an (i)",
         (t) async {
-      await _rings(t, _allThree);
+      await _rings(t, _sleepAndStrain);
       expect(_anyWhy, findsNWidgets(2));
       Finder iconIn(String k) => find.descendant(
           of: find.byKey(ValueKey('home-why-icon:$k')),
           matching: find.byType(Icon));
-      expect(t.widget<Icon>(iconIn('recovery')).icon,
-          LucideIcons.batteryCharging);
       expect(t.widget<Icon>(iconIn('sleep')).icon, LucideIcons.moon);
       final circle = t.widget<Container>(
-          find.byKey(const ValueKey('home-why-icon:recovery')));
+          find.byKey(const ValueKey('home-why-icon:sleep')));
       expect((circle.decoration! as BoxDecoration).shape, BoxShape.circle);
-
-      await _rings(t, _data(strain: 15, target: _target));
-      expect(iconIn('strain'), findsOneWidget);
       expect(t.widget<Icon>(iconIn('strain')).icon, LucideIcons.zap);
     });
 
     testWidgets('WHY: a panel opens its own ring', (t) async {
       final opened = <HomeRingKind>[];
-      await _rings(t, _recAndSleep, onOpen: opened.add);
+      await _rings(t, _sleepAndStrain, onOpen: opened.add);
       expect(_anyWhy, findsNWidgets(2));
       await t.tap(_why('sleep'));
-      await t.tap(_why('recovery'));
-      expect(opened, [HomeRingKind.sleep, HomeRingKind.recovery]);
+      await t.tap(_why('strain'));
+      expect(opened, [HomeRingKind.sleep, HomeRingKind.strain]);
     });
 
     testWidgets(
         'WHY (a11y): a panel is ONE tappable node that says its ring, title '
         'and reason, and is at least 48 dp tall', (t) async {
       final h = t.ensureSemantics();
-      await _rings(t, _data(recovery: 10), onOpen: (_) {});
-      expect(_why('recovery'), findsOneWidget);
-      final node = t.getSemantics(_why('recovery'));
+      await _rings(t, _shortSleep, onOpen: (_) {});
+      expect(_why('sleep'), findsOneWidget);
+      final node = t.getSemantics(_why('sleep'));
       final data = node.getSemanticsData();
       expect(data.hasAction(SemanticsAction.tap), isTrue);
-      expect(data.label, contains('Recovery is low'));
-      expect(data.label, contains('Recovery 10 of 100'));
+      expect(data.label, contains('Sleep is short of need'));
+      expect(data.label, contains('2h 58m under your 8h 48m need'));
       // Context, not just the reason: which ring this is about.
-      expect(data.label.toLowerCase(), contains('recovery'));
-      expect(t.getSize(_why('recovery')).height, greaterThanOrEqualTo(48));
+      expect(data.label.toLowerCase(), contains('sleep'));
+      expect(t.getSize(_why('sleep')).height, greaterThanOrEqualTo(48));
       // Title and body are not announced a second time by separate nodes.
-      expect(find.bySemanticsLabel(RegExp('Recovery is low')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Sleep is short of need')), findsOneWidget);
       h.dispose();
     });
   });
@@ -430,7 +424,8 @@ void main() {
   group('recovery why copy', () {
     testWidgets('WHY: the plain score, with no driver claims', (t) async {
       await _rings(t, _data(recovery: 22));
-      expect(_txt(t, _body('recovery')), 'Recovery 22 of 100');
+      expect(find.text('Low recovery'), findsOneWidget);
+      expect(find.text('22'), findsOneWidget);
       expect(find.textContaining('usual'), findsNothing);
     });
 
@@ -447,7 +442,7 @@ void main() {
       expect(withBox.strain.value, without.strain.value);
       expect(withBox.sleepMin.value, without.sleepMin.value);
       await _rings(t, withBox);
-      expect(_txt(t, _body('recovery')), 'Recovery 22 of 100');
+      expect(find.text('22'), findsOneWidget);
     });
   });
 
@@ -509,13 +504,13 @@ void main() {
 
     testWidgets('WHY: order is why, then the update note, then a gap reason',
         (t) async {
-      // One pressing ring (recovery 10), an update, and an absent strain: room
+      // One pressing ring (short sleep), an update, and an absent strain: room
       // for two, so the note follows the why and the gap reason has no slot.
-      await _rings(t, _data(recovery: 10, strain: null, update: _update));
-      expect(_why('recovery'), findsOneWidget);
+      await _rings(t, _data(sleep: 350, need: 528, strain: null, update: _update));
+      expect(_why('sleep'), findsOneWidget);
       expect(_note, findsOneWidget);
       expect(_gap('strain'), findsNothing);
-      expect(t.getTopLeft(_why('recovery')).dy,
+      expect(t.getTopLeft(_why('sleep')).dy,
           lessThan(t.getTopLeft(_note).dy));
     });
 
@@ -530,8 +525,15 @@ void main() {
 
     testWidgets('WHY: the slot holds two rows at most; two whys leave no note',
         (t) async {
-      await _rings(t, _data(recovery: 10, sleep: 350, need: 528, update: _update));
-      expect(_whyOrder(t), ['recovery', 'sleep']);
+      await _rings(
+          t,
+          _data(
+              sleep: 350,
+              need: 528,
+              strain: 15,
+              target: _target,
+              update: _update));
+      expect(_whyOrder(t), ['sleep', 'strain']);
       expect(_note, findsNothing);
     });
 
@@ -557,17 +559,17 @@ void main() {
           await _rings(t, _healthy, w: w, scale: scale);
           final rest = _ringPos(t);
           final restHeight = t.getSize(find.byType(RingTrio)).height;
-          await _rings(t, _lowRecovery, w: w, scale: scale);
+          await _rings(t, _shortSleep, w: w, scale: scale);
           expect(_ringPos(t), rest, reason: 'one row');
           final one = t.getSize(find.byType(RingTrio)).height;
-          await _rings(t, _recAndSleep, w: w, scale: scale);
+          await _rings(t, _sleepAndStrain, w: w, scale: scale);
           expect(_ringPos(t), rest, reason: 'two rows');
           final two = t.getSize(find.byType(RingTrio)).height;
           expect(t.takeException(), isNull);
           // Each row costs its own height; zero rows reserve nothing.
           expect(one, greaterThan(restHeight));
           expect(two, greaterThan(one));
-          for (final k in ['recovery', 'sleep']) {
+          for (final k in ['sleep', 'strain']) {
             final body = t.renderObject(_body(k)) as RenderParagraph;
             final fs = body.text.style?.fontSize ?? 12;
             expect(body.didExceedMaxLines, isFalse, reason: '$k body is whole');
