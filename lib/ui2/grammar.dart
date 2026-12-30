@@ -2131,7 +2131,34 @@ class MetricRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext c) {
+  Widget build(BuildContext c) => usual == null || bigText(c)
+      ? _row(c, bigText(c))
+      : LayoutBuilder(builder: (c, box) => _row(c, !_fits(c, box.maxWidth)));
+
+  /// Whether the name keeps its words whole beside the track and the value: on
+  /// a narrow phone a long word would break in the middle.
+  bool _fits(BuildContext c, double width) {
+    final figure = TextPainter(
+      text: TextSpan(style: DefaultTextStyle.of(c).style, children: [
+        TextSpan(text: value, style: _valueStyle),
+        TextSpan(text: uiText(c, unit), style: F.cap),
+      ]),
+      textDirection: Directionality.of(c),
+      textScaler: MediaQuery.textScalerOf(c),
+    )..layout();
+    final amount = math.max(_leastAmount, S.x3 + figure.width + 2);
+    figure.dispose();
+    return textFits(
+        c, name, _nameStyle, width - S.x2 - UsualTrack.width - amount,
+        lines: 2);
+  }
+
+  static const _leastAmount = 96.0;
+  static final _nameStyle = F.body.copyWith(fontWeight: FontWeight.w600);
+  static final _valueStyle = F.n17.copyWith(fontWeight: FontWeight.w700);
+
+  /// [big] gives the value a line of its own.
+  Widget _row(BuildContext c, bool big) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final displayUnit = uiText(c, unit);
@@ -2143,9 +2170,9 @@ class MetricRow extends StatelessWidget {
       children: [
         Text(
           name,
-          style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
-          maxLines: bigText(c) ? null : 2,
-          overflow: bigText(c) ? null : TextOverflow.ellipsis,
+          style: _nameStyle.copyWith(color: p.ink),
+          maxLines: big ? null : 2,
+          overflow: big ? null : TextOverflow.ellipsis,
         ),
         if (out)
           Text(usual.words(l),
@@ -2156,10 +2183,9 @@ class MetricRow extends StatelessWidget {
         if (sub.isNotEmpty) Text(sub, style: F.cap.copyWith(color: p.ink3)),
       ],
     );
-    final big = bigText(c);
     final valueText = Text(
       value,
-      style: F.n17.copyWith(color: p.ink, fontWeight: FontWeight.w700),
+      style: _valueStyle.copyWith(color: p.ink),
       // At large text the value has a line of its own (see below), and a
       // value that is a WORD ('What applies to you' → a phrase) can still be
       // wider than that line. It wraps there rather than overflowing the row.
@@ -2245,7 +2271,8 @@ class MetricRow extends StatelessWidget {
                     if (usual != null) ...[
                       UsualTrack(usual),
                       ConstrainedBox(
-                        constraints: const BoxConstraints(minWidth: 96),
+                        constraints:
+                            const BoxConstraints(minWidth: _leastAmount),
                         child: Padding(
                           padding:
                               const EdgeInsetsDirectional.only(start: S.x3),
@@ -3115,7 +3142,11 @@ class TabHeader extends StatelessWidget {
         ],
       ]),
     );
+    // The day, the controls and the line are read one by one.
+    final actions = Semantics(
+        container: true, explicitChildNodes: true, child: this.actions);
     final button = Semantics(
+      container: true,
       header: true,
       child: onTap == null
           ? name
