@@ -1806,7 +1806,7 @@ class StatusCard extends StatelessWidget {
                   ? why
                   : need != null
                       ? 'Not enough history yet to know what normal looks like for you.'
-                      : "We don't know why this is missing."),
+                      : 'No reason was recorded.'),
       fix: need ?? '',
     );
   }
@@ -1814,7 +1814,8 @@ class StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    return Surface(
+    return MergeSemantics(
+        child: Surface(
       elevation: 0,
       color: p.card2,
       onTap: onFix,
@@ -1876,7 +1877,7 @@ class StatusCard extends StatelessWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -1978,6 +1979,72 @@ class DeepDiveCard extends StatelessWidget {
 // ══════════════════ ROWS — for lists, not cards ══════════════════
 
 /// A metric in a list: name, where it sits against your usual, and the value.
+/// One thing to do or to know by: a coloured icon, its name, and the figure on
+/// the right. The rows of Today's plan and of tonight.
+class PlanRow extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label, value, sub;
+
+  /// Reached: a green tick stands where the figure was.
+  final bool done;
+  final VoidCallback? onTap;
+
+  const PlanRow(this.icon, this.color, this.label, this.value,
+      {super.key, this.sub = '', this.done = false, this.onTap});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final large = bigText(c);
+    final figure = Text(value,
+        style: F.n17.copyWith(color: p.ink, fontWeight: FontWeight.w700));
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: [
+        label,
+        if (done) AppLocalizations.of(c)?.actionDone ?? 'Done',
+        if (value.isNotEmpty) value,
+        if (sub.isNotEmpty) sub,
+      ].join('. '),
+      // The label above says all of it.
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: S.x2),
+            child: Row(children: [
+              Icon(icon, size: 20, color: p.on(color)),
+              const SizedBox(width: S.x3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label,
+                        style: F.body.copyWith(
+                            color: p.ink, fontWeight: FontWeight.w600)),
+                    if (large && value.isNotEmpty) figure,
+                    if (sub.isNotEmpty)
+                      Text(sub, style: F.cap.copyWith(color: p.ink3)),
+                  ],
+                ),
+              ),
+              if (!large && value.isNotEmpty) ...[
+                const SizedBox(width: S.x3),
+                figure,
+              ],
+              if (done) ...[
+                const SizedBox(width: S.x2),
+                Icon(LucideIcons.check, size: 20, color: p.on(C.green)),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class MetricRow extends StatelessWidget {
   final String name, sub, value, unit;
 
@@ -2132,9 +2199,31 @@ class MetricRow extends StatelessWidget {
   }
 }
 
+/// Rows that belong together: one card, a hairline between each. THE list of
+/// this app, so no screen draws its own.
+class RowGroup extends StatelessWidget {
+  final List<Widget> rows;
+  const RowGroup(this.rows, {super.key});
+
+  @override
+  Widget build(BuildContext c) => rows.isEmpty
+      ? const SizedBox.shrink()
+      : Surface(
+          pad: const EdgeInsets.symmetric(horizontal: S.x4),
+          child: Column(children: [
+            for (final (i, row) in rows.indexed) ...[
+              if (i > 0) Divider(color: P.of(c).line, height: 1),
+              row,
+            ],
+          ]),
+        );
+}
+
 /// Related numbers that belong on one line, not in four cards.
 class InlineMetrics extends StatelessWidget {
-  final List<(String, String, Color)> items;
+  /// Label, value, and the value's color when it is a series on a chart (null
+  /// is plain ink).
+  final List<(String, String, Color?)> items;
   final Object? section;
   const InlineMetrics(this.items, {super.key, this.section});
 
@@ -2162,7 +2251,8 @@ class InlineMetrics extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: Slow(section: section, child: Figure(
                     e.$2,
-                    style: F.n17.copyWith(color: p.on(e.$3)),
+                    style: F.n17.copyWith(
+                        color: e.$3 == null ? p.ink : p.on(e.$3!)),
                     maxLines: 1,
                   ),
                   ),
@@ -2509,6 +2599,61 @@ void sayImplausible(BuildContext c, List<String> fields) {
       ),
     ),
   );
+}
+
+/// The small ⓘ that keeps an explanation one tap away instead of on the page.
+/// [body] opens in a sheet.
+class InfoButton extends StatelessWidget {
+  final String title, body;
+  const InfoButton(this.title, this.body, {super.key});
+
+  @override
+  Widget build(BuildContext c) => Pressable(
+        semanticLabel:
+            AppLocalizations.of(c)?.infoAbout(title) ?? 'About: $title',
+        onTap: () => showInfo(c, title: title, body: body),
+        child: Icon(LucideIcons.info, size: 17, color: P.of(c).ink3),
+      );
+}
+
+/// An explanation in a sheet. True only when [action] was pressed, so a caller
+/// can require the text to be seen before something turns on.
+Future<bool> showInfo(
+  BuildContext c, {
+  required String title,
+  required String body,
+  String? action,
+}) async {
+  final ok = await showModalBottomSheet<bool>(
+    context: c,
+    isScrollControlled: true,
+    sheetAnimationStyle: sheetMotion(c),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
+    ),
+    builder: (s) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(S.x5),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: F.head.copyWith(color: P.of(s).ink)),
+            const SizedBox(height: S.x2),
+            Text(body,
+                style: F.body.copyWith(color: P.of(s).ink2, height: 1.5)),
+            const SizedBox(height: S.x5),
+            BigButton(
+              action ?? AppLocalizations.of(s)?.coachChatgptGotIt ?? 'Got it',
+              soft: action == null,
+              onTap: () => Navigator.of(s).pop(action != null),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  return ok ?? false;
 }
 
 /// The one destructive confirm. Names what goes and what stays, and there is
@@ -3226,7 +3371,11 @@ class ChartFrame extends StatelessWidget {
   final String title;
   final Object? section;
 
-  /// `bpm`, `ms`, `min`, `°`. Always rendered.
+  /// False when the card's own headline already names the chart. The title and
+  /// unit are still spoken.
+  final bool header;
+
+  /// `bpm`, `ms`, `min`, `°`. Drawn with the title.
   final String unit;
 
   /// The painter, normally a `CustomPaint(size: Size.infinite, painter: …)`.
@@ -3242,6 +3391,13 @@ class ChartFrame extends StatelessWidget {
   /// What [child] itself keeps beside its plot, such as a column of lane
   /// names: [xLabels] stay under the plot.
   final EdgeInsets xInsets;
+
+  /// One label per bar: each sits under the middle of its slot. A line's end
+  /// points are on the edges, and so are its end labels.
+  final bool xSlots;
+
+  /// The last label is today: drawn in ink over the quiet ones.
+  final bool xToday;
   final List<(String, Color)> legend;
   final String? footnote;
 
@@ -3280,6 +3436,7 @@ class ChartFrame extends StatelessWidget {
   const ChartFrame({
     super.key,
     required this.title,
+    this.header = true,
     this.section,
     required this.unit,
     required this.child,
@@ -3287,6 +3444,8 @@ class ChartFrame extends StatelessWidget {
     this.yAxis,
     this.xLabels = const [],
     this.xInsets = EdgeInsets.zero,
+    this.xSlots = false,
+    this.xToday = false,
     this.legend = const [],
     this.footnote,
     this.empty,
@@ -3486,8 +3645,10 @@ class ChartFrame extends StatelessWidget {
           // Title and unit share a line until the text scale makes that a
           // choice between truncating the title and dropping the unit — at
           // which point the unit moves under it. Neither is ever dropped.
-          ExcludeSemantics(child: _header(c, p, scaler.scale(1) > 1.3)),
-          const SizedBox(height: S.x3),
+          if (header) ...[
+            ExcludeSemantics(child: _header(c, p, scaler.scale(1) > 1.3)),
+            const SizedBox(height: S.x3),
+          ],
 
           Slow(section: section,
             child: Column(
@@ -3585,8 +3746,13 @@ class ChartFrame extends StatelessWidget {
                       Expanded(
                         child: Text(
                           xLabels[i],
-                          style: tick,
-                          textAlign: i == 0
+                          style: xToday && i == xLabels.length - 1
+                              ? tick.copyWith(
+                                  color: p.ink, fontWeight: FontWeight.w700)
+                              : tick,
+                          textAlign: xSlots
+                              ? TextAlign.center
+                              : i == 0
                               ? TextAlign.start
                               : i == xLabels.length - 1
                               ? TextAlign.end

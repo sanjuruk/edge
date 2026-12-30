@@ -1030,6 +1030,14 @@ Map<String, Widget> extraCases() => {
               style: F.body.copyWith(color: P.of(c).on(C.green))),
         ),
       ),
+      'plan_row': const PlanRow(
+          LucideIcons.footprints, C.green, 'Steps to go', '3,158'),
+      'row_group': const RowGroup([
+        MetricRow('Steps', '6,842'),
+        MetricRow('Active energy', '486', unit: 'kcal'),
+      ]),
+      'info_button': const InfoButton(
+          'Stages', 'Each stage is a range, narrower the better we saw it.'),
       'screen_title': const ScreenTitle('Sleep and recovery',
           trailing: Pill('Estimated', C.yellow)),
       'tab_header': TabHeader('Today',

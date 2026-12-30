@@ -1409,8 +1409,8 @@ class ImportReport extends StatelessWidget {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     if (o.error != null) {
-      return Semantics(
-          container: true,
+      // Merged, so the card's own node is the live one.
+      return MergeSemantics(child: Semantics(
           liveRegion: true,
           child: StatusCard(
             l?.welcomeSourceCouldNotBeRead(o.source) ??
@@ -1419,12 +1419,11 @@ class ImportReport extends StatelessWidget {
             fix: l?.actionTryAnotherFile ?? 'Try another file',
             icon: LucideIcons.triangleAlert,
             onFix: onRetry,
-          ));
+          )));
     }
     // A zero is not a success. Same tick, same words, nothing in the database.
     if (o.nothingLanded) {
-      final nothing = Semantics(
-          container: true,
+      final nothing = MergeSemantics(child: Semantics(
           liveRegion: true,
           child: StatusCard(
         l?.welcomeNothingWasImported ?? 'Nothing was imported',
@@ -1447,7 +1446,7 @@ class ImportReport extends StatelessWidget {
         fix: l?.actionTryAnotherFile ?? 'Try another file',
         icon: LucideIcons.fileWarning,
         onFix: onRetry,
-      ));
+      )));
       // A re-import of days this phone already finalized lands nothing — and
       // can still have skipped archive buckets it could not read. That is the
       // one part of the answer the user can act on, so it is not swallowed

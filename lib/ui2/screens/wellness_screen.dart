@@ -355,7 +355,8 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
     final data = Shown.data<_WellnessData>(c, _model.key);
     final failed = Shown.failed(c, _model.key);
     if (widget.sleepPlanOnly) {
-      return failed ? _loadFailed(l) : detailRegion<_WellnessData>(c,
+      return failed ? Padding(
+          padding: const EdgeInsets.only(top: S.x5), child: _loadFailed(l)) : detailRegion<_WellnessData>(c,
           _model.key, value: data, shape: _shape,
           body: (data) => _recovery(c, data));
     }

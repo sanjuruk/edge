@@ -10,8 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../guides/help_entry.dart';
 import 'circadian_detail.dart';
-import '../ui2.dart';
-import 'metric_detail.dart' show detailLinkRow;
+import '../profile/profile.dart' show SetRow;
 import 'sleep_detail.dart';
 import 'wellness_screen.dart';
 import '../../state/vitals_only.dart';
@@ -33,23 +32,16 @@ class SleepScreen extends StatelessWidget {
       day: day,
       todayFooter: [
         if (!VitalsOnlyMode.instance.on)
-          Section(
-            l?.sleepTabPlanTitle ?? 'Your sleep plan',
-            const WellnessScreen(sleepPlanOnly: true),
-          ),
+          const WellnessScreen(sleepPlanOnly: true),
       ],
-      footer: [
-        const SizedBox(height: S.x5),
-        detailLinkRow(
-            c,
-            LucideIcons.sunMoon,
-            l?.healthBodyClockTitle ?? 'Body clock',
-            l?.healthChronotypeJetlagRegularity ??
+      links: [
+        SetRow(LucideIcons.sunMoon, l?.healthBodyClockTitle ?? 'Body clock',
+            sub: l?.healthChronotypeJetlagRegularity ??
                 'Natural bedtime, weekend shift and schedule consistency',
-            () => Navigator.of(c).push(MaterialPageRoute<void>(
+            onTap: () => Navigator.of(c).push(MaterialPageRoute<void>(
                 builder: (_) => const CircadianDetail()))),
-        const HelpEntry(topic: GuideTopic.sleep),
       ],
+      footer: const [HelpEntry(topic: GuideTopic.sleep)],
     ),
     );
   }

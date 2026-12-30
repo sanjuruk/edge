@@ -884,7 +884,7 @@
   "napsNoReadingTitle": "Нет данных о дневном сне за этот день",
   "napsNoReadingBody": "Дневной сон за этот день не проверялся.",
   "napsEmptyTitle": "В этот день дневной сон не обнаружен",
-  "napsEmptyBody": "Не было достаточно долгого периода покоя со снижением пульса, характерным для сна.",
+  "napsEmptyBody": "Днём не было отрезка, похожего на сон.",
   "napsCountsToward": "{mins} дневного сна учитывается в потребности во сне на эту ночь.",
   "@napsCountsToward": {
     "placeholders": {
@@ -3941,7 +3941,6 @@
   "sleepDetailTonightSection": "Этой ночью",
   "sleepDetailTotalSleep": "Общий сон",
   "sleepDetailInBed": "В постели",
-  "sleepDetailAsleepOfThat": "Из них во сне",
   "sleepDetailAsleep": "Сон",
   "sleepDetailOtherSleep": "Плюс {other} другого сна, всего {total}",
   "@sleepDetailOtherSleep": {
@@ -3989,14 +3988,7 @@
   "sleepDetailNoHypnogramBody": "Для определения стадий нужны движение и межударные интервалы. Одного из источников не было.",
   "sleepDetailThroughTheNight": "В течение ночи",
   "sleepDetailUnitStage": "стадия",
-  "sleepDetailLongestStretch": "Самый длинный непрерывный отрезок: {longest}.",
-  "@sleepDetailLongestStretch": {
-    "placeholders": {
-      "longest": {
-        "type": "String"
-      }
-    }
-  },
+  "sleepDetailTapDragNone": "Нажмите или проведите, чтобы выбрать момент",
   "sleepDetailHypnogramLabel": "Гипнограмма",
   "sleepDetailPercentThroughNight": "{pct}% ночи прошло",
   "@sleepDetailPercentThroughNight": {
@@ -4021,7 +4013,6 @@
   "sleepDetailHeartRate": "Пульс",
   "sleepDetailHrv": "ВСР",
   "sleepDetailBreathing": "Дыхание",
-  "sleepDetailTempRelative": "Темп. (отн.)",
   "sleepDetailNotMeasuredCap": "Не измерено",
   "sleepDetailStageAwake": "Бодрствование",
   "sleepDetailStageRem": "REM-сон",
@@ -4033,27 +4024,15 @@
   "sleepDetailNoStageSplitBody": "Нет интервалов ударов на всём протяжении периода.",
   "sleepDetailStageRangeExplain": "Каждая стадия — диапазон: чем лучше видна ночь, тем он уже. Глубокий сон — самый широкий, бодрствование — одно значение. Точные данные — в подробной статистике.",
   "sleepDetailTimeAsleep": "Время сна",
-  "sleepDetailAskEnough": "Вы спали достаточно?",
-  "sleepDetailAskDeep": "Глубокого сна было как обычно?",
-  "sleepDetailAskSleptThrough": "Вы спали всё время в постели?",
-  "sleepDetailAskOnTime": "Вы заснули в обычное время?",
   "sleepDetailShorterThanUsual": "короче обычного",
   "sleepDetailLongerThanUsual": "дольше обычного",
   "sleepDetailLessThanUsual": "меньше обычного",
   "sleepDetailMoreThanUsual": "больше обычного",
   "sleepDetailLowerThanUsual": "ниже обычного",
   "sleepDetailHigherThanUsual": "выше обычного",
-  "sleepDetailPointsDelta": "на {n} п.п.",
-  "@sleepDetailPointsDelta": {
-    "placeholders": {
-      "n": {
-        "type": "String"
-      }
-    }
-  },
+  "sleepDetailFellAsleep": "Засыпание",
   "sleepDetailEarlierThanUsual": "раньше обычного",
   "sleepDetailLaterThanUsual": "позже обычного",
-  "sleepDetailNotEnoughNightsTitle": "Недостаточно ночей для сравнения",
   "sleepDetailNightsSoFar": "Пока {have} из {min} ночей",
   "@sleepDetailNightsSoFar": {
     "placeholders": {
@@ -4065,44 +4044,6 @@
       }
     }
   },
-  "sleepDetailBarExplain": "Полоса охватывает среднюю половину ваших ночей.",
-  "sleepDetailLessThanAny": "{noun}: {value} — меньше, чем в любой из последних {count} ночей; минимум был {lowest}.",
-  "@sleepDetailLessThanAny": {
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "lowest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailMoreThanAny": "{noun}: {value} — больше, чем в любой из последних {count} ночей; максимум был {highest}.",
-  "@sleepDetailMoreThanAny": {
-    "placeholders": {
-      "noun": {
-        "type": "String"
-      },
-      "value": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      },
-      "highest": {
-        "type": "String"
-      }
-    }
-  },
-  "sleepDetailYouSlept": "Вы спали",
-  "sleepDetailShortestNightLately": "Самая короткая ночь за последнее время",
-  "sleepDetailLongestNightLately": "Самая длинная ночь за последнее время",
   "sleepDetailSleepingHrHighTitle": "Пульс во сне был повышен",
   "sleepDetailSleepingHrHighBody": "На {bpm} уд/мин выше обычного. Часто бывает после алкоголя, поздней еды, тяжёлой тренировки или в начале инфекции. Это измерение, а не диагноз.",
   "@sleepDetailSleepingHrHighBody": {
@@ -4112,20 +4053,10 @@
       }
     }
   },
-  "sleepDetailNothingStoodOut": "Отклонений не обнаружено.",
   "sleepDetailSleepingHr": "Пульс во сне",
   "sleepDetailLowest": "Минимум",
   "sleepDetailBreathingCaps": "Дыхание",
   "sleepDetailSkinTemp": "Температура кожи",
-  "sleepDetailSleepNeedNotEstablished": "Потребность во сне не определена",
-  "sleepDetailYourNeedIs": "Ваша потребность — {need}",
-  "@sleepDetailYourNeedIs": {
-    "placeholders": {
-      "need": {
-        "type": "String"
-      }
-    }
-  },
   "sleepDetailYouAreDown": "недосып — {debt}",
   "@sleepDetailYouAreDown": {
     "placeholders": {
@@ -4143,25 +4074,6 @@
         "type": "int"
       },
       "min": {
-        "type": "int"
-      }
-    }
-  },
-  "sleepDetailNotFarEnoughToCall": "Отклонение слишком мало для вывода",
-  "sleepDetailTypicalForYou": "Обычно для вас",
-  "sleepDetailVerdictSummary": "{verdict} · обычно {lo}–{hi} по {n} ночам",
-  "@sleepDetailVerdictSummary": {
-    "placeholders": {
-      "verdict": {
-        "type": "String"
-      },
-      "lo": {
-        "type": "String"
-      },
-      "hi": {
-        "type": "String"
-      },
-      "n": {
         "type": "int"
       }
     }
@@ -7434,7 +7346,6 @@
   "settingsGroupData": "Данные",
   "settingsGroupAdvanced": "Дополнительно",
   "settingsCycleTrackingRowSubHealth": "Добавляет цикл в раздел «Здоровье». Если выключить, раздел скроется, а всё записанное сохранится",
-  "sleepTabPlanTitle": "Ваш план сна",
   "sleepTabMoreTitle": "Будильник и биологические часы",
   "healthWellbeingTitle": "Настроение, привычки и лекарства",
   "activityStepsFoodTitle": "Шаги и питание",
@@ -9285,7 +9196,6 @@
   "settingsFoodCsvBadColumns": "В этом CSV нужны столбец с датой (например, Date) и столбец с названием еды (например, Name, Food или Food Name), разделённые запятыми.",
   "settingsFoodCsvTooBig": "Этот файл слишком большой для импорта (не более 8 МБ).",
   "homeRingRestingHr": "Пульс покоя",
-  "sleepDetailAskUsualDuration": "Вы проспали столько же, сколько обычно?",
   "workoutNoZonesTitle": "Пока нет минут в зонах",
   "workoutNoZonesBody": "Носите браслет во время бодрствования, и здесь появятся минуты в каждой зоне пульса, по столбцу на день.",
   "workoutZonesByDayTitle": "Минуты в зонах по дням",
@@ -10346,7 +10256,6 @@
   "activitySetupCalorieEstimateWeight": "Около {est} ккал за {minutes} мин при вашем весе",
   "@activitySetupCalorieEstimateWeight": {"placeholders": {"est": {"type": "int"}, "minutes": {"type": "int"}}},
   "sleepDetailWindowEstimatedHr": "Время сна оценено по пульсу",
-  "sleepDetailWindowDetected": "Время сна определено автоматически",
   "sleepDetailWindowBestGuess": "Это приблизительная оценка. Проверьте.",
   "sleepDetailRecorded": "Записано",
   "sleepDetailRecordedExplain": "Записано {watched} из {inBed} в постели. Проценты считаются от записанного времени.",
@@ -10355,8 +10264,6 @@
   "sleepDetailNoNightDataBody": "За ночь записано слишком мало данных пульса или дыхания, чтобы построить график.",
   "sleepDetailCycleCount": "{n, plural, one{{n} цикл.} few{{n} цикла.} many{{n} циклов.} other{{n} цикла.}}",
   "@sleepDetailCycleCount": {"placeholders": {"n": {"type": "int"}}},
-  "sleepDetailCycleCountAvg": "{n, plural, one{{n} цикл, в среднем {avg}.} few{{n} цикла, в среднем {avg}.} many{{n} циклов, в среднем {avg}.} other{{n} цикла, в среднем {avg}.}}",
-  "@sleepDetailCycleCountAvg": {"placeholders": {"n": {"type": "int"}, "avg": {"type": "String"}}},
   "sleepDetailNoLongWakeups": "Пробуждений длительностью 5 минут и более не было.",
   "sleepDetailLongWakeups": "{n, plural, one{Не менее {n} пробуждения длительностью 5 минут и более.} few{Не менее {n} пробуждений длительностью 5 минут и более.} many{Не менее {n} пробуждений длительностью 5 минут и более.} other{Не менее {n} пробуждения длительностью 5 минут и более.}}",
   "@sleepDetailLongWakeups": {"placeholders": {"n": {"type": "int"}}},
@@ -10714,7 +10621,6 @@
   "logEnterYourself": "Или введите сами",
   "toolBreathe": "Дыхание",
   "spottedTitle": "Замечено браслетом",
-  "sleepTurnInBy": "Лечь до",
   "askCoachSleep": "Как прошла ночь по сравнению с обычными?",
   "askCoachSleepDay": "Каким был мой сон {day} по сравнению с обычным?",
   "@askCoachSleepDay": {"placeholders": {"day": {"type": "String"}}},
@@ -10753,6 +10659,52 @@
     }
   },
   "homeOptionalToday": "Сегодня по желанию",
+  "sleepDetailPctOfNeed": "{pct}% от нужных вам {need}",
+  "@sleepDetailPctOfNeed": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailTimeInBed": "{time} в кровати",
+  "@sleepDetailTimeInBed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailNightCycles": "{n, plural, one{{n} цикл} few{{n} цикла} many{{n} циклов} other{{n} цикла}}",
+  "@sleepDetailNightCycles": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDetailNightWakeups": "{n, plural, one{{n} пробуждение от 5 мин} few{{n} пробуждения от 5 мин} many{{n} пробуждений от 5 мин} other{{n} пробуждения от 5 мин}}",
+  "@sleepDetailNightWakeups": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepDetailNightNoWakeups": "нет пробуждений от 5 мин",
+  "sleepDetailNightLongest": "самый длинный отрезок {longest}",
+  "@sleepDetailNightLongest": {
+    "placeholders": {
+      "longest": {
+        "type": "String"
+      }
+    }
+  },
+  "planBedBy": "Лечь до",
+  "planSleepNeed": "Нужно сна",
   "wrapTitle": "Твой {year}",
   "@wrapTitle": {"placeholders": {"year": {"type": "String"}}},
   "wrapBody": "Посмотри, что было у тебя в {year}.",
@@ -10997,5 +10949,21 @@
   "wrapCountIn": "{kind, select, run{{n, plural, one{пробежка\nза {span}} few{пробежки\nза {span}} many{пробежек\nза {span}} other{пробежки\nза {span}}}} ride{{n, plural, one{велопоездка\nза {span}} few{велопоездки\nза {span}} many{велопоездок\nза {span}} other{велопоездки\nза {span}}}} swim{{n, plural, one{заплыв\nза {span}} few{заплыва\nза {span}} many{заплывов\nза {span}} other{заплыва\nза {span}}}} walk{{n, plural, one{прогулка\nза {span}} few{прогулки\nза {span}} many{прогулок\nза {span}} other{прогулки\nза {span}}}} dog{{n, plural, one{прогулка с собакой\nза {span}} few{прогулки с собакой\nза {span}} many{прогулок с собакой\nза {span}} other{прогулки с собакой\nза {span}}}} other{{n, plural, one{тренировка\nза {span}} few{тренировки\nза {span}} many{тренировок\nза {span}} other{тренировки\nза {span}}}}}",
   "@wrapCountIn": {"placeholders": {"kind": {"type": "String"}, "n": {"type": "int"}, "span": {"type": "String"}}},
   "wrapYearHead": "{x}, {year}",
-  "@wrapYearHead": {"placeholders": {"x": {"type": "String"}, "year": {"type": "String"}}}
+  "@wrapYearHead": {"placeholders": {"x": {"type": "String"}, "year": {"type": "String"}}},
+  "infoAbout": "Справка: {title}",
+  "@infoAbout": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepDetailBarExplainNights": "Полоса охватывает среднюю половину по {n} ночам.",
+  "@sleepDetailBarExplainNights": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

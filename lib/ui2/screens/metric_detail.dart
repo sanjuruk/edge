@@ -33,7 +33,7 @@ import 'detail_load.dart';
 import 'home_screen.dart';
 import 'investigate.dart';
 import 'journal_compose.dart' show OsTextField;
-import '../profile/profile.dart' show ProfileButton;
+import '../profile/profile.dart' show ProfileButton, SetRow;
 import '../profile/devices.dart'
     show
         DeviceFilter,
@@ -2429,29 +2429,8 @@ List<Widget> dayNavRow(
 /// card, and a metric screen that grows a second loud card stops having a
 /// headline.
 Widget detailLinkRow(BuildContext c, IconData icon, String title, String sub,
-    VoidCallback onTap) {
-  final p = P.of(c);
-  return Pressable(
-    onTap: onTap,
-    semanticLabel: '$title: $sub',
-    child: Container(
-      padding: const EdgeInsets.all(S.x4),
-      decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
-      child: Row(children: [
-        Icon(icon, size: 17, color: p.ink3),
-        const SizedBox(width: S.x3),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title,
-                style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600)),
-            Text(sub, style: F.over.copyWith(color: p.ink3)),
-          ]),
-        ),
-        Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
-      ]),
-    ),
-  );
-}
+        VoidCallback onTap) =>
+    RowGroup([SetRow(icon, title, sub: sub, onTap: onTap)]);
 
 /// The door into density 3 — the screen the user sees as "Nerd stats". Kept
 /// deliberately plain: it is a workbench entrance, not a feature, and it now
@@ -2460,16 +2439,16 @@ Widget detailLinkRow(BuildContext c, IconData icon, String title, String sub,
 ///
 /// The identifier stays `investigateRow` to match `investigate.dart` and the
 /// `investigate_row` gallery key; only the string changed.
-Widget investigateRow(BuildContext c, VoidCallback onTap) => detailLinkRow(
-    c,
+Widget investigateRow(BuildContext c, VoidCallback onTap) =>
+    RowGroup([nerdStatsRow(c, onTap)]);
+
+/// [investigateRow] without its card, for a [RowGroup] of several doors.
+Widget nerdStatsRow(BuildContext c, VoidCallback onTap) => SetRow(
     LucideIcons.cpu,
     AppLocalizations.of(c)?.metricDetailNerdStatsTitle ?? 'Nerd stats',
-    // One line at 1x. A subtitle that wraps makes this row taller than every
-    // other `detailLinkRow` in the app, which is a layout change dressed up as
-    // a copy change — keep it at or under the old string's length.
-    AppLocalizations.of(c)?.metricDetailNerdStatsSub ??
+    sub: AppLocalizations.of(c)?.metricDetailNerdStatsSub ??
         'The figures behind the picture',
-    onTap);
+    onTap: onTap);
 
 /// A two-column legend. Used by the hypnogram and the overnight stack.
 class Legend extends StatelessWidget {
