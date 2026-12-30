@@ -437,11 +437,15 @@ class CoachFigure extends StatelessWidget {
                   painter: Ring(frac, p.on(C.blue), p.track,
                       stroke: 8, background: p.card),
                 ),
-                Text(
-                  v == v.roundToDouble()
-                      ? v.round().toString()
-                      : v.toStringAsFixed(1),
-                  style: F.n24.copyWith(color: p.ink),
+                RingFigure(
+                  size: 84,
+                  stroke: 8,
+                  child: Text(
+                    v == v.roundToDouble()
+                        ? v.round().toString()
+                        : v.toStringAsFixed(1),
+                    style: F.n24.copyWith(color: p.ink),
+                  ),
                 ),
               ],
             ),
