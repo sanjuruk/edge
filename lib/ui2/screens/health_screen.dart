@@ -726,7 +726,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         builder: (c, _) => ListView(padding: pad, children: [
       ScreenTitle(l?.healthTitle ?? 'Health',
           trailing: const ProfileAvatar(accent: C.domHealth)),
-      SubTabs(_tabsOf(l), _tab, _select, color: C.blue),
+      SubTabs(_tabsOf(l), _tab, _select),
       const SizedBox(height: S.x5),
       switch (_tab) {
         1 => _explore(c, d),

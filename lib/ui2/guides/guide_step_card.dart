@@ -125,7 +125,7 @@ class _GuideStepCardState extends State<GuideStepCard> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         child: Align(widthFactor: 1, heightFactor: 1,
-          child: Text(text, style: F.cap.copyWith(color: p.on(C.blue)))),
+          child: Text(text, style: F.cap.copyWith(color: p.tint))),
       ),
     );
     final model = widget.model;

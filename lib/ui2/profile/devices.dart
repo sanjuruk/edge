@@ -265,7 +265,6 @@ class DeviceFilter extends StatelessWidget {
         labels,
         index < 0 ? 0 : index,
         (i) => onSelect(i == 0 ? null : options[i - 1].deviceId),
-        color: color,
         disabled: disabled,
       ),
       // THE REASON, for the selected pill and for any disabled one. Never an
@@ -524,7 +523,7 @@ class _SignalPriorityScreenState extends State<SignalPriorityScreen> {
                     child: Text(
                       l?.devicesResetToDefault ??
                           'Back to the default order',
-                      style: F.cap.copyWith(color: p.on(C.blue)),
+                      style: F.cap.copyWith(color: p.tint),
                     ),
                   ),
                 ),
@@ -3164,7 +3163,7 @@ Future<int?> _pickWearing(BuildContext c, int current) async {
                       sub: sub,
                       chevron: false,
                       trailing: code == current
-                          ? Icon(LucideIcons.check, size: 18, color: p.on(C.teal))
+                          ? Icon(LucideIcons.check, size: 18, color: p.tint)
                           : null),
                 ),
               ),

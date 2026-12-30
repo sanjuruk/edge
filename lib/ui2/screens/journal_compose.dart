@@ -503,21 +503,13 @@ class _JournalComposeState extends State<_JournalEditor> {
                                 ..._loadedTags,
                                 ..._tags,
                               })
-                                Semantics(
-                                  selected: _tags.contains(t),
-                                  child: Pressable(
-                                    onTap: () => setState(
-                                      () => _tags.contains(t)
-                                          ? _tags.remove(t)
-                                          : _tags.add(t),
-                                    ),
-                                    child: Pill(
-                                      journalTagText(c, t),
-                                      _tags.contains(t) ? C.domMind : C.n400,
-                                      icon: _tags.contains(t)
-                                          ? LucideIcons.check
-                                          : null,
-                                    ),
+                                PickPill(
+                                  journalTagText(c, t),
+                                  picked: _tags.contains(t),
+                                  onTap: () => setState(
+                                    () => _tags.contains(t)
+                                        ? _tags.remove(t)
+                                        : _tags.add(t),
                                   ),
                                 ),
                             ],
@@ -737,7 +729,7 @@ class FieldStepper extends StatelessWidget {
                               'Add the time of the last one')
                           : (l?.journalComposeLastAt(formatMinuteOfDay(atMin!)) ??
                               'Last at ${formatMinuteOfDay(atMin!)}'),
-                      style: F.over.copyWith(color: p.on(C.blue)),
+                      style: F.over.copyWith(color: p.tint),
                     ),
                   ),
               ],
@@ -990,7 +982,7 @@ class _WeightRow extends StatelessWidget {
             ),
             child: Text(
               l?.journalComposeSeeTheTrend ?? 'See the trend',
-              style: F.over.copyWith(color: p.on(C.blue)),
+              style: F.over.copyWith(color: p.tint),
             ),
           ),
         ],

@@ -858,8 +858,7 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     final note = _lockedNote(c, d);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SubTabs(_labelsOf(c).sublist(0, n), _range.clamp(0, n - 1),
-          (i) => setState(() => (_range = i, _pick.value = null, _device = null)),
-          color: color),
+          (i) => setState(() => (_range = i, _pick.value = null, _device = null))),
       if (note != null) ...[
         const SizedBox(height: S.x2),
         Text(note, style: F.over.copyWith(color: p.ink3)),

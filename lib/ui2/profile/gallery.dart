@@ -397,6 +397,12 @@ Map<String, Widget> componentCases() => {
         Pill('Estimated', C.yellow, icon: LucideIcons.circleDashed),
         Pill('Relative', C.purple),
       ]),
+      'pick_pill': Wrap(spacing: S.x2, runSpacing: S.x2, children: [
+        PickPill('Sleep', picked: true, onTap: () {}),
+        PickPill('Workout', picked: false, onTap: () {}),
+      ]),
+      'weekday_row': WeekdayRow(
+          picked: const {1, 2, 3, 4, 5}, color: C.green, onTap: (_) {}),
       'big_button': const Column(children: [
         BigButton('Start workout',
             icon: LucideIcons.play, onTap: _noop),
@@ -404,8 +410,7 @@ Map<String, Widget> componentCases() => {
         BigButton('Not now', soft: true, onTap: _noop),
       ]),
       'sub_tabs': SubTabs(
-          const ['Today', 'Sleep', 'Recovery', 'Strain'], 1, (_) {},
-          color: C.domHealth),
+          const ['Today', 'Sleep', 'Recovery', 'Strain'], 1, (_) {}),
       // The three states a metric screen's per-device filter draws: a
       // selectable pill with real coverage, a selectable pill with no data in
       // the visible range, and a non-selectable pill with a physical reason —
@@ -1708,8 +1713,7 @@ Map<String, Widget> _stateCases() => {
       'big_button_no_icon': const BigButton('Save the night',
           onTap: _noop),
       'sub_tabs_five': SubTabs(
-          const ['Today', '7 days', '30 days', '6 months', 'Year'], 0, (_) {},
-          color: C.domHealth),
+          const ['Today', '7 days', '30 days', '6 months', 'Year'], 0, (_) {}),
       'nav_bar_no_sub': const NavBar('Component gallery'),
       // The oldest day on disk — back is dead, forward is live.
       'day_nav_oldest': DayNav(
@@ -2886,16 +2890,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
             padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x3),
             child: Column(children: [
               SubTabs(const ['Flows', 'Components'], _mode,
-                  (i) => setState(() => _mode = i),
-                  color: C.domMove),
+                  (i) => setState(() => _mode = i)),
               const SizedBox(height: S.x2),
               SubTabs(const ['1.0×', '1.4×', '2.0×', '3.1×'], _scale,
-                  (i) => setState(() => _scale = i),
-                  color: C.domHealth),
+                  (i) => setState(() => _scale = i)),
               const SizedBox(height: S.x2),
               SubTabs(const ['System', 'Light', 'Dark'], _theme,
-                  (i) => setState(() => _theme = i),
-                  color: C.domHealth),
+                  (i) => setState(() => _theme = i)),
             ]),
           ),
           // The controls stay at the app's own scale and theme; only what is

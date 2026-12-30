@@ -391,7 +391,7 @@ class PairingView extends StatelessWidget {
               const SizedBox(height: S.x3),
               Text(blocked!.fix!,
                   style: F.body.copyWith(
-                      color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                      color: p.tint, fontWeight: FontWeight.w600)),
             ],
             if (busy) ...[
               const SizedBox(height: S.x8),

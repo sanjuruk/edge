@@ -560,7 +560,7 @@ class _IconChoice extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: R.rMd,
           border: Border.all(
-              color: selected ? p.on(C.indigo) : p.line, width: selected ? 2 : 1),
+              color: selected ? p.tint : p.line, width: selected ? 2 : 1),
         ),
         child: ClipRRect(
           borderRadius: R.rSm,

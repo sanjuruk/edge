@@ -904,17 +904,11 @@ class _RoughNightCardState extends State<RoughNightCard> {
       runSpacing: S.x2,
       children: [
         for (final t in n.ask)
-          Semantics(
-            selected: _picked.contains(t),
-            child: Pressable(
-              onTap: () => setState(
-                () => _picked.contains(t) ? _picked.remove(t) : _picked.add(t),
-              ),
-              child: Pill(
-                journalTagText(c, t),
-                _picked.contains(t) ? C.domMind : C.n400,
-                icon: _picked.contains(t) ? LucideIcons.check : null,
-              ),
+          PickPill(
+            journalTagText(c, t),
+            picked: _picked.contains(t),
+            onTap: () => setState(
+              () => _picked.contains(t) ? _picked.remove(t) : _picked.add(t),
             ),
           ),
         ],

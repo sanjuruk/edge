@@ -280,8 +280,10 @@ seven is kept. No other metric, card or screen gets a streak.
 ### Chrome
 
 ```dart
-SubTabs(List<String> items, int index, ValueChanged<int> onTap,
-        {Color color = C.green})
+SubTabs(List<String> items, int index, ValueChanged<int> onTap)
+PickPill(String text, {required bool picked, required VoidCallback onTap})
+WeekdayRow({required Set<int> picked, required Color color,
+            required ValueChanged<int> onTap})
 ScreenTitle(String title, {Widget? trailing})
 Pill(String text, Color color, {IconData? icon})
 BigButton(String label, {IconData? icon, bool soft = false,

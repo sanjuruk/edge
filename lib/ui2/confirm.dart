@@ -46,7 +46,7 @@ Future<bool> askFirst(
       ),
   ];
   final yesStyle = F.body.copyWith(
-      color: destructive ? p.on(C.red) : p.on(C.blue), fontWeight: FontWeight.w600);
+      color: destructive ? p.on(C.red) : p.tint, fontWeight: FontWeight.w600);
   final noStyle = F.body.copyWith(color: p.ink2);
   final ok = await showAdaptiveDialog<bool>(
     context: c,
@@ -199,7 +199,7 @@ Future<T?> _pickSheet<T>(
               onPressed: () => Navigator.of(s).pop(value()),
               child: Text(l?.actionDone ?? 'Done',
                   style: F.body
-                      .copyWith(color: p.on(C.blue), fontWeight: FontWeight.w600)),
+                      .copyWith(color: p.tint, fontWeight: FontWeight.w600)),
             ),
           ]),
           child(s),

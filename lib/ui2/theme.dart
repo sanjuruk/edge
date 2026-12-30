@@ -120,7 +120,7 @@ class C {
   static const domHealth = blue;
   static const domFood = orange;
   static const domMove = purple;
-  static const domMind = teal;
+  static const domMind = green;
 
   /// Every accent the contrast test sweeps. Adding a colour above without
   /// adding it here means it ships unverified.
@@ -180,7 +180,13 @@ class P {
   /// solving against, and five of six accents measured 4.30–4.49 there. The
   /// solver only ever nudges toward the page ink, so clearing the second
   /// surface cannot un-clear the first.
-  Color on(Color accent) {
+  ///
+  /// Green is the ink of the green [glass] buttons, so a link, a picked choice
+  /// and the button under it are one green. [mark] keeps the raw one for rings.
+  Color on(Color accent) =>
+      accent == C.green ? glass(accent).ink : _on(accent);
+
+  Color _on(Color accent) {
     final toward = dark ? ink : C.n900;
     final flat = _solve(accent, toward, card2, dark);
     return _solve(flat, toward, Color.alphaBlend(wash(accent), card2), dark);
@@ -189,11 +195,20 @@ class P {
   /// [accent] as a ring arc, never text: the dark theme's colour in both
   /// themes. On a white card it can fall below 3:1, so the number under the
   /// ring carries the reading.
-  Color mark(Color accent) => const P(true).on(accent);
+  Color mark(Color accent) => const P(true)._on(accent);
+
+  /// Text and marks you can press, and the choice that is picked. One color
+  /// for all of them, so the others stay free to mean data.
+  Color get tint => on(C.green);
 
   /// [accent] rendered as a FILLED surface under [inkOnFill], darkened until
   /// white text on it clears [_aa]. Buttons, chips, CTA badges.
   Color fill(Color accent) => _solve(accent, const Color(0xFF000000), C.white, false);
+
+  /// The track of a switch that is on. The thumb's place says it too, so this
+  /// needs no text contrast and can stay as light as the buttons.
+  Color get switchOn =>
+      Color.alphaBlend(C.green.withValues(alpha: .8), card);
 
   /// A tinted wash of [accent] — the InsightCard / Pill / active-tab
   /// background. Never carries text of its own colour; pair it with [on].
@@ -220,6 +235,30 @@ class P {
       ink: _solve(label ?? accent, dark ? ink : C.n900, fill[dark ? 0 : 1], dark),
     );
   }
+
+  /// The picked one of several choices: [accent]'s glass, flat. Text on it is
+  /// `glass(accent).ink`.
+  BoxDecoration picked(Color accent, {BorderRadius radius = R.rPill}) {
+    final g = glass(accent);
+    return BoxDecoration(
+      color: g.fill[1],
+      borderRadius: radius,
+      border: Border.all(color: g.rim),
+    );
+  }
+
+  /// One of several choices: [picked] in the buttons' green, or plain. The
+  /// clear border keeps both the same size.
+  BoxDecoration choice(bool on, {BorderRadius radius = R.rPill}) => on
+      ? picked(C.green, radius: radius)
+      : BoxDecoration(
+          color: card2,
+          borderRadius: radius,
+          border: Border.all(color: Colors.transparent));
+
+  /// The text on a [choice].
+  Color choiceInk(bool on, {Color? off}) =>
+      on ? glass(C.green).ink : off ?? ink2;
 
   /// [glass] waiting for something: the same hue without the sheen or the lift,
   /// so it is plainly there and plainly not ready.
@@ -825,18 +864,43 @@ class _ReducedMotionScopeState extends State<ReducedMotionScope>
 
 ThemeData buildTheme(Brightness b) {
   final p = P(b == Brightness.dark);
-  final primary = p.fill(C.blue);
+  final primary = p.fill(C.green);
   return ThemeData(
     brightness: b,
     scaffoldBackgroundColor: p.bg,
-    colorScheme:
-        ColorScheme.fromSeed(seedColor: C.green, brightness: b, surface: p.card),
+    // Without [primary] the seed makes an olive one, seen in field underlines,
+    // dialog buttons and today in a calendar.
+    colorScheme: ColorScheme.fromSeed(
+        seedColor: C.green,
+        brightness: b,
+        surface: p.card,
+        primary: primary,
+        onPrimary: p.inkOnFill,
+        // The message bar at the bottom, olive from the seed too.
+        inverseSurface: P(!p.dark).card,
+        onInverseSurface: P(!p.dark).ink,
+        inversePrimary: P(!p.dark).tint),
     fontFamily: 'Manrope',
     splashFactory: NoSplash.splashFactory,
     highlightColor: const Color(0x00000000),
     // A field's error or hint wraps at large text instead of being cut off.
     inputDecorationTheme: const InputDecorationThemeData(
         errorMaxLines: 4, helperMaxLines: 4),
+    // Text on the page, so the tint solved for text: [primary] is solved as a
+    // fill and is too dim to read on a dark page.
+    textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+            foregroundColor: p.tint, disabledForegroundColor: p.ink3)),
+    // Both phones' switches in the app's green; iPhone's own is brighter.
+    adaptations: [_SwitchGreen(p)],
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateColor.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? p.inkOnFill : p.ink3),
+      trackColor: WidgetStateColor.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? p.switchOn : p.track),
+      trackOutlineColor: WidgetStateColor.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? p.switchOn : p.ink3),
+    ),
     timePickerTheme: TimePickerThemeData(
       backgroundColor: p.card,
       shape: const RoundedRectangleBorder(borderRadius: R.rXl),
@@ -845,20 +909,20 @@ ThemeData buildTheme(Brightness b) {
       dialTextColor: WidgetStateColor.resolveWith((states) =>
           states.contains(WidgetState.selected) ? p.inkOnFill : p.ink),
       hourMinuteColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.wash(C.blue) : p.card2),
+          states.contains(WidgetState.selected) ? p.wash(C.green) : p.card2),
       hourMinuteTextColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.on(C.blue) : p.ink),
+          states.contains(WidgetState.selected) ? p.tint : p.ink),
       hourMinuteShape: const RoundedRectangleBorder(borderRadius: R.rMd),
       dayPeriodColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.wash(C.blue) : p.card2),
+          states.contains(WidgetState.selected) ? p.wash(C.green) : p.card2),
       dayPeriodTextColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.on(C.blue) : p.ink2),
+          states.contains(WidgetState.selected) ? p.tint : p.ink2),
       dayPeriodBorderSide: BorderSide(color: p.line),
       dayPeriodShape: const RoundedRectangleBorder(borderRadius: R.rMd),
       entryModeIconColor: p.ink2,
       helpTextStyle: F.over.copyWith(color: p.ink3),
       cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.ink2),
-      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.on(C.blue)),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.tint),
     ),
     datePickerTheme: DatePickerThemeData(
       backgroundColor: p.card,
@@ -875,11 +939,18 @@ ThemeData buildTheme(Brightness b) {
       dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>((states) =>
           states.contains(WidgetState.selected) ? primary : null),
       todayForegroundColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.inkOnFill : p.on(C.blue)),
-      todayBorder: BorderSide(color: p.on(C.blue)),
+          states.contains(WidgetState.selected) ? p.inkOnFill : p.tint),
+      todayBorder: BorderSide(color: p.tint),
       cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.ink2),
-      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.on(C.blue)),
+      confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.tint),
     ),
+    // The seeded scheme's handle is a dark olive bar on every sheet.
+    // The ground is set here and not where a sheet opens, so an open sheet
+    // follows the phone from light to dark.
+    bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.card,
+        dragHandleColor: p.ink3.withValues(alpha: .45),
+        dragHandleSize: const Size(36, 5)),
     pageTransitionsTheme: PageTransitionsTheme(builders: {
       for (final e in const PageTransitionsTheme().builders.entries)
         e.key: _Gated(e.value),
@@ -893,3 +964,20 @@ bool onApple(BuildContext c) => switch (Theme.of(c).platform) {
       TargetPlatform.iOS || TargetPlatform.macOS => true,
       _ => false,
     };
+
+/// iPhone's switch ignores [SwitchThemeData] unless an adaptation hands it one.
+class _SwitchGreen extends Adaptation<SwitchThemeData> {
+  final P p;
+  const _SwitchGreen(this.p);
+
+  @override
+  SwitchThemeData adapt(ThemeData theme, SwitchThemeData defaultValue) =>
+      switch (theme.platform) {
+        TargetPlatform.iOS || TargetPlatform.macOS => SwitchThemeData(
+            trackColor: WidgetStateProperty.resolveWith((states) =>
+                states.contains(WidgetState.selected)
+                    ? p.switchOn
+                    : null)),
+        _ => defaultValue,
+      };
+}

@@ -419,7 +419,6 @@ class _AthleteShareScreenState extends State<AthleteShareScreen> {
                     [for (final f in PosterFormat.values) posterFormatLabel(c, f)],
                     PosterFormat.values.indexOf(_format),
                     (i) => setState(() => _format = PosterFormat.values[i]),
-                    color: core,
                   ),
                   const SizedBox(height: S.x6),
                   BigButton(
