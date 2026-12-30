@@ -421,6 +421,60 @@ void main() {
       }
     });
 
+    // The main and Sleep widgets' ring, as Today draws it: against the need.
+    test('the main sleep ring carries its stages, against the need', () async {
+      await WidgetService.push(
+          TodayData.fromJson({
+            'sleep': {'duration_min': 450, 'need_min': 500},
+          }),
+          sleepStages: const SleepStageMin(deep: 90, rem: 90, light: 270, awake: 30),
+          sleepNights: avgNights);
+      final arcs = (written['ring_sleep_stages'] as String).split(';');
+      final cols = Hypnogram.cols(const P(false));
+      const order = [
+        (SleepStage.deep, 90),
+        (SleepStage.light, 270),
+        (SleepStage.rem, 90),
+        (SleepStage.awake, 30),
+      ];
+      expect(arcs, hasLength(4));
+      for (final (i, (stage, min)) in order.indexed) {
+        final f = arcs[i].split(',');
+        expect(int.parse(f[0]), cols[stage]!.toARGB32(), reason: '$stage');
+        // Its share of the night, over the 450 of 500 the ring sweeps.
+        expect(double.parse(f[2]), closeTo(min / 480 * 450 / 500, 1e-3),
+            reason: '$stage');
+      }
+    });
+
+    test('an awake end too short to read takes the REM colour, as Today does',
+        () async {
+      await WidgetService.push(
+          TodayData.fromJson({
+            'sleep': {'duration_min': 450, 'need_min': 500},
+          }),
+          sleepStages: const SleepStageMin(deep: 90, rem: 90, light: 270, awake: 5),
+          sleepNights: avgNights);
+      final arcs = (written['ring_sleep_stages'] as String).split(';');
+      expect(arcs, hasLength(4));
+      expect(arcs[3].split(',')[0], arcs[2].split(',')[0]);
+    });
+
+    test('no need or no stages: the main sleep ring stays one colour',
+        () async {
+      await WidgetService.push(
+          TodayData.fromJson({
+            'sleep': {'duration_min': 450},
+          }),
+          sleepStages: const SleepStageMin(deep: 90, rem: 90, light: 270, awake: 30));
+      expect(written['ring_sleep_stages'], '');
+      await WidgetService.push(
+          TodayData.fromJson({
+            'sleep': {'duration_min': 450, 'need_min': 500},
+          }));
+      expect(written['ring_sleep_stages'], '');
+    });
+
     test('no stage split: no arcs, the plain arc against your average',
         () async {
       await WidgetService.push(
