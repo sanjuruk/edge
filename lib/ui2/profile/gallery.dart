@@ -52,6 +52,7 @@ import '../../models/activity_suggestion.dart';
 import '../screens/detected_activities.dart';
 import '../screens/log_sheet.dart' show LogSheet;
 import '../screens/against_usual.dart';
+import '../screens/band_battery.dart';
 import '../guides/help_entry.dart';
 import '../pairing/pair_help.dart';
 import '../screens/slot_scrub.dart';
@@ -443,6 +444,7 @@ Map<String, Widget> componentCases() => {
         onSelect: (_) {},
       ),
       'nav_bar': const NavBar('Last night', sub: 'MON 14 AUG'),
+      'band_battery': const BandBattery((62, false)),
       // The way into Profile from every tab's header. No AppState here, so
       // it draws the plain glyph rather than an initial.
       'profile_avatar': const ProfileButton(),

@@ -3,10 +3,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/ui2/screens/band_battery.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
-import 'package:provider/provider.dart';
 
 void main() {
   for (final dark in [false, true]) {
@@ -24,19 +22,11 @@ void main() {
     });
   }
 
-  Future<Size> show(WidgetTester t, double? pct, {bool? charging = false}) async {
-    final app = AppState.forTesting();
-    addTearDown(app.dispose);
-    app.device
-      ..batteryPct = pct
-      ..charging = charging;
-    await t.pumpWidget(ChangeNotifierProvider<AppState>.value(
+  Future<Size> show(WidgetTester t, (double, bool)? battery) async {
+    await t.pumpWidget(MaterialApp(
       key: UniqueKey(),
-      value: app,
-      child: MaterialApp(
-        theme: buildTheme(Brightness.light),
-        home: const Scaffold(body: Align(child: BandBattery())),
-      ),
+      theme: buildTheme(Brightness.light),
+      home: Scaffold(body: Align(child: BandBattery(battery))),
     ));
     return t.getSize(find.byType(BandBattery));
   }
@@ -44,19 +34,42 @@ void main() {
   testWidgets('the percent is said, and red only when it is low', (t) async {
     Color? ink(String text) => t.widget<Text>(find.text(text)).style!.color;
     const p = P(false);
-    await show(t, 78);
+    await show(t, (78, false));
     expect(find.bySemanticsLabel('Battery 78%'), findsOneWidget);
     expect(ink('78%'), p.ink3);
-    await show(t, 9);
+    await show(t, (9, false));
     expect(find.bySemanticsLabel('Battery 9%'), findsOneWidget);
     expect(ink('9%'), p.on(C.red));
-    await show(t, 9, charging: true);
+    await show(t, (9, true));
     expect(ink('9%'), p.ink3);
   });
 
+  testWidgets('a new level runs there, or is there at once without motion', (t) async {
+    Future<void> at(double pct, bool still) => t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: still),
+            child: Scaffold(body: BandBattery((pct, false))),
+          ),
+        ));
+    for (final still in [false, true]) {
+      await at(80, still);
+      await t.pumpAndSettle();
+      await at(20, still);
+      await t.pump(const Duration(milliseconds: 16));
+      await t.pump(const Duration(milliseconds: 16));
+      final dynamic drawn = t
+          .widget<CustomPaint>(find.descendant(
+              of: find.byType(BandBattery), matching: find.byType(CustomPaint)))
+          .painter;
+      expect(drawn.level == .2, still, reason: '${drawn.level}');
+      await t.pumpAndSettle();
+    }
+  });
+
   testWidgets('no reading keeps the line and says nothing', (t) async {
-    final read = await show(t, 78);
-    final none = await show(t, null, charging: null);
+    final read = await show(t, (78, false));
+    final none = await show(t, null);
     expect(find.textContaining('%'), findsNothing);
     expect(none.height, read.height);
   });

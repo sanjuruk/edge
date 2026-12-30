@@ -6,7 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../ui2.dart';
-import 'home_screen.dart' show deviceBatteryOf, lowBattery;
+import 'home_screen.dart' show lowBattery;
 
 /// The rings' own colors: the Recovery ring's green and the lime it starts at,
 /// then gold, orange and red. Red from [NotificationPrefs.batteryPctDefault]
@@ -31,13 +31,15 @@ Color batteryColor(P p, double pct) {
 }
 
 class BandBattery extends StatelessWidget {
-  const BandBattery({super.key});
+  /// The percent, and whether it is charging. Null while the band has not said.
+  final (double, bool)? battery;
+  const BandBattery(this.battery, {super.key});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final style = F.cap.copyWith(color: p.ink3);
-    final battery = deviceBatteryOf(c);
+    final battery = this.battery;
     // Its line is kept while the band has not said, so nothing below moves.
     if (battery == null) return ExcludeSemantics(child: Text(' ', style: style));
     final (pct, charging) = battery;
@@ -47,7 +49,7 @@ class BandBattery extends StatelessWidget {
       excludeSemantics: true,
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: pct.clamp(0, 100)),
-        duration: motion(c, const Duration(milliseconds: 600)),
+        duration: motion(c, Motion.reveal),
         curve: Curves.easeOut,
         builder: (_, level, _) => Row(mainAxisSize: MainAxisSize.min, children: [
           CustomPaint(

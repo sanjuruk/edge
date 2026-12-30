@@ -519,7 +519,7 @@ class _HeaderStatus extends StatelessWidget {
           _running(c, running, style),
         ]),
       const SizedBox(height: 3),
-      const BandBattery(),
+      BandBattery(deviceBatteryOf(c)),
     ]);
   }
 
