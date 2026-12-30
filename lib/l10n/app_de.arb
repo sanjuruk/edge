@@ -4714,7 +4714,7 @@
   "strengthProgressSpacing": "Ein Platz pro Einheit in gleichem Abstand, egal wie viele Tage dazwischen liegen.",
   "streakTitle": "Serie",
   "streakUnit": "{n, plural, one{Tag in Serie} other{Tage in Serie}}",
-  "streakDays": "{n, plural, one{{n} Trainingstag} other{{n} Trainingstage}} in Serie",
+  "streakDays": "{n, plural, one{{n} Tag} other{{n} Tage}} in Serie",
   "streakNone": "Starte deine erste Serie",
   "streakAgain": "Starte eine neue Serie",
   "streakNoneSub": "Trainiere heute. Nach {days} Tagen bekommst du {tier}.",
