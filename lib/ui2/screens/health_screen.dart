@@ -873,7 +873,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         // A failed read has its own card, with its own retry.
         failed: false,
         showBack: _vDay != null,
-        accent: C.domHealth,
+        // The same button as on Today, so the same green.
+        accent: C.domHome,
         backLabel: l?.homeBackToToday ?? 'Back to today',
         onBack: () => _goVitalsDay(today),
         onRetry: () {},

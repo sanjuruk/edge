@@ -192,7 +192,7 @@ class _Tile extends StatelessWidget {
       child: Pressable(
         semanticLabel: waiting.isEmpty ? label : '$label. $waiting',
         onTap: () => Navigator.of(c).pop(onTap),
-        child: Padding(
+        child: ExcludeSemantics(child: Padding(
           padding: const EdgeInsets.all(S.x3),
           child: Row(children: [
           Icon(icon, size: 20, color: p.on(color)),
@@ -204,7 +204,7 @@ class _Tile extends StatelessWidget {
           ),
           if (waiting.isNotEmpty) const ReviewDot(),
         ]),
-        ),
+        )),
       ),
     );
   }
