@@ -3062,8 +3062,8 @@ class ScreenTitle extends StatelessWidget {
 ///
 /// [still] is for a title that changes on screen, such as a greeting with a
 /// name that gives way to a past day: the header keeps one height whatever it
-/// says, so nothing under it moves. A long title gets smaller, down to
-/// [F.head]; past that it is [short]. Large text holds two lines for it.
+/// says, so nothing under it moves. A title too long for the line gives way to
+/// the first of [shorts] that fits. Large text holds two lines for it.
 class TabHeader extends StatelessWidget {
   final String title;
   final Widget actions;
@@ -3075,8 +3075,8 @@ class TabHeader extends StatelessWidget {
   final Widget? status;
   final bool still;
 
-  /// [title] without the part it can do without.
-  final String? short;
+  /// [title] in fewer words, longest first.
+  final List<String> shorts;
   const TabHeader(this.title,
       {super.key,
       required this.actions,
@@ -3085,27 +3085,24 @@ class TabHeader extends StatelessWidget {
       this.tapLabel,
       this.status,
       this.still = false,
-      this.short});
+      this.shorts = const []});
 
-  /// The title in [lines] of [width]: whole if it can be at [F.head] or above,
-  /// else [short]. One line shrinks to fit; two step down with no word broken.
+  /// The title in [lines] of [width]: whole if it fits, else the first of
+  /// [shorts] that does. If none does, the last one shrinks.
   Widget _heldTitle(BuildContext c, double width, int lines) {
     final ink = P.of(c).ink;
-    if (lines > 1) {
-      for (final text in [title, ?short]) {
-        for (final style in const [F.t1, F.t2, F.head]) {
-          if (textFits(c, text, style, width, lines: lines)) {
-            return Text(text, maxLines: lines, style: style.copyWith(color: ink));
-          }
-        }
-      }
+    final texts = [title, ...shorts];
+    final whole = texts
+        .where((text) => textFits(c, text, F.head, width, lines: lines))
+        .firstOrNull;
+    if (whole != null && lines > 1) {
+      return Text(whole, maxLines: lines, style: F.head.copyWith(color: ink));
     }
-    final whole = lines == 1 && textFits(c, title, F.head, width);
     return FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
-        child: Text(whole ? title : short ?? title,
-            maxLines: 1, style: F.t1.copyWith(color: ink)));
+        child: Text(whole ?? texts.last,
+            maxLines: 1, style: F.head.copyWith(color: ink)));
   }
 
   /// The day under a held title: always one line.
@@ -3133,12 +3130,24 @@ class TabHeader extends StatelessWidget {
             child: held == null
                 ? Text(title,
                     maxLines: big ? null : 1,
-                    style: F.t1.copyWith(color: p.ink))
+                    style: F.head.copyWith(color: p.ink))
                 : SizedBox(
-                    height: _lineOf(c, F.t1) * lines,
+                    height: _lineOf(c, F.head) * lines,
                     child: Align(
                       alignment: AlignmentDirectional.bottomStart,
-                      child: _heldTitle(c, held, lines),
+                      child: sub != null
+                          ? _heldTitle(c, held, lines)
+                          // The arrow's room is always kept, so a title does
+                          // not change size when the days have been read.
+                          : Row(mainAxisSize: MainAxisSize.min, children: [
+                              Flexible(
+                                  child: _heldTitle(
+                                      c, math.max(0, held - 20), lines)),
+                              const SizedBox(width: S.x1),
+                              if (onTap != null)
+                                Icon(LucideIcons.chevronDown,
+                                    size: 16, color: p.ink3),
+                            ]),
                     ),
                   ),
           ),

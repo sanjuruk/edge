@@ -3068,6 +3068,7 @@
   "activityZonesNameMaxEffort": "Effort maximal",
   "findingIllnessTitle": "La fréquence cardiaque au repos a augmenté",
   "findingIllnessDetail": "Les dernières nuits placent votre fréquence cardiaque au repos au-dessus de l’habitude, à cause d’une nuit très élevée ou de quelques nuits légèrement plus hautes. Un seul signal : une tendance, pas une cause.",
+  "homePastRecoveryGood": "Bonne récupération",
   "findingLowReadinessTitle": "Récupération faible",
   "findingLowReadinessDetail": "La récupération était dans sa tranche la plus basse. Pris ensemble, les signaux de cette nuit étaient nettement en dessous de l’habitude.",
   "findingLowReadinessScoredDetail": "La récupération a obtenu {score}, sa tranche la plus basse. Pris ensemble, les signaux de cette nuit étaient nettement en dessous de l’habitude.",
