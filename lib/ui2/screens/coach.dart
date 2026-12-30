@@ -1068,6 +1068,14 @@ class _Bubble extends StatelessWidget {
                 item.text ?? '',
                 style: F.body.copyWith(color: p.ink, height: 1.5),
               ),
+              if (item.unread) ...[
+                const SizedBox(height: S.x2),
+                Text(
+                  AppLocalizations.of(c)?.coachUnread ??
+                      'Some numbers here may not be from your data.',
+                  style: F.cap.copyWith(color: p.on(C.orange)),
+                ),
+              ],
             ],
           ),
         );

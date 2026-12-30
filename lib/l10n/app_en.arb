@@ -4561,6 +4561,10 @@
       }
     }
   },
+  "coachUnread": "Some numbers here may not be from your data.",
+  "@coachUnread": {
+    "description": "Coach chat: small line under an answer with numbers in it when nothing in the chat accounts for them."
+  },
   "coachStarterTrain": "Should I train hard today?",
   "@coachStarterTrain": {
     "description": "Coach screen: a question to start from."

@@ -901,6 +901,7 @@
   "coachFaultBusy": "你的 AI 服务商繁忙，或你已达到其上限。请稍等一分钟再试。\n\n{detail}",
   "coachFaultDown": "你的 AI 服务商出现问题。请过几分钟再试。\n\n{detail}",
   "coachFaultKey": "你的 AI 服务商不接受你的密钥。请在设置中检查。\n\n{detail}",
+  "coachUnread": "这里的部分数字可能不是来自你的数据。",
   "coachStarterTrain": "我今天该进行高强度训练吗？",
   "readinessDetailWeights": "权重",
   "readinessDetailWeightsBody": "每一项都与你自己的历史比较，加起来并不等于分数。",
