@@ -599,6 +599,8 @@ class ChartPanel extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
+        // The node above says what a tap does; a second one had no name.
+        excludeFromSemantics: true,
         child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: S.tap), child: panel,
         ),
@@ -2134,10 +2136,12 @@ class MetricRow extends StatelessWidget {
       // is not on screen — a row reading 'ON TRACK' told a screen reader
       // 'trending up'.
       semanticLabel:
-          '$name, $value $displayUnit ${status ?? (series.isEmpty ? '' : uiText(c, _trendWord(trend)))}'
+          '$name, $value $displayUnit ${status ?? (series.isEmpty ? '' : uiText(c, _trendWord(trend)))}${sub.isEmpty ? '' : ', $sub'}'
               .replaceAll(RegExp(r'\s+'), ' ')
+              .replaceAll(' ,', ',')
               .trim(),
-      child: Padding(
+      // The label above says all of it; read again from here it came twice.
+      child: ExcludeSemantics(child: Padding(
         padding: const EdgeInsets.symmetric(vertical: S.x2),
         child: big
             // A dense row cannot stay one line at accessibility sizes without
@@ -2182,7 +2186,7 @@ class MetricRow extends StatelessWidget {
                   trailing,
                 ],
               ),
-      ),
+      )),
     );
   }
 }
