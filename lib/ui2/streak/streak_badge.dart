@@ -11,7 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../charts.dart' show Ring;
 import '../ring_bar.dart' show ringShade;
-import '../skeleton/guide_plot.dart' show PlaceholderMark;
+import '../skeleton/guide_plot.dart' show GuideRing;
 import '../theme.dart';
 import 'award_tier.dart';
 
@@ -74,7 +74,7 @@ class StreakBadge extends StatelessWidget {
   }
 }
 
-class StreakBadgePainter extends CustomPainter implements PlaceholderMark {
+class StreakBadgePainter extends CustomPainter implements GuideRing {
   final AwardTier tier;
   final P p;
   final BadgeLook look;
@@ -98,9 +98,9 @@ class StreakBadgePainter extends CustomPainter implements PlaceholderMark {
         background: p.card,
       );
 
-  /// While the streak loads: the empty ring.
+  /// While the streak loads, and in a guide: the empty ring.
   @override
-  void paintMark(Canvas canvas, Size size) => _ring(size, 0).paint(canvas, size);
+  Color get guideLineColor => color;
 
   @override
   void paint(Canvas canvas, Size size) {
