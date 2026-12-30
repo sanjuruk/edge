@@ -498,8 +498,24 @@ void main() {
         ));
         await t.pumpAndSettle();
         expect(card, findsNWidgets(2));
+        final place = find.ancestor(
+            of: find.descendant(
+                of: find.byType(HealthScreen),
+                matching: find.byWidgetPredicate(
+                    (w) => w is Observation || w is FindingRow)),
+            matching: find.byType(AnimatedSize));
+        final heights = [t.getSize(place).height];
         await t.drag(find.descendant(of: find.byType(from), matching: card),
             const Offset(300, 0));
+        for (var i = 0; i < 80; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          heights.add(t.getSize(place).height);
+        }
+        // One move to the entry's height: it used to close and open again.
+        expect(heights.last, lessThan(heights.first));
+        for (var i = 1; i < heights.length; i++) {
+          expect(heights[i], lessThanOrEqualTo(heights[i - 1]), reason: '$i');
+        }
         await t.pumpAndSettle();
         expect(card, findsNothing);
         // The run is still on, so neither tab says that all is normal, and

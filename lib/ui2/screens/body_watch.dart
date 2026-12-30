@@ -50,7 +50,11 @@ class BodyWatch {
 class SlideAway extends StatelessWidget {
   final BodyWatch watch;
   final Widget card;
-  const SlideAway(this.watch, this.card, {super.key});
+
+  /// Something else takes the card's place. The gap is then left to the page,
+  /// which moves once to the new height instead of closing and opening again.
+  final bool replaced;
+  const SlideAway(this.watch, this.card, {super.key, this.replaced = false});
 
   @override
   Widget build(BuildContext c) =>
@@ -65,7 +69,7 @@ class SlideAway extends StatelessWidget {
           child: Dismissible(
             key: ValueKey('watch-${watch.night}-${watch.state}'),
             movementDuration: motion(c, Motion.base),
-            resizeDuration: motion(c, Motion.slow),
+            resizeDuration: replaced ? null : motion(c, Motion.slow),
             onDismissed: (_) => watch.dismiss(),
             child: card,
           ),

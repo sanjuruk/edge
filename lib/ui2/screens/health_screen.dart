@@ -1218,7 +1218,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     final illnessCard = !watching || watch.dismissed
         ? null
         : SlideAway(
-            watch, Observation(illnessTitle(l, state), illnessBody(l)));
+            watch, Observation(illnessTitle(l, state), illnessBody(l)),
+            replaced: findings.isNotEmpty);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // WHOOP MG only: the ECG door appears once the paired band has
@@ -1277,14 +1278,20 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       if (illnessCard != null || findings.isNotEmpty) ...[
         Section(
           l?.healthObservationsTitle ?? 'Observations',
-          illnessCard ??
-              // No live illness, or it was slid away, but the log is not empty: the newest entry in
-              // place and the rest one tap away. ONE row — a wall of findings
-              // on the tab you land on is the feed this is not.
-              Surface(
-                onTap: () => go(c, FindingsLog(findings)),
-                child: FindingRow(findings.first),
-              ),
+          AnimatedSize(
+            duration: motion(c, Motion.slow),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: illnessCard ??
+                // No live illness, or it was slid away, but the log is not
+                // empty: the newest entry in place and the rest one tap away.
+                // ONE row — a wall of findings on the tab you land on is the
+                // feed this is not.
+                Surface(
+                  onTap: () => go(c, FindingsLog(findings)),
+                  child: FindingRow(findings.first),
+                ),
+          ),
           action: findings.isEmpty ? null : (l?.healthSeeAll ?? 'See all'),
           onAction:
               findings.isEmpty ? null : () => go(c, FindingsLog(findings)),
