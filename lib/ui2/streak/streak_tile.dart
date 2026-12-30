@@ -116,7 +116,7 @@ class StreakTile extends StatelessWidget {
 }
 
 /// The number and its unit: "12 day streak". Side by side on a baseline, or
-/// stacked once the text is large enough that they no longer fit one line.
+/// stacked where they do not fit one line.
 /// [center] is for the streak screen, where they stand under the award.
 Widget streakCount(
   BuildContext c,
@@ -126,14 +126,10 @@ Widget streakCount(
   bool center = false,
 }) {
   final p = P.of(c);
-  final number = FittedBox(
-    fit: BoxFit.scaleDown,
-    alignment: center ? Alignment.center : AlignmentDirectional.centerStart,
-    child: Text(
-      '$days',
-      style: streakNumStyle(numStyle).copyWith(color: p.ink),
-      maxLines: 1,
-    ),
+  final number = Text(
+    '$days',
+    style: streakNumStyle(numStyle).copyWith(color: p.ink),
+    maxLines: 1,
   );
   final unit = Text(
     AppLocalizations.of(c)?.streakUnit(days) ?? 'day streak',
@@ -142,24 +138,35 @@ Widget streakCount(
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
   );
-  if (bigText(c)) {
-    return Column(
-      crossAxisAlignment:
-          center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-      children: [number, unit],
-    );
-  }
-  return Row(
-    mainAxisAlignment:
-        center ? MainAxisAlignment.center : MainAxisAlignment.start,
-    crossAxisAlignment: CrossAxisAlignment.baseline,
-    textBaseline: TextBaseline.alphabetic,
+  final stacked = Column(
+    crossAxisAlignment:
+        center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
     children: [
-      Flexible(child: number),
-      SizedBox(width: gap),
-      Flexible(child: unit),
+      FittedBox(fit: BoxFit.scaleDown, child: number),
+      unit,
     ],
   );
+  if (bigText(c)) return stacked;
+  return LayoutBuilder(builder: (c, box) {
+    final both = TextPainter(
+      text: TextSpan(style: DefaultTextStyle.of(c).style, children: [
+        TextSpan(text: number.data, style: number.style),
+        TextSpan(text: unit.data, style: unit.style),
+      ]),
+      textDirection: Directionality.of(c),
+      textScaler: MediaQuery.textScalerOf(c),
+    )..layout();
+    final fits = both.width + gap <= box.maxWidth;
+    both.dispose();
+    if (!fits) return stacked;
+    return Row(
+      mainAxisAlignment:
+          center ? MainAxisAlignment.center : MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [number, SizedBox(width: gap), unit],
+    );
+  });
 }
 
 /// The streak's mark, on Today's line, the Activity tile and the streak page:

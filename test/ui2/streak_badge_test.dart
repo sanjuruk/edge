@@ -10,6 +10,8 @@ import 'package:openstrap_edge/ui2/streak/streak_tile.dart';
 import 'package:openstrap_edge/ui2/streak/streak_unlock_sheet.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
+import '../support/bundled_fonts.dart';
+
 Widget _app(Widget w, {bool still = false}) => MaterialApp(
       theme: buildTheme(Brightness.light),
       home: MediaQuery(
@@ -28,6 +30,8 @@ StreakBadgePainter _painter(WidgetTester t) => t
     .single;
 
 void main() {
+  setUpAll(loadFonts);
+
   testWidgets('the ring runs toward the next award, the corner is today',
       (t) async {
     Future<void> at(int run, bool done) => t.pumpWidget(_app(StreakHomeBadge(
@@ -60,6 +64,31 @@ void main() {
     expect(find.text('Start your first streak'), findsNothing);
   });
 
+  testWidgets('"day streak" stays on one line on a narrow phone', (t) async {
+    Rect at(String text) => t.getRect(find.text(text));
+    for (final (width, scale) in [(390.0, 1.0), (360.0, 1.3), (320.0, 1.3)]) {
+      for (final run in [9, 365]) {
+        await t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: Center(
+              child: SizedBox(
+                width: width - 32,
+                child: StreakTile(
+                    streakFixture(run: run, doneToday: true, history: false)),
+              ),
+            ),
+          ),
+        ));
+        final why = '$run at $width, $scale';
+        expect(at('day streak').height, lessThan(F.head.fontSize! * scale * 2),
+            reason: why);
+        expect(t.takeException(), isNull, reason: why);
+      }
+    }
+  });
+
   Widget sheet() => StreakUnlockSheet(
       tier: AwardTier.fire, days: 30, next: nextTierOf(30), onDone: () {});
 
@@ -72,6 +101,8 @@ void main() {
     expect(_painter(t).lit, 0);
     await t.pump(const Duration(milliseconds: 1000));
     expect((_painter(t).progress, _painter(t).lit), (1, 1));
+    // The award is named, not only drawn.
+    expect(find.text('Fire'), findsOneWidget);
     // Nothing keeps drawing once it is over.
     await t.pump(const Duration(milliseconds: 1300));
     await t.pump();
