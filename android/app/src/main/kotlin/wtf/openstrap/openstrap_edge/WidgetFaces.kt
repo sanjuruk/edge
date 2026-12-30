@@ -313,7 +313,7 @@ class DetailWidgetProvider : FaceWidgetProvider() {
             // The word and the last sync keep their lines, or give both to the
             // reason a ring is empty.
             setViewVisibility(R.id.word, if (gap == null) View.VISIBLE else View.GONE)
-            setViewVisibility(R.id.synced, if (gap == null) View.VISIBLE else View.GONE)
+            setViewVisibility(R.id.sync_row, if (gap == null) View.VISIBLE else View.GONE)
             setTextViewText(R.id.word, Trio.RECOVERY.fact(w.ring(prefs, "recovery"), m))
             setTextColor(R.id.word, pal.ink)
             setTextViewText(R.id.synced, m.synced)
@@ -326,6 +326,7 @@ class DetailWidgetProvider : FaceWidgetProvider() {
                 if (ringDp > 50) 16f else 14f, 3 * ringDp + 14, whole = true)
             val short = ringDp < 50
             size(context, R.id.synced, 12f)
+            size(context, R.id.sync_line, 15f)
             size(context, R.id.gap_row, 11f)
 
             fun figure(icon: Int, res: Int, color: Int, name: String, fig: Int, value: String, unit: Int, u: String) {
@@ -337,6 +338,7 @@ class DetailWidgetProvider : FaceWidgetProvider() {
                 fit(context, fig, said, if (value.isEmpty()) 11f else 15f,
                     if (short) (if (u.isEmpty() || value.isEmpty()) 52 else 28) else 72, whole = true)
                 line(unit, if (value.isEmpty()) "" else u, pal.inkMuted)
+                size(context, unit, 11f)
             }
             fun n(key: String) = w.readInt(prefs, key, -1).let { if (it >= 0) "$it" else "" }
             figure(R.id.icon_hrv, R.drawable.ic_widget_hrv, pal.good, w.word(prefs, "hrv", "HRV"),

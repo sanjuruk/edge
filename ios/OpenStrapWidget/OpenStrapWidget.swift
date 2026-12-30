@@ -240,8 +240,8 @@ private struct MediumView: View {
 }
 
 /// The rings, small, beside the day's other numbers. The two sides share one
-/// grid of four lines: the rings stand on the first two, the word is level with
-/// the steps and the last sync with the battery.
+/// grid of four lines: the rings stand on the first two, and the word sits
+/// just over the last sync, which shares a baseline with the battery.
 private struct DetailView: View {
   let snap: SW.Snapshot
   let date: Date
@@ -289,9 +289,15 @@ private struct DetailView: View {
               .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
           } else {
             Text(Trio.recovery.fact(snap)).font(.system(size: 17, weight: .semibold)).tone(p.ink)
-              .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            Text(m.synced(at: date)).font(.system(size: 12)).tone(p.ink3, 0.6)
-              .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+              // Just over the last sync, as one block with it.
+              .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+              .offset(y: 4)
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+              Text(m.synced(at: date)).font(.system(size: 12)).tone(p.ink3, 0.6)
+              // Stands in for the battery's percent, so both share a baseline.
+              Text(verbatim: "0").font(SW.num(15)).hidden()
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
           }
         }
         .lineLimit(Trio.gap(snap) == nil ? 1 : 2).minimumScaleFactor(0.7)

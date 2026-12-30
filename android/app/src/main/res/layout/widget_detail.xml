@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?><!--
   The rings beside the day's other numbers. The two sides share one grid of four
-  lines: the rings stand on the first two, the word is level with the steps and
-  the last sync with the battery. Set at render time (DetailWidgetProvider).
+  lines: the rings stand on the first two, and the word sits just over the last
+  sync, which shares a line with the battery. Set at render time (DetailWidgetProvider).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -104,19 +105,47 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:layout_weight="1"
-            android:gravity="center_vertical"
+            android:gravity="bottom"
+            android:translationY="4dp"
             android:fontFamily="sans-serif-medium" />
 
-        <TextView
-            android:id="@+id/synced"
+        <!-- The hidden digit stands in for the battery's percent, so the last
+             sync and the percent share a baseline. -->
+        <LinearLayout
+            android:id="@+id/sync_row"
             android:layout_width="wrap_content"
             android:layout_height="0dp"
-            android:textSize="12sp"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:ellipsize="end"
             android:layout_weight="1"
-            android:gravity="center_vertical" />
+            android:orientation="vertical"
+            android:gravity="center_vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/synced"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/sync_line"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:includeFontPadding="false"
+                    android:importantForAccessibility="no"
+                    android:visibility="invisible"
+                    tools:ignore="HardcodedText" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/gap_row"
