@@ -9,7 +9,7 @@
     android:orientation="horizontal"
     android:gravity="center"
     android:background="@drawable/widget_bg_preview"
-    android:padding="12dp">
+    android:padding="8dp">
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -18,8 +18,8 @@
         android:gravity="center_horizontal">
 
         <ImageView
-            android:layout_width="76dp"
-            android:layout_height="76dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:src="@drawable/widget_preview_dial_recovery"
             android:importantForAccessibility="no" />
 

@@ -8,12 +8,14 @@
 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
-    android:minHeight="110dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
     android:targetCellWidth="2"
-    android:targetCellHeight="2"
-    android:resizeMode="none"
+    android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="21600000"
-    android:initialLayout="@layout/widget_band_battery"
+    android:initialLayout="@layout/widget_row"
     android:previewLayout="@layout/widget_band_battery_preview"
     android:description="@string/widget_battery_description"
     android:widgetCategory="home_screen|keyguard" />

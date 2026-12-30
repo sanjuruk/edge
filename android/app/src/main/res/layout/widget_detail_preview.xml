@@ -9,7 +9,7 @@
     android:orientation="horizontal"
     android:gravity="center"
     android:background="@drawable/widget_bg_preview"
-    android:padding="12dp">
+    android:padding="8dp">
 
     <LinearLayout
         android:layout_width="wrap_content"

@@ -116,6 +116,13 @@ internal fun RemoteViews.line(id: Int, text: String, color: Int) {
     setTextColor(id, color)
 }
 
+internal fun RemoteViews.snug(context: Context, sideDp: Int, endDp: Int) {
+    val d = context.resources.displayMetrics.density
+    val side = (sideDp * d).toInt()
+    val end = (endDp * d).toInt()
+    setViewPadding(R.id.widget_root, side, end, side, end)
+}
+
 /** The phone's text size, up to the point where a fixed grid breaks. */
 internal fun RemoteViews.size(context: Context, id: Int, sp: Float) {
     setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, dp(context, sp))
@@ -229,16 +236,68 @@ internal fun RemoteViews.tiles(context: Context, prefs: SharedPreferences, m: Mo
             if (m.alarmConfirmed) m.alarmDay else w.word(prefs, "alarm_unsure", "Not confirmed"), false))
 }
 
+/** What one ring has: one row of cells that is low, narrow or neither, or two
+ *  rows. */
+internal enum class Room(val oneRow: Boolean, val ringDp: Int, val textDp: Int) {
+    LOW(true, 40, 52), NARROW(true, 52, 46), ROW(true, 66, 72), SHORT(false, 50, 43), SQUARE(false, 82, 60)
+}
+
+/** The faces of a widget with one ring: beside its figures in one row of cells,
+ *  over them in two, on a card that stays about square. */
+internal fun oneRing(context: Context, make: (Room) -> RemoteViews): List<Pair<SizeF, RemoteViews>> =
+    listOf(SizeF(110f, 40f) to make(Room.LOW), SizeF(110f, 84f) to make(Room.NARROW),
+        SizeF(160f, 84f) to make(Room.ROW),
+        SizeF(110f, 130f) to make(Room.SHORT)) +
+        StrapWidgets.growing(context, 130f, 145f, 172f) { make(Room.SQUARE) }
+
+/** The ring beside its figures, or beside [word] over [foot]. [draw] puts the
+ *  ring in at the size it is given. */
+internal fun oneRow(
+    context: Context, prefs: SharedPreferences, room: Room, figures: List<Figure>, word: String, foot: String,
+    draw: RemoteViews.(Int) -> Unit,
+): RemoteViews {
+    val pal = StrapWidgets.pal(prefs)
+    return face(context, R.layout.widget_row, pal).apply {
+        val low = room == Room.LOW
+        draw(room.ringDp)
+        fun put(f: Figure?, box: Int, label: Int, fig: Int, unit: Int) {
+            setViewVisibility(box, if (f == null) View.GONE else View.VISIBLE)
+            if (f == null) return
+            line(label, f.label, pal.inkMuted)
+            line(fig, f.value, pal.ink)
+            line(unit, f.unit, pal.inkMuted)
+            fit(context, label, f.label, 11f, room.textDp, whole = true)
+            fit(context, fig, f.value, 16f, if (f.unit.isEmpty()) room.textDp else room.textDp - 24, whole = true)
+            size(context, unit, if (room == Room.NARROW) 9.5f else 11f)
+        }
+        put(figures.getOrNull(0), R.id.figure_a, R.id.label_a, R.id.fig_a, R.id.unit_a)
+        put(figures.getOrNull(1).takeIf { !low }, R.id.figure_b, R.id.label_b, R.id.fig_b, R.id.unit_b)
+        line(R.id.word, if (figures.isEmpty()) word else "", pal.ink)
+        line(R.id.foot, if (figures.isEmpty() && !low) foot else "", pal.inkMuted)
+        fit(context, R.id.word, word, 13f, room.textDp)
+        size(context, R.id.foot, if (room == Room.NARROW) 9.5f else 11f)
+    }
+}
+
 /**
  * One ring over the figures behind it. A ring with no reading gives its room to
  * the reason; with no figures the name and [note] stand there.
  */
 internal fun single(
     context: Context, prefs: SharedPreferences, name: String, r: StrapWidgets.RingData, accent: Int,
-    iconRes: Int, figures: List<Figure>, note: String, tall: Boolean, aim: Double = -1.0,
+    iconRes: Int, figures: List<Figure>, note: String, room: Room, aim: Double = -1.0,
 ): RemoteViews {
     val pal = StrapWidgets.pal(prefs)
     val why = if (r.measured) "" else r.why
+    if (room.oneRow) {
+        return oneRow(context, prefs, room, if (r.measured) figures else emptyList(),
+            if (r.measured) name else r.word.ifEmpty { name }, if (r.measured) note else why) { size ->
+            // The reason needs the room more than an empty ring does.
+            StrapWidgets.numberDial(context, this, StrapWidgets.NumberDial(R.id.dial_main, R.id.val_main), name, r,
+                accent, iconRes, if (why.isEmpty()) size else 40, pal, aim)
+        }
+    }
+    val tall = room == Room.SQUARE
     val ringDp = if (why.isEmpty()) (if (tall) 82 else 50) else (if (tall) 52 else 30)
     return face(context, R.layout.widget_single, pal).apply {
         StrapWidgets.numberDial(context, this, StrapWidgets.NumberDial(R.id.dial_main, R.id.val_main), name, r,
@@ -267,8 +326,51 @@ internal fun single(
     }
 }
 
+/**
+ * The two things the band measured while you slept, drawn as the other rings
+ * are. HRV is read against your own baseline and nothing else: a full ring at or
+ * above it, no arc without one, and no colour judgement.
+ */
+internal fun overnight(context: Context, prefs: SharedPreferences, room: Room): RemoteViews {
+    val w = StrapWidgets
+    val pal = w.pal(prefs)
+    val hrv = w.readInt(prefs, "hrv", -1)
+    val base = w.readInt(prefs, "hrv_baseline", -1)
+    val rhr = w.readInt(prefs, "rhr", -1)
+    // The absence is a WORD. Never a dash, and never a zero: a zero RMSSD is a
+    // claim about a heart.
+    val none = w.word(prefs, "not_measured", "Not measured")
+    val hrvName = w.word(prefs, "hrv", "HRV")
+    val figures = if (hrv < 0 && rhr < 0) emptyList() else listOf(
+        Figure(hrvName, if (hrv >= 0) "$hrv" else none, if (hrv >= 0) "ms" else ""),
+        Figure(w.word(prefs, "rhr", "Resting HR"), if (rhr >= 0) "$rhr" else none, if (rhr >= 0) "bpm" else ""),
+    )
+    // Why, when there is a why: the held-over night's reason first, then the
+    // night's own. A reason is never written here.
+    val why = if (figures.isNotEmpty()) "" else
+        (prefs.getString("overnight_why", "") ?: "").ifEmpty { w.ring(prefs, "sleep").why }
+    val frac = if (hrv >= 0 && base > 0) (hrv.toDouble() / base).coerceAtMost(1.0) else -1.0
+    fun RemoteViews.dial(size: Int) {
+        setImageViewBitmap(R.id.dial_main, w.dialBitmap(context, size, size * 0.09f, pal.track,
+            if (hrv >= 0) pal.good else pal.inkMuted, frac, R.drawable.ic_widget_hrv))
+        setContentDescription(R.id.dial_main, if (base > 0) "$hrvName, base $base ms" else hrvName)
+        setViewVisibility(R.id.val_main, View.GONE)
+    }
+    if (room.oneRow) {
+        return oneRow(context, prefs, room, figures, none, why) { dial(if (why.isEmpty()) it else 40) }
+    }
+    val reading = StrapWidgets.RingData(if (figures.isEmpty()) 2 else 0, if (figures.isEmpty()) none else " ", "", why, frac)
+    return single(context, prefs, hrvName, reading, pal.good, R.drawable.ic_widget_hrv, figures, "", room).apply {
+        val tall = room == Room.SQUARE
+        dial(if (why.isEmpty()) (if (tall) 76 else 50) else (if (tall) 52 else 30))
+    }
+}
+
 /** A widget that redraws whole on every update and every resize. */
 abstract class FaceWidgetProvider : HomeWidgetProvider() {
+    /** False for the battery, which has its own age and its own words for it. */
+    internal open val needsNight = true
+
     /** The faces, smallest first; only asked for while the snapshot is fresh. */
     internal abstract fun faces(context: Context, prefs: SharedPreferences): List<Pair<SizeF, RemoteViews>>
 
@@ -284,7 +386,7 @@ abstract class FaceWidgetProvider : HomeWidgetProvider() {
 
     private fun render(context: Context, manager: AppWidgetManager, id: Int, prefs: SharedPreferences) {
         manager.updateAppWidget(id,
-            if (StrapWidgets.fresh(prefs)) StrapWidgets.bySize(manager, id, faces(context, prefs))
+            if (!needsNight || StrapWidgets.fresh(prefs)) StrapWidgets.bySize(manager, id, faces(context, prefs))
             else StrapWidgets.noData(context, StrapWidgets.pal(prefs)))
     }
 
@@ -292,8 +394,9 @@ abstract class FaceWidgetProvider : HomeWidgetProvider() {
     protected fun vitalsOnly(prefs: SharedPreferences) = prefs.getBoolean("vitals_only", false)
 
     internal fun vitalsFaces(context: Context, prefs: SharedPreferences) = VitalsWidgetProvider().let {
-        listOf(SizeF(250f, 110f) to it.build(context, prefs, OpenStrapWidgetProvider.Face.WIDE),
-            SizeF(320f, 145f) to it.build(context, prefs, OpenStrapWidgetProvider.Face.TALL))
+        oneRing(context) { room -> overnight(context, prefs, room) } +
+            (SizeF(250f, 96f) to it.build(context, prefs, OpenStrapWidgetProvider.Face.WIDE)) +
+            StrapWidgets.growing(context, 320f, 145f, 172f) { it.build(context, prefs, OpenStrapWidgetProvider.Face.TALL) }
     }
 }
 
@@ -301,14 +404,19 @@ abstract class FaceWidgetProvider : HomeWidgetProvider() {
 class DetailWidgetProvider : FaceWidgetProvider() {
     override fun faces(context: Context, prefs: SharedPreferences) =
         if (vitalsOnly(prefs)) vitalsFaces(context, prefs)
-        else listOf(SizeF(250f, 110f) to build(context, prefs, 42), SizeF(320f, 145f) to build(context, prefs, 60))
+        // Too low for two lines under the rings, it is the rings.
+        else listOf(SizeF(250f, 40f) to OpenStrapWidgetProvider().build(context, prefs, OpenStrapWidgetProvider.Face.STRIP),
+            SizeF(250f, 96f) to build(context, prefs, 42),
+            SizeF(320f, 96f) to build(context, prefs, 48, row = true)) +
+            StrapWidgets.growing(context, 320f, 145f, 172f) { build(context, prefs, 60) }
 
-    private fun build(context: Context, prefs: SharedPreferences, ringDp: Int): RemoteViews {
+    private fun build(context: Context, prefs: SharedPreferences, ringDp: Int, row: Boolean = false): RemoteViews {
         val w = StrapWidgets
         val pal = w.pal(prefs)
         val m = More(prefs)
         val gap = gapLine(prefs)
-        return face(context, R.layout.widget_detail, pal).apply {
+        return face(context, if (row) R.layout.widget_detail_row else R.layout.widget_detail, pal).apply {
+            if (!row && ringDp < 50) snug(context, 14, 6)
             for (k in Trio.entries) trioRing(context, prefs, k, m, ringDp, pal)
             // The word and the last sync keep their lines, or give both to the
             // reason a ring is empty.
@@ -319,8 +427,12 @@ class DetailWidgetProvider : FaceWidgetProvider() {
             setTextViewText(R.id.synced, m.synced)
             setTextColor(R.id.synced, pal.inkMuted)
             line(R.id.gap_row, gap ?: "", pal.inkMuted)
+            // With nothing measured the reason has the card to itself.
+            val alone = row && m.steps.isEmpty() && m.battery == null &&
+                w.readInt(prefs, "hrv", -1) < 0 && w.readInt(prefs, "rhr", -1) < 0
+            setViewVisibility(R.id.rule, if (alone) View.GONE else View.VISIBLE)
             // The left side is as wide as its rings, whatever stands under them.
-            val wide = ((3 * ringDp + 14) * context.resources.displayMetrics.density).toInt()
+            val wide = ((if (alone) 290 else 3 * ringDp + 14) * context.resources.displayMetrics.density).toInt()
             for (id in listOf(R.id.word, R.id.synced, R.id.gap_row)) setInt(id, "setMaxWidth", wide)
             fit(context, R.id.word, Trio.RECOVERY.fact(w.ring(prefs, "recovery"), m),
                 if (ringDp > 50) 16f else 14f, 3 * ringDp + 14, whole = true)
@@ -334,9 +446,15 @@ class DetailWidgetProvider : FaceWidgetProvider() {
                 setContentDescription(icon, name)
                 val said = value.ifEmpty { w.word(prefs, "not_measured", "Not measured") }
                 setTextViewText(fig, said)
+                // Two by two there is no room to say so: the place stays empty,
+                // as the battery's does.
+                val show = if (row && value.isEmpty()) View.INVISIBLE else View.VISIBLE
+                setViewVisibility(icon, show)
+                setViewVisibility(fig, show)
                 setTextColor(fig, if (value.isEmpty()) pal.inkMuted else pal.ink)
                 fit(context, fig, said, if (value.isEmpty()) 11f else 15f,
-                    if (short) (if (u.isEmpty() || value.isEmpty()) 52 else 28) else 72, whole = true)
+                    if (row) (if (u.isEmpty() || value.isEmpty()) 56 else 30)
+                    else if (short) (if (u.isEmpty() || value.isEmpty()) 52 else 28) else 72, whole = true)
                 line(unit, if (value.isEmpty()) "" else u, pal.inkMuted)
                 size(context, unit, 11f)
             }
@@ -361,13 +479,13 @@ class DetailWidgetProvider : FaceWidgetProvider() {
 /** Recovery with strain and sleep as bars; at 2x2, one ring and two figures. */
 class RecoveryWidgetProvider : FaceWidgetProvider() {
     override fun faces(context: Context, prefs: SharedPreferences): List<Pair<SizeF, RemoteViews>> {
-        val small = if (vitalsOnly(prefs)) listOf(SizeF(110f, 110f) to OvernightWidgetProvider.build(context, prefs))
-        else listOf(SizeF(110f, 110f) to small(context, prefs, false), SizeF(130f, 145f) to small(context, prefs, true))
-        return small + if (vitalsOnly(prefs)) vitalsFaces(context, prefs)
-        else listOf(SizeF(250f, 110f) to lead(context, prefs, 62, 130), SizeF(320f, 145f) to lead(context, prefs, 98, 190))
+        if (vitalsOnly(prefs)) return vitalsFaces(context, prefs)
+        return oneRing(context) { small(context, prefs, it) } +
+            (SizeF(250f, 96f) to lead(context, prefs, 62, 130)) +
+            StrapWidgets.growing(context, 320f, 145f, 172f) { lead(context, prefs, 98, 190) }
     }
 
-    private fun small(context: Context, prefs: SharedPreferences, tall: Boolean): RemoteViews {
+    private fun small(context: Context, prefs: SharedPreferences, room: Room): RemoteViews {
         val w = StrapWidgets
         val r = w.ring(prefs, "recovery")
         fun n(key: String) = w.readInt(prefs, key, -1)
@@ -375,7 +493,7 @@ class RecoveryWidgetProvider : FaceWidgetProvider() {
             Trio.RECOVERY.icon, listOfNotNull(
                 Figure(w.word(prefs, "hrv", "HRV"), "${n("hrv")}", "ms").takeIf { n("hrv") >= 0 },
                 Figure(w.word(prefs, "rhr", "Resting HR"), "${n("rhr")}", "bpm").takeIf { n("rhr") >= 0 },
-            ), r.sub, tall)
+            ), r.sub, room)
     }
 
     private fun lead(context: Context, prefs: SharedPreferences, ringDp: Int, barDp: Int): RemoteViews {
@@ -392,10 +510,8 @@ class RecoveryWidgetProvider : FaceWidgetProvider() {
             setInt(R.id.word, "setMaxWidth", ((ringDp + 10) * context.resources.displayMetrics.density).toInt())
             fit(context, R.id.word, word, if (tall) 14f else 12f, ringDp + 8, whole = !tall)
             setInt(R.id.word, "setMaxLines", if (tall) 2 else 1)
-            if (!tall) {
-                val d = context.resources.displayMetrics.density
-                setViewPadding(R.id.widget_root, (12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (8 * d).toInt())
-            }
+            if (!tall) snug(context, 14, 6)
+            else setViewPadding(R.id.second_bar, 0, (8 * context.resources.displayMetrics.density).toInt(), 0, 0)
             fun bar(k: Trio, name: Int, num: Int, fact: Int, bar: Int) {
                 val r = w.ring(prefs, k.key)
                 val label = k.name(prefs)
@@ -423,10 +539,10 @@ class RecoveryWidgetProvider : FaceWidgetProvider() {
 
 /** Strain against the day's target. In Vitals only it is the steps. */
 class StrainWidgetProvider : FaceWidgetProvider() {
-    override fun faces(context: Context, prefs: SharedPreferences) = listOf(
-        SizeF(110f, 110f) to build(context, prefs, false), SizeF(130f, 145f) to build(context, prefs, true))
+    override fun faces(context: Context, prefs: SharedPreferences) =
+        oneRing(context) { build(context, prefs, it) }
 
-    private fun build(context: Context, prefs: SharedPreferences, tall: Boolean): RemoteViews {
+    private fun build(context: Context, prefs: SharedPreferences, room: Room): RemoteViews {
         val w = StrapWidgets
         val pal = w.pal(prefs)
         val m = More(prefs)
@@ -435,13 +551,13 @@ class StrainWidgetProvider : FaceWidgetProvider() {
             val has = m.steps.isNotEmpty()
             return single(context, prefs, steps, StrapWidgets.RingData(if (has) 0 else 2,
                 m.steps.ifEmpty { w.word(prefs, "not_measured", "Not measured") }, m.stepsSub, "", m.stepsFrac),
-                pal.warn, R.drawable.ic_widget_steps, emptyList(), m.stepsSub, tall)
+                pal.warn, R.drawable.ic_widget_steps, emptyList(), m.stepsSub, room)
         }
         val r = w.ring(prefs, "strain")
         return single(context, prefs, Trio.STRAIN.name(prefs), r, pal.move, Trio.STRAIN.icon, listOfNotNull(
             Figure(w.word(prefs, "target", "Target"), m.aimValue).takeIf { m.aimValue.isNotEmpty() },
             Figure(steps, m.steps).takeIf { m.steps.isNotEmpty() },
-        ), r.sub, tall, Trio.STRAIN.aim(r, m))
+        ), r.sub, room, Trio.STRAIN.aim(r, m))
     }
 }
 
@@ -450,10 +566,10 @@ class StrainWidgetProvider : FaceWidgetProvider() {
  * it was sleep. Vitals only says "94% of 7h 45m avg" as one line, never a need.
  */
 class SleepWidgetProvider : FaceWidgetProvider() {
-    override fun faces(context: Context, prefs: SharedPreferences) = listOf(
-        SizeF(110f, 110f) to build(context, prefs, false), SizeF(130f, 145f) to build(context, prefs, true))
+    override fun faces(context: Context, prefs: SharedPreferences) =
+        oneRing(context) { build(context, prefs, it) }
 
-    private fun build(context: Context, prefs: SharedPreferences, tall: Boolean): RemoteViews {
+    private fun build(context: Context, prefs: SharedPreferences, room: Room): RemoteViews {
         val w = StrapWidgets
         val r = w.ring(prefs, "sleep")
         val need = prefs.getString("sleep_need_text", "") ?: ""
@@ -462,6 +578,6 @@ class SleepWidgetProvider : FaceWidgetProvider() {
         return single(context, prefs, Trio.SLEEP.name(prefs), r, w.pal(prefs).sleep, Trio.SLEEP.icon,
             if (both) listOf(Figure(w.word(prefs, "need", "Need"), need),
                 Figure(w.word(prefs, "efficiency", "Efficiency"), "$eff%"))
-            else emptyList(), r.sub, tall)
+            else emptyList(), r.sub, room)
     }
 }

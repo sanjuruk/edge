@@ -1,12 +1,9 @@
 package wtf.openstrap.openstrap_edge
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.util.SizeF
 import android.util.TypedValue
 import android.widget.RemoteViews
-import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
  * Band-battery widget — the Android sibling of OpenStrapBatteryWidget.swift.
@@ -20,30 +17,13 @@ import es.antonborri.home_widget.HomeWidgetProvider
  * ~6 h so the staleness flip happens without the app's help (it moves at most
  * once a day; see widget_band_battery_info.xml).
  */
-class OpenStrapBatteryWidgetProvider : HomeWidgetProvider() {
+class OpenStrapBatteryWidgetProvider : FaceWidgetProvider() {
+    override val needsNight = false
 
-    override fun onUpdate(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray,
-        widgetData: SharedPreferences,
-    ) {
-        for (id in appWidgetIds) render(context, appWidgetManager, id, widgetData)
-    }
+    override fun faces(context: Context, prefs: SharedPreferences) =
+        oneRing(context) { build(context, prefs, it) }
 
-    private fun render(
-        context: Context,
-        manager: AppWidgetManager,
-        id: Int,
-        prefs: SharedPreferences,
-    ) {
-        manager.updateAppWidget(id, StrapWidgets.bySize(manager, id, listOf(
-            SizeF(110f, 110f) to build(context, prefs, 68),
-            SizeF(130f, 145f) to build(context, prefs, 90),
-        )))
-    }
-
-    private fun build(context: Context, prefs: SharedPreferences, ringDp: Int): RemoteViews {
+    private fun build(context: Context, prefs: SharedPreferences, room: Room): RemoteViews {
         val w = StrapWidgets
         val pal = w.pal(prefs)
         val pct = w.readInt(prefs, "batt_pct", -1).coerceAtMost(100)
@@ -70,6 +50,17 @@ class OpenStrapBatteryWidgetProvider : HomeWidgetProvider() {
             b.low -> w.word(prefs, "batt_low", "Low battery")
             else -> left.replaceFirstChar { it.uppercase() }.ifEmpty { name }
         }
+        if (room.oneRow) {
+            return oneRow(context, prefs, room, emptyList(), caption, "") { size ->
+                val level = w.ringBitmap(context, size, size * 0.09f, pal.track, color, if (pct >= 0) pct / 100.0 else -1.0)
+                setImageViewBitmap(R.id.dial_main, if (pct >= 0) level else w.withIcon(context, level,
+                    R.drawable.ic_widget_band, pal.inkMuted))
+                line(R.id.val_main, if (pct >= 0) "$pct%" else "", if (stale) pal.inkMuted else pal.ink)
+                setTextViewTextSize(R.id.val_main, TypedValue.COMPLEX_UNIT_DIP, size * 0.27f)
+                setTextColor(R.id.word, if (stale) pal.ink2 else pal.ink)
+            }
+        }
+        val ringDp = if (room == Room.SQUARE) 90 else 68
         return face(context, R.layout.widget_band_battery, pal).apply {
             // Never seen the band: the track and its glyph only. A ring at empty
             // reads as "0%".

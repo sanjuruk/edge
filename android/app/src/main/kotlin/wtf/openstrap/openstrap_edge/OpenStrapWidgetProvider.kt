@@ -1,14 +1,10 @@
 package wtf.openstrap.openstrap_edge
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
-import es.antonborri.home_widget.HomeWidgetPlugin
-import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
  * Home-screen metrics widget — the Android sibling of OpenStrapWidget.swift.
@@ -24,50 +20,36 @@ import es.antonborri.home_widget.HomeWidgetProvider
  * network on this side — updatePeriodMillis only re-renders the cached snapshot
  * so the theme and the staleness rule stay honest when the app hasn't run.
  *
- * Three layouts, like the iOS families: the rings with the day's word and the
- * battery (2x2), three columns (4x2) drawn larger where the launcher's cells are
- * taller, and those columns over four tiles (4x4). On Android 12+
+ * Layouts like the iOS families: bare rings (one narrow or low row),
+ * three columns (4x1), the rings with the day's
+ * word and the battery (2x2), and the columns over four tiles (4x3). The card
+ * does not grow past what its face needs. On Android 12+
  * the launcher picks by live size; below that we choose from the widget's own.
  */
-open class OpenStrapWidgetProvider : HomeWidgetProvider() {
+open class OpenStrapWidgetProvider : FaceWidgetProvider() {
 
-    override fun onUpdate(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray,
-        widgetData: SharedPreferences,
-    ) {
-        for (id in appWidgetIds) render(context, appWidgetManager, id, widgetData)
-    }
-
-    override fun onAppWidgetOptionsChanged(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetId: Int,
-        newOptions: Bundle,
-    ) {
-        render(context, appWidgetManager, appWidgetId, HomeWidgetPlugin.getData(context))
-    }
-
-    private fun render(
-        context: Context,
-        manager: AppWidgetManager,
-        id: Int,
-        prefs: SharedPreferences,
-    ) {
+    override fun faces(context: Context, prefs: SharedPreferences): List<Pair<SizeF, RemoteViews>> {
         val f = face(prefs)
-        manager.updateAppWidget(id, StrapWidgets.bySize(manager, id, listOf(
-            SizeF(110f, 110f) to f.build(context, prefs, Face.SMALL),
-            SizeF(150f, 145f) to f.build(context, prefs, Face.SQUARE),
-            SizeF(250f, 110f) to f.build(context, prefs, Face.WIDE),
-            SizeF(320f, 145f) to f.build(context, prefs, Face.TALL),
-            SizeF(250f, 340f) to f.build(context, prefs, Face.LARGE),
-        )))
+        fun up(w: Float, from: Float, to: Float, face: Face) =
+            StrapWidgets.growing(context, w, from, to) { f.build(context, prefs, face) }
+        val one = if (f.numbersInside) listOf(
+            SizeF(110f, 40f) to f.build(context, prefs, Face.MINI),
+            SizeF(160f, 40f) to f.build(context, prefs, Face.STRIP),
+        ) else listOf(
+            SizeF(110f, 40f) to overnight(context, prefs, Room.LOW),
+            SizeF(110f, 84f) to overnight(context, prefs, Room.NARROW),
+            SizeF(160f, 84f) to overnight(context, prefs, Room.ROW),
+        )
+        return one + (SizeF(110f, 110f) to f.build(context, prefs, Face.SMALL)) +
+            up(150f, 145f, 172f, Face.SQUARE) +
+            (SizeF(250f, 96f) to f.build(context, prefs, Face.WIDE)) +
+            up(320f, 145f, 172f, Face.TALL) +
+            up(250f, 340f, if (f.numbersInside) 400f else 345f, Face.LARGE)
     }
 
-    /** The room there is: 2x2 at two sizes, three columns at two sizes, and the
-     *  columns over the day's other numbers. */
-    internal enum class Face { SMALL, SQUARE, WIDE, TALL, LARGE }
+    /** The room there is: bare rings in one narrow or low row, 2x2 at two sizes,
+     *  three columns at two sizes, and the columns over the day's other numbers. */
+    internal enum class Face { MINI, STRIP, SMALL, SQUARE, WIDE, TALL, LARGE }
 
     /** One ring's three views and the icon that goes in its dial. The views
      *  are positions (left, middle, right), whichever ring fills them. */
@@ -116,7 +98,7 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
         }
 
         val layout = if (small) R.layout.widget_vitals_small else R.layout.widget_openstrap
-        val dialDp = if (small) 30 else 44
+        val dialDp = if (small) 30 else if (face == Face.WIDE) 36 else 44
         val strokeDp = if (small) 4.5f else 6f
         val views = RemoteViews(context.packageName, layout)
         views.setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
@@ -137,14 +119,15 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
             views.setTextViewText(slot.value, r.value)
             views.setTextColor(slot.value, if (r.measured) pal.ink else pal.ink2)
             if (!small) {
-                views.setTextViewText(slot.sub, sub(prefs, slot, r))
-                views.setTextColor(slot.sub, pal.inkMuted)
+                // One row of cells has no line for the range: the gauge shows it.
+                if (face == Face.WIDE) views.size(context, slot.cap, 12f)
+                views.line(slot.sub, if (face == Face.WIDE) "" else sub(prefs, slot, r), pal.inkMuted)
             }
             if (gap == null && r.why.isNotEmpty()) gap = name(prefs, slot) to r.why
         }
         if (!small) {
             // Dial, name, reading and range need all of a short card.
-            if (face == Face.WIDE) snug(context, views)
+            if (face == Face.WIDE) views.snug(context, 10, 4)
             gapRow(views, gap, pal)
             more(context, prefs, views, face, vitals = false, foot = gap == null, pal = pal)
         }
@@ -178,14 +161,6 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
     /** At the usual text size, as against one turned up in Settings. */
     private fun roomy(context: Context) = context.resources.configuration.fontScale <= 1.15f
 
-    /** Less padding above and below, where the lines need the height. */
-    private fun snug(context: Context, views: RemoteViews) {
-        val d = context.resources.displayMetrics.density
-        val side = (10 * d).toInt()
-        val end = (4 * d).toInt()
-        views.setViewPadding(R.id.widget_root, side, end, side, end)
-    }
-
     /** False for the Vitals widget: its gauges keep the icon inside. */
     internal open val numbersInside = true
 
@@ -200,19 +175,23 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
         val gap = rings.firstOrNull { it.second.why.isNotEmpty() }
         // The rings give way to the words under them.
         val words = rings.any { it.second.word.isNotEmpty() }
-        val tall = face != Face.WIDE
+        val tall = face == Face.TALL || face == Face.LARGE
         val large = face == Face.LARGE
         val m = More(prefs)
+        val bare = face == Face.MINI || face == Face.STRIP
         val size = when {
+            face == Face.MINI -> 32
+            face == Face.STRIP -> 42
             large -> if (roomy(context)) 74 else 60
-            gap != null -> if (tall) 62 else 36
+            gap != null -> if (tall) 62 else 34
             words -> if (tall) 78 else 50
             else -> if (tall) 96 else 66
         }
         val views = RemoteViews(context.packageName, R.layout.widget_rings)
         views.setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
         views.setOnClickPendingIntent(R.id.widget_root, StrapWidgets.openAppIntent(context))
-        if (large && !roomy(context)) snug(context, views)
+        if (large && !roomy(context) || face == Face.WIDE) views.snug(context, 10, 4)
+        if (bare) views.snug(context, 6, 4)
         for ((slot, r) in rings) {
             StrapWidgets.numberDial(
                 context, views,
@@ -220,6 +199,14 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
                 name(prefs, slot), r, accent(slot.key, prefs, pal), slot.iconRes, size, pal,
                 if (large && slot.key == "strain" && r.measured) m.aim else -1.0,
             )
+            if (face == Face.WIDE) {
+                views.size(context, slot.cap, 12f)
+                views.size(context, slot.sub, 11f)
+            }
+            if (bare) {
+                views.setViewVisibility(slot.cap, View.GONE)
+                views.setViewVisibility(slot.sub, View.GONE)
+            }
             // The large face has room for one fact under each name.
             if (large) {
                 val k = Trio.entries.first { it.key == slot.key }
@@ -228,7 +215,7 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
                 views.size(context, slot.sub, 12f)
             }
         }
-        gapRow(views, gap?.let { name(prefs, it.first) to it.second.why }, pal)
+        gapRow(views, gap?.takeIf { !bare }?.let { name(prefs, it.first) to it.second.why }, pal)
         more(context, prefs, views, face, vitals = true, foot = gap == null, pal = pal)
         return views
     }

@@ -220,6 +220,10 @@ internal object StrapWidgets {
 
     /** Shown instead of a face whose snapshot is missing or too old. */
     fun noData(context: Context, pal: Pal): RemoteViews =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) noDataCard(context, pal)
+        else RemoteViews(growing(context, 110f, 40f, 172f) { noDataCard(context, pal) }.toMap())
+
+    private fun noDataCard(context: Context, pal: Pal): RemoteViews =
         RemoteViews(context.packageName, R.layout.widget_openstrap_nodata).apply {
             setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
             setOnClickPendingIntent(R.id.widget_root, openAppIntent(context))
@@ -342,6 +346,28 @@ internal object StrapWidgets {
         val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
         return (faces.lastOrNull { it.first.width <= w && it.first.height <= h } ?: faces.first()).second
     }
+
+    /**
+     * [view] on a card at most [heightDp] tall. A cell is about twice as tall as
+     * it is wide on most phones, so a face that fills two rows is mostly empty.
+     * Before Android 12 the height cannot be set, and the card fills its cells.
+     */
+    fun capped(context: Context, heightDp: Float, view: RemoteViews): RemoteViews {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return view
+        return RemoteViews(context.packageName, R.layout.widget_frame).apply {
+            addView(R.id.card_box, view)
+            setViewLayoutHeight(R.id.card_box, heightDp, TypedValue.COMPLEX_UNIT_DIP)
+        }
+    }
+
+    /** One face from [widthDp] by [fromDp] up, on a card that stops growing at
+     *  [toDp]. [make] draws it once for each. */
+    fun growing(
+        context: Context, widthDp: Float, fromDp: Float, toDp: Float, make: () -> RemoteViews,
+    ): List<Pair<SizeF, RemoteViews>> = listOf(
+        SizeF(widthDp, fromDp) to make(),
+        SizeF(widthDp, toDp) to capped(context, toDp, make()),
+    )
 
     /** The views of one ring with its number inside. */
     class NumberDial(val dial: Int, val value: Int, val cap: Int = 0, val word: Int = 0)
@@ -528,7 +554,7 @@ internal object StrapWidgets {
         else ringBitmap(context, sizeDp, strokeDp, trackColor, color, t)
 
     /** [iconRes] tinted [color], centred in [bmp] at a third of its width. */
-    private fun withIcon(context: Context, bmp: Bitmap, iconRes: Int, color: Int): Bitmap {
+    fun withIcon(context: Context, bmp: Bitmap, iconRes: Int, color: Int): Bitmap {
         val icon = ContextCompat.getDrawable(context, iconRes) ?: return bmp
         val px = bmp.width
         val side = (px * 0.34f).toInt().coerceAtLeast(1)
