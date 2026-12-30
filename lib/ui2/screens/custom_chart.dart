@@ -1,6 +1,8 @@
 // Build your own chart: two stored metrics on one chart, each drawn as a
 // percent of its own median over the range so different units can share an
 // axis. The tooltip shows the real value and unit.
+import 'dart:math' show max, min;
+
 import 'package:fl_chart/fl_chart.dart' hide LineChart;
 import 'package:fl_chart/fl_chart.dart' as fl show LineChart;
 import 'package:flutter/material.dart';
@@ -301,8 +303,13 @@ class _CustomChartScreenState extends State<CustomChartScreen> {
         ],
       ];
     }
-    final lo = [for (final r in norm) for (final v in r) ?v]
-        .fold<double>(0, (m, v) => v < m ? v : m);
+    // Round percentages just outside the data, so both lines fill the card.
+    final all = [for (final r in norm) for (final v in r) ?v];
+    final low = all.reduce(min), high = all.reduce(max);
+    final gap = switch (high - low) { <= 40 => 10.0, <= 100 => 20.0, _ => 50.0 };
+    final lo = (low / gap).floor() * gap;
+    final top = (high / gap).ceil() * gap;
+    final hi = top > lo ? top : lo + gap;
     final p = P.of(c);
     String real(int s, double v) {
       final spec = specOf(_pick[s]!.$1);
@@ -319,8 +326,10 @@ class _CustomChartScreenState extends State<CustomChartScreen> {
             minX: 0,
             maxX: (d.days.length - 1).toDouble(),
             minY: lo,
+            maxY: hi,
             gridData: FlGridData(
                 drawVerticalLine: false,
+                horizontalInterval: gap,
                 getDrawingHorizontalLine: (_) =>
                     FlLine(color: p.line, strokeWidth: 1)),
             borderData: FlBorderData(show: false),
@@ -330,9 +339,15 @@ class _CustomChartScreenState extends State<CustomChartScreen> {
               leftTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
-                  reservedSize: 40,
-                  getTitlesWidget: (v, m) => Text('${v.round()}%',
-                      style: F.cap.copyWith(color: p.ink3)),
+                  reservedSize: 44,
+                  interval: gap,
+                  getTitlesWidget: (v, m) => SideTitleWidget(
+                    axisSide: m.axisSide,
+                    fitInside: SideTitleFitInsideData.fromTitleMeta(m,
+                        distanceFromEdge: 0),
+                    child: Text('${v.round()}%',
+                        style: F.over.copyWith(color: p.ink3)),
+                  ),
                 ),
               ),
               // The two dates are a Row below: fl_chart centres a title on

@@ -455,8 +455,8 @@ class ChartPanelCell {
 
 /// ── CHART PANEL ── what a chart reads at one instant, always on screen ────
 ///
-/// An inset box under the chart that is there at rest (`LATEST · <day>`, the
-/// newest reading) and while a finger is on the chart (`SELECTED · <day>`), so
+/// An inset box under the chart that is there at rest (`Latest · <day>`, the
+/// newest reading) and while a finger is on the chart (`Selected · <day>`), so
 /// the chart never changes height under the thumb and nothing is readable only
 /// while it is held. Every series is listed with its value at that instant; a
 /// series with nothing there reads a dash — never a neighbour's value, never an
@@ -465,15 +465,15 @@ class ChartPanelCell {
 /// One semantic owner at a time. While a finger is on the chart the slider
 /// ([Scrubber.describe]) speaks the whole selected reading, so the caption and
 /// the cells are excluded. At rest the slider has nothing selected, so the
-/// panel speaks the LATEST reading itself: the caption and every cell as one
-/// `LATEST · <day>, label value, …` node. Either way each shown value is
+/// panel speaks the Latest reading itself: the caption and every cell as one
+/// `Latest · <day>, label value, …` node. Either way each shown value is
 /// spoken once. What the slider does not say is spoken here always: each of
 /// [stats] as one `label value` node, and [onOpen] as an `Open <day>` button.
 class ChartPanel extends StatelessWidget {
   /// The caption's time: a day or a clock time. Null reads a dash.
   final String? time;
 
-  /// A finger is on the chart: SELECTED, with a border and caption in [color].
+  /// A finger is on the chart: Selected, with a border and caption in [color].
   final bool scrubbed;
 
   /// The series colour for the caption and the border while [scrubbed].
@@ -534,19 +534,18 @@ class ChartPanel extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final big = cells.length == 1;
-    // Container counts the border as padding; take it off so a scrub moves
-    // nothing inside the panel.
-    final inset = scrubbed ? _border : 0.0;
+    // A line under the chart, not a box in the card: the chart is the picture
+    // and this is its caption. The line takes the series' color while a finger
+    // is down, and nothing moves.
     final panel = Container(
       key: panelKey,
       decoration: BoxDecoration(
-        color: p.card2,
-        borderRadius: R.rMd,
-        border: scrubbed ? Border.all(color: color, width: _border) : null,
+        border: Border(
+            top: BorderSide(
+                color: scrubbed ? color : p.line,
+                width: _border)),
       ),
-      padding: EdgeInsets.symmetric(
-          horizontal: S.x3 - inset, vertical: S.x2 - inset,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: S.x2),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -632,8 +631,8 @@ class ChartPanel extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final latest = l?.chartPanelLatest ?? 'Latest';
     final selected = l?.chartPanelSelected ?? 'Selected';
-    final measure = F.over.copyWith(fontWeight: FontWeight.w700);
-    final style = measure.copyWith(color: scrubbed ? color : p.ink2);
+    const measure = F.cap;
+    final style = measure.copyWith(color: scrubbed ? color : p.ink3);
     final scaler = MediaQuery.textScalerOf(c);
     final dir = Directionality.of(c);
     final now = time ?? absent;
@@ -689,7 +688,7 @@ class ChartPanel extends StatelessWidget {
     final tp = TextPainter(
       text: TextSpan(
           text: absent,
-          style: (big ? F.n34 : F.cap).copyWith(
+          style: (big ? F.n24 : F.cap).copyWith(
               fontWeight: big ? FontWeight.w700 : FontWeight.w600,
               fontFeatures: const [FontFeature.tabularFigures()],
         ),
@@ -701,7 +700,9 @@ class ChartPanel extends StatelessWidget {
     tp.dispose();
     final rtl = Directionality.of(c) == TextDirection.rtl;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      // One value sits on its label's line; several sit under their labels.
+      crossAxisAlignment:
+          big ? CrossAxisAlignment.center : CrossAxisAlignment.end,
       children: [
         Expanded(child: child),
         const SizedBox(width: S.x2),
@@ -769,7 +770,7 @@ class ChartPanel extends StatelessWidget {
 
   Widget _cell(BuildContext c, P p, ChartPanelCell cell, {bool big = false}) {
     final present = cell.value != null;
-    final style = (big ? F.n34 : F.cap).copyWith(
+    final style = (big ? F.n24 : F.cap).copyWith(
         color: present ? (cell.valueColor ?? p.ink) : p.ink3,
         fontWeight: big ? FontWeight.w700 : FontWeight.w600,
         fontFeatures: const [FontFeature.tabularFigures()],
@@ -782,57 +783,67 @@ class ChartPanel extends StatelessWidget {
     )..layout();
     final height = tp.height;
     tp.dispose();
+    final swatch = cell.color == null && !cell.reserveSwatch
+        ? null
+        : SizedBox(
+            width: 9,
+            height: 9,
+            child: cell.color == null
+                ? null
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: cell.color,
+                      border: Border.all(color: p.line, width: .5),
+                    ),
+                  ),
+          );
+    // A label is a constant, so it wraps rather than clipping.
+    final label = Text(cell.label,
+        style: F.cap.copyWith(color: big ? p.ink2 : p.ink3));
+    final value = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height),
+      child: Row(
+          key: big ? valueKey : null,
+          mainAxisAlignment:
+              big ? MainAxisAlignment.end : MainAxisAlignment.start,
+          children: [
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                // Figures are large. A word ("Above usual") reads as text.
+                child: Text(cell.value ?? absent,
+                    maxLines: 1,
+                    style: big && present && !cell.value!.contains(RegExp(r'\d'))
+                        ? style.merge(F.body.copyWith(
+                            color: style.color, fontWeight: FontWeight.w600))
+                        : style),
+              ),
+            ),
+          ]),
+    );
+    // One value: name on the left, number on the right, like every row.
+    if (big) {
+      return Row(children: [
+        if (swatch != null) ...[swatch, const SizedBox(width: S.x2)],
+        Expanded(child: label),
+        const SizedBox(width: S.x2),
+        Expanded(child: value),
+      ]);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (cell.color != null || cell.reserveSwatch) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 2.5),
-              child: SizedBox(
-                width: 9,
-                height: 9,
-                child: cell.color == null
-                    ? null
-                    : DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: cell.color,
-                          border: Border.all(color: p.line, width: .5),
-                        ),
-                      ),
-              ),
-            ),
+          if (swatch != null) ...[
+            Padding(padding: const EdgeInsets.only(top: 4), child: swatch),
             const SizedBox(width: S.x1),
           ],
-          // A label is a constant, so it wraps rather than clipping.
-          Expanded(
-            child: Text(cell.label,
-                style: F.over.copyWith(
-                    color: p.ink3, fontWeight: FontWeight.w600,
-                ),
-              ),
-          ),
-        ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: height),
-            child: Row(key: big ? valueKey : null, children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(cell.value ?? absent, maxLines: 1, style: style,
-                    ),
-                ),
-              ),
-            ],
-            ),
-          ),
-        ),
+          Expanded(child: label),
+        ]),
+        Padding(padding: const EdgeInsets.only(top: 2), child: value),
       ],
     );
   }

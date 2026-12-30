@@ -38,6 +38,7 @@
 //    the drawn envelope is pixel-identical to the full series and every spike
 //    survives. Naive stride decimation would drop them.
 
+import 'skeleton/async_section.dart' show PendingContent;
 import 'skeleton/guide_plot.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/decimal_text.dart';
@@ -684,6 +685,7 @@ class Ring extends CustomPainter
   /// The surface the ring sits on: the border before a bar that is nearly full.
   final Color? background;
 
+
   /// The day's target, drawn on top of the arc. Null draws none.
   final RingTarget? target;
 
@@ -697,9 +699,7 @@ class Ring extends CustomPainter
   /// Past 100%: the colour of the plus, and how far that look has opened.
   final Color? ink;
   final double plus;
-
-  /// The colour runs from a neighbouring hue to its own along the arc, over a
-  /// sunken track.
+  /// The colour runs from a neighbouring hue to its own along the arc, over a sunken track.
   final bool glass;
 
   Ring(this.v, this.color, this.track,
@@ -985,7 +985,6 @@ class StageRing extends CustomPainter implements GuideRing {
   final double opacity;
   final Color? ink;
   final double plus;
-
   /// See [Ring.glass].
   final bool glass;
 
@@ -1157,21 +1156,39 @@ extension SleepStageX on SleepStage {
       };
 }
 
-/// Draws a mark in once, when it first shows: [builder] gets 0…1. A rebuild
-/// with new numbers does not replay it. Reduced motion gives 1 at once.
+/// Draws a mark in once, when it first shows: [builder] gets 0…1.
+///
+/// Nothing runs under a loading placeholder, so the drawing starts when the
+/// reading is there to see. A rebuild with new numbers does not replay it.
+/// Reduced motion gives 1 at once.
 class DrawIn extends StatelessWidget {
   final Widget Function(BuildContext c, double t) builder;
   const DrawIn(this.builder, {super.key});
 
   @override
-  Widget build(BuildContext c) => Motion.enabled(c)
-      ? TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: Motion.reveal,
-          curve: Curves.easeOutCubic,
-          builder: (c, t, _) => builder(c, t),
-        )
-      : builder(c, 1);
+  Widget build(BuildContext c) {
+    if (!Motion.enabled(c)) return builder(c, 1);
+    final covered = PendingContent.covers(c);
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(covered),
+      tween: Tween(begin: 0, end: covered ? 0 : 1),
+      duration: Motion.reveal,
+      curve: Curves.easeOutCubic,
+      builder: (c, t, _) => builder(c, t),
+    );
+  }
+}
+
+/// Shows the leading [t] of its child: how a night draws itself in.
+class SweepClip extends CustomClipper<Rect> {
+  final double t;
+  const SweepClip(this.t);
+
+  @override
+  Rect getClip(Size s) => Rect.fromLTWH(0, 0, s.width * t, s.height);
+
+  @override
+  bool shouldReclip(SweepClip o) => o.t != t;
 }
 
 /// Hypnogram — conventional lanes, minimum 2pt wide so a 30 s arousal in an

@@ -73,7 +73,7 @@ void main() {
         series: const [null, null, null]));
     await t.pumpAndSettle();
     expect(_caption(t), isNot(contains(RegExp('Today|Yesterday|[0-9]'))),
-        reason: 'LATEST must not name a day with no reading: "${_caption(t)}"');
+        reason: 'Latest must not name a day with no reading: "${_caption(t)}"');
   });
 
   testWidgets('a day word replaces the day name in the panel and the slider',

@@ -227,6 +227,15 @@ void main() {
     expect(chartData(t).minY, lessThan(0));
   });
 
+  testWidgets('the scale is round and close to the data', (t) async {
+    await pumpScreen(t, FakeSource(twoKeys));
+    final d = chartData(t);
+    final step = d.titlesData.leftTitles.sideTitles.interval!;
+    expect(d.minY, greaterThan(0));
+    expect(d.minY % step, 0);
+    expect(d.maxY % step, 0);
+  });
+
   testWidgets('an isolated day gets a dot, a connected one does not',
       (t) async {
     final src = FakeSource(twoKeys,
