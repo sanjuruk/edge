@@ -19690,7 +19690,7 @@
   "@streakTitle": {"description": "Title of the activity streak tile, sheet and share icon label."},
   "streakUnit": "{n, plural, one{day streak} other{day streak}}",
   "@streakUnit": {"description": "Unit line under the streak number, by the number of days.", "placeholders": {"n": {"type": "int"}}},
-  "streakDays": "{n} day streak",
+  "streakDays": "{n} day workout streak",
   "@streakDays": {"description": "Streak length as one phrase.", "placeholders": {"n": {"type": "int"}}},
   "streakNone": "Start your first streak",
   "@streakNone": {"description": "Streak tile title before the first streak: an invitation."},

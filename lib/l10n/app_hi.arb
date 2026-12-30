@@ -4719,7 +4719,7 @@
   "strengthProgressSpacing": "हर सत्र के लिए बराबर दूरी पर एक जगह, बीच में चाहे जितने दिन हों।",
   "streakTitle": "स्ट्रीक",
   "streakUnit": "{n, plural, one{दिन की स्ट्रीक} other{दिन की स्ट्रीक}}",
-  "streakDays": "{n} दिन की स्ट्रीक",
+  "streakDays": "{n} दिन की वर्कआउट स्ट्रीक",
   "streakNone": "अपनी पहली स्ट्रीक शुरू करें",
   "streakAgain": "नई स्ट्रीक शुरू करें",
   "streakNoneSub": "आज एक वर्कआउट करें। {days} दिन पूरे होने पर {tier} मिलेगा।",
