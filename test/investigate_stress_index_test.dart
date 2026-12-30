@@ -41,7 +41,7 @@ void main() {
         'score': 0.0,
       }),
     );
-    expect(find.text('STRESS INDEX'), findsOneWidget);
+    expect(find.text('Stress index'), findsOneWidget);
     expect(find.text('12.50'), findsOneWidget, reason: 'the index, to the 2 dp it is stored at');
     expect(find.text('low'), findsOneWidget, reason: 'the level');
     expect(find.text('0.0'), findsOneWidget, reason: 'the clamped score');
@@ -50,7 +50,7 @@ void main() {
   testWidgets('a night with no stress block draws no table of dashes',
       (t) async {
     await _pump(t, InvestigateData(day: _today(), series: const [0.0]));
-    expect(find.text('STRESS INDEX'), findsNothing);
+    expect(find.text('Stress index'), findsNothing);
   });
 
   testWidgets('an absent score is a missing row, never a zero', (t) async {
@@ -61,7 +61,7 @@ void main() {
           series: const [3.0],
           stress: const {'si': 12.5, 'level': 'low', 'score': null}),
     );
-    expect(find.text('STRESS INDEX'), findsOneWidget);
+    expect(find.text('Stress index'), findsOneWidget);
     expect(find.text('12.50'), findsOneWidget);
     expect(find.text('Score (0–100)'), findsNothing,
         reason: 'MonoTable drops a row with no value');
@@ -92,7 +92,7 @@ void main() {
       }),
       locale: const Locale('de'),
     );
-    expect(find.text('STRESSINDEX'), findsOneWidget);
+    expect(find.text('Stressindex'), findsOneWidget);
     expect(find.text('niedrig'), findsOneWidget);
     expect(find.text('Stress index'), findsNothing);
   });
@@ -106,7 +106,7 @@ void main() {
         'score': 3.0,
       }),
     );
-    expect(find.text('STRESS INDEX'), findsOneWidget);
+    expect(find.text('Stress index'), findsOneWidget);
     expect(find.text('Level'), findsNothing);
   });
 
@@ -129,7 +129,7 @@ void main() {
           series: const [3.0],
           stress: const {'level': 'moderate', 'score': null}),
     );
-    expect(find.text('STRESS INDEX'), findsNothing);
+    expect(find.text('Stress index'), findsNothing);
     expect(find.text('moderate'), findsNothing);
   });
 
@@ -141,7 +141,7 @@ void main() {
           series: const [3.0],
           stress: const {'si': 12.5, 'level': 'moderate', 'score': 5.0}),
     );
-    expect(find.text('STRESS INDEX'), findsOneWidget);
+    expect(find.text('Stress index'), findsOneWidget);
     expect(find.text('moderate'), findsNothing);
     expect(find.text('Level'), findsNothing);
   });

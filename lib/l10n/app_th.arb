@@ -9945,7 +9945,7 @@
   "@activitySummaryKm": {
     "description": "Column header for kilometre number in the route splits table"
   },
-  "activitySummaryPace": "PACE",
+  "activitySummaryPace": "Pace",
   "@activitySummaryPace": {
     "description": "Column header for pace in the route splits table"
   },
@@ -11273,7 +11273,7 @@
       }
     }
   },
-  "settingsMaxHrFieldLabel": "อัตราการเต้นของหัวใจสูงสุด (BPM)",
+  "settingsMaxHrFieldLabel": "อัตราการเต้นของหัวใจสูงสุด (bpm)",
   "settingsMaxHrFieldName": "อัตราการเต้นของหัวใจสูงสุด",
   "settingsMaxHrFieldHelp": "กรอกเฉพาะเมื่อทราบค่าของคุณ เช่น จากการทดสอบ ค่านี้จะใช้แทนค่าประมาณจากอายุใน Strain, Zone, แคลอรี และการตรวจจับการออกกำลังกาย เว้นว่างไว้เพื่อใช้ค่าประมาณเดิม",
   "activityZonesNeedsMeasuredMax": "กราฟนี้ต้องใช้อัตราการเต้นของหัวใจสูงสุดที่สายรัดวัดได้ Zone ของคุณใช้ค่าที่คุณป้อนเอง",
@@ -16768,7 +16768,7 @@
   "activityLiveAutoPaused": "หยุดอัตโนมัติ",
   "activityLiveAvgHrLabel": "bpm เฉลี่ยตั้งแต่เริ่ม",
   "activityLiveSplitPaceLabel": "/{unit} ใน Split นี้",
-  "activityLiveSplitsTitle": "SPLITS",
+  "activityLiveSplitsTitle": "Splits",
   "activityLiveCurrentSplit": "Split ปัจจุบัน: {distance} ใน {time}",
   "settingsLiveMapRowTitle": "แผนที่สด",
   "settingsLiveMapRowSub": "แผนที่ถนนใต้เส้นทางของคุณระหว่างออกกำลังกายที่มี GPS ขอแผ่นภาพแผนที่ที่ครอบคลุมมุมมองแผนที่จาก CARTO เมื่อปิดจะแสดงเฉพาะเส้นทาง",

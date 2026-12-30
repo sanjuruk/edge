@@ -226,13 +226,13 @@ class _ActivityPickerState extends State<ActivityPicker> {
                     final String heading;
                     final List<Activity> row;
                     if (favs.isNotEmpty) {
-                      heading = l?.workoutFavoritesHeader ?? 'FAVORITES';
+                      heading = l?.workoutFavoritesHeader ?? 'Favorites';
                       row = favs;
                     } else if (widget.mostUsed.isNotEmpty) {
-                      heading = l?.activityPickerMostDone ?? 'MOST DONE';
+                      heading = l?.activityPickerMostDone ?? 'Most done';
                       row = widget.mostUsed;
                     } else {
-                      heading = l?.activityPickerQuickStart ?? 'QUICK START';
+                      heading = l?.activityPickerQuickStart ?? 'Quick start';
                       row = quickStart;
                     }
                     return Column(

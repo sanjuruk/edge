@@ -542,12 +542,12 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   InlineMetrics([
-                    (l?.nutritionLabelEaten ?? 'EATEN',
+                    (l?.nutritionLabelEaten ?? 'Eaten',
                         '${balance.eaten.round()} ${uiText(c, 'kcal')}', C.domFood),
-                    (l?.nutritionLabelEstBurned ?? 'EST. BURNED',
+                    (l?.nutritionLabelEstBurned ?? 'Est. burned',
                         '${balance.burned.round()} ${uiText(c, 'kcal')}', C.purple),
                     (
-                      l?.nutritionLabelBalance ?? 'BALANCE',
+                      l?.nutritionLabelBalance ?? 'Balance',
                       '${balance.balance.round()} ${uiText(c, 'kcal')}',
                       C.teal,
                     ),
@@ -810,7 +810,7 @@ class _NutritionScreenState extends State<NutritionScreen> with RevisionReload {
                     ? (l?.nutritionNotMeasured ?? 'Not measured')
                     : '${data.burned!.value!.round()}',
                 unit: data.burned?.value == null ? '' : 'kcal',
-                sub: l?.nutritionExpenditureSub ?? 'TODAY, FROM HEART RATE AND YOUR PROFILE',
+                sub: l?.nutritionExpenditureSub ?? 'Today, from heart rate and your profile',
               ),
             ],
           ),
@@ -928,8 +928,8 @@ class DayEnergyCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   k.value == null
-                      ? (l?.nutritionLoggedToday ?? 'LOGGED TODAY')
-                      : (l?.nutritionEatenToday ?? 'EATEN TODAY'),
+                      ? (l?.nutritionLoggedToday ?? 'Logged today')
+                      : (l?.nutritionEatenToday ?? 'Eaten today'),
                   style: F.over.copyWith(color: p.ink3),
                 ),
               ),
@@ -974,7 +974,7 @@ class DayEnergyCard extends StatelessWidget {
           if (burned?.value != null) ...[
             const SizedBox(height: S.x4),
             InlineMetrics([
-              (l?.nutritionLabelEstBurnedSoFar ?? 'EST. BURNED SO FAR',
+              (l?.nutritionLabelEstBurnedSoFar ?? 'Est. burned so far',
                   '${burned!.value!.round()} ${uiText(c, 'kcal')}', C.purple),
               if (k.value != null)
                 (
@@ -983,8 +983,8 @@ class DayEnergyCard extends StatelessWidget {
                   // balance is AT LEAST this, never at most. The pill on this
                   // same card says "At least".
                   k.isFloor
-                      ? (l?.nutritionLabelBalanceAtLeast ?? 'BALANCE AT LEAST')
-                      : (l?.nutritionLabelBalance ?? 'BALANCE'),
+                      ? (l?.nutritionLabelBalanceAtLeast ?? 'Balance at least')
+                      : (l?.nutritionLabelBalance ?? 'Balance'),
                   '${(k.value! - burned!.value!).round()} ${uiText(c, 'kcal')}',
                   C.teal,
                 ),
@@ -1130,17 +1130,17 @@ class _Mean extends StatelessWidget {
       unit: mean.value == null ? '' : unit,
       sub: mean.value == null
           ? (floors > 0
-                ? (l?.nutritionEveryDayNoFigure(label.toUpperCase()) ??
-                    'EVERY COMPLETE DAY HAD A MEAL WITH NO '
-                        '${label.toUpperCase()} FIGURE')
-                : (l?.nutritionNoDayRecorded(label.toUpperCase()) ??
-                    'NO COMPLETE DAY RECORDED ${label.toUpperCase()}'))
+                ? (l?.nutritionEveryDayNoFigure(label) ??
+                    'Every complete day had a meal with no '
+                        '$label figure')
+                : (l?.nutritionNoDayRecorded(label) ??
+                    'No complete day recorded $label'))
           : (l?.nutritionMeanOfCompleteDaysCaps(n) ??
-                  'MEAN OF $n COMPLETE DAY${n == 1 ? '' : 'S'}') +
+                  'Mean of $n complete day${n == 1 ? '' : 's'}') +
               (floors == 0
                   ? ''
                   : (l?.nutritionLeftOutAsFloor(floors) ??
-                      ' · $floors LEFT OUT, NUMBERS MISSING')),
+                      ' · $floors left out, numbers missing')),
     );
   }
 }

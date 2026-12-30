@@ -81,7 +81,7 @@ void main() {
 
     expect(find.text('BW'), findsOneWidget);
     await t.tap(find.byWidgetPredicate(
-        (w) => w is Pressable && w.semanticLabel == 'WEIGHT up'));
+        (w) => w is Pressable && w.semanticLabel == 'Weight up'));
     await t.pump();
     expect(find.text('BW'), findsNothing);
     // On top of the body, so it starts from nothing.

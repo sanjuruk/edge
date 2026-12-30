@@ -66,7 +66,7 @@ void main() {
       await mountLoadingTab(t, repo, screen());
       expect(repo.reads, contains(query));
       expect(gate.isCompleted, isFalse);
-      final label = find.text(sleep ? 'Total sleep' : 'RECOVERY');
+      final label = find.text(sleep ? 'Total sleep' : 'Recovery');
       expect(
         label,
         findsWidgets,
@@ -252,7 +252,7 @@ void main() {
     );
     expect(gate.isCompleted, isFalse);
     gate.complete(repo.night());
-    for (final label in ['IN BED', 'ASLEEP OF THAT']) {
+    for (final label in ['In bed', 'Asleep of that']) {
       expect(
         find.text(label),
         findsOneWidget,

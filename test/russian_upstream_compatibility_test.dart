@@ -83,7 +83,7 @@ void main() {
       russianPage(const LiveHrCard.preview(hr: 72, trace: [])),
     );
     await tester.pumpAndSettle();
-    expect(find.text('LIVE'), findsNothing);
+    expect(find.text('Live'), findsNothing);
     expect(
       find.text(lookupAppLocalizations(const Locale('ru')).devicesLive),
       findsOneWidget,

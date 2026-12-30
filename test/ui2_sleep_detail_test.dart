@@ -393,7 +393,7 @@ void main() {
         unobservedMin: 106, // 486 in bed, 380 watched
       ),
     );
-    expect(find.text('RECORDED'), findsOneWidget);
+    expect(find.text('Recorded'), findsOneWidget);
     expect(find.text('6h 20m'), findsOneWidget);
     expect(find.textContaining('Percentages use the recorded time'),
         findsOneWidget);
@@ -401,8 +401,8 @@ void main() {
 
   testWidgets('a fully observed night says nothing about watching', (t) async {
     await _pump(t, SleepData(day: '2026-05-20', night: _night()));
-    expect(find.text('RECORDED'), findsNothing);
-    expect(find.text('ASLEEP OF THAT'), findsOneWidget);
+    expect(find.text('Recorded'), findsNothing);
+    expect(find.text('Asleep of that'), findsOneWidget);
   });
 
   Map<String, dynamic> withPeriods(int mainMin, List<int> others, int total) =>
@@ -521,7 +521,7 @@ void main() {
       (t) async {
     await _pump(t, SleepData(day: '2026-05-20', night: _night()));
     expect(find.text('2026-05-20'), findsNothing);
-    expect(find.text(prettyDay('2026-05-20').toUpperCase()), findsOneWidget);
+    expect(find.text(prettyDay('2026-05-20')), findsOneWidget);
   });
 
   testWidgets('tonight is one takeaway, not six numbers', (t) async {
@@ -875,14 +875,14 @@ void main() {
     await t.tap(b);
     await t.pumpAndSettle();
     // The same pickers as "Change the times", seeded on the night before.
-    expect(find.text('WHEN YOU GOT INTO BED'), findsOneWidget);
+    expect(find.text('When you got into bed'), findsOneWidget);
   });
 
   testWidgets('a day with no row at all still offers "I was asleep"', (t) async {
     await _pump(t, const SleepData());
     await t.tap(find.widgetWithText(TextButton, 'I was asleep'));
     await t.pumpAndSettle();
-    expect(find.text('WHEN YOU GOT INTO BED'), findsOneWidget);
+    expect(find.text('When you got into bed'), findsOneWidget);
   });
 
   testWidgets('a night marked not sleep offers undo, not "I was asleep"',

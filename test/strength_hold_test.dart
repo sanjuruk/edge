@@ -86,9 +86,9 @@ void main() {
 
     testWidgets('a hold without a load step can still take weight', (t) async {
       await _open(t, plan: const ['side_plank']);
-      await t.tap(find.bySemanticsLabel('WEIGHT up'));
+      await t.tap(find.bySemanticsLabel('Weight up'));
       await t.pump();
-      await t.tap(find.bySemanticsLabel('WEIGHT up'));
+      await t.tap(find.bySemanticsLabel('Weight up'));
       await t.pump();
       await t.tap(find.text('Start'));
       await t.pump();
@@ -161,7 +161,7 @@ void main() {
       await t.pump();
       await t.tap(find.text('Start'));
       await t.pump();
-      await t.tap(find.bySemanticsLabel('WEIGHT up'));
+      await t.tap(find.bySemanticsLabel('Weight up'));
       await t.pump();
       await t.pumpWidget(_frame(const SizedBox()));
       await t.pump(const Duration(seconds: 20));

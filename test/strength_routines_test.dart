@@ -150,7 +150,7 @@ void main() {
   group('setup', () {
     testWidgets('no routine saved, no card', (tester) async {
       await _setup(tester, []);
-      expect(find.text('ROUTINE'), findsNothing);
+      expect(find.text('Routine'), findsNothing);
     });
 
     testWidgets('Start is a free session until a routine is chosen',

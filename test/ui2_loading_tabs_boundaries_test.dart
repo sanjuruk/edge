@@ -50,7 +50,7 @@ void main() {
       expect(next.isCompleted, isFalse);
       expect(find.byWidgetPredicate((w) => w is PendingContent && w.pending), findsWidgets,
       );
-      expect(find.text(sleep ? 'IN BED' : 'Heart rate'), findsOneWidget);
+      expect(find.text(sleep ? 'In bed' : 'Heart rate'), findsOneWidget);
       next.complete(sleep ? repo.night(281) : {'readiness': 41});
       await loadingFrames(t);
       expect(find.text(sleep ? '4h 41m' : '41'), findsOneWidget);
@@ -246,7 +246,7 @@ void main() {
           );
       expect(masks, findsWidgets);
       final captions = sleep ? [find.text('Total sleep')] : [
-        find.text('RECOVERY'), find.text('STRAIN'), find.text('SLEEP'),
+        find.text('Recovery'), find.text('Strain'), find.text('Sleep'),
                 ];
       for (final caption in captions) {
         expect(caption, findsOneWidget);

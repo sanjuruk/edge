@@ -284,7 +284,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     final loc = AppLocalizations.of(c);
     return [
       StartCard(
-        label: loc?.workoutStartSessionLabel ?? 'START A SESSION',
+        label: loc?.workoutStartSessionLabel ?? 'Start a session',
         count: allActivities.length,
         noun: loc?.workoutActivitiesNoun ?? 'activities',
         asset: 'mascot_workout.png',
