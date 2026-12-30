@@ -15110,6 +15110,10 @@
   "@settingsThemeRowTitle": {
     "description": "App settings > Appearance: the row that cycles light, dark and system theme."
   },
+  "settingsWidgetsRowTitle": "Widgets",
+  "@settingsWidgetsRowTitle": {
+    "description": "App settings > Appearance: the row that cycles light, dark and system for the home-screen widgets."
+  },
   "settingsGroupData": "Data",
   "@settingsGroupData": {
     "description": "Settings group: export, health app sync, phone steps."
@@ -20918,5 +20922,37 @@
   "coachStarterTraining": "How was my training this week?",
   "@coachStarterTraining": {"description": "A question the user sends to the AI coach, in the first person."},
   "askCoachMetric": "{metric}: how does this compare with my usual?",
-  "@askCoachMetric": {"description": "A question the user sends to the AI coach about one number, e.g. Resting heart rate.", "placeholders": {"metric": {"type": "String"}}}
+  "@askCoachMetric": {"description": "A question the user sends to the AI coach about one number, e.g. Resting heart rate.", "placeholders": {"metric": {"type": "String"}}},
+  "widgetSynced": "Synced {when}",
+  "@widgetSynced": {
+    "description": "Home screen widget, small line: how far the band data reaches. {when} is a bare clock time, or a date and time for an older day. Keep it very short.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "11:06"
+      }
+    }
+  },
+  "widgetAim": "Aim {aim}",
+  "@widgetAim": {
+    "description": "Home screen widget, under the Strain ring: the strain to aim for today. Keep it very short.",
+    "placeholders": {
+      "aim": {
+        "type": "String",
+        "example": "14"
+      }
+    }
+  },
+  "widgetTarget": "Target",
+  "@widgetTarget": {
+    "description": "Home screen widget, Strain: label over the strain target. One short word."
+  },
+  "widgetNeed": "Need",
+  "@widgetNeed": {
+    "description": "Home screen widget, Sleep: label over the hours of sleep needed. One short word."
+  },
+  "widgetEfficiency": "Efficiency",
+  "@widgetEfficiency": {
+    "description": "Home screen widget, Sleep: label over sleep efficiency, a percentage. One short word."
+  }
 }

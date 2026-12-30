@@ -2685,6 +2685,7 @@
   "settingsGroupAppearance": "Aparência",
   "settingsGroupWorkouts": "Treinos",
   "settingsThemeRowTitle": "Tema",
+  "settingsWidgetsRowTitle": "Widgets",
   "settingsGroupData": "Dados",
   "settingsGroupAdvanced": "Avançado",
   "settingsCycleTrackingRowSubHealth": "Adiciona Ciclo a Saúde. Ao desativar, seus registros são mantidos",
@@ -5090,5 +5091,10 @@
   "reportEncryptedLine": "Seu relato é enviado criptografado, exceto o título, a descrição e dados básicos como modelo do telefone e ID de instalação. Um arquivo que você mesmo compartilha não é criptografado.",
   "dataExportLeftOut": "Senhas, chaves de pareamento, bloqueio do app, conversas do coach e alguns ajustes ficam neste telefone.",
   "coachStarterTraining": "Como foi meu treino nesta semana?",
-  "askCoachMetric": "{metric}: como está em relação ao meu normal?"
+  "askCoachMetric": "{metric}: como está em relação ao meu normal?",
+  "widgetSynced": "Sincr. {when}",
+  "widgetAim": "Meta {aim}",
+  "widgetTarget": "Meta",
+  "widgetNeed": "Necessário",
+  "widgetEfficiency": "Eficiência"
 }

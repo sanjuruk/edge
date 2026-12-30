@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-  The 2x2 face. Three columns of "7h 17m" do not fit across 110dp, so this is
+  The Vitals widget's 2x2 face. Three columns of "7h 17m" do not fit across 110dp, so this is
   Home's OWN accessibility layout instead — dial left, type in the width it
   needs — rather than a squeezed version of the wide one. Same ids as
   widget_openstrap.xml, so the provider renders both through one path.

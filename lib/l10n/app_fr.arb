@@ -2661,6 +2661,7 @@
   "settingsGroupAppearance": "Apparence",
   "settingsGroupWorkouts": "Entraînements",
   "settingsThemeRowTitle": "Thème",
+  "settingsWidgetsRowTitle": "Widgets",
   "settingsGroupData": "Données",
   "settingsGroupAdvanced": "Avancé",
   "settingsCycleTrackingRowSubHealth": "Ajoute Cycle à Santé. Vos entrées sont conservées si vous le désactivez",
@@ -5104,5 +5105,10 @@
   "reportEncryptedLine": "Votre rapport est envoyé chiffré, sauf le titre, la description et des infos de base comme le modèle du téléphone et l’ID d’installation. Un fichier que vous partagez vous-même n’est pas chiffré.",
   "dataExportLeftOut": "Mots de passe, clés de jumelage, verrouillage de l’app, discussions du coach et quelques réglages restent sur ce téléphone.",
   "coachStarterTraining": "Comment s’est passé mon entraînement cette semaine ?",
-  "askCoachMetric": "{metric} : où en suis-je par rapport à d’habitude ?"
+  "askCoachMetric": "{metric} : où en suis-je par rapport à d’habitude ?",
+  "widgetSynced": "Synchro {when}",
+  "widgetAim": "Objectif {aim}",
+  "widgetTarget": "Objectif",
+  "widgetNeed": "Besoin",
+  "widgetEfficiency": "Efficacité"
 }

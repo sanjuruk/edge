@@ -3239,6 +3239,7 @@
   "settingsGroupAppearance": "Erscheinungsbild",
   "settingsGroupWorkouts": "Training",
   "settingsThemeRowTitle": "Design",
+  "settingsWidgetsRowTitle": "Widgets",
   "settingsGroupData": "Daten",
   "settingsGroupAdvanced": "Erweitert",
   "settingsCycleTrackingRowSubHealth": "Zeigt „Zyklus“ unter Gesundheit. Beim Ausschalten bleiben deine Einträge erhalten",
@@ -5104,5 +5105,10 @@
   "reportEncryptedLine": "Dein Bericht wird verschlüsselt gesendet, außer Titel, Beschreibung und Grunddaten wie Handymodell und Installations-ID. Eine Datei, die du selbst teilst, ist nicht verschlüsselt.",
   "dataExportLeftOut": "Passwörter, Kopplungsschlüssel, App-Sperre, Coach-Chats und einige Einstellungen bleiben auf diesem Handy.",
   "coachStarterTraining": "Wie war mein Training diese Woche?",
-  "askCoachMetric": "{metric}: Wie ist das im Vergleich zu sonst?"
+  "askCoachMetric": "{metric}: Wie ist das im Vergleich zu sonst?",
+  "widgetSynced": "Sync {when}",
+  "widgetAim": "Ziel {aim}",
+  "widgetTarget": "Ziel",
+  "widgetNeed": "Bedarf",
+  "widgetEfficiency": "Effizienz"
 }

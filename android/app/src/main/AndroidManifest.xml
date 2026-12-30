@@ -310,6 +310,39 @@
                 android:resource="@xml/widget_vitals_info" />
         </receiver>
         <receiver
+            android:name=".DetailWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_detail_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_detail_info" />
+        </receiver>
+        <receiver
+            android:name=".RecoveryWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_recovery_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_recovery_info" />
+        </receiver>
+        <receiver
+            android:name=".StrainWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_strain_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_strain_info" />
+        </receiver>
+        <receiver
             android:name=".SleepWidgetProvider"
             android:exported="true"
             android:label="@string/widget_sleep_picker_label">

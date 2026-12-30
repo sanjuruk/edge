@@ -7169,6 +7169,7 @@
   "settingsGroupAppearance": "Оформление",
   "settingsGroupWorkouts": "Тренировки",
   "settingsThemeRowTitle": "Тема",
+  "settingsWidgetsRowTitle": "Виджеты",
   "settingsGroupData": "Данные",
   "settingsGroupAdvanced": "Дополнительно",
   "settingsCycleTrackingRowSubHealth": "Добавляет «Цикл» в «Здоровье». При выключении записи сохраняются",
@@ -10920,5 +10921,24 @@
   "dataExportLeftOut": "Пароли, ключи сопряжения, блокировка приложения, чаты с коучем и некоторые настройки остаются на этом телефоне.",
   "coachStarterTraining": "Как прошли мои тренировки на этой неделе?",
   "askCoachMetric": "{metric}: как это по сравнению с обычным?",
-  "@askCoachMetric": {"placeholders": {"metric": {"type": "String"}}}
+  "@askCoachMetric": {"placeholders": {"metric": {"type": "String"}}},
+  "widgetSynced": "Данные {when}",
+  "@widgetSynced": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetAim": "Цель {aim}",
+  "@widgetAim": {
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetTarget": "Цель",
+  "widgetNeed": "Нужно",
+  "widgetEfficiency": "Эффективность"
 }

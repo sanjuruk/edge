@@ -11,18 +11,25 @@ import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Locale;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/day_label.dart' show calendarDaysBetween, todayLabel;
+import '../data/db.dart' show LocalDb;
 import '../l10n/app_localizations.dart';
 import '../l10n/display_text.dart';
 import '../state/locale_controller.dart';
 import '../state/vitals_only.dart';
+import '../state/alarm_schedule.dart' show persistedAlarmEpoch;
+import '../state/clock_format.dart' show formatClockOf;
 import '../data/local_repository.dart';
+import '../l10n/date_text.dart' show localizedDate;
+import '../notify/battery_forecast.dart';
+import '../sync/paired_device.dart';
 import '../models/metric.dart';
 import '../models/payloads.dart';
 import '../ui2/baseline_gauge.dart' show baselineNights, usualZ;
 import '../ui2/charts.dart' show Hypnogram, RingArc, SleepStage, shortTail;
-import '../ui2/screens/home_screen.dart' show readinessBand, sleepStagesOf;
+import '../ui2/screens/home_screen.dart' show readinessBand, sleepStagesOf, thousands;
 import '../ui2/sleep_ring_model.dart';
 import '../ui2/theme.dart' show P;
 import '../ui2/trend.dart' show Side, UsualRange, kUsualMinDays, usualWord;
@@ -57,6 +64,9 @@ class WidgetService {
     ('OpenStrapOvernightWidget', 'OvernightWidgetProvider'),
     // Today's Vitals only tile (Resting HR · HRV · Sleep).
     ('OpenStrapVitalsWidget', 'VitalsWidgetProvider'),
+    ('OpenStrapDetailWidget', 'DetailWidgetProvider'),
+    ('OpenStrapRecoveryWidget', 'RecoveryWidgetProvider'),
+    ('OpenStrapStrainWidget', 'StrainWidgetProvider'),
   ];
 
   static Future<void> _reloadSnapshotWidgets() async {
@@ -128,7 +138,17 @@ class WidgetService {
         // Unknown, not zero nights: no false "0 of 14".
         sleepNightsFailed = true;
       }
+      // How far the band's data reaches: the time Home's header line shows.
+      DateTime? syncedAt;
+      try {
+        final ts = (await LocalDb.latestSample())?.tsEpoch;
+        if (ts != null) {
+          syncedAt = DateTime.fromMillisecondsSinceEpoch(ts * 1000);
+        }
+      } catch (_) {/* no line rather than a guess */}
+      await _refreshAlarm();
       await push(t,
+          syncedAt: syncedAt,
           baselines: baselines,
           baselinesFailed: baselinesFailed,
           sleepStages: stages,
@@ -239,9 +259,48 @@ class WidgetService {
     'ring_sleep_tile_frac',
     'ring_sleep_tile_dashes',
     'vitals_only',
+    'strain_aim',
+    'strain_aim_label',
+    'strain_aim_value',
+    'sleep_need_text',
+    'steps_value',
+    'steps_sub',
+    'steps_frac',
+    'synced_at',
+    'synced_today',
+    'synced_dated',
+    ..._wordKeys,
     // 'updated_at' deliberately absent: write-time metadata. Any genuinely
     // new data moves at least one fingerprinted value.
   ];
+
+  /// The names the widgets print, in the app's language: the widget processes
+  /// never run Dart, and Android has no translations of its own.
+  static const List<String> _wordKeys = [
+    'word_recovery',
+    'word_strain',
+    'word_sleep',
+    'word_rhr',
+    'word_hrv',
+    'word_steps',
+    'word_target',
+    'word_need',
+    'word_efficiency',
+    'word_not_measured',
+  ];
+
+  static List<String> _words(AppLocalizations? l) => [
+        l?.homeRingRecovery ?? 'Recovery',
+        l?.homeRingStrain ?? 'Strain',
+        l?.homeRingSleep ?? 'Sleep',
+        l?.homeRingRestingHr ?? 'Resting HR',
+        l?.healthRowHrv ?? 'HRV',
+        l?.homeSteps ?? 'Steps',
+        l?.widgetTarget ?? 'Target',
+        l?.widgetNeed ?? 'Need',
+        l?.widgetEfficiency ?? 'Efficiency',
+        l?.sleepDetailNotMeasuredCap ?? 'Not measured',
+      ];
 
   /// Serializes overlapping [push] calls (app resume, post-derive, background
   /// wake all fire it unawaited with no lock of their own) so their ~20
@@ -269,8 +328,11 @@ class WidgetService {
   /// [baselinesFailed] / [sleepNightsFailed] mean that read threw: the rings
   /// keep the reading and say the comparison is unavailable instead of
   /// counting nights from zero.
+  ///
+  /// [syncedAt] is the newest record the band has handed over, on its clock.
   static Future<void> push(TodayData t,
-      {Map<String, dynamic>? baselines,
+      {DateTime? syncedAt,
+      Map<String, dynamic>? baselines,
       bool baselinesFailed = false,
       SleepStageMin? sleepStages,
       List<double>? sleepNights,
@@ -278,6 +340,7 @@ class WidgetService {
       bool vitalsOnly = false}) {
     final next = _pushChain.then((_) => _pushInternal(t, baselines,
         sleepStages, sleepNights ?? const [], vitalsOnly,
+        syncedAt: syncedAt,
         baselinesFailed: baselinesFailed,
         sleepNightsFailed: sleepNightsFailed));
     _pushChain = next;
@@ -290,7 +353,8 @@ class WidgetService {
       SleepStageMin? sleepStages,
       List<double> sleepNights,
       bool vitalsOnly,
-      {bool baselinesFailed = false,
+      {DateTime? syncedAt,
+      bool baselinesFailed = false,
       bool sleepNightsFailed = false}) async {
     try {
       await init();
@@ -413,6 +477,9 @@ class WidgetService {
                           avgModel.pct, _hm(avgModel.targetMin, l)) ??
                       '${avgModel.pct}% of ${_hm(avgModel.targetMin)} avg',
                   frac: min(1.0, avgModel.sweep));
+      // The widget names the metric beside it, so the value only says there is
+      // none. Home's full sentence is cut off on a small widget.
+      final notMeasured = l?.sleepDetailNotMeasuredCap ?? 'Not measured';
       final rings = [
         // Vitals only: no recovery or strain ring at all. The slots go empty
         // (state 2, no words) and the main widget draws the vitals face.
@@ -459,7 +526,7 @@ class WidgetService {
         // Home's Vitals only tile: Resting HR · HRV · Sleep (the sleep ring
         // above). Read by the Vitals widget, whatever the app's setting.
         _vitalRing('rhr', rhr, baselines?['resting_hr'], 'bpm',
-            l?.homeNoRestingHr ?? 'No resting heart rate', l,
+            notMeasured, l,
             readFailed: baselinesFailed),
         _vitalRing(
             'hrv',
@@ -470,7 +537,7 @@ class WidgetService {
                     : Metric(value: hrv.rmssd, unit: 'ms')),
             baselines?['hrv'],
             'ms',
-            l?.healthNoMetric('HRV') ?? 'No HRV',
+            notMeasured,
             l,
             readFailed: baselinesFailed),
       ];
@@ -497,6 +564,56 @@ class WidgetService {
       final sleepTileSub = avgTile?.sub ?? '';
       final sleepTileFrac = avgTile?.frac ?? -1.0;
       final sleepTileDashes = avgTile?.dashes ?? 0;
+
+      // THE STRAIN TARGET Today names (`strainAim`): the ceiling on a day to
+      // rest, the aim on any other. A score, so none in Vitals only.
+      final target = vitalsOnly ? null : t.coach?.strainTarget;
+      final aim = target == null
+          ? null
+          : (tier == 0 ? target.high : target.value);
+      final aimOk = aim != null && aim.isFinite && aim > 0;
+      final aimText = !aimOk
+          ? ''
+          : aim == aim.roundToDouble()
+              ? '${aim.round()}'
+              : aim.toStringAsFixed(1);
+      final aimLabel =
+          aimOk ? (l?.widgetAim(aimText) ?? 'Aim $aimText') : '';
+
+      final steps = t.steps.value;
+      final stepGoal = t.stepGoal ?? kDefaultStepGoal;
+      final stepsValue = steps == null ? '' : thousands(steps);
+      final stepsPct = steps == null || stepGoal <= 0
+          ? null
+          : (steps / stepGoal * 100).clamp(0, 999).round();
+      final stepsSub = stepsPct == null
+          ? ''
+          : (l?.homeStepsPercentGoal(stepsPct) ?? '$stepsPct% of goal');
+
+      // Both wordings, because the widget outlives the day it was written on:
+      // past midnight a bare "23:50" would read as tonight's.
+      final clock = syncedAt == null ? '' : formatClockOf(syncedAt);
+      final dated = syncedAt == null
+          ? ''
+          : '${localizedDate(syncedAt, l?.localeName ?? 'en', short: true)}, $clock';
+      String synced(String when) => when.isEmpty
+          ? ''
+          : (l?.widgetSynced(when) ?? 'Synced $when');
+      final extras = <String, Object>{
+        'strain_aim': aimOk ? (aim / 21).clamp(0.0, 1.0).toDouble() : -1.0,
+        'strain_aim_label': aimLabel,
+        'strain_aim_value': aimText,
+        'sleep_need_text': needMin <= 0 ? '' : _hm(need.value, l),
+        'steps_value': stepsValue,
+        'steps_sub': stepsSub,
+        'steps_frac': stepsPct == null ? -1.0 : min(1.0, stepsPct / 100),
+        'synced_at': syncedAt == null
+            ? 0
+            : syncedAt.millisecondsSinceEpoch ~/ 1000,
+        'synced_today': synced(clock),
+        'synced_dated': synced(dated),
+        for (final (i, w) in _words(l).indexed) _wordKeys[i]: w,
+      };
 
       // THE CHANGE GATE. push() runs after EVERY derive pass; an unchanged
       // snapshot still costs ~30 binder calls, a native widget re-render
@@ -539,6 +656,7 @@ class WidgetService {
         sleepTileFrac,
         sleepTileDashes,
         vitalsOnly,
+        ...extras.values,
       ];
       assert(
         fpValues.length == fingerprintKeyOrder.length,
@@ -583,6 +701,7 @@ class WidgetService {
           'ring_sleep_tile_frac', sleepTileFrac);
       await setI('ring_sleep_tile_dashes', sleepTileDashes);
       await HomeWidget.saveWidgetData<bool>('vitals_only', vitalsOnly);
+      await _saveAll(extras);
       await setI('updated_at', DateTime.now().millisecondsSinceEpoch ~/ 1000);
 
       await _reloadSnapshotWidgets();
@@ -596,6 +715,90 @@ class WidgetService {
       _lastPushFingerprint = fp;
     } catch (_) {
       /* widgets unavailable / not configured yet — ignore */
+    }
+  }
+
+  static Future<void> _saveAll(Map<String, Object> values) async {
+    for (final e in values.entries) {
+      switch (e.value) {
+        case final int v:
+          await HomeWidget.saveWidgetData<int>(e.key, v);
+        case final double v:
+          await HomeWidget.saveWidgetData<double>(e.key, v);
+        case final bool v:
+          await HomeWidget.saveWidgetData<bool>(e.key, v);
+        case final v:
+          await HomeWidget.saveWidgetData<String>(e.key, '$v');
+      }
+    }
+  }
+
+  static (int?, bool)? _lastAlarm;
+
+  /// The armed alarm as the last session saved it, for a push with no
+  /// AppState (a background sync can arm the next one).
+  static Future<void> _refreshAlarm() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final paired = await PairedDevice.load();
+      await pushAlarm(persistedAlarmEpoch(prefs, paired?.remoteId),
+          prefs.getBool('alarm_epoch_confirmed') ?? false);
+    } catch (_) {/* the tile keeps what it last said */}
+  }
+
+  /// Publish the next armed alarm for the large widget's tile. [epoch] is null
+  /// with none set; [confirmed] is false until the band has said it holds it.
+  /// Cheap to call often: an unchanged alarm writes nothing.
+  static Future<void> pushAlarm(int? epoch, bool confirmed) async {
+    final next = (epoch, confirmed);
+    if (next == _lastAlarm) return;
+    _lastAlarm = next;
+    try {
+      await init();
+      final l = await _l10n();
+      final at = epoch == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(epoch * 1000);
+      await _saveAll({
+        'alarm_at': epoch ?? 0,
+        'alarm_confirmed': confirmed,
+        'alarm_time': at == null ? '' : formatClockOf(at),
+        'alarm_date': at == null
+            ? ''
+            : localizedDate(at, l?.localeName ?? 'en', short: true),
+        'word_alarm': l?.alarmNavTitle ?? 'Alarm',
+        'word_today': l?.alarmToday ?? 'Today',
+        'word_tomorrow': l?.alarmTomorrow ?? 'Tomorrow',
+        'word_alarm_none': l?.alarmStateNotSet ?? 'Not set',
+        'word_alarm_unsure': l?.alarmStateNotConfirmed ?? 'Not confirmed',
+      });
+      await HomeWidget.updateWidget(iOSName: _iOSName, androidName: _androidName);
+    } catch (_) {
+      _lastAlarm = null; // retry on the next call
+    }
+  }
+
+  /// "about 2 days left", or '' when the forecaster will not say (on the
+  /// charger, too little history). The same reading as the band's own page.
+  static Future<String> _batteryLeft(AppLocalizations? l) async {
+    try {
+      final now = DateTime.now();
+      final f = const BatteryForecaster().forecast(
+        samples: [
+          for (final r in await LocalDb.recentBandBatterySamples(limit: 400))
+            if (r['battery_pct'] != null && r['ts'] != null)
+              BatterySample(
+                tsSec: (r['ts'] as num).toInt(),
+                pct: (r['battery_pct'] as num).toDouble(),
+                charging: (r['charging'] as num?)?.toInt() == 1,
+              ),
+        ],
+        now: now,
+        wakeAt: now,
+      );
+      return batteryTimeLeft(f, l, now: now) ?? '';
+    } catch (_) {
+      return '';
     }
   }
 
@@ -634,6 +837,24 @@ class WidgetService {
         await HomeWidget.saveWidgetData<int>(k, -1);
       }
       await HomeWidget.saveWidgetData<double>('strain', -1.0);
+      _lastAlarm = null;
+      await _saveAll(const {
+        'strain_aim': -1.0,
+        'strain_aim_label': '',
+        'strain_aim_value': '',
+        'sleep_need_text': '',
+        'steps_value': '',
+        'steps_sub': '',
+        'steps_frac': -1.0,
+        'synced_at': 0,
+        'synced_today': '',
+        'synced_dated': '',
+        'alarm_at': 0,
+        'alarm_confirmed': false,
+        'alarm_time': '',
+        'alarm_date': '',
+        'batt_left': '',
+      });
       // The three resolved home rings. `state: 2` with no reason and no arc is
       // the honest shape of a wiped database — not a ring reporting zero.
       for (final r in const ['recovery', 'strain', 'sleep', 'rhr', 'hrv']) {
@@ -724,10 +945,19 @@ class WidgetService {
       await HomeWidget.saveWidgetData<int>('batt_pct', pct ?? -1);
       await HomeWidget.saveWidgetData<bool>('batt_charging', charging ?? false);
       await HomeWidget.saveWidgetData<String>('batt_name', name ?? '');
+      final l = await _l10n();
+      await _saveAll({
+        'batt_left':
+            pct == null || charging == true ? '' : await _batteryLeft(l),
+        'word_batt_low': l?.supplementLowBatteryc5b099 ?? 'Low battery',
+        'word_batt_charging': l?.devicesCharging ?? 'Charging',
+      });
       await HomeWidget.saveWidgetData<int>(
           'batt_at', DateTime.now().millisecondsSinceEpoch ~/ 1000);
       await HomeWidget.updateWidget(
           iOSName: _batteryIOSName, androidName: _batteryAndroidName);
+      // Today's widget carries the same figure in its corner.
+      await HomeWidget.updateWidget(iOSName: _iOSName, androidName: _androidName);
       await _syncWatch();
     } catch (_) {/* widgets unavailable / not configured yet — ignore */}
   }
@@ -736,10 +966,13 @@ class WidgetService {
   /// (Ember on Paper vs Char) so those native surfaces match — including when the
   /// user overrides the OS in-app. Reloads the home widget immediately; the Live
   /// Activity picks it up on its next (frequent) content-state update.
-  static Future<void> setThemeDark(bool dark) async {
+  /// [widgets] is the home-screen widgets' own choice: 'system', 'light' or
+  /// 'dark'. Under 'system' they follow the phone without the app running.
+  static Future<void> setThemeDark(bool dark, {required String widgets}) async {
     try {
       await init();
       await HomeWidget.saveWidgetData<bool>('theme_dark', dark);
+      await HomeWidget.saveWidgetData<String>('theme_widgets', widgets);
       await _reloadSnapshotWidgets();
       // The battery widget shares the Ember/Char surface — retheme it too.
       await HomeWidget.updateWidget(

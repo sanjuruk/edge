@@ -47,6 +47,20 @@ enum SW {
       ink3: c(0x7F8DA0), track: c(0x434E5F),
       good: c(0x22C55E), warn: c(0xF87E28), bad: c(0xF07374),
       sleep: c(0x689EF7), move: c(0xA988F7))
+
+    /// Both at once, for a widget that follows the phone.
+    static let system = Pal(
+      card: both(light.card, dark.card), ink: both(light.ink, dark.ink),
+      ink2: both(light.ink2, dark.ink2), ink3: both(light.ink3, dark.ink3),
+      track: both(light.track, dark.track),
+      good: light.good, warn: light.warn, bad: light.bad,
+      sleep: light.sleep, move: light.move)
+  }
+
+  /// [l] on a light phone, [d] on a dark one.
+  static func both(_ l: Color, _ d: Color) -> Color {
+    let l = UIColor(l), d = UIColor(d)
+    return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? d : l })
   }
 
   static func c(_ hex: Int) -> Color {
@@ -55,12 +69,25 @@ enum SW {
           blue: Double(hex & 0xFF) / 255)
   }
 
-  /// The app mirrors its own resolved appearance into `theme_dark` (including
-  /// an in-app override of the OS), so the widget follows the app rather than
-  /// the system.
+  /// The widgets' own choice in the app's settings; `.unspecified` follows the
+  /// phone. An app that has not written one yet left its own mode in
+  /// `theme_dark`.
+  static var look: UIUserInterfaceStyle {
+    let d = UserDefaults(suiteName: appGroup)
+    switch d?.string(forKey: "theme_widgets") {
+    case "light": return .light
+    case "dark": return .dark
+    case "system": return .unspecified
+    default: return d?.object(forKey: "theme_dark") as? Bool ?? false ? .dark : .light
+    }
+  }
+
   static var pal: Pal {
-    (UserDefaults(suiteName: appGroup)?.object(forKey: "theme_dark") as? Bool ?? false)
-      ? .dark : .light
+    switch look {
+    case .light: return .light
+    case .dark: return .dark
+    default: return .system
+    }
   }
 
   /// Readiness tier → its accent. The CUT-OFFS are not here: Dart publishes
@@ -133,6 +160,8 @@ enum SW {
     /// Why the overnight figures are missing, when they are held over from a
     /// night that is not today's. "" when they are today's own.
     let overnightWhy: String
+    /// The band's battery, the last sync, the target, steps and the alarm.
+    var more = More()
 
     /// Has any ring at all been published? False for a snapshot written by an
     /// app version older than the rings — every value would be the empty
@@ -150,7 +179,7 @@ enum SW {
       sleep: RingData(state: 0, value: "7h 17m", sub: "of 7h 45m", why: "", frac: 437.0 / 465,
                       arcs: StageArc.sample),
       hrv: 62, hrvBaseline: 58, rhr: 54, efficiency: 91,
-      overnightWhy: "")
+      overnightWhy: "", more: .placeholder)
   }
 
   static func ring(_ d: UserDefaults?, _ key: String) -> RingData {
@@ -173,7 +202,7 @@ enum SW {
       recovery: ring(d, "recovery"), strain: ring(d, "strain"), sleep: ring(d, "sleep"),
       hrv: i("hrv"), hrvBaseline: i("hrv_baseline"), rhr: i("rhr"),
       efficiency: i("sleep_efficiency"),
-      overnightWhy: d?.string(forKey: "overnight_why") ?? "")
+      overnightWhy: d?.string(forKey: "overnight_why") ?? "", more: More.read(d))
   }
 
   /// Is [s] still today's answer AS OF [date]?
@@ -199,6 +228,13 @@ enum SW {
     else { return s }
     var out = s
     out.strain = RingData(state: 2, value: "", sub: "", why: "", frac: -1)
+    // The target and the steps are that day's too.
+    out.more.aim = -1
+    out.more.aimLabel = ""
+    out.more.aimValue = ""
+    out.more.steps = ""
+    out.more.stepsSub = ""
+    out.more.stepsFrac = -1
     return out
   }
 
@@ -246,11 +282,16 @@ enum SW {
   /// starts at a neighbouring hue and ends deeper; with [run] false only the
   /// shade moves.
   static func ringShade(_ c: Color, _ x: Double, _ depth: Double, run: Bool = true) -> Color {
+    guard look == .unspecified else { return shade(UIColor(c), x, depth, run) }
+    let ui = UIColor(c)
+    return Color(uiColor: UIColor { UIColor(shade(ui.resolvedColor(with: $0), x, depth, run)) })
+  }
+
+  private static func shade(_ ui: UIColor, _ x: Double, _ depth: Double, _ run: Bool) -> Color {
     let to = min(max(x, 0), 1)
     let at = (to < 0.6 ? to / 0.6 - 1 : (to - 0.6) / 0.4) * depth
-    let ui = UIColor(c)
     var h: CGFloat = 0, s: CGFloat = 0, v: CGFloat = 0, a: CGFloat = 0
-    guard ui.getHue(&h, saturation: &s, brightness: &v, alpha: &a) else { return c }
+    guard ui.getHue(&h, saturation: &s, brightness: &v, alpha: &a) else { return Color(uiColor: ui) }
     if at > 0 {
       return Color(hue: Double(h), saturation: min(Double(s) * (1 + 0.25 * at), 1),
                    brightness: Double(v) * (1 - 0.16 * at)).opacity(Double(a))
@@ -264,7 +305,7 @@ enum SW {
     var r0: CGFloat = 0, g0: CGFloat = 0, b0: CGFloat = 0
     var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0
     guard ui.getRed(&r0, green: &g0, blue: &b0, alpha: nil),
-          start.getRed(&r1, green: &g1, blue: &b1, alpha: nil) else { return c }
+          start.getRed(&r1, green: &g1, blue: &b1, alpha: nil) else { return Color(uiColor: ui) }
     func mix(_ p: CGFloat, _ q: CGFloat) -> Double { Double(p) + Double(q - p) * part }
     return Color(red: mix(r0, r1), green: mix(g0, g1), blue: mix(b0, b1)).opacity(Double(a))
   }
@@ -332,6 +373,17 @@ enum SW {
     }
   }
 
+  /// The unfilled ring. A tinted or clear home screen draws every colour as
+  /// one, so there the track is told from the arc by its strength.
+  struct Track: View {
+    let line: CGFloat
+    @Environment(\.widgetRenderingMode) private var mode
+    var body: some View {
+      Circle().stroke(mode == .fullColor ? SW.pal.track : Color.white.opacity(0.22),
+                      lineWidth: line)
+    }
+  }
+
   /// Track circle + progress arc from 12 o'clock, round caps.
   struct Ring: View {
     let frac: Double
@@ -341,7 +393,7 @@ enum SW {
     var body: some View {
       let p = SW.pal
       ZStack {
-        Circle().stroke(p.track, lineWidth: lineWidth)
+        Track(line: lineWidth)
         if frac > 0 {
           // A short arc has no room for the whole run of shades.
           ShadedArc(color: color, from: 0, to: min(frac, 1), line: lineWidth,
@@ -371,9 +423,12 @@ enum SW {
           RingArcs(r: r, color: r.color(accent, p), line: line)
             .padding(line / 2)
           if numeral {
-            Text(r.value).font(SW.num(size * 0.27))
+            let lines = SW.ringLines(r.value)
+            Text(lines.joined(separator: "\n"))
+              .font(SW.num(size * (lines.count > 1 ? 0.18 : 0.27)))
               .foregroundStyle(r.measured ? p.ink : p.ink3)
-              .lineLimit(1).minimumScaleFactor(0.5)
+              .multilineTextAlignment(.center)
+              .lineLimit(lines.count).minimumScaleFactor(0.5)
               .padding(.horizontal, line + 5)
           } else {
             Image(systemName: symbol)
@@ -433,7 +488,8 @@ enum SW {
         Text(label).font(SW.over).foregroundStyle(p.ink2)
           .lineLimit(1).minimumScaleFactor(0.8)
         Text(r.value)
-          .font(r.measured ? SW.num(valueSize) : SW.body)
+          // One size for the words beside the small dials: at 15 only some fit.
+          .font(r.measured ? SW.num(valueSize) : (showSub ? SW.body : SW.cap))
           .foregroundStyle(r.measured ? p.ink : p.ink2)
           .lineLimit(1).minimumScaleFactor(0.65)
         if showSub && !r.sub.isEmpty {
@@ -538,18 +594,20 @@ enum SW {
   }
 
   /// `ring_sleep_arcs` or `ring_sleep_stages` ("lightARGB,darkARGB,fraction;…")
-  /// for the app's theme.
+  /// for the widgets' theme.
   /// The colours are Home's (`Hypnogram.cols`), solved in Dart for each theme;
   /// nothing here re-derives a stage colour. Empty when missing or malformed.
   static func stageArcs(_ raw: String) -> [StageArc] {
     guard !raw.isEmpty else { return [] }
-    let dark = UserDefaults(suiteName: appGroup)?.object(forKey: "theme_dark") as? Bool ?? false
+    let look = look
     var out: [StageArc] = []
     for part in raw.split(separator: ";") {
       let f = part.split(separator: ",")
-      guard f.count == 3, let argb = UInt32(f[dark ? 1 : 0]), let frac = Double(f[2])
+      guard f.count == 3, let l = UInt32(f[0]), let d = UInt32(f[1]), let frac = Double(f[2])
       else { return [] }
-      out.append(StageArc(color: c(Int(argb & 0xFFFFFF)), fraction: frac))
+      let day = c(Int(l & 0xFFFFFF)), night = c(Int(d & 0xFFFFFF))
+      out.append(StageArc(color: look == .light ? day : look == .dark ? night : both(day, night),
+                          fraction: frac))
     }
     return out
   }
@@ -715,7 +773,7 @@ enum SW {
 
     var body: some View {
       ZStack {
-        Circle().stroke(SW.pal.track, lineWidth: line)
+        Track(line: line)
         // Last stage first, so each earlier stage's end cap sits on top.
         ForEach(Array(spans.reversed().enumerated()), id: \.offset) { _, s in
           ShadedArc(color: s.0, from: s.1, to: s.2, line: line, depth: depth,

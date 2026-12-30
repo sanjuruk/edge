@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Strain on its own, against the day's target.
+  The 30-minute re-render is only there to age the published snapshot; see
+  widget_openstrap_info.xml.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_single"
+    android:previewLayout="@layout/widget_strain_preview"
+    android:description="@string/widget_strain_description"
+    android:widgetCategory="home_screen" />

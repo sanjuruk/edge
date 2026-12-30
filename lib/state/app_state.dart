@@ -3075,6 +3075,11 @@ class AppState extends ChangeNotifier {
   @override
   void notifyListeners() {
     if (_disposed) return;
+    // The widget's alarm tile. Every change of the alarm ends up here, and an
+    // unchanged one costs a comparison.
+    if (initialized) {
+      unawaited(WidgetService.pushAlarm(alarmEpoch, alarmConfirmed));
+    }
     super.notifyListeners();
   }
 

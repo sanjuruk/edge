@@ -12,7 +12,7 @@ import 'backup_support.dart';
 // Deliberately independent of kPrefsNotBackedUp. Changing production policy
 // must not silently change the expected export. Add new settings here by hand.
 const _mustTravel = {
-  'theme_choice', 'locale_override', 'units_system', 'clock_format',
+  'theme_choice', 'widget_theme_choice', 'locale_override', 'units_system', 'clock_format',
   'local_profile_json', 'onboarding_choice',
   'backup.cadence', 'gesture_double_tap', 'band.strap_name',
   'health_sync', 'phone_steps', 'cycle_tracking_enabled', 'update_checks_enabled',
