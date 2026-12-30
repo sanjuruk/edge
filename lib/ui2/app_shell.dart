@@ -107,6 +107,16 @@ class _AppShellState extends State<AppShell> {
     if (widget.initial != ShellDomain.today) ShellDomain.today,
   ];
 
+  final _chosenDay = ValueNotifier<String?>(null);
+
+  /// The tabs that have a step of their own to take back. See [TabBack].
+  final _within = <ShellDomain, VoidCallback>{};
+
+  void _setWithin(ShellDomain d, VoidCallback back, bool on) {
+    if (!mounted || (_within[d] == back) == on) return;
+    setState(() => on ? _within[d] = back : _within.remove(d));
+  }
+
   /// One per tab: they are all alive at once, and the route's own controller
   /// would move every one of them.
   late final Map<ShellDomain, ScrollController> _scroll = {
@@ -147,6 +157,7 @@ class _AppShellState extends State<AppShell> {
   @override
   void dispose() {
     widget.selection?.removeListener(_followSelection);
+    _chosenDay.dispose();
     for (final s in _scroll.values) {
       s.dispose();
     }
@@ -206,6 +217,7 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _back() {
+    if (_within[_current] case final back?) return back();
     if (_history.isEmpty) return;
     setState(() {
       _current = _history.removeLast();
@@ -228,13 +240,13 @@ class _AppShellState extends State<AppShell> {
         ),
     };
     return PopScope<Object?>(
-      canPop: _history.isEmpty,
+      canPop: _history.isEmpty && _within[_current] == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
       // Also above the Scaffold, which is what answers a tap on the iPhone's
       // status bar: the tab on screen goes to its top, not the hidden ones.
-      child: PrimaryScrollController(
+      child: ChosenDay(_chosenDay, child: PrimaryScrollController(
         controller: _scroll[_current]!,
         child: Scaffold(
         backgroundColor: p.bg,
@@ -258,7 +270,11 @@ class _AppShellState extends State<AppShell> {
                           // Every platform, not only the phones' default set.
                           automaticallyInheritForPlatforms:
                               TargetPlatform.values.toSet(),
-                          child: Builder(builder: (c) => widget.builder(c, d)),
+                          child: _TabBackHost(
+                            (back, on) => _setWithin(d, back, on),
+                            child:
+                                Builder(builder: (c) => widget.builder(c, d)),
+                          ),
                         )
                       else
                         const SizedBox.shrink(),
@@ -296,9 +312,82 @@ class _AppShellState extends State<AppShell> {
                 waiting: widget.waiting,
                 ask: ask),
         ]),
-      )),
+      ))),
     );
   }
+}
+
+/// The day picked in the header, one for every tab that has the calendar: null
+/// is today, whatever the date. It lives as long as the shell, so the app
+/// always opens on today.
+class ChosenDay extends InheritedWidget {
+  final ValueNotifier<String?> day;
+  const ChosenDay(this.day, {super.key, required super.child});
+
+  /// Null outside the shell, where a screen keeps its day to itself.
+  static ValueNotifier<String?>? of(BuildContext c) =>
+      c.getInheritedWidgetOfExactType<ChosenDay>()?.day;
+
+  @override
+  bool updateShouldNotify(ChosenDay old) => false;
+}
+
+class _TabBackHost extends InheritedWidget {
+  final void Function(VoidCallback back, bool on) set;
+  const _TabBackHost(this.set, {required super.child});
+
+  // The shell's own closure: a new one does the same.
+  @override
+  bool updateShouldNotify(_TabBackHost old) => false;
+}
+
+/// What the system's Back does on this tab before it leaves the tab, such as a
+/// past day going back to today. Null for nothing. Not a [PopScope]: every tab
+/// is alive in one route, and the hidden ones would answer too.
+class TabBack extends StatefulWidget {
+  final VoidCallback? onBack;
+  final Widget child;
+  const TabBack({super.key, required this.onBack, required this.child});
+
+  @override
+  State<TabBack> createState() => _TabBackState();
+}
+
+class _TabBackState extends State<TabBack> {
+  _TabBackHost? _host;
+
+  void _back() => widget.onBack?.call();
+
+  /// After the frame: the shell above is being built during this one.
+  void _tell(bool on) {
+    final host = _host;
+    if (host == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => host.set(_back, on));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _host = context.dependOnInheritedWidgetOfExactType<_TabBackHost>();
+    if (widget.onBack != null) _tell(true);
+  }
+
+  @override
+  void didUpdateWidget(TabBack old) {
+    super.didUpdateWidget(old);
+    if ((old.onBack == null) != (widget.onBack == null)) {
+      _tell(widget.onBack != null);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.onBack != null) _tell(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _TabBar extends StatelessWidget {

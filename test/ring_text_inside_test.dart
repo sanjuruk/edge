@@ -18,9 +18,23 @@ import 'support/bundled_fonts.dart';
 
 const _scales = [1.0, 1.15, 1.3, 1.6, 2.0, 3.1];
 
+/// Android 14 and later: small type grows by the whole setting, large type by
+/// less, and the largest not at all.
+class _Android extends TextScaler {
+  final double factor;
+  const _Android(this.factor);
+  @override
+  double scale(double size) =>
+      size * (1 + (factor - 1) * (1 - ((size - 12) / 48).clamp(0, 1)));
+  @override
+  double get textScaleFactor => factor;
+}
+
 Future<void> _show(WidgetTester t, Widget w, double scale,
-    [Locale locale = const Locale('en')]) async {
-  t.view.physicalSize = const Size(390, 1600);
+    [Locale locale = const Locale('en'),
+    double width = 390,
+    TextScaler? scaler]) async {
+  t.view.physicalSize = Size(width, 1600);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(MaterialApp(
@@ -31,7 +45,8 @@ Future<void> _show(WidgetTester t, Widget w, double scale,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (c, child) => MediaQuery(
         data: MediaQuery.of(c).copyWith(
-            textScaler: TextScaler.linear(scale), disableAnimations: true),
+            textScaler: scaler ?? TextScaler.linear(scale),
+            disableAnimations: true),
         child: child!),
     home: w,
   ));
@@ -100,6 +115,47 @@ void main() {
             // The ring at its smallest, breathed out.
             expect(_reach(text, ring), lessThan((120 - 8) * .55),
                 reason: '$word at $scale');
+          }
+        }
+      }
+    });
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('Today in $locale: each number is inside its ring', (t) async {
+      for (final width in [320.0, 360.0, 390.0]) {
+        for (final scaler in [
+          // Larger text puts the numbers beside the rings.
+          for (final scale in [1.0, 1.15, 1.3]) ...[
+            TextScaler.linear(scale),
+            _Android(scale),
+          ],
+        ]) {
+          for (final sleep in [435, 659]) {
+            await _show(
+                t,
+                Scaffold(
+                    body: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: S.x4),
+                        child: RingTrio(
+                            isToday: true,
+                            d: HomeData(
+                                readiness: const Metric(value: 100),
+                                strain: const Metric(value: 13.4),
+                                sleepMin: Metric(value: sleep))))),
+                1,
+                locale,
+                width,
+                scaler);
+            final rings = find.byType(RingDial);
+            expect(rings, findsNWidgets(3));
+            for (var i = 0; i < 3; i++) {
+              final ring = t.getRect(rings.at(i));
+              final number = t.getRect(find.descendant(
+                  of: rings.at(i), matching: find.byType(Text)));
+              expect(_reach(number, ring), lessThan(ring.width / 2 - 8),
+                  reason: 'ring $i, $sleep min, $width wide, $scaler');
+            }
           }
         }
       }

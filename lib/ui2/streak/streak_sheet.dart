@@ -133,7 +133,11 @@ class StreakSheetBody extends StatelessWidget {
     final next = d.next;
     final tier = AwardTier.at(d.tier);
     final unitDays = l == null ? 'days' : localizedText(l, 'days');
-    final status = d.doneToday
+    final status = d.days == 0
+        ? (l?.streakNoneSub(
+                awardTierName(l, AwardTier.spark), AwardTier.spark.days) ??
+            'Do a workout today. At ${AwardTier.spark.days} days you earn Spark.')
+        : d.doneToday
         ? (l?.streakDone ?? 'Done today')
         : (l?.streakOpen ?? 'Today still open');
     final sec = F.head.copyWith(color: p.ink);
@@ -175,9 +179,9 @@ class StreakSheetBody extends StatelessWidget {
           child: Center(child: StreakHomeBadge(d, size: 96)),
         ),
         const SizedBox(height: S.x4),
-        streakCount(c, d.days, F.n48, center: true),
+        _count(c, d.days),
         const SizedBox(height: S.x2),
-        _Status(d.doneToday, status),
+        _Status(d.days > 0 && d.doneToday, status),
         const SizedBox(height: S.x5),
         // next tier
         if (next != null) ...[
@@ -241,6 +245,51 @@ class StreakSheetBody extends StatelessWidget {
   }
 }
 
+/// The number and its unit: "12 day streak". Side by side on a baseline, or
+/// stacked where they do not fit one line.
+Widget _count(BuildContext c, int days) {
+  const gap = S.x2;
+  final p = P.of(c);
+  final number = Text(
+    '$days',
+    style: streakNumStyle(F.n48).copyWith(color: p.ink),
+    maxLines: 1,
+  );
+  final unit = Text(
+    AppLocalizations.of(c)?.streakUnit(days) ?? 'day streak',
+    style: F.head.copyWith(color: p.ink),
+    textAlign: TextAlign.center,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+  );
+  final stacked = Column(
+    children: [
+      FittedBox(fit: BoxFit.scaleDown, child: number),
+      unit,
+    ],
+  );
+  if (bigText(c)) return stacked;
+  return LayoutBuilder(builder: (c, box) {
+    final both = TextPainter(
+      text: TextSpan(style: DefaultTextStyle.of(c).style, children: [
+        TextSpan(text: number.data, style: number.style),
+        TextSpan(text: unit.data, style: unit.style),
+      ]),
+      textDirection: Directionality.of(c),
+      textScaler: MediaQuery.textScalerOf(c),
+    )..layout();
+    final fits = both.width + gap <= box.maxWidth;
+    both.dispose();
+    if (!fits) return stacked;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [number, SizedBox(width: gap), unit],
+    );
+  });
+}
+
 /// "Done today" with a check, or "Today still open".
 class _Status extends StatelessWidget {
   final bool done;
@@ -255,9 +304,16 @@ class _Status extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (done) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(LucideIcons.check, size: 14, color: p.on(C.green)),
+          // As tall as the first line, so the tick grows with it.
+          SizedBox(
+            height: MediaQuery.textScalerOf(c)
+                .scale(F.cap.fontSize! * F.cap.height!),
+            child: FittedBox(
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Icon(LucideIcons.check, size: 14, color: p.on(C.green)),
+              ),
+            ),
           ),
           const SizedBox(width: S.x1),
         ],
@@ -265,8 +321,7 @@ class _Status extends StatelessWidget {
           child: Text(
             text,
             style: F.cap.copyWith(color: p.ink2),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
           ),
         ),
       ],

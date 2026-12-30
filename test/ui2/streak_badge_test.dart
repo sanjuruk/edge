@@ -6,9 +6,12 @@ import 'package:openstrap_edge/ui2/streak/award_tier.dart';
 import 'package:openstrap_edge/ui2/streak/streak_badge.dart';
 import 'package:openstrap_edge/ui2/streak/streak_gallery_screens.dart';
 import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
+import 'package:openstrap_edge/ui2/streak/streak_sheet.dart';
 import 'package:openstrap_edge/ui2/streak/streak_tile.dart';
 import 'package:openstrap_edge/ui2/streak/streak_unlock_sheet.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
+
+import '../support/bundled_fonts.dart';
 
 Widget _app(Widget w, {bool still = false}) => MaterialApp(
       theme: buildTheme(Brightness.light),
@@ -28,6 +31,8 @@ StreakBadgePainter _painter(WidgetTester t) => t
     .single;
 
 void main() {
+  setUpAll(loadFonts);
+
   testWidgets('the ring runs toward the next award, the corner is today',
       (t) async {
     Future<void> at(int run, bool done) => t.pumpWidget(_app(StreakHomeBadge(
@@ -46,7 +51,7 @@ void main() {
     expect((_badge(t).tier, _badge(t).progress), (AwardTier.phoenix, 1));
   });
 
-  testWidgets('after a streak has ended the tile invites to a new one',
+  testWidgets('after a streak has ended the line invites to a new one',
       (t) async {
     final d = buildStreak(
       minutesByDay: {for (final n in ['01', '02', '03']) '2026-12-$n': 30},
@@ -55,9 +60,41 @@ void main() {
       weekday: 6,
     );
     expect((d.days, d.best), (0, 3));
-    await t.pumpWidget(_app(StreakTile(d)));
+    await t.pumpWidget(_app(StreakLine(d)));
     expect(find.text('Start a new streak'), findsOneWidget);
     expect(find.text('Start your first streak'), findsNothing);
+  });
+
+  testWidgets('the streak page: whole words on a narrow phone, an invitation at 0',
+      (t) async {
+    for (final (width, scale) in [(390.0, 1.0), (360.0, 1.3), (320.0, 1.3)]) {
+      for (final run in [9, 365]) {
+        await t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: SingleChildScrollView(
+              child: Center(
+                child: SizedBox(
+                  width: width - 32,
+                  child: StreakSheetBody(streakFixture(run: run)),
+                ),
+              ),
+            ),
+          ),
+        ));
+        final why = '$run at $width, $scale';
+        expect(t.getSize(find.text('day streak')).height,
+            lessThan(F.head.fontSize! * scale * 2),
+            reason: why);
+        expect(t.takeException(), isNull, reason: why);
+      }
+    }
+    await t.pumpWidget(_app(SingleChildScrollView(
+        child: StreakSheetBody(streakFixture(run: 0, history: false)))));
+    expect(find.text('Do a workout today. At 7 days you earn Spark.'),
+        findsOneWidget);
+    expect(find.text('Today still open'), findsNothing);
   });
 
   Widget sheet() => StreakUnlockSheet(
@@ -72,6 +109,8 @@ void main() {
     expect(_painter(t).lit, 0);
     await t.pump(const Duration(milliseconds: 1000));
     expect((_painter(t).progress, _painter(t).lit), (1, 1));
+    // The award is named, not only drawn.
+    expect(find.text('Fire'), findsOneWidget);
     // Nothing keeps drawing once it is over.
     await t.pump(const Duration(milliseconds: 1300));
     await t.pump();
