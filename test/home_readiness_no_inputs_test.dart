@@ -26,6 +26,8 @@ import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
+import 'support/step_day.dart';
+
 const _note = 'no readiness inputs present — "—" (never imputed).';
 const _refused =
     '$_note Refused: rhr: baseline_dispersion_below_quantum:'
@@ -256,7 +258,7 @@ void main() {
       ),
     );
 
-    await t.runAsync(() => t.tap(find.bySemanticsLabel('Previous day')));
+    await t.runAsync(() async => stepDay(t));
     await _settle(t);
 
     expect(t.widget<DayNav>(find.byType(DayNav)).day, _yesterday);
