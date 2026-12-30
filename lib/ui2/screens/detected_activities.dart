@@ -487,7 +487,7 @@ class _DetectedActivitiesScreenState extends State<DetectedActivitiesScreen>
                   if (items == null && error == null)
                     const ReservedRows(section: _DetectedLoad.key, extent: 96,
                         memory: 'detected-proposals',
-                        unknown: Center(child: CircularProgressIndicator())),
+                        unknown: Center(child: CircularProgressIndicator.adaptive())),
                   if (error == null && items != null && items.isEmpty)
                     StatusCard(
                       l?.activityNothing ?? 'Nothing to review',

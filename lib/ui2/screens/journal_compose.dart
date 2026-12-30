@@ -1464,13 +1464,15 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                               constraints: BoxConstraints(
                                   maxWidth: MediaQuery.of(c).size.width * 0.75),
                               decoration: BoxDecoration(
-                                color: t.fromUser ? p.fill(C.domMind) : p.card2,
+                                color: t.fromUser
+                                    ? p.glass(C.domMind).fill[1]
+                                    : p.card2,
                                 borderRadius: R.rMd,
                               ),
                               child: Text(
                                 t.text,
                                 style: F.body.copyWith(
-                                  color: t.fromUser ? p.inkOnFill : p.ink,
+                                  color: p.ink,
                                 ),
                               ),
                             ),
@@ -1512,18 +1514,21 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                         width: 44,
                         height: 44,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: p.fill(C.domMind),
-                          borderRadius: R.rMd,
-                        ),
+                        decoration: p
+                            .glassBox(C.domMind)
+                            .copyWith(borderRadius: R.rMd),
                         child: _busy
                             ? SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: p.inkOnFill),
+                                child: CircularProgressIndicator.adaptive(
+                                    strokeWidth: 2,
+                                    backgroundColor:
+                                        onApple(context) ? p.tint : null,
+                                    valueColor:
+                                        AlwaysStoppedAnimation(p.tint)),
                               )
-                            : Icon(LucideIcons.arrowUp, color: p.inkOnFill),
+                            : Icon(LucideIcons.arrowUp, color: p.tint),
                       ),
                     ),
                   ],

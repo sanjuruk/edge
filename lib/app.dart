@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -274,11 +275,13 @@ class _OpenStrapAppState extends State<OpenStrapApp> with WidgetsBindingObserver
         }
         return const Locale('en');
       },
-      builder: (context, child) => ReducedMotionScope(
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: theme.systemChrome,
+          child: ReducedMotionScope(
           child: _ClockScope(
               child: AppLockScope(
                   child: ThemeSwitchOverlay(
-                      key: themeSwitchKey, child: child!)))),
+                      key: themeSwitchKey, child: child!))))),
       navigatorObservers: [TelemetryNavigatorObserver(), _guideRunner.routes],
       home: const _Gate(),
     )));
@@ -401,9 +404,16 @@ class _Gate extends StatelessWidget {
           AppRoute.loading => const _Loading(),
           AppRoute.failed => const _InitFailed(),
           AppRoute.welcome => const WelcomeScreen(),
-          AppRoute.pairing => DevicePickerScreen(
-              onSkip: () => OnboardingBypass.mark(OnboardingBypass.kPairing),
-              onBack: () => context.read<AppState>().backToWelcome()),
+          // The gate swaps screens without a route, so Android's Back has to be
+          // told that Welcome comes before this.
+          AppRoute.pairing => PopScope<Object?>(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) context.read<AppState>().backToWelcome();
+              },
+              child: DevicePickerScreen(
+                  onSkip: () => OnboardingBypass.mark(OnboardingBypass.kPairing),
+                  onBack: () => context.read<AppState>().backToWelcome())),
           AppRoute.profile => ProfileSetupScreen(
               onDone: () => OnboardingBypass.mark(OnboardingBypass.kProfile)),
           AppRoute.shell => const AppMainShell(),
@@ -424,7 +434,8 @@ class _Loading extends StatelessWidget {
     final p = P.of(c);
     return Scaffold(
       backgroundColor: p.bg,
-      body: Center(child: CircularProgressIndicator(color: p.on(C.green))),
+      body: Center(child: CircularProgressIndicator.adaptive(
+              valueColor: AlwaysStoppedAnimation(p.on(C.green)))),
     );
   }
 }

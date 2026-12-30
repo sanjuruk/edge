@@ -27,6 +27,7 @@
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 
 /// ── COLOUR ────────────────────────────────────────────────────────────────
 ///
@@ -781,6 +782,17 @@ double animate(BuildContext c, double t) => Motion.enabled(c) ? t : 1;
 /// rather than reading [ThemeData.pageTransitionsTheme] like a route does.
 /// Null keeps the platform default; [AnimationStyle.noAnimation] cuts straight
 /// to the open sheet.
+/// The light tap felt when a choice moves: a tab, a segment, a stage under the
+/// finger. The system's own haptics setting decides whether it is felt.
+void tick() => HapticFeedback.selectionClick();
+
+/// True on iPhone. For the few controls whose shape belongs to the phone and
+/// has no `.adaptive` constructor.
+bool onApple(BuildContext c) => switch (Theme.of(c).platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };
+
 AnimationStyle? sheetMotion(BuildContext c) =>
     Motion.enabled(c) ? null : AnimationStyle.noAnimation;
 
@@ -810,7 +822,15 @@ class _Gated extends PageTransitionsBuilder {
 
   @override
   Duration get transitionDuration =>
-      systemReducesMotion() ? Duration.zero : super.transitionDuration;
+      systemReducesMotion() ? Duration.zero : inner.transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration =>
+      systemReducesMotion() ? Duration.zero : inner.reverseTransitionDuration;
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      inner.delegatedTransition;
 
   @override
   Widget buildTransitions<T>(PageRoute<T> route, BuildContext c,
@@ -958,13 +978,6 @@ ThemeData buildTheme(Brightness b) {
   );
 }
 
-/// True on iPhone. For the few controls whose shape belongs to the phone and
-/// has no `.adaptive` constructor.
-bool onApple(BuildContext c) => switch (Theme.of(c).platform) {
-      TargetPlatform.iOS || TargetPlatform.macOS => true,
-      _ => false,
-    };
-
 /// iPhone's switch ignores [SwitchThemeData] unless an adaptation hands it one.
 class _SwitchGreen extends Adaptation<SwitchThemeData> {
   final P p;
@@ -980,4 +993,48 @@ class _SwitchGreen extends Adaptation<SwitchThemeData> {
                     : null)),
         _ => defaultValue,
       };
+}
+
+/// A bottom sheet on the page's own ground, for one that holds cards. Like the
+/// other sheets it takes its color as it builds, not as it opens.
+Future<T?> showPageSheet<T>(BuildContext c,
+    {required WidgetBuilder builder, bool handle = false}) {
+  final navigator = Navigator.of(c);
+  final l = MaterialLocalizations.of(c);
+  return navigator.push(_PageSheet<T>(
+      builder: builder,
+      capturedThemes: InheritedTheme.capture(from: c, to: navigator.context),
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: handle,
+      barrierLabel: l.scrimLabel,
+      barrierOnTapHint: l.scrimOnTapHint(l.bottomSheetLabel),
+      sheetAnimationStyle: sheetMotion(c),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)))));
+}
+
+class _PageSheet<T> extends ModalBottomSheetRoute<T> {
+  _PageSheet(
+      {required super.builder,
+      super.capturedThemes,
+      required super.isScrollControlled,
+      super.useSafeArea,
+      super.showDragHandle,
+      super.barrierLabel,
+      super.barrierOnTapHint,
+      super.sheetAnimationStyle,
+      super.shape});
+
+  @override
+  Widget buildPage(BuildContext context, Animation<double> animation,
+          Animation<double> secondaryAnimation) =>
+      Builder(builder: (c) {
+        final t = Theme.of(c);
+        return Theme(
+            data: t.copyWith(
+                bottomSheetTheme:
+                    t.bottomSheetTheme.copyWith(backgroundColor: P.of(c).bg)),
+            child: super.buildPage(context, animation, secondaryAnimation));
+      });
 }

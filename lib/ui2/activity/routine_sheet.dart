@@ -37,7 +37,6 @@ Future<void> showRoutineSheet(
   // A drag closes a sheet past its PopScope.
   enableDrag: false,
   sheetAnimationStyle: sheetMotion(c),
-  backgroundColor: P.of(c).card,
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
   ),

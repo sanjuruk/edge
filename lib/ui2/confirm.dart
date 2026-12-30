@@ -176,7 +176,6 @@ Future<T?> _pickSheet<T>(
     context: c,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: p.card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),
@@ -323,11 +322,11 @@ class FormAction extends StatelessWidget {
   Widget build(BuildContext c) => onApple(c)
       ? CupertinoDialogAction(
           onPressed: onPressed,
-          textStyle: F.body.copyWith(color: P.of(c).on(C.blue)),
+          textStyle: F.body.copyWith(color: P.of(c).tint),
           child: child,
         )
       : TextButton(
-          style: TextButton.styleFrom(foregroundColor: P.of(c).on(C.blue)),
+          style: TextButton.styleFrom(foregroundColor: P.of(c).tint),
           onPressed: onPressed,
           child: child,
         );

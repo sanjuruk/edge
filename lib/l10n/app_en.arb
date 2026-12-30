@@ -12678,10 +12678,6 @@
   "@ecgContinue": {
     "description": "WHOOP MG ECG: Continue"
   },
-  "ecgCancel": "Cancel",
-  "@ecgCancel": {
-    "description": "WHOOP MG ECG: Cancel"
-  },
   "ecgDelete": "Delete reading",
   "@ecgDelete": {
     "description": "WHOOP MG ECG: Delete reading"

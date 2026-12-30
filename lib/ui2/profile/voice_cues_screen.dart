@@ -228,7 +228,7 @@ class _VoiceCuesScreenState extends State<VoiceCuesScreen> {
               padding: const EdgeInsets.all(S.x6),
               child: Center(
                 child: Column(children: [
-                  const CircularProgressIndicator(),
+                  const CircularProgressIndicator.adaptive(),
                   const SizedBox(height: S.x3),
                   Text(l?.voiceCuesLoading ?? 'Loading voices',
                       style: F.cap.copyWith(color: p.ink3)),

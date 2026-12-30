@@ -36,11 +36,11 @@ void main() {
     expect(find.byType(ProfileButton), findsOneWidget);
     expect(find.text('plan below the night'), findsOneWidget);
     // A tab has no way back; the pushed screen keeps its arrow.
-    expect(find.byIcon(LucideIcons.chevronLeft), findsNothing);
+    expect(find.byIcon(LucideIcons.arrowLeft), findsNothing);
 
     await t.pumpWidget(_app(const SleepDetail(data: SleepData())));
     await t.pump();
-    expect(find.byIcon(LucideIcons.chevronLeft), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
     expect(find.byType(ProfileButton), findsNothing);
   });
 

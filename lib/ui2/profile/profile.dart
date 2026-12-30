@@ -393,7 +393,6 @@ class ProfilePhotoPicker extends StatelessWidget {
       semanticLabel: l?.profilePhotoEdit ?? 'Edit photo',
       onTap: () => showModalBottomSheet<void>(
         context: c,
-        backgroundColor: p.card,
         sheetAnimationStyle: sheetMotion(c),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
@@ -981,7 +980,6 @@ Future<void> pickLanguage(BuildContext c) async {
   await showModalBottomSheet<void>(
     context: c,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: p.card,
     showDragHandle: true,
     // The default sheet is capped at 9/16 of the screen; with seven languages
     // the list overflowed it. Lift the cap and scroll if it still doesn't fit.

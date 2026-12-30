@@ -2517,7 +2517,6 @@ Future<bool> confirmRemove(
     context: c,
     isScrollControlled: true,
     sheetAnimationStyle: sheetMotion(c),
-    backgroundColor: P.of(c).card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(R.xxl)),
     ),
@@ -2746,7 +2745,12 @@ class _SubTabsState extends State<SubTabs> {
                       inMutuallyExclusiveGroup: true,
                       child: Pressable(
                       key: _keys.putIfAbsent(i, () => GlobalKey()),
-                      onTap: off ? null : () => widget.onTap(i),
+                      onTap: off
+                          ? null
+                          : () {
+                              if (i != widget.index) tick();
+                              widget.onTap(i);
+                            },
                       // `Pressable` drops `Semantics(button: true)` when `onTap` is
                       // null, so without this a screen reader announced a disabled
                       // pill exactly like a working one.
@@ -3133,7 +3137,11 @@ class BigButton extends StatelessWidget {
               if (busy) ...[
                 SizedBox.square(
                   dimension: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: ink),
+                  child: CircularProgressIndicator.adaptive(
+                      strokeWidth: 2,
+                      // iOS colors its ticks with this one.
+                      backgroundColor: onApple(c) ? ink : null,
+                      valueColor: AlwaysStoppedAnimation(ink)),
                 ),
                 const SizedBox(width: S.x2),
               // At the largest text sizes the word needs the icon's room.
@@ -3762,13 +3770,27 @@ class NavBar extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 52),
       child: Row(
         children: [
-          Pressable(
-            onTap: onBack ?? () => Navigator.maybePop(c),
-            semanticLabel: AppLocalizations.of(c)?.supplementNavBack ?? 'Back',
-            child: Icon(LucideIcons.chevronLeft, size: 24, color: p.ink),
+          // As wide as the other end, so the title stays in the middle.
+          SizedBox(
+            width: math.max(S.tap, trailingWidth),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Pressable(
+                onTap: onBack ?? () => Navigator.maybePop(c),
+                semanticLabel:
+                    AppLocalizations.of(c)?.supplementNavBack ?? 'Back',
+                child: Icon(
+                    onApple(c) ? LucideIcons.chevronLeft : LucideIcons.arrowLeft,
+                    size: 24,
+                    color: p.ink),
+              ),
+            ),
           ),
           Expanded(
-            child: Column(
+            child: Padding(
+              // Room under a title that outgrows the bar at large text.
+              padding: const EdgeInsets.symmetric(vertical: S.x1),
+              child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
@@ -3786,7 +3808,7 @@ class NavBar extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
               ],
-            ),
+            )),
           ),
           SizedBox(
             width: trailingWidth,

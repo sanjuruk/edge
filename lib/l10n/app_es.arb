@@ -2503,7 +2503,6 @@
   "ecgAnalyzeCloudTitle": "¿Enviar esta lectura a tu modelo?",
   "ecgAnalyzeCloudBody": "El resumen y la onda completa (todas las muestras que registró la banda, 100 por segundo) se enviarán a {host} como {model}. Sin tramas en bruto ni número de serie.",
   "ecgContinue": "Continuar",
-  "ecgCancel": "Cancelar",
   "ecgDelete": "Eliminar lectura",
   "ecgAvgHr": "Frecuencia cardíaca media",
   "ecgQuality": "Calidad de la señal",

@@ -3239,7 +3239,8 @@ class _HomeScreenState extends State<HomeScreen>
     final spinner = SizedBox(
       width: 16,
       height: 16,
-      child: CircularProgressIndicator(strokeWidth: 2, color: P.of(c).ink3),
+      child: CircularProgressIndicator.adaptive(
+          strokeWidth: 2, valueColor: AlwaysStoppedAnimation(P.of(c).ink3)),
     );
 
     if (syncing) {
