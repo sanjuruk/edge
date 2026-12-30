@@ -212,6 +212,8 @@ void main() {
 const _notComponents = {
   // What Back does on a tab; draws nothing. Pumped by app_shell_back_test.dart.
   'TabBack',
+  // Hands the picked day to the tabs; draws nothing either.
+  'ChosenDay',
   // Draws whatever it is given, once; draw_in_test.dart pumps it.
   'DrawIn',
   // Ghost run: live panel and summary cards read old routes through a loader
