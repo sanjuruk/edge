@@ -1035,28 +1035,29 @@ class SignalCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: S.x3),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Slow(section: section,
-                    child: Figure(
+          // The unit shrinks with its number: in some languages it is the
+          // longer of the two.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Slow(section: section,
+                  child: Figure(
                     value,
                     style: F.n24.copyWith(color: muted ? p.ink3 : p.ink),
                     maxLines: 1,
                   ),
-                  ),
                 ),
-              ),
-              if (unit.isNotEmpty) ...[
-                const SizedBox(width: S.x1),
-                Text(uiText(c, unit), style: F.cap.copyWith(color: p.ink3)),
+                if (unit.isNotEmpty) ...[
+                  const SizedBox(width: S.x1),
+                  Text(uiText(c, unit), style: F.cap.copyWith(color: p.ink3)),
+                ],
               ],
-            ],
+            ),
           ),
           if (sub.isNotEmpty) ...[
             const SizedBox(height: S.x1),
