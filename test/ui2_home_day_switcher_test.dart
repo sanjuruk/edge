@@ -167,6 +167,31 @@ void main() {
     expect(find.bySemanticsLabel('Back to today'), findsNothing);
   });
 
+  testWidgets('Back on a past day goes to today, not out of the app',
+      (t) async {
+    final app = AppState.forTesting();
+    addTearDown(app.dispose);
+    app.repo = _Repo();
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: ChangeNotifierProvider<AppState>.value(
+        value: app,
+        child: AppShell(
+            builder: (_, d) => d == ShellDomain.today
+                ? const HomeScreen(hour: 9)
+                : const SizedBox()),
+      ),
+    ));
+    await _settle(t);
+    stepDay(t);
+    await _settle(t);
+    expect(find.text('42'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await _settle(t);
+    expect(find.text('70'), findsOneWidget);
+    expect(find.bySemanticsLabel('Choose a day. Showing Today'), findsOneWidget);
+  });
+
   testWidgets('a past day is dated once, with no word of the sync', (t) async {
     final app = AppState.forTesting();
     addTearDown(app.dispose);

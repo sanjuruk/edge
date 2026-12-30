@@ -284,12 +284,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                 ActivitySetup(a, weightKg: d.weightKg, host: _host(d)))),
         onMore: () => _openPicker(c, d),
       ),
-      if (streak != null) ...[
-        const SizedBox(height: S.x3),
-        StreakTile(streak, onTap: () => openStreak(c, streak)),
-      ],
       _againstUsual(c, d),
       _sessions(c, d),
+      if (streak != null) ...[
+        const SizedBox(height: S.x3),
+        StreakLine(streak, onTap: () => openStreak(c, streak)),
+      ],
       if (VitalsOnlyMode.instance.on)
         Section(
           loc?.workoutTimeInZonesTitle ?? 'Time in zones',

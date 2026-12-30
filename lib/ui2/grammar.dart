@@ -3115,7 +3115,11 @@ class TabHeader extends StatelessWidget {
         ],
       ]),
     );
+    // The day, the controls and the line are read one by one.
+    final actions = Semantics(
+        container: true, explicitChildNodes: true, child: this.actions);
     final button = Semantics(
+      container: true,
       header: true,
       child: onTap == null
           ? name

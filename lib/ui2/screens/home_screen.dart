@@ -47,9 +47,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../streak/streak_loader.dart';
-import '../streak/streak_logic.dart';
-import '../streak/streak_sheet.dart';
-import '../streak/streak_tile.dart';
 import '../streak/streak_unlock.dart';
 
 import '../../ai/briefing.dart'
@@ -1503,7 +1500,7 @@ class _Verdict extends StatelessWidget {
           section: HomeSection.core,
           child: LayoutBuilder(builder: (c, box) {
             final said = verdict == null ? const <String>[] : reasons;
-            return Text(
+            final line = Text(
                 said.isEmpty
                     ? (waiting ? '0' * 24 : ' ')
                     : big
@@ -1512,8 +1509,18 @@ class _Verdict extends StatelessWidget {
                             orElse: () => said.last),
                 key: const ValueKey('home-reason'),
                 maxLines: big ? null : 1,
-                overflow: big ? null : TextOverflow.ellipsis,
                 style: style);
+            // The line keeps its height, so the rings stay where they are.
+            return big
+                ? line
+                : SizedBox(
+                    height: MediaQuery.textScalerOf(c).scale(
+                        style.fontSize! * style.height!),
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: line),
+                  );
           }),
         ),
       ]),
@@ -2279,9 +2286,12 @@ class _DialCentre extends StatelessWidget {
       final room = box.maxWidth * .72;
       final fit = tp.width > room ? room / tp.width : 1.0;
       tp.dispose();
+      // At the figure's own size: Android scales large type less than small.
+      final size = F.n24.fontSize!;
       return MediaQuery(
         data: media.copyWith(
-            textScaler: TextScaler.linear(media.textScaler.scale(1) * fit)),
+            textScaler:
+                TextScaler.linear(media.textScaler.scale(size) / size * fit)),
         // The glyph is not a reading, so it stays outside the loading
         // boundary; the boundary stays mounted, so a ring that recovers keeps
         // its clock.
@@ -3140,18 +3150,16 @@ DateTime Function() debugHomeWallClock = DateTime.now;
 
 class _HomeScreenState extends State<HomeScreen>
     with RevisionReload {
-  /// The activity streak card's data. Read beside the model, and not at all
-  /// when the screen was handed its data (goldens, gallery).
-  StreakData? _streak;
-
   /// A new tier was reached while another route covered this screen; ask again
   /// when it is uncovered.
   bool _unlockDeferred = false;
 
+  /// A new award is celebrated here too; the streak itself is on Activity. Read
+  /// beside the model, and not at all when the screen was handed its data
+  /// (goldens, gallery).
   void _loadStreak() {
     loadStreak(repoOf(context)).then((d) {
       if (!mounted || d == null) return;
-      setState(() => _streak = d);
       _unlockDeferred = maybeShowStreakUnlock(context, d);
     });
   }
@@ -3353,8 +3361,7 @@ class _HomeScreenState extends State<HomeScreen>
         away: away,
     );
     _dayAtHide = null;
-    // The streak card rolls over at midnight with no database change to say so
-    // ("Done today" from yesterday must not outlive the day).
+    // An award may have been reached while the app was away.
     if (widget.data == null) _loadStreak();
     // A past day kept after a short absence needs no read here: if its data
     // changes, the database revision reloads it like any other day.
@@ -4073,7 +4080,11 @@ class _HomeScreenState extends State<HomeScreen>
       failed: _model.failed, query: _day ?? todayLabel(widget.now),
       userInitiated: _model.cause.requested,
       label: AppLocalizations.of(context)?.tabToday ?? 'Today',
-      child: RefreshIndicator.adaptive(onRefresh: _pullToSync, child: list));
+      child: RefreshIndicator.adaptive(onRefresh: _pullToSync, child: TabBack(
+          onBack: _day == null || _day == todayLabel(widget.now)
+              ? null
+              : () => _goDay(todayLabel(widget.now)),
+          child: list)));
 
   Future<void> _pullToSync() async {
     AppState? app;
@@ -4403,13 +4414,6 @@ class _HomeScreenState extends State<HomeScreen>
               ],
             ),
           ),
-        ],
-        // The activity streak: today only, and only once any workout exists.
-        // A line of its own, so the numbers above keep their row.
-        if (_streak case final streak?
-            when isToday && streak.hasAnySession) ...[
-          const SizedBox(height: S.x3),
-          StreakHomeCard(streak, onTap: () => openStreak(c, streak)),
         ],
         // The glance also renders for a day the switcher stepped back onto,
         // where "today's" names the wrong day.

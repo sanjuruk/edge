@@ -4723,7 +4723,6 @@
   "streakNone": "Starte deine erste Serie",
   "streakAgain": "Starte eine neue Serie",
   "streakNoneSub": "Trainiere heute. Nach {days} Tagen bekommst du {tier}.",
-  "streakHomeNoneSub": "Zeichne ein Training auf (nicht privat), um eine zu starten",
   "streakOpen": "Heute noch offen",
   "streakDone": "Heute erledigt",
   "streakNextIn": "{tier} in {n, plural, one{{n} Tag} other{{n} Tagen}}",
