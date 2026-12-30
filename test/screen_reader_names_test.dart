@@ -53,7 +53,7 @@ void main() {
     final sem = t.ensureSemantics();
     await _show(
         t,
-        SetRow(LucideIcons.search, C.blue, 'Title',
+        SetRow(LucideIcons.search, 'Title',
             sub: 'Line', onTap: () {}));
     expect(t.getSemantics(find.byType(SetRow)).label, 'Title. Line');
     sem.dispose();

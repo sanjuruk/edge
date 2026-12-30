@@ -1892,16 +1892,16 @@ Map<String, Widget> _liveCases() => {
 Map<String, Widget> _listCases() => {
       'set_row': Builder(
         builder: (c) => settingsGroup(c, 'Settings row', [
-          SetRow(LucideIcons.bell, C.purple, 'Manage notifications',
+          SetRow(LucideIcons.bell, 'Manage notifications',
               sub: 'Bedtime, recovery, and the ones the band raises itself',
               onTap: () {}),
-          SetRow(LucideIcons.ruler, C.blue, 'Units',
+          SetRow(LucideIcons.ruler, 'Units',
               value: 'Metric', onTap: () {}),
-          const SetRow(LucideIcons.clock, C.n500, 'Last backup',
+          const SetRow(LucideIcons.clock, 'Last backup',
               value: '2026-08-16 04:12', chevron: false),
-          SetRow(LucideIcons.trash2, C.red, 'Delete everything on this device',
+          SetRow(LucideIcons.trash2, 'Delete everything on this device',
               danger: true, onTap: () {}),
-          SetRow(LucideIcons.map, C.green, 'Map on workouts',
+          SetRow(LucideIcons.map, 'Map on workouts',
               sub: 'Off shows only where the workout started',
               toggle: true, chevron: false, onTap: () {}),
         ]),
@@ -2455,22 +2455,22 @@ class _PosterPreviewState extends State<_PosterPreview> {
       Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4),
         child: Column(children: [
-          SetRow(LucideIcons.map, C.green,
+          SetRow(LucideIcons.map,
               _mosaic == null ? 'Load the map' : 'Reload the map',
               sub: 'A real lap of Cubbon Park — fetches CARTO map tiles',
               value: _loading ? 'Loading' : '',
               onTap: _loading ? null : _load),
           Divider(color: p.line, height: 1),
-          SetRow(LucideIcons.imagePlus, C.purple,
+          SetRow(LucideIcons.imagePlus,
               _photo == null ? 'Add a photo' : 'Change photo',
               sub: 'From this phone. Nothing is uploaded', onTap: _pick),
           if (_photo != null) ...[
             Divider(color: p.line, height: 1),
-            SetRow(LucideIcons.trash2, C.red, 'Remove the photo',
+            SetRow(LucideIcons.trash2, 'Remove the photo',
                 chevron: false, onTap: () => setState(() => _photo = null)),
           ],
           Divider(color: p.line, height: 1),
-          SetRow(LucideIcons.share2, C.blue, 'Share this card',
+          SetRow(LucideIcons.share2, 'Share this card',
               sub: 'The real export — the boundary above, at 3×',
               chevron: false, onTap: _share),
         ]),
@@ -2711,7 +2711,7 @@ class _Flows extends StatelessWidget {
             pad: const EdgeInsets.symmetric(horizontal: S.x4),
             child: Column(children: [
               for (final (i, a) in g.items.indexed) ...[
-                SetRow(a.icon, a.color, a.name,
+                SetRow(a.icon, a.name,
                     sub: archLabel(archOf(a)),
                     onTap: () => Navigator.of(c).push(MaterialPageRoute<void>(
                         builder: (_) => _FlowScreen(a)))),
@@ -2778,7 +2778,7 @@ class _FlowScreen extends StatelessWidget {
                   pad: const EdgeInsets.symmetric(horizontal: S.x4),
                   child: Column(children: [
                     for (final (i, s) in stages.indexed) ...[
-                      SetRow(s.$2, a.color, s.$1,
+                      SetRow(s.$2, s.$1,
                           sub: s.$3,
                           onTap: () => Navigator.of(c).push(
                               MaterialPageRoute<void>(builder: (_) => s.$4))),

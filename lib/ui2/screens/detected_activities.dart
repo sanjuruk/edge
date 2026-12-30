@@ -537,7 +537,6 @@ class _NapAutoLogRowState extends State<NapAutoLogRow> {
     return Surface(
       child: SetRow(
         LucideIcons.moon,
-        C.domHealth,
         l?.napAutoLogTitle ?? 'Log clear naps automatically',
         sub: l?.napAutoLogSub ??
             'A detected nap with strong evidence is added without asking. '

@@ -147,7 +147,7 @@ class BandNotificationsView extends StatelessWidget {
                   )
                 else ...[
                   settingsGroup(c, l?.bandNotifRelayGroup ?? 'Buzzing', [
-                    SetRow(LucideIcons.bellRing, C.purple,
+                    SetRow(LucideIcons.bellRing,
                         l?.bandNotifBuzzOnAppNotifs ??
                             'Buzz on app notifications',
                         sub: l?.bandNotifBuzzSubShort ??
@@ -158,7 +158,7 @@ class BandNotificationsView extends StatelessWidget {
                         chevron: false,
                         onTap: () => onEnabled?.call(!enabled)),
                     if (enabled && granted)
-                      SetRow(LucideIcons.listChecks, C.teal,
+                      SetRow(LucideIcons.listChecks,
                           l?.bandNotifAppsArmed ?? 'Apps that buzz',
                           value: '$_armed', chevron: false),
                   ]),

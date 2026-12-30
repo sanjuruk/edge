@@ -95,7 +95,7 @@ Widget alarmDoor(BuildContext c, DateTime? at, AlarmArmState state,
       final title = l?.alarmNavTitle ?? 'Alarm';
       void open() => go(c, const AlarmScreen());
       return inCard
-          ? SetRow(LucideIcons.alarmClock, C.domSleep, title,
+          ? SetRow(LucideIcons.alarmClock, title,
               sub: sub, onTap: open)
           : detailLinkRow(c, LucideIcons.alarmClock, title, sub, open);
     });
@@ -571,7 +571,6 @@ class AlarmScreenView extends StatelessWidget {
                     pad: const EdgeInsets.symmetric(horizontal: S.x4),
                     child: SetRow(
                       LucideIcons.bellRing,
-                      C.orange,
                       l?.alarmBackToSleepTitle ??
                           'Buzz again if my heart rate drops back to sleep level',
                       sub: l?.alarmBackToSleepSub ??

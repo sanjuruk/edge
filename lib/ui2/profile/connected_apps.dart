@@ -441,14 +441,14 @@ class _ConnectedAppsState extends State<ConnectedApps> {
                 // revoked grant is visible and fixable here.
                 if (health != null)
                   settingsGroup(c, AppLocalizations.of(c)?.healthTitle ?? 'Health', [
-                    SetRow(LucideIcons.heartPulse, C.red, health.$1,
+                    SetRow(LucideIcons.heartPulse, health.$1,
                         sub: healthStoreSub(
                             c, health.$2, health.$3, health.$1, health.$4),
                         value: health.$2 ? on : off,
                         onTap: () => goto(c, const HealthStoreScreen())),
                   ]),
                 settingsGroup(c, l?.homeTraining ?? 'Training', [
-                  SetRow(LucideIcons.chartLine, C.blue, 'intervals.icu',
+                  SetRow(LucideIcons.chartLine, 'intervals.icu',
                       sub: _intervals.authFailed
                           ? l?.connectedAppsSignInExpired ?? 'Sign-in expired. Tap to reconnect.'
                           : _intervals.signedIn
@@ -465,19 +465,19 @@ class _ConnectedAppsState extends State<ConnectedApps> {
                       onTap: _tapIntervals),
                 ]),
                 settingsGroup(c, l?.connectedAppsCoachContext ?? 'Coach context', [
-                  SetRow(LucideIcons.cloudSun, C.teal, l?.connectedAppsWeather ?? 'Weather and air',
+                  SetRow(LucideIcons.cloudSun, l?.connectedAppsWeather ?? 'Weather and air',
                       sub: '${l?.connectedAppsWeatherSub ?? 'Lets the coach check weather, air quality and pollen, adds a heat or air note to outdoor workouts, and compares your nights after bad-air days in Health.'} $kWeatherAttribution',
                       value: _weather ? on : off,
                       chevron: false,
                       onTap: _tapWeather),
-                  SetRow(LucideIcons.calendar, C.indigo, l?.connectedAppsCalendar ?? 'Calendar',
+                  SetRow(LucideIcons.calendar, l?.connectedAppsCalendar ?? 'Calendar',
                       sub: l?.connectedAppsCalendarSub ?? 'Lets the coach read your calendar and add events you approve',
                       value: _calendar ? on : off,
                       chevron: false,
                       onTap: _tapCalendar),
                 ]),
                 settingsGroup(c, l?.connectedAppsHomeGroup ?? 'Home', [
-                  SetRow(LucideIcons.lightbulb, C.yellow, 'Philips Hue',
+                  SetRow(LucideIcons.lightbulb, 'Philips Hue',
                       sub: _hue == null || (_hueRoomName == null && _hueRoomSet)
                           ? l?.connectedAppsHueSub ??
                               'Sunrise before your alarm, dim lights at wind-down'

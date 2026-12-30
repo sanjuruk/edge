@@ -606,12 +606,12 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
               elevation: 0,
               child: Column(
                 children: [
-                  SetRow(LucideIcons.calendar, C.domFood,
+                  SetRow(LucideIcons.calendar,
                       l?.logFoodDateLabel ?? 'Date',
                       value: dayLabel(DateTime.tryParse(_date) ?? DateTime.now(),
                           l: l),
                       onTap: _pickDate),
-                  SetRow(LucideIcons.clock, C.domFood,
+                  SetRow(LucideIcons.clock,
                       l?.logFoodTimeLabel ?? 'Time',
                       value: _time == null
                           ? (l?.nutritionNotRecorded ?? 'Not recorded')
@@ -728,7 +728,6 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                 elevation: 0,
                 child: SetRow(
                   LucideIcons.scanBarcode,
-                  C.domFood,
                   l?.logFoodScanBarcode ?? 'Scan a barcode',
                   sub: offLookupAllowed
                       ? (l?.logFoodScanLookupSub ??

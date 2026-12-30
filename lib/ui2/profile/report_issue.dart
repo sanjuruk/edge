@@ -346,7 +346,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                 _field(c, _contact, l.reportContactLabel, l.reportContactHint,
                     max: 200),
                 settingsGroup(c, l.reportAttachGroup, [
-                  SetRow(LucideIcons.image, C.blue,
+                  SetRow(LucideIcons.image,
                       _shot == null
                           ? l.reportScreenshotRow
                           : l.reportScreenshotRemove,
@@ -356,7 +356,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                           : _shot == null
                               ? _pickShot
                               : () => setState(() => _shot = null)),
-                  SetRow(LucideIcons.database, C.red, l.reportDatabaseRow,
+                  SetRow(LucideIcons.database, l.reportDatabaseRow,
                       sub: _full
                           ? l.reportDatabaseCovered
                           : l.reportDatabaseWarning,
@@ -365,7 +365,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                       onTap: _busy || _full
                           ? null
                           : () => setState(() => _db = !_db)),
-                  SetRow(LucideIcons.database, C.red, l.reportFullDatabaseRow,
+                  SetRow(LucideIcons.database, l.reportFullDatabaseRow,
                       sub: l.reportFullDatabaseWarning,
                       toggle: _full,
                       chevron: false,
@@ -378,7 +378,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                       screenshotExt: draft.screenshotExt,
                       database: draft.includeDatabase,
                       fullDatabase: draft.fullDatabase))
-                    SetRow(LucideIcons.fileText, C.n500,
+                    SetRow(LucideIcons.fileText,
                         describeReportFile(l, path),
                         sub: path, chevron: false),
                 ]),
@@ -434,7 +434,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                   const SizedBox(height: S.x5),
                   settingsGroup(c, l.reportMyReportsGroup, [
                     for (final r in _reports.reversed)
-                      SetRow(LucideIcons.fileText, C.n500, r.id,
+                      SetRow(LucideIcons.fileText, r.id,
                           sub: l.reportMyReportsCopySub(
                               date.formatMediumDate(r.expiresAt.toLocal())),
                           trailing: Pressable(

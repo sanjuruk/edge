@@ -214,7 +214,7 @@ class _VoiceCuesScreenState extends State<VoiceCuesScreen> {
         [
           Surface(
             pad: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: SetRow(LucideIcons.volume2, C.blue,
+            child: SetRow(LucideIcons.volume2,
                 l?.voiceCuesSwitchTitle ?? 'Voice cues',
                 sub: l?.voiceCuesRowSub ??
                     'Spoken rest and finish prompts in workouts',

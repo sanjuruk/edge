@@ -886,21 +886,21 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     return [
       const SizedBox(height: S.x5),
       settingsGroup(c, l?.healthYourDay ?? 'Your day', [
-        SetRow(LucideIcons.notebookPen, C.domMind,
+        SetRow(LucideIcons.notebookPen,
             l?.logJournalMood ?? 'Journal and mood',
             onTap: () => go(c, const JournalCompose())),
-        SetRow(LucideIcons.pill, C.domMind,
+        SetRow(LucideIcons.pill,
             l?.wellnessTabMedication ?? 'Medication',
             onTap: () => go(c, const WellnessScreen())),
-        SetRow(LucideIcons.repeat, C.blue, l?.wellnessTabHabits ?? 'Habits',
+        SetRow(LucideIcons.repeat, l?.wellnessTabHabits ?? 'Habits',
             onTap: () =>
                 go(c, const WellnessScreen(tab: WellnessScreen.habitsTab))),
         if (_cycleTrackingOn(c))
-          SetRow(LucideIcons.calendarHeart, C.red,
+          SetRow(LucideIcons.calendarHeart,
               l?.wellnessTabCycle ?? 'Cycle',
               onTap: () =>
                   go(c, const WellnessScreen(tab: WellnessScreen.cycleTab))),
-        SetRow(LucideIcons.chartLine, C.domMind,
+        SetRow(LucideIcons.chartLine,
             l?.healthLogsAndNumbers ?? 'Your logs and your numbers',
             onTap: () => go(c, const JournalFindings())),
       ]),
@@ -921,15 +921,15 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     return [
       const SizedBox(height: S.x5),
       settingsGroup(c, l?.healthTools ?? 'Tools', [
-        SetRow(LucideIcons.wind, C.domMind, l?.toolBreathe ?? 'Breathe',
+        SetRow(LucideIcons.wind, l?.toolBreathe ?? 'Breathe',
             onTap: () => go(c, const CalmBreathing())),
-        SetRow(LucideIcons.timer, C.domMind,
+        SetRow(LucideIcons.timer,
             l?.focusTimerTitle ?? 'Focus timer',
             onTap: () => go(c, const FocusTimerScreen())),
-        SetRow(LucideIcons.clock, C.domMove, l?.stopwatchTitle ?? 'Stopwatch',
+        SetRow(LucideIcons.clock, l?.stopwatchTitle ?? 'Stopwatch',
             sub: l?.stopwatchSub ?? 'Time laps, planks and rests',
             onTap: () => go(c, const StopwatchScreen())),
-        SetRow(LucideIcons.eye, C.orange,
+        SetRow(LucideIcons.eye,
             l?.wellnessStayAwakeTitle ?? 'Stay awake',
             sub: unlinked
                 ? (l?.wellnessStayAwakeNoBand ??
@@ -1281,20 +1281,20 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     return [
       const SizedBox(height: S.x5),
       settingsGroup(c, l?.healthCompare ?? 'Compare', [
-        SetRow(LucideIcons.columns2, C.blue,
+        SetRow(LucideIcons.columns2,
             l?.compareDaysTitle ?? 'Compare days',
             sub: l?.compareDaysSub ?? 'Two days side by side',
             onTap: () => go(c, const CompareDays())),
-        SetRow(LucideIcons.chartSpline, C.blue,
+        SetRow(LucideIcons.chartSpline,
             l?.customChartTitle ?? 'Compare two metrics',
             sub: l?.customChartEntrySub ?? 'Put any two on one chart',
             onTap: () => go(c, const CustomChartScreen())),
-        SetRow(LucideIcons.activity, C.green,
+        SetRow(LucideIcons.activity,
             l?.healthHeartRateVariability ?? 'Heart rate variability',
             sub: l?.healthTimeFrequencyNonLinear ??
                 'Time, frequency and non-linear',
             onTap: () => go(c, const Investigate('hrv'))),
-        SetRow(LucideIcons.flaskConical, C.blue,
+        SetRow(LucideIcons.flaskConical,
             l?.healthAdvancedLinkTitle ?? 'Advanced charts',
             sub: l?.healthAdvancedLinkSub ??
                 'Beat-to-beat detail and sleep timing, for the curious',

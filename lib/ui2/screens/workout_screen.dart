@@ -897,7 +897,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           final loc = AppLocalizations.of(c);
           return Surface(
             pad: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: SetRow(LucideIcons.calendarPlus, C.domMove,
+            child: SetRow(LucideIcons.calendarPlus,
                 loc?.workoutLogPastFix ?? 'Log a past workout',
                 sub: n > 0
                     ? reviewText(c, n)

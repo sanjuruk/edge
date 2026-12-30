@@ -20,8 +20,8 @@ void main() {
     final p = await _show(
         t,
         Column(children: [
-          SetRow(Icons.map, C.purple, 'Map on workouts', onTap: () {}),
-          SetRow(Icons.delete, C.purple, 'Delete all',
+          SetRow(Icons.map, 'Map on workouts', onTap: () {}),
+          SetRow(Icons.delete, 'Delete all',
               danger: true, onTap: () {}),
         ]));
     expect(t.widget<Icon>(find.byIcon(Icons.map)).color, p.ink2);
@@ -33,7 +33,7 @@ void main() {
         (t) async {
       final h = t.ensureSemantics();
       var on = false;
-      Widget row() => SetRow(Icons.map, C.purple, 'Map on workouts',
+      Widget row() => SetRow(Icons.map, 'Map on workouts',
           sub: 'Drawn from GPS', toggle: on, onTap: () => on = !on);
       await _show(t, row(), platform: platform);
       await t.tap(find.byType(Switch), warnIfMissed: false);
