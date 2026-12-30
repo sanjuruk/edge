@@ -147,9 +147,10 @@ String usualPhrase(AppLocalizations? l, Vital v) => v.mark.side == Side.above
 ///
 /// Only a reading that points the way the verdict does is given as its reason:
 /// "Take it easy" is not because HRV is up. With none, the night stands alone.
+/// On a [past] day too: "Your vitals are" would speak of now.
 List<String> verdictReasons(
     AppLocalizations? l, HomeData d, List<Vital> vitals,
-    {bool watching = false}) {
+    {bool watching = false, bool past = false}) {
   if (vitals.isEmpty) return const [];
   final slept = d.sleepProvisional ? null : d.sleepMin.value;
   final easy = readinessBand(d.readiness.value).tier < 2;
@@ -158,7 +159,7 @@ List<String> verdictReasons(
       out.where((v) => v.mark.good == null).firstOrNull;
   final line = moved != null
       ? usualPhrase(l, moved)
-      : out.isEmpty && !easy && !watching
+      : out.isEmpty && !easy && !watching && !past
           ? l?.usualAllYours ?? 'Your vitals are where they normally sit'
           : null;
   if (line == null) {

@@ -71,7 +71,7 @@ void main() {
     });
 
     testWidgets('text at $scale: the header keeps its height', (t) async {
-      Future<double> height(String title, {String? short, double width = 358}) async {
+      Future<double> height(String title, {String? short, bool sub = true, double width = 358}) async {
         await t.pumpWidget(MaterialApp(
           theme: buildTheme(Brightness.light),
           home: MediaQuery(
@@ -83,8 +83,8 @@ void main() {
                   width: width,
                   child: TabHeader(title,
                       still: true,
-                      short: short,
-                      sub: title,
+                      shorts: [?short],
+                      sub: sub ? title : null,
                       onTap: () {},
                       actions: const SizedBox(width: 128, height: 44)),
                 ),
@@ -97,13 +97,16 @@ void main() {
       }
 
       for (final width in [288.0, 358.0]) {
-        final one = await height('Mon, Dec 28', width: width);
+        // Today has no line for the day under its title; a tab with one has.
+        for (final sub in [true, false]) {
+        final one = await height('Mon, Dec 28', sub: sub, width: width);
         for (final name in ['Alex', 'Maximiliana-Konstantina Papadopoulou']) {
           expect(
               await height('Good afternoon, $name',
-                  short: 'Good afternoon', width: width),
+                  short: 'Good afternoon', sub: sub, width: width),
               one,
               reason: '$name at $width');
+        }
         }
       }
     });
