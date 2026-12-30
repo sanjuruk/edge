@@ -8610,6 +8610,8 @@
   "@workoutStartSessionLabel": {
     "description": "Hero start card label on For You tab"
   },
+  "workoutStartMore": "More",
+  "@workoutStartMore": {"description": "Tile beside three activities on the Activity tab; opens the full list of activities to start."},
   "workoutThisWeek": "This week",
   "@workoutThisWeek": {
     "description": "Section header and stat label for the current week"
@@ -19690,10 +19692,12 @@
   "@streakUnit": {"description": "Unit line under the streak number, by the number of days.", "placeholders": {"n": {"type": "int"}}},
   "streakDays": "{n} day streak",
   "@streakDays": {"description": "Streak length as one phrase.", "placeholders": {"n": {"type": "int"}}},
-  "streakNone": "No streak yet",
-  "@streakNone": {"description": "Tile title before any streak."},
-  "streakNoneSub": "Record a workout today (not private) to start one",
-  "@streakNoneSub": {"description": "Tile sub line before any streak (Activity tab)."},
+  "streakNone": "Start your first streak",
+  "@streakNone": {"description": "Streak tile title before the first streak: an invitation."},
+  "streakAgain": "Start a new streak",
+  "@streakAgain": {"description": "Streak tile title when an earlier streak has ended."},
+  "streakNoneSub": "Do a workout today. At {days} days you earn {tier}.",
+  "@streakNoneSub": {"description": "Streak tile line when there is no streak. tier is the first award's name (Spark).", "placeholders": {"tier": {"type": "String"}, "days": {"type": "int"}}},
   "streakHomeNoneSub": "Record a workout (not private) to start one",
   "@streakHomeNoneSub": {"description": "Home card sub line before any streak."},
   "streakOpen": "Today still open",
