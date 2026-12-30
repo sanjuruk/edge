@@ -82,7 +82,7 @@ The card sits at the bottom or the top of the screen. To move it, drag it by its
 
 - When a step starts, the screen reader announces the step text. The off-path and done titles are announced too.
 - The outlined control has a button named "Guide target:" followed by the step text. Activating it taps the real control.
-- When you are off the path, the highlighted way back is a button named "Guide: open the Sleep tab" (with the name of the tab) or "Guide: back to the path".
+- When you are off the path, the highlighted way back is a button named "Guide: open the Health tab" (with the name of the tab) or "Guide: back to the path".
 - The card has two custom actions, **Move card up** and **Move card down**.
 - The progress dots read as "Step 2 of 3".
 - **Exit** is read as "Exit the guide". **Don't see it?** is a button that says whether it is open or closed.

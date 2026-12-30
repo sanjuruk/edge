@@ -1,4 +1,4 @@
-// No-scores mode on the Sleep tab: no "Your sleep plan" section at all. Its
+// No-scores mode on the Sleep tab: no sleep plan at all. Its
 // three parts (a turn-in-by target, the recovery drivers, tonight's need) are
 // all targets or a score's breakdown. Off, the plan is there as before.
 
@@ -11,7 +11,8 @@ import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/state/vitals_only.dart';
-import 'package:openstrap_edge/ui2/screens/sleep_tab.dart';
+import 'package:openstrap_edge/ui2/screens/sleep_screen.dart';
+import 'package:openstrap_edge/ui2/screens/wellness_screen.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
 Future<void> _pump(WidgetTester t) async {
@@ -26,7 +27,7 @@ Future<void> _pump(WidgetTester t) async {
     supportedLocales: AppLocalizations.supportedLocales,
     home: ChangeNotifierProvider<AppState>.value(
       value: app,
-      child: const Scaffold(body: SleepTab()),
+      child: const Scaffold(body: SleepScreen()),
     ),
   ));
   for (var i = 0; i < 10; i++) {
@@ -40,15 +41,15 @@ void main() {
     await Prefs.reload();
   });
 
-  testWidgets('no-scores drops Your sleep plan, and it comes back live',
+  testWidgets('no-scores drops the sleep plan, and it comes back live',
       (t) async {
     VitalsOnlyMode.instance.set(true);
     addTearDown(() => VitalsOnlyMode.instance.set(false));
     await _pump(t);
-    expect(find.text('Your sleep plan'), findsNothing);
+    expect(find.byType(WellnessScreen), findsNothing);
 
     VitalsOnlyMode.instance.set(false);
     await t.pump();
-    expect(find.text('Your sleep plan'), findsOneWidget);
+    expect(find.byType(WellnessScreen), findsOneWidget);
   });
 }

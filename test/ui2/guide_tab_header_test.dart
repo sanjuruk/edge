@@ -10,7 +10,6 @@ import 'package:openstrap_edge/ui2/guides/guide_markers.dart' show liveStatusRec
 import 'package:openstrap_edge/ui2/guides/guide_run.dart' show GuideAtStep;
 import 'package:openstrap_edge/ui2/guides/tree_geometry.dart';
 import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton;
-import 'package:openstrap_edge/ui2/screens/coach.dart' show CoachButton;
 import 'package:openstrap_edge/ui2/skeleton/skeleton.dart' show isGuideControl;
 
 import '../support/guide_r2_scenes.dart';
@@ -29,9 +28,7 @@ List<String> _wrong(WidgetTester t, Element page, {required bool lit}) {
     final ro = e is RenderObjectElement ? e.renderObject : null;
     if (lit && ro is RenderParagraph && looks is GuideLooseLooks) {
       final look = looks.looseLookOf(ro);
-      // The small Coach label inside its own button is loose text to a guide.
-      final coach = e.findAncestorWidgetOfExactType<CoachButton>() != null;
-      if (look != null && !coach) out.add('"${ro.text.toPlainText()}" is $look');
+      if (look != null) out.add('"${ro.text.toPlainText()}" is $look');
     }
     if (e.widget is ProfileButton) {
       final box = laidOutBox(e)!;

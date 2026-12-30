@@ -10,7 +10,7 @@ void main() {
   for (final sleep in [false, true]) {
     final name = sleep ? 'Sleep' : 'Home';
     Widget screen() => sleep
-        ? SleepDetail(embedded: true, day: loadingYesterday)
+        ? SleepDetail(day: loadingYesterday)
         : const HomeScreen(hour: 9);
     final firstKey = sleep ? 'sleep:$loadingYesterday' : 'today';
     final oldText = sleep ? '7h 17m' : '73';

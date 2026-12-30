@@ -26,7 +26,7 @@ void main() {
       addTearDown(app.dispose);
       await t.pumpWidget(MaterialApp(theme: buildTheme(Brightness.light),
         home: ChangeNotifierProvider<AppState>.value(value: app,
-          child: Scaffold(body: sleep ? SleepDetail(embedded: true, day: loadingYesterday)
+          child: Scaffold(body: sleep ? SleepDetail(day: loadingYesterday)
             : const HomeScreen(hour: 9),
             ),
           ),
@@ -66,7 +66,7 @@ void main() {
       for (final source in ['auto_fallback', 'manual', 'rejected']) {
         final repo = LoadingTabsRepo();
         final first = repo.hold('sleep:$loadingYesterday');
-        await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
+        await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday),
           );
         final onset = DateTime.parse('${loadingYesterday}T22:00:00',
               ).millisecondsSinceEpoch ~/ 1000;
@@ -124,7 +124,7 @@ void main() {
 
   for (final sleep in [false, true]) {
     final name = sleep ? 'Sleep' : 'Home';
-    Widget screen() => sleep ? SleepDetail(embedded: true, day: loadingYesterday)
+    Widget screen() => sleep ? SleepDetail(day: loadingYesterday)
         : const HomeScreen(hour: 9);
     final firstKey = sleep ? 'sleep:$loadingYesterday' : 'today';
     final nextKey = sleep ? 'sleep:$loadingOlder' : 'home:$loadingYesterday';

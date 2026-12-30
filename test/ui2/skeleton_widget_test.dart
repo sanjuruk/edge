@@ -52,9 +52,9 @@ void main() { group('pointer events', () { testWidgets('a skeletonized section a
       // TYPE. If it did not, the overlay would cover and absorb the tabs.
       skTallView(t, w: 400, h: 800); await t.pumpWidget(skHost( Skeletonize( keep: const [], child: AppShell(
             builder: (c, d) => ListView(children: [ Surface(child: Text('page ${d.name}')), ]), ), ), )); await t.pump();
-      expect(find.text('page today'), findsOneWidget); await t.tap(find.text('Sleep')); await t.pump();
+      expect(find.text('page today'), findsOneWidget); await t.tap(find.text('Activity')); await t.pump();
       await t.pump(const Duration(milliseconds: 300));
-      expect(find.text('page sleep'), findsOneWidget, reason: 'the tab must have switched'); }); });
+      expect(find.text('page activity'), findsOneWidget, reason: 'the tab must have switched'); }); });
   group('painting', () { testWidgets('progress 0 leaves pixels alone; 1 covers skeletonized text, not the target', (t) async {
       // why: the overlay really paints. Same pixel, two progress values: card
       // A's text must CHANGE, the kept target's text must stay IDENTICAL. Also
@@ -166,12 +166,12 @@ void main() { group('pointer events', () { testWidgets('a skeletonized section a
       final body = skLocalRect(t, find.byType(Surface), find.byKey(root)); expect(rects.where((c) => c.overlaps(body)), isEmpty); });
     testWidgets("finds AppShell's tab bar by type without app_shell.dart changes", (t) async {
       // why: the real bottom navigation is a private _TabBar (app_shell.dart:215).
-      // The resolver must cover all four tabs and only them.
+      // The resolver must cover all three tabs and only them.
       skTallView(t, w: 400, h: 800); const root = ValueKey('root'); await t.pumpWidget(skHost(SizedBox( key: root, width: 400, height: 800,
         child: AppShell(builder: (c, d) => Center(child: Text('page ${d.name}'))), )));
       final rects = defaultSkeletonChrome(t.element(find.byKey(root)));
-      final tabs = [for (final l in ['Today', 'Sleep', 'Activity', 'Health']) skLocalRect(t, find.text(l), find.byKey(root))];
-      expect(rects.any((c) => tabs.every((r) => skContains(c, r))), isTrue, reason: 'one chrome rect must hold all 4 tabs: $rects');
+      final tabs = [for (final l in ['Today', 'Activity', 'Health']) skLocalRect(t, find.text(l), find.byKey(root))];
+      expect(rects.any((c) => tabs.every((r) => skContains(c, r))), isTrue, reason: 'one chrome rect must hold all 3 tabs: $rects');
       final page = skLocalRect(t, find.text('page today'), find.byKey(root)); expect(rects.where((c) => c.overlaps(page)), isEmpty); });
     testWidgets('a plain tree has no chrome', (t) async {
       // why: nothing to find must mean nothing returned, not the whole root.

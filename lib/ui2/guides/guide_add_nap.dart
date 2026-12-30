@@ -1,6 +1,6 @@
 // GUIDE #3: add a nap yourself.
 //
-//   Sleep tab  ->  "Naps" (under the night)  ->  Naps screen "Log a nap"  ->
+//   Sleep screen  ->  "Naps" (under the night)  ->  Naps screen "Log a nap"  ->
 //   two time pickers (bed, then wake).
 //
 // The pickers are dialogs the overlay steps aside for (the guide yields while a

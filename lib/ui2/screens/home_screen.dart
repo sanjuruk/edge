@@ -108,7 +108,7 @@ import 'health_screen.dart' show skinTempText;
 import 'log_sheet.dart' show logRow;
 import 'metric_detail.dart';
 import 'readiness_detail.dart';
-import 'sleep_detail.dart';
+import 'sleep_screen.dart';
 
 // ═══════════════════ shared plumbing ═══════════════════
 
@@ -636,7 +636,7 @@ Metric overnightMetric(Map<String, dynamic> today, Object? raw,
 ///
 /// `getToday` withholds today's overnight block until it settles (#448), which
 /// is what keeps a partial night's readiness off this screen. Sleep is a
-/// different question: the Sleep tab has always shown that same stored row, so
+/// different question: the Sleep screen has always shown that same stored row, so
 /// Home was the only surface that said nothing for an hour after waking — or
 /// twelve, when the band stopped recording at wake. The repository serves that
 /// night's sleep summary on its own key while it is provisional, and nothing on
@@ -3597,7 +3597,7 @@ class _HomeScreenState extends State<HomeScreen>
                   // stays null even after the switcher steps back onto it:
                   // today's ring is the held-over night, and only the default
                   // pick resolves to that one.
-                  HomeRingKind.sleep => SleepDetail(day: isToday ? null : _day),
+                  HomeRingKind.sleep => SleepScreen(day: isToday ? null : _day),
                   HomeRingKind.restingHr => isToday || _day == null
                       ? const MetricDetail('resting_hr')
                       : metricDayScreen('resting_hr', _day!),
@@ -4276,7 +4276,7 @@ class _HomeScreenState extends State<HomeScreen>
               ? (l?.homeNeed ?? 'Need')
               : (l?.homeBedTime(clock(d.bedtime.value)) ?? 'Bed ${clock(d.bedtime.value)}'),
           false,
-          () => go(c, const SleepDetail()),
+          () => go(c, const SleepScreen()),
         ),
       );
     }

@@ -8,9 +8,9 @@ import 'package:openstrap_edge/ui2/theme.dart';
 
 import '../support/loading_tabs_repo.dart';
 
-// why: Home and Sleep share one reading action; each tab must draw it as the
-// centred calendar pill in its own accent, and as the red refresh pill when
-// the stored read fails, with real repository reads behind both states.
+// why: Home and Sleep share one reading action; Home draws it as the centred
+// calendar pill in its accent, and both draw the red refresh pill when the
+// stored read fails, with real repository reads behind both states.
 // catches: a bare left-aligned link, a fixed colour across tabs, or a failure
 // that keeps the calendar icon.
 typedef Tab = ({String name, Color accent, Widget screen, String Function(String) key});
@@ -19,7 +19,7 @@ final tabs = <Tab>[
   (name: 'Home', accent: C.domHome, screen: const HomeScreen(hour: 9),
       key: (d) => 'home:$d'),
   (name: 'Sleep', accent: C.domSleep,
-      screen: SleepDetail(embedded: true, day: loadingYesterday),
+      screen: SleepDetail(day: loadingYesterday),
       key: (d) => 'sleep:$d'),
 ];
 
@@ -35,6 +35,9 @@ void expectCentred(WidgetTester t) {
 
 void main() {
   for (final tab in tabs) {
+    // Sleep goes back from its day bar (day_nav_today_test.dart), so there the
+    // pill is only ever the retry.
+    if (tab.name != 'Sleep') {
     testWidgets('${tab.name}: Back to today is the centred calendar pill in the tab accent',
         (t) async {
       final repo = LoadingTabsRepo();
@@ -52,6 +55,7 @@ void main() {
       expectCentred(t);
       await t.pumpWidget(const SizedBox());
     });
+    }
 
     testWidgets('${tab.name}: a failed read turns the pill into a red retry',
         (t) async {

@@ -207,7 +207,7 @@ void main() { setUpAll(() async { await loadFonts(); await skLoadAppFonts(); awa
         final started = await app.runner.start(r2Guide('heart-rate-zones'), band: null) as GuideStarted;
         await settleLiveGuide(t, frames: 18); final proxy = find.semantics.byLabel(r2Locale.guideTabProxy(r2Locale.tabToday));
         expect(proxy, findsNothing, reason: 'on the path the tab is not highlighted, so there is no proxy');
-        await t.tapAt(t.getRect(r2Tab(3)).center); await settleLiveGuide(t, frames: 12); expect(started.run.state, isA<GuideOffPath>());
+        await t.tapAt(t.getRect(r2Tab(2)).center); await settleLiveGuide(t, frames: 12); expect(started.run.state, isA<GuideOffPath>());
         expect(proxy, findsOneWidget, reason: 'off path the Today tab is the highlighted route back'); t.semantics.tap(proxy); await settleLiveGuide(t, frames: 12);
         expect(started.run.currentStep?.id, 'open-strain', reason: 'the proxy performed the real tab tap'); expect(proxy, findsNothing); } finally {
         handle.dispose(); // before the end-of-test check, which runs ahead of tear-downs

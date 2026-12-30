@@ -36,10 +36,9 @@ void main() {
         messenger.setMockMethodCallHandler(SystemChannels.platform_views, null));
   }
 
-  Future<void> press(int i) => messenger.handlePlatformMessage(
-      view.name,
-      const StandardMethodCodec().encodeMethodCall(MethodCall('select', i)),
-      (_) {});
+  Future<void> send(MethodCall call) => messenger.handlePlatformMessage(
+      view.name, const StandardMethodCodec().encodeMethodCall(call), (_) {});
+  Future<void> press(int i) => send(MethodCall('select', i));
 
   Widget app({
     bool glass = true,
@@ -60,17 +59,17 @@ void main() {
   List<Object?> labels() =>
       [for (final i in bar['items'] as List) (i as Map)['label']];
 
-  testWidgets('the glass bar carries the four tabs and a press switches',
+  testWidgets('the glass bar carries the three tabs and a press switches',
       (t) async {
     fakePhone();
     await t.pumpWidget(app());
     await t.pumpAndSettle();
-    expect(labels(), ['Today', 'Sleep', 'Activity', 'Health']);
+    expect(labels(), ['Today', 'Activity', 'Health']);
     expect(bar['selected'], 0);
-    await press(3);
+    await press(2);
     await t.pumpAndSettle();
     expect(find.text('page health'), findsOneWidget);
-    expect(bar['selected'], 3, reason: 'the phone hears where Edge went');
+    expect(bar['selected'], 2, reason: 'the phone hears where Edge went');
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('Back tells the glass bar which tab is on', (t) async {
@@ -96,7 +95,7 @@ void main() {
         waiting: {ShellDomain.activity: '1 to review'},
         brightness: Brightness.dark));
     await t.pumpAndSettle();
-    expect(((bar['items'] as List)[2] as Map)['waiting'], '1 to review');
+    expect(((bar['items'] as List)[1] as Map)['waiting'], '1 to review');
     expect(((bar['items'] as List)[0] as Map)['waiting'], isNull);
     expect(bar['dark'], isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));

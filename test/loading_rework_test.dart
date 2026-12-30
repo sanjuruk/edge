@@ -50,7 +50,7 @@ void main() {
   for (final sleep in [false, true]) {
     final name = sleep ? 'Sleep' : 'Home';
     Widget screen() => sleep
-        ? SleepDetail(embedded: true, day: loadingYesterday)
+        ? SleepDetail(day: loadingYesterday)
         : const HomeScreen(hour: 9);
     final query = sleep ? 'sleep:$loadingYesterday' : 'today';
     final oldText = sleep ? '7h 17m' : '73';
@@ -223,7 +223,7 @@ void main() {
     final repo = LoadingTabsRepo();
     final first = repo.hold('sleep:$loadingYesterday');
     final next = repo.hold('sleep:$loadingOlder');
-    await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday));
+    await mountLoadingTab(t, repo, SleepDetail(day: loadingYesterday));
     expect(repo.reads, contains('sleep:$loadingYesterday'));
     expect(first.isCompleted, isFalse);
     await t.tap(find.bySemanticsLabel('Previous day'));
@@ -248,7 +248,7 @@ void main() {
     await mountLoadingTab(
       t,
       repo,
-      SleepDetail(embedded: true, day: loadingYesterday),
+      SleepDetail(day: loadingYesterday),
     );
     expect(gate.isCompleted, isFalse);
     gate.complete(repo.night());
