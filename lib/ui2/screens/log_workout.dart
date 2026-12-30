@@ -500,6 +500,7 @@ class _LogWorkoutState extends State<LogWorkout> {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -507,7 +508,7 @@ class _LogWorkoutState extends State<LogWorkout> {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
               children: [
                 // Opened to log one from scratch: what the band spotted by
                 // itself comes first, and the form is for what it missed.

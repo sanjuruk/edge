@@ -1165,6 +1165,7 @@ class WearableDayView extends StatelessWidget {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -1172,7 +1173,7 @@ class WearableDayView extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
               children: [
                 if (Shown.failed(c, _wearableDay))
                   StatusCard(l.wellnessLoadFailedTitle, l.wellnessLoadFailedBody,

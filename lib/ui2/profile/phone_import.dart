@@ -221,6 +221,7 @@ class _PhoneImportState extends State<PhoneImport> {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -256,7 +257,7 @@ class _PhoneImportState extends State<PhoneImport> {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+                padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
                 children: [
                   // ── seed-baselines ──────────────────────────────────────────
                   Section(

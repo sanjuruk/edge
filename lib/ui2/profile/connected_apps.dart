@@ -430,6 +430,7 @@ class _ConnectedAppsState extends State<ConnectedApps> {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -438,7 +439,7 @@ class _ConnectedAppsState extends State<ConnectedApps> {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
               children: [
                 // Apple Health / Health Connect, named after the store itself
                 // because "your health app" is not somewhere a user can go and
