@@ -43,7 +43,6 @@ import 'dart:ui' as ui show TextDirection;
 
 import 'package:clock/clock.dart' as pc;
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -88,7 +87,6 @@ import '../../compute/inputs/pebble_inputs.dart' show kPebbleFamily;
 import '../../state/app_state.dart';
 import '../../state/sync_controller.dart' show DeriveSaveTimeout;
 import '../../state/clock_format.dart' show formatClockOf;
-import '../../state/prefs.dart';
 import '../../state/units_controller.dart';
 import '../../state/vitals_only.dart';
 import '../../sync/background_sync.dart' show syncPairedSensors;
@@ -104,6 +102,7 @@ import '../profile/wearable_numbers.dart'
     show WearableCellsCard, WearableReading, kHomeWearableRows;
 import '../ui2.dart';
 import 'against_usual.dart';
+import 'body_watch.dart';
 import 'insights_card.dart';
 import 'band_battery.dart';
 import '../skeleton/async_section.dart';
@@ -2600,17 +2599,6 @@ class HomeData {
   /// The first night of the run [illnessDay] belongs to.
   final String? illnessSince;
 
-  /// Whether the watch stays off Today after it was slid away. [dismissed] is
-  /// the `night|state` stored then. It returns for a new run, or when the same
-  /// run turns red; another raised night of the same run does not bring it back.
-  bool watchDismissed(String dismissed) {
-    final [night, ...rest] = dismissed.split('|');
-    if (night.isEmpty) return false;
-    final since = illnessSince;
-    if (since != null && since.compareTo(night) > 0) return false;
-    return illnessState != 'red' || rest.firstOrNull == 'red';
-  }
-
   /// `LocalDb.readinessAbsentDiag` off today's bundle — null unless
   /// [readiness] is absent. See `readiness_detail.dart`'s own copy of this
   /// field for why: this card's "not scored" explanation has to be built
@@ -3325,10 +3313,14 @@ class _HomeScreenState extends State<HomeScreen>
   void dispose() {
     _bandComingTimer?.cancel();
     VitalsOnlyMode.instance.removeListener(_onNoScores);
+    BodyWatch.dismissal.removeListener(_onDismissed);
     _lifecycle?.dispose();
     _model.dispose();
     super.dispose();
   }
+
+  /// The health observation was slid away, here or on Health.
+  void _onDismissed() => setState(() {});
 
   /// Settings › Vitals only flipped: swap the rings now, then re-read. The
   /// loader picks the provisional resting HR / HRV by mode, so a rebuild alone
@@ -3390,6 +3382,7 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     VitalsOnlyMode.instance.addListener(_onNoScores);
+    BodyWatch.dismissal.addListener(_onDismissed);
     if (widget.data != null) return;
     _loadStreak();
     _lifecycle = AppLifecycleListener(
@@ -3726,14 +3719,16 @@ class _HomeScreenState extends State<HomeScreen>
     // Slid away, the card is gone but the run is not: nothing else here says
     // all is normal, or says the same thing in other words.
     final watching = raised != null;
-    final watch = raised == null || d.watchDismissed(_watchDismissed)
+    final body = BodyWatch(
+        state: d.illnessState, night: d.illnessDay, since: d.illnessSince);
+    final watch = raised == null || body.dismissed
         ? const <Widget>[]
         : [
             const SizedBox(height: S.x3),
             Slow(
                 section: HomeSection.core,
                 child: Column(children: [
-                  _slideAway(c, d, raised),
+                  SlideAway(body, raised),
                   const SizedBox(height: S.x3),
                 ])),
           ];
@@ -4103,38 +4098,6 @@ class _HomeScreenState extends State<HomeScreen>
         illnessBody(l),
         onTap: () => go(c, const MetricDetail('resting_hr')),
       );
-  }
-
-  // Kept here too: the card must be gone in the frame after the slide, also
-  // where nothing can be stored.
-  String _watchDismissed = Prefs.getString(Prefs.watchDismissed, '');
-
-  /// [card], gone after a slide to either side. Health still lists it.
-  Widget _slideAway(BuildContext c, HomeData d, Widget card) {
-    void dismiss() {
-      tick();
-      final said = '${d.illnessDay}|${d.illnessState}';
-      Prefs.setString(Prefs.watchDismissed, said);
-      setState(() => _watchDismissed = said);
-    }
-
-    // A slide is out of reach for a screen reader, so it is an action there.
-    return MergeSemantics(
-      child: Semantics(
-        customSemanticsActions: {
-          CustomSemanticsAction(
-              label: AppLocalizations.of(c)?.roughNightDismiss ??
-                  'Dismiss'): dismiss,
-        },
-        child: Dismissible(
-          key: ValueKey('watch-${d.illnessDay}-${d.illnessState}'),
-          movementDuration: motion(c, const Duration(milliseconds: 200)),
-          resizeDuration: motion(c, const Duration(milliseconds: 300)),
-          onDismissed: (_) => dismiss(),
-          child: card,
-        ),
-      ),
-    );
   }
 
   /// Pull to sync. Pull used to re-read the phone's database and nothing

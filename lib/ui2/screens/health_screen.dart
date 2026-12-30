@@ -44,6 +44,7 @@ import '../skeleton/reading_actions.dart';
 import '../athlete/athlete_emblem.dart';
 import '../ui2.dart';
 import 'against_usual.dart';
+import 'body_watch.dart';
 import 'detail_load.dart';
 import '../guides/help_entry.dart';
 import 'advanced.dart';
@@ -622,6 +623,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
   @override
   void initState() {
     super.initState();
+    BodyWatch.dismissal.addListener(_onDismissed);
     if (widget.data case final d?) {
       _day.accept(About.day(_day.key, todayLabel(widget.now)), LoadCause.initial, d);
     } else {
@@ -639,8 +641,12 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     _open(_tab);
   }
 
+  /// The health observation was slid away, here or on Today.
+  void _onDismissed() => setState(() {});
+
   @override
   void dispose() {
+    BodyWatch.dismissal.removeListener(_onDismissed);
     _model.dispose();
     super.dispose();
   }
@@ -1191,26 +1197,28 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             l?.homeSomeDataMissingTitle ?? 'Some of today\'s data is missing',
             gaps);
 
-    final illness = d.today['illness'];
-    final state = illness is Map ? illness['state']?.toString() : null;
+    final watch = BodyWatch.of(d.today['illness']);
+    final state = watch.state;
     // The watch runs on nocturnal resting heart rate alone, so the words name
     // nothing else.
     // The payload carries the night it is about. It is one entry per DERIVED
     // day, so after a gap "Last night" named a night the user did not wear the
     // band for.
-    final illnessDay = illness is Map ? illness['date']?.toString() : null;
+    final illnessDay = watch.night;
 
     // Hoisted out of the tree so the section that now wraps it does not push
     // its copy two levels deeper. The card itself is untouched.
     // Same freshness rule as the push and Home: only today's or yesterday's
     // night, judged by the WALL CLOCK at build time — a payload loaded
     // yesterday and rebuilt today with no new sync has aged a day all the same.
-    final illnessCard = state == null ||
-            state == 'green' ||
-            illnessDay == null ||
-            !isRecentFindingDate(illnessDay, today: todayLabel(widget.now))
+    final watching = state != null &&
+        state != 'green' &&
+        illnessDay != null &&
+        isRecentFindingDate(illnessDay, today: todayLabel(widget.now));
+    final illnessCard = !watching || watch.dismissed
         ? null
-        : Observation(illnessTitle(l, state), illnessBody(l));
+        : SlideAway(
+            watch, Observation(illnessTitle(l, state), illnessBody(l)));
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // WHOOP MG only: the ECG door appears once the paired band has
@@ -1241,7 +1249,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
                   (d.today['skin_temp'] as Map?)?.cast<String, dynamic>()),
           ...others,
         ],
-        watching: illnessCard != null,
+        // Slid away, the run is still on: no "all normal" over it.
+        watching: watching,
         night: night == null ? null : prettyDay(night, l),
       ),
       RowGroup([...rows, ...dayRows]),
@@ -1263,13 +1272,13 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       // with copy specific enough to be worth a card of its own. What it gains
       // is a title over it and a way through to the anomaly, skin temperature
       // and resting-HR findings, which fired for months and reached no screen
-      // at all. NOT a feed — see findings_log.dart. Nothing here is unread,
-      // badged or dismissible, and it does not appear on Home.
+      // at all. NOT a feed — see findings_log.dart. Nothing here is unread or
+      // badged. Slid away, the card leaves its newest entry in the log.
       if (illnessCard != null || findings.isNotEmpty) ...[
         Section(
           l?.healthObservationsTitle ?? 'Observations',
           illnessCard ??
-              // No live illness, but the log is not empty: the newest entry in
+              // No live illness, or it was slid away, but the log is not empty: the newest entry in
               // place and the rest one tap away. ONE row — a wall of findings
               // on the tab you land on is the feed this is not.
               Surface(

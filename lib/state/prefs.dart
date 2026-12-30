@@ -241,8 +241,8 @@ class Prefs {
   /// The user has read what "Stay awake" cannot do and turned it on.
   static const String stayAwakeExplained = 'ui.stay_awake_explained';
 
-  /// The illness watch slid off Today: `night|state` it was about. See
-  /// `HomeData.watchDismissed` for when it returns.
+  /// The illness watch that was slid away: `night|state` it was about. See
+  /// `BodyWatch.dismissed` for when it returns.
   static const String watchDismissed = 'ui.watch_dismissed';
   /// The finished year whose wrap was watched, so its card leaves Home.
   static const String yearWrapWatched = 'ui.year_wrap_watched';
