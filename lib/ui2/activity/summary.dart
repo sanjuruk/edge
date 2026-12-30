@@ -2150,6 +2150,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -2232,7 +2233,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, S.x4, S.x4, S.x10),
+              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, S.x4, S.x4, S.x10)),
               // By NAME: the tab list is shorter for the archetypes that have
               // no splits, so index 1 is not always the same tab.
               children: switch (_tabs[tab]) {

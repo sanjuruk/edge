@@ -394,6 +394,7 @@ class _SignalPriorityScreenState extends State<SignalPriorityScreen> {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -401,7 +402,7 @@ class _SignalPriorityScreenState extends State<SignalPriorityScreen> {
           ),
           Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+                padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
                 children: [
                   if (Shown.failed(c, _model.key))
                     StatusCard(
@@ -1717,6 +1718,7 @@ class MyDevicesView extends StatelessWidget {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -1724,7 +1726,7 @@ class MyDevicesView extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
               children: [
                 // "Pair a device": the band first (or who it is, when one is
                 // paired), then "Add a device" for anything else.
@@ -2752,6 +2754,7 @@ class DeviceDetailView extends StatelessWidget {
     return Scaffold(
       backgroundColor: p.bg,
       body: SafeArea(
+        bottom: false,
         child: Column(children: [
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: S.x4),
@@ -2759,7 +2762,7 @@ class DeviceDetailView extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
               children: [
                 Center(
                   child: Container(
