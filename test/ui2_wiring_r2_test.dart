@@ -329,7 +329,7 @@ void main() {
       await t.pumpWidget(frame(
           const HomeData(dayId: '2026-05-20', heldOverNight: '2026-05-16')));
       expect(find.text('Nothing recorded for today'), findsOneWidget);
-      expect(find.textContaining('16 May'), findsOneWidget);
+      expect(find.textContaining('May 16'), findsOneWidget);
     });
 
     // The same empty screen, on an install that has never scored anything, is
@@ -418,7 +418,7 @@ void main() {
           heldOverNight: '2026-05-16',
           overnightBuilding: false)));
       expect(find.textContaining('The night ending'), findsOneWidget);
-      expect(find.textContaining('19 May'), findsOneWidget);
+      expect(find.textContaining('May 19'), findsOneWidget);
     });
 
     testWidgets('red shows, and claims no streak it cannot back',
@@ -459,7 +459,7 @@ void main() {
       // that date — the night after it.
       await t.pumpWidget(frame(base.copyOrIllness('amber', '2026-05-19', 2.2)));
       expect(find.textContaining('The night ending'), findsOneWidget);
-      expect(find.textContaining('19 May'), findsOneWidget);
+      expect(find.textContaining('May 19'), findsOneWidget);
       expect(find.textContaining('Last night'), findsNothing);
     });
 
@@ -492,7 +492,7 @@ void main() {
       // Loaded on the 20th about the 20th's night; it is now the 21st.
       await t.pumpWidget(frame(base.copyOrIllness('amber', '2026-05-20', 2.4),
           now: DateTime(2026, 5, 21, 9)));
-      expect(find.textContaining('20 May sat outside'), findsOneWidget);
+      expect(find.textContaining('May 20 sat outside'), findsOneWidget);
       expect(find.textContaining('Last night'), findsNothing);
     });
   });
@@ -580,7 +580,7 @@ void main() {
       expect(find.textContaining('Last night sat outside'), findsOneWidget);
       await pump(t, '2026-05-20', state: 'amber', now: DateTime(2026, 5, 21, 9));
       expect(find.textContaining('Last night sat outside'), findsNothing);
-      expect(find.textContaining('20 May sat outside'), findsOneWidget);
+      expect(find.textContaining('May 20 sat outside'), findsOneWidget);
     });
   });
 

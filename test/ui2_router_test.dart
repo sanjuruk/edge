@@ -27,10 +27,12 @@ import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/sync/paired_device.dart' show PairedDevice;
 import 'package:openstrap_edge/import/backup_crypto.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
+import 'package:openstrap_edge/l10n/date_text.dart' show regionalDateLocale;
 import 'package:openstrap_edge/ui2/onboarding/pairing.dart';
 import 'package:openstrap_edge/ui2/onboarding/profile_setup.dart';
 import 'package:openstrap_edge/ui2/onboarding/welcome.dart'
     show isEncryptedBackup;
+import 'package:openstrap_edge/ui2/screens/home_screen.dart' show prettyDay;
 import 'package:openstrap_edge/ui2/screens/log_workout.dart'
     show WorkoutSuggestionScreen;
 import 'package:openstrap_edge/ui2/screens/detected_activities.dart'
@@ -424,8 +426,20 @@ void main() {
 
   group('dates', () {
     test('the date reads as a date a person can hold', () {
-      expect(formatDay(DateTime(2026, 9, 3)), 'Thu 3 Sep');
-      expect(formatDay(DateTime(2026, 1, 1)), 'Thu 1 Jan');
+      expect(formatDay(DateTime(2026, 9, 3)), 'Thu, Sep 3');
+      expect(formatDay(DateTime(2026, 1, 1)), 'Thu, Jan 1');
+    });
+
+    test('the long form follows the same order', () {
+      expect(prettyDay('2026-12-30'), 'Wednesday, December 30');
+    });
+
+    test('the order is the one the region uses', () {
+      expect(regionalDateLocale('en', const Locale('en', 'GB')), 'en_GB');
+      expect(regionalDateLocale('en', const Locale('en', 'US')), 'en_US');
+      expect(regionalDateLocale('en', const Locale('en')), 'en');
+      // A phone in another language says nothing about this one's dates.
+      expect(regionalDateLocale('en', const Locale('de', 'DE')), 'en');
     });
 
     test('a translated date keeps its own word order', () {

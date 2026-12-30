@@ -405,7 +405,7 @@ void main() {
     test('names today and yesterday, then the date', () {
       expect(dayLabel(DateTime(2026, 8, 19, 6), now: now), 'Today');
       expect(dayLabel(DateTime(2026, 8, 18, 23), now: now), 'Yesterday');
-      expect(dayLabel(DateTime(2026, 8, 11, 9), now: now), 'Tue 11 Aug');
+      expect(dayLabel(DateTime(2026, 8, 11, 9), now: now), 'Tue, Aug 11');
     });
 
     test('counts calendar days, not 24-hour blocks', () {

@@ -37,7 +37,7 @@ void main() {
     // date and let it read as this morning.
     expect(
       syncedThroughLabel(DateTime(2026, 9, 4, 7, 12), today),
-      'Synced through Fri 4 Sep, 07:12',
+      'Synced through Fri, Sep 4, 07:12',
     );
   });
 
@@ -53,7 +53,7 @@ void main() {
     // "today" is not a thing we know, so the honest render is the dated form.
     expect(
       syncedThroughLabel(DateTime(2026, 9, 8, 11, 6), null),
-      'Synced through Tue 8 Sep, 11:06',
+      'Synced through Tue, Sep 8, 11:06',
     );
   });
 
