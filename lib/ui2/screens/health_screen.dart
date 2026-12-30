@@ -619,10 +619,24 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
   late final _model = DetailSections([_day, _vitalSigns, _results, _catalog]);
   String? _vDay;
 
+  /// The day picked on any tab. See [ChosenDay].
+  ValueNotifier<String?>? _chosen;
+
+  void _followDay() {
+    final day = _chosen!.value;
+    if (day == _vDay) return;
+    setState(() => _vDay = day);
+    if (_model.section(_vitalSigns.key) != null) _loadVitals(LoadCause.day);
+  }
+
   @override
   void initState() {
     super.initState();
     BodyWatch.dismissal.addListener(_onDismissed);
+    if (widget.data == null) {
+      _chosen = ChosenDay.of(context)?..addListener(_followDay);
+      _vDay = _chosen?.value;
+    }
     if (widget.data case final d?) {
       _day.accept(About.day(_day.key, todayLabel(widget.now)), LoadCause.initial, d);
     } else {
@@ -646,6 +660,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
   @override
   void dispose() {
     BodyWatch.dismissal.removeListener(_onDismissed);
+    _chosen?.removeListener(_followDay);
     _model.dispose();
     super.dispose();
   }
@@ -689,6 +704,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     // Null follows the calendar when a kept-alive tab returns to today.
     _vDay = homeSwitcherDay(day);
     _loadVitals(LoadCause.day);
+    _chosen?.value = _vDay;
   }
 
   Future<RefreshOutcome> _loadLabs(
@@ -740,7 +756,11 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     // strain, sleep need) from every sub-tab; rebuilt live when it flips.
     return ListenableBuilder(
         listenable: VitalsOnlyMode.instance,
-        builder: (c, _) => ListView(padding: tabPad(c), children: [
+        builder: (c, _) => TabBack(
+            onBack: _tab == 0 && _vDay != null
+                ? () => _goVitalsDay(todayLabel(widget.now))
+                : null,
+            child: ListView(padding: tabPad(c), children: [
       _header(c),
       SubTabs(_tabsOf(l), _tab, _select),
       const SizedBox(height: S.x3),
@@ -765,7 +785,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             busy: _sharingReport, onTap: () => _shareReport(c)),
       ],
       const HelpEntry(topic: GuideTopic.health),
-    ]));
+    ])));
   }
 
   bool _sharingReport = false;
