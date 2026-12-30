@@ -818,7 +818,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     final stored = Shown.data<VitalsData>(c, _vitalSigns.key)?.days ??
         _vitalSigns.last?.days ??
         const <String>[];
-    // Its own node, or a greyed-out arrow's label runs into "Loading".
+    // Its own node, or the day runs into "Loading".
     return Semantics(
       container: true,
       child: DayNav(
@@ -869,16 +869,6 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         : null;
     final today = todayLabel(widget.now);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ReadingActions(
-        // A failed read has its own card, with its own retry.
-        failed: false,
-        showBack: _vDay != null,
-        // The same button as on Today, so the same green.
-        accent: C.domHome,
-        backLabel: l?.homeBackToToday ?? 'Back to today',
-        onBack: () => _goVitalsDay(today),
-        onRetry: () {},
-      ),
       if (_vDay == null) ...[
         healthFailed ??
             // The region's shape is its data class with nothing read: the

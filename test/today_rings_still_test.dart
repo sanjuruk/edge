@@ -1,5 +1,5 @@
-// The rings have one place on Today: while the days are read, once the arrows
-// are there, with or without a name, and on a past day.
+// The rings have one place on Today: while the days are read, once the day can
+// be tapped, with or without a name, and on a past day.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -38,13 +38,14 @@ void main() {
         t.view.physicalSize = Size(width * 3, 4200);
         final before = await place(t);
         repo.days.complete([loadingToday, loadingYesterday, loadingOlder]);
-        expect(await place(t), before, reason: 'the arrows arrive');
-        expect(find.bySemanticsLabel('Previous day'), findsOneWidget);
+        expect(await place(t), before, reason: 'the days arrive');
+        expect(find.bySemanticsLabel('Choose a day. Showing Today'),
+            findsOneWidget);
         for (final day in [loadingYesterday, loadingOlder]) {
           selectLoadingDay(t, day);
           expect(await place(t), before, reason: day);
         }
-        expect(find.text('Back to today'), findsOneWidget);
+        expect(find.bySemanticsLabel('Back to today'), findsOneWidget);
         selectLoadingDay(t, loadingToday);
         expect(await place(t), before, reason: 'back on today');
         await t.pumpWidget(const SizedBox());
@@ -52,7 +53,7 @@ void main() {
     }
   }
   for (final scale in [1.2, 1.6, 2.0, 3.1]) {
-    testWidgets('text at $scale: the arrows arrive, a past day opens',
+    testWidgets('text at $scale: the days arrive, a past day opens',
         (t) async {
       t.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
@@ -60,7 +61,7 @@ void main() {
       await mountLoadingTab(t, repo, const HomeScreen(hour: 13));
       final before = await place(t);
       repo.days.complete([loadingToday, loadingYesterday, loadingOlder]);
-      expect(await place(t), before, reason: 'the arrows arrive');
+      expect(await place(t), before, reason: 'the days arrive');
       // The card stays. Its sentence wraps at this size, so a day with a longer
       // one has its rings lower in the card.
       final card = t.getTopLeft(rings);
@@ -71,7 +72,7 @@ void main() {
     });
 
     testWidgets('text at $scale: the header keeps its height', (t) async {
-      Future<double> height(String title, {String? short, bool sub = true, double width = 358}) async {
+      Future<double> height(String line, {String? short, double width = 358}) async {
         await t.pumpWidget(MaterialApp(
           theme: buildTheme(Brightness.light),
           home: MediaQuery(
@@ -81,10 +82,9 @@ void main() {
                 alignment: Alignment.topLeft,
                 child: SizedBox(
                   width: width,
-                  child: TabHeader(title,
-                      still: true,
+                  child: TabHeader('Mon, Dec 28',
+                      line: line,
                       shorts: [?short],
-                      sub: sub ? title : null,
                       onTap: () {},
                       actions: const SizedBox(width: 128, height: 44)),
                 ),
@@ -97,16 +97,13 @@ void main() {
       }
 
       for (final width in [288.0, 358.0]) {
-        // Today has no line for the day under its title; a tab with one has.
-        for (final sub in [true, false]) {
-        final one = await height('Mon, Dec 28', sub: sub, width: width);
+        final one = await height('Health', width: width);
         for (final name in ['Alex', 'Maximiliana-Konstantina Papadopoulou']) {
           expect(
               await height('Good afternoon, $name',
-                  short: 'Good afternoon', sub: sub, width: width),
+                  short: 'Good afternoon', width: width),
               one,
               reason: '$name at $width');
-        }
         }
       }
     });

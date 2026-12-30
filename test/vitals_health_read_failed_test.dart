@@ -10,6 +10,8 @@ import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
+import 'support/step_day.dart';
+
 class _HealthRepo extends LocalRepository {
   bool fail = true;
   int reads = 0;
@@ -91,7 +93,7 @@ void main() {
     expect(repo.reads, before + 2);
     expect(find.text('Could not read your vitals'), findsNothing);
 
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await t.pumpAndSettle();
     expect(find.text('17.3'), findsOneWidget);
   });
