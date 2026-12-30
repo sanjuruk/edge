@@ -19885,8 +19885,6 @@
   "@streakAgain": {"description": "Streak tile title when an earlier streak has ended."},
   "streakNoneSub": "Do a workout today. At {days} days you earn {tier}.",
   "@streakNoneSub": {"description": "Streak tile line when there is no streak. tier is the first award's name (Spark).", "placeholders": {"tier": {"type": "String"}, "days": {"type": "int"}}},
-  "streakHomeNoneSub": "Record a workout (not private) to start one",
-  "@streakHomeNoneSub": {"description": "Home card sub line before any streak."},
   "streakOpen": "Today still open",
   "@streakOpen": {"description": "Streak is alive and today has no workout yet."},
   "streakDone": "Done today",

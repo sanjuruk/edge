@@ -4787,7 +4787,6 @@
   "streakNone": "Lancez votre première série",
   "streakAgain": "Lancez une nouvelle série",
   "streakNoneSub": "Faites une séance aujourd’hui. À {days} jours, vous obtenez {tier}.",
-  "streakHomeNoneSub": "Enregistrez une séance (non privée) pour en lancer une",
   "streakOpen": "À faire aujourd’hui",
   "streakDone": "Fait aujourd’hui",
   "streakNextIn": "{tier} dans {n, plural, one{{n} jour} other{{n} jours}}",

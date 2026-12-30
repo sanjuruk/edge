@@ -17329,7 +17329,6 @@
   "streakNone": "เริ่มสตรีคแรกของคุณ",
   "streakAgain": "เริ่มสตรีคใหม่",
   "streakNoneSub": "ออกกำลังกายวันนี้ ครบ {days} วันจะได้ {tier}",
-  "streakHomeNoneSub": "บันทึกการออกกำลังกาย (ที่ไม่เป็นส่วนตัว) เพื่อเริ่มสตรีค",
   "streakOpen": "วันนี้ยังไม่ได้ทำ",
   "streakDone": "วันนี้ทำแล้ว",
   "streakNextIn": "{tier} ในอีก {n, plural, other{{n} วัน}}",

@@ -47,9 +47,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../streak/streak_loader.dart';
-import '../streak/streak_logic.dart';
-import '../streak/streak_sheet.dart';
-import '../streak/streak_tile.dart';
 import '../streak/streak_unlock.dart';
 
 import '../../ai/briefing.dart'
@@ -2962,18 +2959,16 @@ DateTime Function() debugHomeWallClock = DateTime.now;
 
 class _HomeScreenState extends State<HomeScreen>
     with RevisionReload {
-  /// The activity streak card's data. Read beside the model, and not at all
-  /// when the screen was handed its data (goldens, gallery).
-  StreakData? _streak;
-
   /// A new tier was reached while another route covered this screen; ask again
   /// when it is uncovered.
   bool _unlockDeferred = false;
 
+  /// A new award is celebrated here too; the streak itself is on Activity. Read
+  /// beside the model, and not at all when the screen was handed its data
+  /// (goldens, gallery).
   void _loadStreak() {
     loadStreak(repoOf(context)).then((d) {
       if (!mounted || d == null) return;
-      setState(() => _streak = d);
       _unlockDeferred = maybeShowStreakUnlock(context, d);
     });
   }
@@ -3175,8 +3170,7 @@ class _HomeScreenState extends State<HomeScreen>
         away: away,
     );
     _dayAtHide = null;
-    // The streak card rolls over at midnight with no database change to say so
-    // ("Done today" from yesterday must not outlive the day).
+    // An award may have been reached while the app was away.
     if (widget.data == null) _loadStreak();
     // A past day kept after a short absence needs no read here: if its data
     // changes, the database revision reloads it like any other day.
@@ -4013,11 +4007,6 @@ class _HomeScreenState extends State<HomeScreen>
           d.pendingRings.contains(HomeRingKind.strain) ||
           d.failedRings.contains(HomeRingKind.strain),
     );
-    // The activity streak: today only, and only once any workout exists.
-    final streak = _streak;
-    if (isToday && streak != null && streak.hasAnySession) {
-      cards.add(StreakHomeCard(streak, onTap: () => openStreak(c, streak)));
-    }
     if (noScores) {
       final rrLabel = l?.healthRowRespRate ?? 'Respiratory rate';
       add(
