@@ -1076,6 +1076,7 @@ Map<String, Widget> extraCases() => {
         MetricRow('Steps', '6,842'),
         MetricRow('Active energy', '486', unit: 'kcal'),
       ]),
+      'ask_chip': AskChip('How has my sleep been this week?', onTap: () {}),
       'info_button': const InfoButton(
           'Stages', 'Each stage is a range, narrower the better we saw it.'),
       'against_usual': const AgainstUsualCard(_vitals),
