@@ -4928,8 +4928,6 @@
   "planStrainUnder": "Sforzo sotto",
   "planBedBy": "A letto entro",
   "planSleepNeed": "Sonno necessario",
-  "activityStrainToGo": "Mancano {left} al tuo obiettivo di {aim}",
-  "activityStrainPast": "Obiettivo di {aim} raggiunto",
   "activitySessions": "Sessioni",
   "activityZoneMinutes": "Minuti nelle zone",
   "usualSoFar": "Oggi finora",
