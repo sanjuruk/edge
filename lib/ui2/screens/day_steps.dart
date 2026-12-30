@@ -300,7 +300,7 @@ class _DayStepsDetailState extends DetailState<DayStepsDetail, DayStepsData> {
     // Same rule as Sleep: the stepper names the day, so the nav bar only does
     // when there is no stepper.
     return detailScaffold(c, l?.dayStepsTitle ?? 'Steps',
-        sub: value != null && d.days.length < 2 ? dayNavLabel(d.day, l).toUpperCase() : '', [
+        sub: value != null && d.days.length < 2 ? dayNavLabel(d.day, l) : '', [
       ...dayNavRow(requestedDay, model.last?.days, showDay),
       if (Shown.failed(c, model.key)) ...[
         const SizedBox(height: S.x2),

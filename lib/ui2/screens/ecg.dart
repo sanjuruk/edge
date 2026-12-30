@@ -32,7 +32,8 @@ import '../../theme/theme_switcher.dart' show themedRoute;
 import '../activity/share.dart' show shareOrigin;
 import '../ui2.dart';
 import 'coach.dart';
-import 'home_screen.dart' show go, pad;
+import 'home_screen.dart' show go;
+import 'metric_detail.dart' show detailScaffold;
 
 /// Whether the paired band is a remembered WHOOP MG — false outside an
 /// AppState (goldens), like every other provider read in this folder.
@@ -83,8 +84,8 @@ class EcgEntryCard extends StatelessWidget {
   Widget build(BuildContext c) {
     final l = AppLocalizations.of(c);
     return ActionCard(
-      l?.ecgHeartScreener ?? 'Heart Screener',
-      l?.ecgEntryMeta ?? 'Record an ECG with your WHOOP MG',
+      l?.ecgTitle ?? 'ECG',
+      l?.ecgEntryMeta ?? 'WHOOP MG · band-reported',
       l?.ecgOpen ?? 'Open',
       LucideIcons.activity,
       C.domHealth,
@@ -186,15 +187,7 @@ class _EcgHomeScreenState extends State<EcgHomeScreen> {
     final canTake = c.select<AppState, bool>(
         (a) => a.engine.isConnected && a.engine.isMaverick);
     final app = c.read<AppState>();
-    return Scaffold(
-      backgroundColor: p.bg,
-      appBar: AppBar(
-        backgroundColor: p.bg,
-        title: Text(l?.ecgHeartScreener ?? 'Heart Screener'),
-      ),
-      body: ListView(
-        padding: pad,
-        children: [
+    return detailScaffold(c, l?.ecgTitle ?? 'ECG', [
           ActionCard(
             l?.ecgTakeEcg ?? 'Take ECG',
             canTake
@@ -225,7 +218,7 @@ class _EcgHomeScreenState extends State<EcgHomeScreen> {
             ),
           if (_readings.isNotEmpty)
             Section(
-              l?.ecgTitle ?? 'ECG',
+              l?.workoutTabHistory ?? 'History',
               Surface(
                 pad: const EdgeInsets.symmetric(vertical: S.x1),
                 child: Column(
@@ -241,9 +234,7 @@ class _EcgHomeScreenState extends State<EcgHomeScreen> {
                 ),
               ),
             ),
-        ],
-      ),
-    );
+    ]);
   }
 }
 
@@ -960,12 +951,7 @@ class _EcgDetailScreenState extends State<EcgDetailScreen> {
         ],
       ),
     );
-    return Scaffold(
-      backgroundColor: p.bg,
-      appBar: AppBar(backgroundColor: p.bg, title: Text(l?.ecgTitle ?? 'ECG')),
-      body: ListView(
-        padding: pad,
-        children: [
+    return detailScaffold(c, l?.ecgTitle ?? 'ECG', [
           Surface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1149,8 +1135,6 @@ class _EcgDetailScreenState extends State<EcgDetailScreen> {
               ),
             ),
           ),
-        ],
-      ),
-    );
+    ]);
   }
 }

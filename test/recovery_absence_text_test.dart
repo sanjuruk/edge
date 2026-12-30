@@ -107,8 +107,19 @@ void main() {
   }
 
   testWidgets('no measured night: the page says to wear it', (t) async {
-    await _show(t, const ReadinessData());
+    await _show(
+        t, const ReadinessData(readiness: Metric(note: 'need_baseline:have=0,need=14')));
     expect(find.text(_wear), findsOneWidget);
+  });
+
+  testWidgets('before the first night: once, what to do, not "no reason"',
+      (t) async {
+    await _show(t, const ReadinessData());
+    expect(
+        find.text('Wear your device tonight and open the app in the morning.'),
+        findsOneWidget);
+    expect(find.text(_wear), findsNothing);
+    expect(find.textContaining('No reason'), findsNothing);
   });
 
   // The morning before a sync has no diagnostic, so the nights come from the

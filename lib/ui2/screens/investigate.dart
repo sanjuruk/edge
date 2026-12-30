@@ -329,7 +329,7 @@ class _InvestigateState extends DetailState<Investigate, InvestigateData> {
     return detailScaffold(
       c,
       uiText(context, spec.title),
-      sub: l?.investigateNerdStatsLabel ?? 'Nerd stats',
+      sub: l?.metricDetailNerdStatsTitle ?? 'Nerd stats',
       [
         ...dayNavRow(requestedDay, model.last?.days, showDay),
       if (Shown.failed(c, model.key)) ...[
@@ -381,7 +381,7 @@ class _InvestigateState extends DetailState<Investigate, InvestigateData> {
           detailLinkRow(
             c,
             LucideIcons.listOrdered,
-            l?.investigateWhatHappenedTitle ?? 'What happened that day',
+            l?.dayTimelineTitle ?? 'Breakdown of your day',
             l?.investigateWhatHappenedSub ??
                 'Sleep, sessions, meals and logs in time order',
             () => go(c, DayTimelineScreen(day: d.day)),
