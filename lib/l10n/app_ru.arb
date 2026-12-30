@@ -10201,6 +10201,7 @@
   "logFoodNoEnergy": "Калорийность не указана",
   "wellnessBreathingCard": "Дыхание",
   "strengthProgressSpacing": "Одно деление на тренировку с равными промежутками, сколько бы дней между ними ни прошло.",
+  "@streakNoneSub": {"placeholders": {"tier": {"type": "String"}, "days": {"type": "int"}}},
   "awardsTitle": "Награды за тренировки",
   "awardsUnit": "{n, plural, one{тренировка} few{тренировки} many{тренировок} other{тренировки}}",
   "@awardsUnit": {"placeholders": {"n": {"type": "int"}}},
