@@ -13,6 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../ui2.dart';
 import '../guides/help_entry.dart';
 import 'circadian_detail.dart';
+import 'home_screen.dart' show tabPad;
 import 'metric_detail.dart' show detailLinkRow;
 import 'sleep_detail.dart';
 import 'wellness_screen.dart';
@@ -48,7 +49,13 @@ class SleepTab extends StatelessWidget {
                 'Natural bedtime, weekend shift and schedule consistency',
             () => Navigator.of(c).push(MaterialPageRoute<void>(
                 builder: (_) => const CircadianDetail()))),
-        const HelpEntry(topic: GuideTopic.sleep),
+        Padding(
+          // What the glass bar needs beyond the room this list ends with.
+          padding: EdgeInsets.only(
+              bottom: tabPad(c, const EdgeInsets.only(bottom: S.x16)).bottom -
+                  S.x16),
+          child: const HelpEntry(topic: GuideTopic.sleep),
+        ),
       ],
     ),
     );
