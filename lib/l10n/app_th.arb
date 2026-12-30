@@ -10527,15 +10527,6 @@
       }
     }
   },
-  "activityLiveSetsCountSubtitle": "{n, plural, other{{n} เซ็ต}}",
-  "@activityLiveSetsCountSubtitle": {
-    "description": "Live strength screen: shell subtitle showing the number of sets logged so far.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "activityLiveSetsListHeader": "เซ็ต",
   "@activityLiveSetsListHeader": {
     "description": "Live match screen: header above the list of finished sets."
@@ -10587,18 +10578,6 @@
   "activityLiveTurnOnLocation": "เปิดตำแหน่ง",
   "@activityLiveTurnOnLocation": {
     "description": "Live measured session: fix action when location services are off."
-  },
-  "activityLiveVolumeSetsSubtitle": "{kg} กก. · {n, plural, other{{n} เซ็ต}}",
-  "@activityLiveVolumeSetsSubtitle": {
-    "description": "Live strength screen: shell subtitle showing training volume and set count.",
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
   },
   "activityLiveWeightLabel": "น้ำหนัก",
   "@activityLiveWeightLabel": {

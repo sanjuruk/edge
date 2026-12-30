@@ -1,15 +1,15 @@
 // THE ALWAYS-PRESENT SCRUB PANEL (Graphs PR, red tests).
 //
 // WHY: when you stop on a time, an inset panel under the chart reads every
-// series at that instant. Idle it says LATEST (the newest reading, or the
-// stage at wake on a night); touched it says SELECTED. Upstream shows a
+// series at that instant. Idle it says Latest (the newest reading, or the
+// stage at wake on a night); touched it says Selected. Upstream shows a
 // pop-in row only WHILE a finger is down (`MetricDetail._picked`,
 // `SleepDetail._scrubCard`), so the chart jumps in height under the thumb and
 // nothing is readable at rest. The panel contract (owner decision 2026-10-22,
 // ported from the fork's support/scrub_panel_laws.dart) uses ValueKeys:
-//   chart-panel          the inset box: card2 fill, rMd radius, no shadow,
-//                        no visible border at rest, a border in the series
-//                        colour while scrubbing. Fixed rect.
+//   chart-panel          the caption under the chart: no fill, no shadow, a
+//                        quiet line on top at rest, in the series colour while
+//                        scrubbing. Fixed rect.
 //   chart-panel-caption  Text 'Latest · <day|time>' / 'Selected · <day|time>',
 //                        in the series colour while scrubbing.
 //   chart-panel-value    the big value + unit; '—' where nothing was recorded.
@@ -154,7 +154,7 @@ void main() {
   tearDown(ClockFormatController.debugReset);
 
   group('metric detail panel', () {
-    testWidgets('at rest: one panel, LATEST, today, the value and unit, the '
+    testWidgets('at rest: one panel, Latest, today, the value and unit, the '
         'stats', (t) async {
       await _openRhr(t);
       final panel = find.byKey(_panelKey);
@@ -181,15 +181,14 @@ void main() {
           reason: 'vs avg for the latest day (50 against 53.17)');
     });
 
-    testWidgets('scrubbing: SELECTED, the scrubbed day, its value, a border in '
+    testWidgets('scrubbing: Selected, the scrubbed day, its value, a line in '
         'the series colour', (t) async {
       await _openRhr(t);
       final panel = find.byKey(_panelKey);
       expect(panel, findsOneWidget, reason: 'no panel at rest');
-      final rest = _decoration(t, panel).border;
-      expect(rest == null || rest.top.width == 0 || rest.top.color.a == 0,
-          isTrue,
-          reason: 'no visible border at rest');
+      expect(_decoration(t, panel).border!.top.color,
+          P.of(t.element(panel)).line,
+          reason: 'a quiet line at rest');
       await _scrubBack(t, _scrubbedBack);
       expect(panel, findsOneWidget);
       final cap = _captionOf(t, panel);
@@ -200,13 +199,13 @@ void main() {
       final colour = _rgb(
           P.of(t.element(panel)).on(specOf('resting_hr').color));
       final b = _decoration(t, panel).border;
-      expect(b, isNotNull, reason: 'scrubbing draws a border');
+      expect(b, isNotNull, reason: 'scrubbing colours the line');
       expect(b!.top.width, greaterThan(0));
       expect(_rgb(b.top.color), colour);
       final capText = t.widget<Text>(
           find.descendant(of: panel, matching: find.byKey(_captionKey)));
       expect(_rgb(capText.style!.color!), colour,
-          reason: 'SELECTED is in the series colour');
+          reason: 'Selected is in the series colour');
     });
 
     testWidgets('a scrub rebuilds the chart and panel, not the screen',
@@ -218,7 +217,7 @@ void main() {
       expect(identical(t.widget(find.byType(SubTabs)), tabs), isTrue);
     });
 
-    testWidgets('a day with no reading says so: SELECTED and a dash, never a '
+    testWidgets('a day with no reading says so: Selected and a dash, never a '
         'neighbour\'s number', (t) async {
       await _openRhr(t);
       final panel = find.byKey(_panelKey);
@@ -249,15 +248,16 @@ void main() {
       }
     });
 
-    testWidgets('inset style: card2 fill, rMd radius, no shadow, under the '
-        'plot and inside the card', (t) async {
+    testWidgets('a caption, not a box: no fill, no sides, no shadow, under the '
+        'plot', (t) async {
       await _openRhr(t);
       final panel = find.byKey(_panelKey);
       expect(panel, findsOneWidget, reason: 'no panel at rest');
-      final p = P.of(t.element(panel));
       final d = _decoration(t, panel);
-      expect(d.color, p.card2);
-      expect(d.borderRadius, R.rMd);
+      expect(d.color, isNull);
+      final sides = d.border! as Border;
+      expect([sides.left, sides.right, sides.bottom],
+          everyElement(BorderSide.none));
       expect(d.boxShadow, anyOf(isNull, isEmpty));
       expect(t.getRect(panel).top, greaterThanOrEqualTo(t.getRect(_plot).bottom));
     });
@@ -294,7 +294,7 @@ void main() {
       expect(said, contains('53 bpm'));
       expect(_times(t, said), 1,
           reason: 'the selection is voiced once across slider and panel');
-      expect(find.bySemanticsLabel(RegExp(r'^(LATEST|SELECTED)', caseSensitive: false)),
+      expect(find.bySemanticsLabel(RegExp(r'^(Latest|Selected)', caseSensitive: false)),
           findsNothing,
           reason: 'the visual caption is not a second announcement');
       expect(_spoken(t).where((s) => RegExp(r'7-day avg.*53 bpm').hasMatch(s)),
@@ -303,7 +303,7 @@ void main() {
       h.dispose();
     });
 
-    testWidgets('at rest the panel speaks the LATEST day and value once; '
+    testWidgets('at rest the panel speaks the Latest day and value once; '
         'selecting hands the reading to the slider', (t) async {
       final h = t.ensureSemantics();
       await _openRhr(t);
@@ -527,7 +527,8 @@ void main() {
               reason: 'HRV and breathing were not recorded at wake: a dash, '
                   'never a neighbour\'s reading');
           final box = t.widget<Container>(panels.at(i)).decoration as BoxDecoration;
-          expect(box.border, isNull, reason: 'no border at rest');
+          expect(box.border!.top.color, P.of(t.element(panels.at(i))).line,
+              reason: 'a quiet line at rest');
         }
         final surfaces = find.byType(Surface).evaluate().length;
         for (final (label, at, time) in [
@@ -650,7 +651,7 @@ void main() {
           for (final text in [inPanel(panel, stage), caption]) {
             final color = t.widget<Text>(text).style!.color!;
             expect(color, p.on(pigment));
-            expect(P.contrast(color, p.card2), greaterThanOrEqualTo(4.5));
+            expect(P.contrast(color, p.card), greaterThanOrEqualTo(4.5));
           }
         }
       });
@@ -726,7 +727,7 @@ void main() {
       for (final value in ['Deep sleep', '54 bpm', '42 ms', 'Breathing No record']) {
         expect(times(t, value), 2, reason: '$value: once per slider');
       }
-      expect(find.bySemanticsLabel(RegExp(r'^(LATEST|SELECTED)', caseSensitive: false)),
+      expect(find.bySemanticsLabel(RegExp(r'^(Latest|Selected)', caseSensitive: false)),
           findsNothing,
           reason: 'the panel caption and cells are not a second announcement');
       // Letting go is not possible here (a tap selects), but a second

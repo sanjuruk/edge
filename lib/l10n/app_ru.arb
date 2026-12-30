@@ -5222,14 +5222,6 @@
       }
     }
   },
-  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
-  "@activityLiveSetsCountSubtitle": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "activityLiveSetsListHeader": "Подходы",
   "activityLiveSetsUnit": "подходов",
   "activityLiveStepsUnit": "шагов",
@@ -5243,17 +5235,6 @@
   "activityLiveTimeUnit": "время",
   "activityLiveTryAgain": "Повторить",
   "activityLiveTurnOnLocation": "Включить геолокацию",
-  "activityLiveVolumeSetsSubtitle": "{kg} кг · {n, plural, one{{n} подход} few{{n} подхода} many{{n} подходов} other{{n} подхода}}",
-  "@activityLiveVolumeSetsSubtitle": {
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "activityLiveWeightLabel": "Вес",
   "activityLiveWeightRepsLogged": "Записано {kg} кг × {n}",
   "@activityLiveWeightRepsLogged": {

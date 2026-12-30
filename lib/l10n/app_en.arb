@@ -11092,15 +11092,6 @@
       }
     }
   },
-  "activityLiveSetsCountSubtitle": "{n, plural, one{{n} set} other{{n} sets}}",
-  "@activityLiveSetsCountSubtitle": {
-    "description": "Live strength screen: shell subtitle showing the number of sets logged so far.",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "activityLiveSetsListHeader": "Sets",
   "@activityLiveSetsListHeader": {
     "description": "Live match screen: header above the list of finished sets."
@@ -11152,18 +11143,6 @@
   "activityLiveTurnOnLocation": "Turn on location",
   "@activityLiveTurnOnLocation": {
     "description": "Live measured session: fix action when location services are off."
-  },
-  "activityLiveVolumeSetsSubtitle": "{kg} kg · {n, plural, one{{n} set} other{{n} sets}}",
-  "@activityLiveVolumeSetsSubtitle": {
-    "description": "Live strength screen: shell subtitle showing training volume and set count.",
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
   },
   "activityLiveWeightLabel": "Weight",
   "@activityLiveWeightLabel": {
