@@ -301,7 +301,7 @@ class _DayStepsDetailState extends DetailState<DayStepsDetail, DayStepsData> {
     // when there is no stepper.
     return detailScaffold(c, l?.dayStepsTitle ?? 'Steps',
         sub: value != null && d.days.length < 2 ? dayNavLabel(d.day, l).toUpperCase() : '', [
-      ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
+      ...dayNavRow(requestedDay, model.last?.days, showDay),
       if (Shown.failed(c, model.key)) ...[
         const SizedBox(height: S.x2),
         StatusCard(

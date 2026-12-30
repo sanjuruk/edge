@@ -901,7 +901,7 @@ class _DayTimelineScreenState extends DetailState<DayTimelineScreen, TimelineDat
         sub: days.length < 2 && shownDay != null
             ? dayNavLabel(shownDay, l)
             : '', [
-      ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
+      ...dayNavRow(requestedDay, model.last?.days, showDay),
       if (Shown.failed(c, model.key)) ...[
         const SizedBox(height: S.x2),
         StatusCard(

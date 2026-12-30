@@ -10,6 +10,7 @@
 // the old UI ended up with forty different opinions about what a chart is.
 
 import '../../l10n/decimal_text.dart';
+import '../../l10n/date_text.dart';
 import '../../l10n/display_text.dart';
 import 'dart:math' as math;
 
@@ -23,6 +24,7 @@ import '../../data/day_label.dart';
 import '../../data/db.dart' show LocalDb;
 import '../../data/local_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/locale_controller.dart';
 import '../../state/app_state.dart';
 import '../ui2.dart';
 import 'advanced.dart';
@@ -31,6 +33,7 @@ import 'detail_load.dart';
 import 'home_screen.dart';
 import 'investigate.dart';
 import 'journal_compose.dart' show OsTextField;
+import '../profile/profile.dart' show ProfileButton;
 import '../profile/devices.dart'
     show
         DeviceFilter,
@@ -2247,83 +2250,180 @@ Future<String?> chooseDay(
   return picked == null ? null : dayLabelOf(picked);
 }
 
-/// The day stepper every single-day screen wears under its nav bar.
+/// The day stepper every single-day screen wears: under the nav bar of a pushed
+/// screen, or, with a [title], as the header of a tab.
 ///
 /// [days] is `availableDays()` — NEWEST FIRST, and only days that derived. Both
 /// arrows and the picker walk that list, so there is no way to steer onto a day
 /// this install has no record of. With fewer than two days there is nowhere to
-/// go and the control renders nothing rather than two dead arrows.
+/// go: a pushed screen draws nothing rather than two dead arrows, and a tab
+/// keeps its name and the day.
 class DayNav extends StatelessWidget {
   final String? day;
   final List<String> days;
   final ValueChanged<String> onDay;
+
+  /// The tab's name. Null under a nav bar.
+  final String? title;
+
+  /// The title is the day itself: [title] for today, a past day by its date.
+  final bool titleIsDay;
+
+  /// Today's [title] where the whole of it has no room. See [TabHeader.short].
+  final String? shortTitle;
+  final Widget? status;
 
   const DayNav({
     super.key,
     required this.day,
     required this.days,
     required this.onDay,
+    this.title,
+    this.titleIsDay = false,
+    this.shortTitle,
+    this.status,
   });
 
   @override
   Widget build(BuildContext c) {
-    if (days.length < 2) return const SizedBox.shrink();
+    final title = this.title;
+    if (days.length < 2 && title == null) return const SizedBox.shrink();
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final i = days.indexOf(day ?? '');
     // days is newest first: the OLDER day is further down the list.
-    final older = i < 0 ? days.first : (i + 1 < days.length ? days[i + 1] : null);
+    final older = days.isEmpty
+        ? null
+        : i < 0
+            ? days.first
+            : (i + 1 < days.length ? days[i + 1] : null);
     final newer = i > 0 ? days[i - 1] : null;
+    final label = dayNavLabel(day, l);
+    final spoken = l?.metricDetailChooseDayShowing(label) ??
+        'Choose a day. Showing $label';
+    Future<void> choose() async {
+      final picked = await chooseDay(c, days, day);
+      if (picked != null && picked != day) onDay(picked);
+    }
 
-    Widget arrow(IconData icon, String label, String? to) => Opacity(
+    // Its own node even with nowhere to go: without an action the name of a
+    // dead arrow merged into the text around it.
+    Widget arrow(IconData icon, String label, String? to) => Semantics(
+        container: true,
+        enabled: to != null,
+        child: Opacity(
           opacity: to == null ? .35 : 1,
           child: Pressable(
             onTap: to == null ? null : () => onDay(to),
             semanticLabel: label,
-            child: Icon(icon, size: 20, color: p.ink),
+            child: title == null
+                ? Icon(icon, size: 20, color: p.ink)
+                : Container(
+                    width: 40,
+                    height: 40,
+                    decoration:
+                        BoxDecoration(color: p.card, shape: BoxShape.circle),
+                    child: Icon(icon, size: 20, color: p.ink),
+                  ),
           ),
-        );
+        ));
+    final previous = arrow(LucideIcons.chevronLeft,
+        l?.metricDetailPreviousDay ?? 'Previous day', older);
+    final next = arrow(
+        LucideIcons.chevronRight, l?.metricDetailNextDay ?? 'Next day', newer);
 
-    return GuideBox(child: Container(
-      decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
+    if (title != null) {
+      final behind = _dayBehind(day) ?? 0;
+      final past = titleIsDay && behind > 0;
+      final arrows = [previous, next, const SizedBox(width: S.x1)];
+      return TabHeader(
+        past ? headerDay(day, l) : title,
+        sub: past
+            ? l?.readinessDetailDaysAgo(behind) ??
+                '$behind day${behind == 1 ? '' : 's'} ago'
+            : headerDay(day ?? todayLabel(), l),
+        onTap: days.length < 2 ? null : choose,
+        tapLabel: spoken,
+        status: status,
+        still: titleIsDay,
+        short: past ? null : shortTitle,
+        actions: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (days.length >= 2)
+            ...arrows
+          else if (titleIsDay)
+            // Their place is held until the days are read, so the title has
+            // its size from the first frame.
+            Visibility.maintain(
+                visible: false,
+                child: Row(mainAxisSize: MainAxisSize.min, children: arrows)),
+          const ProfileButton(),
+        ]),
+      );
+    }
+    // Several days back, one tap returns. It sits in the bar, so nothing under
+    // it moves, and the empty copy on the left keeps the date centred.
+    final showToday = i > 0 && (_dayBehind(days.first) ?? 1) <= 0;
+    Widget back() => Pressable(
+        onTap: () => onDay(days.first),
+        semanticLabel: l?.homeBackToToday ?? 'Back to today',
+        child: Text(l?.healthToday ?? 'Today',
+            style: F.cap.copyWith(color: p.on(C.domHome))));
+    return GuideBox(
       child: Row(children: [
-        arrow(LucideIcons.chevronLeft, l?.metricDetailPreviousDay ?? 'Previous day',
-            older),
+        previous,
+        if (showToday && !bigText(c))
+          Visibility(
+              visible: false,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: back()),
         Expanded(
           child: Pressable(
-            onTap: () async {
-              final picked = await chooseDay(c, days, day);
-              if (picked != null && picked != day) onDay(picked);
-            },
-              semanticLabel:
-                  l?.metricDetailChooseDayShowing(dayNavLabel(day, l)) ??
-                  'Choose a day. Showing ${dayNavLabel(day, l)}',
-              child: Text(
-                dayNavLabel(day, l),
-                textAlign: TextAlign.center,
-                // The date is the point of the control: wrap it, never cut it.
-                maxLines: bigText(c) ? 4 : 1,
-                overflow: TextOverflow.ellipsis,
-              style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
-              ),
+            onTap: choose,
+            semanticLabel: spoken,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              // The date is the point of the control: wrap it, never cut it.
+              maxLines: bigText(c) ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: F.body.copyWith(color: p.ink2, fontWeight: FontWeight.w600),
             ),
           ),
-        arrow(LucideIcons.chevronRight, l?.metricDetailNextDay ?? 'Next day', newer),
+        ),
+        if (showToday) back(),
+        next,
       ]),
-    ));
+    );
   }
+}
+
+/// "Mon, Dec 28": the day where there is no room for [prettyDay].
+String headerDay(String? dayId, [AppLocalizations? l]) {
+  final d = dayId == null ? null : DateTime.tryParse(dayId);
+  return d == null
+      ? ''
+      : localizedDate(d, l?.localeName ?? LocaleController.displayLanguageCode,
+          pattern: 'MMMEd');
 }
 
 /// [DayNav] and the gap under it, spread into a `detailScaffold` body — or
 /// nothing at all when there is only one day to look at.
 List<Widget> dayNavRow(
-        String? day, List<String> days, ValueChanged<String> onDay) =>
-    days.length < 2
-        ? const []
-        : [
-            DayNav(day: day, days: days, onDay: onDay),
-            const SizedBox(height: S.x3),
-          ];
+    String? day, List<String>? days, ValueChanged<String> onDay) {
+  if (days != null && days.length < 2) return const [];
+  final nav = DayNav(day: day, days: days ?? ['$day', '$day'], onDay: onDay);
+  return [
+    // The first read has not said which days there are. The row is drawn where
+    // it will stand, so nothing moves down when it does.
+    if (days == null)
+      ExcludeSemantics(child: IgnorePointer(child: nav))
+    else
+      nav,
+    const SizedBox(height: S.x3),
+  ];
+}
 
 /// A plain door onto another screen. Deliberately quiet: a doorway is not a
 /// card, and a metric screen that grows a second loud card stops having a

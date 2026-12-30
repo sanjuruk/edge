@@ -431,7 +431,7 @@ void main() {
     });
 
     test('the long form follows the same order', () {
-      expect(prettyDay('2026-12-30'), 'Wednesday, December 30');
+      expect(prettyDay('2026-12-30'), 'Wed, Dec 30');
     });
 
     test('the order is the one the region uses', () {

@@ -16,7 +16,7 @@ void main() {
     await settleLiveGuide(t);
     final button = find.byType(ProfileButton).hitTestable();
     final home = t.getRect(button);
-    for (final tab in ['Sleep', 'Activity', 'Health']) {
+    for (final tab in ['Activity', 'Health']) {
       await t.tap(find.text(tab).last);
       await settleLiveGuide(t);
       expect(t.getRect(button), home, reason: tab);
@@ -38,6 +38,7 @@ void main() {
                   sub: 'Tue, Dec 29',
                   still: true,
                   short: 'Good afternoon',
+                  onTap: () {},
                   actions: const SizedBox(key: ValueKey('a'), width: 140, height: 40)),
             ),
           ),

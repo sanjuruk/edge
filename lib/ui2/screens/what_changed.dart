@@ -157,7 +157,7 @@ class _WhatChangedScreenState extends DetailState<WhatChangedScreen, WhatChanged
     final l = AppLocalizations.of(c);
     return detailScaffold(
         c, l?.whatChangedTitle ?? 'What changed', [
-      ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
+      ...dayNavRow(requestedDay, model.last?.days, showDay),
       if (Shown.failed(c, model.key))
         StatusCard(
           l?.wellnessLoadFailedTitle ?? 'This could not be read',
