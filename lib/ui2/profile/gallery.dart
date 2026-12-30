@@ -453,6 +453,8 @@ Map<String, Widget> componentCases() => {
       // this one, and saying so beats a live arrow that does nothing.
       'day_nav_today': DayNav(
           day: _navDays.first, days: _navDays, onDay: (_) {}),
+      'day_nav_tab': DayNav(
+          title: 'Sleep', day: _navDays[2], days: _navDays, onDay: (_) {}),
       'section': const Section('Recovery', StatusCard('Nothing yet today',
           'The first sync of the day has not landed.'),
           action: 'History'),
@@ -1032,7 +1034,8 @@ Map<String, Widget> extraCases() => {
           trailing: Pill('Estimated', C.yellow)),
       'tab_header': TabHeader('Today',
           sub: 'Mon, Dec 28',
-          actions: const ProfileAvatar(accent: C.domHome),
+          onTap: () {},
+          actions: const ProfileButton(),
           status: Builder(
               builder: (c) => Text('Synced through 8:12',
                   style: F.cap.copyWith(color: P.of(c).ink3)))),

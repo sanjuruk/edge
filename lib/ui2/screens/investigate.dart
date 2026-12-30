@@ -331,7 +331,7 @@ class _InvestigateState extends DetailState<Investigate, InvestigateData> {
       uiText(context, spec.title),
       sub: l?.investigateNerdStatsLabel ?? 'Nerd stats',
       [
-        ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
+        ...dayNavRow(requestedDay, model.last?.days, showDay),
       if (Shown.failed(c, model.key)) ...[
         const SizedBox(height: S.x2),
         StatusCard(

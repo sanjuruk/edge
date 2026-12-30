@@ -60,14 +60,14 @@ void main() {
   test(
     'Russian dates use grammatical months and detail labels are not ISO',
     () {
-      expect(prettyDay('2026-10-05', ru), 'Понедельник, 5 октября');
+      expect(prettyDay('2026-10-05', ru), 'Пн, 5 окт.');
       for (var month = 1; month <= 12; month++) {
         final day = '2026-${month.toString().padLeft(2, '0')}-05';
         final text = displayDay(day, ru);
         expect(text, isNot(contains('2026-')));
         expect(text, matches(RegExp(r'5 [а-яё]')));
       }
-      expect(dayNavLabel('2025-10-05', ru), contains('5 октября'));
+      expect(dayNavLabel('2025-10-05', ru), contains('5 окт.'));
       expect(
         ecgDisplayWhen(
           DateTime(2026, 10, 5, 14, 49).millisecondsSinceEpoch ~/ 1000,

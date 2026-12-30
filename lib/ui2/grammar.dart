@@ -2849,7 +2849,9 @@ class ScreenTitle extends StatelessWidget {
 /// right. One widget, so they keep one place when the tab changes; the list
 /// under it must add no top padding of its own.
 ///
-/// [sub] is the day. [status] is what stands quietly under both.
+/// [sub] is the day. With [onTap] the name and the day are one button.
+/// [status] is one quiet line under both. Its height is the same whatever it
+/// says, so news about the band never moves the page.
 ///
 /// [still] is for a title that changes on screen, such as a greeting with a
 /// name that gives way to a past day: the header keeps one height whatever it
@@ -2859,6 +2861,10 @@ class TabHeader extends StatelessWidget {
   final String title;
   final Widget actions;
   final String? sub;
+  final VoidCallback? onTap;
+
+  /// What a screen reader says for the button.
+  final String? tapLabel;
   final Widget? status;
   final bool still;
 
@@ -2868,6 +2874,8 @@ class TabHeader extends StatelessWidget {
       {super.key,
       required this.actions,
       this.sub,
+      this.onTap,
+      this.tapLabel,
       this.status,
       this.still = false,
       this.short});
@@ -2909,7 +2917,7 @@ class TabHeader extends StatelessWidget {
     final big = bigText(c);
     final lines = big ? 2 : 1;
     Widget named({double? held}) {
-      return Column(
+      final Widget text = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -2928,13 +2936,21 @@ class TabHeader extends StatelessWidget {
                   ),
           ),
           if (sub case final sub?)
-            _heldSub(
-                c,
-                held != null,
-                Text(sub,
+            _heldSub(c, held != null, Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(
+                child: Text(sub,
                     maxLines: big && held == null ? null : 1,
-                    style: F.cap.copyWith(color: p.ink3))),
+                    style: F.cap.copyWith(color: p.ink3)),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: S.x1),
+                Icon(LucideIcons.chevronDown, size: 14, color: p.ink3),
+              ],
+            ])),
         ]);
+      return onTap == null
+          ? text
+          : Pressable(onTap: onTap, semanticLabel: tapLabel, child: text);
     }
 
     Widget fixed() => LayoutBuilder(

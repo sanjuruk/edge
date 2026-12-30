@@ -296,7 +296,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
       c,
       l?.dayStrainTitle ?? 'Day strain',
       [
-        ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
+        ...dayNavRow(requestedDay, model.last?.days, showDay),
         if (Shown.failed(c, model.key))
           StatusCard(
             l?.wellnessLoadFailedTitle ?? 'This could not be read',

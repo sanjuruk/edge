@@ -328,7 +328,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
     }
     return detailScaffold(c, l?.napsTitle ?? 'Naps', [
       const DetectedActivitiesScreen.inline(ActivityKind.nap),
-      ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
+      ...dayNavRow(requestedDay, model.last?.days, showDay),
       detailBody(c, (d) {
         final day = d.day;
         return [
