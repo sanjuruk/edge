@@ -840,7 +840,6 @@ class OsTextField extends StatelessWidget {
         Text(label, style: F.cap.copyWith(color: p.ink3)),
         const SizedBox(height: S.x2),
         _guided(Container(
-          padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
           decoration: BoxDecoration(
             color: p.card,
             borderRadius: R.rMd,
@@ -871,6 +870,9 @@ class OsTextField extends StatelessWidget {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
+                // Inside the field, so a tap anywhere in the box starts typing.
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: S.x3, vertical: S.x3),
                 hintText: hint,
                 hintStyle: F.body.copyWith(color: p.ink3),
                 counterStyle: F.cap.copyWith(color: p.ink3),

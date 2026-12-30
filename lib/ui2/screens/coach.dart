@@ -823,23 +823,29 @@ class _CoachScreenState extends State<CoachScreen> {
               borderRadius: R.rXl,
               border: Border.all(color: p.line),
             ),
-            child: Semantics(
-              label: l?.coachAskLabel ?? 'Ask the coach',
-              textField: true,
-              child: TextField(
-                controller: _input,
-                minLines: 1,
-                maxLines: 4,
-                enabled: !_busy,
-                style: F.body.copyWith(color: p.ink),
-                cursorColor: p.on(kCoachAccent),
-                textInputAction: TextInputAction.send,
-                onSubmitted: _busy ? null : _send,
-                decoration: InputDecoration(
-                  isDense: true,
-                  border: InputBorder.none,
-                  hintText: l?.coachInputHint ?? 'Ask about your health…',
-                  hintStyle: F.body.copyWith(color: p.ink3),
+            child: MergeSemantics(
+              child: Semantics(
+                label: l?.coachAskLabel ?? 'Ask the coach',
+                child: TextField(
+                  controller: _input,
+                  minLines: 1,
+                  maxLines: 4,
+                  enabled: !_busy,
+                  style: F.body.copyWith(color: p.ink),
+                  cursorColor: p.on(kCoachAccent),
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: _busy ? null : _send,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
+                    // The label above names the field, with text in it too.
+                    hint: ExcludeSemantics(
+                      child: Text(l?.coachInputHint ?? 'Ask about your health…',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: F.body.copyWith(color: p.ink3)),
+                    ),
+                  ),
                 ),
               ),
             ),
