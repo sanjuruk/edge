@@ -49,7 +49,7 @@ void main() {
       final warning = find.byType(WhoopFirmwareWarning);
       expect(warning, findsOneWidget);
       expect(
-        find.text('WHOOP users: do not reconnect to the WHOOP app'),
+        find.text('Don’t reconnect to the WHOOP app'),
         findsOneWidget,
       );
       expect(t.getTopLeft(warning).dy, lessThan(150));
@@ -109,7 +109,7 @@ void main() {
       expect(find.byType(WhoopFirmwareWarning), findsOneWidget);
       expect(t.getTopLeft(find.byType(WhoopFirmwareWarning)).dy, lessThan(100));
       expect(
-        find.textContaining('Uninstall or disable the WHOOP app'),
+        find.textContaining('Uninstall or disable it'),
         findsOneWidget,
       );
       final button = find.text(

@@ -61,20 +61,22 @@ void main() {
     expect(theme < row && row < workouts, isTrue);
   });
 
-  bool? switchState(WidgetTester t) =>
-      t.widget<SetRow>(find.widgetWithText(SetRow, 'Vitals only')).toggle;
+  bool? isOn(WidgetTester t) => t
+      .widget<SetRow>(find.ancestor(
+          of: find.text('Vitals only'), matching: find.byType(SetRow)))
+      .toggle;
 
-  testWidgets('shows its switch with a sub-line, and a tap toggles',
+  testWidgets('is a switch with its sub-line, and a tap toggles',
       (t) async {
     var tapped = false;
     await _pump(t, onTap: () => tapped = true);
-    expect(switchState(t), isFalse);
-    expect(find.text('Only shows vitals and hides scores. Scores are '
-        'still calculated and saved'), findsOneWidget);
+    expect(isOn(t), isFalse);
+    expect(find.text('Hides scores. They are still calculated and saved'),
+        findsOneWidget);
     await t.tap(find.text('Vitals only'));
     expect(tapped, isTrue);
 
     await _pump(t, vitalsOnly: true);
-    expect(switchState(t), isTrue);
+    expect(isOn(t), isTrue);
   });
 }

@@ -411,11 +411,10 @@ Map<String, Widget> componentCases() => {
       ]),
       'weekday_row': WeekdayRow(
           picked: const {1, 2, 3, 4, 5}, color: C.green, onTap: (_) {}),
-      'big_button': const Column(children: [
-        BigButton('Start workout',
-            icon: LucideIcons.play, onTap: _noop),
-        SizedBox(height: S.x3),
-        BigButton('Not now', soft: true, onTap: _noop),
+      'big_button': Column(children: [
+        BigButton('Start workout', icon: LucideIcons.play, onTap: () {}),
+        const SizedBox(height: S.x3),
+        BigButton('Not now', soft: true, onTap: () {}),
       ]),
       'sub_tabs': SubTabs(
           const ['Today', 'Sleep', 'Recovery', 'Strain'], 1, (_) {}),
@@ -1049,6 +1048,8 @@ Map<String, Widget> extraCases() => {
               style: F.body.copyWith(color: P.of(c).on(C.green))),
         ),
       ),
+      'usual_track': const UsualTrack(
+          UsualMark(68, UsualRange(52, 64), rising: Rising.good)),
       'plan_row': const PlanRow(
           LucideIcons.footprints, C.green, 'Steps to go', '3,158'),
       'disclosure': const Disclosure('What moved your Recovery', [
@@ -1093,8 +1094,8 @@ Map<String, Widget> extraCases() => {
           ),
         );
       }),
-      // The panel under a chart: at rest (LATEST), then while a finger is on
-      // the chart (SELECTED), the second with a day that has no reading.
+      // The panel under a chart: at rest (Latest), then while a finger is on
+      // the chart (Selected), the second with a day that has no reading.
       'chart_panel': Builder(builder: (c) {
         final p = P.of(c);
         return Surface(
@@ -1133,7 +1134,7 @@ Map<String, Widget> extraCases() => {
         );
       }),
       // A day-per-slot chart with its scroll-first scrubber and panel: bars,
-      // one empty day (a dash when touched), LATEST at rest.
+      // one empty day (a dash when touched), Latest at rest.
       'slot_scrub': Builder(builder: (c) {
         final p = P.of(c);
         final series = <double?>[30, 55, null, 70, 40, 65, 80];
@@ -1178,7 +1179,8 @@ Map<String, Widget> extraCases() => {
         );
       }),
       // Past 100% a ring stays on one lap, opens at 12 o'clock and shows a plus;
-      // StageRing draws the same lap split into stages at their share.
+      // StageRing draws the same lap split into stages at their share. Home's
+      // sleep ring closes at 100%, so this shows the painter only.
       'chart_ring_stages_over': Builder(builder: (c) {
         final p = P.of(c);
         return Surface(
@@ -1739,8 +1741,7 @@ Map<String, Widget> _stateCases() => {
         Pill('Needs attention', C.orange),
         Pill('Not scored', C.red),
       ]),
-      'big_button_no_icon': const BigButton('Save the night',
-          onTap: _noop),
+      'big_button_no_icon': BigButton('Save the night', onTap: () {}),
       'sub_tabs_five': SubTabs(
           const ['Today', '7 days', '30 days', '6 months', 'Year'], 0, (_) {}),
       'nav_bar_no_sub': const NavBar('Component gallery'),
@@ -1927,7 +1928,7 @@ Map<String, Widget> _liveCases() => {
 Map<String, Widget> _listCases() => {
       'set_row': Builder(
         builder: (c) => settingsGroup(c, 'Settings row', [
-          SetRow(LucideIcons.bell, 'Manage notifications',
+          SetRow(LucideIcons.bell, 'Notifications',
               sub: 'Bedtime, recovery, and the ones the band raises itself',
               onTap: () {}),
           SetRow(LucideIcons.ruler, 'Units',

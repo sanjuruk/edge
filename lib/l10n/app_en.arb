@@ -6,11 +6,11 @@
   "@deviceFirmwareLabel": {"description": "Read-only firmware version label in a paired sensor’s details."},
   "@bandFirmwareLabel": {"description": "Label for the running firmware on the device details and warning screens."},
   "@bandFirmwareUnavailable": {"description": "Value when there is no reported firmware version for the device."},
-  "whoopFirmwareWarningTitle": "WHOOP users: do not reconnect to the WHOOP app",
+  "whoopFirmwareWarningTitle": "Don’t reconnect to the WHOOP app",
   "@whoopFirmwareWarningTitle": {
     "description": "Prominent WHOOP firmware warning shared by connection and pairing screens."
   },
-  "whoopFirmwareWarningAction": "If you use OpenStrap or another open-source app, or plan to switch to one later, do not connect your band to the official WHOOP app again. It can install firmware updates automatically. Uninstall or disable the WHOOP app to prevent it from updating your band.",
+  "whoopFirmwareWarningAction": "It can update your band’s firmware by itself. Uninstall or disable it.",
   "@whoopFirmwareWarningAction": {
     "description": "Prominent WHOOP firmware warning shared by connection and pairing screens."
   },
@@ -311,7 +311,7 @@
   "@profileSetupTitle": {
     "description": "Profile setup screen header."
   },
-  "profileSetupBody": "Sex is the one choice you need to make to continue. Age, height and weight change how your data is scored; leave any of them blank and only the metrics that need it stay unavailable.",
+  "profileSetupBody": "Used for your scores. Only sex is needed.",
   "@profileSetupBody": {
     "description": "Profile setup intro body."
   },
@@ -734,7 +734,7 @@
   "@devicesResetToDefault": {
     "description": "Per-signal reset-to-physics-ladder action in the priority editor."
   },
-  "devicesMySources": "My sources",
+  "devicesMySources": "My devices",
   "@devicesMySources": {
     "description": "Screen title."
   },
@@ -742,11 +742,11 @@
   "@devicesNoBandPaired": {
     "description": "Status card title."
   },
-  "devicesPhoneCountingBody": "Your phone only counts steps. Pair a band for heart rate, sleep, recovery and temperature.",
+  "devicesPhoneCountingBody": "The phone only counts steps. Heart rate, sleep, recovery and temperature need a band.",
   "@devicesPhoneCountingBody": {
     "description": "Status card body: phone only."
   },
-  "devicesNothingMeasuringBody": "Nothing is being measured. Pair a band, or turn on phone steps.",
+  "devicesNothingMeasuringBody": "No band is paired and no phone steps are arriving, so there is nothing to show yet.",
   "@devicesNothingMeasuringBody": {
     "description": "Status card body: nothing measuring."
   },
@@ -758,7 +758,7 @@
   "@devicesLive": {
     "description": "Section header."
   },
-  "devicesQualityLadder": "The quality ladder",
+  "devicesQualityLadder": "How good each source is",
   "@devicesQualityLadder": {
     "description": "Section header."
   },
@@ -1604,7 +1604,7 @@
       }
     }
   },
-  "profileSourcesCount": "{n, plural, one{1 source} other{{n} sources}}",
+  "profileSourcesCount": "{n, plural, =0{None yet} one{1 device} other{{n} devices}}",
   "@profileSourcesCount": {
     "description": "Row sub: N sources.",
     "placeholders": {
@@ -4581,6 +4581,14 @@
   "@readinessDetailWeightsBody": {
     "description": "Under the list of weights on Recovery."
   },
+  "settingsGroupReminders": "Reminders",
+  "@settingsGroupReminders": {
+    "description": "Group title on the Notifications page."
+  },
+  "settingsGroupDetected": "Found for you",
+  "@settingsGroupDetected": {
+    "description": "Group title on the Notifications page, over workouts and naps the app found by itself."
+  },
   "homeStrainOf21Target": "of 21, target {aim}",
   "@homeStrainOf21Target": {
     "description": "Spoken after the strain figure on Today's ring when the day has a target. aim is the target strain, one decimal.",
@@ -4598,6 +4606,35 @@
         "type": "String"
       }
     }
+  },
+  "alarmInTime": "in {time}",
+  "@alarmInTime": {
+    "description": "Time left until the alarm, after the day: Tomorrow · in 8h 35m",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startFailedTitle": "OpenStrap could not start",
+  "@startFailedTitle": {
+    "description": "Title of the screen shown when app start-up failed."
+  },
+  "startFailedBody": "Your data is still on this device. Nothing was deleted.",
+  "@startFailedBody": {
+    "description": "Start-up failure screen: the data is safe."
+  },
+  "startFailedNoError": "No error was recorded.",
+  "@startFailedNoError": {
+    "description": "Start-up failure screen: shown in place of the error text when there is none."
+  },
+  "reportEncryptedLine": "Your report is sent encrypted, except the title, description and basic details such as phone model and install ID. A file you share yourself is not encrypted.",
+  "@reportEncryptedLine": {
+    "description": "One line on the report page; the full list is under What is included"
+  },
+  "dataExportLeftOut": "Passwords, pairing keys, app lock, coach chats and a few settings stay on this phone.",
+  "@dataExportLeftOut": {
+    "description": "Under the export choices: what no export contains"
   },
   "askCoachMetric": "{metric}: how does this compare with my usual?",
   "@askCoachMetric": {"description": "A question the user sends to the AI coach about one number, e.g. Resting heart rate.", "placeholders": {"metric": {"type": "String"}}},
@@ -10769,15 +10806,6 @@
   "@settingsSelectedSuffix": {
     "description": "Accessibility suffix appended when an option is the current selection"
   },
-  "settingsHealthSyncOff": "Off. Nothing is written to {store}",
-  "@settingsHealthSyncOff": {
-    "description": "Health-sync subtitle when the write toggle is off",
-    "placeholders": {
-      "store": {
-        "type": "String"
-      }
-    }
-  },
   "settingsHealthSyncReady": "Writes each day’s sleep, resting heart rate, HRV, respiratory rate, energy and workouts to {store} once it is final",
   "@settingsHealthSyncReady": {
     "description": "Health-sync subtitle when the write is active and ready",
@@ -10911,7 +10939,7 @@
   "@settingsBedtimeGuardRowTitle": {
     "description": "Settings row, The band group (title). Buzzes when heart rate stays raised after the usual bedtime."
   },
-  "settingsBedtimeGuardRowSub": "Buzzes if your heart rate stays 15 to 44 bpm over resting for 10 minutes, any time in the 3 hours after your usual bedtime. Not during workouts. Heart rate only. Needs the app running and the band connected. At most two alerts a night.",
+  "settingsBedtimeGuardRowSub": "Buzzes if your heart rate stays high after your usual bedtime. Needs the app running",
   "@settingsBedtimeGuardRowSub": {
     "description": "Settings row, The band group (sub). Buzzes when heart rate stays raised after the usual bedtime."
   },
@@ -10919,7 +10947,7 @@
   "@settingsZoneAlertRowTitle": {
     "description": "Settings row title for the live-workout HR zone crossing haptic"
   },
-  "settingsZoneAlertRowSub": "Buzz when your heart rate crosses into or out of the target zone during a live workout",
+  "settingsZoneAlertRowSub": "Buzzes when you enter or leave the target zone in a live workout",
   "@settingsZoneAlertRowSub": {
     "description": "Settings row subtitle for the HR zone alert toggle"
   },
@@ -10940,11 +10968,11 @@
   "@settingsGroupThisPhone": {
     "description": "Settings group heading for phone-side sensing rows"
   },
-  "settingsStepsRowTitle": "Steps",
+  "settingsStepsRowTitle": "Phone steps",
   "@settingsStepsRowTitle": {
     "description": "Settings row title for the phone's own step counter"
   },
-  "settingsStepsRowSub": "This phone’s own step counter, for the hours the band doesn’t cover",
+  "settingsStepsRowSub": "For hours the band doesn't cover. Nothing leaves the device",
   "@settingsStepsRowSub": {
     "description": "Settings row subtitle explaining the phone step counter"
   },
@@ -10952,11 +10980,11 @@
   "@settingsGroupNotifications": {
     "description": "Settings group heading for the notifications row"
   },
-  "settingsManageNotificationsRowTitle": "Manage notifications",
+  "settingsManageNotificationsRowTitle": "Notifications",
   "@settingsManageNotificationsRowTitle": {
     "description": "Settings row title opening the notification settings screen"
   },
-  "settingsManageNotificationsRowSub": "What may interrupt you, quiet hours, and off switches for all of them",
+  "settingsManageNotificationsRowSub": "Alerts, reminders and quiet hours",
   "@settingsManageNotificationsRowSub": {
     "description": "Settings row subtitle for the manage-notifications row"
   },
@@ -11064,7 +11092,7 @@
   "@settingsAutostartRowTitle": {
     "description": "Android settings row title, shown only on phone makers with a separate autostart allowlist"
   },
-  "settingsAutostartRowSub": "This phone’s maker needs one more setting before the app can keep syncing overnight",
+  "settingsAutostartRowSub": "This phone needs one more setting to sync overnight",
   "@settingsAutostartRowSub": {
     "description": "Subtitle for the autostart row; tapping opens the phone maker's own settings screen"
   },
@@ -11096,7 +11124,7 @@
   "@settingsAppLockRowTitle": {
     "description": "Settings row title toggling the Face ID / fingerprint / passcode lock"
   },
-  "settingsAppLockRowSub": "Ask for Face ID, fingerprint or passcode when the app opens",
+  "settingsAppLockRowSub": "Uses your phone's screen lock when the app opens",
   "@settingsAppLockRowSub": {
     "description": "Settings row subtitle for the app-lock toggle"
   },
@@ -11180,11 +11208,11 @@
   "@settingsNotificationsNavTitle": {
     "description": "Title of the notification settings screen"
   },
-  "settingsNotificationsOffSystemTitle": "Notifications are off at the system level",
+  "settingsNotificationsOffSystemTitle": "Notifications are off",
   "@settingsNotificationsOffSystemTitle": {
     "description": "Status card title when OS-level notification permission is denied"
   },
-  "settingsNotificationsOffSystemBody": "Nothing below can reach you until the OS lets it.",
+  "settingsNotificationsOffSystemBody": "Your phone is blocking them for this app.",
   "@settingsNotificationsOffSystemBody": {
     "description": "Status card body when OS-level notification permission is denied"
   },
@@ -11192,15 +11220,11 @@
   "@settingsTurnThemOn": {
     "description": "Fix button turning on OS notification permission"
   },
-  "settingsGroupManageNotifications": "Manage notifications",
-  "@settingsGroupManageNotifications": {
-    "description": "Settings group heading listing every individual notification toggle"
-  },
-  "settingsHealthExceptionsRowTitle": "Health exceptions",
+  "settingsHealthExceptionsRowTitle": "Health alerts",
   "@settingsHealthExceptionsRowTitle": {
     "description": "Notification row title for the health-exception alert toggle"
   },
-  "settingsHealthExceptionsRowSub": "One a day at most, and only when something moved away from your usual",
+  "settingsHealthExceptionsRowSub": "When something leaves your usual, once a day at most",
   "@settingsHealthExceptionsRowSub": {
     "description": "Notification row subtitle for the health-exception alert toggle"
   },
@@ -11216,25 +11240,21 @@
   "@settingsAlarmLatchFailedRowTitle": {
     "description": "Notification row title for the alarm latch-failure alert"
   },
-  "settingsAlarmLatchFailedRowSub": "Warn when the band never confirms an alarm this app just armed",
+  "settingsAlarmLatchFailedRowSub": "When the band does not confirm an alarm you set",
   "@settingsAlarmLatchFailedRowSub": {
     "description": "Notification row subtitle for the alarm latch-failure alert"
   },
-  "settingsAlarmNightCheckRowTitle": "No-alarm check-in",
+  "settingsAlarmNightCheckRowTitle": "No alarm for tonight",
   "@settingsAlarmNightCheckRowTitle": {
     "description": "Notification row title for the 7pm no-alarm-tonight check"
   },
-  "settingsAlarmNightCheckRowSub": "A 7pm heads-up on any night with no wake alarm armed — silent otherwise",
+  "settingsAlarmNightCheckRowSub": "At 7 pm, only when none is set",
   "@settingsAlarmNightCheckRowSub": {
     "description": "Notification row subtitle for the 7pm no-alarm-tonight check"
   },
-  "settingsAlertMeAtRowTitle": "Alert me at",
+  "settingsAlertMeAtRowTitle": "Low battery at",
   "@settingsAlertMeAtRowTitle": {
     "description": "Notification row title for the low-battery threshold"
-  },
-  "settingsBatteryLevelsRowSub": "One warning at each level as the band drains",
-  "@settingsBatteryLevelsRowSub": {
-    "description": "Notification row subtitle for the low-battery alert levels"
   },
   "settingsBatteryLevelsOff": "Off",
   "@settingsBatteryLevelsOff": {
@@ -11252,7 +11272,7 @@
   "@settingsRecoveryReadyRowTitle": {
     "description": "Notification row title for the morning recovery-ready alert"
   },
-  "settingsRecoveryReadyRowSub": "A note when your morning recovery score lands or your athlete type changes",
+  "settingsRecoveryReadyRowSub": "Also when your athlete type changes",
   "@settingsRecoveryReadyRowSub": {
     "description": "Notification row subtitle for the recovery-ready alert"
   },
@@ -11260,7 +11280,7 @@
   "@settingsWeeklyLookbackRowTitle": {
     "description": "Notification row title for the weekly summary alert"
   },
-  "settingsWeeklyLookbackRowSub": "Sunday evening, but only for a week that actually found something. Most weeks are quiet",
+  "settingsWeeklyLookbackRowSub": "Sunday evening, when there is something to say",
   "@settingsWeeklyLookbackRowSub": {
     "description": "Notification row subtitle for the weekly summary alert"
   },
@@ -11272,7 +11292,7 @@
   "@settingsMovementNudgeRowTitle": {
     "description": "Notification row title for the sedentary-movement nudge"
   },
-  "settingsMovementNudgeRowSub": "After two hours without moving, or 90 minutes at a desk. A phone notification plus a buzz on the band when it’s connected",
+  "settingsMovementNudgeRowSub": "After two hours still, or 90 minutes at a desk",
   "@settingsMovementNudgeRowSub": {
     "description": "Notification row subtitle for the sedentary-movement nudge"
   },
@@ -11280,23 +11300,19 @@
   "@settingsWindDownRowTitle": {
     "description": "Notification row title for the bedtime wind-down nudge"
   },
-  "settingsWindDownRowSub": "A heads-up about 45 minutes before the bedtime learned from your own nights, kept clear of your quiet hours. Appears after about a week of wear",
+  "settingsWindDownRowSub": "45 minutes before bedtime, after a week of wear",
   "@settingsWindDownRowSub": {
     "description": "Notification row subtitle for the bedtime wind-down nudge"
   },
-  "settingsStepGoalAlertsRowTitle": "Step goal alerts",
+  "settingsStepGoalAlertsRowTitle": "Step goal reached",
   "@settingsStepGoalAlertsRowTitle": {
     "description": "Notification row title for the step-goal achievement alert"
-  },
-  "settingsStepGoalAlertsRowSub": "Tells you once when today crosses your steps goal",
-  "@settingsStepGoalAlertsRowSub": {
-    "description": "Notification row subtitle for the step-goal achievement alert"
   },
   "settingsMedicationRemindersRowTitle": "Medication reminders",
   "@settingsMedicationRemindersRowTitle": {
     "description": "Notification row title for medication-dose reminders"
   },
-  "settingsMedicationRemindersRowSub": "One notification per scheduled dose, plus a buzz on the band when it’s connected. Skipped for doses already marked",
+  "settingsMedicationRemindersRowSub": "One for each dose you have not marked",
   "@settingsMedicationRemindersRowSub": {
     "description": "Notification row subtitle for medication-dose reminders"
   },
@@ -11304,7 +11320,7 @@
   "@settingsDailyCheckInRowTitle": {
     "description": "Notification row title for the evening journal check-in prompt"
   },
-  "settingsDailyCheckInRowSub": "One prompt in the evening to write the day — mood, energy, stress. Skipped once the day already has a rating in it",
+  "settingsDailyCheckInRowSub": "Evenings, unless you already did it",
   "@settingsDailyCheckInRowSub": {
     "description": "Notification row subtitle for the evening journal check-in prompt"
   },
@@ -11312,7 +11328,7 @@
   "@settingsWaterReminderRowTitle": {
     "description": "Notification row title for the water-logging reminder"
   },
-  "settingsWaterReminderRowSub": "A buzz on the strap and a notification on your phone through your waking hours, to remind you to log a drink",
+  "settingsWaterReminderRowSub": "While you are awake",
   "@settingsWaterReminderRowSub": {
     "description": "Notification row subtitle for the water-logging reminder"
   },
@@ -11348,7 +11364,7 @@
   "@settingsQuietHoursEndsRowTitle": {
     "description": "Settings row title for the quiet-hours end time"
   },
-  "settingsHealthExceptionsBreakThroughRowTitle": "Health exceptions break through",
+  "settingsHealthExceptionsBreakThroughRowTitle": "Let health alerts through",
   "@settingsHealthExceptionsBreakThroughRowTitle": {
     "description": "Settings row title toggling whether health-exception alerts bypass quiet hours"
   },
@@ -11492,7 +11508,7 @@
       }
     }
   },
-  "settingsImportBlockOther": "Height and weight, straight out of {store}. It has no birthday and no sex to read — no app can — so set those two above yourself.",
+  "settingsImportBlockOther": "Height and weight from {store}. It has no age or sex, so set those above.",
   "@settingsImportBlockOther": {
     "description": "Import-block explainer text on Health Connect (no birthday support)",
     "placeholders": {
@@ -11516,10 +11532,6 @@
   "settingsSyncFinishesAndroidBody": "The app broadcasts an intent your automation app can react to. Filter on the action below; it says how many records arrived and when.",
   "@settingsSyncFinishesAndroidBody": {
     "description": "Section body on Android explaining the sync-complete broadcast"
-  },
-  "settingsSyncFinishesIosBody": "iOS can’t do this: Shortcuts automations only start on Apple’s own fixed events, and apps can’t add one. This is an iOS limit, not a setting.",
-  "@settingsSyncFinishesIosBody": {
-    "description": "Section body on iOS explaining why the sync-complete trigger cannot work"
   },
   "settingsSyncFinishesExtras": "Extras: records (int), at (unix seconds)",
   "@settingsSyncFinishesExtras": {
@@ -11670,7 +11682,7 @@
   "@devicesTierBeatToBeatLabel": {
     "description": "SourceTier label: electrical beat-to-beat sensor (chest strap)"
   },
-  "devicesTierBeatToBeatDetail": "Electrical R-peak detection.",
+  "devicesTierBeatToBeatDetail": "Reads the electrical signal of each heartbeat.",
   "@devicesTierBeatToBeatDetail": {
     "description": "SourceTier detail: electrical beat-to-beat sensor (chest strap)"
   },
@@ -11686,7 +11698,7 @@
   "@devicesTierPhoneLabel": {
     "description": "SourceTier label: phone motion coprocessor, steps only"
   },
-  "devicesTierPhoneDetail": "Counted by your phone. Steps only.",
+  "devicesTierPhoneDetail": "The phone’s motion sensor. Steps and nothing else.",
   "@devicesTierPhoneDetail": {
     "description": "SourceTier detail: phone motion coprocessor, steps only"
   },
@@ -11794,7 +11806,7 @@
   "@profileGithubTitle": {
     "description": "Title of the Profile row linking to the project's GitHub repo."
   },
-  "profileGithubSub": "Source code. A star helps.",
+  "profileGithubSub": "Star the project",
   "@profileGithubSub": {
     "description": "Subtitle of the Profile row linking to the project's GitHub repo."
   },
@@ -11802,7 +11814,7 @@
   "@profileRedditTitle": {
     "description": "Title of the Profile row linking to the project's subreddit."
   },
-  "profileRedditSub": "r/OpenStrap",
+  "profileRedditSub": "Questions and achievements on r/OpenStrap",
   "@profileRedditSub": {
     "description": "Subtitle of the Profile row linking to the project's subreddit."
   },
@@ -11810,7 +11822,7 @@
   "@profileDiscordTitle": {
     "description": "Title of the Profile row linking to the project's Discord server."
   },
-  "profileDiscordSub": "Chat with users and builders",
+  "profileDiscordSub": "Talk to other users and the people building this",
   "@profileDiscordSub": {
     "description": "Subtitle of the Profile row linking to the project's Discord server."
   },
@@ -11818,7 +11830,7 @@
   "@profileSponsorTitle": {
     "description": "Title of the Profile row linking to GitHub Sponsors."
   },
-  "profileSponsorSub": "Help fund the project",
+  "profileSponsorSub": "Keeps this free project going",
   "@profileSponsorSub": {
     "description": "Subtitle of the Profile row linking to GitHub Sponsors."
   },
@@ -15036,7 +15048,7 @@
   "@settingsGroupAdvanced": {
     "description": "Settings group: automation and other rarely changed settings."
   },
-  "settingsCycleTrackingRowSubHealth": "Adds Cycle to Health. Off hides it and keeps everything already logged",
+  "settingsCycleTrackingRowSubHealth": "Adds Cycle to Health. Turning it off keeps your entries",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
   },
@@ -15248,11 +15260,11 @@
   "@reportScreenshotRemove": {
     "description": "Issue report: remove the picked screenshot."
   },
-  "reportDatabaseRow": "Include the last 2 weeks of health data",
+  "reportDatabaseRow": "Last 2 weeks of health data",
   "@reportDatabaseRow": {
     "description": "Issue report: switch to attach the database. Off by default."
   },
-  "reportDatabaseWarning": "Your sleep, heart rate and other health data from the last 14 days (fewer days of second-by-second data if the ticket would be too big), plus your daily scores and settings. It goes only if this is on, and the server deletes it after 14 days. A ticket with health data can be up to 95 MB, so use Wi-Fi if you can.",
+  "reportDatabaseWarning": "Sleep, heart rate and other health data, scores and settings. Sent only if this is on. Our server deletes it after 14 days. Up to 95 MB.",
   "@reportDatabaseWarning": {
     "description": "Issue report: plain warning under the database switch."
   },
@@ -15304,11 +15316,11 @@
   "@reportFileDatabaseSlice": {
     "description": "Issue report file description: database_14d.db.gz."
   },
-  "reportFullDatabaseRow": "Full health database (share locally only)",
+  "reportFullDatabaseRow": "Full health database",
   "@reportFullDatabaseRow": {
     "description": "Issue report: switch to put the whole database in the locally shared file. Off by default; never uploaded."
   },
-  "reportFullDatabaseWarning": "Your whole health record. It only goes in the file Share locally makes, never to our server.",
+  "reportFullDatabaseWarning": "Your whole health record. Only in the file you share yourself, never sent to our server.",
   "@reportFullDatabaseWarning": {
     "description": "Issue report: plain line under the full database switch."
   },
@@ -15726,9 +15738,9 @@
     }
   },
   "settingsStepCalibration": "Step calibration",
-  "settingsStepCalibrationSub": "Learns how your strap over- or under-counts your own walking, and corrects for it",
+  "settingsStepCalibrationSub": "Fits the step count to how you walk",
   "stepCalTitle": "Step calibration",
-  "stepCalIntro": "Your strap counts steps off its own motion sensor, and how far off it is depends on you. These routines measure that.",
+  "stepCalIntro": "Walk a little so steps count right. Nothing leaves your phone.",
   "stepCalSlowTitle": "Slow walk",
   "stepCalSlowSub": "walk slowly, phone in your pocket",
   "stepCalSlowGuide": "Walk slowly and evenly, strap snug. Count 100 steps yourself.",
@@ -16216,10 +16228,6 @@
   "@pairStrapOnlyLink": {
     "description": "Text link under the band list for someone with only a heart-rate strap."
   },
-  "pairWhoopRowLine": "Sleep, recovery, strain, heart rate and more",
-  "@pairWhoopRowLine": {
-    "description": "Line under each WHOOP on the first-run list."
-  },
   "pairSetUpTitle": "Set up",
   "@pairSetUpTitle": {
     "description": "Top bar title of the first-run pairing screen."
@@ -16594,7 +16602,7 @@
   "@settingsSleepHmmRowTitle": {
     "description": "Title of the experimental HMM sleep staging toggle in Settings."
   },
-  "settingsSleepHmmRowSub": "Research algorithm, not a medical device. Off by default.",
+  "settingsSleepHmmRowSub": "Research only, not a medical device. Starts with the next sync",
   "@settingsSleepHmmRowSub": {
     "description": "Subtitle of the experimental HMM sleep staging toggle in Settings."
   },
@@ -17720,7 +17728,7 @@
   "@settingsHrBroadcastRowTitle": {
     "description": "Settings row title for toggling WHOOP Heart Rate Broadcast over standard Bluetooth"
   },
-  "settingsHrBroadcastRowSub": "Broadcast live heart rate over standard Bluetooth to gym equipment and fitness apps",
+  "settingsHrBroadcastRowSub": "Sends live heart rate to gym equipment and fitness apps",
   "@settingsHrBroadcastRowSub": {
     "description": "Settings row subtitle explaining Heart Rate Broadcast"
   },
@@ -17841,7 +17849,7 @@
   "@settingsLogDayRowTitle": {
     "description": "Settings row title: when the habits/journal day rolls over"
   },
-  "settingsLogDayRowSub": "Habits, journal entries and your daily check-in count as the previous day until this time. Strain, sleep, recovery, water, caffeine and alcohol still follow the calendar day.",
+  "settingsLogDayRowSub": "Anything you log before this time counts for the day before",
   "@settingsLogDayRowSub": {
     "description": "Settings row subtitle explaining the logging-day rollover"
   },
@@ -17869,7 +17877,7 @@
   "@settingsHrAlertRowTitle": {
     "description": "Settings row title for the out-of-workout heart rate target alert"
   },
-  "settingsHrAlertRowSub": "Notify when your heart rate is at or above a target while you are not in a workout. Only works while a heart rate sensor is connected and the app is running. A reminder you set, not a medical alert.",
+  "settingsHrAlertRowSub": "Outside workouts, while the app is running. Not a medical alert",
   "@settingsHrAlertRowSub": {
     "description": "Settings row subtitle: what the heart rate alert does and its limits"
   },
@@ -17911,7 +17919,7 @@
   "@settingsAutoPauseRowTitle": {
     "description": "Settings row: pause a GPS workout by itself when you stop moving"
   },
-  "settingsAutoPauseRowSub": "Pauses a GPS run, walk or ride when you stop and resumes once you are moving fast enough again",
+  "settingsAutoPauseRowSub": "When you stop on a GPS run, walk or ride",
   "@settingsAutoPauseRowSub": {
     "description": "Subtitle under the Auto-pause settings row"
   },
@@ -17952,7 +17960,7 @@
   "@settingsLiveMapRowTitle": {
     "description": "Settings row: show a street map under the route on the live workout screen"
   },
-  "settingsLiveMapRowSub": "Street map under your route during a workout with GPS. Asks CARTO for the tiles covering the map view. Off, the route draws on its own",
+  "settingsLiveMapRowSub": "Street map under your route. Asks CARTO for the area on screen",
   "@settingsLiveMapRowSub": {
     "description": "Subtitle under the Live map settings row; says the tiles are requested from CARTO around the user's position"
   },
@@ -18059,7 +18067,7 @@
   "@settingsVitalsOnlyRowTitle": {
     "description": "Settings row title: on hides every score and shows measured vitals in their place"
   },
-  "settingsVitalsOnlyRowSub": "Only shows vitals and hides scores. Scores are still calculated and saved",
+  "settingsVitalsOnlyRowSub": "Hides scores. They are still calculated and saved",
   "@settingsVitalsOnlyRowSub": {
     "description": "Sub-line under the Vitals only row: scores are hidden, not deleted, and still computed"
   },
@@ -18241,7 +18249,7 @@
   "@coachStarterVitals": {
     "description": "Coach starter question in Vitals only."
   },
-  "devicesPhoneCountingBodyVitals": "Your phone only counts steps. Pair a band for heart rate, sleep and temperature.",
+  "devicesPhoneCountingBodyVitals": "The phone only counts steps. Heart rate, sleep and temperature need a band.",
   "@devicesPhoneCountingBodyVitals": {
     "description": "Devices screen, phone steps only, Vitals only."
   },
@@ -18977,7 +18985,7 @@
   "@dataExportScopeFull": {
     "description": "Data > Export screen."
   },
-  "dataExportScopeFullSub": "All your data and settings in one file, to move to a new phone or reinstall. Passwords, pairing keys, app lock, coach chats and a few other settings stay here",
+  "dataExportScopeFullSub": "Your data and settings, for a new phone",
   "@dataExportScopeFullSub": {
     "description": "Data > Export screen."
   },
@@ -18997,7 +19005,7 @@
   "@dataExportScopeSettings": {
     "description": "Data > Export screen."
   },
-  "dataExportScopeSettingsSub": "Your preferences, to set up a new phone. Passwords, pairing keys, app lock and a few other settings stay on this one",
+  "dataExportScopeSettingsSub": "Your preferences only",
   "@dataExportScopeSettingsSub": {
     "description": "Data > Export screen."
   },
@@ -19013,7 +19021,7 @@
   "@dataExportFormatDb": {
     "description": "Data > Export screen."
   },
-  "dataExportFormatDbSub": "One file you can import back. Not locked: anyone who has it can read it",
+  "dataExportFormatDbSub": "Not locked. Anyone with the file can read it",
   "@dataExportFormatDbSub": {
     "description": "Data > Export screen."
   },
@@ -19021,7 +19029,7 @@
   "@dataExportFormatCsv": {
     "description": "Data > Export screen."
   },
-  "dataExportFormatCsvSub": "Opens in Excel or Sheets. Settings, journal, lab, nutrition, breathing and cycle sheets can be imported back. Custom lab markers must already exist on the phone that imports them",
+  "dataExportFormatCsvSub": "Opens in Excel or Sheets",
   "@dataExportFormatCsvSub": {
     "description": "Data > Export screen."
   },
@@ -19029,7 +19037,7 @@
   "@dataExportFormatEncrypted": {
     "description": "Data > Export screen."
   },
-  "dataExportFormatEncryptedSub": "The .db locked with a passphrase. Forget the passphrase and no one can open the file",
+  "dataExportFormatEncryptedSub": "Locked with a passphrase. If you forget it, the file can’t be opened",
   "@dataExportFormatEncryptedSub": {
     "description": "Data > Export screen."
   },
@@ -19256,8 +19264,6 @@
   "@alarmEmptyBody": {"description": "Empty-state explanation when no alarms have been created yet."},
   "alarmTypeOneTime": "One-time",
   "@alarmTypeOneTime": {"description": "Schedule mode chip for an alarm that fires once on a chosen date."},
-  "alarmTypeRecurring": "Recurring",
-  "@alarmTypeRecurring": {"description": "Schedule mode chip for an alarm that repeats on chosen weekdays."},
   "alarmDateRowTitle": "Date",
   "@alarmDateRowTitle": {"description": "Label for the date picker row on a one-time alarm."},
   "alarmToday": "Today",
@@ -19540,7 +19546,7 @@
   "connectedAppsAutoOff": "Connected. Automatic sending is off.",
   "connectedAppsCoachContext": "Coach context",
   "connectedAppsWeather": "Weather and air",
-  "connectedAppsWeatherSub": "Lets the coach check weather, air quality and pollen, adds a heat or air note to outdoor workouts, and compares your nights after bad-air days in Health.",
+  "connectedAppsWeatherSub": "For the coach, outdoor workouts and your nights.",
   "connectedAppsCalendar": "Calendar",
   "connectedAppsCalendarSub": "Lets the coach read your calendar and add events you approve",
   "connectedAppsHomeGroup": "Home",
@@ -19643,8 +19649,6 @@
   "alarmRepeatRow": "Repeat",
   "settingsAutomationSubAndroid": "React to a sync, or buzz the band",
   "settingsAutomationSubIos": "Buzz the band from a shortcut",
-  "settingsDetectedWorkoutsSub": "Notifies you when a workout is detected. It is listed in Detected activities either way",
-  "settingsDetectedNapsSub": "Notifies you when a nap needs review. It waits in Detected activities either way",
   "stepCalDoneAroundHouse": "Saved. Your phone counted {count} steps where the band counted {band}. Around-the-house steps are now adjusted by {pct}%.",
   "@stepCalDoneAroundHouse": {"placeholders": {"count": {"type": "int"}, "band": {"type": "int"}, "pct": {"type": "int"}}},
   "investigateNoRestingNoSleepWindow": "No sleep window was found for this day, so daytime readings cannot be told apart from night ones.",

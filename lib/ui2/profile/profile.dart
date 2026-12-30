@@ -240,20 +240,17 @@ Future<void> goto(BuildContext c, Widget w) =>
 Future<void> openProfile(BuildContext c) => goto(c, const ProfileHome());
 
 /// The way into Profile, in the top-right of every tab. It used to be a gear
-/// on Home only, so four tabs out of five had no road to devices, battery,
+/// on Home only, so most tabs had no road to devices, battery,
 /// export or settings.
 class ProfileButton extends StatelessWidget {
-  /// The tab's own accent, so the avatar reads as part of the header it sits
-  /// in.
-  final Color accent;
-  const ProfileButton({super.key, this.accent = C.domHome});
+  const ProfileButton({super.key});
 
   @override
   Widget build(BuildContext c) => Pressable(
     semanticLabel:
         AppLocalizations.of(c)?.homeProfileSettings ?? 'Profile and settings',
     onTap: () => openProfile(c),
-    child: AvatarCircle(size: 40, accent: accent),
+    child: const AvatarCircle(size: 40, quiet: true),
   );
 }
 
@@ -284,10 +281,14 @@ class AvatarCircle extends StatelessWidget {
   final double size;
   final Color accent;
 
+  /// No color of its own: the header's circle is not the thing to look at.
+  final bool quiet;
+
   const AvatarCircle({
     super.key,
     required this.size,
     this.accent = C.domHome,
+    this.quiet = false,
   });
 
   @override
@@ -308,16 +309,19 @@ class AvatarCircle extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: p.fill(accent)),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: quiet ? p.card2 : p.fill(accent)),
       child: initial.isEmpty
-          ? Icon(LucideIcons.user, size: size * .45, color: p.inkOnFill)
+          ? Icon(LucideIcons.user, size: size * .45, color: quiet ? p.ink : p.inkOnFill)
           : ExcludeSemantics(
               child: Text(
                 initial.characters.first.toUpperCase(),
+                // The circle does not grow with the text, so neither does
+                // the letter: scaled, it slid out of the bottom.
+                textScaler: TextScaler.noScaling,
                 // The header's 40 pt circle keeps body; the 88 pt
                 // picker takes the display step.
                 style: (size > 60 ? F.display : F.body).copyWith(
-                  color: p.inkOnFill,
+                  color: quiet ? p.ink : p.inkOnFill,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1076,11 +1080,20 @@ class _ProfileHomeState extends State<ProfileHome> {
   WrapSource? _year;
   int _yearRead = 0;
 
+  /// The row holds its place while the year is read, so the settings under it
+  /// do not move down as it arrives. A year with nothing in it takes it away.
+  bool _yearLoading = true;
+
   Future<void> _readYear() async {
     final read = ++_yearRead;
     final app = context.read<AppState>();
     final wrap = await loadWrap(app.repo, yearInProfile(DateTime.now()));
-    if (mounted && read == _yearRead) setState(() => _year = wrap);
+    if (mounted && read == _yearRead) {
+      setState(() {
+        _year = wrap;
+        _yearLoading = false;
+      });
+    }
   }
 
   Future<void> _readVersion() async {
@@ -1121,8 +1134,9 @@ class _ProfileHomeState extends State<ProfileHome> {
           onEdit: () => _open(c, const EditProfile()),
           onConnections: () => _open(c, const ConnectedApps()),
           onVersionTap: () => _tapVersion(c),
-          year: _year?.year.year,
-          onYear: () => openWrap(c, _year!),
+          year: _year?.year.year ??
+              (_yearLoading ? yearInProfile(DateTime.now()).year : null),
+          onYear: _year == null ? null : () => openWrap(c, _year!),
           onHelp: () => _open(c, helpScreenFor(c)),
         ),
       );
@@ -1181,7 +1195,6 @@ class ProfileHomeView extends StatelessWidget {
             child: ListView(
               padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
               children: [
-                const SizedBox(height: S.x4),
                 settingsGroup(c, l?.profileTitle ?? 'Profile', [
                   // The band's battery rides the devices row: Profile is
                   // where "is my band all right?" is asked from every tab.
@@ -1192,7 +1205,7 @@ class ProfileHomeView extends StatelessWidget {
                         sub: [
                           if (s != null)
                             l?.profileSourcesCount(s.sources) ??
-                                '${s.sources} source${s.sources == 1 ? '' : 's'}',
+                                '${s.sources} device${s.sources == 1 ? '' : 's'}',
                           if (battery != null)
                             l?.profileBandBattery(battery.$1.round()) ??
                                 'Band ${battery.$1.round()}%',
@@ -1269,25 +1282,25 @@ class ProfileHomeView extends StatelessWidget {
                   SetRow.brand(brandGlyph('assets/icons/github.svg'),
                       l?.profileGithubTitle ?? 'GitHub',
                       sub: l?.profileGithubSub ??
-                          'Source code. A star helps.',
+                          'Star the project',
                       external: true,
                       onTap: () => open3rdPartyLink(kGithubUrl)),
                   SetRow.brand(brandGlyph('assets/icons/reddit.svg'),
                       l?.profileRedditTitle ?? 'Reddit',
                       sub: l?.profileRedditSub ??
-                          'r/OpenStrap',
+                          'Questions and achievements on r/OpenStrap',
                       external: true,
                       onTap: () => open3rdPartyLink(kRedditUrl)),
                   SetRow.brand(brandGlyph('assets/icons/discord.svg'),
                       l?.profileDiscordTitle ?? 'Discord',
                       sub: l?.profileDiscordSub ??
-                          'Chat with users and builders',
+                          'Talk to other users and the people building this',
                       external: true,
                       onTap: () => open3rdPartyLink(kDiscordUrl)),
                   SetRow(LucideIcons.heartHandshake,
                       l?.profileSponsorTitle ?? 'Sponsor',
                       sub: l?.profileSponsorSub ??
-                          'Help fund the project',
+                          'Keeps this free project going',
                       external: true,
                       onTap: () => open3rdPartyLink(kSponsorUrl)),
                 ]),

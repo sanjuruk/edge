@@ -14,8 +14,7 @@ void main() {
         as Map<String, dynamic>;
     final body = arb['profileSetupBody'] as String;
     expect(body.toLowerCase(), isNot(contains('four numbers')));
-    expect(body, contains('Sex'));
-    expect(body.toLowerCase(), contains('continue'));
+    expect(body, contains('Only sex is needed'));
 
     final src =
         File('lib/ui2/onboarding/profile_setup.dart').readAsStringSync();

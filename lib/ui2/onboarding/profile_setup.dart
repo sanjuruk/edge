@@ -207,11 +207,7 @@ class _ProfileSetupViewState extends State<ProfileSetupView> {
                 style: F.t1.copyWith(color: p.ink)),
             const SizedBox(height: S.x3),
             Text(
-              l?.profileSetupBody ??
-                  'Sex is the one choice you need to make to continue. Age, '
-                      'height and weight change how your data is scored; leave '
-                      'any of them blank and only the metrics that need it stay '
-                      'unavailable.',
+              l?.profileSetupBody ?? 'Used for your scores. Only sex is needed.',
               style: F.body.copyWith(color: p.ink2),
             ),
             const SizedBox(height: S.x6),

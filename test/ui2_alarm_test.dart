@@ -77,7 +77,7 @@ void main() {
               armedAt: DateTime(2026, 8, 22, 21),
               state: AlarmArmState.confirmed,
               now: DateTime(2026, 8, 22, 9))));
-      expect(find.text('Later today'), findsOneWidget);
+      expect(find.textContaining('Later today · in '), findsOneWidget);
     });
   });
 
@@ -151,6 +151,27 @@ void main() {
     });
   });
 
+  group('the row in Home\'s group of doors', () {
+    setUp(() => ClockFormatController.seed(ClockFormat.h24));
+    tearDown(ClockFormatController.debugReset);
+
+    // Home rebuilds only on new data or a changed alarm. With the band out of
+    // range neither comes, so the row has to notice the time passing itself.
+    testWidgets('turns to fired or missed when the alarm passes on screen',
+        (t) async {
+      final at = clock.now().add(const Duration(minutes: 5));
+      await t.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: Builder(
+                  builder: (c) =>
+                      alarmDoor(c, at, AlarmArmState.confirmed, inCard: true)))));
+      expect(find.textContaining('Confirmed'), findsOneWidget);
+
+      await t.pump(const Duration(minutes: 6));
+      expect(find.textContaining('Confirmed'), findsNothing);
+      expect(find.textContaining('In the past'), findsOneWidget);
+    });
+  });
   group('the at-a-glance tile', () {
     setUp(() => ClockFormatController.seed(ClockFormat.h24));
     tearDown(ClockFormatController.debugReset);

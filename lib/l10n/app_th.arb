@@ -195,7 +195,7 @@
   "@profileSetupTitle": {
     "description": "Profile setup screen header."
   },
-  "profileSetupBody": "ต้องเลือกเพศเพื่อดำเนินการต่อ อายุ ส่วนสูง และน้ำหนักมีผลต่อการคำนวณคะแนน หากเว้นข้อมูลใดไว้ จะไม่มีเฉพาะค่าที่จำเป็นต้องใช้ข้อมูลนั้น",
+  "profileSetupBody": "ใช้คำนวณคะแนนของคุณ จำเป็นแค่เพศ",
   "@profileSetupBody": {
     "description": "Profile setup intro body."
   },
@@ -615,7 +615,7 @@
   "@devicesResetToDefault": {
     "description": "Per-signal reset-to-physics-ladder action in the priority editor."
   },
-  "devicesMySources": "แหล่งข้อมูลของฉัน",
+  "devicesMySources": "อุปกรณ์ของฉัน",
   "@devicesMySources": {
     "description": "Screen title."
   },
@@ -1303,7 +1303,7 @@
       }
     }
   },
-  "profileSourcesCount": "{n, plural, other{{n} แหล่ง}}",
+  "profileSourcesCount": "{n, plural, =0{ยังไม่มี} other{{n} เครื่อง}}",
   "@profileSourcesCount": {
     "description": "Row sub: N sources.",
     "placeholders": {
@@ -4199,6 +4199,14 @@
   "@readinessDetailWeightsBody": {
     "description": "Under the list of weights on Recovery."
   },
+  "settingsGroupReminders": "การเตือน",
+  "@settingsGroupReminders": {
+    "description": "Group title on the Notifications page."
+  },
+  "settingsGroupDetected": "ตรวจพบให้คุณ",
+  "@settingsGroupDetected": {
+    "description": "Group title on the Notifications page, over workouts and naps the app found by itself."
+  },
   "homeStrainOf21Target": "จาก 21 เป้าหมาย {aim}",
   "@homeStrainOf21Target": {
     "description": "Spoken after the strain figure on Today's ring when the day has a target. aim is the target strain, one decimal.",
@@ -4217,6 +4225,20 @@
       }
     }
   },
+  "alarmInTime": "ในอีก {time}",
+  "@alarmInTime": {
+    "description": "Time left until the alarm, after the day: Tomorrow · in 8h 35m",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startFailedTitle": "เปิด OpenStrap ไม่สำเร็จ",
+  "startFailedBody": "ข้อมูลของคุณยังอยู่ในอุปกรณ์นี้ ไม่มีอะไรถูกลบ",
+  "startFailedNoError": "ไม่มีการบันทึกข้อผิดพลาด",
+  "reportEncryptedLine": "รายงานของคุณส่งแบบเข้ารหัส ยกเว้นชื่อเรื่อง คำอธิบาย และข้อมูลพื้นฐาน เช่น รุ่นโทรศัพท์และ ID การติดตั้ง ไฟล์ที่คุณแชร์เองไม่ได้เข้ารหัส",
+  "dataExportLeftOut": "รหัสผ่าน คีย์จับคู่ การล็อกแอป แชตกับโค้ช และการตั้งค่าบางอย่างจะอยู่ในโทรศัพท์เครื่องนี้",
   "askCoachMetric": "{metric}: เทียบกับปกติของฉันแล้วเป็นอย่างไร",
   "supplementNothingCountedSteps": "วันนี้ไม่มีอุปกรณ์นับก้าว",
   "@supplementNothingCountedSteps": {
@@ -10197,15 +10219,6 @@
   "@settingsSelectedSuffix": {
     "description": "Accessibility suffix appended when an option is the current selection"
   },
-  "settingsHealthSyncOff": "ปิด ไม่มีการเขียนข้อมูลไปยัง {store}",
-  "@settingsHealthSyncOff": {
-    "description": "Health-sync subtitle when the write toggle is off",
-    "placeholders": {
-      "store": {
-        "type": "String"
-      }
-    }
-  },
   "settingsHealthSyncReady": "เขียนการนอน อัตราการเต้นหัวใจขณะพัก HRV อัตราการหายใจ พลังงาน และการออกกำลังกายของแต่ละวันไปยัง {store} เมื่อข้อมูลสรุปสมบูรณ์แล้ว",
   "@settingsHealthSyncReady": {
     "description": "Health-sync subtitle when the write is active and ready",
@@ -10336,12 +10349,12 @@
     "description": "Settings row subtitle describing the band alarm"
   },
   "settingsBedtimeGuardRowTitle": "เฝ้าระวังเวลานอน",
-  "settingsBedtimeGuardRowSub": "สั่นเมื่ออัตราการเต้นของหัวใจสูงกว่าตอนพัก 15 ถึง 44 ครั้งต่อนาทีนาน 10 นาที ในช่วง 3 ชั่วโมงหลังเวลานอนปกติ ไม่ทำงานขณะออกกำลังกาย ใช้เฉพาะอัตราการเต้นของหัวใจ ต้องเปิดแอปไว้และเชื่อมต่อสายรัดอยู่ แจ้งเตือนสูงสุดสองครั้งต่อคืน",
+  "settingsBedtimeGuardRowSub": "สั่นเมื่อหัวใจยังเต้นเร็วหลังเวลานอนปกติ ต้องเปิดแอปไว้",
   "settingsZoneAlertRowTitle": "แจ้งเตือน HR Zone",
   "@settingsZoneAlertRowTitle": {
     "description": "Settings row title for the live-workout HR zone crossing haptic"
   },
-  "settingsZoneAlertRowSub": "สั่นเมื่ออัตราการเต้นหัวใจเข้าสู่หรือออกจาก Zone เป้าหมายระหว่างออกกำลังกายสด",
+  "settingsZoneAlertRowSub": "สั่นเมื่อเข้าหรือออกจาก HR Zone เป้าหมายระหว่างออกกำลังกาย",
   "@settingsZoneAlertRowSub": {
     "description": "Settings row subtitle for the HR zone alert toggle"
   },
@@ -10362,11 +10375,11 @@
   "@settingsGroupThisPhone": {
     "description": "Settings group heading for phone-side sensing rows"
   },
-  "settingsStepsRowTitle": "ก้าว",
+  "settingsStepsRowTitle": "ก้าวจากโทรศัพท์",
   "@settingsStepsRowTitle": {
     "description": "Settings row title for the phone's own step counter"
   },
-  "settingsStepsRowSub": "ตัวนับก้าวของโทรศัพท์ สำหรับชั่วโมงที่สายรัดไม่มีข้อมูล",
+  "settingsStepsRowSub": "สำหรับชั่วโมงที่ไม่ได้ใส่สายรัด ไม่มีข้อมูลออกจากเครื่อง",
   "@settingsStepsRowSub": {
     "description": "Settings row subtitle explaining the phone step counter"
   },
@@ -10374,11 +10387,11 @@
   "@settingsGroupNotifications": {
     "description": "Settings group heading for the notifications row"
   },
-  "settingsManageNotificationsRowTitle": "จัดการการแจ้งเตือน",
+  "settingsManageNotificationsRowTitle": "การแจ้งเตือน",
   "@settingsManageNotificationsRowTitle": {
     "description": "Settings row title opening the notification settings screen"
   },
-  "settingsManageNotificationsRowSub": "สิ่งที่อาจแจ้งเตือนคุณ ช่วงเงียบ และสวิตช์ปิดแต่ละประเภท",
+  "settingsManageNotificationsRowSub": "การแจ้งเตือน การเตือน และช่วงเงียบ",
   "@settingsManageNotificationsRowSub": {
     "description": "Settings row subtitle for the manage-notifications row"
   },
@@ -10466,7 +10479,7 @@
   "@settingsAutostartRowTitle": {
     "description": "Android settings row title, shown only on phone makers with a separate autostart allowlist"
   },
-  "settingsAutostartRowSub": "ผู้ผลิตโทรศัพท์นี้ต้องการการตั้งค่าเพิ่มเติมก่อนให้แอปซิงค์ต่อระหว่างคืนได้",
+  "settingsAutostartRowSub": "โทรศัพท์นี้ต้องตั้งค่าเพิ่มอีกหนึ่งอย่างเพื่อซิงค์ตอนกลางคืน",
   "@settingsAutostartRowSub": {
     "description": "Subtitle for the autostart row; tapping opens the phone maker's own settings screen"
   },
@@ -10492,7 +10505,7 @@
   },
   "settingsBarcodeLookupRowSub": "ส่งบาร์โค้ดที่สแกนไปยัง openfoodfacts.org",
   "settingsAppLockRowTitle": "ล็อกแอป",
-  "settingsAppLockRowSub": "ขอ Face ID ลายนิ้วมือ หรือรหัสผ่านเมื่อเปิดแอป",
+  "settingsAppLockRowSub": "ใช้การล็อกหน้าจอของโทรศัพท์เมื่อเปิดแอป",
   "settingsAppLockUnavailable": "ตั้งค่าการล็อกหน้าจอบนโทรศัพท์เครื่องนี้ก่อน",
   "settingsAppLockSaveFailed": "เปลี่ยนการล็อกแอปไม่ได้ ลองอีกครั้ง",
   "appLockReason": "ปลดล็อก OpenStrap",
@@ -10564,11 +10577,11 @@
   "@settingsNotificationsNavTitle": {
     "description": "Title of the notification settings screen"
   },
-  "settingsNotificationsOffSystemTitle": "ปิดการแจ้งเตือนในระดับระบบอยู่",
+  "settingsNotificationsOffSystemTitle": "การแจ้งเตือนปิดอยู่",
   "@settingsNotificationsOffSystemTitle": {
     "description": "Status card title when OS-level notification permission is denied"
   },
-  "settingsNotificationsOffSystemBody": "รายการด้านล่างจะแจ้งเตือนไม่ได้จนกว่าระบบจะอนุญาต",
+  "settingsNotificationsOffSystemBody": "โทรศัพท์ของคุณบล็อกการแจ้งเตือนของแอปนี้",
   "@settingsNotificationsOffSystemBody": {
     "description": "Status card body when OS-level notification permission is denied"
   },
@@ -10576,15 +10589,11 @@
   "@settingsTurnThemOn": {
     "description": "Fix button turning on OS notification permission"
   },
-  "settingsGroupManageNotifications": "จัดการการแจ้งเตือน",
-  "@settingsGroupManageNotifications": {
-    "description": "Settings group heading listing every individual notification toggle"
-  },
-  "settingsHealthExceptionsRowTitle": "ความผิดปกติทางสุขภาพ",
+  "settingsHealthExceptionsRowTitle": "การแจ้งเตือนสุขภาพ",
   "@settingsHealthExceptionsRowTitle": {
     "description": "Notification row title for the health-exception alert toggle"
   },
-  "settingsHealthExceptionsRowSub": "ไม่เกินวันละครั้ง และเฉพาะเมื่อค่าต่างจากปกติของคุณ",
+  "settingsHealthExceptionsRowSub": "เมื่อบางอย่างผิดไปจากปกติของคุณ ไม่เกินวันละครั้ง",
   "@settingsHealthExceptionsRowSub": {
     "description": "Notification row subtitle for the health-exception alert toggle"
   },
@@ -10600,23 +10609,22 @@
   "@settingsAlarmLatchFailedRowTitle": {
     "description": "Notification row title for the alarm latch-failure alert"
   },
-  "settingsAlarmLatchFailedRowSub": "เตือนเมื่อสายรัดไม่ยืนยันการปลุกที่แอปเพิ่งตั้ง",
+  "settingsAlarmLatchFailedRowSub": "เมื่อสายรัดไม่ยืนยันการปลุกที่ตั้งไว้",
   "@settingsAlarmLatchFailedRowSub": {
     "description": "Notification row subtitle for the alarm latch-failure alert"
   },
-  "settingsAlarmNightCheckRowTitle": "ตรวจสอบเมื่อยังไม่ตั้งปลุก",
+  "settingsAlarmNightCheckRowTitle": "ไม่มีการปลุกสำหรับคืนนี้",
   "@settingsAlarmNightCheckRowTitle": {
     "description": "Notification row title for the 7pm no-alarm-tonight check"
   },
-  "settingsAlarmNightCheckRowSub": "แจ้งเตือนเวลา 19:00 น. ในคืนที่ยังไม่ได้ตั้งปลุกตื่น นอกนั้นจะเงียบ",
+  "settingsAlarmNightCheckRowSub": "เวลา 19:00 เฉพาะเมื่อยังไม่ได้ตั้ง",
   "@settingsAlarmNightCheckRowSub": {
     "description": "Notification row subtitle for the 7pm no-alarm-tonight check"
   },
-  "settingsAlertMeAtRowTitle": "เตือนฉันเมื่อเหลือ",
+  "settingsAlertMeAtRowTitle": "แบตเตอรี่ต่ำที่",
   "@settingsAlertMeAtRowTitle": {
     "description": "Notification row title for the low-battery threshold"
   },
-  "settingsBatteryLevelsRowSub": "แจ้งเตือนหนึ่งครั้งในแต่ละระดับเมื่อแบตเตอรี่สายรัดลดลง",
   "settingsBatteryLevelsOff": "ปิด",
   "settingsBatteryLevelsSheetTitle": "การแจ้งเตือนแบตเตอรี่ต่ำ",
   "settingsBatteryLevelsSheetNote": "แต่ละระดับที่เปิดไว้จะแจ้งเตือนหนึ่งครั้งเมื่อแบตเตอรี่สายรัดลดต่ำกว่าระดับนั้น และจะแจ้งอีกครั้งหลังจากชาร์จ หรือเมื่อแบตเตอรี่กลับขึ้นไปสูงกว่าระดับนั้น 10 จุด",
@@ -10627,7 +10635,7 @@
   "@settingsRecoveryReadyRowTitle": {
     "description": "Notification row title for the morning recovery-ready alert"
   },
-  "settingsRecoveryReadyRowSub": "แจ้งเตือนเมื่อมีคะแนน Recovery ตอนเช้าหรือเมื่อประเภทนักกีฬาของคุณเปลี่ยน",
+  "settingsRecoveryReadyRowSub": "รวมถึงเมื่อประเภทนักกีฬาของคุณเปลี่ยน",
   "@settingsRecoveryReadyRowSub": {
     "description": "Notification row subtitle for the recovery-ready alert"
   },
@@ -10635,7 +10643,7 @@
   "@settingsWeeklyLookbackRowTitle": {
     "description": "Notification row title for the weekly summary alert"
   },
-  "settingsWeeklyLookbackRowSub": "เย็นวันอาทิตย์ เฉพาะสัปดาห์ที่พบประเด็นจริง ส่วนใหญ่จะไม่มีการแจ้ง",
+  "settingsWeeklyLookbackRowSub": "เย็นวันอาทิตย์ เมื่อมีเรื่องน่าบอก",
   "@settingsWeeklyLookbackRowSub": {
     "description": "Notification row subtitle for the weekly summary alert"
   },
@@ -10647,7 +10655,7 @@
   "@settingsMovementNudgeRowTitle": {
     "description": "Notification row title for the sedentary-movement nudge"
   },
-  "settingsMovementNudgeRowSub": "หลังไม่เคลื่อนไหวสองชั่วโมง หรือนั่งโต๊ะ 90 นาที แจ้งบนโทรศัพท์และสั่นบนสายรัดเมื่อเชื่อมต่อ",
+  "settingsMovementNudgeRowSub": "หลังอยู่นิ่งสองชั่วโมง หรือนั่งโต๊ะ 90 นาที",
   "@settingsMovementNudgeRowSub": {
     "description": "Notification row subtitle for the sedentary-movement nudge"
   },
@@ -10655,23 +10663,19 @@
   "@settingsWindDownRowTitle": {
     "description": "Notification row title for the bedtime wind-down nudge"
   },
-  "settingsWindDownRowSub": "แจ้งก่อนเวลาเข้านอนที่เรียนรู้จากคืนของคุณประมาณ 45 นาที โดยหลีกเลี่ยงช่วงเงียบ เริ่มแสดงหลังสวมประมาณหนึ่งสัปดาห์",
+  "settingsWindDownRowSub": "45 นาทีก่อนเข้านอน หลังสวมครบหนึ่งสัปดาห์",
   "@settingsWindDownRowSub": {
     "description": "Notification row subtitle for the bedtime wind-down nudge"
   },
-  "settingsStepGoalAlertsRowTitle": "เตือนเป้าหมายก้าว",
+  "settingsStepGoalAlertsRowTitle": "ถึงเป้าหมายก้าวเดิน",
   "@settingsStepGoalAlertsRowTitle": {
     "description": "Notification row title for the step-goal achievement alert"
-  },
-  "settingsStepGoalAlertsRowSub": "แจ้งครั้งเดียวเมื่อจำนวนก้าววันนี้ถึงเป้าหมาย",
-  "@settingsStepGoalAlertsRowSub": {
-    "description": "Notification row subtitle for the step-goal achievement alert"
   },
   "settingsMedicationRemindersRowTitle": "เตือนใช้ยา",
   "@settingsMedicationRemindersRowTitle": {
     "description": "Notification row title for medication-dose reminders"
   },
-  "settingsMedicationRemindersRowSub": "แจ้งหนึ่งครั้งต่อมื้อยาตามกำหนด พร้อมสั่นบนสายรัดเมื่อเชื่อมต่อ ข้ามรายการที่ทำเครื่องหมายแล้ว",
+  "settingsMedicationRemindersRowSub": "หนึ่งครั้งต่อยาแต่ละมื้อที่ยังไม่ได้ทำเครื่องหมาย",
   "@settingsMedicationRemindersRowSub": {
     "description": "Notification row subtitle for medication-dose reminders"
   },
@@ -10679,7 +10683,7 @@
   "@settingsDailyCheckInRowTitle": {
     "description": "Notification row title for the evening journal check-in prompt"
   },
-  "settingsDailyCheckInRowSub": "เตือนตอนเย็นให้บันทึกอารมณ์ พลังงาน และความเครียด ข้ามเมื่อวันนี้มีคะแนนความรู้สึกแล้ว",
+  "settingsDailyCheckInRowSub": "ช่วงเย็น หากคุณยังไม่ได้ทำ",
   "@settingsDailyCheckInRowSub": {
     "description": "Notification row subtitle for the evening journal check-in prompt"
   },
@@ -10687,7 +10691,7 @@
   "@settingsWaterReminderRowTitle": {
     "description": "Notification row title for the water-logging reminder"
   },
-  "settingsWaterReminderRowSub": "สั่นบนสายรัดและแจ้งบนโทรศัพท์ในช่วงตื่น เพื่อเตือนให้บันทึกการดื่ม",
+  "settingsWaterReminderRowSub": "ขณะที่คุณตื่นอยู่",
   "@settingsWaterReminderRowSub": {
     "description": "Notification row subtitle for the water-logging reminder"
   },
@@ -10723,7 +10727,7 @@
   "@settingsQuietHoursEndsRowTitle": {
     "description": "Settings row title for the quiet-hours end time"
   },
-  "settingsHealthExceptionsBreakThroughRowTitle": "อนุญาตการเตือนสุขภาพในช่วงเงียบ",
+  "settingsHealthExceptionsBreakThroughRowTitle": "อนุญาตการแจ้งเตือนสุขภาพ",
   "@settingsHealthExceptionsBreakThroughRowTitle": {
     "description": "Settings row title toggling whether health-exception alerts bypass quiet hours"
   },
@@ -10839,7 +10843,7 @@
       }
     }
   },
-  "settingsImportBlockOther": "ส่วนสูงและน้ำหนักจาก {store} โดยตรง ไม่มีวันเกิดหรือเพศให้อ่าน ไม่ว่าแอปใดก็อ่านไม่ได้ โปรดกรอกสองอย่างนั้นด้านบนเอง",
+  "settingsImportBlockOther": "ส่วนสูงและน้ำหนักจาก {store} ไม่มีอายุและเพศ โปรดกรอกด้านบน",
   "@settingsImportBlockOther": {
     "description": "Import-block explainer text on Health Connect (no birthday support)",
     "placeholders": {
@@ -10863,10 +10867,6 @@
   "settingsSyncFinishesAndroidBody": "แอปส่ง broadcast intent ที่แอปอัตโนมัติของคุณตอบสนองได้ กรองด้วย action ด้านล่าง ซึ่งระบุจำนวนระเบียนที่ได้รับและเวลา",
   "@settingsSyncFinishesAndroidBody": {
     "description": "Section body on Android explaining the sync-complete broadcast"
-  },
-  "settingsSyncFinishesIosBody": "iOS ทำเช่นนี้ไม่ได้ ระบบอัตโนมัติของ Shortcuts เริ่มได้เฉพาะเหตุการณ์ที่ Apple กำหนด แอปเพิ่มเหตุการณ์ไม่ได้ เป็นข้อจำกัดของ iOS ไม่ใช่การตั้งค่า",
-  "@settingsSyncFinishesIosBody": {
-    "description": "Section body on iOS explaining why the sync-complete trigger cannot work"
   },
   "settingsSyncFinishesExtras": "Extras: records (int), at (วินาที Unix)",
   "@settingsSyncFinishesExtras": {
@@ -11141,7 +11141,7 @@
   "@profileGithubTitle": {
     "description": "Title of the Profile row linking to the project's GitHub repo."
   },
-  "profileGithubSub": "ซอร์สโค้ด กดดาวช่วยได้",
+  "profileGithubSub": "ให้ดาวโปรเจกต์",
   "@profileGithubSub": {
     "description": "Subtitle of the Profile row linking to the project's GitHub repo."
   },
@@ -11149,7 +11149,7 @@
   "@profileRedditTitle": {
     "description": "Title of the Profile row linking to the project's subreddit."
   },
-  "profileRedditSub": "r/OpenStrap",
+  "profileRedditSub": "คำถามและความสำเร็จบน r/OpenStrap",
   "@profileRedditSub": {
     "description": "Subtitle of the Profile row linking to the project's subreddit."
   },
@@ -11157,7 +11157,7 @@
   "@profileDiscordTitle": {
     "description": "Title of the Profile row linking to the project's Discord server."
   },
-  "profileDiscordSub": "คุยกับผู้ใช้และผู้พัฒนา",
+  "profileDiscordSub": "คุยกับผู้ใช้คนอื่นและทีมผู้พัฒนา",
   "@profileDiscordSub": {
     "description": "Subtitle of the Profile row linking to the project's Discord server."
   },
@@ -11165,7 +11165,7 @@
   "@profileSponsorTitle": {
     "description": "Title of the Profile row linking to GitHub Sponsors."
   },
-  "profileSponsorSub": "ช่วยสนับสนุนเงินทุนให้โปรเจกต์",
+  "profileSponsorSub": "ช่วยให้โปรเจกต์ฟรีนี้เดินต่อ",
   "@profileSponsorSub": {
     "description": "Subtitle of the Profile row linking to GitHub Sponsors."
   },
@@ -14292,7 +14292,7 @@
   "@settingsGroupAdvanced": {
     "description": "Settings group: automation and other rarely changed settings."
   },
-  "settingsCycleTrackingRowSubHealth": "เพิ่มรอบเดือนในสุขภาพ เมื่อปิดจะซ่อนและเก็บข้อมูลที่บันทึกไว้",
+  "settingsCycleTrackingRowSubHealth": "เพิ่มรอบเดือนในหน้าสุขภาพ เมื่อปิด บันทึกของคุณยังอยู่",
   "@settingsCycleTrackingRowSubHealth": {
     "description": "Subtitle of the cycle tracking switch."
   },
@@ -14495,11 +14495,11 @@
   "@reportScreenshotRemove": {
     "description": "Issue report: remove the picked screenshot."
   },
-  "reportDatabaseRow": "แนบข้อมูลสุขภาพ 2 สัปดาห์ล่าสุด",
+  "reportDatabaseRow": "ข้อมูลสุขภาพ 2 สัปดาห์ล่าสุด",
   "@reportDatabaseRow": {
     "description": "Issue report: switch to attach the database. Off by default."
   },
-  "reportDatabaseWarning": "การนอน อัตราการเต้นหัวใจ และข้อมูลสุขภาพอื่นใน 14 วันล่าสุด (ข้อมูลรายวินาทีอาจมีน้อยวันกว่านี้หากรายงานใหญ่เกินไป) พร้อมคะแนนรายวันและการตั้งค่า ส่งเฉพาะเมื่อเปิดตัวเลือกนี้ และเซิร์ฟเวอร์ลบหลัง 14 วัน รายงานที่แนบข้อมูลสุขภาพอาจใหญ่ถึง 95 MB ควรใช้ Wi-Fi หากทำได้",
+  "reportDatabaseWarning": "การนอน อัตราการเต้นหัวใจ และข้อมูลสุขภาพอื่นๆ คะแนน และการตั้งค่า ส่งเฉพาะเมื่อเปิดตัวเลือกนี้ เซิร์ฟเวอร์ของเราลบหลัง 14 วัน สูงสุด 95 MB",
   "@reportDatabaseWarning": {
     "description": "Issue report: plain warning under the database switch."
   },
@@ -14551,11 +14551,11 @@
   "@reportFileDatabaseSlice": {
     "description": "Issue report file description: database_14d.db.gz."
   },
-  "reportFullDatabaseRow": "ฐานข้อมูลสุขภาพทั้งหมด (แชร์ในเครื่องเท่านั้น)",
+  "reportFullDatabaseRow": "ฐานข้อมูลสุขภาพทั้งหมด",
   "@reportFullDatabaseRow": {
     "description": "Issue report: switch to put the whole database in the locally shared file. Off by default; never uploaded."
   },
-  "reportFullDatabaseWarning": "ประวัติสุขภาพทั้งหมดของคุณ รวมเฉพาะในไฟล์ที่สร้างด้วย “แชร์ในเครื่อง” ไม่ส่งไปเซิร์ฟเวอร์ของเรา",
+  "reportFullDatabaseWarning": "ข้อมูลสุขภาพทั้งหมดของคุณ เฉพาะในไฟล์ที่คุณแชร์เอง ไม่ส่งไปยังเซิร์ฟเวอร์ของเรา",
   "@reportFullDatabaseWarning": {
     "description": "Issue report: plain line under the full database switch."
   },
@@ -14910,9 +14910,9 @@
     }
   },
   "settingsStepCalibration": "ปรับเทียบจำนวนก้าว",
-  "settingsStepCalibrationSub": "เรียนรู้ว่าสายรัดนับการเดินของคุณมากหรือน้อยเกินไปเท่าใด แล้วแก้ไขให้",
+  "settingsStepCalibrationSub": "ปรับการนับก้าวให้เข้ากับการเดินของคุณ",
   "stepCalTitle": "ปรับเทียบจำนวนก้าว",
-  "stepCalIntro": "สายรัดนับก้าวจากเซ็นเซอร์การเคลื่อนไหวของตัวเอง และความคลาดเคลื่อนขึ้นอยู่กับตัวคุณ ขั้นตอนเหล่านี้ใช้วัดค่านั้น",
+  "stepCalIntro": "เดินสักหน่อยเพื่อให้นับก้าวได้ถูกต้อง ไม่มีข้อมูลออกจากโทรศัพท์",
   "stepCalSlowTitle": "เดินช้า",
   "stepCalSlowSub": "เดินช้า ๆ โดยใส่โทรศัพท์ไว้ในกระเป๋า",
   "stepCalSlowGuide": "เดินช้า ๆ อย่างสม่ำเสมอ รัดสายให้กระชับ นับเอง 100 ก้าว",
@@ -15135,8 +15135,8 @@
   "deviceFirmwareLabel": "เวอร์ชันเฟิร์มแวร์",
   "bandFirmwareLabel": "เฟิร์มแวร์ของสายรัด",
   "bandFirmwareUnavailable": "ไม่พร้อมใช้งาน",
-  "whoopFirmwareWarningTitle": "ผู้ใช้ WHOOP: อย่าเชื่อมต่อกับแอป WHOOP อีก",
-  "whoopFirmwareWarningAction": "หากคุณใช้ OpenStrap หรือแอปโอเพนซอร์สอื่น หรือวางแผนจะเปลี่ยนไปใช้ในภายหลัง อย่าเชื่อมต่อสายรัดกับแอป WHOOP อย่างเป็นทางการอีก แอปอาจติดตั้งอัปเดตเฟิร์มแวร์โดยอัตโนมัติ ให้ถอนการติดตั้งหรือปิดใช้งานแอป WHOOP เพื่อไม่ให้แอปอัปเดตสายรัดของคุณ",
+  "whoopFirmwareWarningTitle": "อย่าเชื่อมต่อกับแอป WHOOP อีก",
+  "whoopFirmwareWarningAction": "แอปอาจอัปเดตเฟิร์มแวร์ของสายรัดเอง ให้ถอนการติดตั้งหรือปิดใช้งาน",
   "whoopFirmwareWarningDetails": "มีรายงานเกี่ยวกับเฟิร์มแวร์ WHOOP 5.0 / MG เวอร์ชัน 50.43.1.0 และ 50.43.2.0 ว่าเข้าถึงข้อมูลไม่ได้ Bluetooth อาจยังเชื่อมต่อได้ OpenStrap ไม่สามารถออกโทเค็นสมาชิกที่ WHOOP ลงนามซึ่งจำเป็นต่อการปลดล็อกสายรัดที่ได้รับผลกระทบ เรากำลังหาทางแก้ไข แต่ยังไม่มีวิธีแก้ในตอนนี้",
   "napAutoLogTitle": "บันทึกการงีบที่ชัดเจนโดยอัตโนมัติ",
   "napAutoLogSub": "คุณยังแก้ไขหรือลบได้",
@@ -15440,10 +15440,6 @@
   "@pairStrapOnlyLink": {
     "description": "Text link under the band list for someone with only a heart-rate strap."
   },
-  "pairWhoopRowLine": "การนอน, Recovery, Strain, อัตราการเต้นของหัวใจ และอื่น ๆ",
-  "@pairWhoopRowLine": {
-    "description": "Line under each WHOOP on the first-run list."
-  },
   "pairSetUpTitle": "ตั้งค่า",
   "@pairSetUpTitle": {
     "description": "Top bar title of the first-run pairing screen."
@@ -15654,7 +15650,7 @@
   "@settingsSleepHmmRowTitle": {
     "description": "Title of the experimental HMM sleep staging toggle in Settings."
   },
-  "settingsSleepHmmRowSub": "อัลกอริทึมเพื่อการวิจัย ไม่ใช่อุปกรณ์การแพทย์ ปิดไว้โดยค่าเริ่มต้น",
+  "settingsSleepHmmRowSub": "เพื่อการวิจัยเท่านั้น ไม่ใช่อุปกรณ์การแพทย์ เริ่มจากการซิงค์ครั้งถัดไป",
   "@settingsSleepHmmRowSub": {
     "description": "Subtitle of the experimental HMM sleep staging toggle in Settings."
   },
@@ -16187,7 +16183,7 @@
     }
   },
   "settingsHrBroadcastRowTitle": "การกระจายอัตราการเต้นหัวใจ",
-  "settingsHrBroadcastRowSub": "ส่งอัตราการเต้นหัวใจสดผ่าน Bluetooth มาตรฐานไปยังอุปกรณ์ฟิตเนสและแอป",
+  "settingsHrBroadcastRowSub": "ส่งอัตราการเต้นหัวใจสดไปยังเครื่องออกกำลังกายและแอปฟิตเนส",
   "settingsHrBroadcastNeedConnection": "เชื่อมต่อสายรัดก่อน",
   "settingsHrBroadcastFailed": "อัปเดตสายรัดไม่ได้ ลองอีกครั้งเมื่อเชื่อมต่อแล้ว",
   "settingsHrBroadcastNotSaved": "อัปเดตสายรัดแล้ว แต่บันทึกการตั้งค่าไม่ได้",
@@ -16236,14 +16232,14 @@
   "storageBreakdownIncomplete": "บางส่วนวัดไม่ได้และไม่ได้แสดง เปิดหน้านี้อีกครั้งเพื่อลองใหม่",
   "rowOpensOutsideApp": "เปิดนอกแอป",
   "settingsLogDayRowTitle": "วันใหม่เริ่มเวลา",
-  "settingsLogDayRowSub": "นิสัย บันทึกประจำวัน และเช็กอินประจำวันจะนับเป็นของวันก่อนหน้าจนถึงเวลานี้ ส่วน Strain การนอน Recovery น้ำ คาเฟอีน และแอลกอฮอล์ยังนับตามวันปฏิทิน",
+  "settingsLogDayRowSub": "สิ่งที่บันทึกก่อนเวลานี้นับเป็นของวันก่อน",
   "settingsLogDayMidnight": "เที่ยงคืน",
   "wellnessDayChanged": "วันเปลี่ยนระหว่างที่หน้านี้เปิดอยู่ โหลดใหม่แล้ว โปรดแก้ไขอีกครั้ง",
   "aiBriefingJournalReasonsTitle": "ใช้บันทึกประจำวันประกอบคำอธิบาย",
   "aiBriefingJournalReasonsBody": "ส่งบันทึกของเมื่อวาน เช่น แอลกอฮอล์ ไปยังโฮสต์ของโมเดลของคุณ เมื่อปิดจะไม่ใส่ในสรุปใหม่",
   "aiBriefingJournalReasonsSaveFailed": "บันทึกการตั้งค่านี้ไม่ได้ ลองอีกครั้ง",
   "settingsHrAlertRowTitle": "แจ้งเตือนอัตราการเต้นของหัวใจ",
-  "settingsHrAlertRowSub": "แจ้งเตือนเมื่ออัตราการเต้นของหัวใจถึงหรือสูงกว่าเป้าหมายที่ตั้งไว้ขณะไม่ได้ออกกำลังกาย ใช้ได้เฉพาะเมื่อเซ็นเซอร์วัดชีพจรเชื่อมต่ออยู่และแอปกำลังทำงาน เป็นการเตือนที่คุณตั้งเอง ไม่ใช่การแจ้งเตือนทางการแพทย์",
+  "settingsHrAlertRowSub": "นอกการออกกำลังกาย ขณะเปิดแอป ไม่ใช่การแจ้งเตือนทางการแพทย์",
   "settingsHrAlertRowValue": "{bpm} ครั้ง/นาที",
   "settingsHrAlertDialogHint": "เป้าหมาย (ครั้ง/นาที)",
   "settingsHrAlertNotifBlocked": "การแจ้งเตือนถูกปิดกั้น จึงไม่สามารถแสดงการเตือนได้ โปรดอนุญาตในการตั้งค่าระบบ",
@@ -16251,14 +16247,14 @@
   "notifHrAlertBody": "อัตราการเต้นของหัวใจของคุณถึงหรือสูงกว่าเป้าหมาย {bpm} ครั้ง/นาที",
   "settingsHrAlertRange": "ป้อนค่าตั้งแต่ 60 ถึง 220 ครั้ง/นาที",
   "settingsAutoPauseRowTitle": "หยุดอัตโนมัติ",
-  "settingsAutoPauseRowSub": "หยุดการวิ่ง เดิน หรือปั่นที่บันทึกด้วย GPS ให้อัตโนมัติเมื่อคุณหยุดนิ่ง และเริ่มต่อเมื่อคุณเคลื่อนที่เร็วพอ",
+  "settingsAutoPauseRowSub": "เมื่อคุณหยุดระหว่างวิ่ง เดิน หรือปั่นที่ใช้ GPS",
   "activityLiveAutoPaused": "หยุดอัตโนมัติ",
   "activityLiveAvgHrLabel": "bpm เฉลี่ยตั้งแต่เริ่ม",
   "activityLiveSplitPaceLabel": "/{unit} ใน Split นี้",
   "activityLiveSplitsTitle": "Splits",
   "activityLiveCurrentSplit": "Split ปัจจุบัน: {distance} ใน {time}",
   "settingsLiveMapRowTitle": "แผนที่สด",
-  "settingsLiveMapRowSub": "แผนที่ถนนใต้เส้นทางของคุณระหว่างออกกำลังกายที่มี GPS ขอแผ่นภาพแผนที่ที่ครอบคลุมมุมมองแผนที่จาก CARTO เมื่อปิดจะแสดงเฉพาะเส้นทาง",
+  "settingsLiveMapRowSub": "แผนที่ถนนใต้เส้นทางของคุณ ขอข้อมูลพื้นที่บนหน้าจอจาก CARTO",
   "activityLiveMapRecentre": "แสดงเส้นทางทั้งหมด",
   "sleepDetailWindowWaitingSync": "หากสายรัดของคุณเก็บคืนนี้ไว้ จะให้คะแนนหลังซิงค์ครั้งถัดไป",
   "sleepDetailWindowWaitingTitle": "บันทึกแล้ว",
@@ -16326,7 +16322,7 @@
   "@settingsVitalsOnlyRowTitle": {
     "description": "Settings row title: on shows one screen of vitals instead of the score-based tabs"
   },
-  "settingsVitalsOnlyRowSub": "แสดงเฉพาะสัญญาณชีพและซ่อนคะแนน คะแนนยังคงถูกคำนวณและบันทึกไว้",
+  "settingsVitalsOnlyRowSub": "ซ่อนคะแนน แต่ยังคำนวณและบันทึกไว้",
   "@settingsVitalsOnlyRowSub": {
     "description": "Sub-line under the Vitals only row: scores are hidden, not deleted, and still computed"
   },
@@ -16688,20 +16684,20 @@
   "findingPossibleIllnessDetail": "การตรวจสองอย่างที่แยกกันให้ผลตรงกัน: หลายคืนล่าสุดอัตราการเต้นหัวใจขณะพักของคุณสูงกว่าปกติ และอุณหภูมิผิวของคุณก็สูงขึ้นกว่าปกติด้วย นี่อาจเป็นสัญญาณเริ่มเจ็บป่วย แต่ความร้อน แอลกอฮอล์ หรือวันที่หนักก็ทำให้เกิดแบบเดียวกันได้ อุณหภูมิผิวในที่นี้เป็นค่าสัมพัทธ์ ไม่ใช่การวัดไข้ นี่ไม่ใช่การวินิจฉัย หากรู้สึกไม่สบาย เทอร์โมมิเตอร์จะบอกได้มากกว่า",
   "dataExportWhatGroup": "สิ่งที่จะส่งออก",
   "dataExportScopeFull": "ฐานข้อมูลทั้งหมด",
-  "dataExportScopeFullSub": "ข้อมูลและการตั้งค่าทั้งหมดในไฟล์เดียว สำหรับย้ายไปโทรศัพท์เครื่องใหม่หรือติดตั้งใหม่ รหัสผ่าน คีย์จับคู่ ล็อกแอป แชตกับโค้ช และการตั้งค่าอื่นอีกเล็กน้อยจะอยู่ที่นี่",
+  "dataExportScopeFullSub": "ข้อมูลและการตั้งค่าของคุณ สำหรับโทรศัพท์เครื่องใหม่",
   "dataExportScopeFullCsvSub": "ชีตข้อมูลทั้งหมด สำหรับเปิดในสเปรดชีต ไม่ใช่ข้อมูลสำรอง: ไม่มีการตั้งค่า เส้นทาง GPS ข้อมูลเซ็นเซอร์ดิบ และอัตราการเต้นของหัวใจรายนาที",
   "dataExportScopeMetrics": "ตัวชี้วัดที่เลือก",
   "dataExportScopeMetricsSub": "เลือกด้านล่าง",
   "dataExportScopeSettings": "การตั้งค่า",
-  "dataExportScopeSettingsSub": "ค่าที่คุณเลือกไว้ สำหรับตั้งค่าโทรศัพท์เครื่องใหม่ รหัสผ่าน คีย์จับคู่ ล็อกแอป และการตั้งค่าอื่นอีกเล็กน้อยจะอยู่ในเครื่องนี้",
+  "dataExportScopeSettingsSub": "เฉพาะการตั้งค่าของคุณ",
   "dataExportMetricsGroup": "ตัวชี้วัด",
   "dataExportFormatGroup": "รูปแบบ",
   "dataExportFormatDb": "ฐานข้อมูล (.db)",
-  "dataExportFormatDbSub": "ไฟล์เดียวที่นำเข้ากลับได้ ไม่ได้ล็อกไว้ ใครมีไฟล์ก็อ่านได้",
+  "dataExportFormatDbSub": "ไม่ได้ล็อก ใครที่มีไฟล์ก็อ่านได้",
   "dataExportFormatCsv": "สเปรดชีต (CSV)",
-  "dataExportFormatCsvSub": "เปิดใน Excel หรือ Sheets ได้ นำเข้ากลับได้ทั้งชีตการตั้งค่า บันทึก ผลแล็บ โภชนาการ การหายใจ และรอบเดือน ตัวชี้วัดผลแล็บที่สร้างเองต้องมีอยู่ในโทรศัพท์ที่นำเข้าอยู่แล้ว",
+  "dataExportFormatCsvSub": "เปิดใน Excel หรือ Sheets",
   "dataExportFormatEncrypted": "เข้ารหัส",
-  "dataExportFormatEncryptedSub": ".db ที่ล็อกด้วยวลีรหัสผ่าน หากลืมวลีรหัสผ่าน จะไม่มีใครเปิดไฟล์ได้",
+  "dataExportFormatEncryptedSub": "ล็อกด้วยวลีรหัสผ่าน หากลืมจะเปิดไฟล์ไม่ได้",
   "dataExportMetricsCsvOnly": "ตัวชี้วัดที่เลือกส่งออกเป็นสเปรดชีตเท่านั้น",
   "dataExportPickMetric": "เลือกตัวชี้วัดอย่างน้อยหนึ่งรายการ",
   "dataExportSaveTo": "บันทึกไปที่…",
@@ -16825,7 +16821,6 @@
   "alarmEditTitle": "แก้ไขนาฬิกาปลุก",
   "alarmEmptyBody": "เพิ่มเวลาปลุกซ้ำตามวันที่เลือก หรือตั้งปลุกแบบครั้งเดียว",
   "alarmTypeOneTime": "ครั้งเดียว",
-  "alarmTypeRecurring": "ปลุกซ้ำ",
   "alarmDateRowTitle": "วันที่",
   "alarmToday": "วันนี้",
   "alarmLabelField": "ชื่อปลุก (ไม่บังคับ)",
@@ -17009,7 +17004,7 @@
   "connectedAppsAutoOff": "เชื่อมต่อแล้ว การส่งอัตโนมัติปิดอยู่",
   "connectedAppsCoachContext": "ข้อมูลสำหรับโค้ช",
   "connectedAppsWeather": "สภาพอากาศและอากาศ",
-  "connectedAppsWeatherSub": "ให้โค้ชตรวจสอบสภาพอากาศ คุณภาพอากาศ และละอองเกสร เพิ่มหมายเหตุเรื่องความร้อนหรืออากาศในการออกกำลังกายกลางแจ้ง และเปรียบเทียบคืนหลังวันที่อากาศแย่ในหน้าสุขภาพ",
+  "connectedAppsWeatherSub": "สำหรับโค้ช การออกกำลังกายกลางแจ้ง และการนอนของคุณ",
   "connectedAppsCalendar": "ปฏิทิน",
   "connectedAppsCalendarSub": "ให้โค้ชอ่านปฏิทินและเพิ่มกิจกรรมที่คุณอนุมัติ",
   "connectedAppsHomeGroup": "บ้าน",
@@ -17097,8 +17092,6 @@
   "alarmRepeatRow": "ทำซ้ำ",
   "settingsAutomationSubAndroid": "ทำงานเมื่อซิงค์ หรือสั่งให้สายรัดสั่น",
   "settingsAutomationSubIos": "สั่งให้สายรัดสั่นจากคำสั่งลัด",
-  "settingsDetectedWorkoutsSub": "แจ้งเตือนเมื่อตรวจพบการออกกำลังกาย รายการจะอยู่ในกิจกรรมที่ตรวจพบอยู่แล้ว",
-  "settingsDetectedNapsSub": "แจ้งเตือนเมื่อมีการงีบที่ต้องตรวจสอบ รายการจะรออยู่ในกิจกรรมที่ตรวจพบอยู่แล้ว",
   "stepCalDoneAroundHouse": "บันทึกแล้ว โทรศัพท์นับได้ {count} ก้าว สายรัดนับได้ {band} ก้าว ก้าวในบ้านจะถูกปรับ {pct}%",
   "investigateNoRestingNoSleepWindow": "ไม่พบช่วงการนอนของวันนี้ จึงแยกค่าช่วงกลางวันกับกลางคืนไม่ได้",
   "homeNoBandBody": "การวัดอัตราการเต้นหัวใจตลอดวันและการนอนต้องใช้สายรัด แหวน หรือนาฬิกา",

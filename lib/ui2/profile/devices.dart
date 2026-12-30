@@ -113,7 +113,7 @@ enum SourceTier {
   beatToBeat(
     1,
     'Beat-to-beat intervals',
-    'Electrical R-peak detection.',
+    'Reads the electrical signal of each heartbeat.',
     C.green,
   ),
 
@@ -130,7 +130,7 @@ enum SourceTier {
   phone(
     3,
     'Steps only',
-    'Counted by your phone. Steps only.',
+    'The phone’s motion sensor. Steps and nothing else.',
     C.orange,
   );
 
@@ -1719,7 +1719,7 @@ class MyDevicesView extends StatelessWidget {
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: NavBar(l?.devicesMySources ?? 'My sources'),
+            child: NavBar(l?.devicesMySources ?? 'My devices'),
           ),
           Expanded(
             child: ListView(
@@ -1767,7 +1767,7 @@ class MyDevicesView extends StatelessWidget {
                 // (owner's call, live review). `kNotYet`/`NotYet` still hold
                 // the reasons and permanences below; only the render is gone.
                 const SizedBox(height: S.x5),
-                Text(l?.devicesQualityLadder ?? 'The quality ladder',
+                Text(l?.devicesQualityLadder ?? 'How good each source is',
                     style: F.over.copyWith(color: p.ink3)),
                 const SizedBox(height: S.x3),
                 for (final t in SourceTier.values)
@@ -1828,11 +1828,14 @@ extension _PairSection on MyDevicesView {
               : phoneCounting
                   ? VitalsOnlyMode.instance.on
                       ? (al?.devicesPhoneCountingBodyVitals ??
-                          'Your phone only counts steps. Pair a band for heart rate, sleep and temperature.')
+                          'The phone only counts steps. Heart rate, sleep '
+                              'and temperature need a band.')
                       : (al?.devicesPhoneCountingBody ??
-                          'Your phone only counts steps. Pair a band for heart rate, sleep, recovery and temperature.')
+                          'The phone only counts steps. Heart rate, sleep, '
+                              'recovery and temperature need a band.')
                   : (al?.devicesNothingMeasuringBody ??
-                      'Nothing is being measured. Pair a band, or turn on phone steps.'),
+                      'No band is paired and no phone steps are arriving, '
+                          'so there is nothing to show yet.'),
         ),
       if (onAddSensor != null)
         Surface(
