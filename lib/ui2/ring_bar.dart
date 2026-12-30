@@ -2,7 +2,69 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import 'theme.dart';
+import 'theme.dart' show C, P;
+
+/// Whether rings draw as flat colour: Increase Contrast is on, and a paler
+/// start would only cost contrast. Read by the painters, which have no context.
+bool get flatRings => WidgetsBinding
+    .instance.platformDispatcher.accessibilityFeatures.highContrast;
+
+/// The hue a run starts at: a neighbour of [h] that cannot be taken for another
+/// reading. Green starts lime, not yellow; amber starts gold; red starts rose,
+/// away from amber.
+double _startHue(double h) => switch (h) {
+      < 12 || >= 330 => (h + 345) % 360,
+      < 70 => h + 14,
+      < 160 => max(70, h - 70),
+      < 190 => h - 28,
+      < 245 => h - 18,
+      _ => h + 24,
+    };
+
+/// [c] at [x] of the way along an arc. It starts at a neighbouring hue, as
+/// strong as [c], is [c] itself at 60% and ends a little deeper.
+///
+/// With [run] false, and for a grey, only the shade moves, and less: there the
+/// colour itself is what is read (a sleep stage, a gauge's zone, a number still
+/// settling). A lower [depth] keeps everything nearer to [c].
+Color ringShade(Color c, double x, {double depth = 1, bool run = true}) {
+  const own = .6;
+  final to = x.clamp(0.0, 1.0);
+  final at = (to < own ? to / own - 1 : (to - own) / (1 - own)) * depth;
+  final hsv = HSVColor.fromColor(c);
+  final h = hsv.hue, s = hsv.saturation, v = hsv.value;
+  if (at > 0) {
+    return hsv
+        .withSaturation(min(1, s * (1 + .25 * at)))
+        .withValue(v * (1 - .16 * at))
+        .toColor();
+  }
+  if (!run || s < .35) {
+    return Color.lerp(c, C.white.withValues(alpha: c.a), -.25 * at)!;
+  }
+  // Mixed as plain colour: by hue, green would pass through neon.
+  final start = HSVColor.fromAHSV(
+      c.a, _startHue(h), max(.45, s * .8), v + (1 - v) * .7);
+  return Color.lerp(c, start.toColor(), -at)!;
+}
+
+/// The empty ring sunk a little: a soft shade under its outer edge.
+void _paintTrackDepth(Canvas canvas, Offset center, double r0, double stroke,
+    Color track) {
+  final outer = r0 + stroke / 2;
+  final shade = C.n900
+      .withValues(alpha: track.a * (track.computeLuminance() < .2 ? .45 : .12));
+  canvas.drawCircle(
+      center,
+      r0,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..shader = RadialGradient(
+          colors: [shade.withValues(alpha: 0), shade],
+          stops: [1 - .28 * stroke / outer, 1],
+        ).createShader(Rect.fromCircle(center: center, radius: outer)));
+}
 
 /// A bar is past the full circle above this, in laps. The hair over 1 absorbs
 /// floating-point sums: a night that is exactly the need is complete, not over.
@@ -27,8 +89,9 @@ double ringPull(double stroke, double radius) =>
 /// Just under 100% the tip's cap would touch the start and read as complete, so
 /// a border in the surface colour keeps them apart.
 ///
-/// [background] is the surface under the ring; a ring that names none, or no
-/// [ink], takes the card and the ink of the theme its track belongs to. A null
+/// With [glass] each fraction runs through its [ringShade]s and the track is
+/// sunk. [background] is the surface under the ring; a ring that names none, or
+/// no [ink], takes the card and the ink of the theme its track belongs to. A null
 /// [track] draws the bar alone, over a ring that is already there, with neither
 /// the plus nor the border.
 void paintRingBar(Canvas canvas, Size size,
@@ -38,6 +101,7 @@ void paintRingBar(Canvas canvas, Size size,
     required List<double> fractions,
     required double t,
     bool solid = true,
+    bool glass = false,
     Color? background,
     Color? ink,
     double plus = 1}) {
@@ -53,7 +117,9 @@ void paintRingBar(Canvas canvas, Size size,
           ..style = PaintingStyle.stroke
           ..strokeWidth = stroke
           ..color = track);
+    if (glass) _paintTrackDepth(canvas, center, r0, stroke, track);
   }
+
   final progress = t.clamp(0.0, 1.0);
   final lengths = [
     for (final f in fractions) f.isFinite && f > 0 ? f * progress : 0.0,
@@ -92,37 +158,54 @@ void paintRingBar(Canvas canvas, Size size,
     return path..close();
   }
 
-  // A gradient bar fades from 55% to full colour along its visible length. That
-  // fade is PRE-BLENDED against [background] and everything is drawn fully
+  // A short arc has no room for the whole run: it stays near its own colour.
+  final depth = (segs.length == 1 ? 1.0 : .5) * min(1.0, total / .2);
+  // A bar that is not [solid] fades from 55% to full colour along its length.
+  // That fade is PRE-BLENDED against [background] and everything is drawn fully
   // opaque, so bands and cap discs overlap without compositing twice (a
-  // double-alpha patch) and without any subtraction (which cracked the join and
-  // removed the 100% end cap). With no [background] the translucent colour is
-  // used as is; everything is drawn into one layer with BlendMode.src, so an
-  // overlap replaces what is under it instead of compositing a second time.
-  // A flat bar of one colour takes the fade as its plus eases in.
-  final floor = !solid ? .55 : over && segs.length == 1 ? 1 - .45 * plus : 1.0;
-  Color colourAt(Color c, double s) {
-    if (floor == 1) return c;
-    final a = floor +
-        (1 - floor) * ((s - start) / (tip - start)).clamp(0.0, 1.0);
+  // double-alpha patch). With no [background] the translucent colour is used as
+  // is; everything is drawn into one layer with BlendMode.src, so an overlap
+  // replaces what is under it instead of compositing a second time.
+  Color colourAt(({Color color, double from, double to}) p, double s) {
+    final c = p.color;
+    if (solid) {
+      return glass
+          ? ringShade(c, (s - p.from) / (p.to - p.from),
+              depth: depth, run: segs.length == 1)
+          : c;
+    }
+    final a = .55 + .45 * ((s - start) / (tip - start)).clamp(0.0, 1.0);
     final faded = c.withValues(alpha: c.a * a);
     return background == null ? faded : Color.alphaBlend(faded, background);
   }
 
-  // Colours that are already translucent need the same single composite.
-  final once = background == null || colors.any((c) => c.a < 1);
+  // Only translucent colours need that layer: its BlendMode.src shows a
+  // hairline round each cap on iOS (Impeller).
+  final once = background == null && !solid || colors.any((c) => c.a < 1);
+  final mode = once ? BlendMode.src : BlendMode.srcOver;
   final outer = Rect.fromCircle(center: center, radius: r0 + half);
   canvas.save();
   // The outer edge never leaves the circle.
   canvas.clipPath(Path()..addOval(outer));
   if (once) canvas.saveLayer(outer.inflate(1), Paint());
 
-  void disc(Color color, double s, [double grow = 0]) => canvas.drawCircle(
+  void disc(Color color, double s, double grow) => canvas.drawCircle(
       pt(s),
       half + grow,
       Paint()
         ..color = color
-        ..blendMode = once ? BlendMode.src : BlendMode.srcOver);
+        ..blendMode = mode);
+
+  // The outward half of a round end, reaching a little under its own band. A
+  // whole disc of one colour would show as a dot on the shaded band.
+  void cap(Color color, double s, {bool start = false}) => canvas.drawArc(
+      Rect.fromCircle(center: pt(s), radius: half),
+      -pi / 2 + 2 * pi * s + (start ? pi : 0) - .1,
+      pi + .2,
+      false,
+      Paint()
+        ..color = color
+        ..blendMode = mode);
 
   // Last segment first, and caps after bands, so each round end sits over its
   // clockwise neighbour. [from] draws only the bar's end again.
@@ -130,17 +213,19 @@ void paintRingBar(Canvas canvas, Size size,
     final shown = segs.reversed.where((p) => p.to > from).toList();
     for (final p in shown) {
       final a = max(p.from, from);
-      final paint = Paint()
-        ..style = PaintingStyle.fill
-        ..blendMode = once ? BlendMode.src : BlendMode.srcOver;
-      if (floor == 1 || p.to - a < 1e-6) {
-        paint.color = colourAt(p.color, (a + p.to) / 2);
+      final paint = Paint()..blendMode = mode;
+      if ((solid && !glass) || p.to - a < 1e-6) {
+        paint.color = colourAt(p, (a + p.to) / 2);
       } else {
         paint.shader = SweepGradient(
-          startAngle: 0,
-          endAngle: 2 * pi,
-          colors: [colourAt(p.color, a), colourAt(p.color, p.to)],
-          stops: [a, p.to.clamp(a, 1.0)],
+          colors: [
+            for (var i = 0; i <= 8; i++)
+              colourAt(p, p.from + (p.to - p.from) * i / 8),
+          ],
+          stops: [
+            for (var i = 0; i <= 8; i++)
+              min(1.0, p.from + (p.to - p.from) * i / 8),
+          ],
           transform: const GradientRotation(-pi / 2),
         ).createShader(Rect.fromCircle(center: center, radius: r0));
       }
@@ -148,10 +233,10 @@ void paintRingBar(Canvas canvas, Size size,
     }
     // The start cap goes under the end caps: at 100% the last one closes the ring.
     if (from <= start && (short || over)) {
-      disc(colourAt(segs.first.color, start), start);
+      cap(colourAt(segs.first, start), start, start: true);
     }
     for (final p in shown) {
-      disc(colourAt(p.color, p.to), p.to);
+      cap(colourAt(p, p.to), p.to);
     }
   }
 

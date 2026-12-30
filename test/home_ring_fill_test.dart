@@ -146,15 +146,19 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       expect(homeRingSweeps(t)[1], lessThan(.55));
       final ghost = await _dialPixels(t, samples);
-      _expectPixel(
+      // The bar darkens along its length, so where the ghost lies on it now the
+      // ink is a shade off what it was.
+      expectRingColor(
         ghost[0],
         Color.lerp(empty[0], before[0], .5)!,
         'removed part is half-opacity ring ink, without white',
+        tolerance: 12,
       );
-      _expectPixel(
+      expectRingColor(
         ghost[1],
         before[1],
         'unchanged arc stays at its ordinary colour',
+        tolerance: 20,
       );
       _expectPixel(ghost[2], empty[2], 'nothing paints beyond the old reading');
       await t.pumpAndSettle();

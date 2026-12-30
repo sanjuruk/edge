@@ -215,10 +215,6 @@ class _RingDialState extends State<RingDial> with TickerProviderStateMixin {
   late final _planDim =
       AnimationController(vsync: this, duration: Motion.loadingFade);
 
-  /// The target arrived after the arc was drawn, so the arc fades into its
-  /// sections instead of changing colour at once.
-  bool _planLate = false;
-
   late final _frames = Listenable.merge(
       [_move, _handoff, _dim, _pulse, _plus, _planMove, _planDim]);
 
@@ -344,11 +340,7 @@ class _RingDialState extends State<RingDial> with TickerProviderStateMixin {
     final r = widget.reading, old = _drawn;
     final to = r.hasArc ? r.frac! : 0.0;
     final fresh = _blank || old.day != r.day;
-    // Read before the target moves: the ghost keeps the shades it was drawn in.
-    final shades = fresh || !old.hasArc
-        ? null
-        : _sections(context, P.of(context), _swept(context));
-    _landPlan(fresh);
+    _landPlan();
     if (!fresh && to == _to && old.sameHue(r) && old.hasArc == r.hasArc &&
         old.sameNight(r)) {
       _drawn = r;
@@ -369,7 +361,7 @@ class _RingDialState extends State<RingDial> with TickerProviderStateMixin {
       _fromInk = _hue(context, p, text: true);
       // In the colours it was drawn in, a tail too short for its own included.
       _was = shortTail(_stageArcs(old, p, _onOneLap(night)) ??
-          shades ?? [RingArc(_fromHue!, at)]);
+          [RingArc(_fromHue!, at)]);
       _fromNight = {
         if (old.staged)
           for (final a in night!) a.kind: a.fraction
@@ -417,11 +409,10 @@ class _RingDialState extends State<RingDial> with TickerProviderStateMixin {
 
   /// Takes the target that came with the reading. The same target neither moves
   /// nor fades, whatever the arc does.
-  void _landPlan(bool fresh) {
+  void _landPlan() {
     final to = widget.reading.plan;
     if (to == _planTo) return;
     _planFrom = _planNow(context);
-    _planLate = _planFrom == null && !fresh && _drawn.hasArc;
     _planTo = to;
     _run(_planMove, to != null);
   }
@@ -464,16 +455,6 @@ class _RingDialState extends State<RingDial> with TickerProviderStateMixin {
             ? _planProgress(c, Motion.ringTick, Motion.ringTickDelay)
             : 1,
         opacity: 1 - .45 * _planDim.value);
-  }
-
-  /// The arc against the range as it is drawn now, or null with no range to
-  /// split at: then the arc is one colour.
-  List<RingArc>? _sections(BuildContext c, P p, double swept) {
-    final plan = _planNow(c), low = plan?.low, high = plan?.high;
-    if (low == null || high == null) return null;
-    return strainSections(p, swept, low, high,
-        plain: _drawn.arc(p),
-        tint: _planLate ? _planProgress(c, Motion.ringZone) : 1);
   }
 
   void _watchPlus() {
@@ -691,7 +672,6 @@ class _RingDialState extends State<RingDial> with TickerProviderStateMixin {
                 stroke: stroke,
                 solid: r.solid,
                 background: p.card,
-                sections: _sections(c, p, swept),
                 target: _target(c, p),
                 trace: _trace(c), opacity: _opacity,
                 ink: p.ink, plus: plus,
