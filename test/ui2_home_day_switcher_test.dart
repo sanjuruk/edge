@@ -1,7 +1,6 @@
 // Home used to be fixed to today, with no way to look at yesterday's rings
 // without leaving the tab for a detail screen. This pins the switcher: it
-// reuses [DayNav] (the same day-stepper the Sleep/Strain/HRV detail screens
-// already wear) rather than a new control, and it steps through a PAST day
+// reuses [DayNav] rather than a new control, and it goes through a PAST day
 // on the app's own live-repo path — not an injected `HomeData` — so a real
 // regression in the wiring between `HomeScreen` and `HomeData.loadForDay`
 // would actually fail this.
@@ -17,6 +16,8 @@ import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/theme/theme_controller.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
+
+import 'support/step_day.dart';
 
 // The real device day, not a fixed string: `HomeScreen._load` decides
 // "today" by comparing the switcher's day against `todayLabel()`, exactly
@@ -125,13 +126,12 @@ void main() {
     await _settle(t);
 
     // Today's own readiness ring is showing (its number is real Text, not
-    // canvas-painted), and so is the stepper.
+    // canvas-painted), and so is the day. It has no arrows.
     expect(find.text('70'), findsOneWidget);
-    expect(find.bySemanticsLabel('Previous day'), findsOneWidget);
-    // The newest day: forward is a dead arrow.
-    expect(find.bySemanticsLabel('Next day'), findsOneWidget);
+    expect(find.bySemanticsLabel('Choose a day. Showing Today'), findsOneWidget);
+    expect(find.bySemanticsLabel('Previous day'), findsNothing);
 
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
 
     // Yesterday's readiness (42, off getDayOverview) replaced today's (70) —
@@ -141,12 +141,12 @@ void main() {
     expect(find.text('42'), findsOneWidget);
 
     // Stepping forward again returns to today's own number.
-    await t.tap(find.bySemanticsLabel('Next day'));
+    stepDay(t, -1);
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
   });
 
-  testWidgets('the forward arrow returns to a today with nothing stored yet',
+  testWidgets('"Today" returns to a today with nothing stored yet',
       (t) async {
     final app = AppState.forTesting();
     addTearDown(app.dispose);
@@ -159,12 +159,12 @@ void main() {
       ),
     ));
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
-    expect(find.text('Back to today'), findsOneWidget);
-    await t.tap(find.bySemanticsLabel('Next day'));
+    expect(find.bySemanticsLabel('Back to today'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Back to today'));
     await _settle(t);
-    expect(find.text('Back to today'), findsNothing);
+    expect(find.bySemanticsLabel('Back to today'), findsNothing);
   });
 
   testWidgets('a past day is dated once, with no word of the sync', (t) async {
@@ -179,17 +179,17 @@ void main() {
       ),
     ));
     await _settle(t);
-    // Today: the title greets. The phone already says the date.
+    // Today: the day, and a greeting. The phone already says the date.
     expect(find.textContaining('orning, '), findsOneWidget);
-    expect(find.text('Today'), findsNothing);
+    expect(find.text('Today'), findsOneWidget);
     expect(find.text(headerDay(_today)), findsNothing);
 
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
-    // A past day: the title gives the date, and the line under it how far back it is.
+    // Yesterday by its name, with the date under it.
+    expect(find.text('Yesterday'), findsOneWidget);
     expect(find.text(headerDay(_yesterday)), findsOneWidget);
     expect(find.textContaining('orning, '), findsNothing);
-    expect(find.text('1 day ago'), findsOneWidget);
     // Its line is kept, unseen, so the rings stay where today has them.
     expect(find.textContaining('Synced through').hitTestable(), findsNothing);
     expect(find.bySemanticsLabel(RegExp('Synced through')), findsNothing);
@@ -218,7 +218,7 @@ void main() {
         .v;
     expect(recovery(), closeTo(.70, 1e-9));
 
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     final drawn = <double>[];
     for (var i = 0; i < 100; i++) {
       await t.pump(const Duration(milliseconds: 20));
@@ -287,14 +287,14 @@ void main() {
       ),
     ));
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
     expect(find.text('42'), findsOneWidget);
 
     _background(t, clock, const Duration(minutes: 2));
     await _settle(t);
     expect(find.text('42'), findsOneWidget);
-    expect(find.text('Back to today'), findsOneWidget);
+    expect(find.bySemanticsLabel('Back to today'), findsOneWidget);
   });
 
   testWidgets('midnight while away opens on today, however short the trip',
@@ -312,14 +312,14 @@ void main() {
       ),
     ));
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
     expect(find.text('42'), findsOneWidget);
 
     _background(t, clock, const Duration(minutes: 2));
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
-    expect(find.text('Back to today'), findsNothing);
+    expect(find.bySemanticsLabel('Back to today'), findsNothing);
   });
 
   testWidgets('following today stays on today after any absence', (t) async {
@@ -341,7 +341,7 @@ void main() {
     _background(t, clock, const Duration(minutes: 2));
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
-    expect(find.text('Back to today'), findsNothing);
+    expect(find.bySemanticsLabel('Back to today'), findsNothing);
   });
 
   testWidgets('coming back after a long absence opens on today', (t) async {
@@ -361,7 +361,7 @@ void main() {
       ),
     ));
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
     expect(find.text('42'), findsOneWidget);
 
@@ -375,7 +375,7 @@ void main() {
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
     expect(find.text('42'), findsNothing);
-    expect(find.text('Back to today'), findsNothing);
+    expect(find.bySemanticsLabel('Back to today'), findsNothing);
   });
 
   testWidgets('a failed read on the way back drops the past day', (t) async {
@@ -394,7 +394,7 @@ void main() {
       ),
     ));
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
     expect(find.text('42'), findsOneWidget);
 
@@ -429,9 +429,9 @@ void main() {
       ),
     ));
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
-    await t.tap(find.text('Back to today'));
+    await t.tap(find.bySemanticsLabel('Back to today'));
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
     // Stored as "today" (null), which is what the day ring opens on — a
@@ -460,7 +460,7 @@ void main() {
       ),
     ));
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
 
     final row = find.text('Breakdown of your day');
@@ -500,7 +500,7 @@ void main() {
         ),
       ));
       await _settle(t);
-      await t.tap(find.bySemanticsLabel('Previous day'));
+      stepDay(t);
       await _settle(t);
 
       final tile = find.text(label);
@@ -544,9 +544,9 @@ void main() {
       ),
     ));
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Next day'));
+    stepDay(t, -1);
     await _settle(t);
 
     // Today, reached through the switcher, is still today: no explicit day,
@@ -583,7 +583,7 @@ void main() {
     ));
     await _settle(t);
 
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
 
     expect(find.text('No data for this day'), findsOneWidget);
@@ -607,8 +607,7 @@ void main() {
     ));
     await _settle(t);
 
-    final l = AppLocalizations.of(t.element(find.byType(HomeScreen)))!;
-    await t.tap(find.bySemanticsLabel(l.metricDetailPreviousDay));
+    stepDay(t);
     await _settle(t);
 
     expect(find.text('Keine Daten für diesen Tag'), findsOneWidget);
@@ -628,7 +627,7 @@ void main() {
       ),
     ));
     await _settle(t);
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
 
     // One thing is missing that the Sleep card has not already said.
@@ -679,7 +678,7 @@ void main() {
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
 
-    await t.tap(find.bySemanticsLabel('Previous day'));
+    stepDay(t);
     await _settle(t);
 
     expect(find.text('70'), findsNothing);
@@ -688,7 +687,7 @@ void main() {
     expect(find.text('Try again'), findsOneWidget);
 
     // Retry occupies the action slot, so return via the date switcher.
-    await t.tap(find.bySemanticsLabel('Next day'));
+    stepDay(t, -1);
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);

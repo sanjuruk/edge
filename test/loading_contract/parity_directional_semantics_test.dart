@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:openstrap_edge/ui2/screens/day_calendar.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import '../support/loading_tabs_repo.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -142,9 +143,7 @@ Future<List<Map<String, Object>>> realActionSemantics(WidgetTester t) async {
       );
       final coreKey = sleep ? 'sleep:$loadingOlder' : 'home:$loadingYesterday';
       final gate = repo.hold(coreKey);
-      await t.tap(
-        find.bySemanticsLabel(german ? 'Vorheriger Tag' : 'Previous day'),
-      );
+      selectLoadingDay(t, sleep ? loadingOlder : loadingYesterday);
       await t.pump();
       final pendingPattern = RegExp(
         german ? '^Wird geladen, .+' : '^Loading, .+',
@@ -200,9 +199,7 @@ Future<List<Map<String, Object>>> realActionSemantics(WidgetTester t) async {
       for (final oldFailure in [false, true]) {
         final beforeA = repo.reads.where((key) => key == currentKey).length;
         final a = repo.hold(currentKey);
-        await t.tap(
-          find.bySemanticsLabel(german ? 'Nächster Tag' : 'Next day'),
-        );
+        selectLoadingDay(t, sleep ? loadingYesterday : loadingToday);
         await loadingFrames(t);
         expect(a.isCompleted, false);
         expect(
@@ -212,9 +209,7 @@ Future<List<Map<String, Object>>> realActionSemantics(WidgetTester t) async {
         expect(repo.gates[currentKey], isEmpty);
         final beforeB = repo.reads.where((key) => key == coreKey).length;
         final b = repo.hold(coreKey);
-        await t.tap(
-          find.bySemanticsLabel(german ? 'Vorheriger Tag' : 'Previous day'),
-        );
+        selectLoadingDay(t, sleep ? loadingOlder : loadingYesterday);
         await loadingFrames(t);
         expect(b.isCompleted, false);
         expect(repo.reads.where((key) => key == coreKey).length, beforeB + 1);
@@ -242,14 +237,24 @@ Future<List<Map<String, Object>>> realActionSemantics(WidgetTester t) async {
           ),
         );
         await t.pumpAndSettle();
-        expect(find.byType(DatePickerDialog), findsOneWidget);
-        final dialog = t.element(find.byType(DatePickerDialog));
-        final material = MaterialLocalizations.of(dialog);
-        await t.tap(
-          find.text(
-            cancel ? material.cancelButtonLabel : material.okButtonLabel,
-          ),
-        );
+        final chooser = find.byType(sleep ? DatePickerDialog : DayCalendar);
+        expect(chooser, findsOneWidget);
+        if (sleep) {
+          final material = MaterialLocalizations.of(t.element(chooser));
+          await t.tap(
+            find.text(
+              cancel ? material.cancelButtonLabel : material.okButtonLabel,
+            ),
+          );
+        } else if (cancel) {
+          await t.tapAt(const Offset(20, 20));
+        } else {
+          await t.tap(find.descendant(
+            of: chooser,
+            matching:
+                find.text('${DateTime.parse(loadingYesterday).day}'),
+          ));
+        }
         await t.pumpAndSettle();
         expect(repo.reads.length, readsBefore);
         noop += await announcements();
@@ -263,7 +268,7 @@ Future<List<Map<String, Object>>> realActionSemantics(WidgetTester t) async {
         afterNoop += await announcements();
       }
       final failure = repo.hold(sleep ? 'sleep:$loadingYesterday' : 'today');
-      await t.tap(find.bySemanticsLabel(german ? 'Nächster Tag' : 'Next day'));
+      selectLoadingDay(t, sleep ? loadingYesterday : loadingToday);
       await loadingFrames(t);
       failure.completeError(StateError('requested read failed'));
       var errors = 0;
