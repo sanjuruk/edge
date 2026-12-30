@@ -7008,6 +7008,9 @@
   "@homeGreetingStillUp": {
     "description": "Home greeting for very late night hours (before 5am)."
   },
+  "homeGreetingMorningNamed": "สวัสดีตอนเช้า, {name}",
+  "homeGreetingAfternoonNamed": "สวัสดีตอนบ่าย, {name}",
+  "homeGreetingEveningNamed": "สวัสดีตอนเย็น, {name}",
   "homeGreetingMorning": "สวัสดีตอนเช้า",
   "@homeGreetingMorning": {
     "description": "Home greeting for morning hours."
@@ -14273,10 +14276,6 @@
   "@healthWellbeingTitle": {
     "description": "Health tab section with doors to mind, habits, medication and cycle."
   },
-  "activityNutritionSub": "บันทึกอาหารและดูโปรตีนวันนี้",
-  "@activityNutritionSub": {
-    "description": "Activity tab: subtitle of the Nutrition door."
-  },
   "homeBackToToday": "กลับไปวันนี้",
   "@homeBackToToday": {
     "description": "Today tab: button shown after stepping back to an earlier day."
@@ -17463,7 +17462,6 @@
   "activityZoneMinutes": "เวลาใน Zone (นาที)",
   "usualSoFar": "วันนี้จนถึงตอนนี้",
   "healthTrack": "บันทึก",
-  "healthLogRow": "บันทึกอาหาร น้ำ หรือยา",
   "coachChats": "แชท",
   "coachSearchChats": "ค้นหาแชท",
   "coachNoChatMatch": "ไม่พบแชทที่ตรงกัน",

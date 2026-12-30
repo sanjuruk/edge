@@ -3654,6 +3654,16 @@ class _HomeScreenState extends State<HomeScreen>
         _ => l?.homeGreetingEvening ?? 'Good evening',
       };
 
+  /// With a name, English drops "Good": the line is shared with the day arrows,
+  /// and the whole of it made a long name small.
+  String _named(int h, String name, String word, AppLocalizations? l) =>
+      switch (h) {
+        < 5 => '$word, $name',
+        < 12 => l?.homeGreetingMorningNamed(name) ?? 'Morning, $name',
+        < 18 => l?.homeGreetingAfternoonNamed(name) ?? 'Afternoon, $name',
+        _ => l?.homeGreetingEveningNamed(name) ?? 'Evening, $name',
+      };
+
   @override
   Widget build(BuildContext c) => ShownScope(source: _model, builder: _build);
 
@@ -3720,7 +3730,9 @@ class _HomeScreenState extends State<HomeScreen>
     // The app knows the name before the day is read, so the title does not
     // change once the numbers arrive.
     final name = _nameOf(c) ?? d.name ?? '';
-    final hello = name.isEmpty ? word : '$word, $name';
+    final hello = name.isEmpty
+        ? word
+        : _named(widget.hour ?? DateTime.now().hour, name, word, l);
 
     void open(HomeRingKind k) => go(
         c,

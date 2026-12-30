@@ -7457,6 +7457,12 @@
   "@homeGreetingStillUp": {
     "description": "Home greeting for very late night hours (before 5am)."
   },
+  "homeGreetingMorningNamed": "Morning, {name}",
+  "@homeGreetingMorningNamed": {"description": "Today's title with the user's name; it shares one line with two buttons, so the shortest natural greeting.", "placeholders": {"name": {"type": "String"}}},
+  "homeGreetingAfternoonNamed": "Afternoon, {name}",
+  "@homeGreetingAfternoonNamed": {"description": "Today's title with the user's name; it shares one line with two buttons, so the shortest natural greeting.", "placeholders": {"name": {"type": "String"}}},
+  "homeGreetingEveningNamed": "Evening, {name}",
+  "@homeGreetingEveningNamed": {"description": "Today's title with the user's name; it shares one line with two buttons, so the shortest natural greeting.", "placeholders": {"name": {"type": "String"}}},
   "homeGreetingMorning": "Good morning",
   "@homeGreetingMorning": {
     "description": "Home greeting for morning hours."
@@ -15124,10 +15130,6 @@
   "@healthWellbeingTitle": {
     "description": "Health tab section with doors to mind, habits, medication and cycle."
   },
-  "activityNutritionSub": "Log food and see today's protein",
-  "@activityNutritionSub": {
-    "description": "Activity tab: subtitle of the Nutrition door."
-  },
   "homeBackToToday": "Back to today",
   "@homeBackToToday": {
     "description": "Today tab: button shown after stepping back to an earlier day."
@@ -20596,10 +20598,6 @@
   "healthTrack": "Track",
   "@healthTrack": {
     "description": "Heading on Health over the things the user logs."
-  },
-  "healthLogRow": "Log food, water or medication",
-  "@healthLogRow": {
-    "description": "Row under Track that opens the log sheet."
   },
   "coachChats": "Chats",
   "@coachChats": {
