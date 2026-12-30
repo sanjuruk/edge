@@ -190,10 +190,10 @@ void main() {
     testWidgets('says the streak and nothing of the next award', (t) async {
       final handle = t.ensureSemantics();
       for (final (fixture, text, said) in [
-        ('45 days with kept days', '45 day workout streak', '45 day workout streak. Fire. Done today'),
-        ('3 days', '3 day workout streak', '3 day workout streak. Today still open'),
+        ('45 days with kept days', '45 day streak', '45 day streak. Fire. Done today'),
+        ('3 days', '3 day streak', '3 day streak. Today still open'),
         ('no sessions', 'Start your first streak', 'Start your first streak'),
-        ('400 days', '400 day workout streak', '400 day workout streak. Phoenix. Done today'),
+        ('400 days', '400 day streak', '400 day streak. Phoenix. Done today'),
       ]) {
         await show(t, fixture);
         expect(find.byType(Text), findsOneWidget, reason: fixture);
