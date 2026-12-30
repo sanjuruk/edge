@@ -17,7 +17,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../skeleton/skeleton.dart';
 import '../skeleton/unit_paint.dart' show isIconParagraph;
 import '../theme.dart';
-import '../grammar.dart' show ScreenTitle, NavBar;
+import '../grammar.dart' show NavBar, ScreenTitle, TabHeader;
 import 'guide_motion.dart';
 import 'tree_geometry.dart';
 
@@ -398,7 +398,7 @@ List<Rect> liveStatusRects(Element root) {
       final w = a.widget;
       card |= isGuideCard(w);
       scrolling |= w is Scrollable;
-      header = header || w is ScreenTitle || w is NavBar;
+      header = header || w is ScreenTitle || w is TabHeader || w is NavBar;
       return !identical(a, root) && !(card && scrolling && header);
     });
     final visible = visibleBoundsInRoot(ro, rootBox);
