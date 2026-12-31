@@ -3166,7 +3166,7 @@
   "presentationColmiRing": "Colmi रिंग",
   "presentationNoSleepWasScoredForThisDayRestingHR": "इस दिन कोई नींद स्कोर नहीं हुई — आराम की हृदय गति सिर्फ़ नींद की अवधि में मापी जाती है, जागते समय कभी नहीं।",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Baevsky तनाव सूचकांक → 0–100; आराम के समय स्वायत्त तनाव (PRV)।",
-  "presentationNoReadinessInputsPresentNeverImputed": "रात की कोई रीडिंग नहीं।",
+  "presentationNoReadinessInputsPresentNeverImputed": "रात की पर्याप्त रीडिंग नहीं।",
   "presentationMETValueYourWeightRefinedByHeartRateOr": "गतिविधि, आपके वज़न और हृदय गति पर आधारित।",
   "presentationMood": "मूड",
   "presentationSleepQuality": "नींद की गुणवत्ता",

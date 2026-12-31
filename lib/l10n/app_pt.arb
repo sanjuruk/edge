@@ -3154,7 +3154,7 @@
   "presentationColmiRing": "Anel Colmi",
   "presentationNoSleepWasScoredForThisDayRestingHR": "nenhum sono foi pontuado neste dia; a FC em repouso só é medida dentro de uma janela de sono, nunca nas horas acordado.",
   "presentationBaevskyStressIndex0100RestingAutonomicTensionPRV": "Índice de Estresse de Baevsky → 0–100; tensão autonômica em repouso (VFP).",
-  "presentationNoReadinessInputsPresentNeverImputed": "Sem leituras noturnas.",
+  "presentationNoReadinessInputsPresentNeverImputed": "Leituras noturnas insuficientes.",
   "presentationMETValueYourWeightRefinedByHeartRateOr": "Com base na atividade, no seu peso e na frequência cardíaca.",
   "presentationMood": "Humor",
   "presentationSleepQuality": "Qualidade do sono",
