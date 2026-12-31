@@ -12069,7 +12069,7 @@
       }
     }
   },
-  "supplementSweepPair": "{first} และ {second} ต่างอยู่นอกช่วงปกติในวันเดียวกัน ควรสังเกต แต่ไม่ได้เป็นการวัดความสัมพันธ์ระหว่างสองค่านี้",
+  "supplementSweepPair": "{first} และ {second} ต่างจากปกติในวันเดียวกัน อย่างหนึ่งอาจไม่ได้เป็นสาเหตุของอีกอย่าง",
   "@supplementSweepPair": {
     "description": "Presentation-only text; interpolated values remain unchanged.",
     "placeholders": {
