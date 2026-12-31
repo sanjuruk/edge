@@ -17,7 +17,7 @@ import 'package:openstrap_edge/ui2/streak/award/award_registry.dart';
 import 'package:openstrap_edge/ui2/streak/award_hero.dart';
 import 'package:openstrap_edge/ui2/grammar.dart';
 import 'package:openstrap_edge/ui2/streak/award_tier.dart';
-import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
+import 'package:openstrap_edge/ui2/streak/streak_gallery_screens.dart';
 import 'package:openstrap_edge/ui2/streak/streak_unlock_sheet.dart';
 
 /// Every tier has real art.
@@ -250,8 +250,8 @@ void main() {
           body: SingleChildScrollView(
             child: StreakUnlockSheet(
               tier: t,
-              days: t.days,
-              next: nextTierOf(t.days),
+              workouts: t.need,
+              next: awardsFixture(t.need).next,
               onDone: onDone,
               onShare: onShare,
             ),

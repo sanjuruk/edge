@@ -12,7 +12,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
+import 'package:openstrap_edge/ui2/streak/streak_gallery_screens.dart';
 import 'package:openstrap_edge/ui2/streak/streak_unlock_sheet.dart';
 import 'package:openstrap_edge/ui2/streak/award/award_art.dart';
 import 'package:openstrap_edge/ui2/streak/award/award_lock.dart';
@@ -170,8 +170,8 @@ void main() {
                         : const Color(0xFF151C26),
                     child: StreakUnlockSheet(
                       tier: tier,
-                      days: tier.days,
-                      next: nextTierOf(tier.days),
+                      workouts: tier.need,
+                      next: awardsFixture(tier.need).next,
                       onDone: () {},
                       onShare: () {},
                     ),
