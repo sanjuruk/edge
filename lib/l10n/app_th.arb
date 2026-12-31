@@ -878,6 +878,15 @@
   "@devicesBattery": {
     "description": "Row title."
   },
+  "devicesBandBattery": "แบตเตอรี่สายรัด {pct}%",
+  "@devicesBandBattery": {
+    "description": "What a screen reader says for the battery on Today, so it is not taken for the battery of the phone.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "devicesBatteryNotReported": "ยังไม่รายงานนับตั้งแต่เชื่อมต่อครั้งล่าสุด",
   "@devicesBatteryNotReported": {
     "description": "Row sub: battery unknown."
