@@ -99,6 +99,7 @@ import '../profile/wearable_numbers.dart'
     show WearableCellsCard, WearableReading, kHomeWearableRows;
 import '../ui2.dart';
 import 'against_usual.dart';
+import 'body_watch.dart';
 import 'insights_card.dart';
 import 'band_battery.dart';
 import '../skeleton/async_section.dart';
@@ -2611,6 +2612,9 @@ class HomeData {
   final String? illnessDay;
   final double? illnessZ;
 
+  /// The first night of the run [illnessDay] belongs to.
+  final String? illnessSince;
+
   /// `LocalDb.readinessAbsentDiag` off today's bundle — null unless
   /// [readiness] is absent. See `readiness_detail.dart`'s own copy of this
   /// field for why: this card's "not scored" explanation has to be built
@@ -2672,6 +2676,7 @@ class HomeData {
     this.illnessState,
     this.illnessDay,
     this.illnessZ,
+    this.illnessSince,
     this.insightsStale,
     this.absentDiag,
     this.recoveryState,
@@ -2726,6 +2731,7 @@ class HomeData {
         illnessState: state,
         illnessDay: day,
         illnessZ: z,
+        illnessSince: illnessSince,
         insightsStale: insightsStale,
         absentDiag: absentDiag,
         recoveryState: recoveryState ?? this.recoveryState,
@@ -2982,6 +2988,7 @@ class HomeData {
       illnessState: illness is Map ? illness['state']?.toString() : null,
       illnessDay: illness is Map ? illness['date']?.toString() : null,
       illnessZ: illness is Map ? (illness['z'] as num?)?.toDouble() : null,
+      illnessSince: illness is Map ? illness['since']?.toString() : null,
       readiness: readiness,
       absentDiag: absentDiag,
       recoveryState: recoveryState,
@@ -3320,11 +3327,15 @@ class _HomeScreenState extends State<HomeScreen>
   void dispose() {
     _bandComingTimer?.cancel();
     VitalsOnlyMode.instance.removeListener(_onNoScores);
+    BodyWatch.dismissal.removeListener(_onDismissed);
     _chosen?.removeListener(_followDay);
     _lifecycle?.dispose();
     _model.dispose();
     super.dispose();
   }
+
+  /// The health observation was slid away, here or on Health.
+  void _onDismissed() => setState(() {});
 
   /// Settings › Vitals only flipped: swap the rings now, then re-read. The
   /// loader picks the provisional resting HR / HRV by mode, so a rebuild alone
@@ -3386,6 +3397,7 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     VitalsOnlyMode.instance.addListener(_onNoScores);
+    BodyWatch.dismissal.addListener(_onDismissed);
     if (widget.data != null) return;
     _chosen = ChosenDay.of(context)?..addListener(_followDay);
     _loadStreak();
@@ -3731,16 +3743,19 @@ class _HomeScreenState extends State<HomeScreen>
     // too: it comes off the cross-day rollup. Under the rings, because it
     // arrives as a scoring pass ends and must not push them down.
     final raised = _bodyWatch(c, d, todayLabel(widget.now));
-    // Nothing else here says all is normal, or says the same thing in other words.
+    // Slid away, the card is gone but the run is not: nothing else here says
+    // all is normal, or says the same thing in other words.
     final watching = raised != null;
-    final watch = raised == null
+    final body = BodyWatch(
+        state: d.illnessState, night: d.illnessDay, since: d.illnessSince);
+    final watch = raised == null || body.dismissed
         ? const <Widget>[]
         : [
             const SizedBox(height: S.x3),
             Slow(
                 section: HomeSection.core,
                 child: Column(children: [
-                  raised,
+                  SlideAway(body, raised),
                   const SizedBox(height: S.x3),
                 ])),
           ];

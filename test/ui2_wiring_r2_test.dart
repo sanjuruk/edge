@@ -14,20 +14,25 @@
 //    since install, so anyone past their first month read "30 of 30".
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:openstrap_analytics/onehz.dart' as ana;
 import 'package:openstrap_edge/coach/coach_config.dart';
 import 'package:openstrap_edge/compute/derivation_engine.dart';
+import 'package:openstrap_edge/compute/findings.dart' show Finding, FindingKind;
 import 'package:openstrap_edge/data/day_label.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/data/local_repository_impl.dart';
 import 'package:openstrap_edge/models/metric.dart';
+import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/state/clock_format.dart';
-import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton;
+import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton, SetRow;
+import 'package:openstrap_edge/ui2/screens/body_watch.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// A [CoachConfig] that just answers the one question Home asks it, without a
 /// keychain or a prefs store behind it.
@@ -363,6 +368,185 @@ void main() {
   // The watch earns Home because of WHEN it is useful, not how alarming it is:
   // amber has no notification, so before this the earliest signal the app
   // produces could only be found by opening Health and scrolling to it.
+  // Slid away, the card is off every tab for that run and no longer.
+  group('sliding the illness watch away', () {
+    HomeData day(String night, String state, {String since = '2026-05-18'}) =>
+        HomeData(
+          dayId: night,
+          readiness: const Metric(value: 80, confidence: .8),
+          sleepMin: const Metric(value: 439, confidence: .8),
+          rhr: const Metric(value: 53, confidence: .8),
+          baselines: const {
+            'resting_hr': {'baseline': 53, 'spread': 2, 'n_valid': 40},
+          },
+          illnessState: state,
+          illnessDay: night,
+          illnessZ: 2,
+          illnessSince: since,
+        );
+    final card = find.byType(Observation);
+
+    // As after a restart: a fresh screen, and only what was stored.
+    Future<void> open(WidgetTester t, HomeData d) async {
+      BodyWatch.dismissal.value = null;
+      t.view.physicalSize = const Size(390 * 3, 2400 * 3);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(MaterialApp(
+        key: UniqueKey(),
+        theme: buildTheme(Brightness.light),
+        home: Scaffold(
+            body: HomeScreen(
+                data: d,
+                hour: 9,
+                now: DateTime.parse(d.dayId!).add(const Duration(hours: 9)))),
+      ));
+      await t.pumpAndSettle();
+    }
+
+    Future<void> clear() async {
+      SharedPreferences.setMockInitialValues({});
+      await Prefs.reload();
+      BodyWatch.dismissal.value = null;
+    }
+
+    setUp(clear);
+    tearDown(clear);
+
+    for (final dx in [400.0, -400.0]) {
+      testWidgets('a slide of $dx removes it and moves no ring', (t) async {
+        await open(t, day('2026-05-20', 'yellow'));
+        final rings = t.getRect(find.byType(RingTrio));
+        await t.drag(card, Offset(dx, 0));
+        await t.pumpAndSettle();
+        expect(card, findsNothing);
+        expect(t.getRect(find.byType(RingTrio)), rings);
+        // The run is still on: the page does not turn to "all normal".
+        expect(find.textContaining('where they normally sit'), findsNothing);
+      });
+    }
+
+    testWidgets('a short slide or a scroll keeps it', (t) async {
+      await open(t, day('2026-05-20', 'yellow'));
+      await t.drag(card, const Offset(60, 0));
+      await t.pumpAndSettle();
+      await t.drag(card, const Offset(0, -80));
+      await t.pumpAndSettle();
+      expect(card, findsOneWidget);
+    });
+
+    testWidgets('it returns for red or a new run, not for another night',
+        (t) async {
+      await open(t, day('2026-05-20', 'yellow'));
+      await t.drag(card, const Offset(400, 0));
+      await t.pumpAndSettle();
+
+      await open(t, day('2026-05-20', 'yellow'));
+      expect(card, findsNothing, reason: 'after a restart');
+      await open(t, day('2026-05-21', 'yellow'));
+      expect(card, findsNothing, reason: 'another night of the same run');
+      await open(t, day('2026-05-21', 'red'));
+      expect(card, findsOneWidget, reason: 'the same run turned red');
+      await t.drag(card, const Offset(400, 0));
+      await t.pumpAndSettle();
+      await open(t, day('2026-05-22', 'red'));
+      expect(card, findsNothing);
+      await open(t, day('2026-06-02', 'yellow', since: '2026-06-02'));
+      expect(card, findsOneWidget, reason: 'a new run');
+    });
+
+    // Tabs stay alive, so both are on screen here.
+    for (final from in [HomeScreen, HealthScreen]) {
+      testWidgets('slid off $from, it leaves both tabs', (t) async {
+        t.view.physicalSize = const Size(800 * 3, 2400 * 3);
+        t.view.devicePixelRatio = 3;
+        addTearDown(t.view.reset);
+        const night = '2026-05-20';
+        final now = DateTime(2026, 5, 20, 9);
+        await t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Scaffold(
+            body: Row(children: [
+              Expanded(
+                  child: HomeScreen(
+                      data: day(night, 'yellow'), hour: 9, now: now)),
+              Expanded(
+                child: HealthScreen(
+                  now: now,
+                  data: const HealthData(
+                    today: {
+                      'resting_hr': {'value': 53, 'confidence': .8},
+                      'illness': {
+                        'state': 'yellow',
+                        'date': night,
+                        'since': '2026-05-18',
+                      },
+                    },
+                    baselines: {
+                      'resting_hr': {
+                        'baseline': 53,
+                        'spread': 2,
+                        'n_valid': 40,
+                      },
+                    },
+                    findings: [Finding(FindingKind.illness, night)],
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ));
+        await t.pumpAndSettle();
+        expect(card, findsNWidgets(2));
+        final place = find.ancestor(
+            of: find.descendant(
+                of: find.byType(HealthScreen),
+                matching: find.text('Observations')),
+            matching: find.byType(AnimatedSize));
+        final heights = [t.getSize(place).height];
+        await t.drag(find.descendant(of: find.byType(from), matching: card),
+            const Offset(300, 0));
+        for (var i = 0; i < 80; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          heights.add(t.getSize(place).height);
+        }
+        // One move to the entry's height, up or down: it used to close and
+        // open again.
+        final way = (heights.last - heights.first).sign;
+        for (var i = 1; i < heights.length; i++) {
+          expect((heights[i] - heights[i - 1]) * way, greaterThanOrEqualTo(0),
+              reason: '$heights');
+        }
+        await t.pumpAndSettle();
+        expect(card, findsNothing);
+        // The run is still on, so neither tab says that all is normal.
+        expect(find.textContaining('where they normally sit'), findsNothing);
+        // Health keeps the record behind one quiet line: the entry itself says
+        // nearly the same words and looked like the card come back.
+        expect(find.byType(FindingRow), findsNothing);
+        final door = t.widget<SetRow>(find.descendant(
+            of: find.byType(HealthScreen),
+            matching: find.widgetWithText(SetRow, 'Observations')));
+        expect(door.onTap, isNotNull);
+      });
+    }
+
+    testWidgets('a screen reader can dismiss it', (t) async {
+      final handle = t.ensureSemantics();
+      await open(t, day('2026-05-20', 'yellow'));
+      final node = t.getSemantics(card);
+      expect(node.label, contains('Health observation'));
+      final id = CustomSemanticsAction.getIdentifier(
+          const CustomSemanticsAction(label: 'Dismiss'));
+      expect(node.getSemanticsData().customSemanticsActionIds, contains(id));
+      node.owner!
+          .performAction(node.id, SemanticsAction.customAction, id);
+      await t.pumpAndSettle();
+      expect(card, findsNothing);
+      handle.dispose();
+    });
+  });
+
   group('illness watch on Home', () {
     Widget frame(HomeData d, {DateTime? now}) => MaterialApp(
         theme: buildTheme(Brightness.light),

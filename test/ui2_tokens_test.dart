@@ -210,6 +210,9 @@ void main() {
 /// this list fails the test above, so the choice has to be made rather than
 /// drifted into.
 const _notComponents = {
+  // Lets a card be slid off; the card is the component. Pumped on both tabs by
+  // ui2_wiring_r2_test.dart.
+  'SlideAway',
   // What Back does on a tab; draws nothing. Pumped by app_shell_back_test.dart.
   'TabBack',
   // Hands the picked day to the tabs; draws nothing either.
