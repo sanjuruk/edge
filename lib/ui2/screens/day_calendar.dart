@@ -373,7 +373,6 @@ class _DayCell extends StatelessWidget {
                             p.track,
                             stroke: 4.5,
                             solid: true,
-                            glass: true,
                             background: ground,
                           ),
                         ),
