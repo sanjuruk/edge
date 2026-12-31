@@ -185,6 +185,26 @@ void main() {
     expect(sleep['2026-12-28']!.lap, .5);
   });
 
+  testWidgets('the rings lose their gradient with Increase Contrast, as on Today',
+      (t) async {
+    Iterable<Ring> rings() => t
+        .widgetList<CustomPaint>(find.descendant(
+            of: find.byType(DayCalendar), matching: find.byType(CustomPaint)))
+        .map((w) => w.painter)
+        .whereType<Ring>();
+    await open(t);
+    expect(rings(), isNotEmpty);
+    expect(rings().every((r) => r.glass), isTrue);
+    await t.tap(find.text('29'));
+    await t.pumpAndSettle();
+    t.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(highContrast: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await open(t);
+    expect(rings(), isNotEmpty);
+    expect(rings().any((r) => r.glass), isFalse);
+  });
+
   testWidgets('Vitals only: the nights, without a switch', (t) async {
     SharedPreferences.setMockInitialValues({Prefs.vitalsOnly: true});
     await Prefs.reload();
