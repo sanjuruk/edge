@@ -2648,7 +2648,7 @@
   "supplementSweepHighest": "der höchste Wert seit {count} Tagen",
   "supplementSweepLowest": "der niedrigste Wert seit {count} Tagen",
   "supplementSweepFinding": "{value} – {direction} (üblich: {range})",
-  "supplementSweepPair": "{first} und {second} – beide am selben Tag außerhalb deines üblichen Bereichs. Das ist bemerkenswert, aber kein gemessener Zusammenhang zwischen ihnen",
+  "supplementSweepPair": "{first} und {second}, beides ungewöhnlich am selben Tag. Das eine muss das andere nicht erklären.",
   "supplementProteinShort": "E",
   "supplementCarbsShort": "K",
   "supplementFatShort": "F",

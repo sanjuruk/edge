@@ -3362,7 +3362,7 @@
   "supplementSweepHighest": "el más alto en {count} días",
   "supplementSweepLowest": "el más bajo en {count} días",
   "supplementSweepFinding": "{value}: {direction} (normalmente {range})",
-  "supplementSweepPair": "{first} y {second}: ambos fuera de tu rango habitual el mismo día. Vale la pena fijarse, pero no es una relación medida entre ellos",
+  "supplementSweepPair": "{first} y {second}: ambos inusuales el mismo día. Uno no explica necesariamente el otro.",
   "supplementProteinShort": "P",
   "supplementCarbsShort": "C",
   "supplementFatShort": "G",

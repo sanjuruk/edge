@@ -3430,7 +3430,7 @@
   "supplementSweepHighest": "il più alto in {count} giorni",
   "supplementSweepLowest": "il più basso in {count} giorni",
   "supplementSweepFinding": "{value}: {direction} (di solito {range})",
-  "supplementSweepPair": "{first} e {second}: entrambi fuori dal tuo intervallo abituale nello stesso giorno, cosa da notare ma che non costituisce una relazione misurata tra loro",
+  "supplementSweepPair": "{first} e {second}: entrambi insoliti nello stesso giorno. L’uno non spiega per forza l’altro.",
   "supplementProteinShort": "P",
   "supplementCarbsShort": "C",
   "supplementFatShort": "G",

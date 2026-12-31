@@ -39,7 +39,11 @@ void main() {
 
   late String? picked;
   late _Repo repo;
-  Future<void> open(WidgetTester t, {double scale = 1, String? day}) async {
+  Future<void> open(WidgetTester t,
+      {double scale = 1,
+      String? day,
+      List<String> days = _days,
+      DateTime? now}) async {
     picked = null;
     repo = _Repo();
     t.view.physicalSize = const Size(320 * 3, 700 * 3);
@@ -58,9 +62,9 @@ void main() {
               context: c,
               isScrollControlled: true,
               builder: (_) => DayCalendar(
-                days: _days,
+                days: days,
                 day: day,
-                now: DateTime(2026, 12, 30, 9),
+                now: now ?? DateTime(2026, 12, 30, 9),
                 load: (s) => loadDayRings(repo, s),
               ),
             ),
@@ -137,6 +141,19 @@ void main() {
     await t.tap(find.text('30'));
     await t.pumpAndSettle();
     expect(picked, '2026-11-30');
+  });
+
+  testWidgets('January goes back to December of the year before', (t) async {
+    await open(t,
+        days: const ['2027-01-01', '2026-12-29', '2026-12-05'],
+        now: DateTime(2027, 1, 1, 9));
+    expect(find.text('January 2027'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Previous month'));
+    await t.pumpAndSettle();
+    expect(find.text('December 2026'), findsOneWidget);
+    await t.tap(find.text('29'));
+    await t.pumpAndSettle();
+    expect(picked, '2026-12-29');
   });
 
   testWidgets('the rings switch, and each history is read once', (t) async {
