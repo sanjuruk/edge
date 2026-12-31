@@ -60,7 +60,7 @@ This branch holds the whole redesign: 57 pull requests, in the order they are me
 45. Sleep: the answer and the night in one card ([PR 171](https://github.com/sanjuruk/edge/pull/171), [issue 13](https://github.com/sanjuruk/edge/issues/13))
 46. Activity: today first, History as its own page ([PR 172](https://github.com/sanjuruk/edge/pull/172), [issue 14](https://github.com/sanjuruk/edge/issues/14))
 47. Number pages: against your usual, with the workings one tap away ([PR 173](https://github.com/sanjuruk/edge/pull/173), [issue 16](https://github.com/sanjuruk/edge/issues/16))
-48. Streak: a badge in a ring that fills toward the next award ([PR 174](https://github.com/sanjuruk/edge/pull/174), [issue 145](https://github.com/sanjuruk/edge/issues/145))
+48. Streak: one quiet line on Activity ([PR 174](https://github.com/sanjuruk/edge/pull/174), [issue 145](https://github.com/sanjuruk/edge/issues/145))
 49. Today: the rings first, then what they mean ([PR 175](https://github.com/sanjuruk/edge/pull/175), [issue 9](https://github.com/sanjuruk/edge/issues/9))
 50. Health and Log: what is due today, and shorter pages ([PR 176](https://github.com/sanjuruk/edge/pull/176), [issue 15](https://github.com/sanjuruk/edge/issues/15))
 51. Settings and notifications: fewer words, plain names ([PR 177](https://github.com/sanjuruk/edge/pull/177), [issue 58](https://github.com/sanjuruk/edge/issues/58))
@@ -76,12 +76,16 @@ This branch holds the whole redesign: 57 pull requests, in the order they are me
 
 ## Only in this branch
 
+- Awards are drawn as badges in a ring. PRs 174 and 186 keep the emblems from OpenStrap/edge instead
 - Year review: the longest bar has one color, and a distance never breaks between the number and "km"
 
 ## Updates, newest first
 
 **December 31, 2026**
 
+- Today: the band's battery stands under the profile picture, with its number inside, like on the iPhone (PR 175)
+- Today: a screen reader now says "Band battery", so it is not taken for the phone's (PR 175)
+- Awards: PRs 174 and 186 have the emblems from OpenStrap/edge again; this branch keeps the ring badges
 - Vitals widget on Android: the line under the rings is centered on the taller sizes (PR 178)
 - Calendar: with Increase Contrast on, its rings are flat like the rings on Today (PR 175)
 - Vitals widget on Android: the line that was cut through the middle is gone at the normal size; taller sizes keep it (PR 178)
