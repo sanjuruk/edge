@@ -91,7 +91,7 @@ void main() {
   );
 
   final widgets = <String, Widget Function(StreakData)>{
-    'tile': (d) => StreakTile(d, onTap: () {}),
+    'line': (d) => StreakLine(d, onTap: () {}),
     'sheet body': (d) => panel(StreakSheetBody(d, onShare: (_) {})),
     'heat map': (d) => panel(StreakHeatMap(d)),
     'heat map, card': (d) => ColoredBox(
@@ -130,7 +130,7 @@ void main() {
       });
     }
 
-    testWidgets('long German strings fit the tile, the card and the sheet', (
+    testWidgets('long German strings fit the line, the card and the sheet', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390 * 3, 6000 * 3);
@@ -138,7 +138,7 @@ void main() {
       addTearDown(tester.view.reset);
       final d = fixtures['45 days with kept days']!;
       for (final scale in const [1.0, 2.0]) {
-        for (final w in ['tile', 'sheet body', 'card']) {
+        for (final w in ['line', 'sheet body', 'card']) {
           await tester.pumpWidget(
             _app(
               widgets[w]!(d),
@@ -183,60 +183,29 @@ void main() {
     }
   });
 
-  group('tile', () {
-    testWidgets('names the state in one label and hides the parts', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        _app(
-          StreakTile(fixtures['45 days with kept days']!, onTap: () {}),
-          Brightness.light,
-        ),
-      );
-      await tester.pump();
-      expect(
-        find.bySemanticsLabel(
-          RegExp(
-            r'^Fire tier, 45 day streak\. Done today\. '
-            r'Thunder, locked\. 45 of 60 days\. 15 days to go\.$',
-          ),
-        ),
-        findsOneWidget,
-      );
+  group('line', () {
+    Future<void> show(WidgetTester t, String fixture) => t.pumpWidget(
+        _app(StreakLine(fixtures[fixture]!, onTap: () {}), Brightness.light));
+
+    testWidgets('says the streak and nothing of the next award', (t) async {
+      final handle = t.ensureSemantics();
+      for (final (fixture, text, said) in [
+        ('45 days with kept days', '45 day streak', '45 day streak. Fire. Done today'),
+        ('3 days', '3 day streak', '3 day streak. Today still open'),
+        ('no sessions', 'Start your first streak', 'Start your first streak'),
+        ('400 days', '400 day streak', '400 day streak. Phoenix. Done today'),
+      ]) {
+        await show(t, fixture);
+        expect(find.byType(Text), findsOneWidget, reason: fixture);
+        expect(find.text(text), findsOneWidget);
+        expect(find.bySemanticsLabel(said), findsOneWidget);
+      }
       handle.dispose();
     });
 
-    testWidgets('below 7 days it is the Spark teaser with its progress', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(StreakTile(fixtures['3 days']!, onTap: () {}), Brightness.light),
-      );
-      expect(find.text('3'), findsOneWidget);
-      expect(find.text('Spark in 4 days'), findsOneWidget);
-      expect(find.text('3 of 7'), findsOneWidget);
-      expect(find.text('Today still open'), findsOneWidget);
-    });
-
-    testWidgets('no streak says so and has no progress line', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          StreakTile(fixtures['no sessions']!, onTap: () {}),
-          Brightness.light,
-        ),
-      );
-      expect(find.text('No streak yet'), findsOneWidget);
-      expect(find.text('Record a workout today (not private) to start one'), findsOneWidget);
-      expect(find.textContaining(' in '), findsNothing);
-    });
-
-    testWidgets('the top tier has no next-tier line', (tester) async {
-      await tester.pumpWidget(
-        _app(StreakTile(fixtures['400 days']!, onTap: () {}), Brightness.light),
-      );
-      expect(find.textContaining(' of '), findsNothing);
-      expect(find.text('Done today'), findsOneWidget);
+    testWidgets('is one slim line at the usual text size', (t) async {
+      await show(t, '400 days');
+      expect(t.getSize(find.byType(StreakLine)).height, lessThanOrEqualTo(56));
     });
   });
 

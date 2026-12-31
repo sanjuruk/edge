@@ -859,7 +859,7 @@ final _metres = List<double>.generate(
 Map<String, Widget> extraCases() => {
       // Activity streak (lib/ui2/streak). The cases are built in the two files
       // imported above so the fixtures live beside the widgets they feed:
-      // AwardHero, StreakTile, StreakHomeBadge, StreakHomeCard, StreakHeatMap, StreakCard and
+      // AwardHero, StreakBadge, StreakLine, StreakHomeBadge, StreakHeatMap, StreakCard and
       // StreakSheetBody (and StreakUnlockSheet, once it joins).
       ...awardGalleryCases(),
       ...streakScreensGalleryCases(),

@@ -4,7 +4,7 @@
 // "shown once" gate; this widget has no Navigator calls). It plays the shared
 // choreography on one clock (real ms, 3685 in total; Thunder's own clock is
 // 2670): the unlit art, the tier's first action, build, signature moment,
-// settle, the shield drawing on, the number rolling from n-1 to n (only the
+// settle, the shield drawing on, the name of the award, the number rolling from n-1 to n (only the
 // changed digits), "day streak", the 14-cell strip behind a glowing head, then
 // Done and, 60 ms later, a soft Share. The art keeps looping after that.
 //
@@ -191,6 +191,14 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                             alignment: Alignment.topCenter,
                             heightFactor: (ah - overlap) / ah,
                             child: SizedBox(width: aw, height: ah, child: art),
+                          ),
+                          Opacity(
+                            opacity: ui.label,
+                            child: Text(
+                              awardTierName(l, w.tier),
+                              style: F.t2.copyWith(color: p.ink),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                           _NumberGroup(
                             days: w.days,

@@ -287,7 +287,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
       _sessions(c, d),
       if (streak != null) ...[
         const SizedBox(height: S.x3),
-        StreakTile(streak, onTap: () => openStreak(c, streak)),
+        StreakLine(streak, onTap: () => openStreak(c, streak)),
       ],
       if (VitalsOnlyMode.instance.on)
         Section(

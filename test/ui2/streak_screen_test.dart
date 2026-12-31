@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
-import 'package:openstrap_edge/ui2/streak/award_hero.dart';
 import 'package:openstrap_edge/ui2/streak/award_tier.dart';
+import 'package:openstrap_edge/ui2/streak/streak_badge.dart';
 import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
 import 'package:openstrap_edge/ui2/streak/streak_sheet.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
@@ -41,8 +41,8 @@ Future<void> _open(WidgetTester t, StreakData d, {double textScale = 1}) async {
   await _settle(t);
 }
 
-// The award art loops forever, so the page never "settles": pump the route
-// transition by time instead.
+// The emblems move for as long as they show, so the page never "settles": pump
+// the route transition by time instead.
 Future<void> _settle(WidgetTester t) async {
   await t.pump();
   await t.pump(const Duration(milliseconds: 700));
@@ -75,38 +75,23 @@ void main() {
     addTearDown(t.view.reset);
   }
 
-  // The tier shelf further down has small awards of its own.
-  Finder hero() => find.byType(AwardHero).first;
-
-  test('the hero size on a phone, a small phone, a tablet and on its side', () {
-    expect(streakHeroSize(const Size(390, 844)), closeTo(280.8, .01));
-    expect(streakHeroSize(const Size(320, 568)), closeTo(230.4, .01));
-    expect(streakHeroSize(const Size(820, 1180)), 320);
-    expect(streakHeroSize(const Size(844, 390)), 234);
-  });
-
-  testWidgets('the award is the hero: big, centred, above the count',
-      (t) async {
-    screen(t, const Size(390, 844));
-    await _open(t, _run(40));
-    final award = t.widget<AwardHero>(hero());
-    expect(award.tier, AwardTier.fire);
-    expect(award.mode, AwardMode.idle);
-    final box = t.getRect(hero());
-    expect(box.width, closeTo(280.8, .01));
-    expect(box.center.dx, closeTo(195, .5));
-    expect(t.getTopLeft(find.text('40')).dy, greaterThan(box.bottom));
-  });
-
-  testWidgets('no tier yet: the locked teaser is the hero', (t) async {
-    screen(t, const Size(390, 844));
-    await _open(t, _run(3));
-    final award = t.widget<AwardHero>(hero());
-    expect(award.tier, AwardTier.spark);
-    expect(award.mode, AwardMode.locked);
-    expect(award.warmth, greaterThan(0));
-    expect(award.size, closeTo(280.8, .01));
-  });
+  for (final days in [40, 3]) {
+    testWidgets('$days days: the award, centred, above the count',
+        (t) async {
+      screen(t, const Size(390, 844));
+      await _open(t, _run(days));
+      final box = t.getRect(find.byType(StreakBadge).first);
+      final badge = t.widget<StreakBadge>(find.byType(StreakBadge).first);
+      expect(badge.tier, days == 40 ? AwardTier.fire : AwardTier.spark);
+      expect(badge.look, days == 40 ? BadgeLook.earned : BadgeLook.next);
+      expect(badge.progress, closeTo(days == 40 ? 40 / 60 : 3 / 7, 1e-9));
+      expect(box.center.dx, closeTo(195, .5));
+      expect(t.getTopLeft(find.text('$days')).dy, greaterThan(box.bottom));
+      // And one for each tier on the shelf.
+      expect(
+          find.byType(StreakBadge), findsNWidgets(1 + AwardTier.values.length));
+    });
+  }
 
   for (final (name, size) in [
     ('320 wide', const Size(320, 568)),

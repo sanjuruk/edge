@@ -2,12 +2,10 @@
 //
 // A pushed page in the app's detail frame (back bar with the title, share icon
 // once a tier is held) that opens from the Activity tile or the Home card.
-// Top to bottom: number and shield, next-tier bar, three rows (Best streak,
+// Top to bottom: the award in its ring and the number, the next award, three rows (Best streak,
 // Active days, Tiers earned), the 26-week heat map and the tier shelf. No
 // cards inside it; rows and spacing do the structure. [StreakSheetBody] is the
 // content; the name is from when this was a bottom sheet.
-
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -20,8 +18,8 @@ import '../../state/app_state.dart';
 import '../grammar.dart';
 import '../screens/metric_detail.dart' show detailScaffold;
 import '../theme.dart';
-import 'award_hero.dart';
 import 'award_tier.dart';
+import 'streak_badge.dart';
 import 'streak_card.dart';
 import 'streak_heatmap.dart';
 import 'streak_loader.dart';
@@ -106,18 +104,13 @@ class _ShareButton extends StatelessWidget {
           width: S.tap,
           height: S.tap,
           child: Center(
-            child: Icon(LucideIcons.share, size: 20, color: p.on(C.orange)),
+            child: Icon(LucideIcons.share, size: 20, color: p.on(C.green)),
           ),
         ),
       ),
     );
   }
 }
-
-/// The award's width on the streak screen: its hero, about 72% of the width.
-/// On a short screen (a phone on its side) the height holds it back.
-double streakHeroSize(Size screen) =>
-    math.min(screen.width * .72, screen.height * .6).clamp(220.0, 320.0);
 
 class StreakSheetBody extends StatelessWidget {
   final StreakData data;
@@ -140,7 +133,11 @@ class StreakSheetBody extends StatelessWidget {
     final next = d.next;
     final tier = AwardTier.at(d.tier);
     final unitDays = l == null ? 'days' : localizedText(l, 'days');
-    final status = d.doneToday
+    final status = d.days == 0
+        ? (l?.streakNoneSub(
+                awardTierName(l, AwardTier.spark), AwardTier.spark.days) ??
+            'Do a workout today. At ${AwardTier.spark.days} days you earn Spark.')
+        : d.doneToday
         ? (l?.streakDone ?? 'Done today')
         : (l?.streakOpen ?? 'Today still open');
     final sec = F.head.copyWith(color: p.ink);
@@ -176,42 +173,23 @@ class StreakSheetBody extends StatelessWidget {
               ],
             ),
           ),
-        // the award, then the number
+        // the mark, then the number
         Padding(
-          padding: const EdgeInsets.only(top: S.x6, bottom: S.x3),
-          child: Center(
-            child: Semantics(
-              image: true,
-              label: tier == null
-                  ? streakLockedA11y(l, AwardTier.spark, d.days, next: true)
-                  : streakTierA11y(l, tier, d.days),
-              child: ExcludeSemantics(
-                child: streakArt(d, streakHeroSize(MediaQuery.sizeOf(c))),
-              ),
-            ),
-          ),
+          padding: const EdgeInsets.only(top: S.x6),
+          child: Center(child: StreakHomeBadge(d, size: 96)),
         ),
-        if (tier != null)
-          ExcludeSemantics(
-            child: Text(
-              awardTierName(l, tier),
-              textAlign: TextAlign.center,
-              style: F.t2.copyWith(color: p.ink),
-            ),
-          ),
         const SizedBox(height: S.x4),
-        streakCount(c, d.days, F.n48, center: true),
+        _count(c, d.days),
         const SizedBox(height: S.x2),
-        _Status(d.doneToday, status),
+        _Status(d.days > 0 && d.doneToday, status),
         const SizedBox(height: S.x5),
         // next tier
         if (next != null) ...[
-          streakBar(c, next.fraction),
           Padding(
             padding: const EdgeInsets.only(top: S.x2, bottom: S.x1),
             child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: S.x2,
+              alignment: WrapAlignment.center,
+              spacing: S.x3,
               children: [
                 Text(
                   streakNextInText(l, AwardTier.values[next.tier], next.left),
@@ -267,6 +245,51 @@ class StreakSheetBody extends StatelessWidget {
   }
 }
 
+/// The number and its unit: "12 day streak". Side by side on a baseline, or
+/// stacked where they do not fit one line.
+Widget _count(BuildContext c, int days) {
+  const gap = S.x2;
+  final p = P.of(c);
+  final number = Text(
+    '$days',
+    style: streakNumStyle(F.n48).copyWith(color: p.ink),
+    maxLines: 1,
+  );
+  final unit = Text(
+    AppLocalizations.of(c)?.streakUnit(days) ?? 'day streak',
+    style: F.head.copyWith(color: p.ink),
+    textAlign: TextAlign.center,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+  );
+  final stacked = Column(
+    children: [
+      FittedBox(fit: BoxFit.scaleDown, child: number),
+      unit,
+    ],
+  );
+  if (bigText(c)) return stacked;
+  return LayoutBuilder(builder: (c, box) {
+    final both = TextPainter(
+      text: TextSpan(style: DefaultTextStyle.of(c).style, children: [
+        TextSpan(text: number.data, style: number.style),
+        TextSpan(text: unit.data, style: unit.style),
+      ]),
+      textDirection: Directionality.of(c),
+      textScaler: MediaQuery.textScalerOf(c),
+    )..layout();
+    final fits = both.width + gap <= box.maxWidth;
+    both.dispose();
+    if (!fits) return stacked;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [number, SizedBox(width: gap), unit],
+    );
+  });
+}
+
 /// "Done today" with a check, or "Today still open".
 class _Status extends StatelessWidget {
   final bool done;
@@ -281,9 +304,16 @@ class _Status extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (done) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(LucideIcons.check, size: 14, color: p.on(C.orange)),
+          // As tall as the first line, so the tick grows with it.
+          SizedBox(
+            height: MediaQuery.textScalerOf(c)
+                .scale(F.cap.fontSize! * F.cap.height!),
+            child: FittedBox(
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: Icon(LucideIcons.check, size: 14, color: p.on(C.green)),
+              ),
+            ),
           ),
           const SizedBox(width: S.x1),
         ],
@@ -291,8 +321,7 @@ class _Status extends StatelessWidget {
           child: Text(
             text,
             style: F.cap.copyWith(color: p.ink2),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
           ),
         ),
       ],
@@ -341,8 +370,8 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// All five tiers: earned ones lit, the next one a warm teaser with its
-/// countdown, the rest cold with the days they need.
+/// All five tiers: earned ones filled, the next one outlined with its
+/// countdown, the rest grey with the days they need.
 class _Shelf extends StatelessWidget {
   final StreakData d;
   const _Shelf(this.d);
@@ -406,12 +435,15 @@ class _ShelfCell extends StatelessWidget {
       child: ExcludeSemantics(
         child: Column(
           children: [
-            AwardHero(
-              tier: tier,
-              size: 48,
-              mode: earned ? AwardMode.idle : AwardMode.locked,
-              next: next,
-              warmth: next ? lockWarmth(d.days, tier.days) : 0,
+            StreakBadge(
+              tier,
+              size: 60,
+              look: earned
+                  ? BadgeLook.earned
+                  : next
+                  ? BadgeLook.next
+                  : BadgeLook.locked,
+              progress: earned ? 1 : d.days / tier.days,
             ),
             const SizedBox(height: S.x1),
             FittedBox(
