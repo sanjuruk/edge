@@ -264,6 +264,7 @@
   "devicesName": "Nome",
   "devicesConnectToRename": "Connettiti alla fascia per cambiarlo",
   "devicesBattery": "Batteria",
+  "devicesBandBattery": "Batteria della fascia {pct}%",
   "devicesBatteryNotReported": "Non segnalata dall'ultima connessione",
   "devicesBatteryPack": "Batteria esterna",
   "devicesBatteryUnderAnHourLeft": "meno di un'ora rimanente",

@@ -32,6 +32,8 @@ Future<void> _open(WidgetTester t, StreakData d, {double textScale = 1}) async {
   await _settle(t);
 }
 
+// The emblems move for as long as they show, so the page never "settles": pump
+// the route transition by time instead.
 Future<void> _settle(WidgetTester t) async {
   await t.pump();
   await t.pump(const Duration(milliseconds: 700));
@@ -65,7 +67,7 @@ void main() {
   }
 
   for (final total in [40, 3]) {
-    testWidgets('$total workouts: the award in its ring, centred, above the count',
+    testWidgets('$total workouts: the award, centred, above the count',
         (t) async {
       screen(t, const Size(390, 844));
       await _open(t, _run(total));

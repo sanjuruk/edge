@@ -63,6 +63,30 @@ void main() {
     });
   });
 
+  test('lock warmth matches the design table', () {
+    double w(int d, int n) =>
+        double.parse(lockWarmth(d, n).toStringAsFixed(2));
+    expect(w(0, 7), 0);
+    expect(w(5, 7), 0.46);
+    expect(w(6, 7), 0.75);
+    expect(w(11, 30), 0.07);
+    expect(w(22, 30), 0.27);
+    expect(w(28, 30), 0.64);
+    expect(w(29, 30), 0.85);
+    expect(w(59, 60), 0.85);
+    expect(w(100, 180), 0.15);
+    expect(w(300, 365), 0.34);
+  });
+
+  test('reduce-motion warmth steps', () {
+    expect(lockWarmthStep(0), 0);
+    expect(lockWarmthStep(0.07), 0.08);
+    expect(lockWarmthStep(0.27), 0.2);
+    expect(lockWarmthStep(0.31), 0.38);
+    expect(lockWarmthStep(0.57), 0.6);
+    expect(lockWarmthStep(0.81), 0.82);
+  });
+
   test('awards at 7, 30, 60, 180 and 365', () {
     expect([for (final n in [0, 6, 7, 29, 30, 60, 180, 364, 365, 900]) tierIndexOf(n)],
         [-1, -1, 0, 0, 1, 2, 3, 3, 4, 4]);

@@ -1,9 +1,11 @@
 // The award in a ring: what the mark says, the invitation, and the celebration.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openstrap_edge/ui2/streak/award_hero.dart';
 import 'package:openstrap_edge/ui2/streak/award_tier.dart';
 import 'package:openstrap_edge/ui2/streak/streak_badge.dart';
 import 'package:openstrap_edge/ui2/streak/streak_gallery_screens.dart';
+import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
 import 'package:openstrap_edge/ui2/streak/streak_sheet.dart';
 import 'package:openstrap_edge/ui2/streak/streak_tile.dart';
 import 'package:openstrap_edge/ui2/streak/streak_unlock_sheet.dart';
@@ -22,16 +24,12 @@ Widget _app(Widget w, {bool still = false}) => MaterialApp(
 StreakBadge _badge(WidgetTester t) =>
     t.widget<StreakBadge>(find.byType(StreakBadge));
 
-StreakBadgePainter _painter(WidgetTester t) => t
-    .widgetList<CustomPaint>(find.byType(CustomPaint))
-    .map((p) => p.painter)
-    .whereType<StreakBadgePainter>()
-    .single;
+AwardHero _emblem(WidgetTester t) => t.widget<AwardHero>(find.byType(AwardHero));
 
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('the ring runs toward the next award', (t) async {
+  testWidgets('the emblem is the award held, or the next one with its progress', (t) async {
     Future<void> at(int total, {int earned = -1}) => t.pumpWidget(
         _app(StreakHomeBadge(awardsFixture(total, earned: earned))));
     for (final (total, earned, want) in [
@@ -43,6 +41,10 @@ void main() {
     ]) {
       await at(total, earned: earned);
       expect((_badge(t).tier, _badge(t).look, _badge(t).progress), want);
+      // Beside a line of text it stands still.
+      expect(_emblem(t).mode,
+          total == 5 || total == 0 ? AwardMode.locked : AwardMode.frozen);
+      expect(_emblem(t).warmth, total == 5 ? lockWarmth(5, 7) : 0);
     }
   });
 
@@ -82,36 +84,16 @@ void main() {
       next: awardsFixture(30).next,
       onDone: () {});
 
-  testWidgets('the celebration closes the ring, lights the award and stops',
-      (t) async {
+  testWidgets('the celebration names the award', (t) async {
     await t.pumpWidget(_app(sheet()));
-    expect((_painter(t).progress, _painter(t).lit), (0, 0));
-    await t.pump(const Duration(milliseconds: 500));
-    expect(_painter(t).progress, inExclusiveRange(0, 1));
-    expect(_painter(t).lit, 0);
-    await t.pump(const Duration(milliseconds: 1000));
-    expect((_painter(t).progress, _painter(t).lit), (1, 1));
-    // The award is named, not only drawn.
+    await t.pump(const Duration(seconds: 4));
     expect(find.text('Fire'), findsOneWidget);
-    // Nothing keeps drawing once it is over.
-    await t.pump(const Duration(milliseconds: 1300));
-    await t.pump();
-    expect(t.binding.hasScheduledFrame, isFalse);
-  });
-
-  testWidgets('a tap on the badge jumps to the end', (t) async {
-    await t.pumpWidget(_app(sheet()));
-    await t.pump(const Duration(milliseconds: 100));
-    await t.tapAt(t.getCenter(find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.painter is StreakBadgePainter)));
-    await t.pump(const Duration(milliseconds: 20));
-    await t.pump();
-    expect((_painter(t).progress, _painter(t).lit), (1, 1));
+    expect(find.text('Done').hitTestable(), findsOneWidget);
   });
 
   testWidgets('with reduced motion it opens finished', (t) async {
     await t.pumpWidget(_app(sheet(), still: true));
-    expect((_painter(t).progress, _painter(t).lit), (1, 1));
+    expect(find.text('Fire'), findsOneWidget);
     expect(find.text('Done').hitTestable(), findsOneWidget);
     await t.pump(const Duration(milliseconds: 20));
     expect(t.binding.hasScheduledFrame, isFalse);
