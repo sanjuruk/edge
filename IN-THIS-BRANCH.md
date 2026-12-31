@@ -1,6 +1,6 @@
 # What is in this branch
 
-This branch holds the whole redesign: 57 pull requests, in the order they are merged. Each number links to the pull request, with its pictures and tests. Each one is in here up to its newest commit.
+This branch holds the whole redesign: 57 pull requests, in the order they are merged. Each number links to the pull request, with its pictures and tests. Each one is in here up to its newest commit, apart from newer OpenStrap/edge code that a PR merged in.
 
 ## Wave 1: bug fixes (18)
 
@@ -17,7 +17,7 @@ This branch holds the whole redesign: 57 pull requests, in the order they are me
 11. Android: status bar icons keep their color after reopening ([PR 114](https://github.com/sanjuruk/edge/pull/114), [issue 113](https://github.com/sanjuruk/edge/issues/113))
 12. iPhone: no black screen between the launch screen and the app ([PR 116](https://github.com/sanjuruk/edge/pull/116), [issue 115](https://github.com/sanjuruk/edge/issues/115))
 13. iPhone: Reduce Motion stills the app ([PR 118](https://github.com/sanjuruk/edge/pull/118), [issue 117](https://github.com/sanjuruk/edge/issues/117))
-14. VoiceOver: switches are no longer announced as dimmed ([PR 120](https://github.com/sanjuruk/edge/pull/120), [issue 119](https://github.com/sanjuruk/edge/issues/119))
+14. VoiceOver: switches and checkboxes are no longer announced as dimmed ([PR 120](https://github.com/sanjuruk/edge/pull/120), [issue 119](https://github.com/sanjuruk/edge/issues/119))
 15. Coach: say in plain words what failed, and try once more ([PR 122](https://github.com/sanjuruk/edge/pull/122), [issue 121](https://github.com/sanjuruk/edge/issues/121))
 16. Coach: always end with an answer ([PR 124](https://github.com/sanjuruk/edge/pull/124), [issue 123](https://github.com/sanjuruk/edge/issues/123))
 17. Coach: know what time the question was asked ([PR 126](https://github.com/sanjuruk/edge/pull/126), [issue 125](https://github.com/sanjuruk/edge/issues/125))
@@ -83,6 +83,7 @@ This branch holds the whole redesign: 57 pull requests, in the order they are me
 
 **December 31, 2026**
 
+- VoiceOver: checkboxes are no longer read as "dimmed": today's doses and habits, a bodyweight set, export choices and habit days (PR 120)
 - Recovery: after a short night the note says "Not enough overnight readings" instead of "No overnight readings" (PR 101)
 - Recovery page: it still opens if the resting heart rate can't be read (PR 102)
 - Recovery page: a night under three hours counts as worn, so the hint to wear the band stays away (PR 102)
