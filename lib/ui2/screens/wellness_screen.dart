@@ -1921,6 +1921,7 @@ class _HabitCell extends StatelessWidget {
     );
     return Semantics(
       checked: done,
+      enabled: true, // iOS dims a checkbox that leaves this out
       child: Pressable(semanticLabel: semanticLabel, onTap: onTap, child: cell),
     );
   }
