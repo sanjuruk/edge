@@ -3100,8 +3100,8 @@ class TabHeader extends StatelessWidget {
   /// [line] in fewer words, longest first.
   final List<String> shorts;
 
-  /// One quiet line under [line], and what stands at the end of it. Large text
-  /// gives each a line of its own.
+  /// One quiet line under [line], and what stands at the end of [line], under
+  /// the [actions]. Large text gives each a line of its own.
   final Widget? status, end;
 
   /// False keeps the place of [status] and [end] without showing them: they
@@ -3164,6 +3164,18 @@ class TabHeader extends StatelessWidget {
             maintainSize: true,
             child: child);
     final status = shown(this.status), end = shown(this.end);
+    final greeting = LayoutBuilder(
+      builder: (c, box) => _held(
+        c,
+        F.head,
+        Text(
+            [line, ...shorts].firstWhere(
+                (text) => textFits(c, text, said, box.maxWidth),
+                orElse: () => shorts.lastOrNull ?? line),
+            maxLines: 1,
+            style: said),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(S.x1, S.x4, 0, S.x3),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -3181,24 +3193,16 @@ class TabHeader extends StatelessWidget {
             actions,
           ]),
         const SizedBox(height: 2),
-        LayoutBuilder(
-          builder: (c, box) => _held(
-            c,
-            F.head,
-            Text(
-                [line, ...shorts].firstWhere(
-                    (text) => textFits(c, text, said, box.maxWidth),
-                    orElse: () => shorts.lastOrNull ?? line),
-                maxLines: 1,
-                style: said),
-          ),
-        ),
-        if (status != null || end != null) const SizedBox(height: 2),
-        if (big) ...[?status, ?end] else if (status != null || end != null)
+        if (big || end == null)
+          greeting
+        else
           Row(children: [
-            Expanded(child: status ?? const SizedBox.shrink()),
-            if (end != null) ...[const SizedBox(width: S.x3), end],
+            Expanded(child: greeting),
+            const SizedBox(width: S.x3),
+            end,
           ]),
+        if (status != null) ...[const SizedBox(height: 2), status],
+        if (big && end != null) ...[const SizedBox(height: S.x1), end],
       ]),
     );
   }
