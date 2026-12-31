@@ -227,6 +227,7 @@
   "devicesName": "Nombre",
   "devicesConnectToRename": "Conéctate a la banda para cambiarlo",
   "devicesBattery": "Batería",
+  "devicesBandBattery": "Batería de la banda {pct}%",
   "devicesBatteryNotReported": "No informada desde la última conexión",
   "devicesBatteryPack": "Batería externa",
   "devicesBatteryUnderAnHourLeft": "queda menos de una hora",

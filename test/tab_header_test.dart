@@ -122,9 +122,9 @@ void main() {
 
     final today = await height(true);
     expect(find.semantics.byLabel('Synced through 8:12'), findsOne);
-    // The battery stands under the profile, at the end of the same line.
+    // The battery stands under the profile, at the end of the greeting.
     expect(t.getCenter(find.text('82%')).dy,
-        t.getCenter(find.text('Synced through 8:12')).dy);
+        moreOrLessEquals(t.getCenter(find.text('Hello')).dy, epsilon: 1));
     expect(t.getTopRight(find.text('82%')).dx, 358);
     expect(await height(false), today);
     expect(find.semantics.byLabel('Synced through 8:12'), findsNothing);

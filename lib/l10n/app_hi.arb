@@ -225,6 +225,7 @@
   "devicesName": "नाम",
   "devicesConnectToRename": "इसे बदलने के लिए बैंड से जुड़ें",
   "devicesBattery": "बैटरी",
+  "devicesBandBattery": "बैंड की बैटरी {pct}%",
   "devicesBatteryNotReported": "पिछले कनेक्शन के बाद से रिपोर्ट नहीं की गई",
   "devicesBatteryPack": "बैटरी पैक",
   "devicesBatteryUnderAnHourLeft": "एक घंटे से कम बचा",

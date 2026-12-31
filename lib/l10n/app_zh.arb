@@ -225,6 +225,7 @@
   "devicesName": "名称",
   "devicesConnectToRename": "连接腕带以更改",
   "devicesBattery": "电量",
+  "devicesBandBattery": "腕带电量 {pct}%",
   "devicesBatteryNotReported": "自上次连接以来未报告",
   "devicesBatteryPack": "外接电池",
   "devicesBatteryUnderAnHourLeft": "剩余不到一小时",
