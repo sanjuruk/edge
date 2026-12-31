@@ -3383,7 +3383,7 @@
   "supplementSweepHighest": "{count} 天来最高",
   "supplementSweepLowest": "{count} 天来最低",
   "supplementSweepFinding": "{value}：{direction}（通常为 {range}）",
-  "supplementSweepPair": "{first} 和 {second}：同一天都超出了你的常规范围。值得留意，但这并不是两者之间经过测量的关系",
+  "supplementSweepPair": "{first} 和 {second}：同一天都不同寻常，但两者未必有因果关系。",
   "supplementProteinShort": "蛋",
   "supplementCarbsShort": "碳",
   "supplementFatShort": "脂",
