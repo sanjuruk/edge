@@ -44,6 +44,7 @@ import '../../ecg/ecg_waveform_buffer.dart';
 import '../../data/journal_fields.dart';
 import '../../data/med_store.dart';
 import '../../data/nutrition_store.dart';
+import '../../ai/insights.dart';
 import '../../ai/nightly_sweep.dart' show SweepFinding;
 import '../../compute/findings.dart';
 import '../../models/metric.dart';
@@ -52,6 +53,7 @@ import '../../models/activity_suggestion.dart';
 import '../screens/detected_activities.dart';
 import '../screens/log_sheet.dart' show LogSheet;
 import '../screens/against_usual.dart';
+import '../screens/insights_card.dart';
 import '../screens/band_battery.dart';
 import '../screens/day_calendar.dart';
 import '../guides/help_entry.dart';
@@ -1093,13 +1095,15 @@ Map<String, Widget> extraCases() => {
         MetricRow('Steps', '6,842'),
         MetricRow('Active energy', '486', unit: 'kcal'),
       ]),
+      'against_usual': const AgainstUsualCard(_vitals),
+      'insight_rows': const InsightRows([
+        Insight(InsightKind.restingHrUp, 6, 3, InsightAdvice.easyToday),
+        Insight(InsightKind.sleepLate, 68, 4, InsightAdvice.bed),
+      ], bedtime: 1365),
       'ask_chip': AskChip('How has my sleep been this week?', onTap: () {}),
       'info_button': const InfoButton(
           'Stages', 'Each stage is a range, narrower the better we saw it.'),
-      'against_usual': const AgainstUsualCard(_vitals),
       'usual_summary': const UsualSummary(_vitals),
-      'screen_title': const ScreenTitle('Sleep and recovery',
-          trailing: Pill('Estimated', C.yellow)),
       'tab_header': TabHeader('Today',
           line: 'Good morning, Alex',
           onTap: () {},
@@ -1108,6 +1112,8 @@ Map<String, Widget> extraCases() => {
           status: Builder(
               builder: (c) => Text('Synced through 8:12',
                   style: F.cap.copyWith(color: P.of(c).ink3)))),
+      'screen_title': const ScreenTitle('Sleep and recovery',
+          trailing: Pill('Estimated', C.yellow)),
       // Static on purpose: the gallery shows the control, and its position is
       // a fixture like every other value here.
       'scrubber': Builder(builder: (c) {

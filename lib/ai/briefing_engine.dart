@@ -32,6 +32,7 @@ import '../ui2/screens/home_screen.dart' as ring show readinessBand;
 import 'ai_prefs.dart';
 import 'briefing.dart';
 import 'briefing_reasons.dart';
+import 'insights.dart' show DayValues;
 import 'nightly_sweep.dart';
 
 /// Where a briefing's request went, as stored on the [Briefing]: Apple's
@@ -373,39 +374,14 @@ Future<List<SweepSeries>> collectSweepSeries(
   for (final e in kSweepMetrics.entries) {
     if (!scores && isScoreKey(e.key)) continue;
     if (only != null && !only.contains(e.key)) continue;
-    final data = await (chart ?? repo.getChart)(e.key);
-    final points = data['points'];
-    if (points is! List) continue;
-    var cutoff = 0;
-    final breaks = data['algo_breaks'];
-    if (breaks is List) {
-      for (final b in breaks) {
-        final t = b is Map ? _num(b['t'])?.toInt() : null;
-        if (t == null || t <= cutoff) continue;
-        // Only breaks up to the day being read. A past day swept against a
-        // LATER bump had a cutoff after its whole history: 0 days, always.
-        final day =
-            todayLabel(DateTime.fromMillisecondsSinceEpoch(t * 1000));
-        if (day.compareTo(today) <= 0) cutoff = t;
-      }
-    }
-    final importedDates = data['imported_dates'];
-    final imported =
-        importedDates is List ? importedDates.toSet() : const <dynamic>{};
-    final todayImported = imported.contains(today);
-    double? todayValue;
+
     final history = <double>[];
-    for (final p in points) {
-      if (p is! Map) continue;
-      final t = _num(p['t'])?.toInt();
-      final v = _num(p['v'])?.toDouble();
-      if (t == null || v == null || !v.isFinite) continue;
-      final day = todayLabel(DateTime.fromMillisecondsSinceEpoch(t * 1000));
+    double? todayValue;
+    for (final (:day, :v)
+        in _comparableDays(await (chart ?? repo.getChart)(e.key), today)) {
       if (day == today) {
         todayValue = v;
-      } else if (day.compareTo(today) < 0 &&
-          t >= cutoff &&
-          imported.contains(day) == todayImported) {
+      } else {
         history.add(v);
       }
     }
@@ -420,6 +396,76 @@ Future<List<SweepSeries>> collectSweepSeries(
       history: history,
       partial: m.cumulative && inProgress,
     ));
+  }
+  return out;
+}
+
+/// A chart's days up to [today], cut at the last algo break before it. [today]
+/// itself is kept whatever the cut.
+List<({String day, double v})> _comparableDays(
+    Map<String, dynamic> chart, String today) {
+  final points = chart['points'];
+  if (points is! List) return const [];
+  String dayOf(int t) =>
+      todayLabel(DateTime.fromMillisecondsSinceEpoch(t * 1000));
+  var cutoff = 0;
+  final breaks = chart['algo_breaks'];
+  if (breaks is List) {
+    for (final b in breaks) {
+      final t = b is Map ? _num(b['t'])?.toInt() : null;
+      if (t == null || t <= cutoff) continue;
+      // Only breaks up to the day being read. A past day swept against a
+      // LATER bump had a cutoff after its whole history: 0 days, always.
+      if (dayOf(t).compareTo(today) <= 0) cutoff = t;
+    }
+  }
+  // Imported days are another vendor's numbers: read each day only against its
+  // own kind.
+  final importedDates = chart['imported_dates'];
+  final imported =
+      importedDates is List ? importedDates.toSet() : const <dynamic>{};
+  final todayImported = imported.contains(today);
+  final out = <({String day, double v})>[];
+  for (final p in points) {
+    if (p is! Map) continue;
+    final t = _num(p['t'])?.toInt();
+    final v = _num(p['v'])?.toDouble();
+    if (t == null || v == null || !v.isFinite) continue;
+    final day = dayOf(t);
+    if (day == today || 
+        (day.compareTo(today) < 0 &&
+            t >= cutoff &&
+            imported.contains(day) == todayImported)) {
+      out.add((day: day, v: v));
+    }
+  }
+  return out;
+}
+
+/// The stored days `findInsights` reads, by series key. A series that cannot
+/// be read is left out: Today still opens, with less to say.
+Future<Map<String, DayValues>> collectInsightDays(
+    LocalRepository repo, String today) async {
+  const keys = {
+    'rhr': 'resting_hr',
+    'rmssd': 'hrv',
+    'resp_rate': 'resp_rate',
+    'tst_min': 'sleep',
+    'sleep_onset_sec': 'sleep_onset_sec',
+    'strain': 'strain',
+    'steps': 'steps',
+  };
+  final out = <String, DayValues>{};
+  for (final MapEntry(:key, value: chart) in keys.entries) {
+    try {
+      out[key] = {
+        for (final (:day, :v)
+            in _comparableDays(await repo.getChart(chart), today))
+          day: v,
+      };
+    } catch (e) {
+      debugPrint('[insights] $key skipped: $e');
+    }
   }
   return out;
 }
