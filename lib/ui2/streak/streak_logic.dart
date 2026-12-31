@@ -39,27 +39,6 @@ class NextTier {
   const NextTier(this.tier, this.need, this.left, this.fraction);
 }
 
-/// How warm the next locked tier's ember is, 0..0.85. Cold when far away, and
-/// the last two workouts add a step (a coal about to catch). Uses the progress
-/// toward the award's own count, not the bar's fraction.
-double lockWarmth(int workouts, int need) {
-  final left = need - workouts;
-  if (left <= 0) return 0.85;
-  final p = workouts / need;
-  final w = 0.5 * p * p + (left == 1 ? 0.38 : (left == 2 ? 0.2 : 0));
-  return w > 0.85 ? 0.85 : w;
-}
-
-/// The reduce-motion version of [lockWarmth]: fixed steps, nothing animates.
-double lockWarmthStep(double warmth) {
-  if (warmth <= 0) return 0;
-  if (warmth < 0.12) return 0.08;
-  if (warmth < 0.3) return 0.2;
-  if (warmth < 0.5) return 0.38;
-  if (warmth < 0.7) return 0.6;
-  return 0.82;
-}
-
 /// Heat-map level for a day's workout minutes: 0 empty, 1 is 1-19 minutes,
 /// 2 is 20-39, 3 is 40-59, 4 is 60 or more. Fixed, not relative to the user.
 int heatLevelOf(int minutes) {

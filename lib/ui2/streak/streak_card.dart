@@ -8,7 +8,7 @@
 // rounded card with a shadow exports with transparent corners.
 //
 // Look: a frosted-glass panel over a blurred motion backdrop, the award first
-// (emblem, name, workouts), then the next award, then two counts.
+// (badge, name, workouts), then the next award, then two counts.
 //
 // Safe zones (Meta's Stories guidance, see the spec): 250 px top, 340 px
 // bottom and 64 px at the sides of the 1080 x 1920 canvas stay empty. The
@@ -29,8 +29,8 @@ import '../../l10n/app_localizations.dart';
 import '../activity/poster.dart' show PosterFormat, kPosterW;
 import '../activity/share.dart' show shareOrigin;
 import '../theme.dart';
-import 'award_hero.dart';
 import 'award_tier.dart';
+import 'streak_badge.dart';
 import 'streak_logic.dart';
 import 'streak_strings.dart';
 
@@ -290,11 +290,10 @@ class _Content extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AwardHero(
-                  tier: tier,
-                  size: 300 * _px,
-                  mode: AwardMode.frozen,
-                  forceDark: true,
+                CustomPaint(
+                  size: const Size.square(300 * _px),
+                  painter: StreakBadgePainter(tier, const P(true),
+                      look: BadgeLook.earned, progress: 1),
                 ),
                 SizedBox(height: 22 * _px),
                 _txt(awardTierName(l, tier), 46, FontWeight.w700,

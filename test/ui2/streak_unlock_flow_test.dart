@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/ui2/streak/award_tier.dart';
+import 'package:openstrap_edge/ui2/streak/streak_badge.dart';
 import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
 import 'package:openstrap_edge/ui2/streak/streak_unlock.dart';
 import 'package:openstrap_edge/ui2/streak/streak_unlock_gate.dart';
@@ -99,5 +100,22 @@ void main() {
     final position = t.state<ScrollableState>(find.byType(Scrollable).first).position;
     expect(position.maxScrollExtent, 0);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the number has the color of its badge', (t) async {
+    for (final tier in AwardTier.values) {
+      await t.pumpWidget(_app(StreakUnlockSheet(
+        key: ValueKey(tier),
+        tier: tier,
+        workouts: 8,
+        next: null,
+        onShare: () {},
+        onDone: () {},
+      )));
+      await t.pump(const Duration(seconds: 6));
+      expect(t.widget<Text>(find.text('8').last).style!.color,
+          const P(false).on(awardColor(tier)),
+          reason: tier.name);
+    }
   });
 }

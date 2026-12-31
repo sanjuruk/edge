@@ -1,15 +1,14 @@
 // streak_unlock_sheet.dart: the moment a new award is earned.
 //
-// The content of the unlock sheet (the lead wires the modal route and the
-// "shown once" gate; this widget has no Navigator calls). It plays the shared
-// choreography on one clock (real ms, 3685 in total; Thunder's own clock is
-// 2670): the unlit art, the tier's first action, build, signature moment,
-// settle, the shield drawing on, the name of the award, the number rolling from
-// n-1 to n (only the changed digits), "workouts", the next award, then Done and,
-// 60 ms later, a soft Share. The art keeps looping after that.
+// The content of the unlock sheet (streak_unlock.dart wires the modal route and
+// the "shown once" gate; this widget has no Navigator calls). It plays once on
+// one clock: the ring closes, the outlined shape fills with its color and
+// swells, a light and a ring of the same color spread behind it, the number
+// rolls from n-1 to n (only the changed digits), "workouts", the next award,
+// then Done and a soft Share.
 //
-// Tap on the animation jumps to the end. Reduce motion shows the final state at
-// once and never starts a ticker. Haptics are plain HapticFeedback, per tier.
+// Tap on the badge jumps to the end. Reduce motion shows the final state at once
+// and never starts a ticker. Haptics are plain HapticFeedback.
 
 import 'dart:math' as math;
 
@@ -21,19 +20,38 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../grammar.dart';
 import '../theme.dart';
-import 'award/award_art.dart';
-import 'award/award_core.dart';
-import 'award/award_registry.dart';
-import 'award_hero.dart';
 import 'award_tier.dart';
+import 'streak_badge.dart';
 import 'streak_logic.dart';
 import 'streak_strings.dart';
 
-/// Where the unlock stands when the user taps to skip (real ms: past the
-/// settle, the last idle key and the longest lag, so the cyclic loop is running).
-const double _kSkipTo = 5200;
-
 const double _authoredW = 338;
+
+/// Where the badge is on the clock, in ms: the ring closed, the shape lit.
+const double _closed = 900, _lit = 1300;
+
+/// The whole celebration, in ms.
+const double _total = 2300;
+
+double _unit(double x) => x.clamp(0.0, 1.0);
+
+/// 0 before [a], 1 after [b].
+double _seg(double t, double a, double b) => _unit((t - a) / (b - a));
+double _ease(double x) => 1 - math.pow(1 - x, 3).toDouble();
+double _smooth(double x) => x * x * (3 - 2 * x);
+
+/// What the sheet reads around the badge: number, label, next, buttons.
+class _Ui {
+  final double t;
+  const _Ui(this.t);
+  double get name => _smooth(_seg(t, _closed + 100, _lit));
+  double get roll => _ease(_seg(t, 1250, 1530));
+  double get label => _smooth(_seg(t, 1450, 1730));
+  double get shift => -8 * _smooth(_seg(t, 1570, 2110));
+  double get next => _smooth(_seg(t, 1750, 1980));
+  double get b1 => _ease(_seg(t, 2040, 2240));
+  double get b2 => _ease(_seg(t, 2100, 2300));
+}
 
 class StreakUnlockSheet extends StatefulWidget {
   final AwardTier tier;
@@ -60,98 +78,53 @@ class StreakUnlockSheet extends StatefulWidget {
 
 class _StreakUnlockSheetState extends State<StreakUnlockSheet>
     with SingleTickerProviderStateMixin {
-  late final AwardArt _art = awardArtOf(widget.tier);
-  late final double _total = _art.track.unlockMs;
   late final Ticker _ticker = createTicker(_tick);
+  late final ValueNotifier<double> _clock = ValueNotifier(0);
+  double _skipped = 0, _el = 0;
+  int _felt = 0;
 
-  /// Art clock: every frame while the unlock runs, 30 fps afterwards.
-  final ValueNotifier<double> _clock = ValueNotifier(0);
-
-  /// UI clock, clamped to the end so the widgets stop rebuilding once settled.
-  late final ValueNotifier<double> _ui = ValueNotifier(0);
-  double _base = 0, _el = 0, _last = -1000;
-  final Set<int> _fired = {};
-  bool _started = false;
-
-  List<(double, Future<void> Function())> get _haptics => switch (widget.tier) {
-    AwardTier.spark => [
-      (535, HapticFeedback.lightImpact),
-      (1615, HapticFeedback.mediumImpact),
-    ],
-    AwardTier.fire => [
-      (535, HapticFeedback.lightImpact),
-      (1615, HapticFeedback.mediumImpact),
-      (2215, HapticFeedback.selectionClick),
-    ],
-    AwardTier.thunder => [
-      (600, HapticFeedback.heavyImpact),
-      (720, HapticFeedback.lightImpact),
-    ],
-    AwardTier.comet => [
-      (535, HapticFeedback.lightImpact),
-      (1615, HapticFeedback.mediumImpact),
-    ],
-    AwardTier.phoenix => [(1615, HapticFeedback.mediumImpact)],
-  };
+  /// The ring closing, then the award lighting up.
+  static const _haptics = [
+    (_closed, HapticFeedback.lightImpact),
+    (_closed + 120, HapticFeedback.mediumImpact),
+  ];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!Motion.enabled(context)) {
       if (_ticker.isActive) _ticker.stop();
-      _ui.value = _total;
-    } else if (!_started || !_ticker.isActive) {
-      // Motion came back after a reduce-motion stop part-way: join the idle
-      // loop where a skip would, so the art catches up with the settled UI.
-      if (_started) _base = _kSkipTo;
-      _started = true;
+      _clock.value = _total;
+    } else if (!_ticker.isActive && _clock.value < _total) {
       _ticker.start();
     }
   }
 
   void _tick(Duration e) {
     _el = e.inMicroseconds / 1000;
-    final ms = _base + _el, hs = _haptics;
-    for (var i = 0; i < hs.length; i++) {
-      if (ms >= hs[i].$1 && _fired.add(i) && ms - hs[i].$1 < 250) hs[i].$2();
+    final ms = _el + _skipped;
+    while (_felt < _haptics.length && ms >= _haptics[_felt].$1) {
+      // Not felt when it was skipped over.
+      if (ms - _haptics[_felt].$1 < 250) _haptics[_felt].$2();
+      _felt++;
     }
-    _ui.value = math.min(ms, _total);
-    if (ms < _total || ms - _last >= Motion.awardFrame.inMilliseconds) {
-      _last = ms;
-      _clock.value = ms;
-    }
+    _clock.value = math.min(ms, _total);
+    if (ms >= _total) _ticker.stop();
   }
 
-  void _skip() {
-    if (!_ticker.isActive || _base + _el >= _total) return;
-    _base = _kSkipTo - _el;
-  }
+  void _skip() => _skipped = _total - _el;
 
   @override
   void dispose() {
     _ticker.dispose();
     _clock.dispose();
-    _ui.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c), l = AppLocalizations.of(c);
-    final reduce = !Motion.enabled(c), w = widget;
-    final need = w.tier.need;
-    final art = CustomPaint(
-      painter: AwardPainter(
-        art: _art,
-        light: !p.dark,
-        kind: AwardKind.unlock,
-        warmth: lockWarmth(need - 1, need),
-        reduce: reduce,
-        stage: true,
-        sheetLight: true,
-        clock: reduce ? null : _clock,
-      ),
-    );
+    final w = widget;
     // Sheet inset S.x5 on the sides and bottom (the top is the art's own headroom).
     return Padding(
       padding: const EdgeInsets.fromLTRB(S.x5, 0, S.x5, S.x5),
@@ -162,13 +135,11 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
       primary: false,
       child: LayoutBuilder(
       builder: (c, box) {
-        final aw = math.min(box.maxWidth, _authoredW),
-            ah = aw * 377 / _authoredW,
-            overlap = aw * 82 / _authoredW;
+        final badge = math.min(box.maxWidth, _authoredW) * .5;
         return ValueListenableBuilder<double>(
-          valueListenable: _ui,
+          valueListenable: _clock,
           builder: (c, t, _) {
-            final ui = reduce ? kAwardUiAll : awardUi(_art.track.clock(t));
+            final ui = _Ui(t);
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -177,24 +148,28 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                   label: awardHeldA11y(l, w.tier, w.workouts),
                   child: ExcludeSemantics(
                     child: Pressable(
-                      onTap: _ticker.isActive && t < _total ? _skip : null,
+                      onTap: t < _total ? _skip : null,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Align(
-                            alignment: Alignment.topCenter,
-                            heightFactor: (ah - overlap) / ah,
-                            child: SizedBox(width: aw, height: ah, child: art),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                                top: S.x16, bottom: S.x5),
+                            child: _Badge(w.tier, badge, t),
                           ),
                           Opacity(
-                            opacity: ui.label,
-                            child: Text(
-                              awardTierName(l, w.tier),
-                              style: F.t2.copyWith(color: p.ink),
-                              textAlign: TextAlign.center,
+                            opacity: ui.name,
+                            child: Transform.translate(
+                              offset: Offset(0, ui.shift),
+                              child: Text(
+                                awardTierName(l, w.tier),
+                                style: F.t2.copyWith(color: p.ink),
+                                textAlign: TextAlign.center,
+                              ),
                             ),
                           ),
                           _NumberGroup(
+                            tier: w.tier,
                             workouts: w.workouts,
                             ui: ui,
                             p: p,
@@ -209,7 +184,7 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                   Padding(
                     padding: const EdgeInsets.only(top: S.x3),
                     child: Opacity(
-                      opacity: ui.strip,
+                      opacity: ui.next,
                       child: Text(
                         l?.awardsNextAt(
                               awardTierName(l, AwardTier.values[w.next!.tier]),
@@ -255,6 +230,67 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
   }
 }
 
+/// The badge at [t]: its ring closes, then the shape lights up over a light of
+/// its own color.
+class _Badge extends StatelessWidget {
+  final AwardTier tier;
+  final double size, t;
+  const _Badge(this.tier, this.size, this.t);
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final lit = _smooth(_seg(t, _closed, _lit));
+    final spread = _ease(_seg(t, _closed, 2000));
+    final color = p.mark(awardColor(tier));
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned.fill(
+          child: Transform.scale(
+            scale: 1 + .9 * _ease(lit),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [
+                  color.withValues(alpha: (p.dark ? .34 : .26) * lit),
+                  color.withValues(alpha: 0),
+                ]),
+              ),
+            ),
+          ),
+        ),
+        if (spread > 0 && spread < 1)
+          Positioned.fill(
+            child: Transform.scale(
+              scale: 1 + .45 * spread,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: color.withValues(alpha: .6 * (1 - spread)),
+                      width: 2),
+                ),
+              ),
+            ),
+          ),
+        Positioned.fill(
+          child: CustomPaint(
+            painter: StreakBadgePainter(
+              tier,
+              p,
+              look: BadgeLook.next,
+              progress: _smooth(_seg(t, 100, _closed)),
+              lit: lit,
+              pop: 1 + .22 * math.sin(math.pi * _seg(t, _closed, 1500)),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
 /// Fades and rises 10 px as [a] goes 0 to 1; not tappable until it is mostly there.
 class _Rise extends StatelessWidget {
   final double a;
@@ -272,14 +308,16 @@ class _Rise extends StatelessWidget {
 }
 
 /// The number: only the digits that change roll (the old one drops out, the
-/// new one drops in), dim to gold; "workouts" rises under it; the group
-/// lifts 8 px once it has settled.
+/// new one drops in), dim to the badge's color; "workouts" rises under it; the
+/// group lifts 8 px once it has settled.
 class _NumberGroup extends StatelessWidget {
+  final AwardTier tier;
   final int workouts;
-  final AwardUi ui;
+  final _Ui ui;
   final P p;
   final String label;
   const _NumberGroup({
+    required this.tier,
     required this.workouts,
     required this.ui,
     required this.p,
@@ -290,8 +328,8 @@ class _NumberGroup extends StatelessWidget {
   Widget build(BuildContext c) {
     final nw = '$workouts', od = '${workouts - 1}'.padLeft(nw.length);
     final dim = p.dark ? Award.numDimDk : Award.numDimLt,
-        gold = p.dark ? Award.numGoldDk : p.on(C.orange);
-    final col = Color.lerp(dim, gold, ui.num)!;
+        lit = p.on(awardColor(tier));
+    final col = Color.lerp(dim, lit, ui.roll)!;
     final style = F.n48.copyWith(color: col);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,

@@ -1,14 +1,12 @@
-// streak_gallery_award.dart: gallery cases for the five tier painters.
+// streak_gallery_award.dart: gallery cases for the five workout awards.
 //
-// The lead merges [awardGalleryCases] into the component gallery. One case per
-// tier and theme: locked (far, next at warmth .3 and .8, 64 pt), idle and
-// frozen at 64 pt, idle at 120 pt. Nothing here reads a database or Provider.
+// One case per award and theme: locked, next and earned. Nothing here reads a database or Provider.
 
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
-import 'award_hero.dart';
 import 'award_tier.dart';
+import 'streak_badge.dart';
 
 Map<String, Widget> awardGalleryCases() => {
   for (final t in AwardTier.values)
@@ -23,41 +21,14 @@ Widget _case(AwardTier t, bool dark) => Theme(
       color: P.of(c).card,
       padding: const EdgeInsets.all(S.x2),
       child: Wrap(
-        spacing: S.x2,
-        runSpacing: S.x2,
+        spacing: S.x3,
+        runSpacing: S.x3,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          AwardHero(
-            tier: t,
-            size: 64,
-            mode: AwardMode.locked,
-            semanticLabel: '${t.name}, locked',
-          ),
-          AwardHero(
-            tier: t,
-            size: 64,
-            mode: AwardMode.locked,
-            next: true,
-            warmth: .3,
-            semanticLabel: '${t.name}, next',
-          ),
-          AwardHero(
-            tier: t,
-            size: 64,
-            mode: AwardMode.locked,
-            next: true,
-            warmth: .8,
-            semanticLabel: '${t.name}, next, warm',
-          ),
-          AwardHero(tier: t, size: 64, semanticLabel: t.name),
-          AwardHero(
-            tier: t,
-            size: 64,
-            mode: AwardMode.frozen,
-            forceDark: dark,
-            semanticLabel: '${t.name}, frozen',
-          ),
-          AwardHero(tier: t, size: 120, semanticLabel: t.name),
+          StreakBadge(t, size: 60, look: BadgeLook.locked),
+          StreakBadge(t, size: 60, look: BadgeLook.next, progress: .6),
+          StreakBadge(t, size: 60),
+          StreakBadge(t, size: 30, progress: .4),
         ],
       ),
     ),
