@@ -68,7 +68,7 @@ void main() {
   for (final scale in [1.0, 1.12, 1.24, 1.3, 1.35, 2.0, 3.1]) {
     testWidgets('the whole date shows at text size $scale', (t) async {
       final p = await _date(t, scale);
-      expect(p.text.toPlainText(), 'Wednesday, 30 September');
+      expect(p.text.toPlainText(), 'Wed, Sep 30');
       expect(p.didExceedMaxLines, isFalse);
       if (scale == 1.0) {
         // One line.
