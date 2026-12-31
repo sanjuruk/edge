@@ -772,7 +772,7 @@ class _DataScreenState extends State<DataScreen> {
         child: Semantics(
             checked: on, inMutuallyExclusiveGroup: radio, child: row));
 
-    Widget scopeRow(ExportScope s, IconData icon, Color color, String title,
+    Widget scopeRow(ExportScope s, IconData icon, String title,
             String sub) =>
         choice(
             _scope == s,
@@ -789,7 +789,7 @@ class _DataScreenState extends State<DataScreen> {
                           }
                         })));
 
-    Widget formatRow(ExportFormat f, IconData icon, Color color, String title,
+    Widget formatRow(ExportFormat f, IconData icon, String title,
         String sub) {
       final ok = exportFormatSupported(_scope, f);
       final row = SetRow(icon, title,
@@ -823,7 +823,6 @@ class _DataScreenState extends State<DataScreen> {
         scopeRow(
             ExportScope.full,
             LucideIcons.database,
-            C.blue,
             l?.dataExportScopeFull ?? 'Full database',
             // As a spreadsheet it is neither one file nor a backup: no
             // settings, no minute heart rate, one sheet per table.
@@ -831,26 +830,22 @@ class _DataScreenState extends State<DataScreen> {
                 ? (l?.dataExportScopeFullCsvSub ??
                     'Every data sheet, to open in a spreadsheet. Not a backup: '
                         'settings and minute-by-minute heart rate are left out')
-                : (l?.dataExportScopeFullSub ??
-                    'All your data and settings in one file, to move to a new '
-                        'phone or reinstall. Passwords, pairing keys, app lock, '
-                        'coach chats and a few other settings stay here')),
+                : (l?.dataExportScopeFullSub ?? 'Your data and settings, for a new phone')),
         scopeRow(
             ExportScope.metrics,
             LucideIcons.chartLine,
-            C.green,
             l?.dataExportScopeMetrics ?? 'Specific metrics',
             l?.dataExportScopeMetricsSub ?? 'Pick which ones below'),
         scopeRow(
             ExportScope.settings,
             LucideIcons.slidersHorizontal,
-            C.orange,
             l?.dataExportScopeSettings ?? 'Settings',
-            l?.dataExportScopeSettingsSub ??
-                'Your preferences, to set up a new phone. Passwords, '
-                    'pairing keys, app lock and a few other settings stay on '
-                    'this one'),
+            l?.dataExportScopeSettingsSub ?? 'Your preferences only'),
       ]),
+      const SizedBox(height: S.x2),
+      Text(
+          l?.dataExportLeftOut ?? 'Passwords, pairing keys, app lock, coach chats and a few settings stay on this phone.',
+          style: F.cap.copyWith(color: P.of(c).ink3)),
       if (_scope == ExportScope.metrics) ...[
         const SizedBox(height: S.x5),
         settingsGroup(c, l?.dataExportMetricsGroup ?? 'Metrics', [
@@ -863,26 +858,18 @@ class _DataScreenState extends State<DataScreen> {
         formatRow(
             ExportFormat.db,
             LucideIcons.database,
-            C.blue,
             l?.dataExportFormatDb ?? 'Database (.db)',
-            l?.dataExportFormatDbSub ??
-                'One file you can import back. Not locked: anyone who has it can read it'),
+            l?.dataExportFormatDbSub ?? 'Not locked. Anyone with the file can read it'),
         formatRow(
             ExportFormat.csv,
             LucideIcons.fileSpreadsheet,
-            C.green,
             l?.dataExportFormatCsv ?? 'Spreadsheet (CSV)',
-            l?.dataExportFormatCsvSub ??
-                'Opens in Excel or Sheets. Settings, journal, lab, nutrition, '
-                    'breathing and cycle sheets can be imported back'),
+            l?.dataExportFormatCsvSub ?? 'Opens in Excel or Sheets'),
         formatRow(
             ExportFormat.encrypted,
             LucideIcons.lock,
-            C.purple,
             l?.dataExportFormatEncrypted ?? 'Encrypted',
-            l?.dataExportFormatEncryptedSub ??
-                'The .db locked with a passphrase. Forget the passphrase '
-                    'and no one can open the file'),
+            l?.dataExportFormatEncryptedSub ?? 'Locked with a passphrase. If you forget it, the file can’t be opened'),
       ]),
       if (_format == ExportFormat.csv && _scope != ExportScope.settings) ...[
         const SizedBox(height: S.x5),
@@ -1012,7 +999,7 @@ class _DataScreenState extends State<DataScreen> {
               ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
+                padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10)),
                 children: [
                   // Home shows this too, on the launch it happened. It belongs
                   // here as well because this is the screen someone opens when

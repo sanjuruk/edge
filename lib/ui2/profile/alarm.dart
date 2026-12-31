@@ -33,7 +33,7 @@ import '../../l10n/app_localizations.dart';
 import '../../state/alarm_schedule.dart';
 import '../../state/app_state.dart';
 import '../../state/clock_format.dart' show formatClock, use24HourClock;
-import '../screens/home_screen.dart' show go, weekdayShortName;
+import '../screens/home_screen.dart' show go, hm, weekdayShortName;
 import '../screens/metric_detail.dart' show detailLinkRow;
 import '../skeleton/shown.dart' show Fast;
 import '../ui2.dart';
@@ -440,9 +440,11 @@ class AlarmScreenView extends StatelessWidget {
                           style: F.n48.copyWith(color: p.ink),
                         ),
                         Text(
-                          armedLabel != null
-                              ? '${_whichDay(c, at, n)} · $armedLabel'
-                              : _whichDay(c, at, n),
+                          [
+                            _whichDay(c, at, n),
+                            ?_timeLeft(c, at, n),
+                            ?armedLabel,
+                          ].join(' · '),
                           style: F.cap.copyWith(color: p.ink2),
                         ),
                         const SizedBox(height: S.x3),
@@ -477,7 +479,9 @@ class AlarmScreenView extends StatelessWidget {
                           'It is not in your list any more. It can still buzz unless the band gets your change before then.',
                       icon: LucideIcons.triangleAlert,
                     ),
-                  ] else if (_stateDetail(c, state) case final detail?) ...[
+                  // Confirmed is good news and the pill already says it.
+                  ] else if (state != AlarmArmState.confirmed)
+                    if (_stateDetail(c, state) case final detail?) ...[
                     const SizedBox(height: S.x3),
                     StatusCard(
                       _stateHeadline(c, state),
@@ -487,7 +491,10 @@ class AlarmScreenView extends StatelessWidget {
                   ],
                   const SizedBox(height: S.x4),
                 ],
-                if (!connected) ...[
+                // An unconfirmed alarm already says to set it again while
+                // connected, so it does not need this one under it.
+                if (!connected &&
+                    (at == null || state != AlarmArmState.unknown)) ...[
                   StatusCard(
                     l?.alarmNotConnectedTitle ?? 'The band is not connected',
                     l?.alarmNotConnectedOfflineBody ??
@@ -700,6 +707,14 @@ class AlarmScreenView extends StatelessWidget {
     return l?.alarmInDays(days) ?? 'In $days days';
   }
 
+  /// "in 8h 35m": how much of the night is left. Only inside a day of the
+  /// alarm; further out the day itself says it.
+  static String? _timeLeft(BuildContext c, DateTime at, DateTime now) {
+    final left = at.difference(now).inMinutes;
+    if (left <= 0 || left >= 24 * 60) return null;
+    return AppLocalizations.of(c)?.alarmInTime(hm(left)) ?? 'in ${hm(left)}';
+  }
+
   /// Human-readable summary of an alarm's schedule: "Every day", "Weekdays",
   /// "Weekends", "Mon, Wed, Fri", or "One-time · Wed, Dec 24".
   static String _scheduleSummary(
@@ -709,7 +724,7 @@ class AlarmScreenView extends StatelessWidget {
   ) {
     final l = AppLocalizations.of(c);
     if (alarm.isRecurring) {
-      return _daysSummary(c, alarm.weekdays, qualifyCustom: true);
+      return _daysSummary(c, alarm.weekdays);
     }
     final oneTime = l?.alarmTypeOneTime ?? 'One-time';
     final day = parseLocalDateLabel(alarm.onceDate);
@@ -723,8 +738,7 @@ class AlarmScreenView extends StatelessWidget {
     return oneTime;
   }
 
-  static String _daysSummary(BuildContext c, List<int> days,
-      {bool qualifyCustom = false}) {
+  static String _daysSummary(BuildContext c, List<int> days) {
     final l = AppLocalizations.of(c);
     final set = days.toSet();
     if (set.length == 7) return l?.wellnessEveryDay ?? 'Every day';
@@ -735,9 +749,7 @@ class AlarmScreenView extends StatelessWidget {
       return l?.wellnessWeekends ?? 'Weekends';
     }
     final sorted = set.toList()..sort();
-    final joined = [for (final d in sorted) weekdayShortName(d, l)].join(', ');
-    if (!qualifyCustom) return joined;
-    return '${l?.alarmTypeRecurring ?? 'Recurring'} · $joined';
+    return [for (final d in sorted) weekdayShortName(d, l)].join(', ');
   }
 
   static String _shortDate(BuildContext c, DateTime d) =>

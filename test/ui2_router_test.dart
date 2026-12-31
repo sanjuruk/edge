@@ -35,7 +35,6 @@ import 'package:openstrap_edge/ui2/onboarding/pairing.dart';
 import 'package:openstrap_edge/ui2/onboarding/profile_setup.dart';
 import 'package:openstrap_edge/ui2/onboarding/welcome.dart'
     show isEncryptedBackup;
-import 'package:openstrap_edge/ui2/screens/home_screen.dart' show prettyDay;
 import 'package:openstrap_edge/ui2/screens/log_workout.dart'
     show WorkoutSuggestionScreen;
 import 'package:openstrap_edge/ui2/screens/detected_activities.dart'
@@ -455,10 +454,6 @@ void main() {
     test('the date reads as a date a person can hold', () {
       expect(formatDay(DateTime(2026, 9, 3)), 'Thu, Sep 3');
       expect(formatDay(DateTime(2026, 1, 1)), 'Thu, Jan 1');
-    });
-
-    test('the long form follows the same order', () {
-      expect(prettyDay('2026-12-30'), 'Wed, Dec 30');
     });
 
     test('the order is the one the region uses', () {

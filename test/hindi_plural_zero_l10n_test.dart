@@ -14,7 +14,7 @@ void main() {
 
   test('zero counts read as zero in hindi', () {
     final l = AppLocalizationsHi();
-    expect(l.profileSourcesCount(0), '0 स्रोत');
+    expect(l.profileSourcesCount(0), 'अभी कोई नहीं');
     expect(l.dataDaysReanalyzed(0), startsWith('0 '));
     expect(l.bandStatusReconnectPausedReason(0), contains('0 बार'));
   });

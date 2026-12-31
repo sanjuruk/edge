@@ -116,10 +116,10 @@ void main() {
 
   test('generated Russian plurals use one, few and many', () {
     final l = AppLocalizationsRu();
-    expect(l.profileSourcesCount(1), '1 источник');
-    expect(l.profileSourcesCount(2), '2 источника');
-    expect(l.profileSourcesCount(5), '5 источников');
-    expect(l.profileSourcesCount(21), '21 источник');
+    expect(l.profileSourcesCount(1), '1 устройство');
+    expect(l.profileSourcesCount(2), '2 устройства');
+    expect(l.profileSourcesCount(5), '5 устройств');
+    expect(l.profileSourcesCount(21), '21 устройство');
     expect(l.welcomeWorkoutsCount(22), '22 тренировки');
     expect(l.welcomeWorkoutsCount(25), '25 тренировок');
   });

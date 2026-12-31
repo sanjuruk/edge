@@ -18,6 +18,8 @@ import 'package:flutter_test/flutter_test.dart';
 final _sameOnPurpose = <String>{
   for (final code in ['de', 'es', 'fr', 'hi', 'ru', 'th', 'zh'])
     '$code:logFoodPillOpenFoodFacts', // a product name
+  for (final code in ['de', 'es', 'fr', 'hi', 'it', 'pt', 'ru', 'th', 'zh'])
+    '$code:coachAppleTitle', // a product name
   // Placeholder-only patterns: no words of their own.
   for (final code in ['de', 'es', 'fr', 'hi', 'ru'])
     '$code:metricDetailSlotWithValue',

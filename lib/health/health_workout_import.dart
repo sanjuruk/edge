@@ -280,7 +280,8 @@ String importedWorkoutTitle(Object? kind) {
   // and a cast that throws here would take a whole history screen down over a
   // column that was the wrong type.
   final raw = kind is String ? kind.trim() : '';
-  if (raw.isEmpty) return 'Workout';
+  // OTHER is the store's own way of not naming the type.
+  if (raw.isEmpty || raw.toUpperCase() == 'OTHER') return 'Workout';
   return raw
       .split('_')
       .where((w) => w.isNotEmpty)

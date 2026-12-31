@@ -442,8 +442,11 @@ class _ConnectedAppsState extends State<ConnectedApps> {
                 if (health != null)
                   settingsGroup(c, AppLocalizations.of(c)?.healthTitle ?? 'Health', [
                     SetRow(LucideIcons.heartPulse, health.$1,
-                        sub: healthStoreSub(
-                            c, health.$2, health.$3, health.$1, health.$4),
+                        // Off says it once, on the right.
+                        sub: health.$2
+                            ? healthStoreSub(
+                                c, true, health.$3, health.$1, health.$4)
+                            : '',
                         value: health.$2 ? on : off,
                         onTap: () => goto(c, const HealthStoreScreen())),
                   ]),
@@ -466,13 +469,13 @@ class _ConnectedAppsState extends State<ConnectedApps> {
                 ]),
                 settingsGroup(c, l?.connectedAppsCoachContext ?? 'Coach context', [
                   SetRow(LucideIcons.cloudSun, l?.connectedAppsWeather ?? 'Weather and air',
-                      sub: '${l?.connectedAppsWeatherSub ?? 'Lets the coach check weather, air quality and pollen, adds a heat or air note to outdoor workouts, and compares your nights after bad-air days in Health.'} $kWeatherAttribution',
-                      value: _weather ? on : off,
+                      sub: '${l?.connectedAppsWeatherSub ?? 'For the coach, outdoor workouts and your nights.'} $kWeatherAttribution',
+                      toggle: _weather,
                       chevron: false,
                       onTap: _tapWeather),
                   SetRow(LucideIcons.calendar, l?.connectedAppsCalendar ?? 'Calendar',
                       sub: l?.connectedAppsCalendarSub ?? 'Lets the coach read your calendar and add events you approve',
-                      value: _calendar ? on : off,
+                      toggle: _calendar,
                       chevron: false,
                       onTap: _tapCalendar),
                 ]),

@@ -9,6 +9,7 @@ import 'package:openstrap_edge/data/day_label.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/models/metric.dart';
 import 'package:openstrap_edge/state/app_state.dart';
+import 'package:openstrap_edge/ui2/profile/profile.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
@@ -112,5 +113,25 @@ void main() {
     expect(
         t.getTopLeft(find.text('ms')).dx - t.getTopRight(find.text('51')).dx,
         S.x1);
+  });
+
+  testWidgets('the letter in the profile circle stays inside it', (t) async {
+    final app = AppState.forTesting();
+    addTearDown(app.dispose);
+    app.user = {'name': 'Alex'};
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(3)),
+        child: ChangeNotifierProvider<AppState>.value(
+          value: app,
+          child: const Center(child: AvatarCircle(size: 40)),
+        ),
+      ),
+    ));
+    final circle = t.getRect(find.byType(AvatarCircle));
+    final letter = t.getRect(find.text('A'));
+    expect(letter.height, lessThan(circle.height));
+    expect((letter.center - circle.center).distance, lessThan(1));
   });
 }
