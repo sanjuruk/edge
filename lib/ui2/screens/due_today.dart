@@ -134,6 +134,7 @@ class _DueTodayState extends State<DueToday> {
       for (final (i, d) in _items.take(shown).indexed)
         Semantics(
           checked: d.done,
+          enabled: true, // iOS dims a checkbox that leaves this out
           child: Pressable(
             onTap: () => _tick(i),
             semanticLabel: switch (d.slot) {

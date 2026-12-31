@@ -1628,6 +1628,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
       MergeSemantics(
         child: Semantics(
           checked: on,
+          enabled: onTap != null,
           inMutuallyExclusiveGroup: true,
           child: SetRow(icon, title,
               sub: sub,
