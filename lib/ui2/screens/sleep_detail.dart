@@ -1685,6 +1685,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         LayoutBuilder(builder: (c, box) {
           final nameW = _laneNameWidth(c, box.maxWidth, stages, totals);
+          final plotW = box.maxWidth - nameW - S.x2;
+          final mid = t0 != null && t1 != null && t1 > t0
+              ? clockOfTs(t0 + (t1 - t0) ~/ 2)
+              : null;
           return ChartFrame(
             section: SleepSection.night,
             title: l?.sleepDetailThroughTheNight ?? 'Through the night',
@@ -1695,9 +1699,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             xInsets: EdgeInsets.only(left: nameW + S.x2),
             xLabels: [
               clockOfTs(t0),
-              // No room for a third time beside the names in large text.
-              if (t0 != null && t1 != null && t1 > t0 && !bigText(c))
-                clockOfTs(t0 + (t1 - t0) ~/ 2),
+              // The middle time gives way where three do not fit: large text,
+              // or "10:30 PM" on a narrow phone.
+              if (mid != null &&
+                  !bigText(c) &&
+                  _widest(c, [clockOfTs(t0), mid, clockOfTs(t1)], F.over) <=
+                      plotW / 3)
+                mid,
               clockOfTs(t1),
             ],
             child: _labelledHypnogram(
@@ -2163,23 +2171,33 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           List<SleepStage?> stages, Map<SleepStage, String> totals) =>
       totals[s] != null || stages.contains(s) ? s.label(l) : '';
 
+  /// The width of the widest of [ts] on one line, at the reader's text size.
+  static double _widest(BuildContext c, Iterable<String> ts, TextStyle st) {
+    var w = 0.0;
+    for (final t in ts) {
+      final tp = TextPainter(
+          text: TextSpan(text: t, style: st),
+          textScaler: MediaQuery.textScalerOf(c),
+          textDirection: Directionality.of(c),
+          maxLines: 1,
+      )
+        ..layout();
+      w = math.max(w, tp.width);
+      tp.dispose();
+    }
+    return w.ceilToDouble();
+  }
+
   /// The width of the stage names beside the bars of a chart [w] wide.
   static double _laneNameWidth(BuildContext c, double w,
       List<SleepStage?> stages, Map<SleepStage, String> totals) {
     final l = AppLocalizations.of(c);
-    var widest = 0.0;
-    for (final s in SleepStage.values) {
-      final tp = TextPainter(
-        text: TextSpan(
-            text: _laneName(l, s, stages, totals), style: _laneNameStyle),
-        textScaler: MediaQuery.textScalerOf(c),
-        textDirection: Directionality.of(c),
-        maxLines: 1,
-      )..layout();
-      widest = math.max(widest, tp.width);
-      tp.dispose();
-    }
-    return math.min(widest.ceilToDouble(), w * _nameShare);
+    return math.min(
+        _widest(
+            c,
+            [for (final s in SleepStage.values) _laneName(l, s, stages, totals)],
+            _laneNameStyle),
+        w * _nameShare);
   }
 
   /// What each stage came to, as the stage list prints it: a device's own
