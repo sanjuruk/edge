@@ -79,6 +79,7 @@ This branch holds the whole redesign: 57 pull requests, in the order they are me
 - Year review: the longest bar has one color, and a distance never breaks between the number and "km"
 
 ## Updates, newest first
+
 **December 31, 2026**
 
 - Vitals widget on Android: the line that was cut through the middle is gone at the normal size; taller sizes keep it (PR 178)
