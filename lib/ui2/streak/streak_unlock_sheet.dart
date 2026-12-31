@@ -176,6 +176,7 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                             ),
                           ),
                           _NumberGroup(
+                            tier: w.tier,
                             days: w.days,
                             ui: ui,
                             p: p,
@@ -321,14 +322,16 @@ class _Rise extends StatelessWidget {
 }
 
 /// The number: only the digits that change roll (the old one drops out, the
-/// new one drops in), dim to gold; "day streak" rises under it; the group
+/// new one drops in), dim to the badge's color; "day streak" rises under it; the group
 /// lifts 8 px once it has settled.
 class _NumberGroup extends StatelessWidget {
+  final AwardTier tier;
   final int days;
   final _Ui ui;
   final P p;
   final String label;
   const _NumberGroup({
+    required this.tier,
     required this.days,
     required this.ui,
     required this.p,
@@ -339,8 +342,8 @@ class _NumberGroup extends StatelessWidget {
   Widget build(BuildContext c) {
     final nw = '$days', od = '${days - 1}'.padLeft(nw.length);
     final dim = p.dark ? Award.numDimDk : Award.numDimLt,
-        gold = p.dark ? Award.numGoldDk : p.on(C.orange);
-    final col = Color.lerp(dim, gold, ui.roll)!;
+        lit = p.on(awardColor(tier));
+    final col = Color.lerp(dim, lit, ui.roll)!;
     final style = F.n48.copyWith(color: col);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
