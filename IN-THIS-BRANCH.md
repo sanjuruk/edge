@@ -83,6 +83,11 @@ This branch holds the whole redesign: 57 pull requests, in the order they are me
 
 **December 31, 2026**
 
+- Recovery: after a short night the note says "Not enough overnight readings" instead of "No overnight readings" (PR 101)
+- Recovery page: it still opens if the resting heart rate can't be read (PR 102)
+- Recovery page: a night under three hours counts as worn, so the hint to wear the band stays away (PR 102)
+- Day control: the date wraps wherever it does not fit, also at medium text sizes on narrow screens (PR 105)
+- Sleep: the middle time under the chart is left out where three do not fit (PR 108)
 - Today: the band's battery stands under the profile picture, with its number inside, like on the iPhone (PR 175)
 - Today: a screen reader now says "Band battery", so it is not taken for the phone's (PR 175)
 - Awards: PRs 174 and 186 have the emblems from OpenStrap/edge again; this branch keeps the ring badges
