@@ -56,6 +56,9 @@ struct WatchMetrics {
   /// Last night against your average time asleep (`ring_sleep_tile_frac`),
   /// the Vitals only sleep ring; negative until there is an average.
   var sleepAvgFrac: Double = -1
+  /// What to say once the snapshot's day is over (`next_*`, WidgetService.push).
+  var nextWhy: String = ""
+  var nextRecovery: String = ""
 
   static let empty = WatchMetrics(
     hasData: false, readiness: -1, tier: -1, band: "", strain: -1, sleepMin: -1,
@@ -85,7 +88,34 @@ struct WatchMetrics {
       recoveryFrac: d.object(forKey: "ring_recovery_frac") as? Double ?? -1,
       overnightWhy: d.string(forKey: "overnight_why") ?? "",
       vitalsOnly: d.object(forKey: "vitals_only") as? Bool ?? false,
-      sleepAvgFrac: d.object(forKey: "ring_sleep_tile_frac") as? Double ?? -1)
+      sleepAvgFrac: d.object(forKey: "ring_sleep_tile_frac") as? Double ?? -1,
+      nextWhy: d.string(forKey: "next_why") ?? "",
+      nextRecovery: d.string(forKey: "next_recovery") ?? "")
+  }
+
+  /// The snapshot as today sees it: past local midnight its night, its strain
+  /// and its advice are yesterday's, and none of them is shown.
+  var today: WatchMetrics {
+    guard updatedAt > 0,
+          !Calendar.current.isDateInToday(Date(timeIntervalSince1970: Double(updatedAt)))
+    else { return self }
+    var out = self
+    out.readiness = -1
+    out.tier = -1
+    out.band = ""
+    out.strain = -1
+    out.sleepMin = -1
+    out.sleepAvgFrac = -1
+    out.hrv = -1
+    out.rhr = -1
+    out.coachLine = ""
+    out.recoveryState = 2
+    out.recoveryValue = nextRecovery
+    out.recoverySub = ""
+    out.recoveryWhy = nextWhy
+    out.recoveryFrac = -1
+    out.overnightWhy = nextWhy
+    return out
   }
 
   /// No final score yet, but the phone has progress to show: baseline nights
@@ -114,13 +144,7 @@ struct WatchMetrics {
   // "" = no measurement. The score the phone calls READINESS out of 100 is not
   // a percentage and is not called Recovery — one number, one name, one unit.
 
-  /// Strain is a per-day total: -1 once the day it was pushed on is over.
-  private var todayStrain: Double {
-    guard updatedAt > 0 else { return strain }
-    let at = Date(timeIntervalSince1970: Double(updatedAt))
-    return Calendar.current.isDateInToday(at) ? strain : -1
-  }
-  var strainText: String { todayStrain >= 0 ? String(format: "%.1f", todayStrain) : "" }
+  var strainText: String { strain >= 0 ? String(format: "%.1f", strain) : "" }
   var hrvText: String { hrv >= 0 ? "\(hrv)" : "" }
   var rhrText: String { rhr >= 0 ? "\(rhr)" : "" }
   /// "45m" / "7h 05m" — the phone's `hm()` (lib/ui2/screens/home_screen.dart).
@@ -134,7 +158,7 @@ struct WatchMetrics {
   var readinessFraction: Double { readiness >= 0 ? Double(readiness) / 100.0 : -1 }
   /// Strain ring fraction 0–1. 0–21 is the headline scale `strainScore` maps
   /// TRIMP onto (analytics/lib/src/onehz/clinical/load_trimp.dart:104-122).
-  var strainFraction: Double { todayStrain >= 0 ? min(todayStrain / 21.0, 1) : -1 }
+  var strainFraction: Double { strain >= 0 ? min(strain / 21.0, 1) : -1 }
   /// Sleep-vs-need fraction 0–1.
   var sleepFraction: Double {
     guard sleepMin >= 0, needMin > 0 else { return -1 }

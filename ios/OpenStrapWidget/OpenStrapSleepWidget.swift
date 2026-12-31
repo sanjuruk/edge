@@ -29,12 +29,14 @@ struct SleepProvider: TimelineProvider {
   func placeholder(in context: Context) -> SleepEntry { .placeholder }
 
   func getSnapshot(in context: Context, completion: @escaping (SleepEntry) -> Void) {
-    completion(context.isPreview ? .placeholder : SleepEntry(date: Date(), snap: SW.read()))
+    let now = Date()
+    completion(context.isPreview
+               ? .placeholder : SleepEntry(date: now, snap: SW.dated(SW.read(), at: now)))
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<SleepEntry>) -> Void) {
     let snap = SW.read()
-    completion(SW.timeline(snap, Date()) { SleepEntry(date: $0, snap: snap) })
+    completion(SW.timeline(snap, Date()) { SleepEntry(date: $0, snap: SW.dated(snap, at: $0)) })
   }
 }
 

@@ -98,7 +98,7 @@ struct Palette {
 
 struct WatchGlanceView: View {
   @EnvironmentObject var store: WatchStore
-  private var m: WatchMetrics { store.metrics }
+  private var m: WatchMetrics { store.metrics.today }
   private var p: Palette { m.themeDark ? .dark : .light }
 
   var body: some View {

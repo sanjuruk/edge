@@ -152,14 +152,15 @@ enum SW {
   struct Snapshot {
     let hasData: Bool
     let updatedAt: Int          // epoch sec of the last push, 0 = unknown
-    let tier: Int               // -1 not scored · 0 rest · 1 easy · 2 steady · 3 good
-    let recovery: RingData
-    var strain: RingData        // blanked by [dated] once its day is over
-    let sleep: RingData
-    let hrv, hrvBaseline, rhr, efficiency: Int  // -1 = none
+    var tier: Int               // -1 not scored · 0 rest · 1 easy · 2 steady · 3 good
+    // Blanked by [dated] once their day is over, down to [overnightWhy].
+    var recovery: RingData
+    var strain: RingData
+    var sleep: RingData
+    var hrv, hrvBaseline, rhr, efficiency: Int  // -1 = none
     /// Why the overnight figures are missing, when they are held over from a
     /// night that is not today's. "" when they are today's own.
-    let overnightWhy: String
+    var overnightWhy: String
     /// The band's battery, the last sync, the target, steps and the alarm.
     var more = More()
 
@@ -219,15 +220,37 @@ enum SW {
     return date.timeIntervalSince1970 - Double(s.updatedAt) < staleAfter
   }
 
-  /// [s] as drawn at [date]. Strain is a per-day total, so it gets none of the
-  /// 26 h grace: past local midnight yesterday's is left blank.
+  /// Is [date] past the local day [s] was written on?
+  private static func over(_ s: Snapshot, _ date: Date) -> Bool {
+    s.updatedAt > 0 && !Calendar.current.isDate(
+      Date(timeIntervalSince1970: Double(s.updatedAt)), inSameDayAs: date)
+  }
+
+  /// A ring once its day is over: what the app says before a new night has
+  /// arrived (`next_*`, WidgetService.push). One that Vitals only hides stays
+  /// without a word.
+  private static func gone(_ value: String, why: Bool = true) -> RingData {
+    let d = UserDefaults(suiteName: appGroup)
+    return RingData(state: 2, value: value, sub: "",
+                    why: why && !value.isEmpty ? d?.string(forKey: "next_why") ?? "" : "", frac: -1)
+  }
+
+  /// [s] as drawn at [date]. Past local midnight its night, its strain and its
+  /// advice are yesterday's. One written by an app too old to publish the
+  /// `next_*` words has no ring left, and reads as no data.
   static func dated(_ s: Snapshot, at date: Date) -> Snapshot {
-    guard s.updatedAt > 0,
-          !Calendar.current.isDate(Date(timeIntervalSince1970: Double(s.updatedAt)),
-                                   inSameDayAs: date)
-    else { return s }
+    guard over(s, date) else { return s }
+    let d = UserDefaults(suiteName: appGroup)
     var out = s
-    out.strain = RingData(state: 2, value: "", sub: "", why: "", frac: -1)
+    out.tier = -1
+    out.recovery = gone(d?.string(forKey: "next_recovery") ?? "")
+    out.strain = gone(d?.string(forKey: "next_strain") ?? "", why: false)
+    out.sleep = gone(d?.string(forKey: "next_sleep") ?? "")
+    out.hrv = -1
+    out.hrvBaseline = -1
+    out.rhr = -1
+    out.efficiency = -1
+    out.overnightWhy = d?.string(forKey: "next_why") ?? ""
     // The target and the steps are that day's too.
     out.more.aim = -1
     out.more.aimLabel = ""
@@ -236,6 +259,15 @@ enum SW {
     out.more.stepsSub = ""
     out.more.stepsFrac = -1
     return out
+  }
+
+  /// The Vitals widget's readings beside [s], as drawn at [date].
+  static func dated(_ v: Vitals, _ s: Snapshot, at date: Date) -> Vitals {
+    guard over(s, date) else { return v }
+    let none = gone(notMeasured)
+    return Vitals(rhr: none, hrv: none, rhrGauge: .plain, hrvGauge: .plain, rhrZ: 0, hrvZ: 0,
+                  rhrDashes: 0, hrvDashes: 0, sleepArcs: [], sleepTileSub: "",
+                  sleepTileFrac: -1, sleepTileDashes: 0)
   }
 
   /// The instant [s] stops being today's answer, or nil if it already is not.
@@ -253,7 +285,7 @@ enum SW {
   ) -> Timeline<E> {
     var dates = [now]
     if let deadline = stalenessDeadline(s, after: now) { dates.append(deadline) }
-    // Local midnight, where the day's strain ends.
+    // Local midnight, where the day's numbers end.
     if let midnight = Calendar.current.date(
       byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: now)) {
       dates.append(midnight)

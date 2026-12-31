@@ -269,6 +269,10 @@ class WidgetService {
     'synced_at',
     'synced_today',
     'synced_dated',
+    'next_why',
+    'next_recovery',
+    'next_strain',
+    'next_sleep',
     ..._wordKeys,
     // 'updated_at' deliberately absent: write-time metadata. Any genuinely
     // new data moves at least one fingerprinted value.
@@ -612,6 +616,13 @@ class WidgetService {
             : syncedAt.millisecondsSinceEpoch ~/ 1000,
         'synced_today': synced(clock),
         'synced_dated': synced(dated),
+        // What the rings say once this day is over and no new night has been
+        // published: the native side cannot translate, and past midnight these
+        // numbers are yesterday's. The words Home uses until the night arrives.
+        'next_why': tr(_nothingYet),
+        'next_recovery': vitalsOnly ? '' : tr('Not scored'),
+        'next_strain': vitalsOnly ? '' : tr('No strain'),
+        'next_sleep': tr('No sleep'),
         for (final (i, w) in _words(l).indexed) _wordKeys[i]: w,
       };
 
@@ -1130,8 +1141,10 @@ class WidgetService {
     if (s == null || !s.showingPriorOvernight) return null;
     return s.overnightBuilding
         ? 'Last night is still being worked out.'
-        : 'Nothing from last night has reached the app yet.';
+        : _nothingYet;
   }
+
+  static const _nothingYet = 'Nothing from last night has reached the app yet.';
 
   /// The absent half of a ring: CALIBRATING when the note says the gate is a
   /// baseline still filling — the one absence that is progress and can honestly

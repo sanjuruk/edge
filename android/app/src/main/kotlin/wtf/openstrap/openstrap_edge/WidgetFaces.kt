@@ -3,6 +3,7 @@ package wtf.openstrap.openstrap_edge
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.util.SizeF
@@ -133,7 +134,7 @@ private fun dp(context: Context, sp: Float) =
 
 /** [size], or smaller where the longest word of [text] is wider than [widthDp];
  *  with [whole], where the text is. Under 8 the text is cut instead. */
-private fun RemoteViews.fit(context: Context, id: Int, text: String, sp: Float, widthDp: Int, whole: Boolean = false) {
+internal fun RemoteViews.fit(context: Context, id: Int, text: String, sp: Float, widthDp: Int, whole: Boolean = false) {
     val parts = if (whole) listOf(text) else text.split(' ')
     val max = dp(context, sp)
     val fits = parts.minOf { StrapWidgets.fitted(it, max, widthDp.toFloat()) }
@@ -396,8 +397,9 @@ abstract class FaceWidgetProvider : HomeWidgetProvider() {
         context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle,
     ) = render(context, appWidgetManager, appWidgetId, HomeWidgetPlugin.getData(context))
 
-    private fun render(context: Context, manager: AppWidgetManager, id: Int, prefs: SharedPreferences) {
+    private fun render(context: Context, manager: AppWidgetManager, id: Int, data: SharedPreferences) {
         val w = StrapWidgets
+        val prefs = w.today(data)
         val side = w.side(manager, id)
         fun draw(dark: Boolean) = StrapWidgets.Themed(prefs, dark).let {
             if (!needsNight || w.fresh(it)) faces(context, it, side) else w.noData(context, w.pal(it), side)
@@ -429,11 +431,20 @@ abstract class FaceWidgetProvider : HomeWidgetProvider() {
 class DetailWidgetProvider : FaceWidgetProvider() {
     override fun faces(context: Context, prefs: SharedPreferences, side: Float?) =
         if (vitalsOnly(prefs)) vitalsFaces(context, prefs, side)
+        // With no number to put beside them, the rings have the card.
+        else if (bare(prefs)) OpenStrapWidgetProvider().let {
+            listOf(SizeF(250f, 40f) to it.build(context, prefs, OpenStrapWidgetProvider.Face.STRIP),
+                SizeF(250f, 96f) to it.build(context, prefs, OpenStrapWidgetProvider.Face.WIDE)) +
+                StrapWidgets.growing(context, 320f, 145f, 172f) { it.build(context, prefs, OpenStrapWidgetProvider.Face.TALL) }
+        }
         // Too low for two lines under the rings, it is the rings.
         else listOf(SizeF(250f, 40f) to OpenStrapWidgetProvider().build(context, prefs, OpenStrapWidgetProvider.Face.STRIP),
             SizeF(250f, 96f) to build(context, prefs, 42),
             SizeF(320f, 96f) to build(context, prefs, 48, row = true)) +
             StrapWidgets.growing(context, 320f, 145f, 172f) { build(context, prefs, 60) }
+
+    private fun bare(prefs: SharedPreferences) = More(prefs).steps.isEmpty() &&
+        StrapWidgets.readInt(prefs, "hrv", -1) < 0 && StrapWidgets.readInt(prefs, "rhr", -1) < 0
 
     private fun build(context: Context, prefs: SharedPreferences, ringDp: Int, row: Boolean = false): RemoteViews {
         val w = StrapWidgets
@@ -452,12 +463,8 @@ class DetailWidgetProvider : FaceWidgetProvider() {
             setTextViewText(R.id.synced, m.synced)
             setTextColor(R.id.synced, pal.inkMuted)
             line(R.id.gap_row, gap ?: "", pal.inkMuted)
-            // With nothing measured the reason has the card to itself.
-            val alone = row && m.steps.isEmpty() && m.battery == null &&
-                w.readInt(prefs, "hrv", -1) < 0 && w.readInt(prefs, "rhr", -1) < 0
-            setViewVisibility(R.id.rule, if (alone) View.GONE else View.VISIBLE)
             // The left side is as wide as its rings, whatever stands under them.
-            val wide = ((if (alone) 290 else 3 * ringDp + 14) * context.resources.displayMetrics.density).toInt()
+            val wide = ((3 * ringDp + 14) * context.resources.displayMetrics.density).toInt()
             for (id in listOf(R.id.word, R.id.synced, R.id.gap_row)) setInt(id, "setMaxWidth", wide)
             fit(context, R.id.word, Trio.RECOVERY.fact(w.ring(prefs, "recovery"), m),
                 if (ringDp > 50) 16f else 14f, 3 * ringDp + 14, whole = true)
@@ -466,37 +473,47 @@ class DetailWidgetProvider : FaceWidgetProvider() {
             size(context, R.id.sync_line, 15f)
             size(context, R.id.gap_row, 11f)
 
-            fun figure(icon: Int, res: Int, color: Int, name: String, fig: Int, value: String, unit: Int, u: String) {
-                setImageViewBitmap(icon, w.iconBitmap(context, res, color, 15))
-                setContentDescription(icon, name)
-                val said = value.ifEmpty { w.word(prefs, "not_measured", "Not measured") }
-                setTextViewText(fig, said)
-                // Two by two there is no room to say so: the place stays empty,
-                // as the battery's does.
-                val show = if (row && value.isEmpty()) View.INVISIBLE else View.VISIBLE
+            class Fig(val icon: Bitmap, val name: String, val value: String, val unit: String = "")
+
+            fun fig(res: Int, color: Int, name: String, value: String, unit: String = "") =
+                Fig(w.iconBitmap(context, res, color, 15), name, value, unit)
+
+            fun n(key: String) = w.readInt(prefs, key, -1).let { if (it >= 0) "$it" else "" }
+            // Two by two there is no room to say that one is missing: the next
+            // one takes its place.
+            val figs = listOf(
+                fig(R.drawable.ic_widget_hrv, pal.good, w.word(prefs, "hrv", "HRV"), n("hrv"), "ms"),
+                fig(R.drawable.ic_widget_heart, pal.bad, w.word(prefs, "rhr", "Resting HR"), n("rhr"), "bpm"),
+                fig(R.drawable.ic_widget_steps, pal.warn, w.word(prefs, "steps", "Steps"), m.steps),
+                // A level that is unknown or too old leaves its line empty.
+                m.battery?.let {
+                    Fig(w.batteryBitmap(context, it, if (it.low) pal.bad else pal.inkMuted), "", "${it.pct}%")
+                },
+            ).filter { !row || it != null && it.value.isNotEmpty() }
+
+            fun put(f: Fig?, icon: Int, fig: Int, unit: Int) {
+                val show = if (f == null) View.INVISIBLE else View.VISIBLE
                 setViewVisibility(icon, show)
                 setViewVisibility(fig, show)
-                setTextColor(fig, if (value.isEmpty()) pal.inkMuted else pal.ink)
-                fit(context, fig, said, if (value.isEmpty()) 11f else 15f,
-                    if (row) (if (u.isEmpty() || value.isEmpty()) 56 else 30)
-                    else if (short) (if (u.isEmpty() || value.isEmpty()) 52 else 28) else 72, whole = true)
-                line(unit, if (value.isEmpty()) "" else u, pal.inkMuted)
+                line(unit, if (f == null || f.value.isEmpty()) "" else f.unit, pal.inkMuted)
                 size(context, unit, 11f)
+                if (f == null) return
+                val none = f.value.isEmpty()
+                val said = f.value.ifEmpty { w.word(prefs, "not_measured", "Not measured") }
+                setImageViewBitmap(icon, f.icon)
+                setContentDescription(icon, f.name)
+                setTextViewText(fig, said)
+                setTextColor(fig, if (none) pal.inkMuted else pal.ink)
+                fit(context, fig, said, if (none) 11f else 15f, when {
+                    !row && !short -> 72
+                    f.unit.isEmpty() || none -> if (row) 56 else 52
+                    else -> if (row) 30 else 28
+                }, whole = true)
             }
-            fun n(key: String) = w.readInt(prefs, key, -1).let { if (it >= 0) "$it" else "" }
-            figure(R.id.icon_hrv, R.drawable.ic_widget_hrv, pal.good, w.word(prefs, "hrv", "HRV"),
-                R.id.fig_hrv, n("hrv"), R.id.unit_hrv, "ms")
-            figure(R.id.icon_rhr, R.drawable.ic_widget_heart, pal.bad, w.word(prefs, "rhr", "Resting HR"),
-                R.id.fig_rhr, n("rhr"), R.id.unit_rhr, "bpm")
-            figure(R.id.icon_steps, R.drawable.ic_widget_steps, pal.warn, w.word(prefs, "steps", "Steps"),
-                R.id.fig_steps, m.steps, R.id.unit_steps, "")
-            // A level that is unknown or too old leaves its line empty.
-            val b = m.battery
-            setViewVisibility(R.id.icon_batt, if (b == null) View.INVISIBLE else View.VISIBLE)
-            line(R.id.fig_batt, if (b == null) "" else "${b.pct}%", pal.ink)
-            size(context, R.id.fig_batt, 15f)
-            line(R.id.unit_batt, "", pal.inkMuted)
-            if (b != null) setImageViewBitmap(R.id.icon_batt, w.batteryBitmap(context, b, if (b.low) pal.bad else pal.inkMuted))
+            put(figs.getOrNull(0), R.id.icon_hrv, R.id.fig_hrv, R.id.unit_hrv)
+            put(figs.getOrNull(1), R.id.icon_rhr, R.id.fig_rhr, R.id.unit_rhr)
+            put(figs.getOrNull(2), R.id.icon_steps, R.id.fig_steps, R.id.unit_steps)
+            put(figs.getOrNull(3), R.id.icon_batt, R.id.fig_batt, R.id.unit_batt)
         }
     }
 }

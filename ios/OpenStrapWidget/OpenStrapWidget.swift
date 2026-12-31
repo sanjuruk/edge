@@ -45,7 +45,7 @@ struct OpenStrapEntry: TimelineEntry {
 
   static func now(_ snap: SW.Snapshot, at date: Date) -> OpenStrapEntry {
     OpenStrapEntry(date: date, snap: SW.dated(snap, at: date),
-                   vitals: SW.vitalsOnly ? SW.readVitals() : nil)
+                   vitals: SW.vitalsOnly ? SW.dated(SW.readVitals(), snap, at: date) : nil)
   }
 }
 
@@ -64,7 +64,9 @@ struct Provider: TimelineProvider {
     let snap = SW.read()
     let vitals = SW.vitalsOnly ? SW.readVitals() : nil
     completion(SW.timeline(snap, Date()) {
-      OpenStrapEntry(date: $0, snap: SW.dated(snap, at: $0), vitals: vitals)
+      let at = $0
+      return OpenStrapEntry(date: at, snap: SW.dated(snap, at: at),
+                            vitals: vitals.map { SW.dated($0, snap, at: at) })
     })
   }
 }
@@ -585,7 +587,14 @@ struct DetailEntryView: View {
         entry: VitalsEntry(date: entry.date, snap: entry.snap, vitals: v))
     } else {
       Group {
-        if entry.fresh { DetailView(snap: entry.snap, date: entry.date) } else { SW.NoData() }
+        if !entry.fresh {
+          SW.NoData()
+        } else if entry.snap.hrv < 0, entry.snap.rhr < 0, entry.snap.more.steps.isEmpty {
+          // With no number to put beside them, the rings have the card.
+          MediumView(snap: entry.snap)
+        } else {
+          DetailView(snap: entry.snap, date: entry.date)
+        }
       }
       .strapBackground(family)
     }

@@ -33,6 +33,9 @@ void main() {
     'readiness_tier',
     'readiness_band',
     'overnight_why',
+    // What it says once the day is over.
+    'next_why',
+    'next_recovery',
     for (final k in WidgetService.fingerprintKeyOrder)
       if (k.startsWith('ring_recovery_')) k,
   ];
@@ -50,6 +53,27 @@ void main() {
     for (final k in watchNeeds) {
       expect(metrics, contains('forKey: "$k"'),
           reason: 'WatchMetrics.load() never reads $k');
+    }
+  });
+
+  test('the watch draws the snapshot as today sees it', () {
+    final app = File('ios/OpenStrapWatch Watch App/OpenStrapWatchApp.swift')
+        .readAsStringSync();
+    expect(app, contains('{ store.metrics.today }'));
+    expect(RegExp(r'store\.metrics(?!\.today)').hasMatch(app), isFalse);
+  });
+
+  test('every iPhone widget draws the snapshot as its own moment sees it', () {
+    for (final f in ['', 'Vitals', 'Overnight', 'Sleep']) {
+      final swift =
+          File('ios/OpenStrapWidget/OpenStrap${f}Widget.swift').readAsStringSync();
+      expect(swift, contains('SW.dated('), reason: f);
+    }
+    final kit =
+        File('ios/OpenStrapWidget/StrapWidgetKit.swift').readAsStringSync();
+    for (final k in WidgetService.fingerprintKeyOrder
+        .where((k) => k.startsWith('next_'))) {
+      expect(kit, contains('"$k"'));
     }
   });
 }

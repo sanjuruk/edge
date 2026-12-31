@@ -27,6 +27,12 @@ struct VitalsEntry: TimelineEntry {
 
   var fresh: Bool { SW.fresh(snap, at: date) }
 
+  /// What was published, as today sees it on [date].
+  static func at(_ date: Date, _ snap: SW.Snapshot, _ vitals: SW.Vitals) -> VitalsEntry {
+    VitalsEntry(date: date, snap: SW.dated(snap, at: date),
+                vitals: SW.dated(vitals, snap, at: date))
+  }
+
   static let placeholder = VitalsEntry(date: Date(), snap: .placeholder, vitals: .placeholder)
 }
 
@@ -38,13 +44,13 @@ struct VitalsProvider: TimelineProvider {
   func getSnapshot(in context: Context, completion: @escaping (VitalsEntry) -> Void) {
     completion(context.isPreview
                ? .placeholder
-               : VitalsEntry(date: Date(), snap: SW.read(), vitals: SW.readVitals()))
+               : .at(Date(), SW.read(), SW.readVitals()))
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<VitalsEntry>) -> Void) {
     let snap = SW.read()
     let vitals = SW.readVitals()
-    completion(SW.timeline(snap, Date()) { VitalsEntry(date: $0, snap: snap, vitals: vitals) })
+    completion(SW.timeline(snap, Date()) { .at($0, snap, vitals) })
   }
 }
 

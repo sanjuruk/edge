@@ -246,7 +246,7 @@ extension SW {
         GeometryReader { g in
           ZStack(alignment: .leading) {
             Capsule().fill(mode == .fullColor ? p.track : Color.white.opacity(0.22))
-            if r.frac >= 0 { fill(g.size.width).widgetAccentable() }
+            if r.frac > 0 { fill(g.size.width).widgetAccentable() }
             if aim >= 0 {
               Capsule().tone(p.ink).frame(width: 2.5, height: 12)
                 .offset(x: g.size.width * min(aim, 1) - 1.25)
