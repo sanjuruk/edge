@@ -97,8 +97,8 @@ Picture race(
           p.line(x0, y, 370, y, o.ink, 1.4);
           continue;
         }
-        final c = win ? o.ink : cols[i];
         if (look != Lane.line) {
+          final c = win ? o.ink : cols[i];
           final coins = look == Lane.coins;
           // A coin is one time, unless there are more times than fit.
           final top = coins ? math.min(60.0, m) : 22.0;
@@ -121,7 +121,7 @@ Picture race(
         }
         final x = start + math.max(0, full - rh * .66) * k;
         p.line(x0, y, x, y, cols[i], rh * .66);
-        p.disc(x, y, rh * .33, c);
+        p.disc(x, y, rh * .33, cols[i]);
         if (win) {
           p.word(winner, x0 + 12, y + fs * .36, fs, W.on(cols[i]), body: true);
         }

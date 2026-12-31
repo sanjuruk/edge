@@ -87,6 +87,14 @@ void main() {
     expect(said, isNot(matches(RegExp(r'\b0 (steps|workouts|naps|h)\b'))));
   });
 
+  test('a distance never breaks between the number and its unit', () {
+    for (final person in fakePeople().values) {
+      for (final scene in tell(yearOf(person))!.scenes) {
+        expect(scene.body, isNot(matches(RegExp(r'\d km\b'))));
+      }
+    }
+  });
+
   test('the total and the last number are the same number', () {
     for (final january in [false, true]) {
       final people = fakePeople(january: january);
