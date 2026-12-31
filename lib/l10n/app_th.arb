@@ -4188,6 +4188,7 @@
   "coachFaultBusy": "ผู้ให้บริการ AI ของคุณไม่ว่าง หรือคุณใช้ถึงขีดจำกัดแล้ว รอสักครู่แล้วลองอีกครั้ง\n\n{detail}",
   "coachFaultDown": "ผู้ให้บริการ AI ของคุณมีปัญหา ลองอีกครั้งในอีกไม่กี่นาที\n\n{detail}",
   "coachFaultKey": "ผู้ให้บริการ AI ของคุณไม่ยอมรับคีย์ ตรวจสอบได้ในการตั้งค่า\n\n{detail}",
+  "coachUnread": "ตัวเลขบางส่วนอาจไม่ได้มาจากข้อมูลของคุณ",
   "coachStarterTrain": "วันนี้ฉันควรฝึกหนักไหม",
   "readinessDetailWeights": "น้ำหนัก",
   "@readinessDetailWeights": {

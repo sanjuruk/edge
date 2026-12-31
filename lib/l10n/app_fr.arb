@@ -902,6 +902,7 @@
   "coachFaultBusy": "Votre fournisseur d’IA est surchargé ou vous avez atteint sa limite. Attendez une minute et réessayez.\n\n{detail}",
   "coachFaultDown": "Votre fournisseur d’IA rencontre un problème. Réessayez dans quelques minutes.\n\n{detail}",
   "coachFaultKey": "Votre fournisseur d’IA n’a pas accepté votre clé. Vérifiez-la dans les réglages.\n\n{detail}",
+  "coachUnread": "Certains chiffres ne viennent peut-être pas de vos données.",
   "coachStarterTrain": "Est-ce que je devrais m’entraîner dur aujourd’hui ?",
   "readinessDetailWeights": "Poids",
   "readinessDetailWeightsBody": "Chacun est comparé à votre propre historique. Leur somme ne donne pas le score.",

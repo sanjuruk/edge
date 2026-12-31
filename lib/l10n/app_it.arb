@@ -941,6 +941,7 @@
   "coachFaultBusy": "Il tuo provider di IA è occupato o hai raggiunto il suo limite. Aspetta un minuto e riprova.\n\n{detail}",
   "coachFaultDown": "Il tuo provider di IA ha un problema. Riprova tra qualche minuto.\n\n{detail}",
   "coachFaultKey": "Il tuo provider di IA non ha accettato la chiave. Controllala nelle Impostazioni.\n\n{detail}",
+  "coachUnread": "Alcuni numeri potrebbero non venire dai tuoi dati.",
   "coachStarterTrain": "Oggi posso allenarmi intensamente?",
   "readinessDetailWeights": "Pesi",
   "readinessDetailWeightsBody": "Ognuno è confrontato con il tuo storico. La loro somma non dà il punteggio.",

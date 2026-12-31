@@ -936,6 +936,7 @@
   "coachFaultBusy": "Dein KI-Anbieter ist ausgelastet oder dein Limit ist erreicht. Warte eine Minute und versuche es erneut.\n\n{detail}",
   "coachFaultDown": "Dein KI-Anbieter hat gerade Probleme. Versuche es in ein paar Minuten erneut.\n\n{detail}",
   "coachFaultKey": "Dein KI-Anbieter hat deinen Schlüssel nicht akzeptiert. Prüfe ihn in den Einstellungen.\n\n{detail}",
+  "coachUnread": "Manche Zahlen hier stammen vielleicht nicht aus deinen Daten.",
   "coachStarterTrain": "Soll ich heute hart trainieren?",
   "readinessDetailWeights": "Gewichtung",
   "readinessDetailWeightsBody": "Jeder Wert wird mit deinem eigenen Verlauf verglichen. Zusammen ergeben sie nicht den Score.",
