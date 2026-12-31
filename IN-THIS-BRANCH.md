@@ -82,6 +82,7 @@ This branch holds the whole redesign: 57 pull requests, in the order they are me
 
 **December 31, 2026**
 
+- Calendar: with Increase Contrast on, its rings are flat like the rings on Today (PR 175)
 - Vitals widget on Android: the line that was cut through the middle is gone at the normal size; taller sizes keep it (PR 178)
 - Supplements: a shorter sentence when two readings are unusual on the same day (PR 177)
 - Year review: the longest bar has one color, and distances stay on one line
