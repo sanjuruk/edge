@@ -1,8 +1,8 @@
-// The streak screens: tile, sheet body, heat map, share card, home badge.
+// The award screens: line, sheet body, heat map, share card, home badge.
 //
 // Each is pumped in both themes at several text scales with fixtures that
-// cover the states (no sessions, a Spark teaser, a tier exactly reached, a
-// run with kept days, a year). Nothing may overflow, every tap target is at
+// cover the states (no workout, before the first award, an award exactly
+// reached, a week without a workout, the last award). Nothing may overflow, every tap target is at
 // least 44 pt, the heat map is one semantics node, and the share card is
 // exactly the Story canvas.
 
@@ -76,11 +76,13 @@ void main() {
   });
 
   final fixtures = <String, StreakData>{
-    'no sessions': streakFixture(run: 0, history: false),
-    '3 days': streakFixture(run: 3, doneToday: false),
-    '7 days exactly': streakFixture(run: 7),
-    '45 days with kept days': streakFixture(run: 45, missEvery: 9),
-    '400 days': streakFixture(run: 400),
+    'none': awardsFixture(0),
+    'four': awardsFixture(4, week: 1),
+    'seven': awardsFixture(7),
+    'some': awardsFixture(48),
+    'quiet week': awardsFixture(48, week: 0),
+    'many': awardsFixture(1240, week: 5),
+    'all deleted': awardsFixture(0, earned: 1),
   };
 
   Widget panel(Widget w) => Builder(
@@ -136,7 +138,7 @@ void main() {
       tester.view.physicalSize = const Size(390 * 3, 6000 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      final d = fixtures['45 days with kept days']!;
+      final d = fixtures['some']!;
       for (final scale in const [1.0, 2.0]) {
         for (final w in ['line', 'sheet body', 'card']) {
           await tester.pumpWidget(
@@ -187,13 +189,16 @@ void main() {
     Future<void> show(WidgetTester t, String fixture) => t.pumpWidget(
         _app(StreakLine(fixtures[fixture]!, onTap: () {}), Brightness.light));
 
-    testWidgets('says the streak and nothing of the next award', (t) async {
+    testWidgets('says this week, or the count so far', (t) async {
       final handle = t.ensureSemantics();
       for (final (fixture, text, said) in [
-        ('45 days with kept days', '45 day streak', '45 day streak. Fire. Done today'),
-        ('3 days', '3 day streak', '3 day streak. Today still open'),
-        ('no sessions', 'Start your first streak', 'Start your first streak'),
-        ('400 days', '400 day streak', '400 day streak. Phoenix. Done today'),
+        ('none', 'Earn your first award', 'Earn your first award'),
+        ('four', '1 workout this week', '1 workout this week'),
+        ('some', '3 workouts this week', '3 workouts this week. Fire'),
+        ('quiet week', '48 workouts', '48 workouts. Fire'),
+        // Workouts deleted: the award stays, so no "first" one.
+        ('all deleted', '0 workouts', '0 workouts. Fire'),
+        ('many', '5 workouts this week', '5 workouts this week. Phoenix'),
       ]) {
         await show(t, fixture);
         expect(find.byType(Text), findsOneWidget, reason: fixture);
@@ -204,7 +209,7 @@ void main() {
     });
 
     testWidgets('is one slim line at the usual text size', (t) async {
-      await show(t, '400 days');
+      await show(t, 'many');
       expect(t.getSize(find.byType(StreakLine)).height, lessThanOrEqualTo(56));
     });
   });
@@ -222,7 +227,7 @@ void main() {
           _app(StreakSheetBody(e.value, onShare: (_) {}), Brightness.light),
         );
         expect(
-          find.bySemanticsLabel('Share streak'),
+          find.bySemanticsLabel('Share your awards'),
           e.value.tier >= 0 ? findsOneWidget : findsNothing,
           reason: e.key,
         );
@@ -239,44 +244,37 @@ void main() {
       BuildContext? got;
       await tester.pumpWidget(
         _app(
-          StreakSheetBody(fixtures['7 days exactly']!, onShare: (c) => got = c),
+          StreakSheetBody(fixtures['seven']!, onShare: (c) => got = c),
           Brightness.light,
         ),
       );
-      await tester.tap(find.bySemanticsLabel('Share streak'));
+      await tester.tap(find.bySemanticsLabel('Share your awards'));
       expect(got, isNotNull);
     });
 
-    testWidgets('three rows, the heat map and all five tiers', (tester) async {
+    testWidgets('the workouts, this week, the next award and all five', (tester) async {
       tester.view.physicalSize = const Size(390 * 3, 3000 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      final d = fixtures['45 days with kept days']!;
-      await tester.pumpWidget(
-        _app(StreakSheetBody(d, onShare: (_) {}), Brightness.light),
-      );
-      expect(find.text('Best streak'), findsOneWidget);
-      expect(find.text('${d.best} days'), findsOneWidget);
-      expect(find.text('Active days, last 26 weeks'), findsOneWidget);
-      expect(
-        find.text('${d.activeDays} of ${d.windowDays} days'),
-        findsOneWidget,
-      );
-      expect(find.text('Tiers earned'), findsOneWidget);
-      expect(find.text('2 of 5'), findsOneWidget);
+      await tester.pumpWidget(_app(
+          StreakSheetBody(fixtures['some']!, onShare: (_) {}), Brightness.light));
+      for (final (text, n) in [
+        ('48', 1), ('workouts', 1), ('3 workouts this week', 1),
+        ('Thunder in 12 workouts', 1), ('48 of 60', 2), //
+        ('180 workouts', 1), ('365 workouts', 1),
+      ]) {
+        expect(find.text(text), findsNWidgets(n), reason: text);
+      }
       for (final t in AwardTier.values) {
         expect(find.text(awardTierName(null, t)), findsWidgets, reason: t.name);
       }
-      expect(find.text('Thunder in 15 days'), findsWidgets);
-      expect(find.text('180 days'), findsOneWidget);
-      expect(find.text('365 days'), findsOneWidget);
     });
   });
 
   group('heat map', () {
     testWidgets('is one semantics node with the day count', (tester) async {
       final handle = tester.ensureSemantics();
-      final d = fixtures['45 days with kept days']!;
+      final d = fixtures['some']!;
       await tester.pumpWidget(_app(StreakHeatMap(d), Brightness.light));
       final label =
           'Workout days, last 26 weeks, ${d.activeDays} of ${d.windowDays} days';
@@ -392,7 +390,7 @@ void main() {
             alignment: Alignment.topLeft,
             child: RepaintBoundary(
               key: cardKey,
-              child: StreakCard(fixtures['45 days with kept days']!),
+              child: StreakCard(fixtures['some']!),
             ),
           ),
           Brightness.light,
@@ -425,7 +423,7 @@ void main() {
           _app(
             Align(
               alignment: Alignment.topLeft,
-              child: StreakCard(fixtures['400 days']!),
+              child: StreakCard(fixtures['many']!),
             ),
             b,
             scale: 3,
@@ -458,7 +456,7 @@ void main() {
         _app(
           Align(
             alignment: Alignment.topLeft,
-            child: StreakCard(fixtures['45 days with kept days']!),
+            child: StreakCard(fixtures['some']!),
           ),
           Brightness.light,
         ),
@@ -485,5 +483,16 @@ void main() {
       expect(streakNumStyle(F.n48).letterSpacing, closeTo(-0.96, 1e-9));
       expect(streakNumStyle(F.n17).letterSpacing, F.n17.letterSpacing);
     });
+  });
+
+  testWidgets('the next award stays centered where its line breaks', (t) async {
+    await t.pumpWidget(_app(
+        panel(StreakSheetBody(fixtures['some']!, onShare: (_) {})),
+        Brightness.light,
+        scale: 3.1));
+    final line = t.widget<Text>(find.descendant(
+        of: find.byType(Wrap), matching: find.byType(Text)).first);
+    expect(line.data, contains('Thunder'));
+    expect(line.textAlign, TextAlign.center);
   });
 }

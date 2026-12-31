@@ -13,8 +13,8 @@ String _d(int back) {
 }
 
 StreakData _fire() => buildStreak(
-      minutesByDay: {for (var b = 0; b < 40; b++) _d(b): 30},
-      workoutsByDay: {for (var b = 0; b < 40; b++) _d(b): 1},
+      minutesByDay: {for (var b = 0; b < 32; b++) _d(b): 30},
+      workoutsByDay: {for (var b = 0; b < 32; b++) _d(b): 1},
       today: _d(0),
       weekday: 1,
     );
@@ -22,7 +22,7 @@ StreakData _fire() => buildStreak(
 void main() {
   setUp(() async {
     debugResetStreakGate();
-    SharedPreferences.setMockInitialValues({'streak.tier_shown': 0});
+    SharedPreferences.setMockInitialValues({'awards.shown': 0});
     await Prefs.ensureLoaded();
     await Prefs.reload();
   });
@@ -32,7 +32,7 @@ void main() {
     expect(tierToCelebrate(d), AwardTier.fire);
     markStreakTierShown(AwardTier.fire);
     // The stale re-read: the stored value is the old one again.
-    Prefs.setInt(Prefs.streakTierShown, 0);
+    Prefs.setInt(Prefs.awardShown, 0);
     expect(tierToCelebrate(d), isNull);
   });
 

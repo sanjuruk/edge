@@ -1,14 +1,13 @@
 // streak_unlock.dart: shows the unlock sheet once per tier.
 //
 // The gate (streak_unlock_gate.dart) decides WHETHER: a tier above the one last
-// shown, seeded silently on the first run so an old streak does not celebrate.
+// shown, seeded silently on the first run so old workouts do not celebrate.
 // This file decides WHEN and wraps the sheet in its modal route. It is called
-// after the streak loads on the Activity tab and Home, and a workout that has
+// after the workouts load on the Activity tab and Home, and a workout that has
 // just been saved reaches it through the screen's own reload.
 
 import 'package:flutter/material.dart';
 
-import '../../data/day_label.dart';
 import '../theme.dart';
 import 'streak_card.dart';
 import 'streak_logic.dart';
@@ -32,10 +31,6 @@ bool maybeShowStreakUnlock(BuildContext context, StreakData d) {
   // Marked first: a reload that lands while the sheet is open must not queue
   // a second one.
   markStreakTierShown(t);
-  final levels = [
-    for (var k = 13; k >= 0; k--)
-      heatLevelOf(d.minutes[dayLabelBefore(d.today, k)] ?? 0),
-  ];
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -49,9 +44,8 @@ bool maybeShowStreakUnlock(BuildContext context, StreakData d) {
       top: false,
       child: StreakUnlockSheet(
         tier: t,
-        days: d.days,
+        workouts: d.total,
         next: d.next,
-        levels: levels,
         onShare: () => shareStreakCard(s, d),
         onDone: () => Navigator.of(s).pop(),
       ),

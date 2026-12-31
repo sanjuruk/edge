@@ -1,4 +1,4 @@
-// streak_card.dart: the Instagram Story share card for the activity streak.
+// streak_card.dart: the Instagram Story share card for the workout awards.
 //
 // Same construction as activity/poster.dart: authored 300 pt wide (kPosterW),
 // ratio 16/9 (PosterFormat.story), text scaler off, every string in a
@@ -7,8 +7,8 @@
 // 1920 Stories want), and it has square corners and no shadow, because a
 // rounded card with a shadow exports with transparent corners.
 //
-// Look: a frosted-glass panel over a blurred motion backdrop, the streak first
-// (shield, tier, number), then the next tier, then three stats.
+// Look: a frosted-glass panel over a blurred motion backdrop, the award first
+// (emblem, name, workouts), then the next award, then two counts.
 //
 // Safe zones (Meta's Stories guidance, see the spec): 250 px top, 340 px
 // bottom and 64 px at the sides of the 1080 x 1920 canvas stay empty. The
@@ -245,20 +245,19 @@ class _Content extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final next = data.next;
-    final big = '${data.days}'.length > 2;
-    final days = l?.streakDaysUnit(data.best) ?? (data.best == 1 ? 'day' : 'days');
+    final big = '${data.total}'.length > 2;
     final left = next == null
         ? (l?.streakTopTier ?? 'Top tier')
-        : streakNextInText(l, AwardTier.values[next.tier], next.left);
+        : awardNextInText(l, AwardTier.values[next.tier], next.left);
     final right = next == null
-        ? (l?.streakTiersOf(data.bestTier + 1, kStreakTierDays.length) ??
-            '${data.bestTier + 1} of ${kStreakTierDays.length}')
-        : streakNextOfText(l, data.days, next.need);
+        ? (l?.streakTiersOf(data.tier + 1, kAwardWorkouts.length) ??
+            '${data.tier + 1} of ${kAwardWorkouts.length}')
+        : streakNextOfText(l, data.total, next.need);
     final rule = ColoredBox(
       color: _white(.18),
       child: SizedBox(height: 1.5 * _px, width: double.infinity),
     );
-    Widget col(String label, String value, String unit, {bool first = false}) =>
+    Widget col(String label, String value, {bool first = false}) =>
         Expanded(
           child: Container(
             padding: EdgeInsetsDirectional.only(start: first ? 0 : 28 * _px),
@@ -275,11 +274,6 @@ class _Content extends StatelessWidget {
                 _fit(_sub(label, 32, height: 40 / 32)),
                 SizedBox(height: 10 * _px),
                 _fit(_num(value, 88)),
-                SizedBox(height: 8 * _px),
-                SizedBox(
-                  height: 40 * _px,
-                  child: unit.isEmpty ? null : _fit(_sub(unit, 30)),
-                ),
               ],
             ),
           ),
@@ -306,9 +300,10 @@ class _Content extends StatelessWidget {
                 _txt(awardTierName(l, tier), 46, FontWeight.w700,
                     height: 56 / 46),
                 SizedBox(height: 8 * _px),
-                _num('${data.days}', big ? 250 : 290),
+                _num('${data.total}', big ? 250 : 290),
                 SizedBox(height: 6 * _px),
-                _sub(l?.streakUnit(data.days) ?? 'day streak', 46, height: 56 / 46),
+                _sub(l?.awardsUnit(data.total) ?? 'workouts', 46,
+                    height: 56 / 46),
               ],
             ),
           ),
@@ -339,10 +334,9 @@ class _Content extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            col(l?.streakBest ?? 'Best streak', '${data.best}', days,
+            col(l?.workoutThisWeek ?? 'This week', '${data.thisWeek}',
                 first: true),
-            col(l?.streakCardWorkouts ?? 'Workouts', '${data.streakWorkouts}',
-                ''),
+            col(l?.streakHeat ?? 'Last 26 weeks', '${data.workouts}'),
           ],
         ),
         SizedBox(height: 16 * _px),
@@ -362,7 +356,7 @@ class _Content extends StatelessWidget {
 Widget _fit(Widget text, {Alignment align = Alignment.centerLeft}) =>
     FittedBox(fit: BoxFit.scaleDown, alignment: align, child: text);
 
-/// The next-tier bar: an orange fill on a pale track, drawn here because the
+/// The next-award bar: an orange fill on a pale track, drawn here because the
 /// card is dark whatever the app theme and the app's bar follows the theme.
 class _Bar extends StatelessWidget {
   final double fraction;
@@ -409,11 +403,11 @@ OverlayEntry streakCardOverlayEntry(GlobalKey key, StreakData data) =>
       ),
     );
 
-/// The streak card straight to the system share sheet, modelled on
+/// The card straight to the system share sheet, modelled on
 /// [shareCardDirect]: drawn once in the overlay, off screen, read back as a
 /// 1080 x 1920 PNG, then removed. No preview step; the card has no options.
 Future<void> shareStreakCard(BuildContext c, StreakData data) async {
-  // A tier is held before there is anything worth sharing.
+  // An award is held before there is anything worth sharing.
   if (data.tier < 0) return;
   // Everything the context is needed for is read before the first await.
   final origin = shareOrigin(c);
@@ -422,7 +416,7 @@ Future<void> shareStreakCard(BuildContext c, StreakData data) async {
   final failed =
       AppLocalizations.of(c)?.activityShareOpenFailed ??
       'Could not open the share sheet.';
-  final name = 'openstrap-streak-${data.days}.png';
+  final name = 'openstrap-workouts-${data.total}.png';
   // The backdrop image must be decoded before the capture, or the card is
   // exported with a flat background.
   try {

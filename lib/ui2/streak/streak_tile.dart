@@ -1,8 +1,8 @@
-// streak_tile.dart: the streak's one line on the Activity tab, and its mark.
+// streak_tile.dart: the awards' one line on the Activity tab, and their mark.
 //
-// A side note under the sessions: the award held in its ring, with today's
-// tick, and "12 day streak". How far the next award is, and what a streak
-// takes, are on the page behind it ([openStreak]).
+// A side note under the sessions: the award held in its ring and "3 workouts
+// this week". How far the next award is stands on the page behind it
+// ([openStreak]).
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -28,11 +28,12 @@ class StreakLine extends StatelessWidget {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final d = data;
-    final text = d.days > 0
-        ? streakDaysText(l, d.days)
-        : d.best > 0
-            ? (l?.streakAgain ?? 'Start a new streak')
-            : (l?.streakNone ?? 'Start your first streak');
+    // A week that has only begun shows the count so far, not a zero.
+    final text = d.isNew
+        ? (l?.awardsNone ?? 'Earn your first award')
+        : d.thisWeek > 0
+            ? workoutsThisWeekText(l, d.thisWeek)
+            : workoutsText(l, d.total);
     return Fast(
       child: Surface(
         pad: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
@@ -41,10 +42,6 @@ class StreakLine extends StatelessWidget {
         semanticLabel: [
           text,
           if (AwardTier.at(d.tier) case final tier?) awardTierName(l, tier),
-          if (d.days > 0)
-            d.doneToday
-                ? (l?.streakDone ?? 'Done today')
-                : (l?.streakOpen ?? 'Today still open'),
         ].join('. '),
         child: ExcludeSemantics(
           child: Row(children: [
@@ -60,8 +57,8 @@ class StreakLine extends StatelessWidget {
   }
 }
 
-/// The streak's mark, on Activity's line and the streak page:
-/// the award held, or the first one still open, with today's tick.
+/// The mark on Activity's line and the awards page: the award held, or the
+/// first one still open. Its ring fills toward the next award.
 class StreakHomeBadge extends StatelessWidget {
   final StreakData data;
   final double size;
@@ -75,8 +72,7 @@ class StreakHomeBadge extends StatelessWidget {
         AwardTier.at(data.tier) ?? AwardTier.spark,
         size: size,
         look: data.tier < 0 ? BadgeLook.next : BadgeLook.earned,
-        progress: next == null ? 1 : data.days / next.need,
-        today: data.days == 0 ? null : data.doneToday,
+        progress: next?.fraction ?? 1,
       ),
     );
   }

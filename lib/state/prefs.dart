@@ -137,10 +137,13 @@ class Prefs {
   static int get logDayRollover =>
       Prefs.getInt(logDayRolloverMin, 0).clamp(0, logDayRolloverMax);
 
-  /// Highest activity-streak tier whose unlock sheet has been shown: -1 none,
-  /// 0..4 a tier index. Absent means the feature has never run on this install,
-  /// which `maybeShowStreakUnlock` seeds silently from history so nobody gets a
-  /// celebration for a streak they already had.
+  /// Highest workout award given: -1 none, 0..4 an award index. Absent means the
+  /// awards have never run on this install, which `maybeShowStreakUnlock` seeds
+  /// silently from history so nobody gets a celebration for an award they had.
+  static const String awardShown = 'awards.shown';
+
+  /// The same for the activity streak the awards replaced. Only read, so that
+  /// an award earned as a streak is kept.
   static const String streakTierShown = 'streak.tier_shown';
 
   /// "Log clear naps automatically" (#625). Absent = off. Holds WHEN it was

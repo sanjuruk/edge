@@ -3172,7 +3172,7 @@ class _HomeScreenState extends State<HomeScreen>
   /// when it is uncovered.
   bool _unlockDeferred = false;
 
-  /// A new award is celebrated here too; the streak itself is on Activity. Read
+  /// A new award is celebrated here too; the awards themselves are on Activity. Read
   /// beside the model, and not at all when the screen was handed its data
   /// (goldens, gallery).
   void _loadStreak() {

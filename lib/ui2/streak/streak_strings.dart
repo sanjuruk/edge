@@ -1,4 +1,4 @@
-// streak_strings.dart: the words and number formats the streak screens share.
+// streak_strings.dart: the words and number formats the award screens share.
 //
 // Pure presentation. Every string goes through AppLocalizations with an
 // English fallback, so a widget built with no localizations (a bare test
@@ -12,7 +12,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/date_text.dart';
 import 'award_tier.dart';
 
-/// The tier's display name: one word, translated per locale.
+/// The award's display name: one word, translated per locale.
 String awardTierName(AppLocalizations? l, AwardTier t) => switch (t) {
   AwardTier.spark => l?.streakTierSpark ?? 'Spark',
   AwardTier.fire => l?.streakTierFire ?? 'Fire',
@@ -21,47 +21,27 @@ String awardTierName(AppLocalizations? l, AwardTier t) => switch (t) {
   AwardTier.phoenix => l?.streakTierPhoenix ?? 'Phoenix',
 };
 
-String _days(int n) => n == 1 ? '$n day' : '$n days';
+/// "48 workouts".
+String workoutsText(AppLocalizations? l, int n) =>
+    l?.welcomeWorkoutsCount(n) ?? (n == 1 ? '1 workout' : '$n workouts');
 
-/// "{tier} in {n} days": the next-tier line and the shelf caption.
-String streakNextInText(AppLocalizations? l, AwardTier t, int left) =>
-    l?.streakNextIn(awardTierName(l, t), left) ??
-    '${awardTierName(l, t)} in ${_days(left)}';
+/// "3 workouts this week".
+String workoutsThisWeekText(AppLocalizations? l, int n) =>
+    l?.awardsThisWeek(n) ?? '${workoutsText(l, n)} this week';
 
-/// "{n} of {need}": the right end of the next-tier line.
+/// "{tier} in {n} workouts": the next award and what is still to go.
+String awardNextInText(AppLocalizations? l, AwardTier t, int left) =>
+    l?.awardsNextIn(awardTierName(l, t), left) ??
+    '${awardTierName(l, t)} in ${workoutsText(l, left)}';
+
+/// "{n} of {need}".
 String streakNextOfText(AppLocalizations? l, int n, int need) =>
     l?.streakNextOf(n, need) ?? '$n of $need';
 
-/// "{need} days": caption under a locked tier that is not the next one.
-String streakLockedDaysText(AppLocalizations? l, int need) =>
-    l?.streakLockedDays(need) ?? '$need days';
-
-/// "{n} day streak" as one phrase, for a screen reader.
-String streakDaysText(AppLocalizations? l, int n) =>
-    l?.streakDays(n) ?? '$n day streak';
-
-/// Screen reader label of a locked tier. [days] is the current streak.
-String streakLockedA11y(
-  AppLocalizations? l,
-  AwardTier t,
-  int days, {
-  required bool next,
-}) {
-  final name = awardTierName(l, t);
-  final need = t.days;
-  if (!next) {
-    return l?.streakLockedFarA11y(name, need) ??
-        '$name, locked. Earned at $need days.';
-  }
-  final left = need - days;
-  return l?.streakLockedNextA11y(name, days, need, left) ??
-      '$name, locked. $days of $need days. ${_days(left)} to go.';
-}
-
-/// Screen reader label of an earned tier badge with the streak.
-String streakTierA11y(AppLocalizations? l, AwardTier t, int days) =>
-    l?.streakA11y(awardTierName(l, t), days) ??
-    '${awardTierName(l, t)} tier, $days day streak';
+/// Screen reader label of the award held and the workouts so far.
+String awardHeldA11y(AppLocalizations? l, AwardTier t, int workouts) =>
+    l?.awardsHeldA11y(awardTierName(l, t), workouts) ??
+    '${awardTierName(l, t)} award. ${workoutsText(l, workouts)}.';
 
 /// Locale code the date helpers want.
 String streakLocaleOf(BuildContext c) =>

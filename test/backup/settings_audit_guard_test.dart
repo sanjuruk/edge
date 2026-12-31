@@ -32,9 +32,9 @@ const _mustTravel = {
   'ai_journal_enabled', 'ai_journal_min',
   // A user setting: the day boundary they chose travels with their habits.
   'log_day_rollover_min',
-  // Highest streak tier whose unlock sheet was shown. It travels with a backup
-  // so a restore does not replay old celebrations.
-  'streak.tier_shown',
+  // Highest award given, and the same from the streak before it. They travel
+  // with a backup so a restore keeps the award and does not celebrate it again.
+  'awards.shown', 'streak.tier_shown',
   // Only the target travels; the last-fired stamp stays on the phone.
   'hr_alert.target',
   'workout.zone_alert_enabled', 'workout.zone_alert_target_zone', 'workout.auto_pause', 'workout.ghost_buzz', 'workout.rpe_skips',

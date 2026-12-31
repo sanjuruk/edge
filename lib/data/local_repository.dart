@@ -121,8 +121,8 @@ abstract class LocalRepository {
   }) => throw UnimplementedError('re-layer: getSessions');
 
   /// When each finished workout started (epoch seconds) and how long it ran, for
-  /// the activity streak: band and manual sessions plus workouts another app
-  /// recorded. Two narrow columns on purpose, because the streak walks the
+  /// the workout awards: band and manual sessions plus workouts another app
+  /// recorded. Two narrow columns on purpose, because the awards walk the
   /// whole history.
   Future<List<({int startTs, int? minutes})>> workoutStartsForStreak() =>
       throw UnimplementedError('re-layer: workoutStartsForStreak');

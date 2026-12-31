@@ -1,12 +1,12 @@
-// streak_unlock_sheet.dart: the moment a new tier is earned.
+// streak_unlock_sheet.dart: the moment a new award is earned.
 //
 // The content of the unlock sheet (the lead wires the modal route and the
 // "shown once" gate; this widget has no Navigator calls). It plays the shared
 // choreography on one clock (real ms, 3685 in total; Thunder's own clock is
 // 2670): the unlit art, the tier's first action, build, signature moment,
-// settle, the shield drawing on, the name of the award, the number rolling from n-1 to n (only the
-// changed digits), "day streak", the 14-cell strip behind a glowing head, then
-// Done and, 60 ms later, a soft Share. The art keeps looping after that.
+// settle, the shield drawing on, the name of the award, the number rolling from
+// n-1 to n (only the changed digits), "workouts", the next award, then Done and,
+// 60 ms later, a soft Share. The art keeps looping after that.
 //
 // Tap on the animation jumps to the end. Reduce motion shows the final state at
 // once and never starts a ticker. Haptics are plain HapticFeedback, per tier.
@@ -26,7 +26,6 @@ import 'award/award_core.dart';
 import 'award/award_registry.dart';
 import 'award_hero.dart';
 import 'award_tier.dart';
-import 'streak_heatmap.dart';
 import 'streak_logic.dart';
 import 'streak_strings.dart';
 
@@ -34,30 +33,25 @@ import 'streak_strings.dart';
 /// settle, the last idle key and the longest lag, so the cyclic loop is running).
 const double _kSkipTo = 5200;
 
-const double _authoredW = 338, _gap = 4;
+const double _authoredW = 338;
 
 class StreakUnlockSheet extends StatefulWidget {
   final AwardTier tier;
 
-  /// The streak that earned the tier (the number rolls from days - 1).
-  final int days;
+  /// Finished workouts so far (the number rolls from one less).
+  final int workouts;
 
   /// What comes after this tier; null at the top.
   final NextTier? next;
   final VoidCallback? onShare, onDone;
 
-  /// Heat level (0..4) of each of the last 14 days, oldest first. Null lights
-  /// every counted day at one level (a counted day, not a number of minutes).
-  final List<int>? levels;
-
   const StreakUnlockSheet({
     super.key,
     required this.tier,
-    required this.days,
+    required this.workouts,
     required this.next,
     this.onShare,
     this.onDone,
-    this.levels,
   });
 
   @override
@@ -145,7 +139,7 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
   Widget build(BuildContext c) {
     final p = P.of(c), l = AppLocalizations.of(c);
     final reduce = !Motion.enabled(c), w = widget;
-    final need = w.tier.days;
+    final need = w.tier.need;
     final art = CustomPaint(
       painter: AwardPainter(
         art: _art,
@@ -180,7 +174,7 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
               children: [
                 Semantics(
                   image: true,
-                  label: streakTierA11y(l, w.tier, w.days),
+                  label: awardHeldA11y(l, w.tier, w.workouts),
                   child: ExcludeSemantics(
                     child: Pressable(
                       onTap: _ticker.isActive && t < _total ? _skip : null,
@@ -201,17 +195,10 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                             ),
                           ),
                           _NumberGroup(
-                            days: w.days,
+                            workouts: w.workouts,
                             ui: ui,
                             p: p,
-                            label: l?.streakUnit(w.days) ?? 'day streak',
-                          ),
-                          _Strip(
-                            ui: ui,
-                            p: p,
-                            width: box.maxWidth,
-                            days: w.days,
-                            levels: w.levels,
+                            label: l?.awardsUnit(w.workouts) ?? 'workouts',
                           ),
                         ],
                       ),
@@ -224,11 +211,11 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                     child: Opacity(
                       opacity: ui.strip,
                       child: Text(
-                        l?.streakUnlockNext(
+                        l?.awardsNextAt(
                               awardTierName(l, AwardTier.values[w.next!.tier]),
                               w.next!.need,
                             ) ??
-                            'Next: ${awardTierName(l, AwardTier.values[w.next!.tier])} at ${w.next!.need} days',
+                            'Next: ${awardTierName(l, AwardTier.values[w.next!.tier])} at ${w.next!.need} workouts',
                         style: F.cap.copyWith(color: p.ink2),
                         textAlign: TextAlign.center,
                       ),
@@ -285,15 +272,15 @@ class _Rise extends StatelessWidget {
 }
 
 /// The number: only the digits that change roll (the old one drops out, the
-/// new one drops in), dim to gold; "day streak" rises under it; the group
+/// new one drops in), dim to gold; "workouts" rises under it; the group
 /// lifts 8 px once it has settled.
 class _NumberGroup extends StatelessWidget {
-  final int days;
+  final int workouts;
   final AwardUi ui;
   final P p;
   final String label;
   const _NumberGroup({
-    required this.days,
+    required this.workouts,
     required this.ui,
     required this.p,
     required this.label,
@@ -301,7 +288,7 @@ class _NumberGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final nw = '$days', od = '${days - 1}'.padLeft(nw.length);
+    final nw = '$workouts', od = '${workouts - 1}'.padLeft(nw.length);
     final dim = p.dark ? Award.numDimDk : Award.numDimLt,
         gold = p.dark ? Award.numGoldDk : p.on(C.orange);
     final col = Color.lerp(dim, gold, ui.num)!;
@@ -384,106 +371,6 @@ class _Digit extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// 14 cells, the last min(14, days) lit left to right behind a glowing head.
-class _Strip extends StatelessWidget {
-  final AwardUi ui;
-  final P p;
-  final double width;
-  final int days;
-  final List<int>? levels;
-  const _Strip({
-    required this.ui,
-    required this.p,
-    required this.width,
-    required this.days,
-    required this.levels,
-  });
-
-  @override
-  Widget build(BuildContext c) {
-    final pal = streakHeatPalette(p);
-    final cw = (width - 13 * _gap) / 14,
-        ch = cw * 14 / 20,
-        pitch = cw + _gap,
-        ln = math.min(14, days);
-    final fill = ui.fill, head = fill * (ln + .6);
-    return Padding(
-      padding: const EdgeInsets.only(top: S.x4 + S.x1),
-      child: Opacity(
-        opacity: ui.strip,
-        child: Transform.translate(
-          offset: Offset(0, ui.shift),
-          child: ExcludeSemantics(
-            child: SizedBox(
-              width: width,
-              height: ch,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  for (var j = 0; j < 14; j++)
-                    Positioned(
-                      left: j * pitch,
-                      child: () {
-                        final lit = j >= 14 - ln,
-                            jj = j - (14 - ln),
-                            q = lit ? cl(head - jj) : 0.0;
-                        final lv = lit
-                            ? (levels != null && j < levels!.length
-                                  ? levels![j].clamp(1, 4)
-                                  : 3)
-                            : 0;
-                        return Transform.scale(
-                          scale: 1 + .3 * math.sin(math.pi * cl(q)),
-                          child: Container(
-                            width: cw,
-                            height: ch,
-                            decoration: BoxDecoration(
-                              color: q > 0
-                                  ? Color.lerp(pal[0], pal[lv], eo(q))
-                                  : pal[0],
-                              borderRadius: BorderRadius.circular(R.sm / 2),
-                            ),
-                          ),
-                        );
-                      }(),
-                    ),
-                  if (fill > 0 && fill < .99)
-                    Positioned(
-                      left:
-                          (14 - ln + math.min(ln.toDouble(), head)) * pitch +
-                          cw * .35 -
-                          15,
-                      top: ch / 2 - 15,
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              Award.stripHead.withValues(
-                                alpha: p.dark ? .95 : .76,
-                              ),
-                              Award.stripHeadEnd.withValues(
-                                alpha: p.dark ? .45 : .36,
-                              ),
-                              Award.stripHeadEnd.withValues(alpha: 0),
-                            ],
-                            stops: const [0, .5, 1],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

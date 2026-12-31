@@ -1,4 +1,4 @@
-// The streak is a pushed page with the app's back bar, not a bottom sheet:
+// The awards are a pushed page with the app's back bar, not a bottom sheet:
 // a sheet that fills a tall scroll view cannot be swiped away.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,21 +6,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/ui2/streak/award_tier.dart';
 import 'package:openstrap_edge/ui2/streak/streak_badge.dart';
+import 'package:openstrap_edge/ui2/streak/streak_gallery_screens.dart';
 import 'package:openstrap_edge/ui2/streak/streak_logic.dart';
 import 'package:openstrap_edge/ui2/streak/streak_sheet.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
-String _d(int back) {
-  final t = DateTime(2026, 12, 22).subtract(Duration(days: back));
-  return '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
-}
-
-StreakData _run(int days) => buildStreak(
-      minutesByDay: {for (var b = 0; b < days; b++) _d(b): 30},
-      workoutsByDay: {for (var b = 0; b < days; b++) _d(b): 1},
-      today: _d(0),
-      weekday: 1,
-    );
+StreakData _run(int total) => awardsFixture(total);
 
 Future<void> _open(WidgetTester t, StreakData d, {double textScale = 1}) async {
   await t.pumpWidget(MaterialApp(
@@ -75,18 +66,18 @@ void main() {
     addTearDown(t.view.reset);
   }
 
-  for (final days in [40, 3]) {
-    testWidgets('$days days: the award, centred, above the count',
+  for (final total in [40, 3]) {
+    testWidgets('$total workouts: the award, centred, above the count',
         (t) async {
       screen(t, const Size(390, 844));
-      await _open(t, _run(days));
+      await _open(t, _run(total));
       final box = t.getRect(find.byType(StreakBadge).first);
       final badge = t.widget<StreakBadge>(find.byType(StreakBadge).first);
-      expect(badge.tier, days == 40 ? AwardTier.fire : AwardTier.spark);
-      expect(badge.look, days == 40 ? BadgeLook.earned : BadgeLook.next);
-      expect(badge.progress, closeTo(days == 40 ? 40 / 60 : 3 / 7, 1e-9));
+      expect(badge.tier, total == 40 ? AwardTier.fire : AwardTier.spark);
+      expect(badge.look, total == 40 ? BadgeLook.earned : BadgeLook.next);
+      expect(badge.progress, closeTo(total == 40 ? 40 / 60 : 3 / 7, 1e-9));
       expect(box.center.dx, closeTo(195, .5));
-      expect(t.getTopLeft(find.text('$days')).dy, greaterThan(box.bottom));
+      expect(t.getTopLeft(find.text('$total').first).dy, greaterThan(box.bottom));
       // And one for each tier on the shelf.
       expect(
           find.byType(StreakBadge), findsNWidgets(1 + AwardTier.values.length));

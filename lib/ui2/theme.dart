@@ -764,12 +764,10 @@ abstract final class Award {
   static const Color phoenixGemEnd = Color(0xFFFFC53D); // #FFC53D
   static const Color phoenixRim = Color(0xFFFFF6D6); // #FFF6D6
 
-  // Unlock sheet: the number before and after the roll, and the strip's head
+  // Unlock sheet: the number before and after the roll
   static const Color numDimDk = Color(0xFF3B4656); // #3B4656 n-1, dark
   static const Color numDimLt = Color(0xFFC9CFD9); // #C9CFD9 n-1, light
   static const Color numGoldDk = Color(0xFFFFD66B); // #FFD66B n, dark (light: P.on(C.orange))
-  static const Color stripHead = Color(0xFFFFEC96); // #FFEC96 glowing head, centre
-  static const Color stripHeadEnd = Color(0xFFFFA028); // #FFA028 glowing head, edge
 }
 
 /// Collapse [d] to zero when the user has asked for reduced motion. Every

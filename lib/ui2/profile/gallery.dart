@@ -889,7 +889,7 @@ final _metres = List<double>.generate(
     120, (i) => 180 + 240 * sin(i / 120 * pi) + (i % 7) * 3.0);
 
 Map<String, Widget> extraCases() => {
-      // Activity streak (lib/ui2/streak). The cases are built in the two files
+      // Workout awards (lib/ui2/streak). The cases are built in the two files
       // imported above so the fixtures live beside the widgets they feed:
       // AwardHero, StreakBadge, StreakLine, StreakHomeBadge, StreakHeatMap, StreakCard and
       // StreakSheetBody (and StreakUnlockSheet, once it joins).

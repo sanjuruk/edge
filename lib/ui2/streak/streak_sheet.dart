@@ -1,11 +1,11 @@
-// streak_sheet.dart: the streak detail screen.
+// streak_sheet.dart: the workout awards page.
 //
 // A pushed page in the app's detail frame (back bar with the title, share icon
-// once a tier is held) that opens from the Activity tile or the Home card.
-// Top to bottom: the award in its ring and the number, the next award, three rows (Best streak,
-// Active days, Tiers earned), the 26-week heat map and the tier shelf. No
-// cards inside it; rows and spacing do the structure. [StreakSheetBody] is the
-// content; the name is from when this was a bottom sheet.
+// once an award is held) that opens from the line on Activity. Top to bottom:
+// the award in its ring, the workouts so far and this week's, the next award,
+// and all five. No cards inside it; spacing does the structure.
+// [StreakSheetBody] is the content; the name is from when this was a bottom
+// sheet.
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -13,7 +13,6 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../data/local_repository.dart';
-import '../../l10n/display_text.dart';
 import '../../state/app_state.dart';
 import '../grammar.dart';
 import '../screens/metric_detail.dart' show detailScaffold;
@@ -29,14 +28,13 @@ import 'streak_tile.dart';
 
 const bool _kShowHeatMap = false;
 
-/// Opens the streak screen. Share goes straight to the system share sheet.
+/// Opens the awards page. Share goes straight to the system share sheet.
 Future<void> openStreak(BuildContext c, StreakData data) =>
     Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => StreakScreen(data)));
 
-/// The streak as a page: the app's detail frame around [StreakSheetBody]. It
+/// The awards as a page: the app's detail frame around [StreakSheetBody]. It
 /// opens on the snapshot it was given and re-reads when the app comes back to
-/// the foreground, so a page left open overnight does not still say "Done
-/// today" (nor share yesterday's numbers).
+/// the foreground, so a page left open does not share old numbers.
 class StreakScreen extends StatefulWidget {
   final StreakData data;
   const StreakScreen(this.data, {super.key});
@@ -78,7 +76,7 @@ class _StreakScreenState extends State<StreakScreen> {
     final data = _data;
     return detailScaffold(
       c,
-      l?.streakTitle ?? 'Streak',
+      l?.awardsTitle ?? 'Workout awards',
       [StreakSheetBody(data, header: false)],
       trailing: AwardTier.at(data.tier) == null
           ? null
@@ -99,7 +97,7 @@ class _ShareButton extends StatelessWidget {
     return Builder(
       builder: (bc) => Pressable(
         onTap: onShare == null ? null : () => onShare!(bc),
-        semanticLabel: l?.streakShareA11y ?? 'Share streak',
+        semanticLabel: l?.awardsShareA11y ?? 'Share your awards',
         child: SizedBox(
           width: S.tap,
           height: S.tap,
@@ -132,14 +130,13 @@ class StreakSheetBody extends StatelessWidget {
     final d = data;
     final next = d.next;
     final tier = AwardTier.at(d.tier);
-    final unitDays = l == null ? 'days' : localizedText(l, 'days');
-    final status = d.days == 0
-        ? (l?.streakNoneSub(
-                awardTierName(l, AwardTier.spark), AwardTier.spark.days) ??
-            'Do a workout today. At ${AwardTier.spark.days} days you earn Spark.')
-        : d.doneToday
-        ? (l?.streakDone ?? 'Done today')
-        : (l?.streakOpen ?? 'Today still open');
+    final status = d.isNew
+        ? (l?.awardsNoneSub(AwardTier.spark.need,
+                awardTierName(l, AwardTier.spark)) ??
+            '${AwardTier.spark.need} workouts earn you Spark.')
+        : d.thisWeek > 0
+            ? workoutsThisWeekText(l, d.thisWeek)
+            : null;
     final sec = F.head.copyWith(color: p.ink);
     final cap = F.cap.copyWith(color: p.ink3);
 
@@ -154,7 +151,7 @@ class StreakSheetBody extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    l?.streakTitle ?? 'Streak',
+                    l?.awardsTitle ?? 'Workout awards',
                     style: sec,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -179,12 +176,16 @@ class StreakSheetBody extends StatelessWidget {
           child: Center(child: StreakHomeBadge(d, size: 96)),
         ),
         const SizedBox(height: S.x4),
-        _count(c, d.days),
-        const SizedBox(height: S.x2),
-        _Status(d.days > 0 && d.doneToday, status),
+        _count(c, d.total),
+        if (status != null) ...[
+          const SizedBox(height: S.x2),
+          Text(status,
+              style: F.cap.copyWith(color: p.ink2),
+              textAlign: TextAlign.center),
+        ],
         const SizedBox(height: S.x5),
-        // next tier
-        if (next != null) ...[
+        // the next award
+        if (next != null && !d.isNew) ...[
           Padding(
             padding: const EdgeInsets.only(top: S.x2, bottom: S.x1),
             child: Wrap(
@@ -192,28 +193,16 @@ class StreakSheetBody extends StatelessWidget {
               spacing: S.x3,
               children: [
                 Text(
-                  streakNextInText(l, AwardTier.values[next.tier], next.left),
+                  awardNextInText(l, AwardTier.values[next.tier], next.left),
                   style: cap,
+                  textAlign: TextAlign.center,
                 ),
-                Text(streakNextOfText(l, d.days, next.need), style: cap),
+                Text(streakNextOfText(l, d.total, next.need),
+                    style: cap, textAlign: TextAlign.center),
               ],
             ),
           ),
         ],
-        // rows
-        const SizedBox(height: S.x3),
-        _Row(l?.streakBest ?? 'Best streak',
-            l?.streakDaysCount(d.best) ?? '${d.best} $unitDays'),
-        _Row(
-          l?.streakActive ?? 'Active days, last 26 weeks',
-          l?.monthGridCoverage(d.activeDays, d.windowDays) ??
-              '${d.activeDays} of ${d.windowDays} days',
-        ),
-        _Row(
-          l?.streakTiersEarned ?? 'Tiers earned',
-          l?.streakTiersOf(d.bestTier + 1, kStreakTierDays.length) ??
-              '${d.bestTier + 1} of ${kStreakTierDays.length}',
-        ),
         // The 26-week heat map is off for now (the owner is undecided on it,
         // 2026-12-23). Flip _kShowHeatMap to bring it back; the widget, its
         // strings and its tests stay.
@@ -227,17 +216,15 @@ class StreakSheetBody extends StatelessWidget {
           padding: const EdgeInsets.only(top: S.x3),
           child: Text(
             l?.streakHeatNote ??
-                'Stronger orange means more workout minutes. An outlined day was '
-                    'missed but did not break the current streak; one a week '
-                    'is kept.',
+                'Stronger orange means more workout minutes.',
             style: cap,
           ),
         ),
         ],
-        // tiers shelf
+        // all five
         Padding(
           padding: const EdgeInsets.only(top: S.x5, bottom: S.x2),
-          child: Text(l?.streakTiers ?? 'Tiers', style: sec),
+          child: Text(l?.awardsShelf ?? 'Awards', style: sec),
         ),
         _Shelf(d),
       ],
@@ -245,18 +232,19 @@ class StreakSheetBody extends StatelessWidget {
   }
 }
 
-/// The number and its unit: "12 day streak". Side by side on a baseline, or
+/// The number and its unit: "48 workouts". Side by side on a baseline, or
 /// stacked where they do not fit one line.
-Widget _count(BuildContext c, int days) {
+Widget _count(BuildContext c, int workouts) {
   const gap = S.x2;
   final p = P.of(c);
   final number = Text(
-    '$days',
+    '$workouts',
     style: streakNumStyle(F.n48).copyWith(color: p.ink),
     maxLines: 1,
   );
   final unit = Text(
-    AppLocalizations.of(c)?.streakUnit(days) ?? 'day streak',
+    AppLocalizations.of(c)?.awardsUnit(workouts) ??
+        (workouts == 1 ? 'workout' : 'workouts'),
     style: F.head.copyWith(color: p.ink),
     textAlign: TextAlign.center,
     maxLines: 2,
@@ -290,95 +278,15 @@ Widget _count(BuildContext c, int days) {
   });
 }
 
-/// "Done today" with a check, or "Today still open".
-class _Status extends StatelessWidget {
-  final bool done;
-  final String text;
-  const _Status(this.done, this.text);
-
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (done) ...[
-          // As tall as the first line, so the tick grows with it.
-          SizedBox(
-            height: MediaQuery.textScalerOf(c)
-                .scale(F.cap.fontSize! * F.cap.height!),
-            child: FittedBox(
-              child: Padding(
-                padding: const EdgeInsets.all(2),
-                child: Icon(LucideIcons.check, size: 14, color: p.on(C.green)),
-              ),
-            ),
-          ),
-          const SizedBox(width: S.x1),
-        ],
-        Flexible(
-          child: Text(
-            text,
-            style: F.cap.copyWith(color: p.ink2),
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A label with its value, ruled off above. The value takes what it needs up
-/// to 55 % of the row, so a short value leaves the label its line and a long
-/// one (large text) wraps instead of pushing the label to a sliver.
-class _Row extends StatelessWidget {
-  final String label, value;
-  const _Row(this.label, this.value);
-
-  @override
-  Widget build(BuildContext c) {
-    final p = P.of(c);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: p.line)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: S.x3),
-        child: LayoutBuilder(
-          builder: (c, box) => Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text(label, style: F.body.copyWith(color: p.ink2)),
-              ),
-              const SizedBox(width: S.x3),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth * .55),
-                child: Text(
-                  value,
-                  style: streakNumStyle(F.n17).copyWith(color: p.ink),
-                  textAlign: TextAlign.end,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// All five tiers: earned ones filled, the next one outlined with its
-/// countdown, the rest grey with the days they need.
+/// All five awards: earned ones filled, the next one outlined with its
+/// countdown, the rest grey with the workouts they need.
 class _Shelf extends StatelessWidget {
   final StreakData d;
   const _Shelf(this.d);
 
   @override
   Widget build(BuildContext c) {
-    final earned = d.bestTier + 1;
+    final earned = d.tier + 1;
     // Three across, two once the text is large enough that a tier name and its
     // caption no longer fit a third of the sheet.
     final cols = bigText(c) ? 2 : 3;
@@ -424,11 +332,16 @@ class _ShelfCell extends StatelessWidget {
     final caption = earned
         ? null
         : next
-        ? streakNextInText(l, tier, tier.days - d.days)
-        : streakLockedDaysText(l, tier.days);
+        ? streakNextOfText(l, d.total, tier.need)
+        : workoutsText(l, tier.need);
     final label = earned
-        ? streakTierA11y(l, tier, tier.days)
-        : streakLockedA11y(l, tier, d.days, next: next);
+        ? (l?.awardsEarnedA11y(name, tier.need) ??
+            '$name, earned at ${tier.need} workouts.')
+        : next
+            ? (l?.awardsNearA11y(name, d.total, tier.need) ??
+                '$name, not earned yet. ${d.total} of ${tier.need} workouts.')
+            : (l?.awardsFarA11y(name, tier.need) ??
+                '$name, not earned yet. Earned at ${tier.need} workouts.');
     return Semantics(
       image: true,
       label: label,
@@ -443,7 +356,7 @@ class _ShelfCell extends StatelessWidget {
                   : next
                   ? BadgeLook.next
                   : BadgeLook.locked,
-              progress: earned ? 1 : d.days / tier.days,
+              progress: earned ? 1 : d.total / tier.need,
             ),
             const SizedBox(height: S.x1),
             FittedBox(
