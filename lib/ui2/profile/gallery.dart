@@ -569,13 +569,28 @@ Map<String, Widget> _coachFigureCases() => {
           'Two short nights in a row pulled it under your usual.'),
       CoachSessionMeta('b', '', 0, 'Plan a lighter week'),
     ],
+    now: DateTime(1970, 1, 3),
+    current: 'a',
     locked: false,
     onOpen: (_) {},
     onDelete: (_) async {},
   ),
   'coach_chat_list_locked': CoachChatList(
     sessions: [CoachSessionMeta('a', 'Why was my HRV low?', 0, '')],
+    now: DateTime(1970, 1, 3),
     locked: true,
+    onOpen: (_) {},
+    onDelete: (_) async {},
+  ),
+  // Edit: a delete button on every row.
+  'coach_chat_list_edit': CoachChatList(
+    sessions: [
+      CoachSessionMeta('a', 'Why was my HRV low?', 0,
+          'Two short nights in a row pulled it under your usual.'),
+    ],
+    now: DateTime(1970, 1, 3),
+    locked: false,
+    editing: true,
     onOpen: (_) {},
     onDelete: (_) async {},
   ),
@@ -1078,6 +1093,7 @@ Map<String, Widget> extraCases() => {
         MetricRow('Steps', '6,842'),
         MetricRow('Active energy', '486', unit: 'kcal'),
       ]),
+      'ask_chip': AskChip('How has my sleep been this week?', onTap: () {}),
       'info_button': const InfoButton(
           'Stages', 'Each stage is a range, narrower the better we saw it.'),
       'against_usual': const AgainstUsualCard(_vitals),

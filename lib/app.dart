@@ -800,13 +800,13 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
         if (waiting.isNotEmpty)
           ShellDomain.activity: reviewText(context, waiting.length),
       },
-      ask: (
-        label: askLabel(context),
-        onTap: (_) => openCoach(context),
-      ),
       initial: _domain,
       selection: _selection,
       banner: live ? const _LiveSessionBar() : null,
+      ask: (
+        label: askLabel(context),
+        onTap: (tab) => openCoach(context, from: tab),
+      ),
       onSelect: (d) {
         _domain = d;
         if (_persistSelection) Prefs.setInt(Prefs.shellTabV3, d.index);

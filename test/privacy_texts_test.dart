@@ -12,6 +12,7 @@ void main() {
     l.reportIncludedNote: ['90 days', '30 days', '14 days'],
     l.dataExportLeftOut: ['Passwords', 'pairing keys', 'app lock', 'coach chats', 'stay on this phone'],
     l.dataExportFormatDbSub: ['Anyone with the file can read it'],
+    l.coachLocalDataNote: ['questions and data', 'your own computer', 'cloud model'],
     l.coachCloudSentNote: ['questions', 'notes', 'sent to this endpoint'],
     l.coachChatgptDataNote: ['sent to OpenAI', 'model training'],
     l.aiBriefingJournalReasonsBody: ['yesterday’s entry', 'model’s host', 'Off'],

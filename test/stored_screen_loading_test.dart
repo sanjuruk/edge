@@ -10,6 +10,7 @@ import 'package:openstrap_edge/data/journal_fields.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/ui2/screens/coach.dart';
+import 'package:openstrap_edge/ui2/screens/coach_chats.dart';
 import 'package:openstrap_edge/ui2/screens/journal_compose.dart';
 import 'package:openstrap_edge/ui2/screens/nutrition_screen.dart';
 import 'package:openstrap_edge/ui2/screens/wellness_screen.dart';
@@ -55,6 +56,8 @@ class _Repo extends LocalRepository {
   }) async => {};
   @override
   Future<Map<String, dynamic>> getToday() async => {};
+  @override
+  Future<List<String>> availableDays() async => [];
 }
 
 Future<void> _show(WidgetTester t, Widget screen, _Repo repo) async {
@@ -207,15 +210,19 @@ void main() {
     final composers = find.byType(TextField).evaluate().length;
     docs.path.complete(root.path);
     await _until(t, find.byType(TextField));
+    // No day is scored: nothing to ask about yet, but logging works.
+    expect(find.text('No data to read yet'), findsOneWidget);
+    expect(find.text('How recovered am I today, and why?'), findsNothing);
+    expect(find.text('Log 500 ml of water for today'), findsOneWidget);
     docs.path = Completer<String>();
     await t.tap(
       find.byWidgetPredicate(
-        (w) => w is Pressable && w.semanticLabel == 'Chats and AI settings',
+        (w) => w is Pressable && w.semanticLabel == 'Chats',
       ),
     );
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    expect(find.text('New chat'), findsOneWidget);
+    expect(find.byType(CoachChatsSheet), findsOneWidget);
     final reading = _pending.evaluate().length;
     final empty = find.textContaining('Nothing yet').evaluate().length;
     docs.path.complete(root.path);

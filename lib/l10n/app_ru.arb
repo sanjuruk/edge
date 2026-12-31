@@ -1936,7 +1936,7 @@
   },
   "coachErrorTitle": "Не удалось выполнить запрос",
   "coachInputHint": "Спросите о своём здоровье…",
-  "coachIntroBody": "Спрашивайте обо всём, что измеряет приложение. Помощник может записывать питание, воду, тренировки, дозы и самочувствие — всегда после вашего подтверждения.",
+  "coachIntroBody": "Спросите о своих показателях или запишите что-нибудь. Перед сохранением всегда будет вопрос.",
   "coachKeychainRefused": "Хранилище ключей отклонило ключ: {error}",
   "@coachKeychainRefused": {
     "placeholders": {
@@ -1948,9 +1948,8 @@
   "coachKeyStillSavedBody": "Сейчас ключ не удалось прочитать из защищённого хранилища. Это бывает, когда приложение запускается при заблокированном телефоне.",
   "coachKeyStillSavedTitle": "Ваш ключ сохранён",
   "coachListModels": "Список моделей",
-  "coachLocalDataNote": "Ваши вопросы и строки данных, которые читает помощник, остаются на вашем компьютере, если только Ollama или LM Studio не запускает на нём облачную модель.",
+  "coachLocalDataNote": "Ваши вопросы и данные остаются на вашем компьютере, если Ollama или LM Studio не использует там облачную модель.",
   "coachLocalSub": "В этой сети.",
-  "coachMenuSemantic": "Чаты и настройки ИИ",
   "coachModelHint": "найдите или введите идентификатор",
   "coachModelSelected": "Будет сохранена модель: {model}",
   "@coachModelSelected": {
@@ -1978,12 +1977,10 @@
   "coachNotSetUp": "Не настроено",
   "coachNotSetUpBody": "Выберите модель на своём компьютере или любого совместимого с OpenAI провайдера со своим ключом.",
   "coachNotSetUpTitle": "Тренер не настроен",
-  "coachPastChats": "Прошлые чаты",
   "coachPickModelFirst": "Сначала выберите или укажите модель.",
   "coachSafeWarning": "Ничего не записывается до нажатия ниже.",
   "coachSaveIt": "Сохранить",
   "coachSendLabel": "Отправить",
-  "coachSetupNavSub": "Подключите свою модель",
   "coachSetupNavTitle": "Настройки ИИ",
   "coachSomethingWrong": "Произошла ошибка: {error}",
   "@coachSomethingWrong": {
@@ -2027,6 +2024,7 @@
       }
     }
   },
+  "coachStarterTrain": "Стоит ли мне сегодня тренироваться интенсивно?",
   "readinessDetailWeights": "Веса",
   "readinessDetailWeightsBody": "Каждый показатель сравнивается с вашей историей. В сумме они не дают оценку.",
   "settingsGroupReminders": "Напоминания",
@@ -2060,6 +2058,7 @@
   "startFailedNoError": "Ошибка не записана.",
   "reportEncryptedLine": "Отчёт отправляется зашифрованным, кроме названия, описания и основных данных, таких как модель телефона и ID установки. Файл, которым вы делитесь сами, не зашифрован.",
   "dataExportLeftOut": "Пароли, ключи сопряжения, блокировка приложения, чаты с коучем и некоторые настройки остаются на этом телефоне.",
+  "coachStarterTraining": "Как прошли мои тренировки на этой неделе?",
   "askCoachMetric": "{metric}: как это по сравнению с обычным?",
   "@askCoachMetric": {"placeholders": {"metric": {"type": "String"}}},
   "supplementNothingCountedSteps": "В этот день шаги никто не считал.",
@@ -2071,7 +2070,6 @@
   "coachStarterRecovery": "Как я восстановился сегодня и почему?",
   "coachStarterSleep": "Как я спал на этой неделе?",
   "coachTryAgainFix": "Повторить",
-  "coachTryAsking": "Примеры вопросов",
   "coachUntitledChat": "Чат без названия",
   "coachWhereModelRuns": "Где работает модель",
   "investigateProvenanceLabel": "Происхождение данных",
@@ -3345,7 +3343,6 @@
   "homeAnalyzingBody": "Данные получены. Далее — сон, восстановление и нагрузка.",
   "homeConnectingTitle": "Подключение к браслету",
   "homeConnectingBody": "Подождите — обычно это занимает несколько секунд.",
-  "homeAskCoach": "Спросить тренера",
   "homeProfileSettings": "Профиль и настройки",
   "homeNothingTodayTitle": "За сегодня ничего не записано",
   "homeNothingTodayBody": "Последняя оценённая ночь: {day}.",
@@ -6107,7 +6104,7 @@
     }
   },
   "supplementADoseIsDue1543e3": "Пора принять дозу.",
-  "supplementALocalModelCanTake62d4a8": "Локальной модели может понадобиться время на загрузку перед первым ответом. По умолчанию 5 минут (300 с). Облачные провайдеры всегда используют 2 минуты.",
+  "supplementALocalModelCanTake62d4a8": "Локальная модель может запускаться медленно.",
   "supplementALowConfidenceOverlayA9fbabe": "Оценка с низкой уверенностью: датчик на запястье не видит медленные волны мозга. Глубокий сон здесь определяется по стабильности пульса внутри NREM.",
   "supplementAMinuteOfNotesTonightac2cf6": "Минута вечерних записей помогает OpenStrap узнать, что связано с вашим восстановлением.",
   "supplementAPossibleNapIsReady84b3cf": "Можно проверить возможный дневной сон.",
@@ -6540,7 +6537,7 @@
   "devicesBatteryPackSub": "Браслет сообщает данные примерно раз в 10 минут",
   "welcomeArchiveSkipped": "{n, plural, one{{n} день сохранённой истории датчиков в формате, который эта версия не читает. Обновите приложение и снова импортируйте копию.} few{{n} дня сохранённой истории датчиков в формате, который эта версия не читает. Обновите приложение и снова импортируйте копию.} many{{n} дней сохранённой истории датчиков в формате, который эта версия не читает. Обновите приложение и снова импортируйте копию.} other{{n} дня сохранённой истории датчиков в формате, который эта версия не читает. Обновите приложение и снова импортируйте копию.}}",
   "welcomeArchiveRestored": "{n, plural, one{Необработанная история датчиков восстановлена или дополнена за {n} день} few{Необработанная история датчиков восстановлена или дополнена за {n} дня} many{Необработанная история датчиков восстановлена или дополнена за {n} дней} other{Необработанная история датчиков восстановлена или дополнена за {n} дня}}",
-  "coachApiFormatHelp": "Выберите API, который поддерживает ваш сервер. Responses поддерживает рассуждения OpenAI с инструментами.",
+  "coachApiFormatHelp": "Меняйте, только если этого требует ваш провайдер.",
   "coachApiFormatLabel": "API",
   "settingsResetBackupWarning": "Данные приложения удалены. Очистка резервных копий завершилась не полностью: некоторые файлы или доступ к папке могут остаться.",
   "settingsResetPairingKeyWarning": "Данные приложения удалены, но ключ сопряжения датчика не удалось удалить из защищённого хранилища. Удалите всё ещё раз, чтобы повторить попытку.",
@@ -8060,12 +8057,12 @@
   "helpEmpty": "Для вашего браслета пока нет инструкций.",
   "guideAnotherWayInTitle": "Другой путь",
   "guideAlarmTitle": "Где поставить будильник или задать своё время на каждый день",
-  "guideAlarmStep1": "На вкладке **{tab}** прокрутите вниз до **{section}** и нажмите **{row}**.",
+  "guideAlarmStep1": "На экране **{tab}** прокрутите вниз до **{section}** и нажмите **{row}**.",
   "guideAlarmStep2": "В разделе **{group}** нажмите на выключенный день, чтобы включить его, например **{day}**. Если нажать на уже включённый день, он выключится.",
   "guideAlarmStep3": "Затем нажмите **{wake}** под этим днём и выберите время. У каждого дня может быть своё время.",
   "guideAlarmAltBody": "Откройте **{profile}**, затем **{settings}**, затем **{band}**, затем **{alarm}**.",
   "guideAddNapTitle": "Где самому записать дневной сон",
-  "guideAddNapStep1": "На вкладке **{tab}** нажмите **{naps}** под последней ночью.",
+  "guideAddNapStep1": "На экране **{tab}** нажмите **{naps}** под последней ночью.",
   "guideAddNapStep2": "Нажмите **{log}**. Вас спросят о двух вещах: **{fell}**, затем **{woke}**. Выберите оба времени.",
   "guideAddNapFoundTitle": "Дневной сон, найденный браслетом",
   "guideAddNapFoundBody": "Дневной сон, который заметил браслет, показан на том же экране. Если что-то определено неверно, нажмите рядом **{notNap}**.",
@@ -8086,11 +8083,11 @@
   "guideRemoveStep1": "На вкладке **{tab}** нажмите на карточку **{card}**. Она есть, только пока что-то ждёт вашего ответа.",
   "guideRemoveStep2": "У каждого пункта своя кнопка **{notNap}** / **{notWorkout}**. Нажмите её у дневного сна или тренировки, которых не было; подсветка показывает варианты.",
   "guideRemoveSavedTitle": "Уже сохранено?",
-  "guideRemoveSavedBody": "Откройте вкладку **{sleep}** и нажмите **{naps}**. Нажмите **{notNap}** у сна, найденного браслетом, или **{delete}** у записанного вами.",
+  "guideRemoveSavedBody": "Откройте экран **{sleep}** и нажмите **{naps}**. Нажмите **{notNap}** у сна, найденного браслетом, или **{delete}** у записанного вами.",
   "guideRemoveMissingTitle": "Не видите «{card}»?",
   "guideRemoveMissingBody": "Здесь ждут только тренировки, и только пока вы не ответите. Дневной сон, найденный или сохранённый, находится в **{sleep}** > **{naps}**. Сохранённые тренировки находятся в **{activity}** > **{history}**.",
   "guideFixTimesTitle": "Где исправить время сна",
-  "guideFixTimesStep1": "На вкладке **{tab}** нажмите **{change}** под последней ночью. Там написано **{set}**, пока вы сами не задали время. Вас спросят, когда вы легли, а затем когда встали.",
+  "guideFixTimesStep1": "На экране **{tab}** нажмите **{change}** под последней ночью. Там написано **{set}**, пока вы сами не задали время. Вас спросят, когда вы легли, а затем когда встали.",
   "guideFixTimesStep2": "Чтобы отменить изменения, нажмите **{back}**. Ночь вернётся ко времени, которое определило приложение.",
   "guideFixTimesBackTitle": "Не видите «{back}»?",
   "guideFixTimesAskBody": "Сначала время, когда вы легли, затем время, когда встали. По этим двум значениям ночь рассчитывается заново.",
@@ -8121,7 +8118,7 @@
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "section": {
         "type": "String",
@@ -8174,11 +8171,11 @@
     }
   },
   "@guideAddNapStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep tab name, {naps} the Naps button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} is the Sleep screen name, {naps} the Naps button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -8243,7 +8240,7 @@
     "placeholders": {
       "sleep": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "naps": {
         "type": "String",
@@ -8290,11 +8287,11 @@
     }
   },
   "@guideFixTimesStep1": {
-    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep tab, {change} and {set} the two texts of the same button.",
+    "description": "Step 1 caption. Bold words are in-app labels: {tab} the Sleep screen, {change} and {set} the two texts of the same button.",
     "placeholders": {
       "tab": {
         "type": "String",
-        "description": "Sleep tab name"
+        "description": "Sleep screen name"
       },
       "change": {
         "type": "String",
@@ -8590,10 +8587,9 @@
   "devicesTimeUnknown": "Время неизвестно",
   "devicesClockNotSetSub": "Браслет записал данные, но его часы не установлены",
   "homeSyncedTimeUnknown": "Данные с браслета, часы не установлены",
-  "coachAppleTitle": "Apple Intelligence на этом iPhone",
-  "coachAppleSub": "Нужны iOS 26 и включённый Apple Intelligence. Ключ не нужен.",
-  "coachAppleChecking": "Проверяем Apple Intelligence…",
-  "coachAppleOnNote": "Коуч, сводки и дневник теперь используют небольшую модель Apple на устройстве. Она отвечает по данным за последние две недели и не может ничего записывать за вас; выключите её, чтобы использовать более крупную модель.",
+  "coachAppleTitle": "Apple Intelligence",
+  "coachAppleSub": "Работает на этом iPhone. Ключ не нужен.",
+  "coachAppleOnNote": "Видит последние две недели. Не может записывать за вас.",
   "coachAppleReady": "Готово.",
   "coachAppleNotEnabled": "Включите Apple Intelligence в Настройках, чтобы использовать модель на устройстве.",
   "coachAppleNotReady": "Модель Apple на устройстве ещё загружается. Попробуйте позже.",
@@ -9249,7 +9245,7 @@
       }
     }
   },
-  "guideCoachListModels": "Нажмите **{listModels}**, чтобы получить доступные модели. Если появится ошибка, проверьте адрес или ключ выше, а для ChatGPT — вход в аккаунт.",
+  "guideCoachListModels": "Нажмите **{listModels}**. При ошибке проверьте ключ, адрес или вход.",
   "@guideCoachListModels": {
     "description": "AI coach guide step. {listModels} is the button that lists models.",
     "placeholders": {
@@ -10528,6 +10524,16 @@
   "activityZoneMinutes": "Минуты в зонах",
   "usualSoFar": "Сегодня на данный момент",
   "healthTrack": "Записи",
+  "coachChats": "Чаты",
+  "coachSearchChats": "Поиск по чатам",
+  "coachNoChatMatch": "Ничего не найдено.",
+  "coachLastWeek": "Последние 7 дней",
+  "coachChatsKept": "Хранятся на этом телефоне. Остаются 30 последних.",
+  "coachDeleteAllChats": "Удалить все чаты",
+  "coachContinue": "Продолжить",
+  "coachStop": "Остановить",
+  "coachCopy": "Копировать",
+  "coachDeleteThisChat": "Удалить этот чат?",
   "shellSessionRunning": "Тренировка идёт",
   "shellSessionFinish": "Тренировка идёт. Нажмите, чтобы завершить",
   "wrapTitle": "Твой {year}",
@@ -10776,6 +10782,7 @@
   "wrapYearHead": "{x}, {year}",
   "@wrapYearHead": {"placeholders": {"x": {"type": "String"}, "year": {"type": "String"}}},
   "homeRecoveryOf100": "из 100",
+  "coachOpening": "Что вы хотите узнать?",
   "infoAbout": "Справка: {title}",
   "@infoAbout": {
     "placeholders": {

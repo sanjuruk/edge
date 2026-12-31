@@ -20,7 +20,7 @@ import 'package:openstrap_edge/ui2/guides/guide_runner.dart'; import 'package:op
 import 'package:openstrap_edge/ui2/guides/help_screen.dart'; import 'package:openstrap_edge/ui2/guides/live_guide_overlay.dart';
 import 'package:openstrap_edge/ui2/screens/screens.dart'; import 'package:openstrap_edge/ui2/grammar.dart' show BigButton, Surface;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'; import 'package:openstrap_edge/coach/coach_config.dart';
-import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton;
+import 'package:openstrap_edge/ui2/profile/profile.dart' show ProfileButton, SetRow;
 import 'package:path/path.dart' as p; import 'package:sqflite_common_ffi/sqflite_ffi.dart'; import '../support/live_guide_harness.dart';
 // skipOffstage: false - while Help is open the shell is offstage under it.
 AppLocalizations _l(WidgetTester t) => AppLocalizations.of(t.element(find.byType(AppMainShell, skipOffstage: false)))!;
@@ -243,7 +243,7 @@ void main() { setUpAll(() async { sqfliteFfiInit(); databaseFactory = databaseFa
       // On Save's step the overlay shields the provider tiles, so pick OpenAI through the tile's
       // own handler (the provider can also change between steps). Save is scrolled out of the
       // lazy list and the overlay holds the run while it searches: read the real page directly.
-      t.widget<Surface>(find.ancestor(of: _label('OpenAI'), matching: find.byType(Surface)).first).onTap!(); await _reveal(t);
+      t.widget<SetRow>(find.ancestor(of: _label('OpenAI'), matching: find.byType(SetRow)).first).onTap!(); await _reveal(t);
       expect(_label('Sign in with OpenRouter'), findsNothing); _run(app).observe(app.runner.routes.page!, l);
       expect(_step(app), 4, reason: 'OpenAI\'s key step was never done'); });
     testWidgets('Back after a refused Save does not finish the guide', (t) async {

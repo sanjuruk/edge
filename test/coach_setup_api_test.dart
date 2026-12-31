@@ -30,6 +30,7 @@ Future<void> _mount(WidgetTester tester, CoachConfig config,
     ),
   );
   await tester.pumpAndSettle();
+  await _openAdvanced(tester);
 }
 
 Finder get _apiField => find.byType(DropdownButton<CoachApi>);
@@ -46,6 +47,15 @@ Finder _textField(String label) => find.descendant(
   ),
   matching: find.byType(TextField, skipOffstage: false),
 );
+
+/// The API type, and a cloud provider's address, sit under Advanced.
+Future<void> _openAdvanced(WidgetTester tester) async {
+  if (_apiField.evaluate().isNotEmpty) return;
+  await tester.ensureVisible(find.text('Advanced'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Advanced'));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _chooseApi(WidgetTester tester, CoachApi api) async {
   await tester.ensureVisible(_apiField);
@@ -94,6 +104,23 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
+  });
+
+  testWidgets('a cloud provider keeps its address under Advanced, a local one '
+      'shows it first', (tester) async {
+    final config = CoachConfig();
+    addTearDown(config.dispose);
+    await _mount(tester, config);
+    await tester.tap(find.text('Advanced'));
+    await tester.pumpAndSettle();
+    expect(find.text('Base URL', skipOffstage: false), findsNothing);
+    expect(_apiField, findsNothing);
+    // This phone has no on-device model, so its card takes no room.
+    expect(find.text('Apple Intelligence', skipOffstage: false), findsNothing);
+
+    await _preset(tester, 'Ollama');
+    expect(find.text('Base URL', skipOffstage: false), findsOneWidget);
+    expect(_apiField, findsNothing);
   });
 
   testWidgets('the question that opened the setup is asked after saving', (

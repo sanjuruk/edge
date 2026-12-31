@@ -16,7 +16,7 @@ The screen owns the request. Include the device, day or range, and relevant filt
 
 Home publishes an unread, accepted or failed state for each section. Each state carries the identity of the reading and the cause of the request. `ShownScope` retains accepted values by section and uses them only for a matching identity. Use a keyed `Slow` for dependent content and `Figure` for formatted text. Use `Fast` for content that stays available independently.
 
-By default, a background read leaves matching values visible. A day change, filter change, retry or pull to refresh can show placeholders. An explicit Sync is a background read. From its start to its end, a ring that already shows a value dims as it does on a refresh. A value that arrives meanwhile moves the ring under the dim, and its text changes as on any background read. When a replacement arrives in place, only changed formatted text fades out and back in, 250 ms each way. Unchanged text stays opaque. The first value after a placeholder skips that extra fade.
+By default, a background read leaves matching values visible. A day change, filter change or retry can show placeholders. A pull to refresh or a sync asks for the same values again, so the last ones stay until new ones replace them. When a replacement arrives in place, only changed formatted text fades out and back in, 250 ms each way. Unchanged text stays opaque. The first value after a placeholder skips that extra fade.
 
 ## Timing
 
