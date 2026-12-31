@@ -359,6 +359,14 @@
   "devicesName": "Название",
   "devicesConnectToRename": "Подключите браслет, чтобы изменить название",
   "devicesBattery": "Заряд",
+  "devicesBandBattery": "Заряд браслета {pct}%",
+  "@devicesBandBattery": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "devicesBatteryNotReported": "Нет данных с последнего подключения",
   "devicesCharging": "Заряжается",
   "devicesHeartRate": "Пульс",

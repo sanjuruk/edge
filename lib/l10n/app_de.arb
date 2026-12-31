@@ -235,6 +235,7 @@
   "devicesName": "Name",
   "devicesConnectToRename": "Verbinde das Band, um seinen Namen zu ändern",
   "devicesBattery": "Akku",
+  "devicesBandBattery": "Akku des Bands {pct} %",
   "devicesBatteryNotReported": "Seit der letzten Verbindung kein Akkustand gemeldet",
   "devicesBatteryPack": "Akkupack",
   "devicesBatteryUnderAnHourLeft": "weniger als eine Stunde übrig",
