@@ -594,7 +594,6 @@ class Motion {
 abstract final class Award {
   static const Color numDimDk = Color(0xFF3B4656); // #3B4656 n-1, dark
   static const Color numDimLt = Color(0xFFC9CFD9); // #C9CFD9 n-1, light
-  static const Color numGoldDk = Color(0xFFFFD66B); // #FFD66B n, dark (light: P.on(C.orange))
   static const Color stripHead = Color(0xFFFFEC96); // #FFEC96 glowing head, centre
   static const Color stripHeadEnd = Color(0xFFFFA028); // #FFA028 glowing head, edge
 }
