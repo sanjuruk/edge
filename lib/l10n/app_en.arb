@@ -12939,7 +12939,7 @@
       }
     }
   },
-  "supplementSweepPair": "{first} and {second} — both outside your usual range on the same day, which is worth noticing but is not a measured relationship between them",
+  "supplementSweepPair": "{first} and {second}, both unusual on the same day. One may not explain the other.",
   "@supplementSweepPair": {
     "description": "Presentation-only text; interpolated values remain unchanged.",
     "placeholders": {
