@@ -225,6 +225,7 @@
   "devicesName": "Nom",
   "devicesConnectToRename": "Connectez-vous au bracelet pour le changer",
   "devicesBattery": "Batterie",
+  "devicesBandBattery": "Batterie du bracelet {pct} %",
   "devicesBatteryNotReported": "Non signalée depuis la dernière connexion",
   "devicesBatteryPack": "Batterie externe",
   "devicesBatteryUnderAnHourLeft": "moins d’une heure restante",
