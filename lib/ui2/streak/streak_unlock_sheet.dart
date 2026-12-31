@@ -169,6 +169,7 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                             ),
                           ),
                           _NumberGroup(
+                            tier: w.tier,
                             workouts: w.workouts,
                             ui: ui,
                             p: p,
@@ -307,14 +308,16 @@ class _Rise extends StatelessWidget {
 }
 
 /// The number: only the digits that change roll (the old one drops out, the
-/// new one drops in), dim to gold; "workouts" rises under it; the group
-/// lifts 8 px once it has settled.
+/// new one drops in), dim to the badge's color; "workouts" rises under it; the
+/// group lifts 8 px once it has settled.
 class _NumberGroup extends StatelessWidget {
+  final AwardTier tier;
   final int workouts;
   final _Ui ui;
   final P p;
   final String label;
   const _NumberGroup({
+    required this.tier,
     required this.workouts,
     required this.ui,
     required this.p,
@@ -325,8 +328,8 @@ class _NumberGroup extends StatelessWidget {
   Widget build(BuildContext c) {
     final nw = '$workouts', od = '${workouts - 1}'.padLeft(nw.length);
     final dim = p.dark ? Award.numDimDk : Award.numDimLt,
-        gold = p.dark ? Award.numGoldDk : p.on(C.orange);
-    final col = Color.lerp(dim, gold, ui.roll)!;
+        lit = p.on(awardColor(tier));
+    final col = Color.lerp(dim, lit, ui.roll)!;
     final style = F.n48.copyWith(color: col);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
