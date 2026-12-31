@@ -125,7 +125,9 @@ open class OpenStrapWidgetProvider : FaceWidgetProvider() {
         if (!small) {
             // Dial, name, reading and range need all of a short card.
             if (face == Face.WIDE) views.snug(context, 10, 4)
-            gapRow(views, gap, pal)
+            // One row of cells has no line for the reason either: the word
+            // under the ring already says it is missing.
+            gapRow(views, gap.takeIf { face != Face.WIDE }, pal)
             more(context, prefs, views, face, vitals = false, foot = gap == null, pal = pal)
         }
         return views
