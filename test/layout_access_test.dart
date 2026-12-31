@@ -126,12 +126,51 @@ void main() {
     await _pump(t, const HealthScreen(data: HealthData()));
     expect(t.widget<SubTabs>(find.byType(SubTabs)).items,
         ['Overview', 'All measures', 'Labs']);
-    for (final s in ['Your day', 'Tools', 'Stay awake', 'What changed']) {
+    for (final s in ['Track', 'Tools', 'Stay awake', 'What changed']) {
       expect(find.textContaining(s), findsWidgets, reason: s);
     }
     await _pump(t, const WorkoutScreen());
     expect(find.byType(SubTabs), findsNothing);
     expect(find.text('History'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Stay awake says what it cannot do before it first turns on',
+      (t) async {
+    final app = await _pump(t, const HealthScreen(data: HealthData()));
+    final row = find.text('Stay awake');
+    expect(find.textContaining('Not for driving'), findsOneWidget);
+    expect(find.textContaining('do not rely on it while driving'), findsNothing);
+
+    await t.ensureVisible(row);
+    await t.tap(row);
+    await t.pumpAndSettle();
+    expect(find.textContaining('do not rely on it while driving'),
+        findsOneWidget);
+    expect(app.stayAwakeOn, isFalse, reason: 'reading is not agreeing');
+
+    // Dismissed without the button: still off, and it explains again.
+    await t.tapAt(const Offset(10, 10));
+    await t.pumpAndSettle();
+    expect(app.stayAwakeOn, isFalse);
+    await t.tap(row);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Turn on'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(app.stayAwakeOn, isTrue);
+
+    // Off and on again: the explanation was seen, the switch is a switch.
+    await t.tap(row);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(app.stayAwakeOn, isFalse);
+    await t.tap(row);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Turn on'), findsNothing);
+    expect(app.stayAwakeOn, isTrue);
+    app.setStayAwake(false);
     await t.pumpWidget(const SizedBox());
   });
 

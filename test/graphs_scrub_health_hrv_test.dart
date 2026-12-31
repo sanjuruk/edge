@@ -15,6 +15,7 @@ import 'package:openstrap_edge/ui2/ui2.dart';
 import 'package:provider/provider.dart';
 
 import 'support/scrub_surface_laws.dart';
+import 'support/step_day.dart';
 
 const _nights = 30, _gapBack = 3, _scrubbedBack = 10;
 
@@ -76,7 +77,7 @@ Future<void> _mount(WidgetTester t, double scale) async {
       child: scaledApp(
           scale, Scaffold(body: HealthScreen(data: _data(), vitals: VitalsData(day: _day, days: [_day]))))));
   await t.pumpAndSettle();
-  await t.tap(find.bySemanticsLabel('Previous day'));
+  stepDay(t);
   await t.pumpAndSettle();
   // Controls: the card and its chart frame are on screen.
   expect(find.text('Heart rate variability'), findsWidgets);

@@ -3411,9 +3411,9 @@
   "@logFoodClose": {
     "description": "Accessibility label for the close button on the log-food sheet"
   },
-  "logFoodIAte": "I ate {meal}",
+  "logFoodIAte": "Log {meal}",
   "@logFoodIAte": {
-    "description": "Primary button to log a bare eating occasion, e.g. 'I ate breakfast'",
+    "description": "Primary button to log a bare eating occasion, e.g. 'Log breakfast'",
     "placeholders": {
       "meal": {
         "type": "String"
@@ -3733,7 +3733,7 @@
   "@dayTimelineNoTimeNote": {
     "description": "Footnote explaining why untimed notes are not placed on the timeline."
   },
-  "dayTimelinePatternsNote": "Patterns in your own logs, not causes. Two things next to each other here happened near each other, which is all this page claims.",
+  "dayTimelinePatternsNote": "Things that happened near each other, not causes.",
   "@dayTimelinePatternsNote": {
     "description": "Footnote reminding the user the timeline shows adjacency, not causation."
   },
@@ -3846,19 +3846,6 @@
   "@journalComposeWeightLabel": {
     "description": "Label for the weight row in the journal, and fallback name for the weight field used in error messages."
   },
-  "journalComposeNotEntered": "Not entered",
-  "@journalComposeNotEntered": {
-    "description": "Weight row subtitle when no weight has been entered for the day."
-  },
-  "journalComposeEnteredNotMeasured": "{value} · entered, not measured",
-  "@journalComposeEnteredNotMeasured": {
-    "description": "Weight row subtitle showing the entered value with a note that it is self-reported, e.g. '70.0 kg · entered, not measured'.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "journalComposeEnterWeight": "Enter weight",
   "@journalComposeEnterWeight": {
     "description": "Accessibility label for the button opening the weight-entry dialog."
@@ -3930,10 +3917,6 @@
   "nutritionEmptyTodayTitle": "Nothing logged today",
   "@nutritionEmptyTodayTitle": {
     "description": "Nutrition Today tab: title when nothing has been logged today"
-  },
-  "nutritionEmptyTodayBody": "Log what you ate. Calories and protein are optional.",
-  "@nutritionEmptyTodayBody": {
-    "description": "Nutrition Today tab: body text under the empty-today title"
   },
   "nutritionLogOccasionFix": "Log food",
   "@nutritionLogOccasionFix": {
@@ -4260,10 +4243,6 @@
   "@nutritionLabelBalanceAtLeast": {
     "description": "Nutrition Today card: all-caps inline metric label for the balance when eaten is only a floor"
   },
-  "nutritionNotLogged": "Not logged",
-  "@nutritionNotLogged": {
-    "description": "Nutrition screen: 'Not logged' status text (used for a meal row and for the water row)"
-  },
   "nutritionLoggedNoEnergy": "{n} logged · energy not recorded",
   "@nutritionLoggedNoEnergy": {
     "description": "Nutrition meal row: status text when entries exist but none carry an energy figure",
@@ -4340,10 +4319,6 @@
   "nutritionWaterLabel": "Water",
   "@nutritionWaterLabel": {
     "description": "Nutrition Today tab: label on the water tracking row"
-  },
-  "nutritionTapToChange": "Tap − or + to change",
-  "@nutritionTapToChange": {
-    "description": "Nutrition Today tab: hint under the water label once a value is logged"
   },
   "nutritionNoneYet": "None yet",
   "@nutritionNoneYet": {
@@ -6408,10 +6383,6 @@
   "@healthSubOvernight": {
     "description": "Overview row sub-label: overnight reading"
   },
-  "healthSubLastNight": "Last night",
-  "@healthSubLastNight": {
-    "description": "Sub-label / chart axis label meaning last night"
-  },
   "healthSubAsleep": "Asleep",
   "@healthSubAsleep": {
     "description": "Overview/Vitals row sub-label: asleep reading"
@@ -6445,39 +6416,6 @@
   "@healthWhyNoReadingLastNight": {
     "description": "Why-absent reason: no respiratory reading from last night"
   },
-  "healthIllnessRedTitle": "Recent nights add up to a raised resting heart rate",
-  "@healthIllnessRedTitle": {
-    "description": "Illness observation card title, red/severe state"
-  },
-  "healthIllnessLastNightTitle": "Last night sat outside your normal range",
-  "@healthIllnessLastNightTitle": {
-    "description": "Illness observation card title when the flagged night is last night"
-  },
-  "healthIllnessDayTitle": "The night ending {day} sat outside your normal range",
-  "@healthIllnessDayTitle": {
-    "description": "Illness observation card title when the flagged night is an earlier day. The {day} is the WAKE day the night ended on (the app's day label), not the evening it began.",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "healthIllnessBodyNoZ": "Your resting heart rate has run above your usual over recent nights. This tracks one signal, so it shows a pattern, not a cause.",
-  "@healthIllnessBodyNoZ": {
-    "description": "Illness observation card body when no z-score is available"
-  },
-  "healthIllnessBodyWithZ": "Recent nights together put your resting heart rate above your usual. On its own, that night was {z}× your normal night-to-night swing {direction} it. A pattern, not a cause.",
-  "@healthIllnessBodyWithZ": {
-    "description": "Illness observation card body including the standard-deviation figure and direction",
-    "placeholders": {
-      "z": {
-        "type": "String"
-      },
-      "direction": {
-        "type": "String"
-      }
-    }
-  },
   "healthDirectionAbove": "above",
   "@healthDirectionAbove": {
     "description": "Direction word: above (baseline)"
@@ -6485,10 +6423,6 @@
   "healthDirectionBelow": "below",
   "@healthDirectionBelow": {
     "description": "Direction word: below (baseline)"
-  },
-  "healthIllnessAdvice": "Worth noting if it continues past a couple of days.",
-  "@healthIllnessAdvice": {
-    "description": "Illness observation card advice line"
   },
   "healthObservationsTitle": "Observations",
   "@healthObservationsTitle": {
@@ -7781,17 +7715,9 @@
   "@wellnessSeeWhatLastNightCost": {
     "description": "Sleep recommendation call-to-action text"
   },
-  "wellnessWhatChargedAndDrained": "What charged and drained you",
+  "wellnessWhatChargedAndDrained": "What moved your Recovery",
   "@wellnessWhatChargedAndDrained": {
     "description": "Section title for readiness drivers"
-  },
-  "wellnessNoDriversTitle": "No recovery breakdown yet",
-  "@wellnessNoDriversTitle": {
-    "description": "Status card title when no readiness drivers are available yet"
-  },
-  "wellnessNoDriversBody": "Needs enough nights to know what normal looks like for you.",
-  "@wellnessNoDriversBody": {
-    "description": "Status card body explaining readiness drivers need more nights of data"
   },
   "wellnessSleepNeedTonight": "Sleep need tonight",
   "@wellnessSleepNeedTonight": {
@@ -8041,15 +7967,6 @@
   "wellnessPickAtLeastOneDay": "Pick at least one day.",
   "@wellnessPickAtLeastOneDay": {
     "description": "Validation hint when no weekday is selected in the schedule picker"
-  },
-  "wellnessDueDays": "Due {days}.",
-  "@wellnessDueDays": {
-    "description": "Schedule picker summary of which days the dose is due",
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
   },
   "wellnessMoreForMed": "More for {label}",
   "@wellnessMoreForMed": {
@@ -14872,7 +14789,7 @@
   "@dayTimelineZoomNoHr": {
     "description": "Shown in place of the zoomed day chart when the chosen window has no heart rate."
   },
-  "dayTimelineZoomPerMinute": "1-minute averages. Drag the handles to zoom; two hours or less shows every second while it is still kept.",
+  "dayTimelineZoomPerMinute": "Drag the handles to zoom in.",
   "@dayTimelineZoomPerMinute": {
     "description": "Footnote under the day heart-rate chart at per-minute resolution."
   },
@@ -18614,7 +18531,7 @@
   "@focusTimerDone": {
     "description": "Focus timer: focusTimerDone"
   },
-  "focusTimerMeta": "You get a notification at about the end time. Your band buzzes only if the app is still running and the band is connected.",
+  "focusTimerMeta": "Sends a notification at about the end time. Your band buzzes only while the app is still running and the band is connected.",
   "@focusTimerMeta": {
     "description": "Focus timer: focusTimerMeta"
   },
@@ -20650,6 +20567,14 @@
       }
     }
   },
+  "healthStayAwakeShort": "Buzzes if your heart rate drops. Not for driving.",
+  "@healthStayAwakeShort": {
+    "description": "Short line under the Stay awake switch. The driving warning must stay."
+  },
+  "healthTurnOn": "Turn on",
+  "@healthTurnOn": {
+    "description": "Button that turns a tool on after its explanation."
+  },
   "dayStrainHistory": "Strain history",
   "@dayStrainHistory": {
     "description": "Row that opens the strain history chart."
@@ -20814,6 +20739,10 @@
   "usualSoFar": "So far today",
   "@usualSoFar": {
     "description": "Spoken for a daily total that is still growing, in place of \"below usual\"."
+  },
+  "healthTrack": "Track",
+  "@healthTrack": {
+    "description": "Heading on Health over the things the user logs."
   },
   "shellSessionRunning": "Session running",
   "@shellSessionRunning": {

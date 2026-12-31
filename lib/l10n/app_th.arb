@@ -3059,7 +3059,7 @@
   "@logWorkoutNoActivityByName": {
     "description": "Empty-state message when the activity search finds no matches"
   },
-  "logFoodTitle": "บันทึกการกินหนึ่งครั้ง",
+  "logFoodTitle": "บันทึกอาหาร",
   "@logFoodTitle": {
     "description": "Heading of the log-food bottom sheet"
   },
@@ -3067,7 +3067,7 @@
   "@logFoodClose": {
     "description": "Accessibility label for the close button on the log-food sheet"
   },
-  "logFoodIAte": "ฉันกิน{meal}",
+  "logFoodIAte": "บันทึก{meal}",
   "@logFoodIAte": {
     "description": "Primary button to log a bare eating occasion, e.g. 'I ate breakfast'",
     "placeholders": {
@@ -3389,7 +3389,7 @@
   "@dayTimelineNoTimeNote": {
     "description": "Footnote explaining why untimed notes are not placed on the timeline."
   },
-  "dayTimelinePatternsNote": "รูปแบบจากบันทึกของคุณ ไม่ใช่สาเหตุ สองสิ่งที่อยู่ใกล้กันที่นี่เพียงเกิดขึ้นในเวลาใกล้กัน หน้านี้บอกได้เท่านั้น",
+  "dayTimelinePatternsNote": "สิ่งที่เกิดขึ้นใกล้กัน ไม่ใช่สาเหตุ",
   "@dayTimelinePatternsNote": {
     "description": "Footnote reminding the user the timeline shows adjacency, not causation."
   },
@@ -3502,19 +3502,6 @@
   "@journalComposeWeightLabel": {
     "description": "Label for the weight row in the journal, and fallback name for the weight field used in error messages."
   },
-  "journalComposeNotEntered": "ยังไม่ได้กรอก",
-  "@journalComposeNotEntered": {
-    "description": "Weight row subtitle when no weight has been entered for the day."
-  },
-  "journalComposeEnteredNotMeasured": "{value} · กรอกเอง ไม่ได้วัด",
-  "@journalComposeEnteredNotMeasured": {
-    "description": "Weight row subtitle showing the entered value with a note that it is self-reported, e.g. '70.0 kg · entered, not measured'.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "journalComposeEnterWeight": "กรอกน้ำหนัก",
   "@journalComposeEnterWeight": {
     "description": "Accessibility label for the button opening the weight-entry dialog."
@@ -3587,11 +3574,7 @@
   "@nutritionEmptyTodayTitle": {
     "description": "Nutrition Today tab: title when nothing has been logged today"
   },
-  "nutritionEmptyTodayBody": "บันทึกสิ่งที่คุณกิน แคลอรีและโปรตีนจะใส่หรือไม่ก็ได้",
-  "@nutritionEmptyTodayBody": {
-    "description": "Nutrition Today tab: body text under the empty-today title"
-  },
-  "nutritionLogOccasionFix": "บันทึกการกินหนึ่งครั้ง",
+  "nutritionLogOccasionFix": "บันทึกอาหาร",
   "@nutritionLogOccasionFix": {
     "description": "Nutrition screen: call-to-action button text to log an eating occasion (used in two empty/low-data states)"
   },
@@ -3916,10 +3899,6 @@
   "@nutritionLabelBalanceAtLeast": {
     "description": "Nutrition Today card: all-caps inline metric label for the balance when eaten is only a floor"
   },
-  "nutritionNotLogged": "ยังไม่ได้บันทึก",
-  "@nutritionNotLogged": {
-    "description": "Nutrition screen: 'Not logged' status text (used for a meal row and for the water row)"
-  },
   "nutritionLoggedNoEnergy": "บันทึกแล้ว {n} ครั้ง · ไม่ได้ระบุพลังงาน",
   "@nutritionLoggedNoEnergy": {
     "description": "Nutrition meal row: status text when entries exist but none carry an energy figure",
@@ -3996,10 +3975,6 @@
   "nutritionWaterLabel": "น้ำ",
   "@nutritionWaterLabel": {
     "description": "Nutrition Today tab: label on the water tracking row"
-  },
-  "nutritionTapToChange": "แตะ − หรือ + เพื่อปรับ",
-  "@nutritionTapToChange": {
-    "description": "Nutrition Today tab: hint under the water label once a value is logged"
   },
   "nutritionNoneYet": "ยังไม่มี",
   "@nutritionNoneYet": {
@@ -5998,10 +5973,6 @@
   "@healthSubOvernight": {
     "description": "Overview row sub-label: overnight reading"
   },
-  "healthSubLastNight": "เมื่อคืน",
-  "@healthSubLastNight": {
-    "description": "Sub-label / chart axis label meaning last night"
-  },
   "healthSubAsleep": "หลับ",
   "@healthSubAsleep": {
     "description": "Overview/Vitals row sub-label: asleep reading"
@@ -6035,39 +6006,6 @@
   "@healthWhyNoReadingLastNight": {
     "description": "Why-absent reason: no respiratory reading from last night"
   },
-  "healthIllnessRedTitle": "หลายคืนล่าสุดแสดงอัตราการเต้นหัวใจขณะพักสูงขึ้น",
-  "@healthIllnessRedTitle": {
-    "description": "Illness observation card title, red/severe state"
-  },
-  "healthIllnessLastNightTitle": "เมื่อคืนอยู่นอกช่วงปกติของคุณ",
-  "@healthIllnessLastNightTitle": {
-    "description": "Illness observation card title when the flagged night is last night"
-  },
-  "healthIllnessDayTitle": "คืนก่อนหน้า {day} อยู่นอกช่วงปกติของคุณ",
-  "@healthIllnessDayTitle": {
-    "description": "Illness observation card title when the flagged night is an earlier day",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "healthIllnessBodyNoZ": "อัตราการเต้นหัวใจขณะพักสูงกว่าปกติในหลายคืนล่าสุด ติดตามสัญญาณเดียว จึงแสดงรูปแบบ ไม่ใช่สาเหตุ",
-  "@healthIllnessBodyNoZ": {
-    "description": "Illness observation card body when no z-score is available"
-  },
-  "healthIllnessBodyWithZ": "หลายคืนล่าสุดรวมกันแสดงอัตราการเต้นหัวใจขณะพักสูงกว่าปกติ คืนดังกล่าวเพียงคืนเดียว{direction}ค่าปกติอยู่ {z} เท่าของความผันผวนระหว่างคืน เป็นรูปแบบ ไม่ใช่สาเหตุ",
-  "@healthIllnessBodyWithZ": {
-    "description": "Illness observation card body including the standard-deviation figure and direction",
-    "placeholders": {
-      "z": {
-        "type": "String"
-      },
-      "direction": {
-        "type": "String"
-      }
-    }
-  },
   "healthDirectionAbove": "สูงกว่า",
   "@healthDirectionAbove": {
     "description": "Direction word: above (baseline)"
@@ -6075,10 +6013,6 @@
   "healthDirectionBelow": "ต่ำกว่า",
   "@healthDirectionBelow": {
     "description": "Direction word: below (baseline)"
-  },
-  "healthIllnessAdvice": "ควรสังเกตหากเป็นต่อเนื่องเกินสองสามวัน",
-  "@healthIllnessAdvice": {
-    "description": "Illness observation card advice line"
   },
   "healthObservationsTitle": "ข้อสังเกต",
   "@healthObservationsTitle": {
@@ -7284,17 +7218,9 @@
   "@wellnessSeeWhatLastNightCost": {
     "description": "Sleep recommendation call-to-action text"
   },
-  "wellnessWhatChargedAndDrained": "สิ่งที่ช่วยเติมและลดพลังของคุณ",
+  "wellnessWhatChargedAndDrained": "สิ่งที่ทำให้ Recovery ของคุณเปลี่ยน",
   "@wellnessWhatChargedAndDrained": {
     "description": "Section title for readiness drivers"
-  },
-  "wellnessNoDriversTitle": "ยังไม่มีรายละเอียด Recovery",
-  "@wellnessNoDriversTitle": {
-    "description": "Status card title when no readiness drivers are available yet"
-  },
-  "wellnessNoDriversBody": "ต้องมีจำนวนคืนเพียงพอเพื่อเรียนรู้ค่าปกติของคุณ",
-  "@wellnessNoDriversBody": {
-    "description": "Status card body explaining readiness drivers need more nights of data"
   },
   "wellnessSleepNeedTonight": "ความต้องการนอนคืนนี้",
   "@wellnessSleepNeedTonight": {
@@ -7538,15 +7464,6 @@
   "wellnessPickAtLeastOneDay": "เลือกอย่างน้อยหนึ่งวัน",
   "@wellnessPickAtLeastOneDay": {
     "description": "Validation hint when no weekday is selected in the schedule picker"
-  },
-  "wellnessDueDays": "กำหนดใช้ {days}",
-  "@wellnessDueDays": {
-    "description": "Schedule picker summary of which days the dose is due",
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
   },
   "wellnessMoreForMed": "เพิ่มเติมสำหรับ {label}",
   "@wellnessMoreForMed": {
@@ -14136,7 +14053,7 @@
   "@dayTimelineZoomNoHr": {
     "description": "Shown in place of the zoomed day chart when the chosen window has no heart rate."
   },
-  "dayTimelineZoomPerMinute": "ค่าเฉลี่ยราย 1 นาที ลากจุดปรับเพื่อขยาย เมื่อช่วงไม่เกินสองชั่วโมงจะแสดงทุกวินาทีหากยังเก็บข้อมูลไว้",
+  "dayTimelineZoomPerMinute": "ลากที่จับเพื่อซูมเข้า",
   "@dayTimelineZoomPerMinute": {
     "description": "Footnote under the day heart-rate chart at per-minute resolution."
   },
@@ -16581,7 +16498,7 @@
   },
   "focusTimerTitle": "ตัวจับเวลาโฟกัส",
   "focusTimerDone": "หมดเวลาแล้ว",
-  "focusTimerMeta": "คุณจะได้รับการแจ้งเตือนในเวลาใกล้เคียงกับที่หมดเวลา สายรัดจะสั่นเฉพาะเมื่อแอปยังทำงานอยู่และสายรัดเชื่อมต่ออยู่",
+  "focusTimerMeta": "ส่งการแจ้งเตือนเมื่อหมดเวลาโดยประมาณ สายรัดจะสั่นเฉพาะเมื่อแอปยังทำงานอยู่และสายรัดเชื่อมต่ออยู่",
   "focusTimerStart": "เริ่ม",
   "focusTimerStop": "หยุด",
   "focusTimerDismiss": "เสร็จสิ้น",
@@ -17494,6 +17411,7 @@
   "activitySessions": "เซสชัน",
   "activityZoneMinutes": "เวลาใน Zone (นาที)",
   "usualSoFar": "วันนี้จนถึงตอนนี้",
+  "healthTrack": "บันทึก",
   "shellSessionRunning": "กำลังออกกำลังกาย",
   "shellSessionFinish": "กำลังออกกำลังกาย แตะเพื่อจบ",
   "wrapTitle": "ปี {year} ของคุณ",
@@ -17639,6 +17557,8 @@
   "homeRecoveryOf100": "จาก 100",
   "infoAbout": "ข้อมูล: {title}",
   "healthWithinUsual": "{n} จาก {total} ค่าอยู่ในช่วงปกติของคุณ",
+  "healthStayAwakeShort": "สั่นเมื่ออัตราการเต้นของหัวใจลดลง ห้ามใช้ขณะขับรถ",
+  "healthTurnOn": "เปิดใช้",
   "dayStrainHistory": "ประวัติ Strain",
   "dayStrainHistorySub": "แต่ละวันเทียบกับปกติของคุณ",
   "sleepDetailBarExplainNights": "แท่งแสดงช่วงกึ่งกลางครึ่งหนึ่งของ {n} คืนล่าสุดของคุณ"

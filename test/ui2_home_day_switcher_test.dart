@@ -70,6 +70,21 @@ class _TodayNotStored extends _Repo {
   Future<List<String>> availableDays() async => [_yesterday];
 }
 
+/// Enough of a past day for Health to read it.
+class _WithVitals extends _Repo {
+  @override
+  Future<Map<String, dynamic>> getDayTimeline(String date) async =>
+      {'date': date};
+  @override
+  Future<Map<String, dynamic>> getDayLungs(String date) async => const {};
+  @override
+  Future<Map<String, dynamic>> getDayWear(String date) async => const {};
+  @override
+  Future<Map<String, dynamic>> getDayHrv(String date) async => const {};
+  @override
+  Future<Map<String, dynamic>> getDayHeart(String date) async => const {};
+}
+
 Future<void> _settle(WidgetTester t, {int n = 40}) async {
   for (var i = 0; i < n; i++) {
     await t.pump(const Duration(milliseconds: 20));
@@ -190,6 +205,57 @@ void main() {
     await _settle(t);
     expect(find.text('70'), findsOneWidget);
     expect(find.bySemanticsLabel('Choose a day. Showing Today'), findsOneWidget);
+  });
+
+  testWidgets('Today and Health share the day, and Back takes both to today',
+      (t) async {
+    final app = AppState.forTesting();
+    addTearDown(app.dispose);
+    app.repo = _WithVitals();
+    final tab = ValueNotifier(ShellDomain.today);
+    addTearDown(tab.dispose);
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: ChangeNotifierProvider<AppState>.value(
+        value: app,
+        child: AppShell(
+            selection: tab,
+            onSelect: (d) => tab.value = d,
+            builder: (_, d) => switch (d) {
+                  ShellDomain.today => const HomeScreen(hour: 9),
+                  ShellDomain.health => const HealthScreen(),
+                  _ => const SizedBox(),
+                }),
+      ),
+    ));
+    await _settle(t);
+    final today = find.bySemanticsLabel('Choose a day. Showing Today');
+    final back = find.bySemanticsLabel('Back to today');
+    Future<void> go(ShellDomain d) async {
+      tab.value = d;
+      await _settle(t);
+    }
+
+    // Before Health was ever opened, and again once it is.
+    stepDay(t);
+    await _settle(t);
+    await go(ShellDomain.health);
+    expect(back, findsOneWidget);
+    await t.binding.handlePopRoute();
+    await _settle(t);
+    expect(tab.value, ShellDomain.health);
+    expect(today, findsOneWidget);
+    await go(ShellDomain.today);
+    expect(find.text('70'), findsOneWidget);
+    await go(ShellDomain.health);
+    stepDay(t);
+    await _settle(t);
+    await go(ShellDomain.today);
+    expect(find.text('42'), findsOneWidget);
+    await t.tap(back);
+    await _settle(t);
+    await go(ShellDomain.health);
+    expect(today, findsOneWidget);
   });
 
   testWidgets('a past day is dated once, with no word of the sync', (t) async {

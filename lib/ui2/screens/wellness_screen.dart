@@ -47,11 +47,10 @@ import 'home_screen.dart'
     show
         envValue,
         hm,
-        metricOf,
         staleInsightsCard,
         staleReasonOf,
         syncOf,
-        weekdayShortName;
+        weekdayShortName, repoOf;
 import '../profile/profile.dart' show OnOffSwitch, SetRow;
 import 'journal_compose.dart';
 import 'metric_detail.dart' show detailScaffold;
@@ -484,30 +483,27 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // No-scores mode: the drivers are the recovery score's breakdown, and
-        // the need is a target. Neither shows.
-        if (!VitalsOnlyMode.instance.on)
-        Section(
-          l?.wellnessWhatChargedAndDrained ?? 'What charged and drained you',
+        // the need is a target. Neither shows. With no breakdown yet there is
+        // no section: the Recovery page says what it is waiting for.
+        // Both are the working behind a number already shown, so they open on
+        // tap. A part that is missing says why in the open.
+        if (!VitalsOnlyMode.instance.on &&
+            (data.drivers.isNotEmpty || stale != null))
+        _working(
+          l?.wellnessWhatChargedAndDrained ?? 'What moved your Recovery',
+          data.drivers.isNotEmpty,
           // Two words and a full stop, before: "hrv", "rhr". No reading, no
           // usual, no direction, no size, and no way to tell a move that
           // mattered from one inside the noise — all of which were already
           // being written on every derive and read by nothing.
-          data.drivers.isEmpty && stale != null
+          data.drivers.isEmpty
               ? driverAbsenceCard(c, stale: stale, onSync: syncOf(c))
-              : data.drivers.isEmpty
-              ? StatusCard(
-                  l?.wellnessNoDriversTitle ?? 'No recovery breakdown yet',
-                  whyFromNote(metricOf(data.stress['readiness']).note) ??
-                      (l?.wellnessNoDriversBody ??
-                          'Needs enough nights to know what normal looks like '
-                              'for you.'),
-                  icon: LucideIcons.sparkles,
-                )
               : DriverBreakdown(data.drivers, section: _model.key),
         ),
         if (!VitalsOnlyMode.instance.on)
-        Section(
+        _working(
           l?.wellnessSleepNeedTonight ?? 'Sleep need tonight',
+          needSec != null,
           needSec == null && stale != null
               ? staleInsightsCard(stale, syncOf(c), l)!
               : needSec == null
@@ -516,9 +512,13 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
               // nothing, and was printed for every cause the estimator has.
               ? StatusCard(
                   l?.wellnessNoSleepNeedTitle ?? 'No sleep need yet',
-                  whyFromNote(_noteOf(coachMap?['need'])) ??
-                      (l?.wellnessNoSleepNeedBody ??
-                          "Tonight's sleep need is not available."),
+                  // No rollup at all is an install before its first night.
+                  coachMap == null
+                      ? (l?.homeNothingDerivedBody ??
+                          'Wear your device tonight and open the app in the morning.')
+                      : whyFromNote(_noteOf(coachMap['need'])) ??
+                          (l?.wellnessNoSleepNeedBody ??
+                              "Tonight's sleep need is not available."),
                   icon: LucideIcons.bedDouble,
                 )
               : Surface(
@@ -557,6 +557,9 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
       ],
     );
   }
+
+  Widget _working(String title, bool known, Widget child) =>
+      known ? Disclosure(title, [child]) : Section(title, child);
 
   // ── HABITS ───────────────────────────────────────────────────────────────
 
@@ -662,7 +665,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                           ),
                         ),
                       ),
-                      _Check(
+                      CheckDot(
                         name: h.label,
                         on: (data.todayFields[h.key]?.value ?? 0) >= 1,
                         // onTap stays non-null even mid-write. `_setField`
@@ -1257,6 +1260,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
             controller: ctrl,
             label: l?.wellnessNameLabel ?? 'Name',
             hint: hint,
+            autofocus: true,
           ),
           actions: [
             FormAction(
@@ -1585,13 +1589,11 @@ Future<MedSchedule?> pickMedSchedule(
               Text(
                 picked.isEmpty
                     ? (l?.wellnessPickAtLeastOneDay ?? 'Pick at least one day.')
-                    : (l?.wellnessDueDays(_daysLabel(c, picked.toList())) ??
-                        'Due ${_daysLabel(c, picked.toList()).toLowerCase()}.'),
+                    : _daysLabel(c, picked.toList()),
                 style: F.cap.copyWith(color: p.ink3),
               ),
               const SizedBox(height: S.x4),
               Pressable(
-                semanticLabel: l?.wellnessRemindMe ?? 'Remind me',
                 onTap: () => setSheet(() => remindMe = !remindMe),
                 child: Container(
                   padding: const EdgeInsets.all(S.x4),
@@ -1739,7 +1741,7 @@ class MedRow extends StatelessWidget {
                   child: Icon(LucideIcons.ellipsis, size: 18, color: p.ink3),
                 ),
               ),
-            _Check(on: taken, onTap: null),
+            CheckDot(on: taken, onTap: null),
           ],
         ),
       ),
@@ -1754,8 +1756,9 @@ class MedRow extends StatelessWidget {
   };
 }
 
-class _Check extends StatelessWidget {
-  const _Check({this.name, required this.on, required this.onTap});
+/// A round tick. With no [onTap] it only shows: the row around it is the button.
+class CheckDot extends StatelessWidget {
+  const CheckDot({super.key, this.name, required this.on, required this.onTap});
   final String? name;
   final bool on;
   final VoidCallback? onTap;
@@ -2418,4 +2421,51 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
       ),
     ),
   );
+}
+
+/// Health's door to Medication, with the doses taken of those due in the last
+/// seven days. No figure while nothing has come due, or when the read fails.
+class MedicationRow extends StatefulWidget {
+  const MedicationRow({super.key});
+
+  @override
+  State<MedicationRow> createState() => _MedicationRowState();
+}
+
+class _MedicationRowState extends State<MedicationRow> with RevisionReload {
+  ({int taken, int of})? _week;
+
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
+
+  @override
+  Future<void> reload() async {
+    final t = beginRead(#week);
+    ({int taken, int of})? week;
+    try {
+      if (repoOf(context) != null) {
+        week = await MedDb.adherenceWindow(await LocalDb.instance,
+            days: 7, now: DateTime.now());
+      }
+    } catch (_) {/* no figure to show */}
+    if (stillNewest(#week, t) && week != _week) setState(() => _week = week);
+  }
+
+  @override
+  Widget build(BuildContext c) {
+    final l = AppLocalizations.of(c);
+    final w = _week;
+    return SetRow(LucideIcons.pill, l?.wellnessTabMedication ?? 'Medication',
+        value: w == null || w.of == 0
+            ? ''
+            : '${w.taken} / ${w.of} ${l?.wellnessDosesUnit ?? 'doses'}',
+        onTap: () async {
+      await Navigator.of(c).push(MaterialPageRoute<void>(
+          builder: (_) => const WellnessScreen()));
+      if (mounted) unawaited(reload());
+    });
+  }
 }

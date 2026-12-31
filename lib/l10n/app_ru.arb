@@ -1477,9 +1477,9 @@
   "logWorkoutSaveNewTimes": "Сохранить новое время",
   "logWorkoutSearchActivities": "Поиск активностей",
   "logWorkoutNoActivityByName": "Активность с таким названием не найдена",
-  "logFoodTitle": "Записать приём пищи",
+  "logFoodTitle": "Записать еду",
   "logFoodClose": "Закрыть",
-  "logFoodIAte": "Приём пищи: {meal}",
+  "logFoodIAte": "Записать: {meal}",
   "@logFoodIAte": {
     "placeholders": {
       "meal": {
@@ -1602,7 +1602,7 @@
   "dayTimelineWhatHappenedSection": "Что произошло",
   "dayTimelineAlsoLoggedSection": "Другие записи этого дня",
   "dayTimelineNoTimeNote": "Эти записи не размещены на временной шкале.",
-  "dayTimelinePatternsNote": "Это совпадения в ваших записях, а не причины. Соседние события лишь произошли примерно в одно время — большего эта страница не утверждает.",
+  "dayTimelinePatternsNote": "События, близкие по времени, а не причины.",
   "journalComposeSaveFailed": "Не удалось сохранить. Проверьте свободное место и повторите.",
   "journalComposeWhenWasLastOne": "Когда это было в последний раз?",
   "journalComposeTitle": "Дневник",
@@ -1659,15 +1659,6 @@
   "journalComposeIncrease": "Увеличить",
   "journalComposeDecrease": "Уменьшить",
   "journalComposeWeightLabel": "Вес",
-  "journalComposeNotEntered": "Не указано",
-  "journalComposeEnteredNotMeasured": "{value} · введено вручную, не измерено",
-  "@journalComposeEnteredNotMeasured": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "journalComposeEnterWeight": "Указать вес",
   "journalComposeEnter": "Ввести",
   "journalComposeChange": "Изменить",
@@ -1686,8 +1677,7 @@
   "nutritionLogFood": "Записать питание",
   "nutritionTitle": "Питание",
   "nutritionEmptyTodayTitle": "За сегодня записей нет",
-  "nutritionEmptyTodayBody": "Запишите, что вы съели. Калории и белок указывать необязательно.",
-  "nutritionLogOccasionFix": "Записать приём пищи",
+  "nutritionLogOccasionFix": "Записать еду",
   "nutritionOccasionsSection": "Приёмы пищи",
   "nutritionAddAction": "Добавить",
   "nutritionFloorTitle": "Часть сегодняшних калорий не учтена",
@@ -1868,7 +1858,6 @@
     }
   },
   "nutritionLabelBalanceAtLeast": "Баланс не менее",
-  "nutritionNotLogged": "Не записано",
   "nutritionLoggedNoEnergy": "Записей: {n} · энергетическая ценность не указана",
   "@nutritionLoggedNoEnergy": {
     "placeholders": {
@@ -1917,7 +1906,6 @@
     }
   },
   "nutritionWaterLabel": "Вода",
-  "nutritionTapToChange": "Нажмите − или + для изменения",
   "nutritionNoneYet": "Пока нет",
   "nutritionAddWater": "Добавить воду",
   "nutritionRemoveWater": "Уменьшить количество воды",
@@ -2874,7 +2862,6 @@
   "healthRowStress": "Стресс",
   "healthRowRespRate": "Частота дыхания",
   "healthSubOvernight": "Ночью",
-  "healthSubLastNight": "Прошлая ночь",
   "healthSubAsleep": "Сон",
   "healthNoMetric": "Нет данных: {name}",
   "@healthNoMetric": {
@@ -2889,31 +2876,8 @@
   "healthWhySleepNotLongEnough": "Не записано достаточно длительного периода сна для расчёта.",
   "healthWhyReadFromNight": "Определяется по ночным данным, а ни одна ночь не рассчитана.",
   "healthWhyNoReadingLastNight": "За прошлую ночь измерений нет.",
-  "healthIllnessRedTitle": "Последние ночи в сумме показывают повышенный пульс в покое",
-  "healthIllnessLastNightTitle": "Прошлая ночь вне обычного диапазона",
-  "healthIllnessDayTitle": "Ночь перед этим днём ({day}) прошла вне обычного диапазона",
-  "@healthIllnessDayTitle": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "healthIllnessBodyNoZ": "В последние ночи пульс в покое выше обычного. Отслеживается один сигнал, поэтому это закономерность, а не причина.",
-  "healthIllnessBodyWithZ": "В сумме за последние ночи пульс в покое выше обычного. Сама по себе та ночь была {direction} нормы на {z} вашего обычного разброса. Это закономерность, а не причина.",
-  "@healthIllnessBodyWithZ": {
-    "placeholders": {
-      "z": {
-        "type": "String"
-      },
-      "direction": {
-        "type": "String"
-      }
-    }
-  },
   "healthDirectionAbove": "выше",
   "healthDirectionBelow": "ниже",
-  "healthIllnessAdvice": "Обратите внимание, если это продолжается больше пары дней.",
   "healthObservationsTitle": "Наблюдения",
   "healthSeeAll": "Показать всё",
   "healthDaytimeSleep": "Дневной сон",
@@ -3537,9 +3501,7 @@
     }
   },
   "wellnessSeeWhatLastNightCost": "Посмотреть влияние прошлой ночи",
-  "wellnessWhatChargedAndDrained": "Что помогло восстановиться и что мешало",
-  "wellnessNoDriversTitle": "Разбор восстановления пока недоступен",
-  "wellnessNoDriversBody": "Нужно достаточно ночей, чтобы определить ваш обычный уровень.",
+  "wellnessWhatChargedAndDrained": "Что повлияло на восстановление",
   "wellnessSleepNeedTonight": "Потребность во сне на эту ночь",
   "wellnessNoSleepNeedTitle": "Потребность во сне ещё не определена",
   "wellnessNoSleepNeedBody": "Потребность во сне на эту ночь недоступна.",
@@ -3631,14 +3593,6 @@
   "wellnessChangeTheTime": "Изменить время",
   "wellnessWhichDays": "В какие дни",
   "wellnessPickAtLeastOneDay": "Выберите хотя бы один день.",
-  "wellnessDueDays": "Запланировано: {days}.",
-  "@wellnessDueDays": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "wellnessMoreForMed": "Дополнительно: {label}",
   "@wellnessMoreForMed": {
     "placeholders": {
@@ -7029,7 +6983,7 @@
   },
   "nutritionTargetReached": "Цель достигнута",
   "dayTimelineZoomNoHr": "На этом отрезке нет данных о пульсе",
-  "dayTimelineZoomPerMinute": "Средние за минуту. Потяните ползунки, чтобы приблизить; при окне до двух часов показывается каждая секунда, пока она хранится.",
+  "dayTimelineZoomPerMinute": "Перетащите маркеры, чтобы приблизить.",
   "dayTimelineZoomPerMinuteOnly": "Средние за минуту. Посекундные данные для этого отрезка уже не хранятся.",
   "dayTimelineZoomPerSecond": "Каждая секунда, записанная браслетом. Посекундные данные хранятся только за последние дни.",
   "pairSensorUnreachableIos": "iPhone разрешает приложениям подключаться только к датчикам из системного окна сопряжения, а {label} там пока недоступен. Пока выполните сопряжение на Android.",
@@ -9382,7 +9336,7 @@
   },
   "focusTimerTitle": "Таймер фокуса",
   "focusTimerDone": "Время вышло.",
-  "focusTimerMeta": "Примерно когда время выйдет, придёт уведомление. Браслет завибрирует, только если приложение ещё работает и браслет подключён.",
+  "focusTimerMeta": "Около времени окончания придёт уведомление. Браслет завибрирует, только если приложение ещё работает и браслет подключён.",
   "focusTimerStart": "Старт",
   "focusTimerStop": "Стоп",
   "focusTimerDismiss": "Готово",
@@ -10574,6 +10528,7 @@
   "activitySessions": "Тренировки",
   "activityZoneMinutes": "Минуты в зонах",
   "usualSoFar": "Сегодня на данный момент",
+  "healthTrack": "Записи",
   "shellSessionRunning": "Тренировка идёт",
   "shellSessionFinish": "Тренировка идёт. Нажмите, чтобы завершить",
   "wrapTitle": "Твой {year}",
@@ -10841,6 +10796,8 @@
       }
     }
   },
+  "healthStayAwakeShort": "Вибрирует, если пульс падает. Не для вождения.",
+  "healthTurnOn": "Включить",
   "dayStrainHistory": "История нагрузки",
   "dayStrainHistorySub": "Ваши дни в сравнении с обычными",
   "sleepDetailBarExplainNights": "Полоса охватывает среднюю половину по {n} ночам.",

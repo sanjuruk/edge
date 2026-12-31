@@ -168,7 +168,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('07:15'), findsOneWidget);
 
-    await t.tap(find.text('I ate breakfast'));
+    await t.tap(find.text('Log breakfast'));
     await _settle(t);
     final e = (await t.runAsync(
         () => NutritionDb.entriesForDay(db, todayLabel())))!.single;
@@ -278,7 +278,7 @@ void main() {
     await _pump(t, const LogFoodSheet(meal: 'lunch'));
     await t.runAsync(() => db.execute('DROP TABLE food_entry'));
 
-    await t.tap(find.text('I ate lunch'));
+    await t.tap(find.text('Log lunch'));
     await _settle(t);
 
     expect(find.text('Not saved — the meal is still here. Try again.'),
@@ -311,10 +311,10 @@ void main() {
     await t.pumpAndSettle();
     await t.enterText(_field('What'), 'Toast');
     await t.pump();
-    expect(find.text('I ate lunch'), findsNothing);
+    expect(find.text('Log lunch'), findsNothing);
     await t.enterText(_field('What'), '');
     await t.pump();
-    expect(find.text('I ate lunch'), findsOneWidget);
+    expect(find.text('Log lunch'), findsOneWidget);
   });
 
   testWidgets('closing the sheet asks before dropping typed food', (t) async {

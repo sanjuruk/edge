@@ -49,11 +49,13 @@ const _mustTravel = {
   'notif_stepgoal', 'notif_winddown',
   'notif_alarm_latch_failed', 'notif_alarm_night_check',
   'notif_relay_enabled', 'notif_relay_packages',
-  'ui.shell_tab.v2', 'ui.recap_range', 'ui.workouts_range',
+  'ui.shell_tab.v2', 'ui.shell_tab.v3', 'ui.recap_range', 'ui.workouts_range',
   'ui.wearable_show_estimates', 'ui.wearable_side_by_side',
   // Settings › Vitals only: the user's choice, restored with the rest.
   'ui.vitals_only',
   'ui.whats_new_seen_version', 'ui.year_wrap_watched',
+  // Stay awake's explanation has been read: the user's own, like the setting.
+  'ui.stay_awake_explained',
   'sleep.bedtime_guard_enabled', 'sleep_hmm_stages',
   'rough_night.ask', 'rough_night.dismissed', 'rough_night.no_drink',
   // What the user stopped and when: their own entry, kept on a new phone.
