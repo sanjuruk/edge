@@ -113,6 +113,9 @@ open class OpenStrapWidgetProvider : FaceWidgetProvider() {
             views.setTextViewText(slot.value, r.value)
             views.setTextColor(slot.value, if (r.measured) pal.ink else pal.ink2)
             if (!small) {
+                // A word is no reading, and is set smaller than one.
+                views.fit(context, slot.value, r.value, if (r.numeral) 17f else 13f,
+                    if (face == Face.WIDE) 70 else 90, whole = true)
                 // One row of cells has no line for the range: the gauge shows it.
                 if (face == Face.WIDE) views.size(context, slot.cap, 12f)
                 views.line(slot.sub, if (face == Face.WIDE) "" else sub(prefs, slot, r), pal.inkMuted)

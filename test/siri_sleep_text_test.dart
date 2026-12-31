@@ -20,10 +20,12 @@ void main() {
     expect(swift, contains('key == "sleep_min" && v == 0'));
   });
 
-  test('yesterday\'s strain is not spoken or exported as today\'s', () {
+  test('yesterday\'s numbers are not spoken or exported as today\'s', () {
     expect(swift, contains('Calendar.current.isDateInToday('));
-    expect(swift, contains('guard OpenStrapShared.strainIsToday else'));
-    expect(swift, contains('if fresh, strainIsToday,'));
+    expect(swift, contains('isToday ? defaults()?.object(forKey: "strain")'));
+    expect(swift, contains('isToday ? defaults()?.object(forKey: key)'));
+    expect(swift, contains('guard isToday else'));
+    expect(swift, contains('let fresh = hasData && isToday'));
   });
 
   test('sleep intent reads sleep_min once', () {

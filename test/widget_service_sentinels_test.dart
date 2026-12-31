@@ -541,6 +541,30 @@ void main() {
       expect(written['ring_sleep_sub'], '3 of 14 nights');
     });
 
+    // Past midnight the widgets, Siri and the Watch have only these words: the
+    // night, the strain and the advice they were given are yesterday's.
+    test('the words for the next morning go out with every push', () async {
+      addTearDown(() => SharedPreferences.setMockInitialValues({}));
+      final data = TodayData.fromJson({
+        'daily': {'strain': 4.2, 'resting_hr': 52},
+        'sleep': {'duration_min': 450, 'need_min': 500},
+      });
+      await WidgetService.push(data);
+      expect(written['next_why'],
+          'Nothing from last night has reached the app yet.');
+      expect(written['next_recovery'], 'Not scored');
+      expect(written['next_strain'], 'No strain');
+      expect(written['next_sleep'], 'No sleep');
+
+      SharedPreferences.setMockInitialValues({'locale_override': 'de'});
+      await WidgetService.push(data, vitalsOnly: true);
+      // Vitals only shows no score, so it says nothing about one either.
+      expect(written['next_recovery'], '');
+      expect(written['next_strain'], '');
+      expect(written['next_sleep'], isNot(anyOf('', 'No sleep')));
+      expect(written['next_why'], isNot(contains('Nothing')));
+    });
+
     test('no reading is the gap, never a number', () async {
       await WidgetService.push(TodayData.fromJson({'daily': const {}}),
           baselines: base(20));

@@ -46,10 +46,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="9sp"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeStepGranularity="1sp"
                 android:textSize="17sp"
                 android:maxLines="1" />
 
@@ -90,10 +86,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="9sp"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeStepGranularity="1sp"
                 android:textSize="17sp"
                 android:maxLines="1" />
 
@@ -134,10 +126,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="9sp"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeStepGranularity="1sp"
                 android:textSize="17sp"
                 android:maxLines="1" />
 

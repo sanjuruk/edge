@@ -49,12 +49,14 @@ struct OvernightProvider: TimelineProvider {
   func placeholder(in context: Context) -> OvernightEntry { .placeholder }
 
   func getSnapshot(in context: Context, completion: @escaping (OvernightEntry) -> Void) {
-    completion(context.isPreview ? .placeholder : OvernightEntry(date: Date(), snap: SW.read()))
+    let now = Date()
+    completion(context.isPreview
+               ? .placeholder : OvernightEntry(date: now, snap: SW.dated(SW.read(), at: now)))
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<OvernightEntry>) -> Void) {
     let snap = SW.read()
-    completion(SW.timeline(snap, Date()) { OvernightEntry(date: $0, snap: snap) })
+    completion(SW.timeline(snap, Date()) { OvernightEntry(date: $0, snap: SW.dated(snap, at: $0)) })
   }
 }
 

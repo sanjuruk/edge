@@ -90,7 +90,8 @@ internal object StrapWidgets {
      * `updated_at` is what actually answers the question, and RemoteViews are
      * rebuilt on every broadcast so this is genuinely a render-time check.
      *
-     * 26 h = one whole missed wake cycle plus grace. Same value and reasoning as
+     * 26 h = one whole missed wake cycle plus grace. The numbers themselves end
+     * at local midnight ([today]). Same value and reasoning as
      * `kStaleAfter` in ios/OpenStrapWidget/OpenStrapWidget.swift.
      */
     private const val STALE_AFTER_SEC = 26L * 3600
@@ -135,6 +136,42 @@ internal object StrapWidgets {
     class Themed(private val base: SharedPreferences, private val dark: Boolean) : SharedPreferences by base {
         override fun getBoolean(key: String?, defValue: Boolean) =
             if (key == "theme_dark") dark else base.getBoolean(key, defValue)
+    }
+
+    /**
+     * The snapshot as today sees it. Past local midnight its night, its strain
+     * and its advice are yesterday's, so each ring says what the app says before
+     * a new night has arrived (`next_*`, WidgetService.push). One written by an
+     * app too old to publish those words has no ring left, and reads as no data.
+     */
+    fun today(prefs: SharedPreferences): SharedPreferences {
+        val at = readLong(prefs, "updated_at", 0)
+        return if (at <= 0L || DateUtils.isToday(at * 1000)) prefs else NextDay(prefs)
+    }
+
+    private class NextDay(private val base: SharedPreferences) : SharedPreferences by base {
+        private val said = buildMap<String, Any> {
+            val why = base.getString("next_why", "") ?: ""
+            for (key in listOf("recovery", "strain", "sleep", "rhr", "hrv")) {
+                val value = base.getString(if (key == "rhr" || key == "hrv") "word_not_measured" else "next_$key", "") ?: ""
+                put("ring_${key}_state", 2)
+                put("ring_${key}_value", value)
+                put("ring_${key}_sub", "")
+                // A ring that Vitals only hides stays without a word.
+                put("ring_${key}_why", if (key == "strain" || value.isEmpty()) "" else why)
+                put("ring_${key}_frac", -1f)
+            }
+            for (key in listOf("ring_rhr_gauge", "ring_hrv_gauge", "ring_rhr_dashes", "ring_hrv_dashes",
+                "ring_sleep_tile_dashes")) put(key, 0)
+            for (key in listOf("hrv", "hrv_baseline", "rhr", "sleep_efficiency", "readiness_tier")) put(key, -1)
+            for (key in listOf("ring_sleep_stages", "ring_sleep_arcs", "ring_sleep_tile_sub")) put(key, "")
+            put("overnight_why", why)
+        }
+
+        override fun getAll(): MutableMap<String, *> = (base.all + said).toMutableMap()
+
+        override fun getString(key: String?, defValue: String?): String? =
+            said[key] as? String ?: base.getString(key, defValue)
     }
 
     /** Whether the widgets are dark where they do not follow the phone. */
@@ -225,22 +262,14 @@ internal object StrapWidgets {
         fun color(accent: Int, pal: Pal): Int = if (measured) accent else pal.inkMuted
     }
 
-    fun ring(prefs: SharedPreferences, key: String): RingData {
-        // Strain is a per-day total, so it gets none of the 26 h grace: a
-        // snapshot written before local midnight holds yesterday's.
-        val at = readLong(prefs, "updated_at", 0)
-        if (key == "strain" && at > 0L && !DateUtils.isToday(at * 1000)) {
-            return RingData(2, "", "", "", -1.0)
-        }
-        return RingData(
-            readInt(prefs, "ring_${key}_state", 2),
-            prefs.getString("ring_${key}_value", "") ?: "",
-            prefs.getString("ring_${key}_sub", "") ?: "",
-            prefs.getString("ring_${key}_why", "") ?: "",
-            readDouble(prefs, "ring_${key}_frac", -1.0),
-            stageArcs(prefs, "ring_${key}_stages"),
-        )
-    }
+    fun ring(prefs: SharedPreferences, key: String): RingData = RingData(
+        readInt(prefs, "ring_${key}_state", 2),
+        prefs.getString("ring_${key}_value", "") ?: "",
+        prefs.getString("ring_${key}_sub", "") ?: "",
+        prefs.getString("ring_${key}_why", "") ?: "",
+        readDouble(prefs, "ring_${key}_frac", -1.0),
+        stageArcs(prefs, "ring_${key}_stages"),
+    )
 
     /** A name in the app's language (`word_*`), or [fallback] until the app has
      *  published one. */
@@ -534,7 +563,7 @@ internal object StrapWidgets {
         pen.color = pal.track
         canvas.drawRoundRect(bar(w), round, round, pen)
         val end = (w * r.frac.coerceAtMost(1.0)).toFloat()
-        if (r.frac >= 0) {
+        if (r.frac > 0) {
             val fill = bar(end.coerceAtLeast(2 * round))
             canvas.save()
             canvas.clipPath(android.graphics.Path().apply {
