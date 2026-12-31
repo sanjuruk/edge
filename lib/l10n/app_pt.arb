@@ -3365,7 +3365,7 @@
   "supplementSweepHighest": "o mais alto em {count} dias",
   "supplementSweepLowest": "o mais baixo em {count} dias",
   "supplementSweepFinding": "{value}: {direction} (normalmente {range})",
-  "supplementSweepPair": "{first} e {second}: os dois fora da sua faixa habitual no mesmo dia, o que vale notar, mas não é uma relação medida entre eles",
+  "supplementSweepPair": "{first} e {second}: ambos incomuns no mesmo dia. Um não explica necessariamente o outro.",
   "supplementProteinShort": "P",
   "supplementCarbsShort": "C",
   "supplementFatShort": "G",

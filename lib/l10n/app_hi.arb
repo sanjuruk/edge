@@ -3368,7 +3368,7 @@
   "supplementSweepHighest": "{count} दिनों में सबसे अधिक",
   "supplementSweepLowest": "{count} दिनों में सबसे कम",
   "supplementSweepFinding": "{value}: {direction} (आमतौर पर {range})",
-  "supplementSweepPair": "{first} और {second}: दोनों एक ही दिन आपकी सामान्य सीमा से बाहर। यह ध्यान देने लायक है, पर इन दोनों के बीच कोई मापा गया संबंध नहीं है",
+  "supplementSweepPair": "{first} और {second}: दोनों एक ही दिन असामान्य। ज़रूरी नहीं कि एक की वजह दूसरा हो।",
   "supplementProteinShort": "प्रो",
   "supplementCarbsShort": "कार्ब",
   "supplementFatShort": "वसा",
