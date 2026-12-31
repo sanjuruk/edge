@@ -227,6 +227,7 @@
   "devicesName": "Nome",
   "devicesConnectToRename": "Conecte a pulseira para alterar",
   "devicesBattery": "Bateria",
+  "devicesBandBattery": "Bateria da pulseira {pct}%",
   "devicesBatteryNotReported": "Não informada desde a última conexão",
   "devicesBatteryPack": "Bateria externa",
   "devicesBatteryUnderAnHourLeft": "menos de uma hora restante",

@@ -1,13 +1,13 @@
-// The band's battery on Today: a small battery that fills and colors with its
-// level, and the percent beside it.
+// The band's battery on Today: a battery that fills and colors with its level,
+// with the percent inside it, as in the iPhone's status bar.
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../skeleton/guide_plot.dart' show GuideDecoration;
 import '../ui2.dart';
-import 'home_screen.dart' show lowBattery;
 
 /// The rings' own colors: the Recovery ring's green and the lime it starts at,
 /// then gold, orange and red. Red from [NotificationPrefs.batteryPctDefault]
@@ -38,73 +38,134 @@ class BandBattery extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final p = P.of(c);
-    final style = F.cap.copyWith(color: p.ink3);
+    final p = P.of(c), l = AppLocalizations.of(c);
+    final k = MediaQuery.textScalerOf(c).scale(_type) / _type;
     final battery = this.battery;
-    // Its line is kept while the band has not said, so nothing below moves.
-    if (battery == null) return ExcludeSemantics(child: Text(' ', style: style));
+    // Its place is kept while the band has not said, so nothing moves.
+    if (battery == null) return SizedBox(width: S.tap, height: _height * k);
     final (pct, charging) = battery;
-    return Semantics(
-      label: '${AppLocalizations.of(c)?.devicesBattery ?? 'Battery'} '
-          '${pct.round()}%',
-      excludeSemantics: true,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: pct.clamp(0, 100)),
-        duration: motion(c, Motion.reveal),
-        curve: Curves.easeOut,
-        builder: (_, level, _) => Row(mainAxisSize: MainAxisSize.min, children: [
-          CustomPaint(
-            size: const Size(26, 13),
-            painter: _Battery(level / 100, batteryColor(p, level)),
-          ),
-          const SizedBox(width: 6),
-          // The mid colors are too pale to read as text, so the number stays
-          // grey until the battery is low.
-          Text('${pct.round()}%',
-              style: lowBattery(pct, charging)
-                  ? style.copyWith(color: p.on(C.red))
-                  : style),
-          if (charging) ...[
-            const SizedBox(width: 2),
-            Icon(LucideIcons.zap, size: 12, color: p.ink3),
-          ],
-        ]),
+    final said = '${pct.round()}';
+    final size = Size((charging ? 40 : 33) * k, _height * k);
+    final drawn = TweenAnimationBuilder<double>(
+      tween: Tween(end: pct.clamp(0, 100)),
+      duration: motion(c, Motion.reveal),
+      curve: Curves.easeOut,
+      builder: (_, level, _) => CustomPaint(
+        size: size,
+        painter: _Battery(level / 100, batteryColor(p, level), said, charging, k),
       ),
+    );
+    return Semantics(
+      label: [
+        l?.devicesBandBattery(pct.round()) ?? 'Band battery $said%',
+        if (charging) l?.devicesCharging ?? 'Charging',
+      ].join('. '),
+      excludeSemantics: true,
+      // As wide as the profile button above it, so that they share a center.
+      // Large text gives it a line of its own, where it starts at the left.
+      child: bigText(c)
+          ? Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: drawn)
+          : SizedBox(
+              width: math.max(S.tap, size.width),
+              child: Center(heightFactor: 1, child: drawn)),
     );
   }
 }
 
+/// The number's type size and the battery's height, at the usual text size.
+const double _type = 12, _height = 17;
+
 class _Battery extends CustomPainter implements GuideDecoration {
   final double level;
   final Color color;
-  const _Battery(this.level, this.color);
+  final String text;
+  final bool charging;
+
+  /// The reader's text size: the battery grows with its number.
+  final double k;
+  const _Battery(this.level, this.color, this.text, this.charging, this.k);
+
+  /// Dark on every level, in both themes. The room that is empty is a pale
+  /// tint of the same color, so the number reads on either side of the edge.
+  static const _ink = P(false);
 
   @override
-  void paint(Canvas k, Size s) {
-    final body = Rect.fromLTWH(0, 0, s.width - 3, s.height);
-    k.drawRRect(
-        RRect.fromRectAndRadius(body.deflate(.6), const Radius.circular(3.4)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = color);
-    k.drawRRect(
+  void paint(Canvas v, Size s) {
+    final body = Rect.fromLTWH(0, 0, s.width - 3 * k, s.height);
+    final empty = Paint()..color = Color.lerp(color, _ink.card, .6)!;
+    final full = Paint()..color = color;
+    v.drawRRect(
         RRect.fromRectAndCorners(
-            Rect.fromLTWH(s.width - 2, s.height / 2 - 2, 2, 4),
-            topRight: const Radius.circular(1.5),
-            bottomRight: const Radius.circular(1.5)),
-        Paint()..color = color);
-    final room = body.deflate(2.2);
-    // A sliver at least: an empty outline would read as no reading.
-    final width = (room.width * level).clamp(2.0, room.width);
-    k.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(room.left, room.top, width, room.height),
-            const Radius.circular(1.6)),
-        Paint()..color = color);
+            Rect.fromLTWH(s.width - 2 * k, s.height / 2 - 2.8 * k, 2 * k, 5.6 * k),
+            topRight: Radius.circular(1.8 * k),
+            bottomRight: Radius.circular(1.8 * k)),
+        level > .99 ? full : empty);
+    final shape = RRect.fromRectAndRadius(body, Radius.circular(5.2 * k));
+    v.drawRRect(shape, empty);
+    v.save();
+    // A sliver at least: no color at all would read as no reading.
+    v.clipRect(Rect.fromLTWH(0, 0, body.width * level.clamp(.06, 1), s.height));
+    v.drawRRect(shape, full);
+    v.restore();
+
+    final number = _number();
+    final x = (body.width - number.width - (charging ? 8 * k : 0)) / 2;
+    // Centered on the figures, which are .72 of the type size tall.
+    number.paint(
+        v,
+        Offset(
+            x,
+            s.height / 2 +
+                .36 * _type * k -
+                number.computeDistanceToActualBaseline(TextBaseline.alphabetic)));
+    if (charging) {
+      final at = Offset(x + number.width + 1.2 * k, s.height / 2 - 5 * k);
+      v.drawPath(
+          Path()
+            ..addPolygon([for (final o in _bolt) at + o * k], true),
+          Paint()..color = _ink.ink);
+    }
+    number.dispose();
   }
+
+  TextPainter _number() => TextPainter(
+        text: TextSpan(
+            text: text,
+            style: F.over.copyWith(
+                color: _ink.ink,
+                height: 1,
+                fontWeight: FontWeight.w800,
+                letterSpacing: text.length > 2 ? -.3 : 0)),
+        textScaler: TextScaler.linear(k * _type / F.over.fontSize!),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+  /// How wide the number and the bolt are, and the room they have.
+  @visibleForTesting
+  (double, double) fit(Size s) {
+    final number = _number();
+    final width = number.width + (charging ? 8 * k : 0);
+    number.dispose();
+    return (width, s.width - 3 * k);
+  }
+
+  static const _bolt = [
+    Offset(4.4, 0),
+    Offset(0, 5.7),
+    Offset(2.9, 5.7),
+    Offset(2.2, 10),
+    Offset(6.8, 4.1),
+    Offset(3.8, 4.1),
+  ];
 
   @override
   bool shouldRepaint(_Battery o) =>
-      o.level != level || o.color != color;
+      o.level != level ||
+      o.color != color ||
+      o.text != text ||
+      o.charging != charging ||
+      o.k != k;
 }
