@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Recovery with strain and sleep as bars; made 2x2 it is one ring and two figures.
+  The 30-minute re-render is only there to age the published snapshot; see
+  widget_openstrap_info.xml.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_lead"
+    android:previewLayout="@layout/widget_recovery_preview"
+    android:description="@string/widget_recovery_description"
+    android:widgetCategory="home_screen" />

@@ -4248,6 +4248,11 @@
   "dataExportLeftOut": "รหัสผ่าน คีย์จับคู่ การล็อกแอป แชตกับโค้ช และการตั้งค่าบางอย่างจะอยู่ในโทรศัพท์เครื่องนี้",
   "coachStarterTraining": "สัปดาห์นี้การฝึกของฉันเป็นอย่างไรบ้าง",
   "askCoachMetric": "{metric}: เทียบกับปกติของฉันแล้วเป็นอย่างไร",
+  "widgetSynced": "ซิงค์ {when}",
+  "widgetAim": "เป้า {aim}",
+  "widgetTarget": "เป้าหมาย",
+  "widgetNeed": "ที่ต้องการ",
+  "widgetEfficiency": "ประสิทธิภาพ",
   "supplementNothingCountedSteps": "วันนี้ไม่มีอุปกรณ์นับก้าว",
   "@supplementNothingCountedSteps": {
     "description": "Why a day has no step count."
@@ -14283,6 +14288,7 @@
   "settingsGroupAppearance": "รูปลักษณ์",
   "settingsGroupWorkouts": "การออกกำลังกาย",
   "settingsThemeRowTitle": "ธีม",
+  "settingsWidgetsRowTitle": "วิดเจ็ต",
   "@settingsGroupApp": {
     "description": "Settings group: notifications, units, appearance, time format, cycle tracking."
   },

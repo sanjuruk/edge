@@ -349,11 +349,8 @@ class _MoreSettingsState extends State<MoreSettings>
               ? l?.settingsUnitsImperial
               : l?.settingsUnitsMetric) ??
           units.system.label,
-      appearance: switch (theme.choice) {
-        AppThemeChoice.system => l?.settingsAppearanceSystem ?? theme.choice.label,
-        AppThemeChoice.light => l?.settingsAppearanceLight ?? theme.choice.label,
-        AppThemeChoice.dark => l?.settingsAppearanceDark ?? theme.choice.label,
-      },
+      appearance: _themeLabel(l, theme.choice),
+      widgetAppearance: _themeLabel(l, theme.widgetChoice),
       clockFormat: clock.format,
       vitalsOnly: VitalsOnlyMode.instance.on,
       cycleTracking: app.cycleTrackingEnabled,
@@ -403,6 +400,9 @@ class _MoreSettingsState extends State<MoreSettings>
           : UnitSystem.imperial),
       onCycleAppearance: () => theme.setChoice(AppThemeChoice.values[
           (theme.choice.index + 1) % AppThemeChoice.values.length]),
+      onCycleWidgetAppearance: () => theme.setWidgetChoice(
+          AppThemeChoice.values[
+              (theme.widgetChoice.index + 1) % AppThemeChoice.values.length]),
       // the wind-down body bakes the time in when it's armed, re-arm it now
       onCycleClockFormat: () async {
         try {
@@ -916,8 +916,16 @@ Future<void> _toggleHrBroadcast(BuildContext c, AppState app) async {
   ));
 }
 
+String _themeLabel(AppLocalizations? l, AppThemeChoice c) =>
+    switch (c) {
+      AppThemeChoice.system => l?.settingsAppearanceSystem,
+      AppThemeChoice.light => l?.settingsAppearanceLight,
+      AppThemeChoice.dark => l?.settingsAppearanceDark,
+    } ??
+    c.label;
+
 class MoreSettingsView extends StatelessWidget {
-  final String units, appearance;
+  final String units, appearance, widgetAppearance;
 
   /// 12- or 24-hour clock, or whatever the OS says ("System", the default).
   final ClockFormat clockFormat;
@@ -1012,6 +1020,7 @@ class MoreSettingsView extends StatelessWidget {
       onAutomation,
       onCycleUnits,
       onCycleAppearance,
+      onCycleWidgetAppearance,
       onCycleClockFormat,
       onToggleVitalsOnly,
       onTogglePhoneSteps,
@@ -1041,6 +1050,7 @@ class MoreSettingsView extends StatelessWidget {
     this.onReanalyze,
     this.units = 'Metric',
     this.appearance = 'System',
+    this.widgetAppearance = 'System',
     this.clockFormat = ClockFormat.system,
     this.vitalsOnly = false,
     this.appIcon,
@@ -1087,6 +1097,7 @@ class MoreSettingsView extends StatelessWidget {
     this.onAutomation,
     this.onCycleUnits,
     this.onCycleAppearance,
+    this.onCycleWidgetAppearance,
     this.onCycleClockFormat,
     this.onToggleVitalsOnly,
     this.onTogglePhoneSteps,
@@ -1295,6 +1306,11 @@ class MoreSettingsView extends StatelessWidget {
                       value: appearance,
                       chevron: false,
                       onTap: onCycleAppearance),
+                  SetRow(LucideIcons.layoutGrid,
+                      l?.settingsWidgetsRowTitle ?? 'Widgets',
+                      value: widgetAppearance,
+                      chevron: false,
+                      onTap: onCycleWidgetAppearance),
                   if (appIcon != null)
                     _IconRow(chosen: appIcon!, onPick: onPickIcon),
                   SetRow(LucideIcons.activity,

@@ -547,6 +547,8 @@
 				es,
 				fr,
 				hi,
+				it,
+				pt,
 				ru,
 				th,
 				"zh-Hans",
