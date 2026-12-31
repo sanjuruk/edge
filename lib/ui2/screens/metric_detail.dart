@@ -2363,9 +2363,8 @@ class DayNav extends StatelessWidget {
             child: Text(
               label,
               textAlign: TextAlign.center,
-              // The date is the point of the control: wrap it, never cut it.
-              maxLines: bigText(c) ? 2 : 1,
-              overflow: TextOverflow.ellipsis,
+              // The date is the point of the control: it wraps where it does
+              // not fit, and is never cut.
               style: F.body.copyWith(color: p.ink2, fontWeight: FontWeight.w600),
             ),
           ),
