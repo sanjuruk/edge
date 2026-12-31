@@ -4,6 +4,8 @@
 // The sheet plays once per award, only for one above it, and on the first run
 // the value is seeded silently from the workouts so far, and from the streak
 // this replaced, so nobody loses an award or is congratulated for an old one.
+// An award whose workout is older than a week came in with an import: it is
+// noted silently too.
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -49,7 +51,9 @@ AwardTier? tierToCelebrate(StreakData d, {int? shown, void Function(int)? markSh
     mark(d.tier);
     return null;
   }
-  if (d.tier > seen) return AwardTier.at(d.tier);
+  if (d.tier <= seen) return null;
+  if (d.fresh) return AwardTier.at(d.tier);
+  mark(d.tier);
   return null;
 }
 

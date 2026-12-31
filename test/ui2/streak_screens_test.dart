@@ -484,4 +484,15 @@ void main() {
       expect(streakNumStyle(F.n17).letterSpacing, F.n17.letterSpacing);
     });
   });
+
+  testWidgets('the next award stays centered where its line breaks', (t) async {
+    await t.pumpWidget(_app(
+        panel(StreakSheetBody(fixtures['some']!, onShare: (_) {})),
+        Brightness.light,
+        scale: 3.1));
+    final line = t.widget<Text>(find.descendant(
+        of: find.byType(Wrap), matching: find.byType(Text)).first);
+    expect(line.data, contains('Thunder'));
+    expect(line.textAlign, TextAlign.center);
+  });
 }

@@ -103,14 +103,36 @@ void main() {
       expect(tierToCelebrate((await loadStreak(repo, now: _now))!), isNull);
       expect(Prefs.getInt('awards.shown', -2), 2);
       // The next one is.
-      repo.rows.addAll([for (var i = 0; i < 110; i++) _at(300 + i)]);
+      repo.rows.addAll([for (var i = 0; i < 110; i++) _at(i, hour: 18)]);
+      repo.rows.removeWhere((w) => w.startTs < _at(120).startTs);
+      final d = (await loadStreak(repo, now: _now))!;
+      expect((d.total, d.fresh), (151, false));
+      repo.rows.addAll([for (var i = 0; i < 29; i++) _at(i % 5, hour: 9 + i ~/ 5 * 2)]);
       expect(tierToCelebrate((await loadStreak(repo, now: _now))!),
           AwardTier.comet);
+    });
+
+    test('workouts imported later are not celebrated either', () async {
+      await stored({'awards.shown': -1});
+      final d = (await loadStreak(
+          _Repo([for (var i = 0; i < 131; i++) _at(i)]), now: _now))!;
+      expect(d.tier, 2);
+      expect(tierToCelebrate(d), isNull);
+      // Noted, so the page has the award and the next one is still celebrated.
+      expect(Prefs.getInt('awards.shown', -2), 2);
+    });
+
+    test('an award counts as new for seven days', () {
+      bool fresh(int lastDay) =>
+          _of([for (var i = 0; i < 7; i++) _at(lastDay + i)]).fresh;
+      expect([fresh(0), fresh(6), fresh(7)], [true, true, false]);
+      // The day the 7th was done counts, not the workouts since.
+      expect(_of([for (var i = 0; i < 20; i++) _at(i)]).fresh, isFalse);
     });
   });
 
   test('a jump over several awards shows the highest only', () {
-    final d = _of([for (var i = 0; i < 70; i++) _at(i)]);
+    final d = _of([for (var i = 0; i < 62; i++) _at(i)]);
     expect(tierToCelebrate(d, shown: -1), AwardTier.thunder);
     expect(tierToCelebrate(d, shown: 2), isNull);
   });

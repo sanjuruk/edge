@@ -61,6 +61,11 @@ class StreakData {
   /// already given, also when workouts are deleted later.
   final int tier;
 
+  /// Whether the workout that reached [tier] is from the last seven days. An
+  /// older one was imported or added later: the award stands, without the
+  /// celebration.
+  final bool fresh;
+
   /// Workout minutes by local day label, for the last [kStreakWeeks] weeks.
   final Map<String, int> minutes;
 
@@ -79,6 +84,7 @@ class StreakData {
     required this.total,
     required this.thisWeek,
     required this.tier,
+    this.fresh = false,
     required this.minutes,
     required this.today,
     required this.activeDays,
@@ -124,10 +130,24 @@ StreakData buildStreak({
       inWindow += n;
     }
   });
+  // The day of the workout that reached the award, oldest first.
+  var fresh = false;
+  final reached = tierIndexOf(total);
+  if (reached >= 0) {
+    final weekAgo = dayLabelBefore(today, 6)!;
+    var n = 0;
+    for (final day in workoutsByDay.keys.toList()..sort()) {
+      n += math.max(0, workoutsByDay[day]!);
+      if (n < kAwardWorkouts[reached]) continue;
+      fresh = within(day, weekAgo);
+      break;
+    }
+  }
   return StreakData(
     total: total,
     thisWeek: week,
-    tier: math.max(tierIndexOf(total), earned),
+    tier: math.max(reached, earned),
+    fresh: fresh,
     minutes: {
       for (final e in minutesByDay.entries)
         if (within(e.key, windowStart)) e.key: e.value,

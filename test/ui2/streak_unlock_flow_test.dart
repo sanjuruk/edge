@@ -20,8 +20,8 @@ String _d(int back) {
 }
 
 StreakData _fire() => buildStreak(
-      minutesByDay: {for (var b = 0; b < 40; b++) _d(b): 30},
-      workoutsByDay: {for (var b = 0; b < 40; b++) _d(b): 1},
+      minutesByDay: {for (var b = 0; b < 32; b++) _d(b): 30},
+      workoutsByDay: {for (var b = 0; b < 32; b++) _d(b): 1},
       today: _d(0),
       weekday: 1,
     );

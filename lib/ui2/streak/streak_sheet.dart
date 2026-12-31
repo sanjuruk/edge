@@ -195,8 +195,10 @@ class StreakSheetBody extends StatelessWidget {
                 Text(
                   awardNextInText(l, AwardTier.values[next.tier], next.left),
                   style: cap,
+                  textAlign: TextAlign.center,
                 ),
-                Text(streakNextOfText(l, d.total, next.need), style: cap),
+                Text(streakNextOfText(l, d.total, next.need),
+                    style: cap, textAlign: TextAlign.center),
               ],
             ),
           ),
