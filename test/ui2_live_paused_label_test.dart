@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
@@ -80,5 +81,42 @@ void main() {
     final word = find.text(await _pause(t, 'en'));
     expect(word, findsOneWidget);
     expect(t.getRect(word).overlaps(t.getRect(_clock.first)), isFalse);
+  });
+
+  // A word wider than its line is broken in the middle: "Pause/d".
+  void whole(WidgetTester t, String text) {
+    final r = t.renderObject<RenderParagraph>(find.descendant(
+        of: find.text(text).last, matching: find.byType(RichText)));
+    expect(r.getMinIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(r.size.width + .5),
+        reason: text);
+  }
+
+  for (final (size, scale, locale) in const [
+    (Size(390, 844), 3.1, 'en'),
+    (Size(320, 568), 2.0, 'de'),
+    (Size(320, 568), 3.1, 'ru'),
+  ]) {
+    testWidgets('paused, every word stays in one piece '
+        '($locale, ${size.width.round()} wide, text $scale)', (t) async {
+      final l = lookupAppLocalizations(Locale(locale));
+      await _open(t, size: size, scale: scale, locale: locale);
+      whole(t, await _pause(t, locale));
+      whole(t, l.activityLiveResumeLabel);
+      whole(t, l.activityLiveFinishSessionLabel);
+      await t.tap(find.text(l.activityLiveFinishSessionLabel));
+      await t.pumpAndSettle();
+      whole(t, l.actionCancel);
+      whole(t, l.activityLiveFinishSessionLabel);
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('at the usual text size nothing is smaller', (t) async {
+    await _open(t);
+    await _pause(t, 'en');
+    final r = t.renderObject<RenderParagraph>(find.descendant(
+        of: find.text('Resume'), matching: find.byType(RichText)));
+    expect(r.textScaler.scale(10), 10);
   });
 }

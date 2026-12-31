@@ -2383,11 +2383,16 @@ class _LiveStrengthState extends State<LiveStrength> {
 
   Widget _pausedWord(BuildContext c, P p) {
     final l = AppLocalizations.of(c);
-    return Text(
-        LiveDraft.current?.pausedByAuto == true
-            ? (l?.activityLiveAutoPaused ?? 'Auto-paused')
-            : (l?.activityLivePaused ?? 'Paused'),
-        style: F.t1.copyWith(color: p.ink));
+    // One line at every text size: smaller, never broken in the middle.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+          LiveDraft.current?.pausedByAuto == true
+              ? (l?.activityLiveAutoPaused ?? 'Auto-paused')
+              : (l?.activityLivePaused ?? 'Paused'),
+          style: F.t1.copyWith(color: p.ink)),
+    );
   }
 
   /// Minimise, the session clock with the totals under it, pause.
@@ -2953,13 +2958,8 @@ class _LiveStrengthState extends State<LiveStrength> {
 
   Widget _bar(BuildContext c, LiveShellState shell) {
     final l = AppLocalizations.of(c);
-    Widget pair(Widget a, Widget b) => Row(children: [
-          Expanded(child: a),
-          const SizedBox(width: S.x3),
-          Expanded(child: b),
-        ]);
     if (shell.paused) {
-      return pair(
+      return _ButtonPair(
         BigButton(l?.activityLiveFinishSessionLabel ?? 'Finish session',
             color: C.red,
             soft: true,
@@ -2978,7 +2978,7 @@ class _LiveStrengthState extends State<LiveStrength> {
           color: C.purple, height: S.x16, onTap: addExercise);
     }
     if (restLeft.value > 0) {
-      return pair(
+      return _ButtonPair(
         BigButton('+30 s',
             color: C.teal,
             soft: true,
@@ -2996,7 +2996,7 @@ class _LiveStrengthState extends State<LiveStrength> {
       );
     }
     if (_holdFrom != null) {
-      return pair(
+      return _ButtonPair(
         BigButton(l?.actionCancel ?? 'Cancel',
             color: C.purple,
             soft: true,
@@ -3013,7 +3013,7 @@ class _LiveStrengthState extends State<LiveStrength> {
     final logIt = BigButton(l?.activityLiveLogSetNumber(n) ?? 'Log set $n',
         color: C.purple, soft: _isHold, height: S.x16, onTap: logSet);
     if (!_isHold) return logIt;
-    return pair(
+    return _ButtonPair(
       logIt,
       BigButton(l?.stopwatchStart ?? 'Start',
           icon: LucideIcons.timer,
@@ -3036,21 +3036,14 @@ class _LiveStrengthState extends State<LiveStrength> {
           Text(totals, style: F.body.copyWith(color: p.ink2)),
         ],
         const SizedBox(height: S.x6),
-        Row(children: [
-          Expanded(
-            child: BigButton(l?.actionCancel ?? 'Cancel',
-                color: C.purple,
-                soft: true,
-                onTap: () => Navigator.of(s).pop(false)),
-          ),
-          const SizedBox(width: S.x3),
-          Expanded(
-            child: BigButton(
-                l?.activityLiveFinishSessionLabel ?? 'Finish session',
-                color: C.purple,
-                onTap: () => Navigator.of(s).pop(true)),
-          ),
-        ]),
+        _ButtonPair(
+          BigButton(l?.actionCancel ?? 'Cancel',
+              color: C.purple,
+              soft: true,
+              onTap: () => Navigator.of(s).pop(false)),
+          BigButton(l?.activityLiveFinishSessionLabel ?? 'Finish session',
+              color: C.purple, onTap: () => Navigator.of(s).pop(true)),
+        ),
       ]),
     );
     if (yes == true && shell.mounted) await shell.finish();
@@ -3067,6 +3060,42 @@ String _short(int seconds) => clock(seconds).replaceFirst(RegExp('^0'), '');
 /// The display numbers are large already; they grow a little with the text.
 TextScaler _numberScale(BuildContext c) =>
     MediaQuery.textScalerOf(c).clamp(maxScaleFactor: 1.3);
+
+/// Two buttons side by side, in one text size: the phone's, or the largest at
+/// which every word fits its button and none is broken in the middle.
+class _ButtonPair extends StatelessWidget {
+  final BigButton a, b;
+  const _ButtonPair(this.a, this.b);
+
+  @override
+  Widget build(BuildContext c) => LayoutBuilder(builder: (c, box) {
+        final scaler = MediaQuery.textScalerOf(c);
+        final style = DefaultTextStyle.of(c).style.merge(F.head);
+        final full = scaler.scale(style.fontSize!) / style.fontSize!;
+        var most = full;
+        for (final x in [a, b]) {
+          final word = TextPainter(
+              text: TextSpan(text: x.label, style: style),
+              textDirection: Directionality.of(c),
+              textScaler: scaler)
+            ..layout();
+          final room = (box.maxWidth - S.x3) / 2 -
+              2 * S.x4 -
+              (x.icon == null ? 0 : 18 + S.x2);
+          // A hair under, for rounding.
+          most = math.min(most, full * room / word.minIntrinsicWidth * .98);
+          word.dispose();
+        }
+        return MediaQuery.withClampedTextScaling(
+          maxScaleFactor: most,
+          child: Row(children: [
+            Expanded(child: a),
+            const SizedBox(width: S.x3),
+            Expanded(child: b),
+          ]),
+        );
+      });
+}
 
 Future<T?> _liveSheet<T>(BuildContext c, WidgetBuilder body) =>
     showModalBottomSheet<T>(
