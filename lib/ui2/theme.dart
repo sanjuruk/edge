@@ -153,7 +153,8 @@ class P {
   /// plates to stand out, its second ink, and the rest that drains over it.
   Color get stage => dark ? const Color(0xFF3F4C5E) : C.n200;
   Color get stageInk2 => dark ? ink : C.n600;
-  Color get stageRest => dark ? const Color(0xFF0F766E) : const Color(0xFF8FD9CF);
+  Color get stageRest => Color.alphaBlend(
+      C.green.withValues(alpha: dark ? .42 : .36), dark ? card : C.white);
 
   Color get shadow => dark ? const Color(0xFF000000) : C.n900;
 

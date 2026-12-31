@@ -31,7 +31,7 @@ class _Repo extends LocalRepository {
 }
 
 void main() {
-  testWidgets('a plan row puts its note under the title at large text',
+  testWidgets('a plan row puts its value under the title at large text',
       (t) async {
     final app = AppState.forTesting();
     addTearDown(app.dispose);
@@ -52,8 +52,8 @@ void main() {
       await t.pump(const Duration(milliseconds: 20));
     }
 
-    expect(t.getTopLeft(find.text('Goal 10,000')).dy,
-        greaterThan(t.getTopLeft(find.text('9,960 steps left')).dy));
+    expect(t.getTopLeft(find.text('9,960')).dy,
+        greaterThan(t.getTopLeft(find.text('Steps to go')).dy));
   });
 
   testWidgets('a signal tile name may wrap to a second line', (t) async {

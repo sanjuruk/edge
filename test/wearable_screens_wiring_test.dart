@@ -23,6 +23,8 @@ import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'support/step_day.dart';
+
 const String _band = 'miband-wiring';
 final String _today = todayLabel();
 final String _yesterday =
@@ -124,7 +126,7 @@ Future<void> _whileCellsHeld(
     await entered.future;
   });
   try {
-    await t.runAsync(() => t.tap(find.bySemanticsLabel('Previous day')));
+    await t.runAsync(() async => stepDay(t));
     await t.pump();
     await t.pump(const Duration(seconds: 1));
     expect(t.widget<DayNav>(find.byType(DayNav)).day, _yesterday);
@@ -166,7 +168,7 @@ void main() {
     expect(model.section(HomeSection.wearable)!.about.day, _today);
     expect(_rhr(t), 58);
 
-    await t.runAsync(() => t.tap(find.bySemanticsLabel('Previous day')));
+    await t.runAsync(() async => stepDay(t));
     await _settle(t);
     expect(model.section(HomeSection.wearable)!.about.day, _yesterday);
     expect(_rhr(t), 61, reason: "re-read for the switched day");

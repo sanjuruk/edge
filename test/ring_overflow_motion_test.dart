@@ -2,7 +2,6 @@ import 'support/bundled_fonts.dart';
 import 'support/ring_harness.dart';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,33 +112,35 @@ Future<(Ring, Size, P)> _stepsRing(WidgetTester t, bool detail) async {
 
 void main() {
   setUpAll(loadFonts);
-  testWidgets('sleep retains the earned ratio above one lap all the way to Home', (
-    t,
-  ) async {
-    // why: capping the model hides the excess before the renderer can draw its plus.
+  testWidgets('sleep closes at one lap and keeps the real percent', (t) async {
+    // why: a long night is a full ring, not an overflow; the percent says the excess.
     // production: sleepRingModel -> RingTrio -> StageRing.
-    // catches: cap the earned sleep sweep at one before painting
-    // reaches: when 720 minutes meet480 minutes of need, then the model and Home retain1.5 laps with the actual stage shares.
-    const stages = SleepStageMin(deep: 90, rem: 180, light: 450, awake: 80);
-    final model = sleepRingModel(
-      durationMin: 720,
-      needMin: 480,
-      stages: stages,
-    );
-    expect(model.sweep, closeTo(1.5, 1e-9));
+    // catches: hand the ring more than one lap, which opens the gap and the plus
+    // reaches: when 720 minutes meet 480 minutes of need, then the ring is full in every stage's share and the model says 150%.
+    final model =
+        sleepRingModel(durationMin: 720, needMin: 480, stages: _stages);
+    expect(model.sweep, closeTo(1, 1e-9));
     expect(model.pct, 150);
     expect(
       model.arcs.map((a) => a.fraction),
       pairwiseCompare(
-        [1.5 * 90 / 800, 1.5 * 450 / 800, 1.5 * 180 / 800, 1.5 * 80 / 800],
+        [90 / 800, 450 / 800, 180 / 800, 80 / 800],
         (double a, double b) => (a - b).abs() < 1e-9,
         'stage fractions within 1e-9',
       ),
     );
-    await _home(t, 720, stages: stages);
-    await t.pumpAndSettle();
-    expect(_sweep(_sleep(t).$1), closeTo(1.5, 1e-9));
-    expect(find.textContaining('150%'), findsWidgets);
+    for (final reduced in [false, true]) {
+      await _home(t, 720, stages: _stages, reduced: reduced);
+      await t.pumpAndSettle();
+      final (painter, size, stroke, track) = _sleep(t);
+      expect(_sweep(painter), closeTo(1, 1e-9));
+      final image = await _sleepImage(t), gap = _gap(size, stroke);
+      for (final lap in [0.0, gap / 2, 1 - gap / 2]) {
+        expect(image.lap(lap, stroke).toARGB32(), isNot(track.toARGB32()),
+            reason: 'no gap at $lap');
+      }
+      await t.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('near 100 percent masks the overlapping tip with the card colour', (
@@ -291,41 +292,6 @@ void main() {
       );
       expect(actual.at(probe).toARGB32(), isNot(palette.card2.toARGB32()));
       await t.pumpWidget(const SizedBox());
-    }
-  });
-
-  testWidgets('reduced motion lands the overflow plus and both gaps immediately', (
-    t,
-  ) async {
-    // why: reduced motion removes the plus handoff as well as the arc draw-in.
-    // production: RingTrio with disableAnimations -> overflow painter.
-    // catches: animate the plus despite reduced motion
-    // reaches: when an excess night mounts with reduced motion, then the full plus and both clear gaps are painted on its first frame.
-    for (final theme in Brightness.values) {
-      for (final stages in [null, _stages]) {
-        await _home(t, 720, reduced: true, stages: stages, theme: theme);
-        final (painter, size, stroke, track) = _sleep(t);
-        expect(_sweep(painter), closeTo(1.5, 1e-9));
-        final image = await _sleepImage(t), gap = _gap(size, stroke);
-        expectRingColor(
-          image.lap(gap / 2, stroke),
-          track,
-          'first frame clockwise gap',
-        );
-        expectRingColor(
-          image.lap(1 - gap / 2, stroke),
-          track,
-          'first frame counterclockwise gap',
-        );
-        expectRingColor(
-          image.lap(0, stroke),
-          P.of(t.element(find.byType(RingTrio))).ink,
-          'complete plus uses this theme ink',
-        );
-        await t.pump(const Duration(milliseconds: 150));
-        expect(listEquals((await _sleepImage(t)).bytes, image.bytes), isTrue);
-        await t.pumpWidget(const SizedBox());
-      }
     }
   });
 }

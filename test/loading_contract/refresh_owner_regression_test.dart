@@ -296,7 +296,7 @@ void main() {
     failed.completeError(StateError('night read unavailable'));
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    expect(t.getRect(action).height, 48);
+    expect(t.getRect(action).height, 60); // a 48 pill and the 12 under it
     expect(find.text('Back to today'), findsNothing);
     final retry = find.widgetWithText(TextButton, 'Try again');
     expect(retry, findsOneWidget);
@@ -372,7 +372,8 @@ void main() {
     expect(recovery, findsOneWidget);
     expect(t.widget<PendingContent>(recovery).pending, false);
     expect(find.text('?'), findsNWidgets(2));
-    expect(find.text('This could not be read'), findsNothing);
+    // The card's headline, once for both.
+    expect(find.text('This could not be read'), findsOneWidget);
     expect(find.text('9.8'), findsOneWidget);
     final retry = repo.hold('home:$loadingYesterday');
     await t.tap(find.text('Try again'));

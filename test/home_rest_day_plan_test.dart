@@ -35,18 +35,19 @@ void main() {
   testWidgets('a rest day limits strain and leads with sleep', (t) async {
     await _pump(t, 15);
     expect(find.text('Rest today'), findsWidgets);
-    expect(find.text('Keep strain under 6.0'), findsOneWidget);
-    expect(find.text('Now 2.1'), findsOneWidget);
+    expect(find.text('Keep strain under'), findsOneWidget);
+    expect(find.text('6.0'), findsOneWidget);
     expect(find.text('Optional today'), findsOneWidget);
-    expect(find.textContaining('Aim for'), findsNothing);
+    expect(find.text('Strain to aim for'), findsNothing);
     double y(String s) => t.getTopLeft(find.textContaining(s)).dy;
-    expect(y('of sleep'), lessThan(y('Keep strain')));
-    expect(y('Keep strain'), lessThan(y('steps left')));
+    expect(y('Sleep need'), lessThan(y('Keep strain')));
+    expect(y('Keep strain'), lessThan(y('Steps to go')));
   });
 
   testWidgets('any other day still aims', (t) async {
     await _pump(t, 70);
-    expect(find.text('Aim for 4.0 strain'), findsOneWidget);
+    expect(find.text('Strain to aim for'), findsOneWidget);
+    expect(find.text('4.0'), findsOneWidget);
     expect(find.text('Optional today'), findsNothing);
   });
 }

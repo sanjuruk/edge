@@ -699,28 +699,22 @@ void main() {
         .whereType<StageRing>()
         .single;
 
-    testWidgets('the figure is drawn and the card says it is finishing up',
+    testWidgets('the figure is drawn and the ring says it is finishing up',
         (t) async {
       await _pump(t, provisional());
       expect(find.text('6h 00m'), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-note:provisional:sleep')),
-          findsOneWidget);
       expect(find.text('Finishing up'), findsOneWidget);
       // 360 of a 462 need is 78% — under the 85% that presses, but a number
       // that can still move is never something to press on.
       expect(find.byKey(const ValueKey('home-why:sleep')), findsNothing);
     });
 
-    testWidgets('while the night is in progress the note says Sleeping…, the '
+    testWidgets('while the night is in progress the ring says Sleeping…, the '
         'recovery ring\'s own word', (t) async {
       await _pump(t, provisional(recoveryState: 'night_in_progress'));
-      final note = find.byKey(const ValueKey('home-note:provisional:sleep'));
-      expect(note, findsOneWidget);
-      expect(find.descendant(of: note, matching: find.text('Sleeping…')),
-          findsOneWidget);
       expect(find.text('Finishing up'), findsNothing);
       expect(find.text('Sleeping…'), findsNWidgets(2),
-          reason: 'the recovery ring and the sleep note say one thing');
+          reason: 'the recovery and sleep rings say one thing');
     });
 
     testWidgets('a provisional night\'s stage arcs are muted and keep their '
@@ -747,8 +741,6 @@ void main() {
         'short-of-need panel', (t) async {
       await _pump(t, provisional(provisional: false, recoveryState: 'final'));
       expect(find.text('6h 00m'), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-note:provisional:sleep')),
-          findsNothing);
       expect(find.text('Finishing up'), findsNothing);
       expect(find.byKey(const ValueKey('home-why:sleep')), findsOneWidget);
     });
@@ -798,7 +790,7 @@ void main() {
     testWidgets('provisional vitals rings say the night\'s word, not a '
         'usual-range verdict', (t) async {
       await _pump(t, vitals(provisional: true), noScores: true);
-      // Sleep note + the resting HR and HRV rings: one night, one word.
+      // The sleep, resting HR and HRV rings: one night, one word.
       expect(find.text('Finishing up'), findsNWidgets(3));
       expect(find.text('Normal for you'), findsNothing,
           reason: 'a number that can still move is not judged yet');
@@ -852,9 +844,8 @@ void main() {
           p.ink3);
 
       await pumpHome(vitals(provisional: false));
-      expect(
-          find.descendant(of: tile, matching: find.text('Resting')),
-          findsOneWidget);
+      // Settled, the same tile in full ink.
+      expect(tile, findsOneWidget);
       expect(
           t
               .widget<Text>(find.descendant(of: tile, matching: find.text('52')))

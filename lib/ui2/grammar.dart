@@ -1006,6 +1006,19 @@ class Section extends StatelessWidget {
 }
 
 // ══════════════════ A · SIGNAL ══════════════════
+/// Three [SignalCard]s sharing one line: the icon stands above the number and
+/// the name sits under it, so a third of a phone holds all three.
+class SignalScope extends InheritedWidget {
+  final bool compact;
+  const SignalScope({super.key, required this.compact, required super.child});
+
+  static bool compactOf(BuildContext c) =>
+      c.dependOnInheritedWidgetOfExactType<SignalScope>()?.compact ?? false;
+
+  @override
+  bool updateShouldNotify(SignalScope old) => old.compact != compact;
+}
+
 /// One number. Glanceable. Lives in grids.
 class SignalCard extends StatelessWidget {
   final IconData icon;
@@ -1044,7 +1057,16 @@ class SignalCard extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final waiting = section != null && Shown.waiting(c, section!);
+    final compact = SignalScope.compactOf(c);
+    final name = Text(
+      label,
+      style: F.cap.copyWith(color: p.ink2),
+      // Two: a half-width tile cannot hold "Frecuencia respiratoria" on one.
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
     return Surface(
+      pad: EdgeInsets.all(compact ? S.x3 : S.x4),
       onTap: waiting ? null : onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1052,24 +1074,24 @@ class SignalCard extends StatelessWidget {
           Row(
             children: [
               Icon(icon, size: 16, color: p.on(color)),
-              const SizedBox(width: S.x2),
-              Expanded(
-                child: Text(
-                  label,
-                  style: F.cap.copyWith(color: p.ink2),
-                  // Two: a half-width tile cannot hold "Frecuencia
-                  // respiratoria" on one.
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              // As tall as the ring that can arrive beside the name, so the
+              // card keeps its height when it does.
+              const SizedBox(width: S.x2, height: S.x5),
+              Expanded(child: compact ? const SizedBox.shrink() : name),
               ?trailing,
             ],
           ),
           const SizedBox(height: S.x3),
           // The unit shrinks with its number: in some languages it is the
           // longer of the two.
-          FittedBox(
+          // Side by side the line keeps its height, so the names below stay
+          // level however far one number shrank.
+          SizedBox(
+            height: compact
+                ? MediaQuery.textScalerOf(c).scale(F.n24.fontSize!) *
+                    F.n24.height!
+                : null,
+            child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
             child: Row(
@@ -1090,7 +1112,8 @@ class SignalCard extends StatelessWidget {
                 ],
               ],
             ),
-          ),
+          )),
+          if (compact) ...[const SizedBox(height: S.x1), name],
           if (sub.isNotEmpty) ...[
             const SizedBox(height: S.x1),
             Slow(section: section,
@@ -3030,156 +3053,130 @@ class ScreenTitle extends StatelessWidget {
   }
 }
 
-/// The top of every tab: its name and the day on the left, the controls on the
-/// right. One widget, so they keep one place when the tab changes; the list
-/// under it must add no top padding of its own.
+/// The top of every tab: the day on the left, which opens the calendar when
+/// there is another day to go to, and the controls on the right. Under it the
+/// tab's own [line]: a greeting, or its name. One widget, so everything keeps
+/// one place when the tab changes; the list under it must add no top padding
+/// of its own.
 ///
-/// [sub] is the day. With [onTap] the name and the day are one button.
-/// [status] is one quiet line under both. Its height is the same whatever it
-/// says, so news about the band never moves the page.
-///
-/// [still] is for a title that changes on screen, such as a greeting with a
-/// name that gives way to a past day: the header keeps one height whatever it
-/// says, so nothing under it moves. A long title gets smaller, down to
-/// [F.head]; past that it is [short]. Large text holds two lines for it.
+/// The header keeps one height whatever it says, so a past day, a long name or
+/// news about the band never moves the page. A line too long for the width
+/// gives way to the first of [shorts] that fits, and shrinks last.
 class TabHeader extends StatelessWidget {
-  final String title;
-  final Widget actions;
-  final String? sub;
+  final String day;
   final VoidCallback? onTap;
 
-  /// What a screen reader says for the button.
+  /// What a screen reader says for the day's button.
   final String? tapLabel;
-  final Widget? status;
-  final bool still;
+  final Widget actions;
+  final String line;
 
-  /// [title] without the part it can do without.
-  final String? short;
-  const TabHeader(this.title,
+  /// [line] in fewer words, longest first.
+  final List<String> shorts;
+
+  /// One quiet line under [line], and what stands at the end of [line], under
+  /// the [actions]. Large text gives each a line of its own.
+  final Widget? status, end;
+
+  /// False keeps the place of [status] and [end] without showing them: they
+  /// are about now, and the day is not.
+  final bool now;
+  const TabHeader(this.day,
       {super.key,
+      required this.line,
       required this.actions,
-      this.sub,
       this.onTap,
       this.tapLabel,
+      this.shorts = const [],
       this.status,
-      this.still = false,
-      this.short});
+      this.end,
+      this.now = true});
 
-  /// The title in [lines] of [width]: whole if it can be at [F.head] or above,
-  /// else [short]. One line shrinks to fit; two step down with no word broken.
-  Widget _heldTitle(BuildContext c, double width, int lines) {
-    final ink = P.of(c).ink;
-    if (lines > 1) {
-      for (final text in [title, ?short]) {
-        for (final style in const [F.t1, F.t2, F.head]) {
-          if (textFits(c, text, style, width, lines: lines)) {
-            return Text(text, maxLines: lines, style: style.copyWith(color: ink));
-          }
-        }
-      }
-    }
-    final whole = lines == 1 && textFits(c, title, F.head, width);
-    return FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(whole ? title : short ?? title,
-            maxLines: 1, style: F.t1.copyWith(color: ink)));
-  }
-
-  /// The day under a held title: always one line.
-  Widget _heldSub(BuildContext c, bool held, Widget sub) => held
-      ? SizedBox(
-          height: _lineOf(c, F.cap),
-          child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: sub))
-      : sub;
+  Widget _held(BuildContext c, TextStyle style, Widget child) => SizedBox(
+        height: _lineOf(c, style),
+        child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: child),
+      );
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final big = bigText(c);
-    final lines = big ? 2 : 1;
-    Widget named({double? held}) {
-      final Widget text = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Semantics(
-            header: true,
-            child: held == null
-                ? Text(title,
-                    maxLines: big ? null : 1,
-                    style: F.t1.copyWith(color: p.ink))
-                : SizedBox(
-                    height: _lineOf(c, F.t1) * lines,
-                    child: Align(
-                      alignment: AlignmentDirectional.bottomStart,
-                      child: _heldTitle(c, held, lines),
-                    ),
-                  ),
-          ),
-          if (sub case final sub?)
-            _heldSub(c, held != null, Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(
-                child: Text(sub,
-                    maxLines: big && held == null ? null : 1,
-                    style: F.cap.copyWith(color: p.ink3)),
-              ),
-              if (onTap != null) ...[
-                const SizedBox(width: S.x1),
-                Icon(LucideIcons.chevronDown, size: 14, color: p.ink3),
-              ],
-            ])),
-        ]);
-      return onTap == null
-          ? text
-          : Pressable(onTap: onTap, semanticLabel: tapLabel, child: text);
-    }
-
-    Widget fixed() => LayoutBuilder(
-          builder: (c, box) => Align(
-            alignment: AlignmentDirectional.topStart,
-            heightFactor: 1,
-            child: named(held: box.maxWidth),
-          ),
-        );
+    final said = F.head.copyWith(color: p.ink2, fontWeight: FontWeight.w500);
+    final Widget name = _held(
+      c,
+      F.t2,
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(day, maxLines: 1, style: F.t2.copyWith(color: p.ink)),
+        if (onTap != null) ...[
+          const SizedBox(width: 6),
+          Icon(LucideIcons.chevronDown, size: 18, color: p.ink2),
+        ],
+      ]),
+    );
+    // The day, the controls and the line are read one by one.
+    final actions = Semantics(
+        container: true, explicitChildNodes: true, child: this.actions);
+    final button = Semantics(
+      container: true,
+      header: true,
+      child: onTap == null
+          ? name
+          : Pressable(
+              onTap: onTap,
+              semanticLabel: tapLabel,
+              child: ExcludeSemantics(excluding: tapLabel != null, child: name)),
+    );
+    Widget? shown(Widget? child) => child == null
+        ? null
+        : Visibility(
+            visible: now,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: child);
+    final status = shown(this.status), end = shown(this.end);
+    final greeting = LayoutBuilder(
+      builder: (c, box) => _held(
+        c,
+        F.head,
+        Text(
+            [line, ...shorts].firstWhere(
+                (text) => textFits(c, text, said, box.maxWidth),
+                orElse: () => shorts.lastOrNull ?? line),
+            maxLines: 1,
+            style: said),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(S.x1, S.x4, 0, S.x3),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // Large text gives the name a line of its own. The buttons stay on top.
+        // Large text gives the day a line of its own. The buttons stay on top.
         if (big) ...[
           Align(alignment: AlignmentDirectional.centerEnd, child: actions),
-          const SizedBox(height: S.x2),
-          still
-              ? fixed()
-              : Align(
-                  alignment: AlignmentDirectional.centerStart, child: named()),
+          Align(alignment: AlignmentDirectional.centerStart, child: button),
         ] else
-          // From the top, not the middle: a tab with a second line is taller
-          // than the buttons, and centring moved them on that tab.
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
             Expanded(
-              child: ConstrainedBox(
-                // The buttons' own height, so one line sits level with them.
-                constraints: const BoxConstraints(minHeight: S.tap),
                 child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  heightFactor: 1,
-                  child: still
-                      ? fixed()
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: named()),
-                ),
-              ),
-            ),
+                    alignment: AlignmentDirectional.centerStart,
+                    child: button)),
             const SizedBox(width: S.x3),
             actions,
           ]),
-        ?status,
+        const SizedBox(height: 2),
+        if (big || end == null)
+          greeting
+        else
+          Row(children: [
+            Expanded(child: greeting),
+            const SizedBox(width: S.x3),
+            end,
+          ]),
+        if (status != null) ...[const SizedBox(height: 2), status],
+        if (big && end != null) ...[const SizedBox(height: S.x1), end],
       ]),
     );
   }

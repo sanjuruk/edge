@@ -62,7 +62,7 @@ void main() {
     ) async {
       await showTargetRings(t, targetRingDay(9.2));
       final strain = drawnHomeRings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       final zone = strain.arcs(targetPalette(t).ink3).toList();
       expect(zone, hasLength(1), reason: 'one zone, in muted ink');
       final args = zone.single.positionalArguments;
@@ -79,7 +79,7 @@ void main() {
     testWidgets('dark theme: the same marks, in the dark inks', (t) async {
       await showTargetRings(t, targetRingDay(9.2), theme: Brightness.dark);
       final strain = drawnHomeRings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       expect(strain.arcs(targetPalette(t).ink3), hasLength(1));
     });
 
@@ -88,7 +88,7 @@ void main() {
     ) async {
       await showTargetRings(t, targetRingDay(11.4));
       final strain = drawnHomeRings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       final zone = strain
           .arcs(targetPalette(t).ink3)
           .single
@@ -107,7 +107,7 @@ void main() {
     ) async {
       await showTargetRings(t, targetRingDay(15.3));
       final strain = drawnHomeRings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       expect(strain.arcs(targetPalette(t).ink3), isEmpty);
     });
 
@@ -117,7 +117,7 @@ void main() {
       await showTargetRings(t, targetRingDay(null));
       expect(find.text('No strain'), findsOneWidget);
       final strain = drawnHomeRings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       final zone = strain
           .arcs(targetPalette(t).ink3)
           .single
@@ -148,7 +148,7 @@ void main() {
         targetRingDay(9.2, target: const {'value': 12.0}),
       );
       final strain = drawnHomeRings(t)[1];
-      _expectTick(t, strain, 12 / 21, stroke: 7);
+      _expectTick(t, strain, 12 / 21, stroke: 8);
       expect(strain.named(#drawArc), isEmpty);
     });
 
@@ -199,6 +199,18 @@ void main() {
     });
   });
 
+  testWidgets('a day to rest: the tick is the ceiling the plan names', (t) async {
+    await showTargetRings(t, targetRingDay(4, recovery: 12));
+    _expectTick(t, drawnHomeRings(t)[1], 14 / 21, stroke: 8);
+  });
+
+  testWidgets('the target is spoken with the figure', (t) async {
+    final h = t.ensureSemantics();
+    await showTargetRings(t, targetRingDay(6));
+    expect(find.bySemanticsLabel(RegExp('of 21, target 12')), findsOneWidget);
+    h.dispose();
+  });
+
   group('odd targets', () {
     testWidgets('no value: nothing to aim at, so no mark', (t) async {
       await showTargetRings(
@@ -218,7 +230,7 @@ void main() {
       ]) {
         await showTargetRings(t, targetRingDay(9.2, target: target));
         final strain = drawnHomeRings(t)[1];
-        _expectTick(t, strain, 12 / 21, stroke: 7);
+        _expectTick(t, strain, 12 / 21, stroke: 8);
         expect(strain.named(#drawArc), isEmpty, reason: '$target');
       }
     });
@@ -232,17 +244,17 @@ void main() {
         ),
       );
       final strain = drawnHomeRings(t)[1];
-      _expectTick(t, strain, 1, stroke: 7);
+      _expectTick(t, strain, 1, stroke: 8);
       final zone = strain
           .arcs(targetPalette(t).ink3)
           .single
           .positionalArguments;
       // The arc's round start cap reaches half a stroke back past 12 o'clock.
-      final r = strain.size.shortestSide / 2 - 7 / 2;
+      final r = strain.size.shortestSide / 2 - 8 / 2;
       final end = (zone[1] as double) + (zone[2] as double);
       expect(
         end,
-        closeTo(ringAngle(1) - 1.1 * 7 / r, 1e-9),
+        closeTo(ringAngle(1) - 1.1 * 8 / r, 1e-9),
         reason: 'signed target gap is 1.1 stroke at both zone ends',
       );
     });
@@ -327,7 +339,7 @@ void _targetMotionTests() {
         // reaches: when the arc is inside the range, then the remaining zone starts exactly 1.1 stroke past its tip in both layouts.
         for (final scale in [1.0, 3.1]) {
           await showTargetRings(t, targetRingDay(11.4), textScale: scale);
-          final ring = drawnHomeRings(t)[1], stroke = scale == 1 ? 7.0 : 5.0;
+          final ring = drawnHomeRings(t)[1], stroke = scale == 1 ? 8.0 : 5.0;
           final zone = _zone(t).positionalArguments;
           final radius = ring.size.shortestSide / 2 - stroke / 2;
           expect(
@@ -661,7 +673,7 @@ void _targetMotionTests() {
           reduced: true,
           settle: false,
         );
-        expect(_tickLength(t), closeTo(7, 1e-9));
+        expect(_tickLength(t), closeTo(8, 1e-9));
         await showTargetRings(
           t,
           targetRingDay(

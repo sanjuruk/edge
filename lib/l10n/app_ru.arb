@@ -359,6 +359,14 @@
   "devicesName": "Название",
   "devicesConnectToRename": "Подключите браслет, чтобы изменить название",
   "devicesBattery": "Заряд",
+  "devicesBandBattery": "Заряд браслета {pct}%",
+  "@devicesBandBattery": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "devicesBatteryNotReported": "Нет данных с последнего подключения",
   "devicesCharging": "Заряжается",
   "devicesHeartRate": "Пульс",
@@ -841,7 +849,7 @@
     }
   },
   "aiBriefingNoModelTitle": "Модель не настроена",
-  "aiBriefingNoModelBody": "Сводку составляет выбранная вами модель. Пока вы её не выберете, сводки не создаются и данные никуда не отправляются.",
+  "aiBriefingNoModelBody": "Выберите модель, чтобы получать утреннюю сводку. Ничего не отправлено.",
   "aiBriefingChooseModel": "Выбрать модель",
   "aiBriefingNothingTitle": "За сегодня сводки нет",
   "aiBriefingNothingBody": "Сводки создаются по расписанию или по запросу здесь.",
@@ -2033,6 +2041,14 @@
   },
   "readinessDetailWeights": "Веса",
   "readinessDetailWeightsBody": "Каждый показатель сравнивается с вашей историей. В сумме они не дают оценку.",
+  "homeStrainOf21Target": "из 21, цель {aim}",
+  "@homeStrainOf21Target": {
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
+  },
   "homeWhySleptOnly": "После сна: {sleep}.",
   "@homeWhySleptOnly": {
     "placeholders": {
@@ -3282,42 +3298,6 @@
       }
     }
   },
-  "homeSleepPctCompact": "{pct}% от {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct}% от {target} · цель по умолчанию",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct}% от {target} по умолч.",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Низкое восстановление",
   "homeWhyRecoveryPlain": "Восстановление {score} из 100",
   "@homeWhyRecoveryPlain": {
@@ -3329,12 +3309,9 @@
   },
   "homeWhySleepTitle": "Недостаточно сна",
   "homeWhySleepBody": "Оценённый сон был короче вашей потребности.",
-  "homeWhySleepDetail": "Сон {asleep}, на {gap} меньше вашей потребности {need}.",
+  "homeWhySleepDetail": "На {gap} меньше вашей потребности {need}",
   "@homeWhySleepDetail": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -3344,12 +3321,9 @@
     }
   },
   "homeWhyStrainTitle": "Нагрузка выше цели",
-  "homeWhyStrainBody": "Нагрузка {strain}, выше сегодняшней цели {range}.",
+  "homeWhyStrainBody": "Цель на сегодня: {range}",
   "@homeWhyStrainBody": {
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -3421,25 +3395,12 @@
   "homeSeeWhatWasMissing": "Посмотреть, чего не хватило",
   "homeAtAGlance": "Краткий обзор",
   "homeTodaysPlan": "План на сегодня",
-  "homeBreakdownTitle": "Ваш день подробно",
   "homeBreakdownSubtitle": "По часам",
   "homeBriefingTitle": "Сводка",
   "homeBriefingSubtitleEmpty": "Нажмите, чтобы составить сводку за сегодня",
-  "homeIllnessRedTitle": "Последние ночи в сумме показывают повышенный пульс в покое",
-  "homeIllnessAmberSameNight": "Прошлая ночь вне обычного диапазона",
-  "homeIllnessAmberOtherNight": "Ночь перед этим днём ({day}) прошла вне обычного диапазона",
-  "@homeIllnessAmberOtherNight": {
-    "placeholders": {
-      "day": {
-        "type": "String",
-        "example": "Saturday, 20 May"
-      }
-    }
-  },
-  "homeIllnessBodyNoZ": "В последние ночи ваш пульс в покое был выше обычного. Это закономерность, а не причина.",
-  "homeIllnessBodyAbove": "Последние ночи подняли ваш пульс в покое выше обычного. Та ночь тоже была выше. Это закономерность, а не причина.",
-  "homeIllnessBodyBelow": "В сумме последние ночи подняли ваш пульс в покое выше обычного, хотя сама та ночь была ниже. Это закономерность, а не причина.",
-  "homeIllnessAdvice": "Обратите внимание, если это продолжается больше пары дней.",
+  "homeIllnessRedTitle": "Пульс в покое заметно повышен",
+  "homeIllnessAmberSameNight": "Пульс в покое повышен",
+  "homeIllnessBodyNoZ": "Выше вашего обычного в последние ночи. Это закономерность, а не причина.",
   "homeHeartRate": "Пульс",
   "homeRestingSub": "В покое",
   "homeNoRestingHr": "Нет пульса в покое",
@@ -3467,25 +3428,6 @@
     }
   },
   "homeNoEnergyEstimate": "Нет оценки калорий",
-  "homeStepsLeft": "Осталось шагов: {left}",
-  "@homeStepsLeft": {
-    "placeholders": {
-      "left": {
-        "type": "String",
-        "example": "2,300"
-      }
-    }
-  },
-  "homeMovement": "Движение",
-  "homeGoalSteps": "Цель: {goal}",
-  "@homeGoalSteps": {
-    "placeholders": {
-      "goal": {
-        "type": "String",
-        "example": "10,000"
-      }
-    }
-  },
   "homeStepGoalMet": "Цель по шагам достигнута",
   "homeStrainTargetMet": "Цель по нагрузке достигнута",
   "homeStrainTargetMetRange": "Цель по нагрузке достигнута ({low}–{high})",
@@ -3511,30 +3453,16 @@
     }
   },
   "homeTraining": "Тренировки",
-  "homeSleepNeedRow": "{duration} сна",
-  "@homeSleepNeedRow": {
-    "placeholders": {
-      "duration": {
-        "type": "String",
-        "example": "7h 45m"
-      }
-    }
-  },
-  "homeTonight": "Этой ночью",
-  "homeNeed": "Нужно",
-  "homeBedTime": "Лечь в {time}",
-  "@homeBedTime": {
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "10:40 PM"
-      }
-    }
-  },
   "homeNoPlanTitle": "Плана на сегодня пока нет",
   "homeNoPlanWhyStale": "Тренды обновляются. После синхронизации это занимает около минуты.",
   "homeNoPlanWhyNone": "Пока недостаточно данных для целей по шагам, нагрузке и сну.",
   "homeGreetingStillUp": "Ещё не спите",
+  "homeGreetingMorningNamed": "Доброе утро, {name}",
+  "@homeGreetingMorningNamed": {"placeholders": {"name": {"type": "String"}}},
+  "homeGreetingAfternoonNamed": "Добрый день, {name}",
+  "@homeGreetingAfternoonNamed": {"placeholders": {"name": {"type": "String"}}},
+  "homeGreetingEveningNamed": "Добрый вечер, {name}",
+  "@homeGreetingEveningNamed": {"placeholders": {"name": {"type": "String"}}},
   "homeGreetingMorning": "Доброе утро",
   "homeGreetingAfternoon": "Добрый день",
   "homeGreetingEvening": "Добрый вечер",
@@ -6668,6 +6596,7 @@
   "dataBackupFolderRetry": "Повторите через «Создать копию сейчас» или выберите другую папку",
   "findingIllnessTitle": "Пульс в покое повышен",
   "findingIllnessDetail": "В последние ночи пульс в покое выше обычного: для этого достаточно одной очень высокой ночи или нескольких слегка повышенных. Здесь отслеживается один сигнал: это закономерность, а не причина.",
+  "homePastRecoveryGood": "Хорошее восстановление",
   "findingLowReadinessTitle": "Низкое восстановление",
   "findingLowReadinessDetail": "Восстановление было в самом низком диапазоне. В целом показатели той ночи были заметно хуже обычного.",
   "findingLowReadinessScoredDetail": "Восстановление — {score}, самый низкий диапазон. В целом показатели той ночи были заметно хуже обычного.",
@@ -9028,7 +8957,7 @@
   "settingsLogDayMidnight": "Полночь",
   "wellnessDayChanged": "Пока экран был открыт, день сменился. Данные обновлены; примените правку ещё раз.",
   "aiBriefingJournalReasonsTitle": "Учитывать дневник в объяснении",
-  "aiBriefingJournalReasonsBody": "Сводка сможет упомянуть то, что вы записали вчера, например алкоголь, объясняя восстановление. Эта запись отправляется на настроенный хост модели. Выключено: в новые сводки она не добавляется.",
+  "aiBriefingJournalReasonsBody": "Отправляет вчерашнюю запись, например об алкоголе, на хост вашей модели. Если выключено, она не попадает в новые сводки.",
   "aiBriefingJournalReasonsSaveFailed": "Не удалось сохранить настройку. Попробуйте ещё раз.",
   "settingsHrAlertRowTitle": "Оповещение о пульсе",
   "settingsHrAlertRowSub": "Уведомляет, когда пульс вне тренировки достигает заданного значения или превышает его. Работает только пока подключён датчик пульса и приложение запущено. Это напоминание, которое задаёте вы, а не медицинское оповещение.",
@@ -9165,12 +9094,9 @@
     }
   },
   "homeWhySleepShortTitle": "Меньше вашего среднего",
-  "homeWhySleepShortBody": "{asleep} сна, на {gap} меньше вашего среднего {avg}.",
+  "homeWhySleepShortBody": "На {gap} меньше вашего среднего {avg}",
   "@homeWhySleepShortBody": {
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -10640,27 +10566,11 @@
       }
     }
   },
+  "planStepsToGo": "Осталось шагов",
+  "planStrainAim": "Целевая нагрузка",
+  "planStrainUnder": "Держать нагрузку ниже",
   "planBedBy": "Лечь до",
   "planSleepNeed": "Нужно сна",
-  "activityStrainToGo": "До цели {aim} осталось {left}",
-  "@activityStrainToGo": {
-    "placeholders": {
-      "left": {
-        "type": "String"
-      },
-      "aim": {
-        "type": "String"
-      }
-    }
-  },
-  "activityStrainPast": "Цель {aim} достигнута",
-  "@activityStrainPast": {
-    "placeholders": {
-      "aim": {
-        "type": "String"
-      }
-    }
-  },
   "activitySessions": "Тренировки",
   "activityZoneMinutes": "Минуты в зонах",
   "usualSoFar": "Сегодня на данный момент",
@@ -10911,6 +10821,7 @@
   "@wrapCountIn": {"placeholders": {"kind": {"type": "String"}, "n": {"type": "int"}, "span": {"type": "String"}}},
   "wrapYearHead": "{x}, {year}",
   "@wrapYearHead": {"placeholders": {"x": {"type": "String"}, "year": {"type": "String"}}},
+  "homeRecoveryOf100": "из 100",
   "infoAbout": "Справка: {title}",
   "@infoAbout": {
     "placeholders": {

@@ -24,57 +24,128 @@ void main() {
     app.dispose();
   });
 
-  testWidgets('a long greeting gets smaller, then loses the name; the rest keeps its place',
-      (t) async {
-    Future<(Rect, double)> at(String title) async {
-      await t.pumpWidget(MaterialApp(
+  Widget host(double scale, Widget child) => MaterialApp(
         theme: buildTheme(Brightness.light),
-        home: Scaffold(
-          body: Align(
-            alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: 358,
-              child: TabHeader(title,
-                  sub: 'Tue, Dec 29',
-                  still: true,
-                  short: 'Good afternoon',
-                  onTap: () {},
-                  actions: const SizedBox(key: ValueKey('a'), width: 140, height: 40)),
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(width: 358, child: child),
             ),
           ),
         ),
-      ));
+      );
+
+  testWidgets('a long greeting loses "Good", then the name; nothing moves',
+      (t) async {
+    Future<(Rect, double)> at(String line) async {
+      await t.pumpWidget(host(
+          1,
+          TabHeader('Today',
+              line: line,
+              shorts: [line.replaceFirst('Good m', 'M'), 'Good day'],
+              onTap: () {},
+              actions: const SizedBox(
+                  key: ValueKey('a'), width: 140, height: 44))));
       expect(t.takeException(), isNull);
       return (
         t.getRect(find.byKey(const ValueKey('a'))),
-        t.getSize(find.text('Tue, Dec 29')).height
+        t.getSize(find.byType(TabHeader)).height
       );
     }
 
     final short = await at('Hello');
-    // The test font is a square a letter: 11 letters take 187 of 206 at 17.
-    expect(await at('Hello, Alex'), short);
-    expect(find.text('Hello, Alex'), findsOneWidget);
-    expect(await at('Hello, Maximiliana-Konstantina Papadopoulou'), short);
-    expect(find.textContaining('Papadopoulou'), findsNothing);
-    expect(find.text('Good afternoon'), findsOneWidget);
+    // The test font is a square a letter, so about 20 letters fit.
+    expect(await at('Good morning, Alex'), short);
+    expect(find.text('Good morning, Alex'), findsOneWidget);
+    expect(await at('Good morning, Alexander'), short);
+    expect(find.text('Morning, Alexander'), findsOneWidget);
+    expect(await at('Good morning, Maximiliana-Konstantina'), short);
+    expect(find.text('Good day'), findsOneWidget);
   });
 
-  testWidgets('large text keeps the whole name and the buttons', (t) async {
-    await t.pumpWidget(MaterialApp(
-      theme: buildTheme(Brightness.light),
-      home: MediaQuery(
-        data: const MediaQueryData(textScaler: TextScaler.linear(3.1)),
-        child: Scaffold(
-          body: Builder(
-            builder: (c) => const TabHeader('Monday, 28 December',
-                actions: SizedBox(width: 160, height: 44)),
-          ),
-        ),
-      ),
-    ));
+  testWidgets('the day opens, and says so; a day with nowhere to go does not',
+      (t) async {
+    final semantics = t.ensureSemantics();
+    var taps = 0;
+    Widget header(VoidCallback? onTap) => host(
+        1,
+        TabHeader('Today',
+            line: 'Health',
+            onTap: onTap,
+            tapLabel: 'Choose a day. Showing Today',
+            actions: const SizedBox(width: 44, height: 44)));
+    await t.pumpWidget(header(() => taps++));
+    await t.tap(find.bySemanticsLabel('Choose a day. Showing Today'));
+    expect(taps, 1);
+    await t.pumpWidget(header(null));
+    expect(find.bySemanticsLabel('Choose a day. Showing Today'), findsNothing);
+    expect(find.text('Today'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a day with nowhere to go is not read as part of the button',
+      (t) async {
+    final semantics = t.ensureSemantics();
+    await t.pumpWidget(host(
+        1,
+        // As on the tabs: the list gives the whole header one node.
+        Semantics(
+          container: true,
+          child: TabHeader('Today',
+              line: 'Activity',
+              actions: Pressable(
+                  onTap: () {},
+                  semanticLabel: 'Profile and settings',
+                  child: const SizedBox(width: 44, height: 44))),
+        )));
+    for (final label in ['Today', 'Activity', 'Profile and settings']) {
+      expect(find.semantics.byLabel(label), findsOne, reason: label);
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('news about now keeps its place on a past day, unseen', (t) async {
+    final semantics = t.ensureSemantics();
+    Future<double> height(bool now) async {
+      await t.pumpWidget(host(
+          1,
+          TabHeader('Today',
+              line: 'Hello',
+              now: now,
+              status: const Text('Synced through 8:12'),
+              end: const Text('82%'),
+              actions: const SizedBox(width: 44, height: 44))));
+      return t.getSize(find.byType(TabHeader)).height;
+    }
+
+    final today = await height(true);
+    expect(find.semantics.byLabel('Synced through 8:12'), findsOne);
+    // The battery stands under the profile, at the end of the greeting.
+    expect(t.getCenter(find.text('82%')).dy,
+        moreOrLessEquals(t.getCenter(find.text('Hello')).dy, epsilon: 1));
+    expect(t.getTopRight(find.text('82%')).dx, 358);
+    expect(await height(false), today);
+    expect(find.semantics.byLabel('Synced through 8:12'), findsNothing);
+    expect(find.semantics.byLabel('82%'), findsNothing);
+    expect(find.text('82%').hitTestable(), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('large text shows the whole day and the buttons', (t) async {
+    await t.pumpWidget(host(
+        3.1,
+        TabHeader('Wed, 1 Oct',
+            line: 'Good morning, Alex',
+            onTap: () {},
+            status: const Text('Synced through 8:12'),
+            end: const Text('82%'),
+            actions: const SizedBox(width: 160, height: 44))));
     expect(t.takeException(), isNull);
-    final text = t.widget<Text>(find.text('Monday, 28 December'));
-    expect(text.maxLines, isNull);
+    for (final text in ['Wed, 1 Oct', 'Good morning, Alex']) {
+      expect(t.getRect(find.text(text)).right, lessThanOrEqualTo(358.1));
+      expect(t.getRect(find.text(text)).left, moreOrLessEquals(4, epsilon: .1));
+    }
   });
 }

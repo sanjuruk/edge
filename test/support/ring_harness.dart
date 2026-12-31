@@ -50,7 +50,8 @@ HomeData homeRingDay({
 /// again because the wearer pulled to refresh.
 class HomeRingSource extends ChangeNotifier implements SectionSource {
   HomeData? _d;
-  LoadCause cause = LoadCause.pullToRefresh;
+  // A pull or a sync keeps the figures as they are; a retry is the read that dims.
+  LoadCause cause = LoadCause.retry;
   String _dayId;
   HomeRingSource({String dayId = '2026-10-09'}) : _dayId = dayId;
   HomeRingSource.target() : this(dayId: '2026-10-04');
@@ -463,9 +464,10 @@ HomeData targetRingDay(
   Map<String, dynamic>? target = defaultRingTarget,
   String? note,
   String dayId = '2026-10-04',
+  num recovery = 68,
 }) => HomeData(
   dayId: dayId,
-  readiness: ringMetric(68),
+  readiness: ringMetric(recovery),
   strain: strain == null ? Metric(note: note) : ringMetric(strain),
   sleepMin: ringMetric(412),
   sleepNeedMin: ringMetric(486),

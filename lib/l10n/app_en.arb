@@ -1004,6 +1004,15 @@
   "@devicesBattery": {
     "description": "Row title."
   },
+  "devicesBandBattery": "Band battery {pct}%",
+  "@devicesBandBattery": {
+    "description": "What a screen reader says for the battery on Today, so it is not taken for the battery of the phone.",
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "devicesBatteryNotReported": "Not reported since the last connection",
   "@devicesBatteryNotReported": {
     "description": "Row sub: battery unknown."
@@ -2056,7 +2065,7 @@
   "@aiBriefingNoModelTitle": {
     "description": "Status card title when no coach model is configured."
   },
-  "aiBriefingNoModelBody": "A briefing is written by a model you choose. Until you pick one there is nothing to generate and nothing has been sent anywhere.",
+  "aiBriefingNoModelBody": "Choose a model to get a morning summary. Nothing has been sent.",
   "@aiBriefingNoModelBody": {
     "description": "Status card body when no coach model is configured."
   },
@@ -4605,6 +4614,15 @@
   "readinessDetailWeightsBody": "Each one is set against your own history. They do not add up to the score.",
   "@readinessDetailWeightsBody": {
     "description": "Under the list of weights on Recovery."
+  },
+  "homeStrainOf21Target": "of 21, target {aim}",
+  "@homeStrainOf21Target": {
+    "description": "Spoken after the strain figure on Today's ring when the day has a target. aim is the target strain, one decimal.",
+    "placeholders": {
+      "aim": {
+        "type": "String"
+      }
+    }
   },
   "homeWhySleptOnly": "After {sleep} of sleep.",
   "@homeWhySleptOnly": {
@@ -7258,42 +7276,6 @@
       }
     }
   },
-  "homeSleepPctCompact": "{pct}% of {target}",
-  "@homeSleepPctCompact": {
-    "description": "Short sleep caption against a learned target.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultCompact": "{pct}% of {target} · default target",
-  "@homeSleepPctDefaultCompact": {
-    "description": "Short sleep caption that keeps an explicit default-target qualifier.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "homeSleepPctDefaultTight": "{pct}% of default {target}",
-  "@homeSleepPctDefaultTight": {
-    "description": "Tightest sleep caption when the target is the default: still names the target as the default.",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "homeWhyRecoveryTitle": "Recovery is low",
   "@homeWhyRecoveryTitle": {
     "description": "Title of the Home card row that explains a low recovery score."
@@ -7315,13 +7297,10 @@
   "@homeWhySleepBody": {
     "description": "Body of the short-sleep row when the time asleep or the need is not available to quote."
   },
-  "homeWhySleepDetail": "{asleep} asleep, {gap} under your {need} need.",
+  "homeWhySleepDetail": "{gap} under your {need} need",
   "@homeWhySleepDetail": {
-    "description": "Body of the short-sleep row: time asleep and how far under the need it was.",
+    "description": "Body of the short-sleep row: how far under the need the night was.",
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -7334,13 +7313,10 @@
   "@homeWhyStrainTitle": {
     "description": "Title of the Home card row shown when strain is above today's target range."
   },
-  "homeWhyStrainBody": "Strain {strain}, above today’s target of {range}.",
+  "homeWhyStrainBody": "Today’s target: {range}",
   "@homeWhyStrainBody": {
-    "description": "Body of the high-strain row: today's strain and the target range.",
+    "description": "Body of the high-strain row: today's target range.",
     "placeholders": {
-      "strain": {
-        "type": "String"
-      },
       "range": {
         "type": "String"
       }
@@ -7507,10 +7483,6 @@
   "@homeTodaysPlan": {
     "description": "Section title on Home for the day's remaining plan items."
   },
-  "homeBreakdownTitle": "Breakdown of your day",
-  "@homeBreakdownTitle": {
-    "description": "Link row title: opens the hour-by-hour breakdown of the day."
-  },
   "homeBreakdownSubtitle": "Hour by hour",
   "@homeBreakdownSubtitle": {
     "description": "Link row subtitle under the breakdown-of-your-day title."
@@ -7523,39 +7495,17 @@
   "@homeBriefingSubtitleEmpty": {
     "description": "Link row subtitle under the briefing title when nothing has been generated for today yet."
   },
-  "homeIllnessRedTitle": "Recent nights add up to a raised resting heart rate",
+  "homeIllnessRedTitle": "Resting heart rate is clearly up",
   "@homeIllnessRedTitle": {
     "description": "Illness watch headline in the red state: accumulated evidence of a raised resting heart rate, which one very high night can produce. Must not claim consecutive nights."
   },
-  "homeIllnessAmberSameNight": "Last night sat outside your normal range",
+  "homeIllnessAmberSameNight": "Resting heart rate is up",
   "@homeIllnessAmberSameNight": {
     "description": "Illness watch headline when last night sat outside the normal range (amber state, same night)."
   },
-  "homeIllnessAmberOtherNight": "The night ending {day} sat outside your normal range",
-  "@homeIllnessAmberOtherNight": {
-    "description": "Illness watch headline naming a specific past night. The {day} is the WAKE day the night ended on (the app's day label), not the evening it began.",
-    "placeholders": {
-      "day": {
-        "type": "String",
-        "example": "Saturday, 20 May"
-      }
-    }
-  },
-  "homeIllnessBodyNoZ": "Your resting heart rate has been above your usual over recent nights. A pattern, not a cause.",
+  "homeIllnessBodyNoZ": "Above your usual over recent nights. A pattern, not a cause.",
   "@homeIllnessBodyNoZ": {
     "description": "Illness watch body text when no standardised-deviation figure is available."
-  },
-  "homeIllnessBodyAbove": "Recent nights put your resting heart rate above your usual. That night was above it too. A pattern, not a cause.",
-  "@homeIllnessBodyAbove": {
-    "description": "Illness watch body text when the flagged night's heart rate sat above baseline."
-  },
-  "homeIllnessBodyBelow": "Recent nights together put your resting heart rate above your usual, though that night alone was below it. A pattern, not a cause.",
-  "@homeIllnessBodyBelow": {
-    "description": "Illness watch body text when the flagged night's heart rate sat below baseline."
-  },
-  "homeIllnessAdvice": "Worth noting if it continues past a couple of days.",
-  "@homeIllnessAdvice": {
-    "description": "Illness watch advice line."
   },
   "homeHeartRate": "Heart rate",
   "@homeHeartRate": {
@@ -7616,30 +7566,6 @@
   "@homeNoEnergyEstimate": {
     "description": "Title of the empty-state card when there is no energy estimate."
   },
-  "homeStepsLeft": "{left} steps left",
-  "@homeStepsLeft": {
-    "description": "Plan row title: number of steps left to reach the goal.",
-    "placeholders": {
-      "left": {
-        "type": "String",
-        "example": "2,300"
-      }
-    }
-  },
-  "homeMovement": "Movement",
-  "@homeMovement": {
-    "description": "Plan row category label: Movement."
-  },
-  "homeGoalSteps": "Goal {goal}",
-  "@homeGoalSteps": {
-    "description": "Plan row meta text: the step goal total.",
-    "placeholders": {
-      "goal": {
-        "type": "String",
-        "example": "10,000"
-      }
-    }
-  },
   "homeStepGoalMet": "Step goal met",
   "@homeStepGoalMet": {
     "description": "Plan row title when the step goal has been met."
@@ -7670,34 +7596,6 @@
   "@homeTraining": {
     "description": "Plan row category label: Training."
   },
-  "homeSleepNeedRow": "{duration} of sleep",
-  "@homeSleepNeedRow": {
-    "description": "Plan row title: computed sleep need for tonight.",
-    "placeholders": {
-      "duration": {
-        "type": "String",
-        "example": "7h 45m"
-      }
-    }
-  },
-  "homeTonight": "Tonight",
-  "@homeTonight": {
-    "description": "Plan row category label: Tonight."
-  },
-  "homeNeed": "Need",
-  "@homeNeed": {
-    "description": "Plan row meta text when no bedtime has been computed yet."
-  },
-  "homeBedTime": "Bed {time}",
-  "@homeBedTime": {
-    "description": "Plan row meta text: the recommended bedtime.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "10:40 PM"
-      }
-    }
-  },
   "homeNoPlanTitle": "No plan for today yet",
   "@homeNoPlanTitle": {
     "description": "Title of the empty-state card when there is no plan for today yet."
@@ -7714,6 +7612,12 @@
   "@homeGreetingStillUp": {
     "description": "Home greeting for very late night hours (before 5am)."
   },
+  "homeGreetingMorningNamed": "Morning, {name}",
+  "@homeGreetingMorningNamed": {"description": "Today's title with the user's name; it shares one line with two buttons, so the shortest natural greeting.", "placeholders": {"name": {"type": "String"}}},
+  "homeGreetingAfternoonNamed": "Afternoon, {name}",
+  "@homeGreetingAfternoonNamed": {"description": "Today's title with the user's name; it shares one line with two buttons, so the shortest natural greeting.", "placeholders": {"name": {"type": "String"}}},
+  "homeGreetingEveningNamed": "Evening, {name}",
+  "@homeGreetingEveningNamed": {"description": "Today's title with the user's name; it shares one line with two buttons, so the shortest natural greeting.", "placeholders": {"name": {"type": "String"}}},
   "homeGreetingMorning": "Good morning",
   "@homeGreetingMorning": {
     "description": "Home greeting for morning hours."
@@ -14365,6 +14269,10 @@
   "@findingIllnessDetail": {
     "description": "Findings log / health-exception copy (lib/compute/findings.dart)."
   },
+  "homePastRecoveryGood": "Good recovery",
+  "@homePastRecoveryGood": {
+    "description": "Headline over the rings of a past day with a high recovery score; the counterpart of findingLowReadinessTitle."
+  },
   "findingLowReadinessTitle": "Low recovery",
   "@findingLowReadinessTitle": {
     "description": "Findings log / health-exception copy (lib/compute/findings.dart)."
@@ -18047,7 +17955,7 @@
   "@aiBriefingJournalReasonsTitle": {
     "description": "Switch row on the morning briefing screen: send journal-derived reasons to the model"
   },
-  "aiBriefingJournalReasonsBody": "Lets the briefing mention what you logged yesterday, such as alcohol, when it explains your recovery. That entry is sent to your configured model host. Off: it is not added to new briefings.",
+  "aiBriefingJournalReasonsBody": "Sends yesterday’s entry, such as alcohol, to your model’s host. Off keeps it out of new briefings.",
   "@aiBriefingJournalReasonsBody": {
     "description": "Subtitle under the journal-in-the-why switch"
   },
@@ -18301,13 +18209,10 @@
   "@homeWhySleepShortTitle": {
     "description": "Vitals only: title of the Today row shown when last night's sleep was well under the person's average time asleep."
   },
-  "homeWhySleepShortBody": "{asleep} asleep, {gap} under your {avg} average.",
+  "homeWhySleepShortBody": "{gap} under your {avg} average",
   "@homeWhySleepShortBody": {
-    "description": "Vitals only: body of that row: time asleep and how far under the average it was.",
+    "description": "Vitals only: body of that row: how far under the average the night was.",
     "placeholders": {
-      "asleep": {
-        "type": "String"
-      },
       "gap": {
         "type": "String"
       },
@@ -20720,6 +20625,10 @@
   "@wrapCountIn": {"description": "Year wrap: {kind, select, run{{n, plural, one{run in {span}} other{runs in {span}}}} ride{{n, plural,", "placeholders": {"kind": {"type": "String"}, "n": {"type": "int"}, "span": {"type": "String"}}},
   "wrapYearHead": "{x} in {year}",
   "@wrapYearHead": {"description": "Year wrap: {x} in {year}", "placeholders": {"x": {"type": "String"}, "year": {"type": "String"}}},
+  "homeRecoveryOf100": "of 100",
+  "@homeRecoveryOf100": {
+    "description": "Under the recovery ring: the scale the score is on, beside \"of 21\" for strain."
+  },
   "infoAbout": "About: {title}",
   "@infoAbout": {
     "description": "Spoken label of an info button. title is what it explains.",
@@ -20874,6 +20783,18 @@
       }
     }
   },
+  "planStepsToGo": "Steps to go",
+  "@planStepsToGo": {
+    "description": "Row in Today's plan. The number of steps left stands beside it."
+  },
+  "planStrainAim": "Strain to aim for",
+  "@planStrainAim": {
+    "description": "Row in Today's plan. The strain target stands beside it."
+  },
+  "planStrainUnder": "Keep strain under",
+  "@planStrainUnder": {
+    "description": "Row in Today's plan on a rest day. The strain limit stands beside it."
+  },
   "planBedBy": "Bed by",
   "@planBedBy": {
     "description": "Row for tonight. The time to go to bed stands beside it."
@@ -20881,27 +20802,6 @@
   "planSleepNeed": "Sleep need",
   "@planSleepNeed": {
     "description": "Row for tonight. The hours of sleep needed stand beside it."
-  },
-  "activityStrainToGo": "{left} to go to your aim of {aim}",
-  "@activityStrainToGo": {
-    "description": "Under the day's strain. {left} is how much strain is left to today's aim, {aim} the aim.",
-    "placeholders": {
-      "left": {
-        "type": "String"
-      },
-      "aim": {
-        "type": "String"
-      }
-    }
-  },
-  "activityStrainPast": "Past your aim of {aim}",
-  "@activityStrainPast": {
-    "description": "Under the day's strain once it has reached today's aim.",
-    "placeholders": {
-      "aim": {
-        "type": "String"
-      }
-    }
   },
   "activitySessions": "Sessions",
   "@activitySessions": {

@@ -33,8 +33,10 @@ class ReadingActions extends StatelessWidget {
       curve: Curves.easeOut,
       alignment: Alignment.topCenter,
       child: failed || showBack
-          ? SizedBox(
-              height: 48,
+          // The gap below belongs to the pill, so it goes when the pill goes.
+          ? Container(
+              height: 48 + S.x3,
+              padding: const EdgeInsets.only(bottom: S.x3),
               child: Center(
                 child: TextButton(
                   style: TextButton.styleFrom(

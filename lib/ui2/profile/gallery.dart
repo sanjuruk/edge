@@ -52,6 +52,8 @@ import '../../models/activity_suggestion.dart';
 import '../screens/detected_activities.dart';
 import '../screens/log_sheet.dart' show LogSheet;
 import '../screens/against_usual.dart';
+import '../screens/band_battery.dart';
+import '../screens/day_calendar.dart';
 import '../guides/help_entry.dart';
 import '../pairing/pair_help.dart';
 import '../screens/slot_scrub.dart';
@@ -444,6 +446,7 @@ Map<String, Widget> componentCases() => {
         onSelect: (_) {},
       ),
       'nav_bar': const NavBar('Last night', sub: 'MON 14 AUG'),
+      'band_battery': const BandBattery((62, false)),
       // The way into Profile from every tab's header. No AppState here, so
       // it draws the plain glyph rather than an initial.
       'profile_avatar': const ProfileButton(),
@@ -477,6 +480,19 @@ Map<String, Widget> componentCases() => {
           day: _navDays.first, days: _navDays, onDay: (_) {}),
       'day_nav_tab': DayNav(
           title: 'Sleep', day: _navDays[2], days: _navDays, onDay: (_) {}),
+      // A past month in full: stored days with their rings, and empty ones.
+      'day_calendar': DayCalendar(
+        day: '2026-11-18',
+        now: DateTime(2026, 12, 8),
+        days: [for (var d = 30; d > 1; d--) '2026-11-${'$d'.padLeft(2, '0')}'],
+        load: (_) async => {
+          for (var d = 30; d > 1; d--)
+            '2026-11-${'$d'.padLeft(2, '0')}': (
+              value: 30.0 + d * 37 % 70,
+              lap: .3 + d * 37 % 70 / 100
+            ),
+        },
+      ),
       'section': const Section('Recovery', StatusCard('Nothing yet today',
           'The first sync of the day has not landed.'),
           action: 'History'),
@@ -1068,8 +1084,9 @@ Map<String, Widget> extraCases() => {
       'screen_title': const ScreenTitle('Sleep and recovery',
           trailing: Pill('Estimated', C.yellow)),
       'tab_header': TabHeader('Today',
-          sub: 'Mon, Dec 28',
+          line: 'Good morning, Alex',
           onTap: () {},
+          tapLabel: 'Choose a day. Showing Today',
           actions: const ProfileButton(),
           status: Builder(
               builder: (c) => Text('Synced through 8:12',

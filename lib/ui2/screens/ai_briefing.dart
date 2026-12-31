@@ -191,10 +191,7 @@ class _AiBriefingScreenState extends State<AiBriefingScreen> {
                   if (!cfg.configured)
                     StatusCard(
                       l?.aiBriefingNoModelTitle ?? 'No model is set up',
-                      l?.aiBriefingNoModelBody ??
-                          'A briefing is written by a model you choose. Until you '
-                              'pick one there is nothing to generate and nothing '
-                              'has been sent anywhere.',
+                      l?.aiBriefingNoModelBody ?? 'Choose a model to get a morning summary. Nothing has been sent.',
                       fix: l?.aiBriefingChooseModel ?? 'Choose a model',
                       icon: LucideIcons.sparkles,
                       onFix: () => go(c, const CoachSetup()),
@@ -257,8 +254,7 @@ class _AiBriefingScreenState extends State<AiBriefingScreen> {
                                   style: F.head.copyWith(color: p.ink),
                                 ),
                                 Text(
-                                  l?.aiBriefingJournalReasonsBody ??
-                                      'Lets the briefing mention what you logged yesterday, such as alcohol, when it explains your recovery. Off: yesterday\'s journal is not added to the briefing.',
+                                  l?.aiBriefingJournalReasonsBody ?? 'Sends yesterday’s entry, such as alcohol, to your model’s host. Off keeps it out of new briefings.',
                                   style: F.cap.copyWith(color: p.ink2),
                                 ),
                               ],

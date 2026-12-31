@@ -198,7 +198,7 @@ void main() {
       await t.pumpAndSettle();
 
       // Today's detail at night 13 says "Need 1 more night"; 14 − 12 = 2.
-      expect(find.textContaining('Nothing recorded says why'), findsNothing);
+      expect(find.textContaining('No reason was recorded'), findsNothing);
       expect(find.textContaining('Need 2 more nights'), findsOneWidget);
     },
   );

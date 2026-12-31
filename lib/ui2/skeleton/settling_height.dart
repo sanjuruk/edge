@@ -85,6 +85,20 @@ class RenderSettlingHeight extends RenderProxyBox {
   bool _registered = false;
   bool _layingOut = false;
 
+  // A row that measures its cards first ([IntrinsicHeight]) must be told the
+  // height this box will take, not the one it is on its way to: text going from
+  // two lines to one overflowed its card for the length of the ease.
+  double _eased(double natural) =>
+      _enabled && _target != null && _descendants.isEmpty ? _height : natural;
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _eased(super.computeMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _eased(super.computeMaxIntrinsicHeight(width));
+
   void _tick() {
     // Restarting the controller during layout consumes value zero in that same
     // pass. Only later ticks need to schedule another layout.
