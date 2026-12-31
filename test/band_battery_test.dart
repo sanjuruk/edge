@@ -1,12 +1,16 @@
 // Today's battery: its color runs from green to red without a jump, the percent
-// is said, and its line is there before the band has answered.
+// is inside it and said, and its place is there before the band has answered.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openstrap_edge/ui2/screens/band_battery.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 
+import 'support/bundled_fonts.dart';
+
 void main() {
+  setUpAll(loadFonts);
+
   for (final dark in [false, true]) {
     test('the rings\' green to red, with no jump, dark: $dark', () {
       final p = P(dark);
@@ -31,17 +35,31 @@ void main() {
     return t.getSize(find.byType(BandBattery));
   }
 
-  testWidgets('the percent is said, and red only when it is low', (t) async {
-    Color? ink(String text) => t.widget<Text>(find.text(text)).style!.color;
-    const p = P(false);
+  testWidgets('the band is named, so it is not taken for the phone', (t) async {
     await show(t, (78, false));
-    expect(find.bySemanticsLabel('Battery 78%'), findsOneWidget);
-    expect(ink('78%'), p.ink3);
-    await show(t, (9, false));
-    expect(find.bySemanticsLabel('Battery 9%'), findsOneWidget);
-    expect(ink('9%'), p.on(C.red));
+    expect(find.bySemanticsLabel('Band battery 78%'), findsOneWidget);
     await show(t, (9, true));
-    expect(ink('9%'), p.ink3);
+    expect(find.bySemanticsLabel('Band battery 9%. Charging'), findsOneWidget);
+  });
+
+  testWidgets('the number stays inside the battery, at every text size', (t) async {
+    for (final scale in [1.0, 1.3, 2.0, 3.1]) {
+      for (final battery in [(100.0, false), (100.0, true), (5.0, false)]) {
+        await t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: MediaQuery(
+            data: MediaQueryData(
+                textScaler: TextScaler.linear(scale), disableAnimations: true),
+            child: Scaffold(body: Align(child: BandBattery(battery))),
+          ),
+        ));
+        final paint = find.descendant(
+            of: find.byType(BandBattery), matching: find.byType(CustomPaint));
+        final dynamic drawn = t.widget<CustomPaint>(paint).painter;
+        final (number, room) = drawn.fit(t.getSize(paint)) as (double, double);
+        expect(number, lessThan(room), reason: '$battery at $scale');
+      }
+    }
   });
 
   testWidgets('a new level runs there, or is there at once without motion', (t) async {
@@ -67,10 +85,10 @@ void main() {
     }
   });
 
-  testWidgets('no reading keeps the line and says nothing', (t) async {
+  testWidgets('no reading keeps the place and says nothing', (t) async {
     final read = await show(t, (78, false));
     final none = await show(t, null);
-    expect(find.textContaining('%'), findsNothing);
-    expect(none.height, read.height);
+    expect(find.bySemanticsLabel(RegExp('battery')), findsNothing);
+    expect(none, read);
   });
 }
