@@ -5900,7 +5900,7 @@
       }
     }
   },
-  "supplementSweepPair": "{first} и {second} — оба показателя вышли за ваш обычный диапазон в один день. Это заслуживает внимания, но связь между ними не измерялась.",
+  "supplementSweepPair": "{first} и {second}: оба необычны в один день, но связь между ними не измерялась.",
   "@supplementSweepPair": {
     "placeholders": {
       "first": {
