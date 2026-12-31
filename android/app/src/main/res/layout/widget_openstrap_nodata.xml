@@ -12,7 +12,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="14dp">
+    android:padding="10dp">
 
     <TextView
         android:id="@+id/nodata_title"
@@ -21,7 +21,8 @@
         android:text="No recent data"
         android:textSize="14sp"
         android:textStyle="bold"
-        android:maxLines="1" />
+        android:gravity="center"
+        android:maxLines="2" />
 
     <TextView
         android:id="@+id/nodata_body"
@@ -31,5 +32,5 @@
         android:gravity="center"
         android:text="Open OpenStrap and sync your band."
         android:textSize="11sp"
-        android:maxLines="2" />
+        android:maxLines="3" />
 </LinearLayout>

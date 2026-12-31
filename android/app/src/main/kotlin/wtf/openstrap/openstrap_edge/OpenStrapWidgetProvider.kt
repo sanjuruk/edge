@@ -1,21 +1,16 @@
 package wtf.openstrap.openstrap_edge
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Build
-import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
-import es.antonborri.home_widget.HomeWidgetPlugin
-import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
  * Home-screen metrics widget — the Android sibling of OpenStrapWidget.swift.
  *
  * IT IS THE SAME THREE RINGS AS HOME: Recovery · Strain · Sleep, in that order,
- * the icon inside the dial and the number under it. It used to be four rings
+ * the number inside the ring and its name under it. It used to be four rings
  * (Ready · Strain · Sleep · HRV) with the number inside, which was the previous
  * design system's home screen; HRV stopped being one of Home's rings in the
  * rebuild and lives on OvernightWidgetProvider instead.
@@ -25,51 +20,36 @@ import es.antonborri.home_widget.HomeWidgetProvider
  * network on this side — updatePeriodMillis only re-renders the cached snapshot
  * so the theme and the staleness rule stay honest when the app hasn't run.
  *
- * Two layouts, like the iOS families: three rows (2x2) and three columns (4x2),
- * sharing every id so there is one render path. On Android 12+ the launcher
- * picks by live size; below that we choose from the widget's min width.
+ * Layouts like the iOS families: bare rings (one narrow or low row),
+ * three columns (4x1), the rings with the day's
+ * word and the battery (2x2), and the columns over four tiles (4x3). The card
+ * does not grow past what its face needs. On Android 12+
+ * the launcher picks by live size; below that we choose from the widget's own.
  */
-open class OpenStrapWidgetProvider : HomeWidgetProvider() {
+open class OpenStrapWidgetProvider : FaceWidgetProvider() {
 
-    override fun onUpdate(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray,
-        widgetData: SharedPreferences,
-    ) {
-        for (id in appWidgetIds) render(context, appWidgetManager, id, widgetData)
-    }
-
-    override fun onAppWidgetOptionsChanged(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetId: Int,
-        newOptions: Bundle,
-    ) {
-        render(context, appWidgetManager, appWidgetId, HomeWidgetPlugin.getData(context))
-    }
-
-    private fun render(
-        context: Context,
-        manager: AppWidgetManager,
-        id: Int,
-        prefs: SharedPreferences,
-    ) {
+    override fun faces(context: Context, prefs: SharedPreferences, side: Float?): List<Pair<SizeF, RemoteViews>> {
         val f = face(prefs)
-        val views: RemoteViews = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            RemoteViews(
-                mapOf(
-                    SizeF(110f, 110f) to f.build(context, prefs, small = true),
-                    SizeF(250f, 110f) to f.build(context, prefs, small = false),
-                ),
-            )
-        } else {
-            val minW = manager.getAppWidgetOptions(id)
-                .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-            f.build(context, prefs, small = minW in 1..249)
-        }
-        manager.updateAppWidget(id, views)
+        fun up(w: Float, from: Float, to: Float, face: Face) =
+            StrapWidgets.growing(context, w, from, to) { f.build(context, prefs, face) }
+        val one = if (f.numbersInside) listOf(
+            SizeF(110f, 40f) to f.build(context, prefs, Face.MINI),
+            SizeF(160f, 40f) to f.build(context, prefs, Face.STRIP),
+        ) else listOf(
+            SizeF(110f, 40f) to overnight(context, prefs, Room.LOW),
+            SizeF(110f, 84f) to overnight(context, prefs, Room.NARROW),
+            SizeF(160f, 84f) to overnight(context, prefs, Room.ROW),
+        )
+        return one + (SizeF(110f, 110f) to f.build(context, prefs, Face.SMALL)) +
+            twoRows(context, side, 150f, { f.build(context, prefs, Face.SMALL) }) { f.build(context, prefs, Face.SQUARE) } +
+            (SizeF(250f, 96f) to f.build(context, prefs, Face.WIDE)) +
+            up(320f, 145f, 172f, Face.TALL) +
+            up(250f, 340f, if (f.numbersInside) 400f else 345f, Face.LARGE)
     }
+
+    /** The room there is: bare rings in one narrow or low row, 2x2 at two sizes,
+     *  three columns at two sizes, and the columns over the day's other numbers. */
+    internal enum class Face { MINI, STRIP, SMALL, SQUARE, WIDE, TALL, LARGE }
 
     /** One ring's three views and the icon that goes in its dial. The views
      *  are positions (left, middle, right), whichever ring fills them. */
@@ -84,11 +64,11 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
     )
 
     internal open val slots = listOf(
-        Slot("recovery", "RECOVERY", R.drawable.ic_widget_recovery,
+        Slot("recovery", "Recovery", R.drawable.ic_widget_recovery,
             R.id.dial_recovery, R.id.cap_recovery, R.id.val_recovery, R.id.sub_recovery),
-        Slot("strain", "STRAIN", R.drawable.ic_widget_strain,
+        Slot("strain", "Strain", R.drawable.ic_widget_strain,
             R.id.dial_strain, R.id.cap_strain, R.id.val_strain, R.id.sub_strain),
-        Slot("sleep", "SLEEP", R.drawable.ic_widget_sleep,
+        Slot("sleep", "Sleep", R.drawable.ic_widget_sleep,
             R.id.dial_sleep, R.id.cap_sleep, R.id.val_sleep, R.id.sub_sleep),
     )
 
@@ -101,18 +81,18 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
     internal open fun face(prefs: SharedPreferences): OpenStrapWidgetProvider =
         if (prefs.getBoolean("vitals_only", false)) VitalsWidgetProvider() else this
 
-    internal fun build(context: Context, prefs: SharedPreferences, small: Boolean): RemoteViews {
+    internal fun build(context: Context, prefs: SharedPreferences, face: Face): RemoteViews {
         val w = StrapWidgets
         val pal = w.pal(prefs)
 
-        // `has_data` alone was never enough: it is frozen when the app pushes,
-        // so a phone that stops syncing keeps a week-old readiness on the home
-        // screen looking exactly like this morning's. StrapWidgets.fresh() ages
-        // `updated_at` here, on every render.
-        if (!w.fresh(prefs)) return buildNoData(context, pal)
+        val small = face == Face.SMALL || face == Face.SQUARE
+        if (numbersInside) {
+            return if (small) smallToday(context, prefs, if (face == Face.SMALL) 40 else 60)
+            else buildRings(context, prefs, pal, face)
+        }
 
-        val layout = if (small) R.layout.widget_openstrap_small else R.layout.widget_openstrap
-        val dialDp = if (small) 30 else 44
+        val layout = if (small) R.layout.widget_vitals_small else R.layout.widget_openstrap
+        val dialDp = if (small) 30 else if (face == Face.WIDE) 36 else 44
         val strokeDp = if (small) 4.5f else 6f
         val views = RemoteViews(context.packageName, layout)
         views.setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
@@ -125,32 +105,117 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
             val accent = accent(slot.key, prefs, pal)
             val tint = r.color(accent, pal)
             views.setImageViewBitmap(slot.dial, dial(context, prefs, slot, r, dialDp, strokeDp, pal, tint))
-            views.setTextViewText(slot.cap, slot.label)
-            views.setTextColor(slot.cap, pal.inkMuted)
+            views.setTextViewText(slot.cap, name(prefs, slot))
+            views.setTextColor(slot.cap, pal.ink2)
             // The absence takes the SENTENCE colour rather than the numeral
             // one, because it is a sentence: "No sleep" in full-weight ink
             // would read as a score.
             views.setTextViewText(slot.value, r.value)
             views.setTextColor(slot.value, if (r.measured) pal.ink else pal.ink2)
             if (!small) {
-                views.setTextViewText(slot.sub, sub(prefs, slot, r))
-                views.setTextColor(slot.sub, pal.inkMuted)
+                // A word is no reading, and is set smaller than one.
+                views.fit(context, slot.value, r.value, if (r.numeral) 17f else 13f,
+                    if (face == Face.WIDE) 70 else 90, whole = true)
+                // One row of cells has no line for the range: the gauge shows it.
+                if (face == Face.WIDE) views.size(context, slot.cap, 12f)
+                views.line(slot.sub, if (face == Face.WIDE) "" else sub(prefs, slot, r), pal.inkMuted)
             }
-            if (gap == null && r.why.isNotEmpty()) gap = slot.label to r.why
+            if (gap == null && r.why.isNotEmpty()) gap = name(prefs, slot) to r.why
         }
-
-        // The first ring that is missing and said why. One line is what a
-        // widget can afford; the rest is one tap away in the app.
         if (!small) {
-            val g = gap
-            if (g == null) {
-                views.setViewVisibility(R.id.gap_row, View.GONE)
-            } else {
-                views.setViewVisibility(R.id.gap_row, View.VISIBLE)
-                views.setTextViewText(R.id.gap_row, "${g.first} · ${g.second}")
-                views.setTextColor(R.id.gap_row, pal.inkMuted)
+            // Dial, name, reading and range need all of a short card.
+            if (face == Face.WIDE) views.snug(context, 10, 4)
+            // One row of cells has no line for the reason either: the word
+            // under the ring already says it is missing.
+            gapRow(views, gap.takeIf { face != Face.WIDE }, pal)
+            more(context, prefs, views, face, vitals = false, foot = gap == null, pal = pal)
+        }
+        return views
+    }
+
+    /** The first ring that is missing and said why. One line is what a
+     *  widget can afford; the rest is one tap away in the app. */
+    private fun gapRow(views: RemoteViews, gap: Pair<String, String>?, pal: StrapWidgets.Pal) {
+        views.setViewVisibility(R.id.gap_row, if (gap == null) View.GONE else View.VISIBLE)
+        if (gap == null) return
+        views.setTextViewText(R.id.gap_row, "${gap.first} · ${gap.second}")
+        views.setTextColor(R.id.gap_row, pal.inkMuted)
+    }
+
+    /** The ring's name, in the app's language. */
+    private fun name(prefs: SharedPreferences, slot: Slot) = StrapWidgets.word(prefs, slot.key, slot.label)
+
+    /** The large face's tiles, and the last sync with the battery where there
+     *  is a line for them. */
+    private fun more(context: Context, prefs: SharedPreferences, views: RemoteViews, face: Face,
+                     vitals: Boolean, foot: Boolean, pal: StrapWidgets.Pal) {
+        val m = More(prefs)
+        if (face == Face.LARGE) views.tiles(context, prefs, m, vitals, pal)
+        else views.setViewVisibility(R.id.tiles, View.GONE)
+        // Under Vitals' four lines there is room only at the usual text size.
+        if (foot && (face == Face.LARGE || face == Face.TALL && !numbersInside && roomy(context))) views.footLine(context, m, pal)
+        else views.setViewVisibility(R.id.foot_row, View.GONE)
+    }
+
+    /** At the usual text size, as against one turned up in Settings. */
+    private fun roomy(context: Context) = context.resources.configuration.fontScale <= 1.15f
+
+    /** False for the Vitals widget: its gauges keep the icon inside. */
+    internal open val numbersInside = true
+
+    /** Three columns, each as Today draws it. */
+    private fun buildRings(
+        context: Context,
+        prefs: SharedPreferences,
+        pal: StrapWidgets.Pal,
+        face: Face,
+    ): RemoteViews {
+        val rings = slots.map { it to ring(prefs, it.key) }
+        val gap = rings.firstOrNull { it.second.why.isNotEmpty() }
+        // The rings give way to the words under them.
+        val words = rings.any { it.second.word.isNotEmpty() }
+        val tall = face == Face.TALL || face == Face.LARGE
+        val large = face == Face.LARGE
+        val m = More(prefs)
+        val bare = face == Face.MINI || face == Face.STRIP
+        val size = when {
+            face == Face.MINI -> 32
+            face == Face.STRIP -> 42
+            large -> if (roomy(context)) 74 else 60
+            gap != null -> if (tall) 62 else 34
+            words -> if (tall) 78 else 50
+            else -> if (tall) 96 else 66
+        }
+        val views = RemoteViews(context.packageName, R.layout.widget_rings)
+        views.setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
+        views.setOnClickPendingIntent(R.id.widget_root, StrapWidgets.openAppIntent(context))
+        if (large && !roomy(context) || face == Face.WIDE) views.snug(context, 10, 4)
+        if (bare) views.snug(context, 6, 4)
+        for ((slot, r) in rings) {
+            StrapWidgets.numberDial(
+                context, views,
+                StrapWidgets.NumberDial(slot.dial, slot.value, slot.cap, slot.sub),
+                name(prefs, slot), r, accent(slot.key, prefs, pal), slot.iconRes, size, pal,
+                if (large && slot.key == "strain" && r.measured) m.aim else -1.0,
+            )
+            if (face == Face.WIDE) {
+                views.size(context, slot.cap, 12f)
+                views.size(context, slot.sub, 11f)
+            }
+            if (bare) {
+                views.setViewVisibility(slot.cap, View.GONE)
+                views.setViewVisibility(slot.sub, View.GONE)
+            }
+            // The large face has room for one fact under each name.
+            if (large) {
+                val k = Trio.entries.first { it.key == slot.key }
+                views.line(slot.sub, k.fact(r, m), pal.inkMuted)
+                views.size(context, slot.cap, 13f)
+                views.size(context, slot.sub, 12f)
             }
         }
+        gapRow(views, gap?.takeIf { !bare }?.let { name(prefs, it.first) to it.second.why }, pal)
+        more(context, prefs, views, face, vitals = true, foot = gap == null, pal = pal)
         return views
     }
 
@@ -171,7 +236,7 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
         pal: StrapWidgets.Pal,
         tint: Int,
     ): android.graphics.Bitmap =
-        StrapWidgets.dialBitmap(context, sizeDp, strokeDp, pal.track, tint, r.frac, slot.iconRes)
+        StrapWidgets.dialBitmap(context, sizeDp, strokeDp, pal.track, tint, r.frac, slot.iconRes, r.arcs)
 
     /** The line under the number: what Dart published for the ring. */
     internal open fun sub(prefs: SharedPreferences, slot: Slot, r: StrapWidgets.RingData): String = r.sub
@@ -184,13 +249,4 @@ open class OpenStrapWidgetProvider : HomeWidgetProvider() {
             "strain" -> pal.move
             else -> pal.sleep
         }
-
-    private fun buildNoData(context: Context, pal: StrapWidgets.Pal): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_openstrap_nodata)
-        views.setInt(R.id.widget_root, "setBackgroundResource", pal.bgRes)
-        views.setOnClickPendingIntent(R.id.widget_root, StrapWidgets.openAppIntent(context))
-        views.setTextColor(R.id.nodata_title, pal.ink)
-        views.setTextColor(R.id.nodata_body, pal.inkMuted)
-        return views
-    }
 }

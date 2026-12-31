@@ -17,6 +17,7 @@ import 'package:openstrap_edge/compute/derivation_engine.dart'
 import 'package:openstrap_edge/data/day_label.dart';
 import 'package:openstrap_edge/data/db.dart';
 import 'package:openstrap_edge/data/local_repository_impl.dart';
+import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/models/payloads.dart';
 import 'package:openstrap_edge/ui2/screens/home_screen.dart' show readinessBand;
 import 'package:openstrap_edge/ui2/charts.dart' show Hypnogram, SleepStage;
@@ -421,6 +422,60 @@ void main() {
       }
     });
 
+    // The main and Sleep widgets' ring, as Today draws it: against the need.
+    test('the main sleep ring carries its stages, against the need', () async {
+      await WidgetService.push(
+          TodayData.fromJson({
+            'sleep': {'duration_min': 450, 'need_min': 500},
+          }),
+          sleepStages: const SleepStageMin(deep: 90, rem: 90, light: 270, awake: 30),
+          sleepNights: avgNights);
+      final arcs = (written['ring_sleep_stages'] as String).split(';');
+      final cols = Hypnogram.cols(const P(false));
+      const order = [
+        (SleepStage.deep, 90),
+        (SleepStage.light, 270),
+        (SleepStage.rem, 90),
+        (SleepStage.awake, 30),
+      ];
+      expect(arcs, hasLength(4));
+      for (final (i, (stage, min)) in order.indexed) {
+        final f = arcs[i].split(',');
+        expect(int.parse(f[0]), cols[stage]!.toARGB32(), reason: '$stage');
+        // Its share of the night, over the 450 of 500 the ring sweeps.
+        expect(double.parse(f[2]), closeTo(min / 480 * 450 / 500, 1e-3),
+            reason: '$stage');
+      }
+    });
+
+    test('an awake end too short to read takes the REM colour, as Today does',
+        () async {
+      await WidgetService.push(
+          TodayData.fromJson({
+            'sleep': {'duration_min': 450, 'need_min': 500},
+          }),
+          sleepStages: const SleepStageMin(deep: 90, rem: 90, light: 270, awake: 5),
+          sleepNights: avgNights);
+      final arcs = (written['ring_sleep_stages'] as String).split(';');
+      expect(arcs, hasLength(4));
+      expect(arcs[3].split(',')[0], arcs[2].split(',')[0]);
+    });
+
+    test('no need or no stages: the main sleep ring stays one colour',
+        () async {
+      await WidgetService.push(
+          TodayData.fromJson({
+            'sleep': {'duration_min': 450},
+          }),
+          sleepStages: const SleepStageMin(deep: 90, rem: 90, light: 270, awake: 30));
+      expect(written['ring_sleep_stages'], '');
+      await WidgetService.push(
+          TodayData.fromJson({
+            'sleep': {'duration_min': 450, 'need_min': 500},
+          }));
+      expect(written['ring_sleep_stages'], '');
+    });
+
     test('no stage split: no arcs, the plain arc against your average',
         () async {
       await WidgetService.push(
@@ -486,13 +541,54 @@ void main() {
       expect(written['ring_sleep_sub'], '3 of 14 nights');
     });
 
+    // Past midnight the widgets, Siri and the Watch have only these words: the
+    // night, the strain and the advice they were given are yesterday's.
+    test('the words for the next morning go out with every push', () async {
+      addTearDown(() => SharedPreferences.setMockInitialValues({}));
+      final data = TodayData.fromJson({
+        'daily': {'strain': 4.2, 'resting_hr': 52},
+        'sleep': {'duration_min': 450, 'need_min': 500},
+      });
+      await WidgetService.push(data);
+      expect(written['next_why'],
+          'Nothing from last night has reached the app yet.');
+      expect(written['next_recovery'], 'Not scored');
+      expect(written['next_strain'], 'No strain');
+      expect(written['next_sleep'], 'No sleep');
+
+      SharedPreferences.setMockInitialValues({'locale_override': 'de'});
+      await WidgetService.push(data, vitalsOnly: true);
+      // Vitals only shows no score, so it says nothing about one either.
+      expect(written['next_recovery'], '');
+      expect(written['next_strain'], '');
+      expect(written['next_sleep'], isNot(anyOf('', 'No sleep')));
+      expect(written['next_why'], isNot(contains('Nothing')));
+    });
+
     test('no reading is the gap, never a number', () async {
       await WidgetService.push(TodayData.fromJson({'daily': const {}}),
           baselines: base(20));
       expect(written['ring_rhr_state'], 2);
-      expect(written['ring_rhr_value'], 'No resting heart rate');
+      // Short: the small Vitals widget has one line for it, beside the name.
+      expect(written['ring_rhr_value'], 'Not measured');
+      expect(written['ring_hrv_value'], 'Not measured');
       expect(written['ring_hrv_state'], 2);
       expect(written['ring_hrv_frac'], -1.0);
+    });
+
+    test('the missing word fits the small Vitals widget in every language',
+        () async {
+      addTearDown(() => SharedPreferences.setMockInitialValues({}));
+      for (final l in AppLocalizations.supportedLocales) {
+        SharedPreferences.setMockInitialValues(
+            {'locale_override': l.languageCode});
+        await WidgetService.push(TodayData.fromJson({'daily': const {}}));
+        for (final k in ['rhr', 'hrv']) {
+          final word = written['ring_${k}_value'] as String;
+          expect(word, lookupAppLocalizations(l).sleepDetailNotMeasuredCap);
+          expect(word.length, lessThanOrEqualTo(16), reason: '$l: $word');
+        }
+      }
     });
   });
 
@@ -502,7 +598,9 @@ void main() {
   // `setThemeDark` used to omit this call.
   group('watch sync fires on every mutator', () {
     test('setThemeDark syncs the watch', () async {
-      await WidgetService.setThemeDark(true);
+      await WidgetService.setThemeDark(true, widgets: 'system');
+      expect(written['theme_dark'], true);
+      expect(written['theme_widgets'], 'system');
       expect(iosConfigCalls, contains('syncWatch'));
     });
 
@@ -589,6 +687,65 @@ void main() {
       expect(written['readiness'], 74);
       expect(written['ring_recovery_value'], '74');
       expect(written['ring_strain_value'], '12.4');
+    });
+
+    TodayData withTarget({int? steps = 6240, int readiness = 74}) =>
+        TodayData.fromJson({
+          'daily': {'readiness': readiness, 'strain': 9.4, 'steps': steps},
+          'step_goal': 8000,
+          'sleep': {'duration_min': 437, 'need_min': 465},
+          'coach': {
+            'strain_target': {'value': 14, 'low': 12, 'high': 16},
+          },
+        });
+
+    test('the target, steps and last sync are published beside the rings',
+        () async {
+      final now = DateTime.now();
+      await WidgetService.push(withTarget(), syncedAt: now);
+      expect(written['strain_aim'], closeTo(14 / 21, .001));
+      expect(written['strain_aim_label'], 'Aim 14');
+      expect(written['strain_aim_value'], '14');
+      expect(written['steps_value'], '6,240');
+      expect(written['steps_sub'], contains('78%'));
+      expect(written['steps_frac'], closeTo(.78, .001));
+      expect(written['sleep_need_text'], '7h 45m');
+      expect(written['synced_at'], now.millisecondsSinceEpoch ~/ 1000);
+      expect(written['synced_today'], startsWith('Synced '));
+      expect(written['synced_dated'], isNot(written['synced_today']));
+      expect(written['word_recovery'], 'Recovery');
+    });
+
+    test('nothing measured is nothing said, never a zero', () async {
+      await WidgetService.push(withTarget(steps: null));
+      expect(written['steps_value'], '');
+      expect(written['steps_sub'], '');
+      expect(written['steps_frac'], -1.0);
+      expect(written['synced_at'], 0);
+      expect(written['synced_today'], '');
+    });
+
+    test('Vitals only publishes steps, but no target and no need', () async {
+      await WidgetService.push(withTarget(), vitalsOnly: true);
+      expect(written['strain_aim'], -1.0);
+      expect(written['strain_aim_label'], '');
+      expect(written['strain_aim_value'], '');
+      expect(written['sleep_need_text'], '');
+      expect(written['steps_value'], '6,240');
+    });
+
+    test('the alarm is published once per change, and off is off', () async {
+      final at = DateTime(2026, 12, 30, 7).millisecondsSinceEpoch ~/ 1000;
+      await WidgetService.pushAlarm(at, false);
+      expect(written['alarm_at'], at);
+      expect(written['alarm_confirmed'], false);
+      expect(written['alarm_time'], contains('7:00'));
+      written.clear();
+      await WidgetService.pushAlarm(at, false);
+      expect(written, isEmpty);
+      await WidgetService.pushAlarm(null, false);
+      expect(written['alarm_at'], 0);
+      expect(written['alarm_time'], '');
     });
 
     test('a provisional night publishes its own number greyed, the held-over '

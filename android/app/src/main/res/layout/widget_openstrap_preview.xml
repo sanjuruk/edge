@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-  Picker preview of the metrics widget (widget_openstrap.xml): Recovery · Strain · Sleep.
+  Picker preview of the metrics widget (widget_rings.xml): Recovery · Strain · Sleep.
 
   WIDGET-PICKER PREVIEW ONLY (android:previewLayout). The live layout is blank
   until the provider fills it from the app's snapshot, which the picker never
@@ -29,40 +29,20 @@
             android:gravity="center_horizontal">
 
             <ImageView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
                 android:src="@drawable/widget_preview_dial_recovery"
                 android:importantForAccessibility="no" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="RECOVERY"
+                android:layout_marginTop="3dp"
+                android:text="Recovery"
                 android:textColor="@color/widget_preview_muted"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text=""
-                android:textColor="@color/widget_preview_ink"
-                android:textSize="17sp"
-                android:maxLines="1" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text=""
-                android:textColor="@color/widget_preview_muted"
-                android:textSize="10sp"
-                android:maxLines="1"
-                android:ellipsize="end" />
         </LinearLayout>
 
         <LinearLayout
@@ -73,40 +53,20 @@
             android:gravity="center_horizontal">
 
             <ImageView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
                 android:src="@drawable/widget_preview_dial_strain"
                 android:importantForAccessibility="no" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="STRAIN"
+                android:layout_marginTop="3dp"
+                android:text="Strain"
                 android:textColor="@color/widget_preview_muted"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text=""
-                android:textColor="@color/widget_preview_ink"
-                android:textSize="17sp"
-                android:maxLines="1" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text=""
-                android:textColor="@color/widget_preview_muted"
-                android:textSize="10sp"
-                android:maxLines="1"
-                android:ellipsize="end" />
         </LinearLayout>
 
         <LinearLayout
@@ -117,40 +77,20 @@
             android:gravity="center_horizontal">
 
             <ImageView
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
                 android:src="@drawable/widget_preview_dial_sleep"
                 android:importantForAccessibility="no" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="SLEEP"
+                android:layout_marginTop="3dp"
+                android:text="Sleep"
                 android:textColor="@color/widget_preview_muted"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text=""
-                android:textColor="@color/widget_preview_ink"
-                android:textSize="17sp"
-                android:maxLines="1" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text=""
-                android:textColor="@color/widget_preview_muted"
-                android:textSize="10sp"
-                android:maxLines="1"
-                android:ellipsize="end" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -214,9 +214,14 @@ void main() {
       // The method body, to its closing brace at class indent (a fixed
       // character window broke whenever an importer grew).
       final body = src.substring(at, src.indexOf('\n  }\n', at));
-      expect(body, contains('bumpInsights()'),
+      expect(body, contains('_importLanded()'),
           reason: '$m writes durable rows and no screen is told');
     }
+    final at = src.indexOf('void _importLanded() {');
+    expect(at, greaterThan(0));
+    final landed = src.substring(at, src.indexOf('\n  }\n', at));
+    expect(landed, contains('bumpInsights()'));
+    expect(landed, contains('WidgetService.refresh('));
   });
 
   test('the screens the shell keeps alive re-read', () {

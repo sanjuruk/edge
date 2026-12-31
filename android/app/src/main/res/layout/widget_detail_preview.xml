@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Picker preview of the Today in detail widget (widget_detail.xml).
+  WIDGET-PICKER PREVIEW ONLY (android:previewLayout): the widget's shape with
+  no reading in it. See widget_openstrap_preview.xml.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center"
+    android:background="@drawable/widget_bg_preview"
+    android:padding="8dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:src="@drawable/widget_preview_dial_recovery"
+            android:importantForAccessibility="no" />
+
+        <ImageView
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:src="@drawable/widget_preview_dial_strain"
+            android:importantForAccessibility="no"
+            android:layout_marginStart="7dp" />
+
+        <ImageView
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:src="@drawable/widget_preview_dial_sleep"
+            android:importantForAccessibility="no"
+            android:layout_marginStart="7dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:layout_weight="1"
+        android:layout_marginStart="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:orientation="horizontal"
+            android:layout_weight="1"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_widget_hrv"
+                android:importantForAccessibility="no"
+                android:tint="@color/widget_preview_muted" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_hrv_label"
+                android:textColor="@color/widget_preview_muted"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:layout_marginStart="6dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:orientation="horizontal"
+            android:layout_weight="1"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_widget_heart"
+                android:importantForAccessibility="no"
+                android:tint="@color/widget_preview_muted" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_rhr_label"
+                android:textColor="@color/widget_preview_muted"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:layout_marginStart="6dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:orientation="horizontal"
+            android:layout_weight="1"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_widget_steps"
+                android:importantForAccessibility="no"
+                android:tint="@color/widget_preview_muted" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_steps_label"
+                android:textColor="@color/widget_preview_muted"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:layout_marginStart="6dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:orientation="horizontal"
+            android:layout_weight="1"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_widget_band"
+                android:importantForAccessibility="no"
+                android:tint="@color/widget_preview_muted" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_battery_label"
+                android:textColor="@color/widget_preview_muted"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:layout_marginStart="6dp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

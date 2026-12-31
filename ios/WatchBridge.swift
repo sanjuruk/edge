@@ -33,6 +33,7 @@ final class WatchBridge: NSObject, WCSessionDelegate {
   private static let stringKeys = [
     "readiness_band", "coach_line", "overnight_why",
     "ring_recovery_value", "ring_recovery_sub", "ring_recovery_why",
+    "next_why", "next_recovery",
   ]
   private static let boolKeys = ["has_data", "theme_dark", "vitals_only"]
 

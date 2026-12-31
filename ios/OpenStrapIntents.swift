@@ -39,20 +39,20 @@ enum OpenStrapShared {
     // An unknown timestamp is not a claim of staleness.
     return at <= 0 || Date().timeIntervalSince1970 - Double(at) < staleAfter
   }
-  static var readiness: Int { defaults()?.object(forKey: "readiness") as? Int ?? -1 }
+  static var readiness: Int { night("readiness") }
   /// The phone's own band label, published as `readiness_band` (thresholds:
   /// `readinessBand` in lib/ui2/screens/home_screen.dart). Siri used to carry a
   /// fourth private copy of the cut-offs, so it called 65 "moderate" while the
   /// phone said "Steady" and the widget drew orange.
   static var readinessBand: String { defaults()?.string(forKey: "readiness_band") ?? "" }
-  /// Strain is a per-day total, so it gets none of the 26 h grace: a snapshot
-  /// written before local midnight holds yesterday's.
-  static var strainIsToday: Bool {
+  /// Siri answers for today, and a snapshot written before local midnight holds
+  /// yesterday's strain and the night before last.
+  static var isToday: Bool {
     let at = defaults()?.object(forKey: "updated_at") as? Int ?? 0
     return at <= 0 || Calendar.current.isDateInToday(Date(timeIntervalSince1970: Double(at)))
   }
   static var strain: Double {
-    strainIsToday ? defaults()?.object(forKey: "strain") as? Double ?? -1 : -1
+    isToday ? defaults()?.object(forKey: "strain") as? Double ?? -1 : -1
   }
   /// Settings › Vitals only on the phone: it publishes no score, and the
   /// Recovery and Strain questions say so rather than "not scored yet".
@@ -60,9 +60,12 @@ enum OpenStrapShared {
   static var scoresHidden: String {
     String(localized: "Vitals only is on, so OpenStrap isn't showing scores.")
   }
-  static var hrv: Int { defaults()?.object(forKey: "hrv") as? Int ?? -1 }
-  static var rhr: Int { defaults()?.object(forKey: "rhr") as? Int ?? -1 }
-  static var sleepMin: Int { defaults()?.object(forKey: "sleep_min") as? Int ?? -1 }
+  static var hrv: Int { night("hrv") }
+  static var rhr: Int { night("rhr") }
+  static var sleepMin: Int { night("sleep_min") }
+  private static func night(_ key: String) -> Int {
+    isToday ? defaults()?.object(forKey: key) as? Int ?? -1 : -1
+  }
 
   /// Spoken, so it is words rather than the phone's "7h 05m" — but a 45-minute
   /// nap is not "0 hours 45 minutes".
@@ -119,15 +122,19 @@ enum OpenStrapShared {
   /// [pendingLine] when there is one, otherwise [noData].
   static func notReady(ring key: String, noun: String, heldOver: Bool) -> String {
     guard hasData else { return noData }
+    guard isToday else {
+      let why = heldOver ? defaults()?.string(forKey: "next_why") ?? "" : ""
+      return why.isEmpty ? noData : why
+    }
     return pendingLine(ring: key, noun: noun, heldOver: heldOver) ?? noData
   }
 
   /// The snapshot as JSON for [GetNumbersIntent]. Every number is null unless
-  /// [hasData]; a -1 sentinel is null too. `date` is the local day of `updated_at`.
+  /// it is today's; a -1 sentinel is null too. `date` is the local day of `updated_at`.
   static func numbersJSON() -> String {
     let d = defaults()
     let at = d?.object(forKey: "updated_at") as? Int ?? 0
-    let fresh = hasData
+    let fresh = hasData && isToday
     func int(_ key: String) -> Any {
       guard fresh, let v = d?.object(forKey: key) as? Int, v >= 0 else { return NSNull() }
       // zero sleep minutes is "no sleep yet", not a measured zero
@@ -136,7 +143,7 @@ enum OpenStrapShared {
     }
     var out: [String: Any] = [
       "source": "OpenStrap",
-      "has_data": fresh,
+      "has_data": hasData,
       "readiness": int("readiness"),
       "hrv_ms": int("hrv"),
       "hrv_baseline_ms": int("hrv_baseline"),
@@ -147,7 +154,7 @@ enum OpenStrapShared {
     ]
     let band = d?.string(forKey: "readiness_band") ?? ""
     out["readiness_band"] = fresh && !band.isEmpty ? band : NSNull()
-    if fresh, strainIsToday, let s = d?.object(forKey: "strain") as? Double, s >= 0 {
+    if fresh, let s = d?.object(forKey: "strain") as? Double, s >= 0 {
       // Decimal so JSON says 8.4, not 8.4000000000000004.
       out["strain"] = NSDecimalNumber(string: String(format: "%.1f", s))
     } else {
@@ -204,10 +211,6 @@ struct StrainIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     if OpenStrapShared.vitalsOnly {
       return .result(dialog: IntentDialog(stringLiteral: OpenStrapShared.scoresHidden))
-    }
-    // Yesterday's ring state says nothing about today either.
-    guard OpenStrapShared.strainIsToday else {
-      return .result(dialog: IntentDialog(stringLiteral: OpenStrapShared.noData))
     }
     guard OpenStrapShared.hasData, OpenStrapShared.strain >= 0 else {
       return .result(dialog: IntentDialog(stringLiteral: OpenStrapShared.notReady(

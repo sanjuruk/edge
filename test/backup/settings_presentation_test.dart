@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -16,6 +17,7 @@ import 'package:openstrap_edge/state/units_controller.dart';
 import 'package:openstrap_edge/theme/theme_controller.dart';
 import 'package:openstrap_edge/theme/theme_switcher.dart';
 import 'package:openstrap_edge/ui2/onboarding/welcome.dart';
+import 'package:openstrap_edge/widget/widget_service.dart';
 
 import 'backup_support.dart';
 
@@ -28,6 +30,51 @@ void main() {
     await Prefs.ensureLoaded();
   });
   tearDownAll(() async => env.dispose());
+
+  // The home screen widgets run no Dart: they show what was last published.
+  testWidgets('a fresh start and an import publish the widgets', (tester) async {
+    late String path;
+    await tester.runAsync(() async {
+      await env.wipe();
+      FlutterSecureStorage.setMockInitialValues({});
+      path = await LocalDb.exportCopy();
+    });
+    var saved = 0;
+    const channel = MethodChannel('home_widget');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      // Written with every snapshot, and with nothing else.
+      if (call.method == 'saveWidgetData' &&
+          (call.arguments as Map)['id'] == 'next_why') {
+        saved++;
+      }
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    Future<void> settle() => tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)));
+
+    await tester.runAsync(WidgetService.clear);
+    saved = 0;
+    late AppState app;
+    await tester.runAsync(() async {
+      app = AppState();
+      for (var i = 0; i < 50 && saved == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    });
+    addTearDown(app.dispose);
+    expect(app.initError, isNull);
+    expect(app.initialized, isTrue);
+    expect(saved, greaterThan(0), reason: 'fresh start');
+
+    // [clear] forgets what was last published, so the same numbers go out again.
+    await tester.runAsync(WidgetService.clear);
+    saved = 0;
+    await tester.runAsync(() => app.importEdgeBackup(path));
+    await settle();
+    expect(saved, greaterThan(0), reason: 'import');
+  });
 
   testWidgets('an import updates the app root and live presentation controllers',
       (tester) async {

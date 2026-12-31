@@ -6,11 +6,18 @@
     <string name="widget_vitals_description">Resting heart rate, HRV and sleep against your usual.</string>
     <string name="widget_battery_label">Band battery</string>
     <string name="widget_battery_description">Your band\'s battery, from the last connection.</string>
-    <string name="widget_sleep_label">SLEEP</string>
+    <string name="widget_sleep_label">Sleep</string>
     <string name="widget_sleep_picker_label">Last night</string>
     <string name="widget_sleep_description">How long you slept, against the need the app has learned.</string>
     <string name="widget_overnight_label">Overnight</string>
     <string name="widget_overnight_description">Last night\'s HRV against your own baseline, and resting heart rate.</string>
     <string name="widget_hrv_label">HRV</string>
-    <string name="widget_rhr_label">RESTING HR</string>
+    <string name="widget_rhr_label">Resting HR</string>
+    <string name="widget_steps_label">Steps</string>
+    <string name="widget_recovery_label">Recovery</string>
+    <string name="widget_recovery_description">Your recovery, with strain and sleep beside it.</string>
+    <string name="widget_strain_label">Strain</string>
+    <string name="widget_strain_description">Today\'s strain against your target, and your steps.</string>
+    <string name="widget_detail_label">Today in detail</string>
+    <string name="widget_detail_description">Your rings, HRV, resting heart rate, steps and band battery.</string>
 </resources>

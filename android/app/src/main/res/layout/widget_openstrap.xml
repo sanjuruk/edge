@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-  The wide face: Recovery · Strain · Sleep across, the icon inside each dial and
-  the number under it — the same trio, in the same order, as `RingTrio` on Home
-  (lib/ui2/screens/home_screen.dart). Every string and every colour is set at
-  render time; nothing here decides what a metric means.
+  The Vitals widget's wide face: Resting HR · HRV · Sleep across, the icon in
+  each gauge and the reading under it. Every string and every colour is set at
+  render time (VitalsWidgetProvider).
 
   The last row is the absence: which ring is missing and the reason the pipeline
   gave for it, GONE when every ring is reporting.
@@ -38,9 +37,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView
@@ -48,10 +46,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="9sp"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeStepGranularity="1sp"
                 android:textSize="17sp"
                 android:maxLines="1" />
 
@@ -83,9 +77,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView
@@ -93,10 +86,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="9sp"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeStepGranularity="1sp"
                 android:textSize="17sp"
                 android:maxLines="1" />
 
@@ -128,9 +117,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="12sp"
                 android:maxLines="1" />
 
             <TextView
@@ -138,10 +126,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="9sp"
-                android:autoSizeMaxTextSize="17sp"
-                android:autoSizeStepGranularity="1sp"
                 android:textSize="17sp"
                 android:maxLines="1" />
 
@@ -160,9 +144,57 @@
         android:id="@+id/gap_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:layout_marginTop="6dp"
         android:textSize="10sp"
         android:maxLines="2"
         android:ellipsize="end"
         android:visibility="gone" />
+
+    <!-- The large face, and the Vitals widget's last line. -->
+    <LinearLayout
+        android:id="@+id/tiles"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:layout_marginTop="8dp" />
+
+    <LinearLayout
+        android:id="@+id/foot_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="14dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/synced"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:id="@+id/batt_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:layout_marginStart="8dp" />
+
+        <TextView
+            android:id="@+id/batt_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:layout_marginStart="4dp"
+            android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
 </LinearLayout>

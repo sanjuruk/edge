@@ -776,6 +776,13 @@ class AppState extends ChangeNotifier {
   // every screen re-reads the freshly imported days. None of them overwrites a
   // day the band measured (LocalDb.isMeasuredDay).
 
+  /// Imported rows reach the tabs, and the widgets, which cannot listen.
+  void _importLanded() {
+    bumpInsights();
+    notifyListeners();
+    unawaited(WidgetService.refresh(repo));
+  }
+
   /// NOOP raw-sensor CSV → FULL 1 Hz re-derivation (memory-bounded streaming).
   Future<int> importNoopCsv(
     String path, {
@@ -794,8 +801,7 @@ class AppState extends ChangeNotifier {
     // import landed days, sessions and journal rows into a database every live
     // tab had already finished reading, and the only way to see them was to
     // relaunch the app.
-    bumpInsights();
-    notifyListeners();
+    _importLanded();
     return res.days;
   }
 
@@ -826,13 +832,11 @@ class AppState extends ChangeNotifier {
         resetGeneration: resetGeneration,
       );
       lastWhoopImport = res;
-      bumpInsights(); // see importNoopCsv — imported rows have to reach the tabs
-      notifyListeners();
+      _importLanded(); // see importNoopCsv — imported rows have to reach the tabs
       return res.days;
     } on WhoopPartialImportException catch (e) {
       lastWhoopImport = e.partial;
-      bumpInsights();
-      notifyListeners();
+      _importLanded();
       rethrow;
     }
   }
@@ -1004,8 +1008,7 @@ class AppState extends ChangeNotifier {
       importRollupError ??= '$e';
       _importSetupFailed = true; // a re-analysis does not redo these reads
     }
-    bumpInsights(); // see importNoopCsv — imported rows have to reach the tabs
-    notifyListeners();
+    _importLanded(); // see importNoopCsv — imported rows have to reach the tabs
     // DAYS, not rows. `_days` is a distinct day_id count taken from the source
     // file; the caller reports "N days imported" and a row total is not that.
     return counts['_days'] ?? 0;
@@ -3075,6 +3078,11 @@ class AppState extends ChangeNotifier {
   @override
   void notifyListeners() {
     if (_disposed) return;
+    // The widget's alarm tile. Every change of the alarm ends up here, and an
+    // unchanged one costs a comparison.
+    if (initialized) {
+      unawaited(WidgetService.pushAlarm(alarmEpoch, alarmConfirmed));
+    }
     super.notifyListeners();
   }
 
@@ -4436,6 +4444,8 @@ class AppState extends ChangeNotifier {
     unawaited(_reconcileOrphanedLiveWorkout());
     initialized = true;
     notifyListeners();
+    // A fresh start sends no resume (app.dart), so the widgets go out here.
+    unawaited(WidgetService.refresh(repo));
     // Companion (anonymous telemetry + health-data contribution) — best-effort,
     // OFF the critical path so it can never block/break boot. Guarded internally.
     unawaited(_initCompanion());
