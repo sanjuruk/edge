@@ -4246,6 +4246,12 @@
       }
     }
   },
+  "coachFaultOffline": "ไม่มีการเชื่อมต่อ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+  "coachFaultLocal": "โมเดลของคุณที่ {host} ไม่ตอบ ตรวจสอบว่าโมเดลทำงานอยู่และโทรศัพท์นี้อยู่ในเครือข่ายเดียวกัน",
+  "coachFaultSlow": "โมเดลใช้เวลาตอบนานเกินไป ลองอีกครั้ง หรือถามช่วงเวลาที่สั้นลง",
+  "coachFaultBusy": "ผู้ให้บริการ AI ของคุณไม่ว่าง หรือคุณใช้ถึงขีดจำกัดแล้ว รอสักครู่แล้วลองอีกครั้ง\n\n{detail}",
+  "coachFaultDown": "ผู้ให้บริการ AI ของคุณมีปัญหา ลองอีกครั้งในอีกไม่กี่นาที\n\n{detail}",
+  "coachFaultKey": "ผู้ให้บริการ AI ของคุณไม่ยอมรับคีย์ ตรวจสอบได้ในการตั้งค่า\n\n{detail}",
   "coachStarterAteYesterday": "เมื่อวานฉันกินอะไรบ้าง?",
   "@coachStarterAteYesterday": {
     "description": "Coach screen: example starter prompt about what was eaten yesterday"

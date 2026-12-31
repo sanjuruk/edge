@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../coach/coach_actions.dart';
+import '../../coach/coach_config.dart';
 import '../../coach/coach_engine.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/display_text.dart';
@@ -133,6 +134,41 @@ String coachActionSummary(BuildContext context, ActionRequest request) {
     default:
       return request.summary;
   }
+}
+
+/// What went wrong, and what to do about it. The provider's own words follow
+/// where they say more than Edge can.
+String coachFaultText(AppLocalizations? l, Object error, CoachConfig config) {
+  // The ChatGPT sign-in already explains each status in its own terms.
+  if (error is CoachException && config.usesChatGpt) return error.message;
+  final own = error is CoachException
+      ? error.message.replaceFirst(RegExp(r'^Provider error \(\d+\): '), '').trim()
+      : '';
+  final host = Uri.tryParse(config.baseUrl)?.host ?? '';
+  return switch (coachFaultOf(error)) {
+    CoachFault.offline when config.isLocalEndpoint =>
+      l?.coachFaultLocal(host) ??
+          'Your model at $host did not answer. Check that it is running and '
+              'that this phone is on the same network.',
+    CoachFault.offline => l?.coachFaultOffline ??
+        'No connection. Check your internet and try again.',
+    CoachFault.slow => l?.coachFaultSlow ??
+        'The model took too long to answer. Try again, or ask about a '
+            'shorter period.',
+    CoachFault.busy => l?.coachFaultBusy(own) ??
+        'Your AI provider is busy, or you have reached its limit. Wait a '
+            'minute and try again.\n\n$own',
+    CoachFault.down => l?.coachFaultDown(own) ??
+        'Your AI provider is having trouble. Try again in a few minutes.'
+            '\n\n$own',
+    CoachFault.key => l?.coachFaultKey(own) ??
+        'Your AI provider did not accept your key. Check it in Settings.'
+            '\n\n$own',
+    CoachFault.other => error is CoachException
+        ? error.message
+        : (l?.coachSomethingWrong('$error') ?? 'Something went wrong: $error'),
+  }
+      .trim();
 }
 
 String coachPresentationText(AppLocalizations? l, String text) {
