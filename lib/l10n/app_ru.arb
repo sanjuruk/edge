@@ -3000,25 +3000,6 @@
   "healthDeepDivesTitle": "Подробный разбор",
   "healthHeartRateVariability": "Вариабельность сердечного ритма",
   "healthTimeFrequencyNonLinear": "Временные, частотные и нелинейные показатели",
-  "healthRmssdOfLastNights": "ВСР, {have} из последних {days} ночей",
-  "@healthRmssdOfLastNights": {
-    "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "healthNightsAgo": "{n} ночей назад",
-  "@healthNightsAgo": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "healthOneNightNotTrend": "Одной ночи недостаточно для динамики",
   "healthMeasuresWithHistory": "Показатели с историей",
   "healthEachOneOpens": "Каждый показатель открывает график, ваш диапазон и объяснение расчёта.",

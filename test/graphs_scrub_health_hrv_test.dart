@@ -7,6 +7,7 @@
 // the card navigating, and the page must still scroll from the chart.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openstrap_edge/data/day_label.dart';
 import 'package:openstrap_edge/data/local_repository.dart';
 import 'package:openstrap_edge/state/app_state.dart';
 import 'package:openstrap_edge/theme/theme_controller.dart';
@@ -18,16 +19,26 @@ import 'support/scrub_surface_laws.dart';
 
 const _nights = 30, _gapBack = 3, _scrubbedBack = 10;
 
+/// The day shown is yesterday, and the thirty nights end on it.
+final _day = () {
+  final n = DateTime.now();
+  return dayLabelOf(DateTime(n.year, n.month, n.day - 1));
+}();
+
 /// RMSSD of 80 - back on every night except a hole at [_gapBack]; noon local
-/// on each calendar day.
+/// on each calendar day. Today's night is stored too, and is not drawn.
 HealthData _data() {
   final n = DateTime.now();
   return HealthData(charts: {
     'hrv': [
+      (
+        t: DateTime(n.year, n.month, n.day, 12).millisecondsSinceEpoch ~/ 1000,
+        v: 20.0,
+      ),
       for (var back = _nights - 1; back >= 0; back--)
         if (back != _gapBack)
           (
-            t: DateTime(n.year, n.month, n.day - back, 12)
+            t: DateTime(n.year, n.month, n.day - 1 - back, 12)
                     .millisecondsSinceEpoch ~/
                 1000,
             v: 80.0 - back,
@@ -41,13 +52,17 @@ class _Repo extends LocalRepository {
   @override
   Future<Map<String, dynamic>> getToday() async => const {};
   @override
-  Future<List<String>> availableDays() async => const ['2026-01-01'];
+  Future<List<String>> availableDays() async => [_day];
   @override
   Future<Map<String, dynamic>> getDayTimeline(String date) async => const {};
   @override
   Future<Map<String, dynamic>> getDayLungs(String date) async => const {};
   @override
   Future<Map<String, dynamic>> getDayWear(String date) async => const {};
+  @override
+  Future<Map<String, dynamic>> getDayHeart(String date) async => const {};
+  @override
+  Future<Map<String, dynamic>> getDaySleepV2(String date) async => const {};
   @override
   Future<Map<String, dynamic>> getDayHrv(String date) async =>
       const {'rmssd': 80};
@@ -64,7 +79,7 @@ Future<void> _mount(WidgetTester t, double scale) async {
             value: ThemeController.seed(AppThemeChoice.light, Brightness.light)),
       ],
       child: scaledApp(
-          scale, Scaffold(body: HealthScreen(data: _data(), vitals: const VitalsData(day: '2026-01-01', days: ['2026-01-01']))))));
+          scale, Scaffold(body: HealthScreen(data: _data(), vitals: VitalsData(day: _day, days: [_day]))))));
   await t.pumpAndSettle();
   await t.tap(find.bySemanticsLabel('Previous day'));
   await t.pumpAndSettle();
@@ -83,7 +98,7 @@ void main() {
     bars: false,
     scrubbed: _nights - 1 - _scrubbedBack,
     gap: _nights - 1 - _gapBack,
-    lastWord: 'last night',
+    endBack: 1,
     valueAt: (slot) => '^${(80 - (_nights - 1 - slot))}ms',
   );
   defineSurfaceLaws(rig);

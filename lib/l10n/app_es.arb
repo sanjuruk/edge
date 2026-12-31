@@ -1303,8 +1303,6 @@
   "healthDeepDivesTitle": "Análisis en profundidad",
   "healthHeartRateVariability": "Variabilidad de la frecuencia cardíaca",
   "healthTimeFrequencyNonLinear": "Tiempo, frecuencia y no lineal",
-  "healthRmssdOfLastNights": "VFC, {have} de las últimas {days} noches",
-  "healthNightsAgo": "hace {n} noches",
   "healthOneNightNotTrend": "Una noche todavía no es una tendencia",
   "healthMeasuresWithHistory": "Medidas con historial",
   "healthEachOneOpens": "Cada una abre su gráfico, tu propio rango y cómo se calcula.",

@@ -6700,27 +6700,6 @@
   "@healthTimeFrequencyNonLinear": {
     "description": "Deep-dive card subtitle"
   },
-  "healthRmssdOfLastNights": "HRV, {have} of the last {days} nights",
-  "@healthRmssdOfLastNights": {
-    "description": "HRV preview chart title: RMSSD, N of the last M nights",
-    "placeholders": {
-      "have": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "healthNightsAgo": "{n} nights ago",
-  "@healthNightsAgo": {
-    "description": "HRV preview chart x-axis label: N nights ago",
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "healthOneNightNotTrend": "One night is not a trend yet",
   "@healthOneNightNotTrend": {
     "description": "HRV preview chart empty message when fewer than two nights are stored"

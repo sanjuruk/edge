@@ -1340,8 +1340,6 @@
   "healthDeepDivesTitle": "Approfondimenti",
   "healthHeartRateVariability": "Variabilità della frequenza cardiaca",
   "healthTimeFrequencyNonLinear": "Tempo, frequenza e non lineare",
-  "healthRmssdOfLastNights": "HRV, {have} delle ultime {days} notti",
-  "healthNightsAgo": "{n} notti fa",
   "healthOneNightNotTrend": "Una notte non è ancora un andamento",
   "healthMeasuresWithHistory": "Misure con cronologia",
   "healthEachOneOpens": "Ognuna apre il suo grafico, il tuo intervallo e come viene calcolata.",
