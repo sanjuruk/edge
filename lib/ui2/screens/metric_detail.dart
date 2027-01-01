@@ -2208,6 +2208,7 @@ Widget detailScaffold(BuildContext c, String title, List<Widget> body,
   return Scaffold(
     backgroundColor: p.bg,
     body: SafeArea(
+      bottom: false,
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -2218,7 +2219,7 @@ Widget detailScaffold(BuildContext c, String title, List<Widget> body,
         ),
         Expanded(
           child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x12),
+              padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x12)),
               children: body),
         ),
       ]),

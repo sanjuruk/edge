@@ -966,6 +966,7 @@ class _DataScreenState extends State<DataScreen> {
       child: Scaffold(
         backgroundColor: p.bg,
         body: SafeArea(
+          bottom: false,
           child: Column(children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: S.x4),
@@ -984,7 +985,7 @@ class _DataScreenState extends State<DataScreen> {
                 constraints: BoxConstraints(
                     maxHeight: MediaQuery.sizeOf(c).height * 0.4),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x3),
+                  padding: pagePad(c, const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x3)),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
