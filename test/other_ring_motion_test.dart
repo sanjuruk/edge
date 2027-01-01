@@ -204,8 +204,11 @@ void main() {
     final app = _app(repo);
     addTearDown(app.dispose);
     await mountRingCaller(t, _live(RingPlace.recovery), app: app);
-    await t.pump(const Duration(milliseconds: 300));
+    // Slow enough for the placeholders an opening page holds back.
+    await t.pump(Motion.loadingGrace);
+    await t.pump(const Duration(milliseconds: 100));
     repo.gate!.complete();
+    await t.pump();
     await t.pump();
     expect(find.text('Finishing up'), findsOneWidget);
     for (final elapsed in [0, 100]) {

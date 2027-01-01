@@ -22,6 +22,8 @@ By default, a background read leaves matching values visible. A day change, filt
 
 `AsyncSection` compares `query` with `valueQuery`. A pending read without a matching value shows a placeholder immediately. Keep it for at least 200 ms. Once the read finishes and that minimum has elapsed, the placeholder fades out over 250 ms and the content fades in over 250 ms. Only content fades: text, plots and images fade out and in, while card surfaces, outlines and icons stay at full opacity throughout.
 
+A page that opens waits quietly first (`QuietOpening`, set by `DetailState` and Sleep). For 500 ms, as long as an iPhone page slides in, its regions show their own cards with nothing in them and its rings show an empty track. A reading that lands in that time fades straight in. Only a slower read gets the placeholder and its minimum. Stepping to another day, a filter or a retry on a page that is already open still shows it at once.
+
 The separate `AsyncSection` refresh transition applies when it has a matching value and the caller marks it pending. The old content starts a 250 ms exit fade. If the result is ready at that boundary the placeholder never appears. Otherwise the placeholder gets its own minimum hold. A different query drops the old content immediately.
 
 A ring (`RingDial`) runs on the same clock as the text beside it. Through a new read of the same day it keeps its arc, dimmed while the placeholder covers the text, and the arc starts to move on the frame the text starts to fade in.

@@ -78,6 +78,16 @@ class SilentLoading extends InheritedWidget {
   bool updateShouldNotify(SilentLoading old) => false;
 }
 
+/// The loading regions below belong to a page that is opening. For
+/// [Motion.loadingGrace] each shows its own cards with nothing in them, so a
+/// reading that lands in that time fades straight into the finished page. Only
+/// a slower read draws placeholders, with their usual minimum time on screen.
+class QuietOpening extends InheritedWidget {
+  const QuietOpening({super.key, required super.child});
+  @override
+  bool updateShouldNotify(QuietOpening old) => false;
+}
+
 /// Masks a complete real-value region; keep retained structure outside this widget.
 class PendingContent extends StatefulWidget {
   const PendingContent({
@@ -153,6 +163,9 @@ class _PendingContentState extends State<PendingContent>
     duration: Motion.loadingFade,
   );
   Timer? _delay, _minimumInk;
+
+  // Runs while an opening region waits without placeholders ([QuietOpening]).
+  Timer? _grace;
   Widget? _oldChild;
   bool _presenting = false;
   final _positions = <ScrollPosition>[];
@@ -192,10 +205,25 @@ class _PendingContentState extends State<PendingContent>
         widget.refreshing ||
         widget.motion.reading != null;
     if (widget.pending) {
-      _begin();
+      if (!_valueShown &&
+          context.getInheritedWidgetOfExactType<QuietOpening>() != null) {
+        _waitQuietly();
+      } else {
+        _begin();
+      }
     } else if (widget.motion.syncing) {
       _holdRing();
     }
+  }
+
+  void _waitQuietly() {
+    _presenting = true;
+    _grace = Timer(Motion.loadingGrace, () {
+      _grace = null;
+      if (!mounted) return;
+      // A ring already shows its track, which only takes on the ink.
+      setState(() => _showInk(incoming: !_ring));
+    });
   }
 
   void _begin({Widget? previous}) {
@@ -219,6 +247,13 @@ class _PendingContentState extends State<PendingContent>
     // A held ring whose new reading is not a ring leaves by the default fade.
     if (!_ring) _ringRefresh = false;
     if (_delay != null) return;
+    if (_grace != null) {
+      // Nothing was drawn for this read, so there is nothing to fade out.
+      _grace!.cancel();
+      _grace = null;
+      _release();
+      return;
+    }
     // Text that changes in place ([_presenting] is false) also lands at once then.
     if ((_ink || !_presenting) && (_reduced || !_enabled || _nested)) {
       _release();
@@ -378,7 +413,8 @@ class _PendingContentState extends State<PendingContent>
     _syncRingPulse(false);
     _delay?.cancel();
     _minimumInk?.cancel();
-    _delay = _minimumInk = null;
+    _grace?.cancel();
+    _delay = _minimumInk = _grace = null;
     _oldChild = null;
     _ink = _presenting = _pulsing = false;
     _fade.stop();
@@ -545,16 +581,18 @@ class _PendingContentState extends State<PendingContent>
     animation: _fade,
     child: _oldChild ?? widget.child,
     builder: (context, child) {
+      final quiet = _grace != null;
       final value = widget.memoryId == null
           ? child!
           : RememberedLayout(
               id: widget.memoryId!,
               scope: widget.memoryScope,
-              pending: _presenting && _ink,
+              pending: _presenting && (_ink || quiet),
               knownShape: widget.knownShape,
               child: child!,
             );
-      final bypass = _ring && _handedOff;
+      // A waiting ring is an empty track, as on the finished page.
+      final bypass = _ring && (_handedOff || quiet);
       final body = _PendingScope(
         active: _nested || _presenting || _fade.isAnimating,
         covered: _outerCovers || _presenting,
@@ -578,7 +616,7 @@ class _PendingContentState extends State<PendingContent>
                     pending: _ink && !_nested && !bypass,
                     outgoing: _oldChild != null && !bypass,
                     onComposition: _queueVisibility,
-                    fade: _nested || bypass ? 1 : _fade.value,
+                    fade: _nested || bypass ? 1 : quiet ? 0 : _fade.value,
                     pulse: _reduced ? 1 : .78,
                     pulseActive: _pulsing,
                     child: value,

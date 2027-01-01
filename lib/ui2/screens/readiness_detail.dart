@@ -19,6 +19,7 @@ import '../../l10n/decimal_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/metric.dart';
 import '../../models/payloads.dart' show todayHeadlineOf;
+import '../skeleton/load_memory.dart';
 import '../ui2.dart';
 import 'against_usual.dart';
 import 'coach.dart' show AskCoachRow;
@@ -144,9 +145,15 @@ class ReadinessData {
   /// percentile view only exists in today's insights, and borrowing today's
   /// would put this morning's ranking under last Tuesday's number.
   static Future<ReadinessData> loadForDay(
-      LocalRepository repo, String date) async {
+      LocalRepository repo, String date) => repo.sharingDayReads(() async {
     final overview = await repo.getDayOverview(date);
-    final chart = await repo.getChart('recovery');
+    // None of these needs another, so the page waits for the slowest, not for
+    // their sum.
+    final (chart, days, night) = await (
+      repo.getChart('recovery'),
+      _days(repo),
+      _night(HomeData.loadForDay(repo, date)),
+    ).wait;
     final readiness = metricOf(overview['readiness']);
     // The chart ends on the day the page is for, so its newest bar and the
     // panel under it are the score in the ring.
@@ -154,8 +161,8 @@ class ReadinessData {
     final series = denseDays(pointsOf(chart), 90, asOf: anchor);
     return ReadinessData(
       day: date,
-      days: await _days(repo),
-      night: await _night(HomeData.loadForDay(repo, date)),
+      days: days,
+      night: night,
       readiness: readiness,
       series: series,
       measuredLately: await _measuredLately(repo, series),
@@ -164,13 +171,17 @@ class ReadinessData {
           ? null
           : await LocalDb.readinessAbsentDiag(date),
     );
-  }
+  });
 
   static Future<ReadinessData> load(LocalRepository repo,
-      [AppLocalizations? l]) async {
+      [AppLocalizations? l]) => repo.sharingDayReads(() async {
     final today = await repo.getToday();
-    final cd = await repo.getInsights();
-    final chart = await repo.getChart('recovery');
+    final (cd, chart, days, night) = await (
+      repo.getInsights(),
+      repo.getChart('recovery'),
+      _days(repo),
+      _night(HomeData.load(repo)),
+    ).wait;
 
     // The same 90 days History counts, so the dated night is one it shows.
     final scored = [
@@ -192,8 +203,8 @@ class ReadinessData {
 
     final series = denseDays(pointsOf(chart), 90);
     return ReadinessData(
-      days: await _days(repo),
-      night: await _night(HomeData.load(repo)),
+      days: days,
+      night: night,
       head: head,
       readiness: readiness,
       // `narrative` and the glass-box `score` are DELIBERATELY not read. Both
@@ -230,7 +241,7 @@ class ReadinessData {
           : await LocalDb.readinessAbsentDiag(
               (today['status'] as Map?)?['today_day']?.toString()),
     );
-  }
+  });
 }
 
 class ReadinessDetail extends StatefulWidget {
@@ -252,10 +263,21 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
   @override
   String? get initialDay => widget.day ?? todayLabel();
   @override
-  Future<ReadinessData> read(LocalRepository repo) =>
-      requestedDay == todayLabel()
-          ? ReadinessData.load(repo, AppLocalizations.of(context))
-          : ReadinessData.loadForDay(repo, requestedDay!);
+  Future<ReadinessData> read(LocalRepository repo) async {
+    final d = await (requestedDay == todayLabel()
+        ? ReadinessData.load(repo, AppLocalizations.of(context))
+        : ReadinessData.loadForDay(repo, requestedDay!));
+    if (d.readiness.value != null) {
+      LoadMemory.local
+        ..recordRows(_vitalRows, d.night == null
+            ? 0
+            : overnightAgainstUsual(d.night!).length)
+        ..recordRows(_historyRows, _window(d).length);
+    }
+    return d;
+  }
+
+  static const _vitalRows = 'recovery:vitals', _historyRows = 'recovery:history';
 
   // Opened with no day: every read is today's, so a retry after midnight reads
   // the new today and publishes it as such. Stepping to a date fixes the
@@ -290,12 +312,26 @@ class _ReadinessDetailState extends DetailState<ReadinessDetail, ReadinessData> 
   }
 
   // A dated score with no inputs, so the ring card and its sections mount.
-  // The figure is a placeholder under the mask, never a score.
+  // The figure is a placeholder under the mask, never a score. How many vitals
+  // and days the last visit had is remembered, so the cards stand where the
+  // reading will fill them.
   @override
-  ReadinessData shape(ReadinessData? last) => ReadinessData(
-    day: todayLabel(),
-    readiness: const Metric(value: 0, confidence: 1),
-  );
+  ReadinessData shape(ReadinessData? last) {
+    const zero = Metric(value: 0, confidence: 1);
+    const usual = {'baseline': 0, 'spread': 1, 'n_valid': kUsualMinDays};
+    final vitals = LoadMemory.local.rows(_vitalRows) ?? 0;
+    return ReadinessData(
+      day: todayLabel(),
+      readiness: zero,
+      series: List.filled((LoadMemory.local.rows(_historyRows) ?? 0).clamp(0, 90), 0),
+      night: HomeData(
+        baselines: const {'hrv': usual, 'resting_hr': usual, 'resp': usual},
+        hrv: vitals > 0 ? zero : Metric.empty,
+        rhr: vitals > 1 ? zero : Metric.empty,
+        resp: vitals > 2 ? zero : Metric.empty,
+      ),
+    );
+  }
 
   /// The accepted reading, never [shape]: the ring holds it through a refresh.
   RingReading _ringReading(ReadinessData? d) {

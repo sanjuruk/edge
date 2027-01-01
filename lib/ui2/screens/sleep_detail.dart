@@ -608,7 +608,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final nav = _model.dates;
     final day = _day ?? nav.latestDay ?? nav.day;
     final content = <Widget>[
-      ...dayNavRow(day, nav.days, _goDay),
+      // Null until the days are read: the row then stands where it will be.
+      ...dayNavRow(day ?? todayLabel(), _model.loading && nav.days.isEmpty ? null : nav.days, _goDay),
       ReadingActions(
         failed: _failed ||
             _model.section(SleepSection.observation) is SectionFailed,
@@ -743,7 +744,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   }
 
   @override
-  Widget build(BuildContext c) => ShownScope(source: _model, builder: _build);
+  Widget build(BuildContext c) =>
+      QuietOpening(child: ShownScope(source: _model, builder: _build));
 
   Widget _build(BuildContext c) {
     final d = Shown.data<SleepData>(c, SleepSection.night) ?? const SleepData();
@@ -754,7 +756,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final p = P.of(c);
     final title = l?.sleepDetailNavTitle ?? 'Sleep';
     if (Shown.waiting(c, SleepSection.night) && !Shown.has(c, SleepSection.night)) {
-      final sub = _model.dates.days.length < 2
+      final sub = !_model.loading && _model.dates.days.length < 2
           ? dayNavLabel(_day ?? _model.dates.day, l)
           : '';
       return _frame(c, title, sub: sub, [
