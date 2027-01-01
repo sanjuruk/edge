@@ -589,7 +589,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                   child: Text(
                       _editing != null
                           ? (l?.logFoodEditTitle ?? 'Edit this entry')
-                          : (l?.logFoodTitle ?? 'Log an eating occasion'),
+                          : (l?.logFoodTitle ?? 'Log food'),
                       style: F.t2.copyWith(color: p.ink)),
                 ),
                 Pressable(

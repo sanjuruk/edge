@@ -495,7 +495,7 @@
   "@dataReanalyzeEverything": {
     "description": "Row title."
   },
-  "dataReanalyzeEverythingSub": "คำนวณคะแนนทุกวันใหม่จากข้อมูลที่เก็บไว้ จำเป็นหลังบินข้ามเขตเวลาระยะไกล และหลังนำเข้าข้อมูลที่วันไม่เรียงตามลำดับ",
+  "dataReanalyzeEverythingSub": "คำนวณคะแนนทุกวันใหม่ เหมาะหลังบินไกลหรือนำเข้าข้อมูล",
   "@dataReanalyzeEverythingSub": {
     "description": "Row sub."
   },
@@ -15542,7 +15542,7 @@
   "@dataKeepHistory": {
     "description": "Row title: how long the compressed raw-reading archive is kept."
   },
-  "dataKeepHistorySub": "สำเนาแบบบีบอัดของค่าที่อ่านได้รายวินาทีในแต่ละวัน ซึ่งเก็บไว้หลังจากแอปล้างข้อมูลแล้ว วันที่เก่ากว่านี้ยังคงมีคะแนนอยู่ แต่จะคำนวณคะแนนใหม่ไม่ได้เมื่อการให้คะแนนได้รับการปรับปรุง",
+  "dataKeepHistorySub": "วันเก่ากว่านั้นยังมีคะแนน แต่คำนวณใหม่ไม่ได้",
   "@dataKeepHistorySub": {
     "description": "Row sub for the archive window setting."
   },
@@ -15593,7 +15593,7 @@
   "@dataCompact": {
     "description": "Row title: compact the database file."
   },
-  "dataCompactSub": "ล้างข้อมูลที่การตั้งค่าด้านบนไม่ได้เก็บไว้แล้ว จากนั้นคืนพื้นที่ที่ไม่ได้ใช้ให้โทรศัพท์ ต้องมีพื้นที่ว่างประมาณสองเท่าของขนาดฐานข้อมูล",
+  "dataCompactSub": "ล้างสิ่งที่ไม่เก็บไว้แล้วตามด้านบนและคืนพื้นที่ ต้องมีที่ว่างราวสองเท่าของขนาดฐานข้อมูล",
   "@dataCompactSub": {
     "description": "Row sub for Compact database."
   },
