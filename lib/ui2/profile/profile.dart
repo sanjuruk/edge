@@ -129,11 +129,16 @@ class SetRow extends StatelessWidget {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title,
-                  style: F.body.copyWith(color: danger ? p.on(C.red) : p.ink)),
+              // The row's label already says the title and the line under it.
+              ExcludeSemantics(
+                child: Text(title,
+                    style:
+                        F.body.copyWith(color: danger ? p.on(C.red) : p.ink)),
+              ),
               if (value.isNotEmpty && toggle == null && large) rendered,
               if (sub.isNotEmpty)
-                Text(sub, style: F.cap.copyWith(color: p.ink3)),
+                ExcludeSemantics(
+                    child: Text(sub, style: F.cap.copyWith(color: p.ink3))),
             ]),
           ),
           // THE ROW RULE (see MetricRow): the title is the only flexible part,
