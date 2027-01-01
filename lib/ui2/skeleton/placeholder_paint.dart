@@ -29,6 +29,11 @@ class GuidePlaceholderPaint {
   /// A reveal that runs down the region instead of one uniform alpha.
   final bool directional;
   final Set<RenderImage> images;
+
+  /// A chart's usual band, its key's swatches and a reading's dot: bare fills
+  /// that stand alone without the plot and text they belong to, so they come
+  /// and go with them.
+  final Set<RenderDecoratedBox> swatches;
   GuidePlaceholderPaint._(
     this.paragraphs,
     this.inks,
@@ -43,6 +48,7 @@ class GuidePlaceholderPaint {
     this.revealContent = false,
     this.directional = false,
     this.images = const {},
+    this.swatches = const {},
   });
 
   /// The real content under [unit] with its text, plots and images at [fade].
@@ -64,6 +70,7 @@ class GuidePlaceholderPaint {
   }) {
     final paragraphs = <RenderParagraph>{};
     final images = <RenderImage>{};
+    final swatches = <RenderDecoratedBox>{};
     final inks = <RenderParagraph, Color>{};
     final hidden = <RenderParagraph>{};
     final plots = <RenderCustomPaint>{};
@@ -99,6 +106,11 @@ class GuidePlaceholderPaint {
               !guideKeepsPainter(ro.foregroundPainter))) {
         framePaint.add(ro);
       }
+      if (maskValues && ro is RenderDecoratedBox &&
+          (frame != null || _isDot(ro.decoration)) && _bare(ro)) {
+        swatches.add(ro);
+        return;
+      }
       if (ro is RenderParagraph) {
         if (frame != null && ro.text.toPlainText() != frame.title) {
           hidden.add(ro);
@@ -127,7 +139,23 @@ class GuidePlaceholderPaint {
       revealContent: revealContent,
       directional: directional,
       images: images,
+      swatches: swatches,
     );
+  }
+
+  static bool _isDot(Decoration d) =>
+      d is BoxDecoration && d.shape == BoxShape.circle;
+
+  /// Nothing is drawn inside [box]: it is a fill, not a surface holding content.
+  static bool _bare(RenderObject box) {
+    var bare = true;
+    box.visitChildren((child) {
+      bare = bare &&
+          (child is RenderPadding || child is RenderConstrainedBox ||
+              child is RenderLimitedBox) &&
+          _bare(child);
+    });
+    return bare;
   }
 
   factory GuidePlaceholderPaint.paragraphs(
@@ -254,6 +282,7 @@ class _PlaceholderContext extends PaintingContext {
     if (child is RenderParagraph &&
             (t.paragraphs.contains(child) || t.hidden.contains(child)) ||
         child is RenderImage && t.images.contains(child) ||
+        child is RenderDecoratedBox && t.swatches.contains(child) ||
         child is RenderCustomPaint && t.plots.contains(child)) {
       _revealLeaf(offset & (child as RenderBox).size,
           () => _paintReal(child, offset));
@@ -310,6 +339,7 @@ class _PlaceholderContext extends PaintingContext {
       return;
     }
     if (child is RenderParagraph && t.hidden.contains(child)) return;
+    if (child is RenderDecoratedBox && t.swatches.contains(child)) return;
     if (child is RenderParagraph && t.paragraphs.contains(child)) {
       if (identical(child, t.title)) {
         // Tint the title's glyphs, not the rectangle behind them. A placeholder

@@ -153,6 +153,36 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a chart waits without its key or its usual band', (t) async {
+    await t.pumpWidget(MaterialApp(
+      theme: buildTheme(Brightness.light),
+      home: RepaintBoundary(
+        key: shot,
+        child: const ColoredBox(
+          color: Colors.white,
+          child: QuietOpening(
+            child: PendingContent(
+              pending: true,
+              query: 'a',
+              child: ChartFrame(
+                title: 'Steps',
+                unit: '',
+                height: 120,
+                yAxis: AxisSpec(min: 0, max: 100, ticks: 3, format: axisInt),
+                band: UsualRange(40, 60),
+                legend: [('Steps', ink)],
+                child: SizedBox(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await t.pump(const Duration(milliseconds: 120));
+    expect(await painted(t), (0, 0));
+    await t.pumpWidget(const SizedBox());
+  });
+
   Widget page(LocalRepository repo, Widget child) {
     final app = AppState.forTesting()..repo = repo;
     addTearDown(app.dispose);
