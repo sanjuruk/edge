@@ -909,8 +909,7 @@ class LiveShellState extends State<LiveShell> {
               Pressable(
                 semanticLabel: l?.activityLiveMinimiseLabel ?? 'Minimise',
                 onTap: () => Navigator.maybePop(c),
-                child:
-                    Icon(LucideIcons.chevronDown, size: 24, color: p.ink3),
+                child: const RoundMark(LucideIcons.chevronDown600),
               ),
                   Expanded(
                     child: Column(
@@ -937,7 +936,8 @@ class LiveShellState extends State<LiveShell> {
               if (widget.private)
                 Icon(LucideIcons.lock, size: 18, color: p.ink3)
               else
-                const SizedBox(width: S.x5),
+                // As wide as the button, so the name stays in the middle.
+                const SizedBox(width: S.tap),
             ]),
           ),
           Expanded(
@@ -958,31 +958,41 @@ class LiveShellState extends State<LiveShell> {
               // A control with no callback is announced as content and does
               // nothing when activated. Locking the screen is not implemented,
               // so the affordance is not drawn.
-              const SizedBox(width: 54),
-              const SizedBox(width: S.x4),
               Expanded(
                 child: Pressable(
                   semanticLabel: paused
                       ? (l?.activityLiveResumeLabel ?? 'Resume')
                       : (l?.activityLivePauseLabel ?? 'Pause'),
-                  onTap: togglePause,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    togglePause();
+                  },
                   child: Container(
-                    height: 60,
+                    height: 58,
                     alignment: Alignment.center,
-                    decoration: p.glassBox(a.color,
-                        strong: MediaQuery.highContrastOf(c)),
+                    decoration: p.button(ButtonKind.main),
                     child: Icon(
-                        paused ? LucideIcons.play : LucideIcons.pause,
-                        size: 25,
-                        color: p.glass(a.color).ink),
+                        paused
+                            ? Icons.play_arrow_rounded
+                            : Icons.pause_rounded,
+                        size: 38,
+                        color: p.onMain),
                   ),
                 ),
               ),
               const SizedBox(width: S.x4),
-              _round(p, LucideIcons.square, C.n400,
-                  p.glass(C.n400, label: C.red).ink,
-                  l?.activityLiveFinishSessionLabel ?? 'Finish session',
-                  () => _confirmFinish(c)),
+              Pressable(
+                semanticLabel:
+                    l?.activityLiveFinishSessionLabel ?? 'Finish session',
+                onTap: () => _confirmFinish(c),
+                child: Container(
+                  width: 58,
+                  height: 58,
+                  decoration: p.button(ButtonKind.second),
+                  child:
+                      Icon(Icons.stop_rounded, size: 38, color: p.on(C.red)),
+                ),
+              ),
             ]),
           ),
         ]),
@@ -999,8 +1009,7 @@ class LiveShellState extends State<LiveShell> {
         body: l?.activityLiveFinishConfirmBody ??
             'Recording stops and this session cannot be resumed.',
         remove: l?.activitySummaryFinish ?? 'Finish',
-        keep: l?.activityLiveKeepGoing ?? 'Keep going',
-        icon: LucideIcons.square);
+        keep: l?.activityLiveKeepGoing ?? 'Keep going',);
     if (ok && mounted) await finish();
   }
 
@@ -1010,19 +1019,6 @@ class LiveShellState extends State<LiveShell> {
         // A cue already queued must not speak into a pause.
         if (paused) VoiceCues.cancelPending();
       });
-
-  Widget _round(P p, IconData i, Color hue, Color fg, String label,
-          VoidCallback? onTap) =>
-      Pressable(
-        semanticLabel: label,
-        onTap: onTap,
-        child: Container(
-          width: 54,
-          height: 54,
-          decoration: p.glassBox(hue),
-          child: Icon(i, size: 20, color: fg),
-        ),
-      );
 }
 
 /// The shell's clock, offered to the body without subscribing anyone to it.
@@ -1162,7 +1158,7 @@ Widget counterButton(P p, IconData i, Color col, String label,
       child: Container(
         width: size,
         height: size,
-        decoration: p.glassBox(C.n400),
+        decoration: p.button(ButtonKind.second),
         child: Icon(i, size: size * .42, color: col),
       ),
     );
@@ -2400,14 +2396,14 @@ class _LiveStrengthState extends State<LiveStrength> {
   Widget _head(BuildContext c, P p, LiveShellState shell) {
     final l = AppLocalizations.of(c);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(S.x1, S.x1, S.x3, 0),
+      padding: const EdgeInsets.fromLTRB(S.x3, S.x1, S.x3, 0),
       child: Row(children: [
         Pressable(
           semanticLabel: l?.activityLiveMinimiseLabel ?? 'Minimise',
           onTap: () => Navigator.maybePop(c),
-          child: Icon(LucideIcons.chevronDown, size: 24, color: p.ink),
+          child: const RoundMark(LucideIcons.chevronDown600),
         ),
-        const SizedBox(width: S.x1),
+        const SizedBox(width: S.x3),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -2430,13 +2426,9 @@ class _LiveStrengthState extends State<LiveStrength> {
               ? (l?.activityLiveResumeLabel ?? 'Resume')
               : (l?.activityLivePauseLabel ?? 'Pause'),
           onTap: shell.togglePause,
-          child: Container(
-            width: S.x12,
-            height: S.x12,
-            decoration: BoxDecoration(color: p.bg, shape: BoxShape.circle),
-            child: Icon(shell.paused ? LucideIcons.play : LucideIcons.pause,
-                size: 21, color: p.ink),
-          ),
+          child: RoundMark(
+              shell.paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+              size: 28),
         ),
       ]),
     );
@@ -2765,13 +2757,17 @@ class _LiveStrengthState extends State<LiveStrength> {
         semanticLabel: way < 0
             ? (l?.activityLiveDecrease(label) ?? '$label down')
             : (l?.activityLiveIncrease(label) ?? '$label up'),
-        onTap: () => setState(
-            () => saveRestSec(key, restSecFor(key) + way * kRestStepSec)),
+        onTap: () {
+          tick();
+          setState(
+              () => saveRestSec(key, restSecFor(key) + way * kRestStepSec));
+        },
         child: Container(
           width: S.x16,
           height: 46,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
+          decoration:
+              BoxDecoration(color: p.second, borderRadius: _stepEnd(way)),
           child: Icon(way < 0 ? LucideIcons.minus : LucideIcons.plus,
               size: 21, color: can ? p.ink : p.ink3),
         ),
@@ -2790,7 +2786,7 @@ class _LiveStrengthState extends State<LiveStrength> {
         ]),
       ),
       button(-1),
-      const SizedBox(width: S.x2),
+      const SizedBox(width: 3),
       button(1),
     ]);
   }
@@ -2964,24 +2960,19 @@ class _LiveStrengthState extends State<LiveStrength> {
         BigButton(l?.activityLiveFinishSessionLabel ?? 'Finish session',
             danger: true,
             soft: true,
-            height: S.x16,
             onTap: () => _confirmFinish(c, shell)),
         BigButton(l?.activityLiveResumeLabel ?? 'Resume',
-            icon: LucideIcons.play,
-            height: S.x16,
             onTap: shell.togglePause),
       );
     }
     if (plan.isEmpty) {
       return BigButton(
-          l?.activityExercisePickerChooseTitle ?? 'Choose exercise',
-          height: S.x16, onTap: addExercise);
+          l?.activityExercisePickerChooseTitle ?? 'Choose exercise', onTap: addExercise);
     }
     if (restLeft.value > 0) {
       return _ButtonPair(
         BigButton('+30 s',
             soft: true,
-            height: S.x16,
             // No `setState`: nothing changes shape, and the stage listens.
             onTap: () {
               final end = _restEnd;
@@ -2989,7 +2980,6 @@ class _LiveStrengthState extends State<LiveStrength> {
               _setRest(end + 30 * 1000, _restTotal + 30);
             }),
         BigButton(l?.activityLiveSkipRest ?? 'Skip rest',
-            height: S.x16,
             onTap: () => setState(_clearRest)),
       );
     }
@@ -2997,23 +2987,18 @@ class _LiveStrengthState extends State<LiveStrength> {
       return _ButtonPair(
         BigButton(l?.actionCancel ?? 'Cancel',
             soft: true,
-            height: S.x16,
             onTap: () => setState(() => _setHold(null))),
         BigButton(l?.stopwatchStop ?? 'Stop',
-            icon: LucideIcons.square,
-            height: S.x16,
             onTap: _stopHold),
       );
     }
     final n = setsHere.length + 1;
     final logIt = BigButton(l?.activityLiveLogSetNumber(n) ?? 'Log set $n',
-        soft: _isHold, height: S.x16, onTap: logSet);
+        soft: _isHold, onTap: logSet);
     if (!_isHold) return logIt;
     return _ButtonPair(
       logIt,
       BigButton(l?.stopwatchStart ?? 'Start',
-          icon: LucideIcons.timer,
-          height: S.x16,
           onTap: _startHold),
     );
   }
@@ -3050,6 +3035,12 @@ String _loadText(double kg, UnitsController? u) => formatStrengthWeight(
 /// "1:04", where the lists print "01:04": one digit less is one size larger.
 String _short(int seconds) => clock(seconds).replaceFirst(RegExp('^0'), '');
 
+/// The halves of a minus and plus: round at the outer end.
+BorderRadius _stepEnd(int way) => BorderRadius.horizontal(
+      left: Radius.circular(way < 0 ? R.pill : S.x1),
+      right: Radius.circular(way > 0 ? R.pill : S.x1),
+    );
+
 /// The display numbers are large already; they grow a little with the text.
 TextScaler _numberScale(BuildContext c) =>
     MediaQuery.textScalerOf(c).clamp(maxScaleFactor: 1.3);
@@ -3073,8 +3064,7 @@ class _ButtonPair extends StatelessWidget {
               textScaler: scaler)
             ..layout();
           final room = (box.maxWidth - S.x3) / 2 -
-              2 * S.x4 -
-              (x.icon == null ? 0 : 18 + S.x2);
+              2 * S.x5;
           // A hair under, for rounding.
           most = math.min(most, full * room / word.minIntrinsicWidth * .98);
           word.dispose();
@@ -3312,11 +3302,8 @@ class _SetPad extends StatelessWidget {
               height: 54,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: p.card2,
-                borderRadius: BorderRadius.horizontal(
-                  left: Radius.circular(way < 0 ? R.lg : S.x1),
-                  right: Radius.circular(way > 0 ? R.lg : S.x1),
-                ),
+                color: p.second,
+                borderRadius: _stepEnd(way),
               ),
               child: Icon(way < 0 ? LucideIcons.minus : LucideIcons.plus,
                   size: 26, color: p.ink),
@@ -3370,23 +3357,26 @@ class _SetPad extends StatelessWidget {
             selected: entry.rpe == v,
             child: Pressable(
               semanticLabel: l?.activitySummaryRpeValue(v) ?? 'RPE $v',
-              onTap: () => onChanged((
-                kg: entry.kg,
-                bodyweight: entry.bodyweight,
-                reps: entry.reps,
-                hold: entry.hold,
-                rpe: entry.rpe == v ? null : v,
-              )),
+              onTap: () {
+                tick();
+                onChanged((
+                  kg: entry.kg,
+                  bodyweight: entry.bodyweight,
+                  reps: entry.reps,
+                  hold: entry.hold,
+                  rpe: entry.rpe == v ? null : v,
+                ));
+              },
               child: Container(
                 height: 46,
                 width: double.infinity,
                 alignment: Alignment.center,
-                decoration: p.choice(entry.rpe == v, radius: R.rMd),
+                decoration: p.choice(entry.rpe == v),
                 child: ExcludeSemantics(
                   child: Text('$v',
                       textScaler: _numberScale(c),
                       style: F.head.copyWith(
-                          color: p.choiceInk(entry.rpe == v, off: p.ink))),
+                          color: p.choiceInk(entry.rpe == v))),
                 ),
               ),
             ),
@@ -3602,7 +3592,6 @@ class _EditSetState extends State<_EditSet> {
           Row(children: [
             Expanded(
               child: BigButton(uiText(c, 'Delete'),
-                  icon: LucideIcons.trash2,
                   danger: true,
                   soft: true, onTap: () async {
                 if (await confirmDeleteSet(c) && c.mounted) {
@@ -3753,13 +3742,13 @@ class _LiveSwimState extends State<LiveSwim> {
               child: Container(
                 width: 110,
                 height: 110,
-                decoration: p.glassBox(C.blue),
+                decoration: p.button(ButtonKind.main),
                 child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(LucideIcons.plus, size: 30, color: p.glass(C.blue).ink),
+                      Icon(LucideIcons.plus, size: 30, color: p.onMain),
                       Text(l?.activityLiveLapButtonLabel ?? 'Lap',
-                          style: F.over.copyWith(color: p.glass(C.blue).ink)),
+                          style: F.over.copyWith(color: p.onMain)),
                     ]),
               ),
             ),
@@ -3786,6 +3775,7 @@ class _LiveSwimState extends State<LiveSwim> {
                         ? null
                         : () {
                             if (laps > 0) return;
+                            tick();
                             setState(() => poolLen = len);
                             _persist();
                           },
@@ -4002,14 +3992,12 @@ class _LiveFlowState extends State<LiveFlow>
           Row(children: [
             Expanded(
               child: BigButton(l?.activityLivePreviousPose ?? 'Previous pose',
-                  icon: LucideIcons.chevronLeft,
                   soft: true,
                   onTap: pose == 0 ? null : () => _go(pose - 1)),
             ),
             const SizedBox(width: S.x3),
             Expanded(
               child: BigButton(l?.activityLiveNextPose ?? 'Next pose',
-                  icon: LucideIcons.chevronRight,
                   onTap: pose == poses.length - 1 ? null : () => _go(pose + 1)),
             ),
           ]),
@@ -4141,7 +4129,6 @@ class _LiveMatchState extends State<LiveMatch> {
           if (sets.isNotEmpty && me == 0 && them == 0) ...[
             const SizedBox(height: S.x3),
             BigButton(l?.activityLiveReopenSet ?? 'Reopen last set',
-                icon: LucideIcons.undo2,
                 soft: true,
                 onTap: () => _score(() {
                       final last = sets.removeLast();

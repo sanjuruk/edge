@@ -311,8 +311,7 @@ class PairingView extends StatelessWidget {
               _Detail(detail),
             ],
             const SizedBox(height: S.x4),
-            BigButton(_cta(c, phase),
-                icon: LucideIcons.refreshCw, onTap: onPair),
+            BigButton(_cta(c, phase), onTap: onPair),
             const SizedBox(height: S.x4),
             // The maker's page sits in the steps above when they are general
             // ones; the card does not offer it twice.
@@ -402,7 +401,6 @@ class PairingView extends StatelessWidget {
             ..._advice(c, phase, detail),
             const SizedBox(height: S.x8),
             BigButton(_cta(c, phase),
-                icon: LucideIcons.radio,
                 onTap: busy ? null : onPair),
             // A failure with no reset steps (the iOS accessory picker, an
             // unknown model) still needs Discord and the report form. No

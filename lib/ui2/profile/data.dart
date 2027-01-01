@@ -893,14 +893,12 @@ class _DataScreenState extends State<DataScreen> {
       const SizedBox(height: S.x5),
       if (canSaveExportAs) ...[
         BigButton(l?.dataExportSaveTo ?? 'Save to…',
-            icon: LucideIcons.save,
             onTap: _busy || !ready
                 ? null
                 : () => _run(() => _export(saveAs: true))),
         const SizedBox(height: S.x3),
       ],
       BigButton(l?.dataExportShare ?? 'Share',
-          icon: LucideIcons.share2,
           soft: canSaveExportAs,
           onTap:
               _busy || !ready ? null : () => _run(() => _export(saveAs: false))),

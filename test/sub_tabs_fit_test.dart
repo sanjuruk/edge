@@ -13,7 +13,7 @@ void main() {
         theme: buildTheme(Brightness.light),
         home: Scaffold(
             body: SubTabs(
-                const ['Today', '7 days', '30 days', '12 months'], 3, (_) {}, key: UniqueKey()))));
+                const ['Today', '7 days', '30 days', '12 months', 'All'], 4, (_) {}, key: UniqueKey()))));
     await t.pumpAndSettle();
     return t.getTopLeft(find.text('Today')).dx;
   }
@@ -22,7 +22,7 @@ void main() {
       (t) async {
     final rest = await firstChipLeft(t, 900);
     // Wide enough for the chips, not for the empty room after them.
-    final chips = t.getBottomRight(find.text('12 months')).dx + rest;
+    final chips = t.getBottomRight(find.text('All')).dx + rest;
     expect(await firstChipLeft(t, chips + 10), rest);
     expect(await firstChipLeft(t, chips - 80), lessThan(rest));
   });

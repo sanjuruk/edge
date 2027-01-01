@@ -474,7 +474,6 @@ class _CycleTabState extends State<CycleTab> with RevisionReload {
         if (d.cycleDay != null) ...[
           BigButton(
             l?.cycleLogPeriodButton ?? 'Log a period start today',
-            icon: LucideIcons.calendarPlus,
             onTap: _logStart,
           ),
           const SizedBox(height: S.x3),

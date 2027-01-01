@@ -415,12 +415,24 @@ Map<String, Widget> componentCases() => {
         PickPill('Workout', picked: false, onTap: () {}),
       ]),
       'weekday_row': WeekdayRow(
-          picked: const {1, 2, 3, 4, 5}, color: C.green, onTap: (_) {}),
+          picked: const {1, 2, 3, 4, 5}, onTap: (_) {}),
       'big_button': Column(children: [
-        BigButton('Start workout', icon: LucideIcons.play, onTap: () {}),
+        BigButton('Start workout', onTap: () {}),
         const SizedBox(height: S.x3),
         BigButton('Not now', soft: true, onTap: () {}),
       ]),
+      'round_mark': const RoundMark(LucideIcons.x600),
+      'step_pair': StepPair(
+          Pressable(
+              semanticLabel: 'One less',
+              onTap: () {},
+              child: const Icon(LucideIcons.minus, size: 17)),
+          Pressable(
+              semanticLabel: 'One more',
+              onTap: () {},
+              child: const Icon(LucideIcons.plus, size: 17))),
+      'point_at': PointAt(
+          key: GlobalKey<PointAtState>(), child: const Text('Pick one')),
       'sub_tabs': SubTabs(
           const ['Today', 'Sleep', 'Recovery', 'Strain'], 1, (_) {}),
       // The three states a metric screen's per-device filter draws: a

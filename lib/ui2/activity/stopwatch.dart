@@ -9,7 +9,6 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../gps/screen_wake.dart';
 import '../../l10n/app_localizations.dart';
@@ -135,8 +134,7 @@ class _StopwatchScreenState extends State<StopwatchScreen>
             title: l?.stopwatchLeaveTitle ?? 'Leave the stopwatch?',
             body: l?.stopwatchLeaveBody ?? 'The time and laps are not saved.',
             remove: l?.stopwatchLeave ?? 'Leave',
-            keep: l?.stopwatchStay ?? 'Stay',
-            icon: LucideIcons.logOut);
+            keep: l?.stopwatchStay ?? 'Stay',);
         if (ok && c.mounted) Navigator.of(c).pop();
       },
       child: Scaffold(
@@ -253,7 +251,6 @@ class _StopwatchScreenState extends State<StopwatchScreen>
                       _running
                           ? (l?.stopwatchLap ?? 'Lap')
                           : (l?.stopwatchReset ?? 'Reset'),
-                      icon: _running ? LucideIcons.flag : LucideIcons.rotateCcw,
                       soft: true,
                       // Reset only once there is something to clear.
                       onTap: _running ? _lap : (idle ? null : _reset),
@@ -265,7 +262,6 @@ class _StopwatchScreenState extends State<StopwatchScreen>
                       _running
                           ? (l?.stopwatchStop ?? 'Stop')
                           : (l?.stopwatchStart ?? 'Start'),
-                      icon: _running ? LucideIcons.pause : LucideIcons.play,
                       onTap: _toggle,
                     ),
                   ),

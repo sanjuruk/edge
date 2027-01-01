@@ -1634,6 +1634,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
       }
       return;
     }
+    buzzSaved();
     if (!mounted) return;
     // Rating one resets the skip count: the feature retires because it is
     // being ignored, not because it was once inconvenient.
@@ -1897,7 +1898,7 @@ class _ActivitySummaryState extends State<ActivitySummary> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: S.x3),
                     alignment: Alignment.center,
-                    decoration: p.choice(false, radius: R.rMd),
+                    decoration: p.choice(false),
                     child: Text('${row * 5 + i + 1}',
                         style: F.n17.copyWith(color: p.ink)),
                   ),

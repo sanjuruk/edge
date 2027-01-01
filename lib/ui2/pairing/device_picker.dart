@@ -769,7 +769,6 @@ class DevicePickerView extends StatelessWidget {
                   const SizedBox(height: S.x3),
                   BigButton(l?.pairSearchDevices ?? 'Search for devices',
                       key: const ValueKey('device-picker-scan'),
-                      icon: LucideIcons.search,
                       soft: true,
                       onTap: busy || scanning ? null : onScan),
                 ],

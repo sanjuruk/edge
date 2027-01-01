@@ -503,7 +503,6 @@ class _ShareSheetState extends State<ShareSheet> {
               // integrations this app does not have.
               child: BigButton(
                 l?.activityShareTitle ?? 'Share',
-                icon: LucideIcons.share2,
                 onTap: (_hasRoute && _photo == null && _mapBusy) ? null : _share,
               ),
             ),

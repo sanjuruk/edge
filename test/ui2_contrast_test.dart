@@ -69,19 +69,17 @@ double _apart(Color a, Color b, List<double> sight) {
 }
 
 void main() {
-  test('one green for links, picked choices and buttons; rings keep theirs', () {
+  test('what you press is ink; green is left to the data', () {
     for (final p in const [P(false), P(true)]) {
-      expect(p.tint, p.glass(C.green).ink);
-      expect(p.on(C.domMind), p.tint);
+      expect(p.tint, p.ink);
+      expect(p.choiceInk(true), p.ink);
+      expect((p.tile(true).border! as Border).top.color, p.ink);
       expect(p.mark(C.green), C.green);
-      final box = p.picked(C.green);
-      expect(box.color, p.glass(C.green).fill[1]);
-      expect((box.border! as Border).top.color, p.glass(C.green).rim);
     }
   });
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
-    testWidgets('a switch that is on is the app green on ${platform.name}',
+    testWidgets('a switch that is on is the same green on ${platform.name}',
         (t) async {
       await t.pumpWidget(MaterialApp(
         theme: buildTheme(Brightness.dark).copyWith(platform: platform),
@@ -165,42 +163,23 @@ void main() {
     });
   });
 
-  group('P.glass() keeps a button label readable on all of it', () {
-    themes.forEach((name, p) {
-      for (final accent in C.all) {
-        test('$name · $accent', () {
-          final g = p.glass(accent);
-          for (final stop in g.fill) {
-            expect(P.contrast(g.ink, stop), greaterThanOrEqualTo(_aa));
-          }
-        });
-      }
-    });
-  });
-
-  group('a button that waits still reads', () {
+  group('the words on every button and choice clear AA', () {
     themes.forEach((name, p) {
       test(name, () {
-        for (final (hue, ink) in [
-          (C.green, p.glass(C.green).ink),
-          (C.red, p.glass(C.red).ink),
-          (C.n400, p.ink2),
-        ]) {
-          expect(P.contrast(ink, p.glassOff(hue).color!),
+        for (final page in [p.bg, p.card, p.card2]) {
+          void reads(Color ink, Color fill) => expect(
+              P.contrast(ink, Color.alphaBlend(fill, page)),
               greaterThanOrEqualTo(_aa));
-        }
-      });
-    });
-  });
-
-  group('clear glass carries the page ink and the red of a removal', () {
-    themes.forEach((name, p) {
-      test(name, () {
-        for (final stop in p.glass(C.n400).fill) {
-          for (final label in [p.ink, C.red]) {
-            final ink = p.glass(C.n400, label: label).ink;
-            expect(P.contrast(ink, stop), greaterThanOrEqualTo(_aa));
+          for (final kind in ButtonKind.values) {
+            for (final off in [false, true]) {
+              reads(p.buttonInk(kind, off: off), p.button(kind, off: off).fill);
+            }
           }
+          reads(p.removing, p.second);
+          for (final on in [false, true]) {
+            reads(p.choiceInk(on), p.choice(on).color!);
+          }
+          reads(p.ink, p.lifted(slider: true).fill);
         }
       });
     });

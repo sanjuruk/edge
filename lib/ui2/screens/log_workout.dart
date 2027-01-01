@@ -169,6 +169,7 @@ class _LogWorkoutState extends State<LogWorkout> {
   late Activity _activity;
   List<SessionSpan> _spans = const [];
   bool _saving = false;
+  final _why = GlobalKey<PointAtState>();
   String? _wrote;
   // Kept apart from [_wrote]: a refused or failed save must never be drawn
   // under the "Times updated" / "Workout logged" check, since nothing was
@@ -335,6 +336,7 @@ class _LogWorkoutState extends State<LogWorkout> {
       if (_suggestion case final suggestion?) {
         await repo.confirmActivity(suggestion, startTs: _startSec, endTs: _endSec, workoutType: _activity.typeKey, mergeWith: _mergeWith);
         app?.insightsRevision.value++;
+        buzzSaved();
         _close(nav, true);
         return;
       }
@@ -389,6 +391,7 @@ class _LogWorkoutState extends State<LogWorkout> {
       // silently would let the athlete believe a strain was computed for it.
       app?.insightsRevision.value++;
       if (r['unscored'] == true) {
+        buzzSaved();
         if (!mounted) return;
         setState(() {
           _saving = false;
@@ -404,6 +407,7 @@ class _LogWorkoutState extends State<LogWorkout> {
         });
         return;
       }
+      buzzSaved();
       _close(nav, true);
     } on ActivityReviewException catch (e) {
       var mergeGone = false;
@@ -564,17 +568,18 @@ class _LogWorkoutState extends State<LogWorkout> {
                       chevron: false),
                 ]),
                 const SizedBox(height: S.x4),
-                if (bad != null)
-                  StatusCard(
-                      l?.logWorkoutWindowInvalidTitle ?? 'That window will not save',
-                      windowMessage(bad, l),
-                      icon: LucideIcons.triangleAlert)
-                else if (missesOne)
-                  StatusCard(
-                      l?.logWorkoutWindowInvalidTitle ?? 'That window will not save',
-                      l?.activityMergeWindowMissesOne ??
-                          'Keep part of the first and last workouts inside these times to merge them.',
-                      icon: LucideIcons.triangleAlert)
+                if (bad != null || missesOne)
+                  PointAt(
+                    key: _why,
+                    child: StatusCard(
+                        l?.logWorkoutWindowInvalidTitle ??
+                            'That window will not save',
+                        bad != null
+                            ? windowMessage(bad, l)
+                            : l?.activityMergeWindowMissesOne ??
+                                'Keep part of the first and last workouts inside these times to merge them.',
+                        icon: LucideIcons.triangleAlert),
+                  )
                 else if (_failed != null)
                   StatusCard(
                       l?.logWorkoutNotSavedTitle ?? 'Not saved',
@@ -597,7 +602,8 @@ class _LogWorkoutState extends State<LogWorkout> {
                           : retime
                           ? (l?.logWorkoutSaveNewTimes ?? 'Save the new times')
                           : (l?.logWorkoutLogIt ?? 'Log it'),
-                  icon: LucideIcons.check,
+                  busy: _saving,
+                  missing: () => _why.currentState?.point(),
                   onTap: _wrote != null
                       ? () => Navigator.of(c).pop(true)
                       : (bad == null && !missesOne && !_saving ? _save : null),

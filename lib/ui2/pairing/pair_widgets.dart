@@ -46,7 +46,7 @@ class PairStepRow extends StatelessWidget {
   }
 }
 
-/// Centred blue text that acts as a link.
+/// Centred text that acts as a link.
 class TextLinkButton extends StatelessWidget {
   final String text;
   final VoidCallback? onTap;
@@ -60,8 +60,7 @@ class TextLinkButton extends StatelessWidget {
           child: Center(
             child: Text(text,
                 textAlign: TextAlign.center,
-                style: F.body.copyWith(
-                    color: P.of(c).tint, fontWeight: FontWeight.w600)),
+                style: P.of(c).link),
           ),
         ),
       );

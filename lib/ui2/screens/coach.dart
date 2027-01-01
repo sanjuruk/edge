@@ -912,11 +912,11 @@ class _CoachScreenState extends State<CoachScreen> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x2),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(LucideIcons.rotateCcw, size: 15, color: p.on(kCoachAccent)),
+              Icon(LucideIcons.rotateCcw, size: 15, color: p.tint),
               const SizedBox(width: S.x2),
               Text(l?.coachTryAgainFix ?? 'Try again',
                   style: F.body.copyWith(
-                      color: p.on(kCoachAccent),
+                      color: p.tint,
                       fontWeight: FontWeight.w600)),
             ]),
           ),
@@ -971,7 +971,7 @@ class _CoachScreenState extends State<CoachScreen> {
                     minLines: 1,
                     maxLines: 4,
                     style: F.body.copyWith(color: p.ink),
-                    cursorColor: p.on(kCoachAccent),
+                    cursorColor: p.tint,
                     textCapitalization: TextCapitalization.sentences,
                     textInputAction: TextInputAction.send,
                     onSubmitted: _send,
@@ -1010,13 +1010,13 @@ class _CoachScreenState extends State<CoachScreen> {
                     height: 40,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: can ? p.fill(kCoachAccent) : p.card2,
+                      color: can ? p.main : p.waiting,
                     ),
                     alignment: Alignment.center,
                     child: Icon(
                         _replying ? Icons.stop_rounded : LucideIcons.arrowUp,
                         size: _replying ? 24 : 20,
-                        color: can ? p.inkOnFill : p.ink3),
+                        color: can ? p.onMain : p.onWaiting),
                   ),
                 );
               },
@@ -1452,6 +1452,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
       // The BYOK fields are left exactly as they were, for switching back.
       await cfg.save(useChatGpt: true, model: chosen);
       guide?.lastActionSucceeded();
+      buzzSaved();
       if (mounted) _leave(nav);
       return;
     }
@@ -1489,6 +1490,7 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
       return;
     }
     guide?.lastActionSucceeded();
+    buzzSaved();
     if (mounted) _leave(nav);
   }
 
@@ -1709,7 +1711,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
           _signingIn
               ? uiText(c, 'Cancel sign-in')
               : uiText(c, 'Continue with ChatGPT'),
-          icon: _signingIn ? LucideIcons.x : LucideIcons.logIn,
           soft: _signingIn,
           onTap: _signingIn ? _chatgptAuth.cancelSignIn : _signInChatGpt,
         ),
@@ -1717,7 +1718,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
         if (!chatgpt.sharing) const SizedBox(height: S.x3),
         BigButton(
           uiText(c, 'Manage usage'),
-          icon: LucideIcons.externalLink,
           soft: true,
           onTap: () => launchUrl(Uri.parse(kChatGptUsageUrl),
               mode: LaunchMode.externalApplication),
@@ -1725,7 +1725,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
         const SizedBox(height: S.x3),
         BigButton(
           uiText(c, 'Sign out of ChatGPT'),
-          icon: LucideIcons.logOut,
           soft: true,
           onTap: _signOutChatGpt,
         ),
@@ -1973,7 +1972,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                         const SizedBox(height: S.x3),
                         BigButton(
                           uiText(c, 'Sign in with OpenRouter'),
-                          icon: LucideIcons.logIn,
                           soft: true,
                           onTap: _loading ? null : _signInOpenRouter,
                         ),
@@ -2039,7 +2037,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     const SizedBox(height: S.x4),
                     BigButton(
                       _loading ? (l?.coachAsking ?? 'Asking…') : (l?.coachListModels ?? 'List models'),
-                      icon: LucideIcons.refreshCw,
                       soft: true,
                       onTap: _loading ||
                               (_chatgpt &&
@@ -2114,7 +2111,6 @@ class _CoachSetupState extends State<CoachSetup> with WidgetsBindingObserver {
                     const SizedBox(height: S.x4),
                     BigButton(
                       l?.actionSave ?? 'Save',
-                      icon: LucideIcons.check,
                       onTap: _save,
                     ),
                     ], // end of the bring-your-own-model fields
@@ -2196,7 +2192,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
             const SizedBox(height: S.x4),
             BigButton(
               uiText(s, 'OpenAI Terms of Use'),
-              icon: LucideIcons.externalLink,
               soft: true,
               onTap: () => launchUrl(Uri.parse(kOpenAiTermsUrl),
                   mode: LaunchMode.externalApplication),
@@ -2204,7 +2199,6 @@ Future<bool> confirmChatGptTerms(BuildContext context) async {
             const SizedBox(height: S.x3),
             BigButton(
               uiText(s, 'OpenAI Usage Policies'),
-              icon: LucideIcons.externalLink,
               soft: true,
               onTap: () => launchUrl(Uri.parse(kOpenAiUsagePoliciesUrl),
                   mode: LaunchMode.externalApplication),

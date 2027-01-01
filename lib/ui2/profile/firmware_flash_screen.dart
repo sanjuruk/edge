@@ -4,7 +4,6 @@ import 'dart:io' show File;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../ble/firmware_flash.dart';
@@ -28,6 +27,7 @@ class FirmwareFlashScreen extends StatefulWidget {
 }
 
 class _FirmwareFlashScreenState extends State<FirmwareFlashScreen> {
+  final _why = GlobalKey<PointAtState>();
   FirmwareFlashController? _f;
   bool _accepted = false;
   _PickProblem? _pickProblem;
@@ -83,7 +83,6 @@ class _FirmwareFlashScreenState extends State<FirmwareFlashScreen> {
               'until you confirm, and that cannot be undone.\n\n'
               '${f.fileName}\nsha256 ${f.sha}',
       remove: l?.flashConfirmInstall ?? 'Install',
-      icon: LucideIcons.upload,
       keep: l?.flashConfirmCancel ?? 'Cancel',
     );
     if (sure) {
@@ -185,7 +184,7 @@ class _FirmwareFlashScreenState extends State<FirmwareFlashScreen> {
                   if (!_accepted)
                     BigButton(
                         l?.flashAccept ?? 'I understand and accept the risk',
-                        danger: true,
+                        soft: true, danger: true,
                         onTap: () => setState(() => _accepted = true))
                   else
                     ..._body(c, l, f, p),
@@ -237,11 +236,14 @@ class _FirmwareFlashScreenState extends State<FirmwareFlashScreen> {
       if (!f.settled &&
           (f.phase == FlashPhase.idle || f.phase == FlashPhase.failed)) ...[
         if (f.blocker != null)
-          Text(_blockText(l, f), style: F.cap.copyWith(color: p.ink2)),
+          PointAt(
+              key: _why,
+              child: Text(_blockText(l, f),
+                  style: F.cap.copyWith(color: p.ink2))),
         const SizedBox(height: S.x3),
         BigButton(l?.flashSend ?? 'Send to strap',
-            icon: LucideIcons.upload,
-            danger: true,
+            soft: true, danger: true,
+            missing: () => _why.currentState?.point(),
             onTap: f.blocker == null ? _stage : null),
       ],
       if (f.phase == FlashPhase.staging) ...[

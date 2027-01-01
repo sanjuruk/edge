@@ -289,7 +289,6 @@ class _PhoneImportState extends State<PhoneImport> {
                           const SizedBox(height: S.x4),
                           BigButton(
                             l?.phoneImportReadRhr ?? 'Read resting heart rate',
-                            icon: LucideIcons.heartPulse,
                             soft: true,
                             onTap: _busy ? null : () => _run(_seedRhr),
                           ),
@@ -373,7 +372,6 @@ class _PhoneImportState extends State<PhoneImport> {
                           BigButton(
                             l?.phoneImportReadFrom(storeName) ??
                                 'Read from $storeName',
-                            icon: LucideIcons.stethoscope,
                             soft: true,
                             onTap: _busy ? null : () => _run(_syncMeasurements),
                           ),

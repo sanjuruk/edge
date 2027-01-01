@@ -378,7 +378,6 @@ class _DetectedActivitiesScreenState extends State<DetectedActivitiesScreen>
         BigButton(
           l?.activityMergeCount(joined.$2 - joined.$1 + 1) ??
               'Merge ${joined.$2 - joined.$1 + 1} workouts',
-          icon: LucideIcons.merge,
           onTap: _busy ? null : () => _merge(_slice(items, joined)),
         );
     final rows = <Widget>[
@@ -1060,7 +1059,6 @@ class _NapProposalEditorState extends State<NapProposalEditor> {
               ),
             BigButton(
               l?.activitySaveConfirm ?? 'Save and confirm',
-              icon: LucideIcons.check,
               onTap: valid
                   ? () => Navigator.of(c).pop((
                       _start.millisecondsSinceEpoch ~/ 1000,

@@ -397,11 +397,7 @@ class AlarmScreenView extends StatelessWidget {
               trailing: Pressable(
                 semanticLabel: l?.alarmNewTitle ?? 'New alarm',
                 onTap: () => _openEditor(c, null, currentNow),
-                child: Icon(
-                  LucideIcons.plus,
-                  size: 22,
-                  color: p.tint,
-                ),
+                child: const RoundMark(LucideIcons.plus600),
               ),
             ),
           ),
@@ -518,7 +514,6 @@ class AlarmScreenView extends StatelessWidget {
                               const SizedBox(height: S.x4),
                               BigButton(
                                 l?.alarmAdd ?? 'Add alarm',
-                                icon: LucideIcons.plus,
                                 onTap: () => _openEditor(c, null, currentNow),
                               ),
                             ],
@@ -592,7 +587,6 @@ class AlarmScreenView extends StatelessWidget {
                   const SizedBox(height: S.x4),
                   BigButton(
                     l?.alarmTestTheBuzz ?? 'Test the buzz',
-                    icon: LucideIcons.vibrate,
                     soft: true,
                     onTap: () => _run(
                       c,
@@ -605,7 +599,6 @@ class AlarmScreenView extends StatelessWidget {
                   const SizedBox(height: S.x3),
                   BigButton(
                     l?.alarmTurnOffAll ?? 'Turn off all alarms',
-                    icon: LucideIcons.bellOff,
                     danger: true,
                     soft: true,
                     onTap: () async {
@@ -617,8 +610,7 @@ class AlarmScreenView extends StatelessWidget {
                           body: l?.alarmTurnOffAllBody ??
                               'None of them will go off until you switch them back on. A band that is not connected can still buzz until it gets the change.',
                           remove: l?.alarmTurnOffAllConfirm ?? 'Turn off all',
-                          keep: l?.alarmTurnOffAllKeep ?? 'Keep them',
-                          icon: LucideIcons.bellOff);
+                          keep: l?.alarmTurnOffAllKeep ?? 'Keep them',);
                       if (!ok || !c.mounted) return;
                       await _run(
                         c,
@@ -663,7 +655,12 @@ class AlarmScreenView extends StatelessWidget {
     if (alarm == null) return;
     await _run(
       c,
-      onSaveAlarm == null ? null : () => onSaveAlarm!(alarm),
+      onSaveAlarm == null
+          ? null
+          : () async {
+              await onSaveAlarm!(alarm);
+              buzzSaved();
+            },
       // An alarm that stays off sends nothing.
       alarm.enabled ? l?.alarmSentToBand ?? 'Alarm sent to the band' : null,
     );
@@ -856,7 +853,7 @@ class _SmartWakeWindowNote extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: S.x1 / 2),
-          child: Icon(LucideIcons.moon, size: 14, color: p.on(C.green)),
+          child: Icon(LucideIcons.moon, size: 14, color: p.tint),
         ),
         const SizedBox(width: S.x2),
         Expanded(
@@ -954,7 +951,7 @@ class _AlarmRow extends StatelessWidget {
                         l?.alarmSmartWakeTag(alarm.smartWindowMinutes) ??
                             'Smart wake · ${alarm.smartWindowMinutes} min',
                         style: F.over.copyWith(
-                          color: alarm.enabled ? p.on(C.green) : p.ink3,
+                          color: alarm.enabled ? p.tint : p.ink3,
                         ),
                       ),
                     ],
@@ -1109,23 +1106,23 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
       lastDate: lastDate,
       theme: (t) => t.copyWith(
           colorScheme: t.colorScheme.copyWith(
-                primary: p.fill(C.green),
-                onPrimary: p.inkOnFill,
+                primary: p.main,
+                onPrimary: p.onMain,
                 surface: p.card,
                 onSurface: p.ink,
               ),
           datePickerTheme: t.datePickerTheme.copyWith(
                 dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>(
                     (states) => states.contains(WidgetState.selected)
-                        ? p.fill(C.green)
+                        ? p.main
                         : null),
                 todayForegroundColor: WidgetStateColor.resolveWith((states) =>
                     states.contains(WidgetState.selected)
-                        ? p.inkOnFill
-                        : p.on(C.green)),
-                todayBorder: BorderSide(color: p.on(C.green)),
+                        ? p.onMain
+                        : p.tint),
+                todayBorder: BorderSide(color: p.tint),
                 confirmButtonStyle:
-                    TextButton.styleFrom(foregroundColor: p.on(C.green)),
+                    TextButton.styleFrom(foregroundColor: p.tint),
               ),
       ),
     );
@@ -1234,10 +1231,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
             decoration: p.choice(selected),
             child: Text(
               text,
-              style: F.cap.copyWith(
-                color: p.choiceInk(selected),
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              ),
+              style: F.chip.copyWith(color: p.choiceInk(selected)),
             ),
           ),
         ),
@@ -1281,7 +1275,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                   child: Text(
                     l?.actionSave ?? 'Save',
                     style: F.body.copyWith(
-                      color: p.on(C.green),
+                      color: p.tint,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -1340,7 +1334,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                                 repeatSummary,
                                 textAlign: TextAlign.end,
                                 style: F.cap.copyWith(
-                                  color: p.on(C.green),
+                                  color: p.tint,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -1352,7 +1346,6 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                         // row (Apple Sleep Schedule style — never wraps).
                         WeekdayRow(
                           picked: isRecurring ? _days.toSet() : const {},
-                          color: C.green,
                           onTap: (d) => setState(() {
                             _days.contains(d) ? _days.remove(d) : _days.add(d);
                             _error = null;
@@ -1418,7 +1411,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                               child: Text(
                                 onceLabel,
                                 textAlign: TextAlign.end,
-                                style: F.body.copyWith(color: p.on(C.green)),
+                                style: F.body.copyWith(color: p.tint),
                               ),
                             ),
                             const SizedBox(width: S.x1),
@@ -1466,7 +1459,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                                   null,
                               onTapOutside: (_) => FocusScope.of(c).unfocus(),
                               style: F.body.copyWith(color: p.ink),
-                              cursorColor: p.on(C.green),
+                              cursorColor: p.tint,
                               decoration: InputDecoration(
                                 isDense: true,
                                 hintText: l?.alarmLabelHint ??
@@ -1491,7 +1484,7 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                           Row(
                             children: [
                               Icon(LucideIcons.moon,
-                                  size: 16, color: p.on(C.green)),
+                                  size: 16, color: p.tint),
                               const SizedBox(width: S.x2),
                               Expanded(
                                 child: Text(
@@ -1505,7 +1498,6 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
                           ),
                           const SizedBox(height: S.x2),
                           ChoiceTiles<int>(
-                            color: C.green,
                             selected: _smartWindow,
                             options: [
                               (0, l?.stateOff ?? 'Off'),
@@ -1553,7 +1545,6 @@ class _AlarmEditorSheetState extends State<_AlarmEditorSheet> {
               const SizedBox(height: S.x4),
               BigButton(
                 l?.napsDeleteLabel ?? 'Delete',
-                icon: LucideIcons.trash2,
                 danger: true,
                 soft: true,
                 onTap: _delete,

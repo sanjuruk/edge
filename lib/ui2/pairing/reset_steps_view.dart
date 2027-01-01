@@ -201,8 +201,7 @@ class PairingModeSection extends StatelessWidget {
                   child: Text(
                       '${l.pairResetOfficialLink} · ${Uri.parse(url).host}',
                       key: ValueKey('pairing-mode-link-${entry.id}'),
-                      style: F.cap.copyWith(
-                          color: p.tint, fontWeight: FontWeight.w600)),
+                      style: p.link),
                 ),
               ]),
             ),

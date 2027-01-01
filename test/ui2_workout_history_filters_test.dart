@@ -466,7 +466,7 @@ void main() {
   });
 
   for (final scale in [1.0, 1.3]) {
-    testWidgets('German at 390 px and ${scale}x: chips scroll sideways', (
+    testWidgets('German at 390 px and ${scale}x: chips scroll sideways unless they fit', (
       t,
     ) async {
       final l = lookupAppLocalizations(const Locale('de'));
@@ -487,6 +487,12 @@ void main() {
           matching: find.text(label),
         );
         expect(chip, findsOneWidget);
+        // Short names that fit are one joined control; longer ones scroll.
+        if (key == _typeKey && scale == 1.0) {
+          expect(t.getRect(chip).right,
+              lessThan(t.getRect(find.byKey(key)).right));
+          continue;
+        }
         expect(
           find.ancestor(
             of: chip,

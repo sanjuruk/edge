@@ -523,7 +523,7 @@ class _SignalPriorityScreenState extends State<SignalPriorityScreen> {
                     child: Text(
                       l?.devicesResetToDefault ??
                           'Back to the default order',
-                      style: F.cap.copyWith(color: p.tint),
+                      style: p.link,
                     ),
                   ),
                 ),
@@ -1937,12 +1937,10 @@ class _YourBandCard extends StatelessWidget {
           const SizedBox(height: S.x4),
           paired
               ? BigButton(l.pairUnpairBand,
-                  icon: LucideIcons.unlink,
                   danger: true,
                   soft: true,
                   onTap: onUnpair)
-              : BigButton(l.pairBandTitle,
-                  icon: LucideIcons.bluetooth, onTap: onPair),
+              : BigButton(l.pairBandTitle, onTap: onPair),
         ],
       ]),
     );

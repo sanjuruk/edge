@@ -150,15 +150,12 @@ class _RoutineSheetState extends State<_RoutineSheet> {
                   onTap: _add,
                   child: Row(
                     children: [
-                      Icon(LucideIcons.plus, size: 15, color: p.on(C.purple)),
+                      Icon(LucideIcons.plus, size: 16, color: p.tint),
                       const SizedBox(width: S.x1),
                       Flexible(
                         child: Text(
                           l?.activityLiveAddExerciseTitle ?? 'Add exercise',
-                          style: F.cap.copyWith(
-                            color: p.on(C.purple),
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: F.chip.copyWith(color: p.tint),
                         ),
                       ),
                     ],
@@ -188,7 +185,6 @@ class _RoutineSheetState extends State<_RoutineSheet> {
                   const SizedBox(height: S.x3),
                   BigButton(
                     l?.activityRoutineDelete ?? 'Delete routine',
-                    icon: LucideIcons.trash2,
                     danger: true,
                     soft: true,
                     onTap: _delete,

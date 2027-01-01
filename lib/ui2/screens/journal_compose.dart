@@ -304,6 +304,7 @@ class _JournalComposeState extends State<_JournalEditor> {
     // tomorrow, and only a re-arm does that. Before the mounted check: leaving
     // the screen mid-save must not leave the stale nudge armed.
     unawaited(app.refreshAiReminders());
+    buzzSaved();
     if (!mounted) return;
     Navigator.of(context).pop(true);
   }
@@ -502,7 +503,6 @@ class _JournalComposeState extends State<_JournalEditor> {
                           l?.dayTimelineWhatHappenedSection ?? 'What happened',
                           Wrap(
                             spacing: S.x2,
-                            runSpacing: S.x2,
                             children: [
                               // Tags from the assistant or a band tap too, or they are
                               // saved unseen and cannot be removed.
@@ -533,13 +533,12 @@ class _JournalComposeState extends State<_JournalEditor> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(LucideIcons.sparkles,
-                                      size: 16, color: p.on(C.domMind)),
+                                      size: 16, color: p.ink2),
                                   const SizedBox(width: S.x1),
                                   Text(
                                     l?.journalComposeTalkItThroughWithAi ??
                                         'Talk it through with AI',
-                                    style: F.over
-                                        .copyWith(color: p.on(C.domMind)),
+                                    style: p.link,
                                   ),
                                 ],
                               ),
@@ -557,14 +556,12 @@ class _JournalComposeState extends State<_JournalEditor> {
                         // a save before the day's entry arrives would
                         // overwrite it with this blank form.
                         if (!read)
-                          BigButton('',
-                              icon: LucideIcons.check)
+                          BigButton('',)
                         else
                           BigButton(
                             _saving
                                 ? (l?.journalComposeSavingLabel ?? 'Saving')
                                 : (l?.actionSave ?? 'Save'),
-                            icon: LucideIcons.check,
                             onTap: _saving ? null : _save,
                           ),
                       ],
@@ -741,13 +738,13 @@ class FieldStepper extends StatelessWidget {
                               'Add the time of the last one')
                           : (l?.journalComposeLastAt(formatMinuteOfDay(atMin!)) ??
                               'Last at ${formatMinuteOfDay(atMin!)}'),
-                      style: F.over.copyWith(color: p.tint),
+                      style: p.link,
                     ),
                   ),
               ],
             ),
           ),
-          _Step(
+          StepPair(_Step(
             field: fieldName,
             icon: LucideIcons.minus,
             // Enabled AT zero on purpose: zero is a logged "none today" and
@@ -760,14 +757,13 @@ class FieldStepper extends StatelessWidget {
               onChanged(next <= 0 ? (v == 0 ? null : 0) : next);
             },
           ),
-          const SizedBox(width: S.x2),
           _Step(
             field: fieldName,
             icon: LucideIcons.plus,
             enabled: v == null || v < spec.max,
             onTap: () =>
                 onChanged(((v ?? 0) + spec.step).clamp(0, spec.max).toDouble()),
-          ),
+          )),
         ],
       ),
     );
@@ -794,12 +790,16 @@ class _Step extends StatelessWidget {
       semanticLabel: '${icon == LucideIcons.plus
           ? (l?.journalComposeIncrease ?? 'Increase')
           : (l?.journalComposeDecrease ?? 'Decrease')}, $field',
-      onTap: enabled ? onTap : null,
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(color: p.card2, borderRadius: R.rSm),
-        child: Icon(icon, size: 16, color: enabled ? p.ink2 : p.ink3),
+      onTap: enabled
+          ? () {
+              tick();
+              onTap();
+            }
+          : null,
+      child: SizedBox(
+        width: 48,
+        height: S.tap,
+        child: Icon(icon, size: 17, color: enabled ? p.ink : p.ink3),
       ),
     );
   }
@@ -874,7 +874,7 @@ class OsTextField extends StatelessWidget {
                   ? (_) {}
                   : (_) => FocusScope.of(c).unfocus(),
               style: F.body.copyWith(color: p.ink),
-              cursorColor: p.on(C.domMind),
+              cursorColor: p.tint,
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
@@ -975,15 +975,15 @@ class _WeightRow extends StatelessWidget {
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: S.x3,
-                    vertical: S.x2,
+                    horizontal: 14,
+                    vertical: 7,
                   ),
-                  decoration: BoxDecoration(color: p.card2, borderRadius: R.rSm),
+                  decoration: p.button(ButtonKind.second),
                   child: Text(
                     v == null
                         ? (l?.journalComposeEnter ?? 'Enter')
                         : (l?.journalComposeChange ?? 'Change'),
-                    style: F.cap.copyWith(color: p.ink2),
+                    style: F.chip.copyWith(color: p.ink),
                   ),
                 ),
               ),
@@ -996,7 +996,7 @@ class _WeightRow extends StatelessWidget {
             ),
             child: Text(
               l?.journalComposeSeeTheTrend ?? 'See the trend',
-              style: F.over.copyWith(color: p.tint),
+              style: p.link,
             ),
           ),
         ],
@@ -1479,7 +1479,7 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                                   maxWidth: MediaQuery.of(c).size.width * 0.75),
                               decoration: BoxDecoration(
                                 color: t.fromUser
-                                    ? p.glass(C.domMind).fill[1]
+                                    ? p.raised
                                     : p.card2,
                                 borderRadius: R.rMd,
                               ),
@@ -1528,9 +1528,7 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                         width: 44,
                         height: 44,
                         alignment: Alignment.center,
-                        decoration: p
-                            .glassBox(C.domMind)
-                            .copyWith(borderRadius: R.rMd),
+                        decoration: p.button(ButtonKind.main),
                         child: _busy
                             ? SizedBox(
                                 width: 18,
@@ -1538,11 +1536,11 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                                 child: CircularProgressIndicator.adaptive(
                                     strokeWidth: 2,
                                     backgroundColor:
-                                        onApple(context) ? p.tint : null,
+                                        onApple(context) ? p.onMain : null,
                                     valueColor:
-                                        AlwaysStoppedAnimation(p.tint)),
+                                        AlwaysStoppedAnimation(p.onMain)),
                               )
-                            : Icon(LucideIcons.arrowUp, color: p.tint),
+                            : Icon(LucideIcons.arrowUp, color: p.onMain),
                       ),
                     ),
                   ],
@@ -1553,7 +1551,6 @@ class _JournalAiSheetState extends State<_JournalAiSheet> {
                 child: BigButton(
                   AppLocalizations.of(c)?.journalComposeAddToJournal ??
                       'Add to journal',
-                  icon: LucideIcons.check,
                   onTap: last == null || (last.tags.isEmpty && last.note.isEmpty)
                       ? null
                       : () => Navigator.of(c)

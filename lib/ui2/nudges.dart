@@ -200,7 +200,6 @@ class _AskCard extends StatelessWidget {
           ]),
           const SizedBox(height: S.x3),
           BigButton(cta,
-              icon: LucideIcons.externalLink,
               soft: true,
               onTap: () async {
                 // Only silence permanently once the link actually opened —

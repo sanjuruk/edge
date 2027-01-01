@@ -623,7 +623,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                             LucideIcons.calendarDays,
                             size: 18,
                             color: h.weekdays != kHabitEveryDay
-                                ? p.on(C.domMind)
+                                ? p.tint
                                 : p.ink3,
                           ),
                         ),
@@ -642,7 +642,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
                               LucideIcons.bellRing,
                               size: 18,
                               color: _habitReminders.containsKey(h.key)
-                                  ? p.on(C.domMind)
+                                  ? p.tint
                                   : p.ink3,
                             ),
                           ),
@@ -711,7 +711,6 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
         const SizedBox(height: S.x4),
         BigButton(
           l?.wellnessAddAHabit ?? 'Add a habit',
-          icon: LucideIcons.plus,
           soft: true,
           onTap: () => _addHabit(c),
         ),
@@ -993,7 +992,6 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
           const SizedBox(height: S.x4),
           BigButton(
             l?.wellnessAddAMedication ?? 'Add a medication',
-            icon: LucideIcons.plus,
             soft: true,
             onTap: () => _addMed(c),
           ),
@@ -1274,7 +1272,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
               onPressed: () => Navigator.of(d).pop(ctrl.text.trim()),
               child: Text(
                 l?.wellnessAdd ?? 'Add',
-                style: F.body.copyWith(color: P.of(d).on(C.domMind)),
+                style: F.body.copyWith(color: P.of(d).tint),
               ),
             ),
           ],
@@ -1466,7 +1464,7 @@ Future<List<int>?> pickHabitDays(
                           picked.length == 7
                               ? (l?.wellnessClearDays ?? 'Clear')
                               : (l?.wellnessAllDays ?? 'All'),
-                          style: F.cap.copyWith(color: p.on(C.domMind)),
+                          style: p.link,
                         ),
                       ),
                     ),
@@ -1475,7 +1473,6 @@ Future<List<int>?> pickHabitDays(
                 const SizedBox(height: S.x3),
                 WeekdayRow(
                   picked: picked,
-                  color: C.domMind,
                   onTap: (d) => setSheet(() {
                     picked.contains(d) ? picked.remove(d) : picked.add(d);
                   }),
@@ -1578,7 +1575,6 @@ Future<MedSchedule?> pickMedSchedule(
               const SizedBox(height: S.x2),
               WeekdayRow(
                 picked: picked,
-                color: C.domMind,
                 onTap: (d) => setSheet(() {
                   picked.contains(d) ? picked.remove(d) : picked.add(d);
                 }),
@@ -1758,8 +1754,14 @@ class MedRow extends StatelessWidget {
 
 /// A round tick. With no [onTap] it only shows: the row around it is the button.
 class CheckDot extends StatelessWidget {
-  const CheckDot({super.key, this.name, required this.on, required this.onTap});
+  const CheckDot(
+      {super.key,
+      this.name,
+      this.size = 28,
+      required this.on,
+      required this.onTap});
   final String? name;
+  final double size;
   final bool on;
   final VoidCallback? onTap;
 
@@ -1768,16 +1770,21 @@ class CheckDot extends StatelessWidget {
     final p = P.of(c);
     final box = AnimatedContainer(
       duration: motion(c, Motion.base),
-      width: 28,
-      height: 28,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: on ? p.glass(C.green).fill[1] : p.card2,
-        border: Border.all(
-            color: on ? p.glass(C.green).rim : p.line, width: 1.6),
+        color: on ? p.main : null,
+        // An empty one has to be seen as something to press.
+        border: Border.all(color: on
+                ? p.main
+                : p.strong
+                    ? p.ink
+                    : p.ink.withValues(alpha: .3),
+            width: 1.6),
       ),
       child: on
-          ? Icon(LucideIcons.check, size: 15, color: p.tint)
+          ? Icon(LucideIcons.check600, size: size * .57, color: p.onMain)
           : const SizedBox.shrink(),
     );
     if (onTap == null) return box;
@@ -1787,7 +1794,10 @@ class CheckDot extends StatelessWidget {
         ?name,
         on ? (l?.actionDone ?? 'Done') : (l?.wellnessMarkDone ?? 'Mark done'),
       ].join(', '),
-      onTap: onTap,
+      onTap: () {
+        tick();
+        onTap!();
+      },
       child: box,
     );
   }

@@ -363,8 +363,7 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
               d.source == 'manual'
                   ? (l?.activityZonesEditYourOwnLink ?? 'Edit your own zones')
                   : (l?.activityZonesSetYourOwnLink ?? 'Set your own zones'),
-              style: F.body.copyWith(
-                  color: p.tint, fontWeight: FontWeight.w600),
+              style: p.link,
             ),
           ),
         ),
