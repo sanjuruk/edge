@@ -1,6 +1,6 @@
 # What is in this branch
 
-This branch holds the whole redesign: 57 pull requests, in the order they are merged. Each number links to the pull request, with its pictures and tests. Each one is in here up to its newest commit, apart from newer OpenStrap/edge code that a PR merged in.
+This branch holds the whole redesign: 58 pull requests, in the order they are merged. Each number links to the pull request, with its pictures and tests. Each one is in here up to its newest commit, apart from newer OpenStrap/edge code that a PR merged in.
 
 ## Wave 1: bug fixes (18)
 
@@ -74,6 +74,10 @@ This branch holds the whole redesign: 57 pull requests, in the order they are me
 56. Slide the health observation away, on Today and Health ([PR 182](https://github.com/sanjuruk/edge/pull/182), [issue 85](https://github.com/sanjuruk/edge/issues/85))
 57. Awards for workouts done, not for a streak ([PR 186](https://github.com/sanjuruk/edge/pull/186), [issue 185](https://github.com/sanjuruk/edge/issues/185))
 
+## Wave 6: from daily use (1)
+
+58. Buttons: ink instead of green, one shape, one feel ([PR 188](https://github.com/sanjuruk/edge/pull/188), [issue 187](https://github.com/sanjuruk/edge/issues/187))
+
 ## Only in this branch
 
 - Awards are drawn as badges in a ring. PRs 174 and 186 keep the emblems from OpenStrap/edge instead
@@ -83,6 +87,10 @@ This branch holds the whole redesign: 57 pull requests, in the order they are me
 
 **December 31, 2026**
 
+- Buttons: black, or white in the dark, instead of green; other buttons, picks and links are neutral, and only switches stay green (PR 188)
+- Buttons: one width and height on a page, ranges as one sliding control, minus and plus in one capsule, solid pause and stop (PR 188)
+- Buttons: a press springs back, saving and removing have their own vibration, and on four screens a waiting button shows what is missing (PR 188)
+- Large text: choice tiles stack and the breathing list wraps instead of breaking words (PR 188)
 - VoiceOver: checkboxes are no longer read as "dimmed": today's doses and habits, a bodyweight set, export choices and habit days (PR 120)
 - Recovery: after a short night the note says "Not enough overnight readings" instead of "No overnight readings" (PR 101)
 - Recovery page: it still opens if the resting heart rate can't be read (PR 102)
