@@ -281,16 +281,24 @@ number. No metric, card or screen gets a streak. The workout awards
 ```dart
 SubTabs(List<String> items, int index, ValueChanged<int> onTap)
 PickPill(String text, {required bool picked, required VoidCallback onTap})
-WeekdayRow({required Set<int> picked, required Color color,
-            required ValueChanged<int> onTap})
+ChoiceTiles<T>({required List<(T, String)> options, required T? selected,
+               required ValueChanged<T> onPick})   // picked = an outline
+WeekdayRow({required Set<int> picked, required ValueChanged<int> onTap})
 ScreenTitle(String title, {Widget? trailing})
 TabHeader(String title, {required Widget actions, String? sub, Widget? status})
                        // every tab; the list under it has no top padding
 Pill(String text, Color color, {IconData? icon})
-BigButton(String label, {IconData? icon, bool soft = false,
-                         bool danger = false, VoidCallback? onTap})
-// one pill of glass: green goes on, soft (grey) is the second choice,
-// danger (red) cannot be undone
+BigButton(String label, {bool soft = false, bool danger = false,
+                         bool busy = false, VoidCallback? onTap,
+                         VoidCallback? missing})
+// main (black, or white in the dark) goes on; soft (grey) is the second
+// choice; danger cannot be undone. Page wide and 54 high, inside a Surface 42
+// high and as wide as its words. No icon, no color of its own: color is for
+// the data. While [onTap] is null a tap calls [missing], which points at what
+// is still needed:
+PointAt(key: GlobalKey<PointAtState>(), child: ...)  // .point()
+RoundMark(IconData icon, {double size})              // a round button's face
+StepPair(Widget less, Widget more)                   // minus and plus in one
 NavBar(String title, {String sub = '', Widget? trailing,
                       VoidCallback? onBack})
 ```

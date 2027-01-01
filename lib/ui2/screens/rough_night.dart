@@ -533,6 +533,7 @@ class _Answers extends ChangeNotifier {
     try {
       await write(() => partial = true);
       revision++;
+      buzzSaved();
       return true;
     } catch (_) {
       _failed = (day: day, partial: partial);
@@ -615,6 +616,7 @@ class RoughNightCard extends StatefulWidget {
 
 class _RoughNightCardState extends State<RoughNightCard> {
   final _picked = <String>{};
+  final _tags = GlobalKey<PointAtState>();
   late String _ask = widget.ask ?? Prefs.getString(kRoughNightAsk, 'unset');
 
   /// The drink as this card last read it from the journal, once it has had to.
@@ -874,7 +876,6 @@ class _RoughNightCardState extends State<RoughNightCard> {
       if (_ask != 'never')
         BigButton(
           l?.roughNightTellWhatHappened ?? 'Tell it what happened',
-          icon: LucideIcons.messageSquarePlus,
           soft: true,
           onTap: () => _setAsk('on'),
         )
@@ -883,7 +884,7 @@ class _RoughNightCardState extends State<RoughNightCard> {
           onTap: () => _setAsk('on'),
           child: Text(
             l?.roughNightDeclinedUndo ?? 'Will not ask again. Undo',
-            style: F.cap.copyWith(color: p.on(C.domMind)),
+            style: p.link,
           ),
         ),
     ];
@@ -899,9 +900,10 @@ class _RoughNightCardState extends State<RoughNightCard> {
       style: F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600),
     ),
     const SizedBox(height: S.x3),
-    Wrap(
+    PointAt(
+      key: _tags,
+      child: Wrap(
       spacing: S.x2,
-      runSpacing: S.x2,
       children: [
         for (final t in n.ask)
           PickPill(
@@ -913,13 +915,15 @@ class _RoughNightCardState extends State<RoughNightCard> {
           ),
         ],
       ),
+    ),
       const SizedBox(height: S.x4),
     ..._failure(l, p),
     BigButton(
       _answers.busy
           ? (l?.roughNightSaving ?? 'Saving')
           : (l?.roughNightLogIt ?? 'Log it for that night'),
-      icon: LucideIcons.check,
+      missing:
+          _answers.busy ? null : () => _tags.currentState?.point(),
       onTap: _answers.busy || _picked.isEmpty
           ? null
           : () => _log(_picked, _dismiss),
@@ -939,7 +943,7 @@ class _RoughNightCardState extends State<RoughNightCard> {
       ).then((_) => _answers.changed()),
       child: Text(
         l?.roughNightAddHowMuch ?? 'Add how much',
-        style: F.cap.copyWith(color: p.on(C.domMind)),
+        style: p.link,
       ),
     ),
     const SizedBox(height: S.x2),

@@ -2020,6 +2020,7 @@ class _StepGoalGaugeState extends State<_StepGoalGauge> {
       return;
     }
     _saving = false;
+    buzzSaved();
     if (!mounted) return;
     // typed again while the write was in flight: keep the editor open on that
     if (Typed.of(_ctrl.text).value?.round() == typed) {
@@ -2345,7 +2346,7 @@ class DayNav extends StatelessWidget {
         onTap: () => onDay(days.first),
         semanticLabel: l?.homeBackToToday ?? 'Back to today',
         child: Text(l?.healthToday ?? 'Today',
-            style: F.cap.copyWith(color: p.on(C.domHome))));
+            style: p.link));
     return GuideBox(
       child: Row(children: [
         previous,

@@ -42,6 +42,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/journal_fields.dart' show formatMinuteOfDay;
@@ -97,17 +98,34 @@ class Pressable extends StatefulWidget {
 }
 
 class _PressableState extends State<Pressable> {
-  bool _down = false;
+  /// How it looks, and whether the finger is still there. A quick tap is over
+  /// before it can be seen, so the look finishes going down first.
+  bool _down = false, _finger = false;
   bool _focused = false;
   Timer? _held;
 
+  void _press([_]) {
+    _finger = true;
+    setState(() => _down = true);
+  }
+
   void _release([_]) {
     _held?.cancel();
-    if (mounted && _down) setState(() => _down = false);
+    _finger = false;
+    if (mounted && _down && (_settled || !Motion.enabled(context))) {
+      setState(() => _down = _settled = false);
+    }
+  }
+
+  bool _settled = false;
+  void _pressed() {
+    if (!_down) return;
+    _settled = true;
+    if (!_finger) _release();
   }
 
   void _hold(_) {
-    setState(() => _down = true);
+    _press();
     _held = Timer.periodic(Motion.fast, (_) {
       if (widget.onHold?.call() != true) _held?.cancel();
     });
@@ -123,7 +141,10 @@ class _PressableState extends State<Pressable> {
   @override
   void didUpdateWidget(Pressable old) {
     super.didUpdateWidget(old);
-    if (widget.onTap == null) { _focused = false; _down = false; _held?.cancel(); }
+    if (widget.onTap == null) {
+      _focused = _down = _finger = _settled = false;
+      _held?.cancel();
+    }
   }
 
   // The guide run (guides/guide_dim.dart) paints its dim or skeleton INSIDE the
@@ -174,16 +195,22 @@ class _PressableState extends State<Pressable> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: widget.onTap,
-            onTapDown: enabled ? (_) => setState(() => _down = true) : null,
-            onTapUp: enabled ? (_) => setState(() => _down = false) : null,
-            onTapCancel: enabled ? () => setState(() => _down = false) : null,
+            onTapDown: enabled ? _press : null,
+            onTapUp: enabled ? _release : null,
+            onTapCancel: enabled ? _release : null,
             onLongPressStart: enabled && widget.onHold != null ? _hold : null,
             onLongPressEnd: enabled && widget.onHold != null ? _release : null,
             onLongPressCancel: enabled && widget.onHold != null ? _release : null,
-            child: AnimatedScale(
-              scale: _down ? .975 : 1,
-              duration: motion(c, Motion.fast),
-              child: out,
+            // The shade answers at once; the dip follows and springs back.
+            child: Opacity(
+              opacity: _down ? .8 : 1,
+              child: AnimatedScale(
+                scale: _down ? .965 : 1,
+                duration: motion(c, _down ? Motion.fast : Motion.slow),
+                curve: _down ? Curves.easeOut : Curves.easeOutBack,
+                onEnd: _pressed,
+                child: out,
+              ),
             ),
           ),
         ),
@@ -859,6 +886,9 @@ class Surface extends StatelessWidget {
   final int elevation;
   final String? semanticLabel;
 
+  /// The chosen one of several cards: outlined, like [P.tile].
+  final bool picked;
+
   const Surface({
     super.key,
     required this.child,
@@ -867,6 +897,7 @@ class Surface extends StatelessWidget {
     this.color,
     this.elevation = 1,
     this.semanticLabel,
+    this.picked = false,
   });
 
   // The guide mark is INSIDE the Pressable (around the card), never outside it: the
@@ -888,6 +919,9 @@ class Surface extends StatelessWidget {
           borderRadius: R.rLg,
           boxShadow: p.el(elevation),
         ),
+        foregroundDecoration: picked
+            ? BoxDecoration(borderRadius: R.rLg, border: p.tile(true).border)
+            : null,
         child: child,
       ),
       ),
@@ -951,10 +985,7 @@ class Section extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: large ? 0 : S.x2),
               child: Text(
                 action!,
-                style: F.cap.copyWith(
-                  color: p.tint,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: F.chip.copyWith(color: p.ink2),
                 maxLines: large ? 3 : 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1635,13 +1666,13 @@ class ActionCard extends StatelessWidget {
     // as a different word. Below the restack point it wins the row against the
     // title, which is the right loser; above it, it takes its own line.
     final badge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: S.x2),
-      // Green like every other button; [color] is the card's own subject.
-      decoration: onTap == null ? p.glassOff(C.green) : p.glassBox(C.green),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      // Grey: the card is one of several things on the page, not its action.
+      decoration: p.button(ButtonKind.second),
       child: Text(
         cta,
-        style: F.cap
-            .copyWith(color: p.glass(C.green).ink, fontWeight: FontWeight.w600),
+        style: F.chip
+            .copyWith(color: p.buttonInk(ButtonKind.second, off: onTap == null)),
       ),
     );
     final head = Row(
@@ -1653,7 +1684,7 @@ class ActionCard extends StatelessWidget {
               alignment: Alignment.center,
               decoration:
                   BoxDecoration(color: p.wash(color), borderRadius: R.rMd),
-              child: Icon(icon, size: 20, color: p.glass(color).ink),
+              child: Icon(icon, size: 20, color: p.on(color)),
             ),
         const SizedBox(width: S.x3),
         Expanded(
@@ -2757,7 +2788,6 @@ Future<bool> confirmRemove(
   required String body,
   String? remove,
   String? keep,
-  IconData icon = LucideIcons.trash2,
 }) async {
   final ok = await showModalBottomSheet<bool>(
     context: c,
@@ -2783,7 +2813,6 @@ Future<bool> confirmRemove(
               remove != null
                   ? uiText(s, remove)
                   : AppLocalizations.of(s)?.voiceCuesRemove ?? 'Remove',
-              icon: icon,
               danger: true,
               onTap: () => Navigator.of(s).pop(true),
             ),
@@ -2805,69 +2834,68 @@ Future<bool> confirmRemove(
 }
 
 /// A few mutually exclusive choices as equal-width tiles on one row — the
-/// sex picker in onboarding and in Edit profile. Fill, border and weight
-/// say which is picked; [Semantics.selected] says it to a screen reader.
+/// sex picker in onboarding and in Edit profile. The outline says which is
+/// picked; [Semantics.selected] says it to a screen reader.
 /// Labels wrap inside their tile rather than pushing the row wider.
 class ChoiceTiles<T> extends StatelessWidget {
   final List<(T, String)> options;
   final T? selected;
   final ValueChanged<T> onPick;
-  final Color color;
 
   const ChoiceTiles({
     super.key,
     required this.options,
     required this.selected,
     required this.onPick,
-    this.color = C.green,
   });
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    return IntrinsicHeight(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (var i = 0; i < options.length; i++) ...[
-          if (i > 0) const SizedBox(width: S.x2),
-          Expanded(
-            child: Builder(builder: (_) {
-              final (key, label) = options[i];
-              final on = key == selected;
-              return Semantics(
-                selected: on,
-                child: Pressable(
-                  onTap: () => onPick(key),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: S.tap),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: S.x2, vertical: S.x2,
-                        ),
-                    decoration: on
-                        ? p.picked(color, radius: R.rMd)
-                        : BoxDecoration(
-                            color: p.card,
-                            borderRadius: R.rMd,
-                            border: Border.all(color: p.line),
-                          ),
-                    child: Text(label,
-                        textAlign: TextAlign.center,
-                        style: F.cap.copyWith(
-                            color: on ? p.glass(color).ink : p.ink2,
-                            fontWeight:
-                                on ? FontWeight.w600 : FontWeight.w500,
-                          ),
-                        ),
-                  ),
-                ),
-              );
-            },
-              ),
+    Widget tile(int i) {
+      final (key, label) = options[i];
+      final on = key == selected;
+      return Semantics(
+        selected: on,
+        child: Pressable(
+          onTap: () {
+            if (!on) tick();
+            onPick(key);
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 50),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.all(S.x2),
+            decoration: p.tile(on),
+            child: Text(label,
+                textAlign: TextAlign.center,
+                style: F.chip.copyWith(color: p.choiceInk(on))),
           ),
-        ],
-      ],
-      ),
-    );
+        ),
+      );
+    }
+
+    return LayoutBuilder(builder: (c, k) {
+      final width =
+          (k.maxWidth - S.x2 * (options.length - 1)) / options.length - S.x4;
+      // Large text: a word never breaks in the middle, so the tiles stack.
+      if (options.any((o) => !textFits(c, o.$2, F.chip, width, lines: 9))) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: S.x2,
+          children: [for (var i = 0; i < options.length; i++) tile(i)],
+        );
+      }
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: S.x2,
+          children: [
+            for (var i = 0; i < options.length; i++) Expanded(child: tile(i)),
+          ],
+        ),
+      );
+    });
   }
 }
 
@@ -2959,10 +2987,98 @@ class _SubTabsState extends State<SubTabs> {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final items = widget.items;
-    final index = widget.index;
-    final disabled = widget.disabled;
+    // Up to four short ones are one control; more, or longer, scroll as chips.
+    return items.length > 4
+        ? _chips(p)
+        : LayoutBuilder(builder: (c, k) {
+            final cell = (k.maxWidth - 6) / items.length - S.x3;
+            return items.any((s) => !textFits(c, s, F.chip, cell))
+                ? _chips(p)
+                : _joined(p);
+          });
+  }
+
+  Widget _joined(P p) {
+    final items = widget.items;
+    final at = widget.index;
+    return Container(
+      height: MediaQuery.textScalerOf(context).scale(S.tap),
+      // Clear of the header it mostly stands under.
+      margin: const EdgeInsets.only(top: 5),
+      // The tabs fill the height, so each is easy to hit; the shape is smaller.
+      child: Stack(fit: StackFit.expand, children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 1),
+          child: DecoratedBox(
+              decoration: BoxDecoration(color: p.second, borderRadius: R.rPill)),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+          child: AnimatedAlign(
+            duration: motion(context, Motion.base),
+            curve: Curves.easeOutCubic,
+            alignment: AlignmentDirectional(
+                items.length < 2 ? 0 : 2 * at / (items.length - 1) - 1, 0),
+            child: FractionallySizedBox(
+              widthFactor: 1 / items.length,
+              heightFactor: 1,
+              child: DecoratedBox(decoration: p.lifted(slider: true)),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: Row(children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                child: _tab(
+                    i,
+                    Text(items[i],
+                        maxLines: 1,
+                        style: F.chip.copyWith(color: _ink(p, i)))),
+              ),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Color _ink(P p, int i) => widget.disabled.contains(i)
+      ? p.ink3
+      : p.choiceInk(i == widget.index);
+
+  /// The selected one differs only by how it looks, so a screen reader needs
+  /// the flag to say which range or section is showing.
+  Widget _tab(int i, Widget child, {Key? key}) {
+    final off = widget.disabled.contains(i);
+    return Semantics(
+      selected: i == widget.index && !off,
+      inMutuallyExclusiveGroup: true,
+      child: Pressable(
+        key: key,
+        onTap: off
+            ? null
+            : () {
+                if (i != widget.index) tick();
+                widget.onTap(i);
+              },
+        // `Pressable` drops `Semantics(button: true)` when `onTap` is null, so
+        // without this a screen reader announced a disabled tab exactly like a
+        // working one.
+        semanticLabel: off
+            ? (AppLocalizations.of(context)
+                    ?.supplementUnavailable(widget.items[i]) ??
+                '${widget.items[i]}, unavailable')
+            : null,
+        child: child,
+      ),
+    );
+  }
+
+  Widget _chips(P p) {
+    final items = widget.items;
     return SizedBox(
-      height: MediaQuery.textScalerOf(c).scale(S.tap),
+      height: MediaQuery.textScalerOf(context).scale(S.tap),
       // The fifth tab is off the edge on every phone we ship to — at 360 pt
       // it is entirely off-screen in both tab sets, and above 1.0x text every
       // set overflows even a 430 pt screen. ScrollHint draws nothing at all
@@ -2977,66 +3093,22 @@ class _SubTabsState extends State<SubTabs> {
             children: [
               for (var i = 0; i < items.length; i++) ...[
                 if (i > 0) const SizedBox(width: S.x2),
-                Builder(
-                  builder: (_) {
-                    final off = disabled.contains(i);
-                    final on = i == index && !off;
-                    // The active pill differs from the rest only by fill and
-                    // weight, so without the flag a screen reader read every
-                    // pill as the same plain button and there was no way to
-                    // hear which range or section was showing.
-                    return Semantics(
-                      selected: on,
-                      inMutuallyExclusiveGroup: true,
-                      child: Pressable(
-                      key: _keys.putIfAbsent(i, () => GlobalKey()),
-                      onTap: off
-                          ? null
-                          : () {
-                              if (i != widget.index) tick();
-                              widget.onTap(i);
-                            },
-                      // `Pressable` drops `Semantics(button: true)` when `onTap` is
-                      // null, so without this a screen reader announced a disabled
-                      // pill exactly like a working one.
-                      semanticLabel: off
-                          ? (AppLocalizations.of(
-                                  c,
-                                )?.supplementUnavailable(items[i]) ??
-                                '${items[i]}, unavailable')
-                          : null,
-                      child: AnimatedContainer(
-                        duration: motion(c, Motion.base),
-                        constraints: const BoxConstraints(minWidth: S.tap),
-                        padding: const EdgeInsets.symmetric(horizontal: S.x4),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          // THREE STATES, THREE LOOKS. What can be tapped is a
-                          // filled pill, the chosen one in ink; a disabled one
-                          // has no pill at all, so it does not look like a
-                          // button that ignores you.
-                  color: off
-                      ? const Color(0x00000000)
-                      : on
-                          ? p.ink
-                          : p.card2,
-                  borderRadius: R.rPill,
-                ),
-                child: Text(
-                  items[i],
-                  style: F.cap.copyWith(
-                    color: on
-                        ? p.bg
-                        : off
-                            ? p.ink3
-                            : p.ink2,
-                    fontWeight: off ? FontWeight.w500 : FontWeight.w600,
+                _tab(
+                  i,
+                  key: _keys.putIfAbsent(i, () => GlobalKey()),
+                  AnimatedContainer(
+                    duration: motion(context, Motion.base),
+                    constraints: const BoxConstraints(minWidth: S.tap),
+                    padding: const EdgeInsets.symmetric(horizontal: S.x3),
+                    alignment: Alignment.center,
+                    // A disabled one has no pill at all, so it does not look
+                    // like a button that ignores you.
+                    decoration: widget.disabled.contains(i)
+                        ? const BoxDecoration(borderRadius: R.rPill)
+                        : p.choice(i == widget.index),
+                    child: Text(items[i],
+                        style: F.chip.copyWith(color: _ink(p, i))),
                   ),
-                ),
-                      ),
-                      ),
-                    );
-                  },
                 ),
               ],
             ],
@@ -3249,20 +3321,23 @@ class Pill extends StatelessWidget {
   final IconData? icon;
   final bool wrap;
 
-  /// A choice that is on: the look of a picked tile. See [PickPill].
-  final bool picked;
-  const Pill(this.text, this.color,
-      {super.key, this.icon, this.wrap = false, this.picked = false});
+  const Pill(this.text, this.color, {super.key, this.icon, this.wrap = false});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
-    final ink = p.on(color);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: S.x3, vertical: 5),
-      decoration: picked
-          ? p.picked(color)
-          : BoxDecoration(color: p.wash(color), borderRadius: R.rPill),
+    return _pill(text, p.on(color), F.cap.copyWith(fontWeight: FontWeight.w600),
+        BoxDecoration(color: p.wash(color), borderRadius: R.rPill),
+        const EdgeInsets.symmetric(horizontal: S.x3, vertical: 5),
+        icon: icon, wrap: wrap);
+  }
+}
+
+Widget _pill(String text, Color ink, TextStyle style, Decoration box,
+        EdgeInsets pad, {IconData? icon, bool wrap = false}) =>
+    Container(
+      padding: pad,
+      decoration: box,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -3273,7 +3348,7 @@ class Pill extends StatelessWidget {
           Flexible(
             child: Text(
               text,
-              style: F.cap.copyWith(color: ink, fontWeight: FontWeight.w600),
+              style: style.copyWith(color: ink),
               maxLines: wrap ? null : 1,
               overflow: wrap ? TextOverflow.visible : TextOverflow.ellipsis,
             ),
@@ -3281,8 +3356,6 @@ class Pill extends StatelessWidget {
         ],
       ),
     );
-  }
-}
 
 /// A small chip that turns a choice on or off.
 class PickPill extends StatelessWidget {
@@ -3293,85 +3366,99 @@ class PickPill extends StatelessWidget {
       {super.key, required this.picked, required this.onTap});
 
   @override
-  Widget build(BuildContext c) => MergeSemantics(
-        child: Semantics(
-          selected: picked,
-          child: Pressable(
-            onTap: onTap,
-            child: Pill(text, picked ? C.green : C.n400,
-                icon: picked ? LucideIcons.check : null, picked: picked),
-          ),
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return MergeSemantics(
+      child: Semantics(
+        selected: picked,
+        child: Pressable(
+          onTap: () {
+            tick();
+            onTap();
+          },
+          child: _pill(text, p.choiceInk(picked), F.chip, p.choice(picked),
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              icon: picked ? LucideIcons.check : null),
         ),
-      );
+      ),
+    );
+  }
 }
 
-/// The primary commitment button: a pill of light green glass, as wide as its
-/// label. [soft] is the second choice, in the same glass without the color.
+/// The button of a page: as wide as the cards, or as its words inside one.
+/// [soft] is the second choice; with [danger] its words are red. [danger] alone
+/// is the last step before something is gone.
 class BigButton extends StatelessWidget {
   final String label;
-  final IconData? icon;
+  final bool soft, danger;
 
-  /// The second choice on a screen: clear glass, no color.
-  final bool soft;
-
-  /// Removes something the user cannot get back.
-  final bool danger;
-
-  /// Shows a small spinner in place of [icon] (work in progress).
+  /// Shows a small spinner beside the label (work in progress).
   final bool busy;
-
-  /// At least; it grows with the label.
-  final double height;
   final VoidCallback? onTap;
+
+  /// What a tap does while [onTap] is null because the page still misses
+  /// something: show what. Without it a waiting button ignores the finger.
+  final VoidCallback? missing;
 
   const BigButton(
     this.label, {
     super.key,
-    this.icon,
     this.soft = false,
     this.danger = false,
     this.busy = false,
-    this.height = 48,
     this.onTap,
+    this.missing,
   });
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final off = onTap == null && !busy;
-    // One finish for all of them; only the hue says which kind it is.
-    final hue = soft
-        ? C.n400
+    final kind = soft
+        ? ButtonKind.second
         : danger
-            ? C.red
-            : C.green;
-    // A button that waits keeps its hue and a readable label.
-    final ink = soft
-        ? off
-            ? p.ink2
-            : p.glass(hue, label: danger ? C.red : p.ink).ink
-        : p.glass(hue).ink;
-    final strong = MediaQuery.highContrastOf(c);
+            ? ButtonKind.danger
+            : ButtonKind.main;
+    final ink = soft && danger && !off
+        ? p.removing
+        : p.buttonInk(kind, off: off);
+    final inCard = c.findAncestorWidgetOfExactType<Surface>() != null;
     return Align(
-      // As tall as the pill; as wide as the page, so the pill sits centered.
       heightFactor: 1,
       child: Pressable(
-        onTap: onTap,
+        onTap: switch ((onTap, missing)) {
+          (final go?, _) => () {
+              switch (kind) {
+                case ButtonKind.main:
+                  HapticFeedback.lightImpact();
+                case ButtonKind.danger:
+                  HapticFeedback.warningNotification();
+                case ButtonKind.second:
+              }
+              go();
+            },
+          (_, final show?) when !busy => () {
+              buzzNotYet();
+              show();
+            },
+          _ => null,
+        },
         child: Container(
-          // Minimums, never a fixed size: large text needs a taller pill, and
-          // two buttons in a column keep about the same width.
-          constraints: BoxConstraints(minWidth: 168, minHeight: height),
-          padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
-          decoration: off
-              ? p.glassOff(hue, strong: strong)
-              : p.glassBox(hue, strong: strong, outline: ink),
+          // Minimums, never a fixed size: large text needs a taller pill.
+          constraints: inCard
+              ? const BoxConstraints(minWidth: 112, minHeight: 42)
+              : const BoxConstraints(minWidth: double.infinity, minHeight: 54),
+          // The spinner takes its room from the sides, so nothing jumps.
+          padding: EdgeInsets.symmetric(
+              horizontal: busy ? S.x5 - 11 : S.x5, vertical: 9),
+          decoration: p.button(kind, off: off),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (busy) ...[
                 SizedBox.square(
-                  dimension: 16,
+                  dimension: 14,
                   child: CircularProgressIndicator.adaptive(
                       strokeWidth: 2,
                       // iOS colors its ticks with this one.
@@ -3379,16 +3466,13 @@ class BigButton extends StatelessWidget {
                       valueColor: AlwaysStoppedAnimation(ink)),
                 ),
                 const SizedBox(width: S.x2),
-              // At the largest text sizes the word needs the icon's room.
-              ] else if (icon != null &&
-                  MediaQuery.textScalerOf(c).scale(1) < 2) ...[
-                Icon(icon, size: 18, color: ink),
-                const SizedBox(width: S.x2),
               ],
               Flexible(
                 child: Text(
                   label,
-                  style: F.head.copyWith(color: ink),
+                  style: inCard
+                      ? F.body.copyWith(color: ink, fontWeight: FontWeight.w600)
+                      : F.head.copyWith(color: ink, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -3396,6 +3480,83 @@ class BigButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// What a waiting [BigButton] still needs. [PointAtState.point] brings [child]
+/// into view and shakes it once; with reduced motion it only comes into view.
+///
+/// `BigButton(..., missing: () => _key.currentState?.point())`
+class PointAt extends StatefulWidget {
+  final Widget child;
+  const PointAt({required GlobalKey<PointAtState> super.key, required this.child});
+
+  @override
+  State<PointAt> createState() => PointAtState();
+}
+
+class PointAtState extends State<PointAt> with SingleTickerProviderStateMixin {
+  late final _shake = AnimationController(vsync: this, duration: Motion.shake);
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
+  void point() {
+    Scrollable.ensureVisible(context,
+        alignment: .3, duration: motion(context, Motion.slow));
+    if (Motion.enabled(context)) _shake.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext c) => AnimatedBuilder(
+        animation: _shake,
+        // Three swings that die out; still at both ends.
+        builder: (_, child) => Transform.translate(
+            offset: Offset(
+                math.sin(_shake.value * 6 * math.pi) * 6 * (1 - _shake.value),
+                0),
+            child: child),
+        child: widget.child,
+      );
+}
+
+/// The round face of a header button: back, close, add.
+class RoundMark extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  const RoundMark(this.icon, {super.key, this.size = 21});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return Container(
+      width: S.tap,
+      height: S.tap,
+      decoration: p.lifted(),
+      child: Icon(icon, size: size, color: p.ink),
+    );
+  }
+}
+
+/// Minus and plus in one capsule.
+class StepPair extends StatelessWidget {
+  final Widget less, more;
+  const StepPair(this.less, this.more, {super.key});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return DecoratedBox(
+      decoration: p.button(ButtonKind.second),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        less,
+        Container(width: 1, height: 16, color: p.ink.withValues(alpha: .12)),
+        more,
+      ]),
     );
   }
 }
@@ -4074,10 +4235,9 @@ class NavBar extends StatelessWidget {
                 onTap: onBack ?? () => Navigator.maybePop(c),
                 semanticLabel:
                     AppLocalizations.of(c)?.supplementNavBack ?? 'Back',
-                child: Icon(
-                    onApple(c) ? LucideIcons.chevronLeft : LucideIcons.arrowLeft,
-                    size: 24,
-                    color: p.ink),
+                child: onApple(c)
+                    ? const RoundMark(LucideIcons.chevronLeft600)
+                    : Icon(LucideIcons.arrowLeft, size: 24, color: p.ink),
               ),
             ),
           ),

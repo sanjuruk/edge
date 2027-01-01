@@ -27,6 +27,7 @@ import '../../stress/breath_phases.dart';
 import '../../stress/session_effect.dart';
 import '../skeleton/shown.dart';
 import '../ui2.dart';
+import 'wellness_screen.dart' show CheckDot;
 
 /// Session lengths offered, in minutes. Converted to whole pattern cycles so
 /// a session always ends on a completed breath rather than mid-exhale.
@@ -588,7 +589,7 @@ class _CalmBreathingState extends State<CalmBreathing>
                     semanticLabel:
                         l?.calmBreathingCloseBreathing ?? 'Close breathing',
                     onTap: _close,
-                    child: Icon(LucideIcons.x, size: 22, color: p.ink2),
+                    child: const RoundMark(LucideIcons.x600),
                   ),
                 ),
                 Expanded(
@@ -637,9 +638,6 @@ class _CalmBreathingState extends State<CalmBreathing>
                       : (_finished
                             ? (l?.actionDone ?? 'Done')
                             : (l?.calmBreathingBegin ?? 'Begin')),
-                  icon: (_running || _quiet != null)
-                      ? LucideIcons.square
-                      : LucideIcons.play,
                   soft: _running || _quiet != null,
                   onTap: _quiet == 'post'
                       ? _endWindows
@@ -689,7 +687,16 @@ class _Setup extends StatelessWidget {
     final user = c.select<AppState, Map?>((a) => a.user);
     final connected = c.select<AppState, bool>((a) => a.isConnected);
     final yours = agreedPace(user?[kPaceWinsKey]);
-    return ListView(
+    // The list fades out under the button instead of being cut by it.
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0, 1 - S.x8 / r.height, 1],
+          colors: [C.white, C.white, C.white.withValues(alpha: 0)]).createShader(r),
+      child: ListView(
+      padding: const EdgeInsets.only(bottom: S.x8),
       children: [
         const SizedBox(height: S.x4),
         Text(l?.calmBreathingTakeABreath ?? 'Take a breath.',
@@ -708,37 +715,33 @@ class _Setup extends StatelessWidget {
             child: Semantics(
               selected: b.key == pattern.key,
               child: Surface(
-                onTap: () => onPattern(b),
-                color: b.key == pattern.key ? P.of(c).wash(C.domMind) : null,
+                onTap: () {
+                  tick();
+                  onPattern(b);
+                },
+                picked: b.key == pattern.key,
                 child: Row(
                   children: [
-                    Icon(
-                      b.key == pattern.key
-                          ? LucideIcons.circleCheck
-                          : LucideIcons.circle,
-                      size: 18,
-                      color: b.key == pattern.key ? p.on(C.domMind) : p.ink3,
-                    ),
+                    CheckDot(
+                        size: 22, on: b.key == pattern.key, onTap: null),
                     const SizedBox(width: S.x3),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: S.x2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Flexible(
-                                child: Text(
-                                  b.label,
-                                  style: F.body.copyWith(
-                                    color: p.ink,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                              Text(
+                                b.label,
+                                style: F.body.copyWith(
+                                  color: p.ink,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              if (b.coherenceRated) ...[
-                                const SizedBox(width: S.x2),
+                              if (b.coherenceRated)
                                 Pill(l?.calmBreathingScoredPill ?? 'Scored', C.domMind),
-                              ],
                             ],
                           ),
                           const SizedBox(height: S.x1),
@@ -773,21 +776,20 @@ class _Setup extends StatelessWidget {
                       child: Semantics(
                         selected: m == minutes,
                         child: Pressable(
-                          onTap: () => onMinutes(m),
+                          onTap: () {
+                            tick();
+                            onMinutes(m);
+                          },
                           semanticLabel:
                               l?.calmBreathingMinutesSemantic(m) ?? '$m minutes',
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: S.x3),
-                            decoration: m == minutes
-                                ? p.picked(C.domMind, radius: R.rMd)
-                                : BoxDecoration(
-                                    color: p.card, borderRadius: R.rMd),
+                            decoration: p.tile(m == minutes),
                             child: Center(
                               child: Text(
                                 l?.calmBreathingMinutesAbbrev(m) ?? '$m min',
-                                style: F.body.copyWith(
-                                  color: m == minutes ? p.tint : p.ink2,
-                                ),
+                                style: F.chip.copyWith(
+                                    color: p.choiceInk(m == minutes)),
                               ),
                             ),
                           ),
@@ -812,6 +814,7 @@ class _Setup extends StatelessWidget {
         Section(l?.calmBreathingYourOwnPace ?? 'Your own pace',
             _sweepDoor(c, p, connected, yours)),
       ],
+      ),
     );
   }
 
@@ -831,17 +834,13 @@ class _Setup extends StatelessWidget {
       enabled: connected, // iOS dims a switch that leaves this out
       child: Surface(
         onTap: connected ? () => onWindows(!windows) : null,
-        color: on ? p.wash(C.domMind) : null,
+        picked: on,
         semanticLabel: l?.calmBreathingWindowRowSemantic ??
             'Measure before and after, adds four minutes',
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              on ? LucideIcons.circleCheck : LucideIcons.circle,
-              size: 18,
-              color: on ? p.on(C.domMind) : p.ink3,
-            ),
+            CheckDot(size: 22, on: on, onTap: null),
             const SizedBox(width: S.x3),
             Expanded(
               child: Column(

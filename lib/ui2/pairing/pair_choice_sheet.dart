@@ -98,7 +98,6 @@ class PairChoiceSheet extends StatelessWidget {
               const SizedBox(height: S.x5),
               BigButton(primaryLabel,
                   key: const ValueKey('choice-primary'),
-                  icon: primaryIcon,
                   onTap: () => pop(PairChoice.primary)),
               if (secondaryLabel != null)
                 TextLinkButton(secondaryLabel!,

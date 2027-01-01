@@ -1223,11 +1223,8 @@ class _WaterStep extends StatelessWidget {
         width: S.tap,
         height: S.tap,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: on ? p.wash(C.blue) : p.card2,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, size: 18, color: on ? p.on(C.blue) : p.ink3),
+        decoration: p.button(ButtonKind.second),
+        child: Icon(icon, size: 18, color: on ? p.ink : p.ink3),
       ),
     );
   }

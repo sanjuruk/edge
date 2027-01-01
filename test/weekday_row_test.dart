@@ -22,7 +22,7 @@ void main() {
             child: SizedBox(
               width: 350,
               child: WeekdayRow(
-                  picked: const {1}, color: C.domMind, onTap: tapped.add),
+                  picked: const {1}, onTap: tapped.add),
             ),
           ),
         ),

@@ -15,7 +15,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../grammar.dart';
@@ -213,7 +212,6 @@ class _StreakUnlockSheetState extends State<StreakUnlockSheet>
                       a: ui.b2,
                       child: BigButton(
                         l?.streakShare ?? 'Share',
-                        icon: LucideIcons.share,
                         soft: true,
                         onTap: w.onShare,
                       ),

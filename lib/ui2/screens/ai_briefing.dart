@@ -234,7 +234,6 @@ class _AiBriefingScreenState extends State<AiBriefingScreen> {
                       _busy
                           ? (l?.aiBriefingWriting ?? 'Writing…')
                           : (l?.aiBriefingWriteAgain ?? 'Write it again'),
-                      icon: LucideIcons.refreshCw,
                       soft: true,
                       onTap: _busy ? null : _generate,
                     ),

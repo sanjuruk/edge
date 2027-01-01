@@ -667,6 +667,7 @@ void main() {
       expect(find.text(question), findsOneWidget);
       await t.tap(find.text('alcohol'));
       await t.pump();
+      await t.ensureVisible(find.text('Log it for that night'));
       await t.tap(find.text('Log it for that night'));
       await t.pumpAndSettle();
       expect(repo.journal['2026-09-09']!.$1, ['alcohol']);

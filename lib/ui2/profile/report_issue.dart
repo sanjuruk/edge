@@ -282,7 +282,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
             enabledBorder:
                 UnderlineInputBorder(borderSide: BorderSide(color: p.line)),
             focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: p.on(C.green))),
+                borderSide: BorderSide(color: p.tint)),
           ),
         )),
       ]),
@@ -329,7 +329,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                 Text(l.reportCategoryGroup,
                     style: F.over.copyWith(color: p.ink3)),
                 const SizedBox(height: S.x2),
-                Wrap(spacing: S.x2, runSpacing: S.x2, children: [
+                Wrap(spacing: S.x2, runSpacing: 0000, children: [
                   for (final e in names.entries)
                     PickPill(
                       e.value,
@@ -415,7 +415,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                 ],
                 const SizedBox(height: S.x5),
                 BigButton(_step != null && _ticketBusy ? _step! : l.reportSend,
-                    icon: LucideIcons.send,
                     busy: _step != null && _ticketBusy,
                     onTap: _busy || _full ? null : _send),
                 if (_full) ...[
@@ -428,7 +427,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                     _step != null && !_ticketBusy
                         ? _step!
                         : l.reportSaveInstead,
-                    icon: LucideIcons.share2,
                     soft: true,
                     busy: _step != null && !_ticketBusy,
                     onTap: _busy ? null : _save),

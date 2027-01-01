@@ -146,6 +146,7 @@ class _ProfileSetupViewState extends State<ProfileSetupView> {
   /// Continue, unless something typed cannot be read — a typo is not a blank,
   /// and dropping it silently is how a body ends up half-described.
   bool _saving = false;
+  final _sexTiles = GlobalKey<PointAtState>();
 
   Future<void> _continue() async {
     if (_saving) return;
@@ -214,10 +215,13 @@ class _ProfileSetupViewState extends State<ProfileSetupView> {
             Text(l?.profileSetupSexHeader ?? 'Sex',
                 style: F.over.copyWith(color: p.ink3)),
             const SizedBox(height: S.x2),
-            ChoiceTiles<String>(
-              options: sexes,
-              selected: _sex,
-              onPick: (key) => setState(() => _sex = key),
+            PointAt(
+              key: _sexTiles,
+              child: ChoiceTiles<String>(
+                options: sexes,
+                selected: _sex,
+                onPick: (key) => setState(() => _sex = key),
+              ),
             ),
             // Which constants that choice actually gets. Calories average the
             // two published sets; training load has no third set to average,
@@ -268,6 +272,8 @@ class _ProfileSetupViewState extends State<ProfileSetupView> {
             ),
             const SizedBox(height: S.x5),
             BigButton(l?.actionContinue ?? 'Continue',
+                busy: _saving,
+                missing: () => _sexTiles.currentState?.point(),
                 onTap: (_sex == null || _saving) ? null : _continue),
             if (_sex == null) ...[
               const SizedBox(height: S.x2),
@@ -317,7 +323,7 @@ class _Field extends StatelessWidget {
             enabledBorder:
                 UnderlineInputBorder(borderSide: BorderSide(color: p.line)),
             focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: p.on(C.green))),
+                borderSide: BorderSide(color: p.tint)),
           ),
         )),
         const SizedBox(height: S.x1),

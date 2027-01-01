@@ -181,7 +181,7 @@ class _DueTodayState extends State<DueToday> {
             child: Center(
               child: Text(l?.healthSeeAll ?? 'See all',
                   style: F.body.copyWith(
-                      color: p.on(C.green), fontWeight: FontWeight.w600)),
+                      color: p.tint, fontWeight: FontWeight.w600)),
             ),
           ),
         ),

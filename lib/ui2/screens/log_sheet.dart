@@ -35,7 +35,7 @@ Widget logRow(BuildContext c) => PendingReview(ActivityKind.workout, (c, n) {
       return Surface(
         onTap: () => showLogSheet(c),
         child: Row(children: [
-          Icon(LucideIcons.plus, size: 22, color: p.on(C.domHome)),
+          Icon(LucideIcons.plus, size: 22, color: p.tint),
           const SizedBox(width: S.x3),
           Expanded(
             child:

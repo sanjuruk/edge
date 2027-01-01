@@ -725,7 +725,6 @@ class PairSensorView extends StatelessWidget {
                     scanning
                         ? (l?.pairSensorSearching ?? 'Searching…')
                         : (l?.pairSensorSearchForSensors ?? 'Search for sensors'),
-                    icon: LucideIcons.bluetooth,
                     onTap: scanning || busy ? null : onScan,
                   ),
                 ],
@@ -825,7 +824,7 @@ class PairSensorView extends StatelessWidget {
               enabledBorder:
                   UnderlineInputBorder(borderSide: BorderSide(color: p.line)),
               focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: p.on(C.green))),
+                  borderSide: BorderSide(color: p.tint)),
             ),
             ),
           ],

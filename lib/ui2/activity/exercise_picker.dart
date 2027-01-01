@@ -309,10 +309,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
             decoration: p.choice(selected),
             child: Text(
               label,
-              style: F.cap.copyWith(
-                color: p.choiceInk(selected),
-                fontWeight: FontWeight.w600,
-              ),
+              style: F.chip.copyWith(color: p.choiceInk(selected)),
             ),
           ),
         ),

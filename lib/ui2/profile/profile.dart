@@ -616,6 +616,7 @@ class _PhotoSheetState extends State<_PhotoSheet> {
           'photo_zoom': framing.zoom,
         });
       }
+      buzzSaved();
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       debugPrint('profile photo save failed: $e');
@@ -899,7 +900,6 @@ class _PhotoSheetState extends State<_PhotoSheet> {
             ],
             BigButton(
               l?.actionSave ?? 'Save',
-              icon: LucideIcons.check,
               busy: _saving,
               // Nothing changed is still a Save that closes, not a dead one.
               onTap: _saving || _validating

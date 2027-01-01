@@ -600,7 +600,6 @@ class _ActivitySetupState extends State<ActivitySetup> {
                   const SizedBox(height: S.x3),
                 ],
                 BigButton(_startLabel(l),
-                    icon: LucideIcons.play,
                     onTap: _starting ? null : _start),
                   ]),
                 ),
@@ -705,7 +704,10 @@ class _ActivitySetupState extends State<ActivitySetup> {
       selected: on,
       child: Pressable(
         semanticLabel: label,
-        onTap: () => setState(() => _picked = i),
+        onTap: () {
+          tick();
+          setState(() => _picked = i);
+        },
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(
@@ -717,7 +719,7 @@ class _ActivitySetupState extends State<ActivitySetup> {
             child: Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: F.cap.copyWith(color: p.choiceInk(on, off: p.ink))),
+                style: F.chip.copyWith(color: p.choiceInk(on))),
           ),
         ),
       ),
@@ -729,14 +731,17 @@ class _ActivitySetupState extends State<ActivitySetup> {
       inMutuallyExclusiveGroup: true,
       child: Pressable(
         semanticLabel: label,
-        onTap: onTap,
+        onTap: () {
+          tick();
+          onTap();
+        },
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: S.x3),
           alignment: Alignment.center,
           decoration: p.choice(on),
           child: Text(label,
-              style: F.cap.copyWith(color: p.choiceInk(on, off: p.ink))),
+              style: F.chip.copyWith(color: p.choiceInk(on))),
         ),
       ));
 

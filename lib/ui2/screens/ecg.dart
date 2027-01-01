@@ -1106,7 +1106,6 @@ class _EcgDetailScreenState extends State<EcgDetailScreen> {
           const SizedBox(height: S.x4),
           BigButton(
             l?.ecgShareReport ?? 'Share as PDF for your doctor',
-            icon: LucideIcons.fileText,
             soft: true,
             busy: _sharing,
             onTap: _sharing ? null : () => _share(c),

@@ -5,7 +5,6 @@
 // Privacy: no heart rate, VO2max, age, name or date on the card. The type and
 // its three sides are all it says.
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../compute/athlete_type.dart';
 import '../../l10n/app_localizations.dart';
@@ -423,7 +422,6 @@ class _AthleteShareScreenState extends State<AthleteShareScreen> {
                   const SizedBox(height: S.x6),
                   BigButton(
                     l?.activityShareTitle ?? 'Share',
-                    icon: LucideIcons.share2,
                     onTap: _ready ? _share : null,
                   ),
                 ],

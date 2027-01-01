@@ -285,6 +285,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
         await HealthNapExporter.exportConfirmedNap(
             dayId: day, startTs: s, endTs: e);
       });
+      buzzSaved();
     });
   }
 
@@ -392,7 +393,6 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
           _busy
               ? (l?.napsWorking ?? 'Working…')
               : (l?.napsLogANap ?? 'Log a nap'),
-          icon: LucideIcons.plus,
           onTap: _busy || day == null ? null : () => _log(day),
         ),
         const SizedBox(height: S.x3),
@@ -420,9 +420,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
                         semanticLabel:
                             l?.napsPutBackSemantic ?? 'Put this nap back',
                         child: Text(l?.napsPutBackLabel ?? 'Put it back',
-                            style: F.cap.copyWith(
-                                color: p.tint,
-                                fontWeight: FontWeight.w600)),
+                            style: p.link),
                       ),
                     ),
                   ],
@@ -505,8 +503,7 @@ class _NapsScreenState extends DetailState<NapsScreen, NapsData>
               mine
                   ? (l?.napsDeleteLabel ?? 'Delete')
                   : (l?.napsNotANapLabel ?? 'Not a nap'),
-              style: F.cap
-                  .copyWith(color: p.tint, fontWeight: FontWeight.w600)),
+              style: p.link),
         );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

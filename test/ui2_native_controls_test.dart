@@ -17,7 +17,7 @@ Future<BuildContext> _pump(WidgetTester t, TargetPlatform on, Widget w) async {
 void main() {
   testWidgets('back is a chevron on iPhone and an arrow on Android', (t) async {
     await _pump(t, TargetPlatform.iOS, const NavBar('Steps'));
-    expect(find.byIcon(LucideIcons.chevronLeft), findsOneWidget);
+    expect(find.byIcon(LucideIcons.chevronLeft600), findsOneWidget);
     await _pump(t, TargetPlatform.android, const NavBar('Steps'));
     await t.pumpAndSettle();
     expect(find.byIcon(LucideIcons.arrowLeft), findsOneWidget);
@@ -139,11 +139,11 @@ void main() {
   });
 
   for (final b in Brightness.values) {
-    test('today is drawn in the app\'s green when selected · ${b.name}', () {
+    test('today is drawn like the main button when selected · ${b.name}', () {
       final p = P(b == Brightness.dark);
       final scheme = buildTheme(b).colorScheme;
-      expect(scheme.primary, p.fill(C.green));
-      expect(scheme.onPrimary, p.inkOnFill);
+      expect(scheme.primary, p.main);
+      expect(scheme.onPrimary, p.onMain);
     });
   }
 }

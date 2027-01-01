@@ -2166,7 +2166,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(BigButton, 'Choose exercise'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Abs'));
+      await tester.scrollUntilVisible(find.text('Abs'), 100,
+          scrollable: find
+              .ancestor(
+                  of: find.text('All'), matching: find.byType(Scrollable))
+              .first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Abs'));
       await tester.pumpAndSettle();

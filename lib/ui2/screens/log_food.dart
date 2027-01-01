@@ -255,6 +255,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
           'Not saved — the meal is still here. Try again.');
       return;
     }
+    buzzSaved();
     if (mounted) Navigator.of(context).pop(true);
   }
 
@@ -560,7 +561,7 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                 Pressable(
                   semanticLabel: l?.logFoodClose ?? 'Close',
                   onTap: () => Navigator.maybePop(c),
-                  child: Icon(LucideIcons.x, size: 20, color: p.ink3),
+                  child: const RoundMark(LucideIcons.x600),
                 ),
               ],
             ),
@@ -574,20 +575,22 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                   Semantics(
                     selected: m == _meal,
                     child: Pressable(
-                      onTap: () => setState(() => _meal = m),
+                      onTap: () {
+                        tick();
+                        setState(() => _meal = m);
+                      },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: S.x4, vertical: S.x3),
-                        decoration: p.choice(m == _meal, radius: R.rSm),
+                        decoration: p.choice(m == _meal),
                         child: Center(
                           // Smaller rather than broken inside a word.
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               _mealLabel(c, m),
-                              style: F.cap.copyWith(
-                                color: p.choiceInk(m == _meal),
-                              ),
+                              style: F.chip.copyWith(
+                                  color: p.choiceInk(m == _meal)),
                             ),
                           ),
                         ),
@@ -633,7 +636,6 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                       ? _mealLabel(c, _meal)
                       : _mealLabel(c, _meal).toLowerCase()) ??
                   'Log ${_mealLabel(c, _meal).toLowerCase()}',
-              icon: LucideIcons.check,
               onTap: () => _write(_base(label: _mealLabel(c, _meal))),
             ),
             if (_hasHistory)
@@ -889,7 +891,6 @@ class _LogFoodSheetState extends State<LogFoodSheet> {
                 const SizedBox(height: S.x3),
                 BigButton(
                   l?.logFoodRemoveEntry ?? 'Remove this entry',
-                  icon: LucideIcons.trash2,
                   danger: true,
                   soft: true,
                   onTap: () => _remove(_editing!),
@@ -1029,10 +1030,7 @@ class _Link extends StatelessWidget {
             mode: LaunchMode.externalApplication),
         child: Text(
           label,
-          style: F.cap.copyWith(
-            color: P.of(c).on(C.domFood),
-            decoration: TextDecoration.underline,
-          ),
+          style: P.of(c).link,
         ),
       );
 }

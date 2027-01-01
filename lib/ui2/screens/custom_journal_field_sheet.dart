@@ -7,7 +7,6 @@
 // appears in.
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/journal_fields.dart';
 import '../../l10n/app_localizations.dart';
@@ -169,7 +168,6 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                       const SizedBox(height: S.x2),
                       Wrap(
                         spacing: S.x2,
-                        runSpacing: S.x2,
                         children: [
                           for (final (kind, chipLabel) in [
                             (JournalFieldKind.rating,
@@ -199,7 +197,6 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                         const SizedBox(height: S.x2),
                         Wrap(
                           spacing: S.x2,
-                          runSpacing: S.x2,
                           children: [
                             for (final st in const [1.0, 5.0, 15.0, 50.0, 100.0])
                               PickPill(
@@ -226,7 +223,6 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
                         const SizedBox(height: S.x2),
                         Wrap(
                           spacing: S.x2,
-                          runSpacing: S.x2,
                           children: [
                             for (final m in [
                               _step * 10,
@@ -260,7 +256,6 @@ class _CustomFieldSheetState extends State<_CustomFieldSheet> {
               const SizedBox(height: S.x4),
               BigButton(
                 l?.journalFieldStartTracking ?? 'Start tracking it',
-                icon: LucideIcons.check,
                 onTap: _save,
               ),
             ],

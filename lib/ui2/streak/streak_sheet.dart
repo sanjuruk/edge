@@ -102,7 +102,7 @@ class _ShareButton extends StatelessWidget {
           width: S.tap,
           height: S.tap,
           child: Center(
-            child: Icon(LucideIcons.share, size: 20, color: p.on(C.green)),
+            child: Icon(LucideIcons.share, size: 20, color: p.tint),
           ),
         ),
       ),

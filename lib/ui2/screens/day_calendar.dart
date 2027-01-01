@@ -240,7 +240,6 @@ class _DayCalendarState extends State<DayCalendar> {
           if (_scores.length > 1)
             Wrap(
               spacing: S.x2,
-              runSpacing: S.x2,
               children: [
                 for (final s in _scores)
                   PickPill(

@@ -1233,7 +1233,6 @@ class WelcomeView extends StatelessWidget {
             // nobody leaves before seeing what was rejected.
             if (onContinue == null) ...[
               BigButton(l?.welcomeSetUpMyBand ?? 'Set up my band',
-                  icon: LucideIcons.bluetooth,
                   onTap: busy ? null : onNew),
               const SizedBox(height: S.x3),
             ],
@@ -1291,7 +1290,6 @@ class WelcomeView extends StatelessWidget {
             if (reports.isNotEmpty && onContinue != null) ...[
               const SizedBox(height: S.x4),
               BigButton(l?.actionContinue ?? 'Continue',
-                  icon: LucideIcons.arrowRight,
                   onTap: busy ? null : onContinue),
             ],
           ]),

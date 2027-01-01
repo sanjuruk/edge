@@ -8,13 +8,11 @@ import 'ui2.dart';
 /// `DateTime.weekday` values, 1 = Monday.
 class WeekdayRow extends StatelessWidget {
   final Set<int> picked;
-  final Color color;
   final ValueChanged<int> onTap;
 
   const WeekdayRow(
       {super.key,
       required this.picked,
-      required this.color,
       required this.onTap});
 
   @override
@@ -33,21 +31,15 @@ class WeekdayRow extends StatelessWidget {
               selected: picked.contains(d),
               child: Pressable(
                 semanticLabel: names[d - 1],
-                onTap: () => onTap(d),
+                onTap: () {
+                  tick();
+                  onTap(d);
+                },
                 child: Container(
                   width: 36,
                   height: 36,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: picked.contains(d)
-                        ? p.glass(color).fill[1]
-                        : p.card2,
-                    border: Border.all(
-                        color: picked.contains(d)
-                            ? p.glass(color).rim
-                            : p.card2),
-                  ),
+                  decoration: p.choice(picked.contains(d)),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     // The button already says the whole name.
@@ -56,12 +48,8 @@ class WeekdayRow extends StatelessWidget {
                       sameStart
                           ? names[d - 1].characters.last
                           : names[d - 1].characters.first,
-                      style: F.cap.copyWith(
-                        color: picked.contains(d)
-                            ? p.glass(color).ink
-                            : p.ink2,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: F.chip
+                          .copyWith(color: p.choiceInk(picked.contains(d))),
                     )),
                   ),
                 ),

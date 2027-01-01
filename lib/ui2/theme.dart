@@ -132,14 +132,57 @@ class C {
   ];
 }
 
+/// The page's action, any other, and the last step before something is gone.
+enum ButtonKind { main, second, danger }
+
+/// A pill with a hairline edge that is brighter at the top, lit from above.
+class ButtonFace extends Decoration {
+  final Color fill, top, bottom;
+  final double width;
+  final List<BoxShadow> shadows;
+  const ButtonFace(this.fill, this.top, this.bottom, this.shadows,
+      {this.width = 1});
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _FacePainter(this);
+}
+
+class _FacePainter extends BoxPainter {
+  final ButtonFace d;
+  _FacePainter(this.d);
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final r = offset & configuration.size!;
+    final shape = RRect.fromRectAndRadius(r, Radius.circular(r.shortestSide / 2));
+    for (final s in d.shadows) {
+      canvas.drawRRect(shape.shift(s.offset), s.toPaint());
+    }
+    canvas.drawRRect(shape, Paint()..color = d.fill);
+    canvas.drawRRect(
+        shape.deflate(d.width / 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = d.width
+          ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [d.top, d.bottom]).createShader(r));
+  }
+}
+
 /// ── SURFACES + LEGIBLE INK ────────────────────────────────────────────────
 ///
 /// Brightness-resolved. `P.of(context)` in every build method.
 class P {
   final bool dark;
-  const P(this.dark);
 
-  static P of(BuildContext c) => P(Theme.of(c).brightness == Brightness.dark);
+  /// Increase Contrast: buttons and choices get a full outline.
+  final bool strong;
+  const P(this.dark, {this.strong = false});
+
+  static P of(BuildContext c) => P(Theme.of(c).brightness == Brightness.dark,
+      strong: MediaQuery.maybeHighContrastOf(c) ?? false);
 
   Color get bg => dark ? const Color(0xFF0B1017) : C.n50;
   Color get card => dark ? const Color(0xFF151C26) : C.white;
@@ -183,10 +226,15 @@ class P {
   /// solver only ever nudges toward the page ink, so clearing the second
   /// surface cannot un-clear the first.
   ///
-  /// Green is the ink of the green [glass] buttons, so a link, a picked choice
-  /// and the button under it are one green. [mark] keeps the raw one for rings.
-  Color on(Color accent) =>
-      accent == C.green ? glass(accent).ink : _on(accent);
+  /// Green is solved on a stronger tint than the others, so it stands a little
+  /// further from the page. [mark] keeps the raw one for rings.
+  Color on(Color accent) => accent == C.green
+      ? _solve(
+          accent,
+          dark ? ink : C.n900,
+          Color.alphaBlend(accent.withValues(alpha: dark ? .38 : .26), card),
+          dark)
+      : _on(accent);
 
   Color _on(Color accent) {
     final toward = dark ? ink : C.n900;
@@ -199,18 +247,24 @@ class P {
   /// ring carries the reading.
   Color mark(Color accent) => const P(true)._on(accent);
 
-  /// Text and marks you can press, and the choice that is picked. One color
-  /// for all of them, so the others stay free to mean data.
-  Color get tint => on(C.green);
+  /// Text and marks you can press, and the choice that is picked. Ink, not a
+  /// color, so every color stays free to mean data.
+  Color get tint => ink;
+
+  /// A link among other text. The underline says it can be pressed.
+  TextStyle get link => F.chip.copyWith(
+      color: ink2,
+      decoration: TextDecoration.underline,
+      decorationColor: ink.withValues(alpha: strong ? 1 : .28));
 
   /// [accent] rendered as a FILLED surface under [inkOnFill], darkened until
   /// white text on it clears [_aa]. Buttons, chips, CTA badges.
   Color fill(Color accent) => _solve(accent, const Color(0xFF000000), C.white, false);
 
-  /// The track of a switch that is on. The thumb's place says it too, so this
-  /// needs no text contrast and can stay as light as the buttons.
+  /// The track of a switch that is on: the iPhone's own green. The thumb's place
+  /// says it too, so this needs no text contrast.
   Color get switchOn =>
-      Color.alphaBlend(C.green.withValues(alpha: .8), card);
+      dark ? const Color(0xFF30D158) : const Color(0xFF34C759);
 
   /// A tinted wash of [accent] — the InsightCard / Pill / active-tab
   /// background. Never carries text of its own colour; pair it with [on].
@@ -221,76 +275,95 @@ class P {
   Color wash(Color accent, {double strength = 1}) =>
       accent.withValues(alpha: (dark ? .18 : .11) * strength.clamp(0.0, 1.0));
 
-  /// [accent] as light glass for a button: a sheen from the top, a rim, and
-  /// ink ([label], or the accent) that clears [_aa] on every part of it. Opaque, so it reads the same
-  /// over any page and with Reduce Transparency on.
-  ({List<Color> fill, Color rim, Color ink}) glass(Color accent, {Color? label}) {
-    Color tint(double a) =>
-        Color.alphaBlend(accent.withValues(alpha: a), card);
-    final fill = dark
-        ? [tint(.38), tint(.24), tint(.28)]
-        : [tint(.12), tint(.26), tint(.22)];
-    return (
-      fill: fill,
-      rim: tint(dark ? .55 : .42),
-      // The stop nearest the ink's own lightness is the hardest to read on.
-      ink: _solve(label ?? accent, dark ? ink : C.n900, fill[dark ? 0 : 1], dark),
-    );
-  }
+  // ── buttons ─────────────────────────────────────────────────────────────
+  /// The page's one action, and the words on it.
+  Color get main => dark ? C.white : const Color(0xFF17191E);
+  Color get onMain => dark ? const Color(0xFF17191E) : C.white;
 
-  /// The picked one of several choices: [accent]'s glass, flat. Text on it is
-  /// `glass(accent).ink`.
-  BoxDecoration picked(Color accent, {BorderRadius radius = R.rPill}) {
-    final g = glass(accent);
-    return BoxDecoration(
-      color: g.fill[1],
-      borderRadius: radius,
-      border: Border.all(color: g.rim),
-    );
-  }
+  /// [main] waiting for something: plainly there, plainly not ready.
+  Color get waiting =>
+      dark ? const Color(0xFF3A4350) : const Color(0xFFDDE1E7);
+  Color get onWaiting =>
+      dark ? const Color(0xFFC6CEDA) : const Color(0xFF4C5461);
 
-  /// One of several choices: [picked] in the buttons' green, or plain. The
-  /// clear border keeps both the same size.
-  BoxDecoration choice(bool on, {BorderRadius radius = R.rPill}) => on
-      ? picked(C.green, radius: radius)
-      : BoxDecoration(
-          color: card2,
-          borderRadius: radius,
-          border: Border.all(color: Colors.transparent));
+  /// Everything else you can press. See-through, so it fits a page and a card.
+  Color get second =>
+      dark ? const Color(0x1FB4C6E4) : const Color(0x14304A74);
 
-  /// The text on a [choice].
-  Color choiceInk(bool on, {Color? off}) =>
-      on ? glass(C.green).ink : off ?? ink2;
+  /// A picked chip.
+  Color get raised =>
+      dark ? const Color(0xFF667182) : const Color(0xFFDADFE6);
 
-  /// [glass] waiting for something: the same hue without the sheen or the lift,
-  /// so it is plainly there and plainly not ready.
-  BoxDecoration glassOff(Color accent, {bool strong = false}) {
-    final g = glass(accent);
-    return BoxDecoration(
-      color: Color.lerp(g.fill[dark ? 1 : 0], card, .35),
-      border: strong
-          ? Border.all(color: g.ink, width: 1.5)
-          : Border.all(color: g.rim),
+  /// The surface of a button.
+  ButtonFace button(ButtonKind kind, {bool off = false}) => switch (kind) {
+        ButtonKind.main when off => _face(waiting),
+        ButtonKind.main => _face(main, [
+            if (dark)
+              const BoxShadow(color: Color(0x2E9DB8E8), blurRadius: 22)
+            else ...const [
+              BoxShadow(
+                  color: Color(0x2417191E),
+                  blurRadius: 18,
+                  offset: Offset(0, 7)),
+              BoxShadow(
+                  color: Color(0x1F17191E),
+                  blurRadius: 2,
+                  offset: Offset(0, 1)),
+            ]
+          ]),
+        ButtonKind.danger => _face(off ? waiting : fill(C.red)),
+        ButtonKind.second => _face(second),
+      };
+
+  /// The words on a [button].
+  Color buttonInk(ButtonKind kind, {bool off = false}) => switch (kind) {
+        ButtonKind.second => off ? ink2 : ink,
+        _ when off => onWaiting,
+        ButtonKind.main => onMain,
+        ButtonKind.danger => inkOnFill,
+      };
+
+  /// The words of a [ButtonKind.second] that leads to a removal.
+  Color get removing => _solve(C.red, dark ? ink : C.n900,
+      Color.alphaBlend(second, card2), dark);
+
+  /// A round button of a header, and the sliding part of [SubTabs].
+  ButtonFace lifted({bool slider = false}) => _face(
+          !dark
+              ? C.white
+              : slider
+                  ? const Color(0xFF566173)
+                  : const Color(0xFF1C232D),
+          [
+            BoxShadow(
+                color: dark ? const Color(0x40000000) : const Color(0x1417191E),
+                blurRadius: 12,
+                offset: const Offset(0, 3))
+          ]);
+
+  ButtonFace _face(Color fill, [List<BoxShadow> shadows = const []]) => strong
+      ? ButtonFace(fill, ink, ink, shadows, width: 1.5)
+      : dark
+          ? ButtonFace(
+              fill, const Color(0x29FFFFFF), const Color(0x08FFFFFF), shadows)
+          : ButtonFace(
+              fill, const Color(0x12304A74), const Color(0x0C304A74), shadows);
+
+  /// One of several small choices. The text on it is [choiceInk].
+  BoxDecoration choice(bool on) => BoxDecoration(
+      color: on ? raised : second,
       borderRadius: R.rPill,
-    );
-  }
+      border: on && strong ? Border.all(color: ink, width: 1.5) : null);
 
-  /// The surface of [glass]: every pressable that stands for a page's action
-  /// wears this one. [strong] draws the full outline of Increase Contrast.
-  BoxDecoration glassBox(Color accent, {bool strong = false, Color? outline}) {
-    final g = glass(accent);
-    return BoxDecoration(
-      gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: g.fill),
-      border: strong
-          ? Border.all(color: outline ?? g.ink, width: 1.5)
-          : Border.all(color: g.rim),
-      borderRadius: R.rPill,
-      boxShadow: el(1),
-    );
-  }
+  Color choiceInk(bool on) => on ? ink : ink2;
+
+  /// One of several choices as a tile: the picked one is outlined.
+  BoxDecoration tile(bool on) => BoxDecoration(
+      color: card,
+      borderRadius: R.rLg,
+      border: on
+          ? Border.all(color: ink, width: 1.6)
+          : Border.all(color: line));
 
   List<BoxShadow> el(int level) {
     if (level <= 0) return const [];
@@ -402,6 +475,13 @@ class F {
       fontSize: 13,
       height: 18 / 13,
       fontWeight: FontWeight.w500);
+
+  /// A small button, a chip, a tab or a link.
+  static const chip = TextStyle(
+      fontFamily: _f,
+      fontSize: 14,
+      height: 20 / 14,
+      fontWeight: FontWeight.w600);
   static const over = TextStyle(
       fontFamily: _f,
       fontSize: 11,
@@ -508,6 +588,9 @@ class Motion {
   static const fast = Duration(milliseconds: 120);
   static const base = Duration(milliseconds: 180);
   static const slow = Duration(milliseconds: 280);
+
+  /// What a waiting button still needs, shaking once.
+  static const shake = Duration(milliseconds: 420);
 
   /// A tab scrolling back to its top.
   static const toTop = Duration(milliseconds: 350);
@@ -616,6 +699,11 @@ double animate(BuildContext c, double t) => Motion.enabled(c) ? t : 1;
 /// finger. The system's own haptics setting decides whether it is felt.
 void tick() => HapticFeedback.selectionClick();
 
+/// What the finger feels after a save, and on a button that still waits for
+/// something.
+void buzzSaved() => HapticFeedback.successNotification();
+void buzzNotYet() => HapticFeedback.errorNotification();
+
 /// True on iPhone. For the few controls whose shape belongs to the phone and
 /// has no `.adaptive` constructor.
 bool onApple(BuildContext c) => switch (Theme.of(c).platform) {
@@ -714,7 +802,6 @@ class _ReducedMotionScopeState extends State<ReducedMotionScope>
 
 ThemeData buildTheme(Brightness b) {
   final p = P(b == Brightness.dark);
-  final primary = p.fill(C.green);
   return ThemeData(
     brightness: b,
     scaffoldBackgroundColor: p.bg,
@@ -724,8 +811,8 @@ ThemeData buildTheme(Brightness b) {
         seedColor: C.green,
         brightness: b,
         surface: p.card,
-        primary: primary,
-        onPrimary: p.inkOnFill,
+        primary: p.main,
+        onPrimary: p.onMain,
         // The message bar at the bottom, olive from the seed too.
         inverseSurface: P(!p.dark).card,
         onInverseSurface: P(!p.dark).ink,
@@ -741,7 +828,7 @@ ThemeData buildTheme(Brightness b) {
     textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
             foregroundColor: p.tint, disabledForegroundColor: p.ink3)),
-    // Both phones' switches in the app's green; iPhone's own is brighter.
+    // Both phones' switches in the same green.
     adaptations: [_SwitchGreen(p)],
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateColor.resolveWith((states) =>
@@ -755,16 +842,16 @@ ThemeData buildTheme(Brightness b) {
       backgroundColor: p.card,
       shape: const RoundedRectangleBorder(borderRadius: R.rXl),
       dialBackgroundColor: p.card2,
-      dialHandColor: primary,
+      dialHandColor: p.main,
       dialTextColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.inkOnFill : p.ink),
+          states.contains(WidgetState.selected) ? p.onMain : p.ink),
       hourMinuteColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.wash(C.green) : p.card2),
+          states.contains(WidgetState.selected) ? p.raised : p.card2),
       hourMinuteTextColor: WidgetStateColor.resolveWith((states) =>
           states.contains(WidgetState.selected) ? p.tint : p.ink),
       hourMinuteShape: const RoundedRectangleBorder(borderRadius: R.rMd),
       dayPeriodColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.wash(C.green) : p.card2),
+          states.contains(WidgetState.selected) ? p.raised : p.card2),
       dayPeriodTextColor: WidgetStateColor.resolveWith((states) =>
           states.contains(WidgetState.selected) ? p.tint : p.ink2),
       dayPeriodBorderSide: BorderSide(color: p.line),
@@ -782,14 +869,14 @@ ThemeData buildTheme(Brightness b) {
       headerForegroundColor: p.ink,
       dividerColor: p.line,
       dayForegroundColor: WidgetStateColor.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return p.inkOnFill;
+        if (states.contains(WidgetState.selected)) return p.onMain;
         if (states.contains(WidgetState.disabled)) return p.ink3;
         return p.ink;
       }),
       dayBackgroundColor: WidgetStateProperty.resolveWith<Color?>((states) =>
-          states.contains(WidgetState.selected) ? primary : null),
+          states.contains(WidgetState.selected) ? p.main : null),
       todayForegroundColor: WidgetStateColor.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? p.inkOnFill : p.tint),
+          states.contains(WidgetState.selected) ? p.onMain : p.tint),
       todayBorder: BorderSide(color: p.tint),
       cancelButtonStyle: TextButton.styleFrom(foregroundColor: p.ink2),
       confirmButtonStyle: TextButton.styleFrom(foregroundColor: p.tint),

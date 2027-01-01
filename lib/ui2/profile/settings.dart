@@ -2414,6 +2414,7 @@ class _EditProfileViewState extends State<EditProfileView> {
         'weight_kg': weightKg,
         'max_hr': maxHr.value?.round(),
       });
+      buzzSaved();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -2458,7 +2459,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                     fit: BoxFit.scaleDown,
                     child: Text(l?.actionSave ?? 'Save',
                         style: F.body.copyWith(
-                            color: p.on(C.green), fontWeight: FontWeight.w600)),
+                            color: p.tint, fontWeight: FontWeight.w600)),
                   ),
                 )),
           ),
@@ -2574,7 +2575,6 @@ class _EditProfileViewState extends State<EditProfileView> {
           const SizedBox(height: S.x4),
           BigButton(
             importLabel(_lastImport, l),
-            icon: LucideIcons.scale,
             soft: true,
             onTap: _importing ? null : _import,
           ),
@@ -2609,7 +2609,7 @@ class _EditProfileViewState extends State<EditProfileView> {
           enabledBorder:
               UnderlineInputBorder(borderSide: BorderSide(color: p.line)),
           focusedBorder:
-              UnderlineInputBorder(borderSide: BorderSide(color: p.on(C.green))),
+              UnderlineInputBorder(borderSide: BorderSide(color: p.tint)),
         ),
       ),
     ]);
@@ -2745,9 +2745,6 @@ class _AutomationSettingsState extends State<AutomationSettings> {
                                       ? (l?.settingsCopied ?? 'Copied')
                                       : (l?.settingsCopyTheToken ??
                                           'Copy the token'),
-                                  icon: _copied
-                                      ? LucideIcons.check
-                                      : LucideIcons.copy,
                                   soft: true,
                                   onTap: _copy),
                             ],
