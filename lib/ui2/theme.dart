@@ -791,3 +791,10 @@ ThemeData buildTheme(Brightness b) {
     }),
   );
 }
+
+/// True on iPhone. For the few controls whose shape belongs to the phone and
+/// has no `.adaptive` constructor.
+bool onApple(BuildContext c) => switch (Theme.of(c).platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };

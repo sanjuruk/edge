@@ -20,6 +20,7 @@ export 'scroll_hint.dart';
 export 'sleep_ring_model.dart';
 export 'ring_bar.dart';
 export 'ring_dial.dart';
+export 'confirm.dart';
 export 'theme.dart';
 export 'trend.dart';
 export 'whats_new.dart';

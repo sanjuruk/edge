@@ -889,23 +889,13 @@ class PairSensorView extends StatelessWidget {
   Future<void> _confirmForget(BuildContext c, PairedSensor s) async {
     final l = AppLocalizations.of(c);
     final name = s.label ?? entryLabel;
-    final ok = await showDialog<bool>(
-      context: c,
-      animationStyle: sheetMotion(c),
-      builder: (d) => AlertDialog(
-        title: Text(l?.devicesForgetSensor(name) ?? 'Forget $name?'),
-        content: Text(
-          withIosUninstallWarning(c, forgetSensorBody(l, adapterId)),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(d).pop(false),
-              child: Text(l?.devicesKeepItPaired ?? 'Keep it paired')),
-          TextButton(
-              onPressed: () => Navigator.of(d).pop(true),
-              child: Text(l?.devicesForgetIt ?? 'Forget it')),
-        ],
-      ),
+    final ok = await askFirst(
+      c,
+      title: l?.devicesForgetSensor(name) ?? 'Forget $name?',
+      body: withIosUninstallWarning(c, forgetSensorBody(l, adapterId)),
+      yes: l?.devicesForgetIt ?? 'Forget it',
+      no: l?.devicesKeepItPaired ?? 'Keep it paired',
+      destructive: true,
     );
     if (ok == true) onForget?.call(s.id);
   }
