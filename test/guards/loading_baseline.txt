@@ -1,4 +1,3 @@
-unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._score Figure 760ac0e6fbd6
 unkeyed lib/ui2/activity/day_strain.dart _DayStrainDetailState._trace InlineMetrics a5b03bb7eddd
 legacy lib/ui2/activity/live.dart _IntervalOverlayState.build LinearProgressIndicator ca4954f3afb7
 legacy lib/ui2/activity/live.dart _LiveIntervalState.build LinearProgressIndicator 556a7e519838

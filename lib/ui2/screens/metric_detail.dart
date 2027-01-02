@@ -36,6 +36,7 @@ import 'home_screen.dart';
 import 'investigate.dart';
 import 'journal_compose.dart' show OsTextField;
 import '../profile/profile.dart' show ProfileButton, SetRow;
+import '../skeleton/load_memory.dart';
 import '../profile/devices.dart'
     show
         DeviceFilter,
@@ -837,8 +838,9 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
     return n;
   }
 
-  Widget _ranges(BuildContext c, MetricData d) {
-    final n = _offered(d);
+  static const _rangesKey = 'metric:ranges';
+
+  Widget _ranges(BuildContext c, int n) {
     return SubTabs(_labelsOf(c).sublist(0, n), _range.clamp(0, n - 1),
         (i) => setState(() => (_range = i, _pick.value = null, _device = null)));
   }
@@ -908,26 +910,37 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         fallback: d.sources.firstWhereOrNull((o) => o.selectable)?.deviceId,
       );
     }
+    LoadMemory.local.recordRows(_rangesKey, _offered(d));
     return (data: d, winners: winners);
   }
 
   Future<void> _load() => load(LoadCause.background);
 
-  // Two slots hold a placeholder, so the window chips, the chart card and
+  // A few slots hold a placeholder, so the window chips, the chart card and
   // the range card mount. The window count is the last value's, never a
   // reading.
   @override
   _MetricReading shape(_MetricReading? last) {
     final now = DateTime.now();
+    // A month behind the last visit means a usual range, and its lines.
+    final month = (LoadMemory.local.rows(_rangesKey) ?? 0) > 2;
+    final usual = kBaselineKeyOf[widget.metricKey];
     return (
       data: MetricData(
         series: [
-          for (final at in [
-            DateTime(now.year, now.month, now.day - 1, 12),
-            DateTime(now.year, now.month, now.day, 12),
-          ])
-            (t: at.millisecondsSinceEpoch ~/ 1000, v: 0),
+          for (var i = month ? 29 : 1; i >= 0; i--)
+            (
+              t: DateTime(now.year, now.month, now.day - i, 12)
+                      .millisecondsSinceEpoch ~/
+                  1000,
+              // A flat history has no usual range. Today stays inside it: an
+              // arrow would show a direction before there is one.
+              v: month && usual == null ? (i + 1) % 3 : 0,
+            ),
         ],
+        baselines: month && usual != null
+            ? {usual: const {'baseline': 0, 'spread': 1, 'n_valid': kUsualMinDays}}
+            : null,
         daysAvailable: last?.data.daysAvailable ?? 0,
       ),
       winners: const {},
@@ -976,7 +989,14 @@ class _MetricDetailState extends DetailState<MetricDetail, _MetricReading> {
         // refresh masks the region, and the tabs would be disabled with it.
         // They use the last accepted read's history until the new one lands.
         if (model.last case final last?) ...[
-          _ranges(c, last.data),
+          _ranges(c, _offered(last.data)),
+          const SizedBox(height: S.x5),
+        ] else if (LoadMemory.local.rows(_rangesKey) case final n? when n > 0) ...[
+          // The first read has not said how far back the days go. The tabs of
+          // the last visit stand in, so nothing moves down when it does.
+          ExcludeSemantics(
+              child: IgnorePointer(
+                  child: _ranges(c, n.clamp(1, _windows.length)))),
           const SizedBox(height: S.x5),
         ],
         detailBody(c, (r) {

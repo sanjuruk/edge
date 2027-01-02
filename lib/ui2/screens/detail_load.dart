@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../data/local_repository.dart';
 import '../../state/vitals_only.dart';
-import '../skeleton/async_section.dart' show SilentLoading;
+import '../skeleton/async_section.dart' show QuietOpening, SilentLoading;
 import '../skeleton/shown.dart';
 import 'home_screen.dart' show repoOf, unitsOf;
 
@@ -180,9 +180,11 @@ abstract class DetailState<W extends StatefulWidget, T> extends State<W> {
   }
 
   @override
-  Widget build(BuildContext context) => ShownScope(
-    source: model,
-    builder: (c) => detail(c, Shown.data<T>(c, model.key)),
+  Widget build(BuildContext context) => QuietOpening(
+    child: ShownScope(
+      source: model,
+      builder: (c) => detail(c, Shown.data<T>(c, model.key)),
+    ),
   );
 
   /// Keep the stepper and retry outside the slow region. [children] builds

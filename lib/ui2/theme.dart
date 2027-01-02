@@ -596,6 +596,9 @@ class Motion {
   static const toTop = Duration(milliseconds: 350);
 
   static const loadingFade = Duration(milliseconds: 250);
+  /// How long a page that opens waits for its readings before it draws
+  /// placeholders: as long as an iPhone page slides in. Most reads land sooner.
+  static const loadingGrace = Duration(milliseconds: 500);
   static const loadingMinimum = Duration(milliseconds: 200);
   static const heightSettle = Duration(milliseconds: 200);
 

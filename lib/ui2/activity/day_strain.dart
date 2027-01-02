@@ -307,7 +307,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
         else
           detailBody(c, (d) => [
             if (d.strain != null) ...[
-              _score(p, l, d.strain!),
+              OwnLoading(child: _score(p, l, d.strain!, value?.strain)),
               const SizedBox(height: S.x3),
             ],
             ..._trace(p, l, d),
@@ -344,33 +344,41 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
             'How was my strain on $on against my usual?');
   }
 
-  /// The day's score, in the ring Recovery leads with.
-  Widget _score(P p, AppLocalizations? l, double strain) {
+  /// The day's score, in the ring Recovery leads with. [read] is the accepted
+  /// score, never [shape]'s: the ring holds it through a refresh.
+  Widget _score(P p, AppLocalizations? l, double strain, double? read) {
     return Surface(
         child: Column(children: [
           SizedBox.square(
             dimension: 150,
             child: Stack(alignment: Alignment.center, children: [
-              CustomPaint(
-                size: const Size.square(150),
-                painter: Ring((strain / 21).clamp(0, 1), p.mark(C.purple),
-                    p.track,
-                    stroke: 14,
-                    t: animate(context, 1),
-                    solid: true,
-                    background: p.card),
+              RingDial(
+                RingReading(
+                  color: C.purple,
+                  frac: read == null ? null : (read / 21).clamp(0, 1),
+                ),
+                section: model.key,
+                placeholder: C.purple,
+                stroke: 14,
+                size: 150,
               ),
               RingFigure(
                 size: 150,
                 stroke: 14,
-                child: Figure(displayFixed(strain, 1),
-                    style: F.n48.copyWith(color: p.ink)),
+                child: Slow(
+                  section: model.key,
+                  child: Figure(displayFixed(strain, 1),
+                      style: F.n48.copyWith(color: p.ink)),
+                ),
               ),
             ]),
           ),
           const SizedBox(height: S.x2),
-          Text(l?.homeStrainOf21 ?? 'of 21',
-              style: F.cap.copyWith(color: p.ink3)),
+          Slow(
+            section: model.key,
+            child: Text(l?.homeStrainOf21 ?? 'of 21',
+                style: F.cap.copyWith(color: p.ink3)),
+          ),
         ]),
       );
   }
