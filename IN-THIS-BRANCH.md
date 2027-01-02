@@ -1,6 +1,6 @@
 # What is in this branch
 
-This branch holds the whole redesign: 58 pull requests, in the order they are merged. Each number links to the pull request, with its pictures and tests. Each one is in here up to its newest commit, apart from newer OpenStrap/edge code that a PR merged in.
+This branch holds the whole redesign: 59 pull requests, in the order they are merged. Each number links to the pull request, with its pictures and tests. Each one is in here up to its newest commit, apart from newer OpenStrap/edge code that a PR merged in.
 
 ## Wave 1: bug fixes (18)
 
@@ -74,9 +74,10 @@ This branch holds the whole redesign: 58 pull requests, in the order they are me
 56. Slide the health observation away, on Today and Health ([PR 182](https://github.com/sanjuruk/edge/pull/182), [issue 85](https://github.com/sanjuruk/edge/issues/85))
 57. Awards for workouts done, not for a streak ([PR 186](https://github.com/sanjuruk/edge/pull/186), [issue 185](https://github.com/sanjuruk/edge/issues/185))
 
-## Wave 6: from daily use (1)
+## Wave 6: from daily use (2)
 
 58. Buttons: ink instead of green, one shape, one feel ([PR 188](https://github.com/sanjuruk/edge/pull/188), [issue 187](https://github.com/sanjuruk/edge/issues/187))
+59. Metric pages: open straight into the finished page ([PR 190](https://github.com/sanjuruk/edge/pull/190), [issue 189](https://github.com/sanjuruk/edge/issues/189))
 
 ## Only in this branch
 
@@ -84,6 +85,10 @@ This branch holds the whole redesign: 58 pull requests, in the order they are me
 - Year review: the longest bar has one color, and a distance never breaks between the number and "km"
 
 ## Updates, newest first
+
+**January 1, 2027**
+
+- Recovery, Strain, Heart rate, Steps, Active energy and Sleep slide in as themselves, without the grey placeholder (PR 190)
 
 **December 31, 2026**
 
