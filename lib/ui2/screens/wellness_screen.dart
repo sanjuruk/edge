@@ -2358,6 +2358,7 @@ Future<({bool on, int minuteOfDay})?> pickHabitReminder(
   final l = AppLocalizations.of(c);
   return showModalBottomSheet<({bool on, int minuteOfDay})>(
     context: c,
+    sheetAnimationStyle: sheetMotion(c),
     showDragHandle: true,
     isScrollControlled: true,
     builder: (sheet) => SafeArea(

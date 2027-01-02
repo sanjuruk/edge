@@ -183,6 +183,69 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  // why: pages without a loader of their own (Journal, Nutrition, History)
+  // still slid in grey, because each page had to ask for the quiet opening.
+  // catches: a pushed page that masks at once, or a first page that waits.
+  testWidgets('every pushed page opens quietly, the first one does not',
+      (t) async {
+    const waiting = PendingContent(
+        pending: true,
+        query: 'a',
+        child: Text('0000', style: TextStyle(color: ink, fontSize: 40)));
+    Widget body() => const ColoredBox(
+        color: Colors.white, child: Align(child: waiting));
+    final nav = GlobalKey<NavigatorState>();
+    await t.pumpWidget(RepaintBoundary(
+      key: shot,
+      child: MaterialApp(
+        navigatorKey: nav,
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        home: body(),
+      ),
+    ));
+    await t.pump();
+    expect((await painted(t)).$2, greaterThan(0));
+
+    unawaited(nav.currentState!
+        .push(MaterialPageRoute<void>(builder: (_) => body())));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 450));
+    expect(await painted(t), (0, 0));
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('an opening region keeps the height it had last time', (t) async {
+    Widget at({required bool pending, required int rows}) => MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: QuietOpening(
+            child: Column(children: [
+              PendingContent(
+                pending: pending,
+                query: 'a',
+                memoryId: 'rows',
+                child: Column(children: [
+                  for (var i = 0; i < rows; i++) const SizedBox(height: 40),
+                ]),
+              ),
+              const Text('below'),
+            ]),
+          ),
+        );
+    await t.pumpWidget(at(pending: false, rows: 3));
+    await t.pumpAndSettle();
+    final y = t.getTopLeft(find.text('below')).dy;
+    await t.pumpWidget(const SizedBox());
+
+    await t.pumpWidget(at(pending: true, rows: 1));
+    await t.pump();
+    expect(t.getTopLeft(find.text('below')).dy, y);
+    await t.pumpWidget(at(pending: false, rows: 3));
+    await t.pump();
+    expect(t.getTopLeft(find.text('below')).dy, y);
+    await t.pumpAndSettle();
+  });
+
   Widget page(LocalRepository repo, Widget child) {
     final app = AppState.forTesting()..repo = repo;
     addTearDown(app.dispose);

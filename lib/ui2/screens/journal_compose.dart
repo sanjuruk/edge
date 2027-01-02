@@ -261,6 +261,7 @@ class _JournalComposeState extends State<_JournalEditor> {
     final cfg = context.read<CoachConfig>();
     final result = await showModalBottomSheet<({List<String> tags, String note})>(
       context: context,
+      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => _JournalAiSheet(config: cfg),

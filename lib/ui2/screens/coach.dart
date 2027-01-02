@@ -49,6 +49,7 @@ import '../../state/vitals_only.dart';
 import '../profile/profile.dart' show SetRow;
 import 'coach_chats.dart';
 import 'coach_figures.dart';
+import '../skeleton/async_section.dart' show QuietOpening;
 import 'detail_load.dart';
 import 'home_screen.dart' show go, pad, repoOf;
 import 'journal_compose.dart' show OsTextField;
@@ -586,7 +587,7 @@ class _CoachScreenState extends State<CoachScreen> {
     await showPageSheet<void>(
       context,
       handle: true,
-      builder: (sheet) => CoachChatsSheet(
+      builder: (sheet) => QuietOpening(child: CoachChatsSheet(
         chats: _sessions,
         onRetry: () => read(LoadCause.retry),
         locked: locked,
@@ -610,7 +611,7 @@ class _CoachScreenState extends State<CoachScreen> {
           go(context,
               AiBriefingScreen(period: currentBriefingPeriod(DateTime.now())));
         },
-      ),
+      )),
     );
   }
 

@@ -53,6 +53,7 @@ import 'blood_pressure.dart' show CuffBpEntryCard;
 import 'ecg.dart' show EcgEntryCard, pairedIsMaverickOf;
 import 'calm_breathing.dart';
 import 'coach.dart' show AskCoachRow;
+import '../skeleton/load_memory.dart';
 import 'compare_days.dart';
 import 'findings_log.dart';
 import 'focus_timer.dart';
@@ -898,8 +899,11 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             // tab's own cards, each saying absent, under the mask.
             detailRegion<HealthData>(c, _day.key,
                 value: d,
-                shape: () => const HealthData(athlete: AthleteReadings()),
-                body: (d) => _overview(c, d, v)),
+                shape: () => _unread,
+                body: (d) => identical(d, _unread) &&
+                        (LoadMemory.local.rows(_rowsKey) ?? 0) > 0
+                    ? _overviewShape(c)
+                    : _overview(c, d, v)),
         // The heart and wear rows have their own read, and it can have worked.
         if (healthFailed != null && vitalsFailed == null) ...[
           const SizedBox(height: S.x3),
@@ -1013,6 +1017,23 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       InfoButton(title, about),
     ]);
   }
+
+  static const _unread = HealthData(athlete: AthleteReadings());
+  static const _rowsKey = 'health:overview';
+
+  /// The cards the tab had last time, with nothing in them, so it opens on
+  /// the page it becomes.
+  Widget _overviewShape(BuildContext c) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Surface(child: Text('—', style: F.t2)),
+        const SizedBox(height: S.x3),
+        RowGroup([
+          for (var i = 0;
+              i < LoadMemory.local.rows(_rowsKey)!.clamp(1, 12);
+              i++)
+            const MetricRow('—', '—'),
+        ]),
+      ]);
 
   Widget _overview(BuildContext c, HealthData d, VitalsData? v) {
     final p = P.of(c);
@@ -1194,6 +1215,10 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             ? (l?.healthWhyReadFromNight ??
                 'Read from the night, and no night was scored.')
             : '');
+    }
+
+    if (v != null && !identical(d, _unread)) {
+      LoadMemory.local.recordRows(_rowsKey, rows.length + dayRows.length);
     }
 
     // Every row is read from the night. With none scored, that is the one thing

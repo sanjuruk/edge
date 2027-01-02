@@ -65,6 +65,7 @@ import '../streak/streak_sheet.dart';
 import '../streak/streak_tile.dart';
 import '../streak/streak_unlock.dart';
 import '../trend.dart';
+import '../skeleton/load_memory.dart';
 import 'detail_load.dart';
 import 'detected_activities.dart' show DetectedActivitiesScreen, DetectedButton;
 import 'home_screen.dart'
@@ -105,8 +106,27 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   Activity? _type;
 
   /// The month read covers every period but 12 months, which reads the year.
-  Future<_WorkoutData> _read() => _loadWorkoutData(context.read<AppState>(),
-      range: _period.needsYear ? 'year' : 'month');
+  Future<_WorkoutData> _read() async {
+    final d = await _loadWorkoutData(context.read<AppState>(),
+        range: _period.needsYear ? 'year' : 'month');
+    if (widget.history) {
+      LoadMemory.local
+        ..recordRows(_sessionRows, d.history.length)
+        ..recordRows(_strengthRows, d.hasStrengthProgress ? 1 : 0);
+    }
+    return d;
+  }
+
+  /// What History held last time, so it opens on the cards it will have.
+  static const _sessionRows = 'history:sessions',
+      _strengthRows = 'history:strength';
+
+  _WorkoutData _shape() => _WorkoutData(
+      strain7: const [0, 0, 0, 0, 0, 0, 0],
+      listed: widget.history &&
+          (LoadMemory.local.rows(_sessionRows) ?? 0) > 0,
+      hasStrengthProgress: widget.history &&
+          (LoadMemory.local.rows(_strengthRows) ?? 0) > 0);
 
   void _setPeriod(HistoryPeriod next) {
     Prefs.setString(Prefs.workoutsRange, next.pref);
@@ -223,8 +243,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               // of strain so the chart does not push the page down later.
               : detailRegion<_WorkoutData>(c, _model.key,
                   value: Shown.waiting(c, _model.key) ? null : d,
-                  shape: () =>
-                      const _WorkoutData(strain7: [0, 0, 0, 0, 0, 0, 0]),
+                  shape: _shape,
                   body: (d) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children:
@@ -934,7 +953,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
   List<Widget> _history(BuildContext c, _WorkoutData d) {
     final p = P.of(c);
     final loc = AppLocalizations.of(c);
-    if (d.history.isEmpty) {
+    if (d.history.isEmpty && !d.listed) {
       // An empty month is not an empty history: keep 12 months reachable, and
       // keep "No sessions recorded yet" for the user who has none at all (an
       // unknown count is not none).
@@ -1037,6 +1056,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
       const SizedBox(height: S.x5),
       _periodChips(c),
       const SizedBox(height: S.x2),
+      // A stand-in has no sessions to name the types or count.
+      if (d.listed) const SizedBox.shrink() else ...[
       _typeChips(c, types),
       const SizedBox(height: S.x3),
       Text(
@@ -1047,6 +1068,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                   : (loc?.historySessionCountType(n, type.displayName(c)) ??
                       '$sessions · ${type.displayName(c)}'),
           style: F.cap.copyWith(color: p.ink2)),
+      ],
       ..._yearNote(c),
       for (final wk in groupHistoryByWeek(shown, (w) => w.start,
           windowStart: from, today: DateTime(now.year, now.month, now.day))) ...[
@@ -2707,6 +2729,9 @@ class _WorkoutData {
 
   /// History's list: [workouts], or the year read when 12 months is chosen.
   final List<_PastWorkout> history;
+
+  /// A stand-in for a history that had sessions: its cards, without any.
+  final bool listed;
   final int weekCount;
 
   /// How many of [weekCount] came from the phone's health store. Carried so
@@ -2764,6 +2789,7 @@ class _WorkoutData {
     this.tonnagePartial = false,
     this.workouts = const [],
     this.history = const [],
+    this.listed = false,
     this.weekCount = 0,
     this.weekImported = 0,
     this.weekLoad,
