@@ -178,12 +178,17 @@ class RememberedLayout extends StatelessWidget {
     required this.pending,
     this.scope,
     this.knownShape = true,
+    this.reserve = false,
     required this.child,
   });
   final String id;
   final String? scope;
   final bool pending;
   final bool knownShape;
+
+  /// Take at least the remembered height while pending, so what stands below
+  /// an opening region is not pushed down when its rows arrive.
+  final bool reserve;
   final Widget child;
   @override
   Widget build(BuildContext c) => LayoutBuilder(
@@ -194,6 +199,7 @@ class RememberedLayout extends StatelessWidget {
         id: scope,
         pending: pending,
         knownShape: knownShape,
+        reserve: reserve,
         height: LoadMemory.local.estimate('$scope:height'),
         lineWidth: LoadMemory.local.estimate('$scope:line-width') ?? .7,
         lines: LoadMemory.local.estimate('$scope:lines'),
@@ -209,6 +215,7 @@ class _RememberSize extends SingleChildRenderObjectWidget {
     required this.id,
     required this.pending,
     required this.knownShape,
+    required this.reserve,
     required this.height,
     required this.lineWidth,
     required this.lines,
@@ -216,7 +223,7 @@ class _RememberSize extends SingleChildRenderObjectWidget {
     required super.child,
   });
   final String id;
-  final bool pending, knownShape;
+  final bool pending, knownShape, reserve;
   final double? height;
   final double lineWidth;
   final double? lines;
@@ -248,6 +255,8 @@ class _SizeMemory extends RenderProxyBox implements PendingFillRender {
       if (config.height case final height?) {
         // A remembered tail cannot clip rows or labels already known now.
         if (!config.knownShape) {
+          size = constraints.constrain(Size(size.width, height));
+        } else if (config.reserve && height > size.height) {
           size = constraints.constrain(Size(size.width, height));
         }
       }

@@ -27,12 +27,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../ai/briefing_engine.dart' show collectSweepSeries;
 import '../../ai/nightly_sweep.dart';
+import '../../data/day_label.dart';
 import '../../data/local_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/sweep_text.dart';
 import '../../state/vitals_only.dart';
 import '../ui2.dart';
 import 'day_timeline.dart' show DayTimelineScreen;
+import '../skeleton/load_memory.dart';
 import 'detail_load.dart';
 import 'home_screen.dart' show go;
 import 'metric_detail.dart'
@@ -123,8 +125,13 @@ class _WhatChangedScreenState extends DetailState<WhatChangedScreen, WhatChanged
   @override
   String? resolvedDay(WhatChangedData data) => data.day;
   @override
-  Future<WhatChangedData> read(LocalRepository repo) =>
-      WhatChangedData.load(repo, want: requestedDay);
+  Future<WhatChangedData> read(LocalRepository repo) async {
+    final d = await WhatChangedData.load(repo, want: requestedDay);
+    LoadMemory.local.recordRows(_findingRows, d.findings.length);
+    return d;
+  }
+
+  static const _findingRows = 'what-changed:findings';
 
   @override
   void initState() {
@@ -140,14 +147,18 @@ class _WhatChangedScreenState extends DetailState<WhatChangedScreen, WhatChanged
     super.dispose();
   }
 
-  // One placeholder finding per finding the last day had, so the findings
-  // card mounts with its rows. The rows' words and sizes are not carried over.
+  // One placeholder finding per finding the last day had, or the last visit,
+  // so the findings card mounts with its rows. The rows' words and sizes are not carried over.
   @override
   WhatChangedData shape(WhatChangedData? last) => WhatChangedData(
+    day: requestedDay ?? todayLabel(),
     hadToday: true,
     longestHistory: kSweepMinHistory,
     findings: [
-      for (var i = 0; i < (last?.findings.length ?? 0).clamp(1, 12); i++)
+      for (var i = 0; i < (last?.findings.length ??
+                      LoadMemory.local.rows(_findingRows) ??
+                      0)
+                  .clamp(1, 12); i++)
         heldSweepFinding,
     ],
   );

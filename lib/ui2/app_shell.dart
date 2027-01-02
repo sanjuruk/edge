@@ -17,6 +17,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
 import 'glass_bar.dart';
 import 'grammar.dart';
+import 'skeleton/async_section.dart' show QuietOpening;
 import 'theme.dart';
 
 /// The three primary destinations, in bar order.
@@ -229,6 +230,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
+    Widget page(ShellDomain d) => Builder(builder: (c) => widget.builder(c, d));
     final ask = switch (widget.ask) {
       null => null,
       final a => (
@@ -272,8 +274,11 @@ class _AppShellState extends State<AppShell> {
                               TargetPlatform.values.toSet(),
                           child: _TabBackHost(
                             (back, on) => _setWithin(d, back, on),
-                            child:
-                                Builder(builder: (c) => widget.builder(c, d)),
+                            // The launch tab keeps its own placeholders: nothing
+                            // is on screen before it. Another tab opens quietly.
+                            child: d == ShellDomain.values.first
+                                ? page(d)
+                                : QuietOpening(child: page(d)),
                           ),
                         )
                       else

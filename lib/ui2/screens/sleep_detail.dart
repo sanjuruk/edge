@@ -1732,8 +1732,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
               ),
             ),
         ],
+        // Wake-ups and the longest stretch come with the signals, so the line
+        // waits for them in its own height instead of growing by a row.
         if (facts != null)
-          _values(Figure(facts, style: F.cap.copyWith(color: p.ink3))),
+          Slow(
+              section: SleepSection.signals,
+              memoryId: 'sleep-shape',
+              child: Figure(facts, style: F.cap.copyWith(color: p.ink3))),
       ]),
     );
   }
@@ -2826,6 +2831,8 @@ builder: (c, _, _) => Scrubber(
         ? null
         : Slow(
             section: SleepSection.history,
+            // The rows below keep their place while the plan is read.
+            memoryId: 'sleep-tonight',
             child: d == null
                 ? const Text('—')
                 : _target(c, d),

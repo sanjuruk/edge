@@ -83,7 +83,12 @@ class SilentLoading extends InheritedWidget {
 /// reading that lands in that time fades straight into the finished page. Only
 /// a slower read draws placeholders, with their usual minimum time on screen.
 class QuietOpening extends InheritedWidget {
-  const QuietOpening({super.key, required super.child});
+  const QuietOpening({super.key, this.on = true, required super.child});
+  final bool on;
+
+  static bool of(BuildContext c) =>
+      c.getInheritedWidgetOfExactType<QuietOpening>()?.on ?? false;
+
   @override
   bool updateShouldNotify(QuietOpening old) => false;
 }
@@ -166,6 +171,9 @@ class _PendingContentState extends State<PendingContent>
 
   // Runs while an opening region waits without placeholders ([QuietOpening]).
   Timer? _grace;
+
+  /// This region's first read, on a page that is opening.
+  bool _opening = false;
   Widget? _oldChild;
   bool _presenting = false;
   final _positions = <ScrollPosition>[];
@@ -205,8 +213,7 @@ class _PendingContentState extends State<PendingContent>
         widget.refreshing ||
         widget.motion.reading != null;
     if (widget.pending) {
-      if (!_valueShown &&
-          context.getInheritedWidgetOfExactType<QuietOpening>() != null) {
+      if (!_valueShown && QuietOpening.of(context)) {
         _waitQuietly();
       } else {
         _begin();
@@ -217,7 +224,7 @@ class _PendingContentState extends State<PendingContent>
   }
 
   void _waitQuietly() {
-    _presenting = true;
+    _presenting = _opening = true;
     _grace = Timer(Motion.loadingGrace, () {
       _grace = null;
       if (!mounted) return;
@@ -416,7 +423,7 @@ class _PendingContentState extends State<PendingContent>
     _grace?.cancel();
     _delay = _minimumInk = _grace = null;
     _oldChild = null;
-    _ink = _presenting = _pulsing = false;
+    _ink = _presenting = _pulsing = _opening = false;
     _fade.stop();
   }
 
@@ -589,6 +596,7 @@ class _PendingContentState extends State<PendingContent>
               scope: widget.memoryScope,
               pending: _presenting && (_ink || quiet),
               knownShape: widget.knownShape,
+              reserve: _opening,
               child: child!,
             );
       // A waiting ring is an empty track, as on the finished page.

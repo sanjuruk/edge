@@ -29,6 +29,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
+import 'skeleton/async_section.dart' show QuietOpening;
+
 /// ── COLOUR ────────────────────────────────────────────────────────────────
 ///
 /// Raw pigment. These are *not* safe to paint text with directly — most of
@@ -756,7 +758,10 @@ class _Gated extends PageTransitionsBuilder {
   @override
   Widget buildTransitions<T>(PageRoute<T> route, BuildContext c,
           Animation<double> animation, Animation<double> secondary, Widget child) =>
-      inner.buildTransitions(route, c, animation, secondary, child);
+      inner.buildTransitions(route, c, animation, secondary,
+          // Here and not at each push, so every page opens the same way. The
+          // first page slides in over nothing and keeps its placeholders.
+          QuietOpening(on: !route.isFirst, child: child));
 }
 
 /// Android says "remove animations", iOS says "Reduce Motion", and Flutter
