@@ -1,6 +1,6 @@
 # What is in this branch
 
-This branch holds the whole redesign: 59 pull requests, in the order they are merged. Each number links to the pull request, with its pictures and tests. Each one is in here up to its newest commit, apart from newer OpenStrap/edge code that a PR merged in.
+This branch holds the whole redesign: 60 pull requests, in the order they are merged. Each number links to the pull request, with its pictures and tests. Each one is in here up to its newest commit, apart from newer OpenStrap/edge code that a PR merged in.
 
 ## Wave 1: bug fixes (18)
 
@@ -74,10 +74,11 @@ This branch holds the whole redesign: 59 pull requests, in the order they are me
 56. Slide the health observation away, on Today and Health ([PR 182](https://github.com/sanjuruk/edge/pull/182), [issue 85](https://github.com/sanjuruk/edge/issues/85))
 57. Awards for workouts done, not for a streak ([PR 186](https://github.com/sanjuruk/edge/pull/186), [issue 185](https://github.com/sanjuruk/edge/issues/185))
 
-## Wave 6: from daily use (2)
+## Wave 6: from daily use (3)
 
 58. Buttons: ink instead of green, one shape, one feel ([PR 188](https://github.com/sanjuruk/edge/pull/188), [issue 187](https://github.com/sanjuruk/edge/issues/187))
 59. Metric pages: open straight into the finished page ([PR 190](https://github.com/sanjuruk/edge/pull/190), [issue 189](https://github.com/sanjuruk/edge/issues/189))
+60. Open every page, tab and sheet on its own cards ([PR 192](https://github.com/sanjuruk/edge/pull/192), [issue 191](https://github.com/sanjuruk/edge/issues/191))
 
 ## Only in this branch
 
@@ -88,6 +89,7 @@ This branch holds the whole redesign: 59 pull requests, in the order they are me
 
 **January 1, 2027**
 
+- Every other page, the Activity and Health tabs, History and the coach's chats open the same way, and cards stay in place while they load (PR 192)
 - Recovery, Strain, Heart rate, Steps, Active energy and Sleep slide in as themselves, without the grey placeholder (PR 190)
 
 **December 31, 2026**
